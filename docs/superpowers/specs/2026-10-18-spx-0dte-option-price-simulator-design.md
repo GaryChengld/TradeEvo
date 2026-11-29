@@ -27,12 +27,27 @@ EM          = SPX × σ × √years                    (expected move, in index 
 Black-Scholes prices with an adjustable effective volatility:
 
 ```
-σ_effective = VIX / 100 × ivMultiplier × (1 + skew × |K / SPX − 1| × 100)
+σ_effective = VIX / 100 × m × (1 + timeSlope × minutesLeft / sessionMinutes) × (1 + putSkew × z⁻ + callSkew × z⁺)
+                        × (1 + skew × |K / SPX − 1| × 100)
+m           = clamp(ivMultiplier × VIX / vixRef, multiplierMin, multiplierMax)   (m = ivMultiplier when vixRef = 0)
+z           = ln(K / SPX) / (VIX / 100 × √years),  z⁻ = max(−z, 0),  z⁺ = max(z, 0)
 ```
 
-`ivMultiplier` and `skew` are Black-Scholes parameters (shipped values 0.65 and 0). `ivMultiplier` calibrates for the gap between VIX, which is 30-day implied volatility, and the volatility the market prices into same-day options, and it offsets the overnight share described below. `skew` raises a strike's volatility by that fraction of the base for every percent the strike is away from spot, on either side; 0 keeps volatility flat. EM and N always use the raw σ, because the empirical model was calibrated on raw VIX.
+These are Black-Scholes parameters. Shipped values: `ivMultiplier` 0.42, `vixRef` 20, `multiplierMin` 0.35, `multiplierMax` 1.0, `timeSlope` 0.35, `putSkew` 0.23, `callSkew` 0, `skew` 0.
+- `m` calibrates for the gap between VIX, which is 30-day implied volatility, and the volatility the market prices into same-day options, and it offsets the overnight share described below. The market's ratio is higher when VIX is higher, so `m` is proportional to VIX, clamped.
+- The time term makes volatility higher early in the session than near the close (at VIX 20 the at-the-money multiplier is 0.57 at the open, 0.51 at 12:00 and 0.44 an hour before the close).
+- `putSkew` and `callSkew` raise volatility with the distance from spot in standard deviations, below and above spot. The skew follows the strike, not the option type. At expiry `z` is undefined and unused, because the price is intrinsic.
+- `skew` is the earlier skew by percent from spot, kept for old configs; with plan B it stays 0.
+- With `vixRef`, `timeSlope`, `putSkew`, `callSkew` and `skew` all 0, σ_effective = VIX / 100 × `ivMultiplier`, exactly as before.
 
-Calibration (`research/spx-0dte-quotes/summary-5days.md` on branch `claude/project-thread-l1vb1z`): five days of CBOE delayed SPXW quotes, 2026-11-02 to 11-06, 5,418 option quotes, fitted with leave-one-day-out validation. The best fixed multiplier was 0.65 (single days 0.45–0.82). The only model that beat it out of sample was `ivMultiplier` 0.59 with `skew` 0.21, which a strategy can turn on through overrides. Separate multipliers for five times of day did worse and are not supported. These values come from five days and are to be refitted on about 15 days after 2026-11-20.
+EM, N and `z` always use the raw σ, because the empirical model was calibrated on raw VIX and strike selection should not move when the pricing changes.
+
+Calibration ("plan B" from the 2026-11-29 review of 14 days of CBOE delayed SPXW quotes, 2026-11-02 to 11-19, 9,962 out-of-the-money option quotes, leave-one-day-out). Out of sample, the option RMSE is 1.36, compared with 1.78 for the previous fixed 0.65 and 1.70 for 0.57 with percent skew 0.18. Spreads within ±20% rose from 35% to 48%. In sample it is 1.24, reproduced independently from the snapshots on branch `claude/project-thread-l1vb1z`. Limits:
+- The data's VIX was only 17.7–28.5. At VIX below about 16.7 the multiplier sits at the 0.35 floor, and above 30 everything is extrapolated.
+- It was worse than the percent-skew model on 11/04, 11/13 and 11/17, which were calm days with VIX not low.
+- `timeSlope` was fitted on full sessions with `sessionMinutes` 390. On an early-close day the open has fewer minutes left, so the time term starts lower; this is untested.
+- The VIX exponent fitted freely was unstable (1.32 on the first 7 days, 0.66 on the last 7), so it is fixed at proportional and clamped.
+- A VIX1D-based model (VIX1D × 0.50 × (1 + 0.74 × T/390) × (1 + 0.17 × z⁻)) did much better on the 9 days with VIX1D (RMSE 0.77, options within ±20%: 55%), but needs VIX1D in the intraday data. It is not implemented.
 
 `open`, `expiration`, `tradingDaysPerYear` and `sessionMinutes` come from the parameters file (shipped values: 09:30, 16:00, 252, 390). On early-close days the strategy overrides `expiration` (e.g. 13:00), and each minute keeps the same variance; `sessionMinutes` stays 390 because it sets the length of the year, not the length of that day. A time before `open` prices like the open. `now` is a `LocalTime` in exchange time. Seconds count, as fractional minutes.
 
@@ -55,7 +70,13 @@ Known simplifications, documented in the Javadoc:
   },
   "models": {
     "black-scholes": {
-      "ivMultiplier": 0.65,
+      "ivMultiplier": 0.42,
+      "vixRef": 20,
+      "multiplierMin": 0.35,
+      "multiplierMax": 1.0,
+      "timeSlope": 0.35,
+      "putSkew": 0.23,
+      "callSkew": 0.0,
       "skew": 0.0,
       "rate": 0.0,
       "dividend": 0.0
@@ -80,7 +101,8 @@ Rules:
   - `tradingDaysPerYear` and `sessionMinutes` must be positive integers.
   - `defaultModel` must name a model in `models`.
   - `ivMultiplier`, `decay`, `cPivot`, `mWidth` and `aWidth` must be > 0.
-  - `skew` must be ≥ 0.
+  - `multiplierMin` and `multiplierMax` must be > 0, and `multiplierMin` ≤ `multiplierMax`.
+  - `vixRef`, `timeSlope`, `putSkew`, `callSkew` and `skew` must be ≥ 0.
   - `base`, `cScale`, `cMin`, `mHeight` and `aHeight` must be ≥ 0, so no empirical factor can go negative.
   - `cMin` ≤ `cMax`.
 - **Errors are reported together,** each with its JSON path, e.g. `models.empirical.decay: must be > 0`.
@@ -101,8 +123,8 @@ A strategy reads an optional `pricing` block from its `settings`. It chooses the
 ```
 
 - `model` is `"black-scholes"` or `"empirical"`. When it is left out, or the whole `pricing` block is absent, the file's `defaultModel` is used (shipped: `black-scholes`).
-- Example: `"pricing": {"overrides": {"ivMultiplier": 1.15}}` uses Black-Scholes with 15% more volatility than VIX implies.
-- Example: `"pricing": {"overrides": {"ivMultiplier": 0.59, "skew": 0.21}}` uses the skewed fit from the real-quote calibration.
+- Example: `"pricing": {"overrides": {"vixRef": 0, "timeSlope": 0, "putSkew": 0, "ivMultiplier": 0.65}}` goes back to the previous fixed multiplier of 0.65.
+- Example: `"pricing": {"overrides": {"multiplierMax": 0.8}}` lowers the cap on the VIX-scaled multiplier.
 - An override can set a `time` parameter or a parameter of the chosen model. The validation rules for the file apply to overrides too.
 - Override errors are reported with the strategy path, e.g. `settings.pricing.overrides.decay: must be > 0`, in the same style as `Strategy.validate`, so a strategy can add them to its own errors.
 
@@ -117,7 +139,7 @@ Prices now depend on a file outside the strategy config and data, so the run's e
 | `OptionType` | `CALL`, `PUT` |
 | `SpreadDirection` | `BULL_PUT` (short put spread, long strike < short strike), `BEAR_CALL` (short call spread, long strike > short strike) |
 | `TimeParams` (record) | `open`, `expiration`, `tradingDaysPerYear`, `sessionMinutes` |
-| `BlackScholesParams` (record) | `ivMultiplier`, `skew`, `rate`, `dividend` |
+| `BlackScholesParams` (record) | `ivMultiplier`, `vixRef`, `multiplierMin`, `multiplierMax`, `timeSlope`, `putSkew`, `callSkew`, `skew`, `rate`, `dividend` |
 | `EmpiricalParams` (record) | the 13 empirical parameters |
 | `PricingModels` | loads and validates the file into those records, applies overrides and returns errors; it has no defaults of its own |
 | `ZeroDteTime` | built from `TimeParams`; `minutesLeft(now)` and `years(now)` |
@@ -154,7 +176,7 @@ Pricing rules:
 - **N ≥ 0 (out of the money):** returns f(N), identical to the original function.
 - **N < 0 (in the money):** returns max(intrinsic, width − (width − f₀) × exp(−decay × |N|)), where f₀ = f(0). (The original returned the intrinsic value, which dropped by about 0.65 × width at the strike.) This is continuous at the strike, approaches the width deep in the money, and never falls below intrinsic.
 
-With the shipped parameters, the out-of-the-money values are much lower than Black-Scholes beyond about 0.3 EM. For example, at 12:00 and N = 1 this model gives 0.015 × width, against about 0.05 for Black-Scholes. Comparing backtest runs that use the two models is how to judge them.
+How far this model is from Black-Scholes depends on VIX and the time of day. At 12:00 with VIX 15, where the Black-Scholes multiplier sits at its 0.35 floor, the two are close from about 0.5 EM out: at N = 1 this model gives 0.015 × width, against 0.017 for Black-Scholes. At higher VIX, Black-Scholes is richer. Against the 14 days of real quotes, this model's spreads were within ±20% only 20% of the time (Black-Scholes at 0.65: 35%), and 3% at 1–2% out of the money. It is kept for comparison, not as the default.
 
 A price that is not finite, which only extreme parameters can produce, throws `IllegalArgumentException`.
 
@@ -188,9 +210,9 @@ Tests use one shared helper, `assertWithinTolerance(actual, reference)`, so the 
 
 The ±20% band never applies to identities or bounds. A put-call parity break or a spread priced above its width is a bug, not an estimation error.
 
-Out of scope here: a 20% gap between the two models is not a failure. At N = 1 they differ by about 3.5×, which the comparison test only records.
+Out of scope here: a 20% gap between the two models is not a failure. At N = 1 in the comparison test (VIX 15) they differ by about 1.16×, which the test only records.
 
-Against real quotes, VIX alone does not reach ±20%. Out of sample, the best Black-Scholes setting put only about 20% of option prices and 32% of spread prices within ±20%. The main cause is that the ratio of 0DTE at-the-money IV to VIX changes from day to day: about 1× on normal days, but 2–2.5× on the 2026-11-05 selloff. With a fixed multiplier, the model prices spreads near the money too high and far out of the money too low, and it understates how much a spread gains on a big down day. Backtest reports should say so, and stop-loss rules need room for it. The empirical model was not checked against these quotes.
+Against real quotes, VIX alone does not reach ±20%. Out of sample, the shipped plan B puts 32% of option prices and 48% of spread prices within ±20%. The main cause is that the ratio of 0DTE at-the-money IV to VIX changes from day to day (the daily at-the-money ratio ranged from 0.37 to 0.88), and VIX does not show it. Big down days are still underpriced: on 2026-11-05 every VIX-only model had an RMSE of 3.2–3.9, and plan B underprices premium there by about 2 points. Backtest reports should say so, and stop-loss rules need room for it.
 
 - **`NormalDistribution`:** reference values at 0, ±1, ±1.96 and ±5, and symmetry.
 - **`BlackScholes`:**
@@ -259,7 +281,7 @@ These use inline parameters and fixed input grids, with no randomness, so failur
 
 - **`PricingModels`:**
   - The shipped `config/pricing-models.json` loads with no errors. Its path comes from a surefire system property, the same way `examples/` is found.
-  - Errors are reported, with paths, for: a `defaultModel` not in `models`, a non-positive `ivMultiplier`, a missing parameter, an unknown section or parameter, an unknown model, a non-finite value, `cMin > cMax`, a bad `expiration`, and a non-positive `tradingDaysPerYear`. Several errors are reported together.
+  - Errors are reported, with paths, for: a `defaultModel` not in `models`, a non-positive `ivMultiplier`, a missing parameter, an unknown section or parameter, an unknown model, a non-finite value, `cMin > cMax`, `multiplierMin > multiplierMax`, a bad `expiration`, and a non-positive `tradingDaysPerYear`. Several errors are reported together.
 - **`SpreadPricers`:**
   - Each model is chosen correctly, and a missing `model` or `pricing` block uses `defaultModel`.
   - Overrides are applied and validated with `settings.pricing...` paths.
@@ -270,7 +292,8 @@ These use inline parameters and fixed input grids, with no randomness, so failur
 ## Out of scope
 
 - A strategy class that uses these pricers.
-- Volatility skew or smile.
+- A volatility smile beyond the linear skew in standard deviations.
+- VIX1D as a volatility source.
 - The overnight variance share.
 - Re-fitting the empirical constants.
 - Options with more than one day to expiry.

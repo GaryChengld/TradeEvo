@@ -40,6 +40,12 @@ public final class PricingModels {
     private static final Map<String, Map<String, ParamKind>> MODELS = Map.of(
             BLACK_SCHOLES, schema(
                     "ivMultiplier", ParamKind.POSITIVE,
+                    "vixRef", ParamKind.NON_NEGATIVE,
+                    "multiplierMin", ParamKind.POSITIVE,
+                    "multiplierMax", ParamKind.POSITIVE,
+                    "timeSlope", ParamKind.NON_NEGATIVE,
+                    "putSkew", ParamKind.NON_NEGATIVE,
+                    "callSkew", ParamKind.NON_NEGATIVE,
                     "skew", ParamKind.NON_NEGATIVE,
                     "rate", ParamKind.FINITE,
                     "dividend", ParamKind.FINITE),
@@ -57,6 +63,11 @@ public final class PricingModels {
                     "aHeight", ParamKind.NON_NEGATIVE,
                     "aCenter", ParamKind.FINITE,
                     "aWidth", ParamKind.POSITIVE));
+
+    /** Per model, the {min, max} parameter pairs whose min must not exceed their max. */
+    private static final Map<String, List<String[]>> RANGES = Map.of(
+            BLACK_SCHOLES, List.<String[]>of(new String[] {"multiplierMin", "multiplierMax"}),
+            EMPIRICAL, List.<String[]>of(new String[] {"cMin", "cMax"}));
 
     private static final List<String> MODEL_NAMES = List.of(BLACK_SCHOLES, EMPIRICAL);
 
@@ -190,12 +201,16 @@ public final class PricingModels {
                 errors.add(path + ".overrides." + key + ": " + problem);
             }
         });
-        if (errors.isEmpty() && EMPIRICAL.equals(model)) {
-            ObjectNode merged = merge(models.get(EMPIRICAL), overrides, modelSchema.keySet());
-            if (merged.get("cMin").doubleValue() > merged.get("cMax").doubleValue()) {
-                String key = overrides.has("cMin") ? "cMin" : "cMax";
-                errors.add(path + ".overrides." + key + ": cMin must be <= cMax, was " + merged.get("cMin")
-                        + " > " + merged.get("cMax"));
+        if (errors.isEmpty()) {
+            ObjectNode merged = merge(models.get(model), overrides, modelSchema.keySet());
+            for (String[] range : RANGES.get(model)) {
+                String min = range[0];
+                String max = range[1];
+                if (merged.get(min).doubleValue() > merged.get(max).doubleValue()) {
+                    String key = overrides.has(min) ? min : max;
+                    errors.add(path + ".overrides." + key + ": " + min + " must be <= " + max + ", was "
+                            + merged.get(min) + " > " + merged.get(max));
+                }
             }
         }
         return errors;
@@ -254,7 +269,9 @@ public final class PricingModels {
     }
 
     private static BlackScholesParams blackScholesParams(ObjectNode node) {
-        return new BlackScholesParams(d(node, "ivMultiplier"), d(node, "skew"), d(node, "rate"), d(node, "dividend"));
+        return new BlackScholesParams(d(node, "ivMultiplier"), d(node, "vixRef"), d(node, "multiplierMin"),
+                d(node, "multiplierMax"), d(node, "timeSlope"), d(node, "putSkew"), d(node, "callSkew"),
+                d(node, "skew"), d(node, "rate"), d(node, "dividend"));
     }
 
     private static EmpiricalParams empiricalParams(ObjectNode node) {
@@ -295,11 +312,15 @@ public final class PricingModels {
                 errors.add(prefix + key + ": " + problem);
             }
         });
-        JsonNode cMin = node.get("cMin");
-        JsonNode cMax = node.get("cMax");
-        if (cMin != null && cMax != null && cMin.isNumber() && cMax.isNumber()
-                && cMin.doubleValue() > cMax.doubleValue()) {
-            errors.add(prefix + "cMin: must be <= cMax, was " + cMin + " > " + cMax);
+        for (List<String[]> ranges : RANGES.values()) {
+            for (String[] range : ranges) {
+                JsonNode min = node.get(range[0]);
+                JsonNode max = node.get(range[1]);
+                if (min != null && max != null && min.isNumber() && max.isNumber()
+                        && min.doubleValue() > max.doubleValue()) {
+                    errors.add(prefix + range[0] + ": must be <= " + range[1] + ", was " + min + " > " + max);
+                }
+            }
         }
     }
 

@@ -25,8 +25,8 @@ final class PricingFixtures {
     static final LocalTime CLOSE = LocalTime.of(16, 0);
 
     static final TimeParams TIME = new TimeParams(OPEN, CLOSE, 252, 390);
-    static final BlackScholesParams BS = new BlackScholesParams(1.0, 0.0, 0.0, 0.0);
-    static final BlackScholesParams SHIPPED_BS = new BlackScholesParams(0.65, 0.0, 0.0, 0.0);
+    static final BlackScholesParams BS = flat(1.0);
+    static final BlackScholesParams SHIPPED_BS = new BlackScholesParams(0.42, 20, 0.35, 1.0, 0.35, 0.23, 0, 0, 0, 0);
     static final EmpiricalParams EMPIRICAL = new EmpiricalParams(0.3, 3.8, 1.34, 138, 0.45, 0.8, 2.1,
             0.22, 240, 55, 0.22, 150, 45);
 
@@ -42,6 +42,21 @@ final class PricingFixtures {
     }
 
     private PricingFixtures() {
+    }
+
+    /** {@code sigma = VIX / 100 * m}: no VIX scaling, no time term, no skew. */
+    static BlackScholesParams flat(double m) {
+        return percentSkew(m, 0);
+    }
+
+    /** {@code sigma = VIX / 100 * m * (1 + skew * percent from spot)}, nothing else. */
+    static BlackScholesParams percentSkew(double m, double skew) {
+        return new BlackScholesParams(m, 0, 0.35, 1.0, 0, 0, 0, skew, 0, 0);
+    }
+
+    /** Only the plan B terms that are given; {@code vixRef} 20, clamp 0.35–1.0. */
+    static BlackScholesParams planB(double a, double timeSlope, double putSkew, double callSkew) {
+        return new BlackScholesParams(a, 20, 0.35, 1.0, timeSlope, putSkew, callSkew, 0, 0, 0);
     }
 
     /** Asserts {@code |actual - reference| <= 20% of |reference|}; only for market-based references. */

@@ -62,28 +62,39 @@ class SpreadPricersTest {
         ResolvedPricer resolved = pricers.create(json("{'overrides': {'ivMultiplier': 1.15, 'expiration': '13:00'}}"));
 
         TimeParams earlyClose = new TimeParams(PricingFixtures.OPEN, LocalTime.of(13, 0), 252, 390);
-        BlackScholesSpreadPricer expected = new BlackScholesSpreadPricer(earlyClose, new BlackScholesParams(1.15, 0, 0, 0));
+        BlackScholesSpreadPricer expected = new BlackScholesSpreadPricer(earlyClose,
+                new BlackScholesParams(1.15, 20, 0.35, 1.0, 0.35, 0.23, 0, 0, 0, 0));
         assertThat(samplePrice(resolved.pricer())).isEqualTo(samplePrice(expected));
         assertThat(resolved.pricer().price(SPX, VIX, LocalTime.of(13, 0), BULL_PUT, 5004, 4994)).isEqualTo(4);
         assertThat(resolved.parameters()).isEqualTo(json("""
                 {'model': 'black-scholes',
                  'time': {'open': '09:30', 'expiration': '13:00', 'tradingDaysPerYear': 252, 'sessionMinutes': 390},
-                 'params': {'ivMultiplier': 1.15, 'skew': 0.0, 'rate': 0.0, 'dividend': 0.0}}
+                 'params': {'ivMultiplier': 1.15, 'vixRef': 20, 'multiplierMin': 0.35, 'multiplierMax': 1.0,
+                            'timeSlope': 0.35, 'putSkew': 0.23, 'callSkew': 0.0, 'skew': 0.0,
+                            'rate': 0.0, 'dividend': 0.0}}
                 """));
     }
 
     @Test
     void skewCanBeTurnedOnPerStrategy() {
-        ResolvedPricer resolved = pricers.create(json("{'overrides': {'ivMultiplier': 0.59, 'skew': 0.21}}"));
+        ResolvedPricer resolved = pricers.create(json("{'overrides': {'ivMultiplier': 0.59, 'skew': 0.21,"
+                + " 'vixRef': 0, 'timeSlope': 0, 'putSkew': 0}}"));
 
         BlackScholesSpreadPricer expected = new BlackScholesSpreadPricer(PricingFixtures.TIME,
-                new BlackScholesParams(0.59, 0.21, 0, 0));
+                PricingFixtures.percentSkew(0.59, 0.21));
         assertThat(resolved.pricer().price(SPX, VIX, LocalTime.of(12, 0), BULL_PUT, 4950, 4940))
                 .isEqualTo(expected.price(SPX, VIX, LocalTime.of(12, 0), BULL_PUT, 4950, 4940));
         assertThat(resolved.parameters().get("params").get("skew").doubleValue()).isEqualTo(0.21);
         assertThatThrownBy(() -> pricers.create(json("{'overrides': {'skew': -1}}")))
                 .isInstanceOfSatisfying(InvalidConfigException.class, e -> assertThat(e.getErrors())
                         .containsExactly("settings.pricing.overrides.skew: must be >= 0"));
+    }
+
+    @Test
+    void reportsAMultiplierRangeThatOverridesMakeEmpty() {
+        assertThat(pricers.validate(json("{'overrides': {'multiplierMax': 0.2}}"), "settings.pricing"))
+                .containsExactly("settings.pricing.overrides.multiplierMax: multiplierMin must be <= multiplierMax,"
+                        + " was 0.35 > 0.2");
     }
 
     @Test
@@ -132,12 +143,12 @@ class SpreadPricersTest {
 
     @Test
     void fileIsReadOnceAndCached() throws IOException {
-        assertThat(pricers.create(null).parameters().get("params").get("ivMultiplier").doubleValue()).isEqualTo(0.65);
+        assertThat(pricers.create(null).parameters().get("params").get("ivMultiplier").doubleValue()).isEqualTo(0.42);
 
-        Files.writeString(file, Files.readString(file).replace("\"ivMultiplier\": 0.65", "\"ivMultiplier\": 2.0"));
+        Files.writeString(file, Files.readString(file).replace("\"ivMultiplier\": 0.42", "\"ivMultiplier\": 2.0"));
         assertThat(Files.readString(file)).contains("\"ivMultiplier\": 2.0");
         assertThat(pricers.create(null).parameters().get("params").get("ivMultiplier").doubleValue())
-                .as("edit not seen until restart").isEqualTo(0.65);
+                .as("edit not seen until restart").isEqualTo(0.42);
         assertThat(new SpreadPricers(file, AppTestSupport.MAPPER).create(null).parameters().get("params")
                 .get("ivMultiplier").doubleValue()).as("a new instance reads the file again").isEqualTo(2.0);
 

@@ -64,6 +64,12 @@ class PricingModelsTest {
                 .containsExactly("models.black-scholes.skew: must be >= 0");
         assertThat(errorsAfter(r -> model(r, "black-scholes").remove("skew")))
                 .containsExactly("models.black-scholes.skew: is required");
+        assertThat(errorsAfter(r -> model(r, "black-scholes").remove("vixRef")))
+                .containsExactly("models.black-scholes.vixRef: is required");
+        assertThat(errorsAfter(r -> model(r, "black-scholes").put("putSkew", -0.23)))
+                .containsExactly("models.black-scholes.putSkew: must be >= 0");
+        assertThat(errorsAfter(r -> model(r, "black-scholes").put("multiplierMin", 1.5)))
+                .containsExactly("models.black-scholes.multiplierMin: must be <= multiplierMax, was 1.5 > 1.0");
         assertThat(errorsAfter(r -> model(r, "empirical").remove("decay")))
                 .containsExactly("models.empirical.decay: is required");
         assertThat(errorsAfter(r -> r.put("extra", 1))).containsExactly("extra: unknown property");

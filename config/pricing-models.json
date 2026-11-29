@@ -8,7 +8,13 @@
   },
   "models": {
     "black-scholes": {
-      "ivMultiplier": 0.65,
+      "ivMultiplier": 0.42,
+      "vixRef": 20,
+      "multiplierMin": 0.35,
+      "multiplierMax": 1.0,
+      "timeSlope": 0.35,
+      "putSkew": 0.23,
+      "callSkew": 0.0,
       "skew": 0.0,
       "rate": 0.0,
       "dividend": 0.0
