@@ -31,11 +31,14 @@ import picocli.CommandLine;
 class BacktestCommandTest {
 
     static Path storeDir;
+    static Path resultsDir;
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) throws IOException {
         storeDir = Files.createTempDirectory("tradeevo-cli-store");
         registry.add("tradeevo.store-dir", storeDir::toString);
+        resultsDir = Files.createTempDirectory("tradeevo-cli-results").resolve("configured");
+        registry.add("tradeevo.results-dir", resultsDir::toString);
         registry.add("tradeevo.data-dir", () -> AppTestSupport.EXAMPLE_DATA_DIR.toAbsolutePath().toString());
     }
 
@@ -59,6 +62,17 @@ class BacktestCommandTest {
         commandLine.setOut(new PrintWriter(stdout));
         commandLine.setErr(new PrintWriter(stderr));
         return commandLine.execute(args);
+    }
+
+    @Test
+    void writesToTheConfiguredResultsDirWithoutOut() throws IOException {
+        int exit = execute("--config", AppTestSupport.EXAMPLE_CONFIG.toString(), "--from", "2024-01-01", "--to", "2024-01-31",
+                "--data-dir", AppTestSupport.EXAMPLE_DATA_DIR.toString());
+
+        assertThat(exit).as(stderr.toString()).isZero();
+        List<Path> results = list(resultsDir);
+        assertThat(results).hasSize(1);
+        assertThat(stdout.toString()).contains(results.getFirst().toString());
     }
 
     @Test

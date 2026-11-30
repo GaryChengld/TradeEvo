@@ -197,6 +197,10 @@ Configuration (`application.yml`, or `--tradeevo.data-dir=...` on the command li
 |---|---|---|
 | `tradeevo.data-dir` | `./data` | raw data files |
 | `tradeevo.store-dir` | `./store` | `strategies/{id}/v{n}.json`, `runs/{runId}/result.json` |
+| `tradeevo.results-dir` | `./results` | result files of the `backtest` command when `--out` is not given |
+
+For the `backtest` command, every argument after `backtest` goes to the command, so set these properties with
+`java -Dtradeevo.results-dir=... -jar ...` or an environment variable such as `TRADEEVO_RESULTSDIR`.
 
 Store files are written atomically and never overwritten. They are written to a temp file, then published with a hard link, which is atomic and create-only. The store directory must therefore be on a filesystem with hard links (NTFS, ext4, XFS, APFS…). There is no weaker fallback: on a filesystem without them (e.g. FAT32, some network shares), writes fail with an explicit error.
 
@@ -234,4 +238,4 @@ java -jar tradeevo-app/target/tradeevo.jar backtest --strategy-id threshold-sign
      --from 2024-01-01 --to 2024-01-31
 ```
 
-The command prints a metrics summary and writes the full result to `--out` (default `results/`). Runs of stored strategies are also saved in the store. Exit codes: `0` completed, `1` the strategy failed, `2` invalid input.
+The command prints a metrics summary and writes the full result to `--out` (default: `tradeevo.results-dir`). Runs of stored strategies are also saved in the store. Exit codes: `0` completed, `1` the strategy failed, `2` invalid input.

@@ -13,6 +13,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.tradeevo.config.TradeEvoProperties;
 import com.tradeevo.core.data.DataRepository;
 import com.tradeevo.core.engine.RunRecord;
 import com.tradeevo.core.engine.RunStatus;
@@ -65,7 +66,7 @@ public class BacktestCommand implements Callable<Integer> {
     @Option(names = "--data-dir", description = "Data directory (default: tradeevo.data-dir).")
     Path dataDir;
 
-    @Option(names = "--out", defaultValue = "results", description = "Directory for the result JSON (default: ${DEFAULT-VALUE}).")
+    @Option(names = "--out", description = "Directory for the result JSON (default: tradeevo.results-dir).")
     Path out;
 
     @Option(names = {"-h", "--help"}, usageHelp = true, description = "Show this help.")
@@ -79,14 +80,16 @@ public class BacktestCommand implements Callable<Integer> {
     private final RunStore runStore;
     private final DataRepository defaultData;
     private final ObjectMapper mapper;
+    private final Path defaultResultsDir;
 
     public BacktestCommand(BacktestService backtests, StrategyService strategies, RunStore runStore,
-            DataRepository defaultData, ObjectMapper mapper) {
+            DataRepository defaultData, ObjectMapper mapper, TradeEvoProperties properties) {
         this.backtests = backtests;
         this.strategies = strategies;
         this.runStore = runStore;
         this.defaultData = defaultData;
         this.mapper = mapper;
+        this.defaultResultsDir = properties.resultsDir();
     }
 
     @Override
@@ -104,8 +107,9 @@ public class BacktestCommand implements Callable<Integer> {
             if (stored) {
                 runStore.save(record);
             }
-            Path resultFile = this.out.resolve(record.runId() + ".json");
-            Files.createDirectories(this.out);
+            Path resultsDir = this.out != null ? this.out : defaultResultsDir;
+            Path resultFile = resultsDir.resolve(record.runId() + ".json");
+            Files.createDirectories(resultsDir);
             mapper.writerWithDefaultPrettyPrinter().writeValue(resultFile.toFile(), record);
 
             printSummary(out, record, resultFile);

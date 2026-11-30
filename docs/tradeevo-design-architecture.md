@@ -2,6 +2,8 @@
 
 **Design idea.** TradeEvo is a backend-only engine to evaluate, test, compare and evolve trading strategies. Loop: Strategy → Data → Backtest → Evaluate → Diagnose → Improve → New version → Repeat. It has no data collection, no UI, no live trading and no runtime LLM. Principles: strategy-driven, data-independent, deterministic, evidence-based, experiment-oriented, extensible. It must work for any strategy and instrument (not only SPX options), and the core contains **no stock/instrument logic**.
 
+**Research loop:** Strategy → Data → Backtest → Evaluate → Test results → Analyze / Diagnose → Improve → New version → Repeat. The engine produces the backtest result (objective evidence). Analysis, diagnosis and improvement proposals are Markdown written by an LLM outside the engine and decided by the user, kept per strategy in `strategies/<id>/` (`research-index.md`, `lessons-learned.md`, `analyses/`, `experiments/`). Workflow, categories and template: `docs/research/`.
+
 **Strategy model:**
 - A strategy is a JSON config naming a Java `strategyClass`. The engine invokes that class.
 - Rules live in the JSON as reusable core rule types (Compare, Between, In, TimeWindow, All, Any, Not), configured by rule name plus params.

@@ -78,7 +78,7 @@
 
 每个必看数据的状态是 `VALID`、`MISSING`（没有）、`STALE`（过期）或 `INVALID`（不是有限数字、或不合理，如 SPX ≤ 0、VIX ≤ 0）。只有 `VALID` 的值才放进 facts。
 
-**时间顺序。** 同一天里 K 线 `t` 或日内序列 `time` 重复或乱序时，这一天记为"数据错误"，不评估，在报告里列出。（148 天里实测没有这种情况。）
+**时间顺序。** 同一天里 K 线 `t` 或日内序列 `time` 重复或乱序时，这一天记为"数据错误"，不评估，在报告里列出。（148 天里有 2 天：04-01 的日内序列是 10:00…11:30 之后才接 9:10、9:30、9:45；04-02 在 09:45 之后出现 09:00。两天都是手工录入的早期数据。）
 
 ### 4.3 数据的差异和缺口（148 天的实测）
 
@@ -123,9 +123,9 @@ Decision evaluate(MarketSnapshot market, TradingState state, StrategyConfig conf
 
 请求里的数据是当天的文件，只包含到此刻为止的数据。
 
-- 评估时刻 T：请求 `settings.asOf`（`HH:mm`）优先；没有给就用数据里最新的时间（K 线最新 `t` 加 5 分钟和日内序列最新 `time` 中较早的那个）。
+- 评估时刻 T：请求 `settings.asOf`（`HH:mm`）优先，应设为发出请求的时间；没有给就用数据里最新的时间（K 线最新 `t` 加 5 分钟和日内序列最新 `time` 中**较晚**的那个），并在结果里给出警告。取较晚的那个，停更的数据源才会显示为 `STALE`（第 3 版改动，见第 19 节）。
 - `TradingState` 从 `positions` 得到：
-  - 持仓：`status` 不是 `CLOSED` 且 `quantityRemaining > 0` 的价差，用它的行权价和 `entryPrice`。
+  - 持仓：在 T 时持有的价差，即 `entryTime` ≤ T，且 T 时的张数 > 0。T 时的张数 = 现在的 `quantityRemaining`（`CLOSED` 时为 0）加上 `exits[]` 里 `exitTime` 晚于 T 的 `exitQuantity`。`exitTime` 末尾的 `Z` 不是 UTC，按纽约时间读。
   - 当天已开仓次数：`entryTime` 在当天且 ≤ T 的价差个数（包括已平仓的）。这样实时和回测一样受 `maxEntriesPerDay` 约束。
 - 只评估这一个时刻，不重放全天。
 
@@ -178,7 +178,7 @@ Decision evaluate(MarketSnapshot market, TradingState state, StrategyConfig conf
 | `SCORE_CALL` | 成立就给 call 加分 |
 | `SCORE_PUT` | 成立就给 put 加分 |
 | `SCORE_BOTH` | 成立就给两边都加分 |
-| `CLOSE` | 额外的平仓条件（第一版不用，留给以后） |
+| `CLOSE` | 额外的平仓条件，持仓时检查（第一版的配置里没有） |
 
 开仓时间窗口只在 `settings.entryStart` / `entryEnd` 里写一次，不再另写一条 TimeWindow 规则，免得两处不一致。
 
@@ -238,11 +238,11 @@ Decision evaluate(MarketSnapshot market, TradingState state, StrategyConfig conf
 
 | 条件 | 默认 | 参数 |
 |---|---|---|
-| 止盈：价差 ≤ 开仓权利金 × `takeProfitFraction` | 0.30（收回 70%） | `takeProfitFraction` |
-| 止损：价差 ≥ 开仓权利金 × `stopLossMultiple` | 3.0（亏 2 倍权利金） | `stopLossMultiple` |
+| 止盈：价差 ≤ 开仓权利金 × `takeProfitFraction` | 0.25（收回 75%） | `takeProfitFraction` |
+| 止损：价差 ≥ 开仓权利金 × `stopLossMultiple` | 2.0（亏 1 倍权利金） | `stopLossMultiple` |
 | 时间：T ≥ `exitBy` | 15:45 | `exitBy` |
 
-同一时刻多个条件成立时，按止损、止盈、时间的顺序记录原因。
+同一时刻多个条件成立时，按止损、止盈、`CLOSE` 规则、时间的顺序记录原因；`CLOSE` 规则平仓的原因记为 `CLOSE_RULE: <规则名>`。T 晚于 `exitBy` 时（只会发生在 `exitBy` 估不了价之后），一律按时间平仓，回测里记为 `TIME_LATE`，即使这时价格已经越过止损或止盈。
 
 ### 8.4 持仓时数据缺失
 
@@ -257,7 +257,7 @@ Decision evaluate(MarketSnapshot market, TradingState state, StrategyConfig conf
 
 ### 8.5 配置检查（`validate`）
 
-- 时间都是 `HH:mm`，且 `entryStart < entryEnd < exitBy` ≤ 收盘；`stepMinutes > 0`。
+- 时间都是 `HH:mm`，且 `entryStart < entryEnd < exitBy` ≤ 收盘；`0 < stepMinutes ≤ 390`（再大就跳过整个交易日）。
 - `maxEntriesPerDay ≥ 1`；`scoreThreshold > 0`。
 - `0 < shortDelta < 0.5`；`width > 0`、`strikeStep > 0`，且 `width` 是 `strikeStep` 的整数倍。
 - `0 < takeProfitFraction < 1`；`stopLossMultiple > 1`。
@@ -281,7 +281,7 @@ Decision evaluate(MarketSnapshot market, TradingState state, StrategyConfig conf
     "scoreThreshold": 5,
     "shortDelta": 0.10, "width": 10, "strikeStep": 5,
     "minCredit": 0.75, "enforceMinCredit": false,
-    "takeProfitFraction": 0.30, "stopLossMultiple": 3.0,
+    "takeProfitFraction": 0.25, "stopLossMultiple": 2.0,
     "slippage": 0.05, "commission": 0,
     "maxSpxAgeMinutes": 10, "maxVixAgeMinutes": 10, "maxAddAgeMinutes": 10,
     "trace": true,
@@ -396,7 +396,7 @@ Decision evaluate(MarketSnapshot market, TradingState state, StrategyConfig conf
 148 天、每天最多 1 笔，有效样本比 148 还少，所以：
 
 - 第一次基线回测跑全部数据，只用来诊断（看数据质量、分数分布、各打分项的作用）。
-- 之后调参前先分段：**开发期 2026-04-01 至 08-31，检验期 09-01 至 11-24**（这是我的提议）。只在开发期上调参；检验期的结果不参与选参数。检验期一旦被用来做决定，就不再算"没看过的数据"，以后用新收集的数据检验。
+- 之后调参前先分段：**开发期 2026-04-01 至 08-31，检验期 09-01 至 11-24**（这是我的提议）。注意：定价模型是用 2026-11-02 至 11-19 的报价校准的，落在检验期内，而它决定行权价、成交价和止盈止损。所以检验期只能检验打分的改动（定价固定不变），不能当作整个策略的样本外检验；那需要 11-24 以后的新数据。只在开发期上调参；检验期的结果不参与选参数。检验期一旦被用来做决定，就不再算"没看过的数据"，以后用新收集的数据检验。
 - 每次实验只改一个主要想法（或一小组相关改动），成功和失败的都留下记录。
 - 看参数稍微变动时结果是否稳定（敏感性），也看换定价参数（比如 ivMultiplier ± 20%）时结论是否不变。
 
@@ -447,3 +447,25 @@ Decision evaluate(MarketSnapshot market, TradingState state, StrategyConfig conf
 - **采纳：** 数据新鲜度和四种数据状态（4.2）；GEX 写入时间检查（4.2、4.3）；共同的 `evaluate` 接口和实时也受 `maxEntriesPerDay` 约束（5.1、5.3）；开仓窗口只写一处、两端包含（5.2、7.1）；配置检查（8.5）；完整的配置示例（9）；持仓时缺数据的处理（8.4）；手续费定义和无效估价不开仓（7.3、8.2）；更多指标、不依赖定价的指标、trace（10）；检验期和防过拟合（12）。
 - **按实测修正：** reviewer 问 `vwap` 是不是累计值。查了 148 天的数据，是累计值，原设计的加权公式是错的，已改为直接取用（4.3、6）。
 - **没有采纳：** 实验记录系统（第 2 节非目标，先手写 md）。reviewer 的其它建议（第 8 节的研究方向）放进第 16 节，不阻挡第一版。
+
+## 18. 实现说明（实现时定下的细节）
+
+- **`gammaRegime` 归一化。** 5 月以后的 `gamma_regime` 是一段文字（如 "Predominantly negative modeled dealer gamma…"），所以 fact 先归一化：以 `mixed` 或 `neutral` 开头 → `mixed`；否则看 `positive` 和 `negative` 哪个先出现；都没有 → `mixed`。`positive-gamma` 规则因此在全年都能用。
+- **时间写法。** 日内序列的 `time` 接受一位数的小时（`9:30`）和全角冒号（`09：00`），这两种在 04-01、04-02 出现过；其它写不对的时间算数据错误。
+- **行权价搜索** 最多往外 200 个 `strikeStep`；找不到就那一边没有候选价差，也不给 wall 分。
+- **`profitFactor`** 在没有亏损交易时记为 −1（指标不能是无穷大）。
+- **只能用 Black-Scholes 模型**（`settings.pricing.model` 设成 `empirical` 会报错），因为选行权价要 delta。`exitBy` 不能晚于定价参数的到期时间（提前收盘日可以在 `settings.pricing.overrides.expiration` 改）。
+- **规则统计。** 引擎的 `ruleStats` 也包含持仓期间为 trace 计算的分数，以及第 11 节真实交易对照的评估。
+- **实时模式**的 `details` 还包括 `facts`、`candidates`（两边的候选价差）和 `entriesToday`。
+- **实时模式的 `items`** 每条规则除了 `rule`、`result`、`points`，还给出：`action`、`side`（call、put、both 或 gate）、`matched`（按 `onUnknown` 处理 UNKNOWN 后是否计分）、`earned`（实际加的分）、`onUnknown`、`condition`（配置里的规则原文）、`facts`（规则用到的每个 fact 在 T 的值，没有时为 null）和 `missingFacts`（缺了哪些 fact，也就是 UNKNOWN 的原因）。每边 `earned` 之和等于 `callScore` / `putScore`。
+- **示例配置** 在 `strategies/odte-spx-credit-spread/odte-spx-credit-spread.json`。运行：`java -jar tradeevo-app/target/tradeevo.jar backtest --config strategies/odte-spx-credit-spread/odte-spx-credit-spread.json --from 2026-04-01 --to 2026-11-24 --data-dir C:/Workspaces/sharedData/ODTE-SPX`。开着 trace 时结果文件约 28 MB。
+
+## 19. 第 3 版改动（第二次 review）
+
+- **实时评估的时间。** 没有 `asOf` 时取两个数据源中较晚的时间（原来取较早的）。原来的做法在一个数据源停更时会把时间倒回去，让四小时前的数据看起来是新鲜的。现在停更的数据源显示为 `STALE`，结果还带警告，提醒调用方传 `asOf`。两个数据源同时停更时只有 `asOf` 能发现。
+- **实时持仓按 T 判断。** 原来取文件里"现在还开着"的价差，`asOf` 早于开仓时间时也会去评估平仓。现在按第 5.3 节用 `entryTime` 和 `exits[]` 算 T 时是否持有。
+- **`CLOSE` 规则生效。** 原来配置检查接受 `CLOSE`，但评估时被忽略。现在持仓时检查，顺序见第 8.3 节；实时结果的 `items` 也列出 `CLOSE` 规则（`side` 为 `close`，没有持仓时结果为空）。
+- **`exitBy` 之后一律按时间平仓**（第 8.3 节）。原来 15:50 才能估价、而价格越过止损时会记为 `STOP_LOSS`，没有记晚了几分钟。
+- **到 `exitBy` 时离卖出行权价的距离**（第 10.1 节）按 `exitBy` 时能看到的 K 线（`t ≤ exitBy − 5`）计算，不管这笔交易什么时候平仓；字段改名为 `exitByDistanceEm`。原来用的是平仓前最后一根 K 线。
+- **`stepMinutes` 上限 390。** 1440 会让回测死循环；重放的时钟也改为按分钟计数，不再依赖 `LocalTime` 在午夜回绕。
+- **检验期的限制**写进第 12 节。

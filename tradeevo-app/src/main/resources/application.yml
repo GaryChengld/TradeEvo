@@ -11,3 +11,5 @@ tradeevo:
   data-dir: ./data
   # Strategy versions and run results (JSON files)
   store-dir: ./store
+  # Backtest command result files, when --out is not given
+  results-dir: ./results

@@ -1,0 +1,203 @@
+package com.tradeevo.strategies.odtespx;
+
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import com.fasterxml.jackson.databind.JsonNode;
+
+/**
+ * The {@code settings} of an ODTE-SPX credit spread config, with defaults applied. See the design doc §9 and §8.5.
+ *
+ * @param pricing the {@code pricing} block handed to {@code SpreadPricers}; null for the default model
+ * @param asOf    evaluation time for a real-time request; null to take it from the data
+ */
+public record OdteSettings(
+        LocalTime entryStart, LocalTime entryEnd, LocalTime exitBy, int stepMinutes, int maxEntriesPerDay,
+        int scoreThreshold, double shortDelta, double width, double strikeStep, double minCredit,
+        boolean enforceMinCredit, double takeProfitFraction, double stopLossMultiple, double slippage,
+        double commission, int maxSpxAgeMinutes, int maxVixAgeMinutes, int maxAddAgeMinutes, boolean trace,
+        Map<String, Integer> points, JsonNode pricing, LocalTime asOf) {
+
+    static final DateTimeFormatter HH_MM = DateTimeFormatter.ofPattern("HH:mm");
+    /** One regular session, 09:30 to 16:00; a longer step would skip the whole day. */
+    static final int SESSION_MINUTES = 390;
+    static final LocalTime SESSION_CLOSE = LocalTime.of(16, 0);
+
+    private static final Set<String> KEYS = Set.of("entryStart", "entryEnd", "exitBy", "stepMinutes",
+            "maxEntriesPerDay", "scoreThreshold", "shortDelta", "width", "strikeStep", "minCredit", "enforceMinCredit",
+            "takeProfitFraction", "stopLossMultiple", "slippage", "commission", "maxSpxAgeMinutes", "maxVixAgeMinutes",
+            "maxAddAgeMinutes", "trace", "points", "pricing", "asOf");
+
+    public OdteSettings {
+        points = Collections.unmodifiableMap(new LinkedHashMap<>(points));
+    }
+
+    /** Parses settings that {@link #errors} accepted. */
+    public static OdteSettings parse(JsonNode s) {
+        Map<String, Integer> points = new LinkedHashMap<>();
+        s.path("points").properties().forEach(e -> points.put(e.getKey(), e.getValue().intValue()));
+        JsonNode pricing = s.get("pricing");
+        return new OdteSettings(
+                time(s, "entryStart", "10:00"), time(s, "entryEnd", "15:00"), time(s, "exitBy", "15:45"),
+                s.path("stepMinutes").asInt(5), s.path("maxEntriesPerDay").asInt(1), s.path("scoreThreshold").asInt(5),
+                s.path("shortDelta").asDouble(0.10), s.path("width").asDouble(10), s.path("strikeStep").asDouble(5),
+                s.path("minCredit").asDouble(0.75), s.path("enforceMinCredit").asBoolean(false),
+                s.path("takeProfitFraction").asDouble(0.25), s.path("stopLossMultiple").asDouble(2.0),
+                s.path("slippage").asDouble(0.05), s.path("commission").asDouble(0),
+                s.path("maxSpxAgeMinutes").asInt(10), s.path("maxVixAgeMinutes").asInt(10),
+                s.path("maxAddAgeMinutes").asInt(10), s.path("trace").asBoolean(false), points,
+                pricing == null || pricing.isNull() ? null : pricing.deepCopy(),
+                s.hasNonNull("asOf") ? LocalTime.parse(s.get("asOf").asText(), HH_MM) : null);
+    }
+
+    private static LocalTime time(JsonNode s, String key, String fallback) {
+        return LocalTime.parse(s.hasNonNull(key) ? s.get(key).asText() : fallback, HH_MM);
+    }
+
+    /** Every problem with the settings, each prefixed with {@code settings.<key>: }. */
+    public static List<String> errors(JsonNode s) {
+        List<String> errors = new ArrayList<>();
+        if (s == null || !s.isObject()) {
+            errors.add("settings: must be an object");
+            return errors;
+        }
+        s.fieldNames().forEachRemaining(key -> {
+            if (!KEYS.contains(key)) {
+                errors.add("settings." + key + ": unknown setting");
+            }
+        });
+        JsonNode points = s.get("points");
+        if (points == null || points.isNull()) {
+            errors.add("settings.points: required");
+        } else if (!points.isObject()) {
+            errors.add("settings.points: must be an object");
+        } else {
+            points.properties().forEach(e -> {
+                if (!e.getValue().isIntegralNumber() || !e.getValue().canConvertToInt()) {
+                    errors.add("settings.points." + e.getKey() + ": must be an integer");
+                }
+            });
+        }
+        int before = errors.size();
+        LocalTime start = checkTime(s, "entryStart", errors);
+        LocalTime end = checkTime(s, "entryEnd", errors);
+        LocalTime exitBy = checkTime(s, "exitBy", errors);
+        checkTime(s, "asOf", errors);
+        if (errors.size() == before) {
+            start = start != null ? start : LocalTime.of(10, 0);
+            end = end != null ? end : LocalTime.of(15, 0);
+            exitBy = exitBy != null ? exitBy : LocalTime.of(15, 45);
+            if (!end.isAfter(start)) {
+                errors.add("settings.entryEnd: must be after entryStart");
+            }
+            if (!exitBy.isAfter(end)) {
+                errors.add("settings.exitBy: must be after entryEnd");
+            }
+            if (exitBy.isAfter(SESSION_CLOSE)) {
+                errors.add("settings.exitBy: must be at or before 16:00");
+            }
+        }
+        checkInt(s, "stepMinutes", 1, "must be > 0 and <= 390", errors);
+        if (s.path("stepMinutes").canConvertToInt() && s.path("stepMinutes").isIntegralNumber()
+                && s.get("stepMinutes").intValue() > SESSION_MINUTES) {
+            errors.add("settings.stepMinutes: must be > 0 and <= 390");
+        }
+        checkInt(s, "maxEntriesPerDay", 1, "must be >= 1", errors);
+        checkInt(s, "scoreThreshold", 1, "must be > 0", errors);
+        for (String key : List.of("maxSpxAgeMinutes", "maxVixAgeMinutes", "maxAddAgeMinutes")) {
+            checkInt(s, key, 1, "must be > 0", errors);
+        }
+        Double shortDelta = number(s, "shortDelta", errors);
+        if (shortDelta != null && (shortDelta <= 0 || shortDelta >= 0.5)) {
+            errors.add("settings.shortDelta: must be > 0 and < 0.5");
+        }
+        Double width = positive(s, "width", errors);
+        Double step = positive(s, "strikeStep", errors);
+        double w = width != null ? width : 10;
+        double st = step != null ? step : 5;
+        if (st > 0 && w > 0 && Math.abs(w / st - Math.rint(w / st)) > 1e-9) {
+            errors.add("settings.width: must be a multiple of strikeStep (" + format(st) + ")");
+        }
+        Double tp = number(s, "takeProfitFraction", errors);
+        if (tp != null && (tp <= 0 || tp >= 1)) {
+            errors.add("settings.takeProfitFraction: must be > 0 and < 1");
+        }
+        Double sl = number(s, "stopLossMultiple", errors);
+        if (sl != null && sl <= 1) {
+            errors.add("settings.stopLossMultiple: must be > 1");
+        }
+        for (String key : List.of("slippage", "commission", "minCredit")) {
+            Double v = number(s, key, errors);
+            if (v != null && v < 0) {
+                errors.add("settings." + key + ": must be >= 0");
+            }
+        }
+        for (String key : List.of("enforceMinCredit", "trace")) {
+            JsonNode v = s.get(key);
+            if (v != null && !v.isNull() && !v.isBoolean()) {
+                errors.add("settings." + key + ": must be a boolean");
+            }
+        }
+        return errors;
+    }
+
+    private static String format(double v) {
+        return v == Math.rint(v) ? String.valueOf((long) v) : String.valueOf(v);
+    }
+
+    private static LocalTime checkTime(JsonNode s, String key, List<String> errors) {
+        JsonNode v = s.get(key);
+        if (v == null || v.isNull()) {
+            return null;
+        }
+        try {
+            if (v.isTextual()) {
+                return LocalTime.parse(v.asText(), HH_MM);
+            }
+        } catch (DateTimeParseException e) {
+            // reported below
+        }
+        errors.add("settings." + key + ": must be HH:mm");
+        return null;
+    }
+
+    private static void checkInt(JsonNode s, String key, int min, String message, List<String> errors) {
+        JsonNode v = s.get(key);
+        if (v == null || v.isNull()) {
+            return;
+        }
+        if (!v.isIntegralNumber() || !v.canConvertToInt()) {
+            errors.add("settings." + key + ": must be an integer");
+        } else if (v.intValue() < min) {
+            errors.add("settings." + key + ": " + message);
+        }
+    }
+
+    private static Double number(JsonNode s, String key, List<String> errors) {
+        JsonNode v = s.get(key);
+        if (v == null || v.isNull()) {
+            return null;
+        }
+        if (!v.isNumber() || !Double.isFinite(v.doubleValue())) {
+            errors.add("settings." + key + ": must be a number");
+            return null;
+        }
+        return v.doubleValue();
+    }
+
+    private static Double positive(JsonNode s, String key, List<String> errors) {
+        Double v = number(s, key, errors);
+        if (v != null && v <= 0) {
+            errors.add("settings." + key + ": must be > 0");
+            return null;
+        }
+        return v;
+    }
+}

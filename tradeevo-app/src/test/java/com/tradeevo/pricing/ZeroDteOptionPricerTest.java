@@ -182,4 +182,19 @@ class ZeroDteOptionPricerTest {
         assertThatThrownBy(() -> OPTIONS.price(SPX, SPX, VIX, null, CALL)).hasMessageStartingWith("now:");
         assertThatThrownBy(() -> OPTIONS.price(SPX, SPX, VIX, TEN, null)).hasMessageStartingWith("type:");
     }
+
+    @Test
+    void deltaUsesTheSameSigmaAsPrice() {
+        ZeroDteOptionPricer shipped = new ZeroDteOptionPricer(TIME, PricingFixtures.SHIPPED_BS);
+        double years = 240.0 / (252 * 390);
+        double price = shipped.price(6000, 6050, 20, NOON, CALL);
+        double lo = 1e-4, hi = 3;
+        for (int i = 0; i < 200; i++) {
+            double mid = (lo + hi) / 2;
+            if (BlackScholes.price(6000, 6050, mid, years, 0, 0, CALL) < price) lo = mid; else hi = mid;
+        }
+        double expected = BlackScholes.delta(6000, 6050, (lo + hi) / 2, years, 0, 0, CALL);
+        assertThat(shipped.delta(6000, 6050, 20, NOON, CALL)).isCloseTo(expected, within(1e-6));
+        assertThat(shipped.delta(6000, 6050, 20, NOON, CALL)).isGreaterThan(shipped.delta(6000, 6100, 20, NOON, CALL));
+    }
 }

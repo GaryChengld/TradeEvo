@@ -64,4 +64,27 @@ class BlackScholesTest {
         assertThatThrownBy(() -> BlackScholes.price(42, 40, 0.2, Double.POSITIVE_INFINITY, 0, 0, CALL))
                 .hasMessageStartingWith("years:");
     }
+
+    @Test
+    void deltaMatchesClosedForm() {
+        double years = 60.0 / (252 * 390);
+        double d1 = (Math.log(5000.0 / 5050) + 0.15 * 0.15 / 2 * years) / (0.15 * Math.sqrt(years));
+        double call = BlackScholes.delta(5000, 5050, 0.15, years, 0, 0, CALL);
+        assertThat(call).isCloseTo(NormalDistribution.cdf(d1), within(1e-12));
+        assertThat(BlackScholes.delta(5000, 5050, 0.15, years, 0, 0, PUT)).isCloseTo(call - 1, within(1e-12));
+    }
+
+    @Test
+    void deltaAtExpiryIsZeroOrOne() {
+        assertThat(BlackScholes.delta(5000, 4990, 0.15, 0, 0, 0, CALL)).isEqualTo(1);
+        assertThat(BlackScholes.delta(5000, 5010, 0.15, 0, 0, 0, CALL)).isEqualTo(0);
+        assertThat(BlackScholes.delta(5000, 5010, 0.15, 0, 0, 0, PUT)).isEqualTo(-1);
+        assertThat(BlackScholes.delta(5000, 4990, 0.15, 0, 0, 0, PUT)).isEqualTo(0);
+    }
+
+    @Test
+    void deltaWithZeroSigmaIsForwardIntrinsicStep() {
+        assertThat(BlackScholes.delta(5000, 4990, 0, 0.01, 0, 0, CALL)).isEqualTo(1);
+        assertThat(BlackScholes.delta(5000, 5010, 0, 0.01, 0, 0, CALL)).isEqualTo(0);
+    }
 }

@@ -33,9 +33,23 @@ public final class ZeroDteOptionPricer {
         Inputs.requirePositive("vix", vix);
         Inputs.requireNonNull("type", type);
         double years = time.years(now);
-        double sigma = vix / 100 * multiplier(vix) * percentSkew(spx, strike) * timeTerm(now)
-                * zSkew(spx, strike, vix, years);
-        return BlackScholes.price(spx, strike, sigma, years, params.rate(), params.dividend(), type);
+        return BlackScholes.price(spx, strike, sigma(spx, strike, vix, now, years), years, params.rate(),
+                params.dividend(), type);
+    }
+
+    /** Black-Scholes delta with the same sigma as {@link #price}. */
+    public double delta(double spx, double strike, double vix, LocalTime now, OptionType type) {
+        Inputs.requirePositive("spx", spx);
+        Inputs.requirePositive("strike", strike);
+        Inputs.requirePositive("vix", vix);
+        Inputs.requireNonNull("type", type);
+        double years = time.years(now);
+        return BlackScholes.delta(spx, strike, sigma(spx, strike, vix, now, years), years, params.rate(),
+                params.dividend(), type);
+    }
+
+    private double sigma(double spx, double strike, double vix, LocalTime now, double years) {
+        return vix / 100 * multiplier(vix) * percentSkew(spx, strike) * timeTerm(now) * zSkew(spx, strike, vix, years);
     }
 
     private double multiplier(double vix) {

@@ -1,0 +1,110 @@
+package com.tradeevo.strategies.odtespx;
+
+import static com.tradeevo.strategies.odtespx.EvaluatorEntryTest.CLOSE;
+import static com.tradeevo.strategies.odtespx.EvaluatorEntryTest.evaluator;
+import static com.tradeevo.strategies.odtespx.EvaluatorEntryTest.rules;
+import static com.tradeevo.strategies.odtespx.OdteFixtures.candles;
+import static com.tradeevo.strategies.odtespx.OdteFixtures.flatDay;
+import static com.tradeevo.strategies.odtespx.OdteFixtures.parse;
+import static com.tradeevo.strategies.odtespx.OdteFixtures.t;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.junit.jupiter.api.Test;
+
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.tradeevo.pricing.SpreadDirection;
+
+class EvaluatorExitTest {
+
+    private static final String SETTINGS = "{'points':{'c':6,'p':2}}";
+    private static final TradingState HOLDING = new TradingState(
+            new TradingState.Position(SpreadDirection.BEAR_CALL, 6080, 6090, 1.00, t("10:00"), 1), 1);
+
+    private static Decision exit(ObjectNode day, String at, double mark) {
+        return evaluator(rules("", ""), SETTINGS, mark)
+                .evaluate(MarketView.at(parse(day), t(at), OdteFixtures.settings(SETTINGS), CLOSE), HOLDING);
+    }
+
+    @Test
+    void stopLossAtTwiceTheCredit() {
+        assertThat(exit(flatDay(), "12:00", 1.99).decision()).isEqualTo(Decision.HOLD);
+        Decision d = exit(flatDay(), "12:00", 2.00);
+        assertThat(d.decision()).isEqualTo(Decision.CLOSE);
+        assertThat(d.reason()).isEqualTo("STOP_LOSS");
+        assertThat(d.markPrice()).isEqualTo(2.00);
+        assertThat(d.side()).isEqualTo(SpreadDirection.BEAR_CALL);
+    }
+
+    @Test
+    void takeProfitAtTwentyFivePercentOfCredit() {
+        assertThat(exit(flatDay(), "12:00", 0.26).decision()).isEqualTo(Decision.HOLD);
+        assertThat(exit(flatDay(), "12:00", 0.25).reason()).isEqualTo("TAKE_PROFIT");
+    }
+
+    private static Decision exitWith(String at, double mark, String closeCondition) {
+        com.tradeevo.core.rule.RuleConfig close = new com.tradeevo.core.rule.RuleConfig("vix-spike", "Compare",
+                com.tradeevo.AppTestSupport.json(closeCondition), "CLOSE");
+        return evaluator(rules("", "", close), SETTINGS, mark)
+                .evaluate(MarketView.at(parse(flatDay()), t(at), OdteFixtures.settings(SETTINGS), CLOSE), HOLDING);
+    }
+
+    @Test
+    void closeRuleClosesAHeldSpread() {
+        Decision d = exitWith("12:00", 0.50, "{'field':'vix','operator':'>','value':10}");
+        assertThat(d.decision()).isEqualTo(Decision.CLOSE);
+        assertThat(d.reason()).isEqualTo("CLOSE_RULE: vix-spike");
+        assertThat(d.markPrice()).isEqualTo(0.50);
+        assertThat(d.ruleResults()).containsEntry("vix-spike", "TRUE");
+    }
+
+    @Test
+    void closeRuleThatDoesNotMatchHolds() {
+        assertThat(exitWith("12:00", 0.50, "{'field':'vix','operator':'>','value':50}").decision())
+                .isEqualTo(Decision.HOLD);
+    }
+
+    @Test
+    void stopLossComesBeforeACloseRule() {
+        assertThat(exitWith("12:00", 2.00, "{'field':'vix','operator':'>','value':10}").reason())
+                .isEqualTo("STOP_LOSS");
+    }
+
+    @Test
+    void afterExitByEveryExitIsATimeExit() {
+        assertThat(exit(flatDay(), "15:45", 2.00).reason()).isEqualTo("STOP_LOSS"); // at exitBy the order holds
+        assertThat(exit(flatDay(), "15:50", 2.00).reason()).isEqualTo("TIME");
+        assertThat(exit(flatDay(), "15:50", 0.10).reason()).isEqualTo("TIME");
+    }
+
+    @Test
+    void timeExitAtExitBy() {
+        assertThat(exit(flatDay(), "15:45", 0.50).reason()).isEqualTo("TIME");
+        assertThat(exit(flatDay(), "15:40", 0.50).decision()).isEqualTo(Decision.HOLD);
+    }
+
+    @Test
+    void holdsBetweenTheLimits() {
+        Decision d = exit(flatDay(), "12:00", 0.50);
+        assertThat(d.decision()).isEqualTo(Decision.HOLD);
+        assertThat(d.reason()).isNull();
+        assertThat(d.markPrice()).isEqualTo(0.50);
+        assertThat(d.callScore()).isEqualTo(6); // scores are still recorded while holding
+    }
+
+    @Test
+    void holdsWithoutACheckWhenSpxIsStale() {
+        ObjectNode day = flatDay();
+        candles(day).removeIf(c -> c.get("t").asText().compareTo("11:40") > 0);
+        Decision d = exit(day, "12:00", 3.00);
+        assertThat(d.decision()).isEqualTo(Decision.HOLD);
+        assertThat(d.reason()).isEqualTo("DATA_INSUFFICIENT: spx=STALE");
+        assertThat(d.markPrice()).isNull();
+    }
+
+    @Test
+    void holdsWhenThePriceIsInvalid() {
+        Decision d = exit(flatDay(), "12:00", Double.NaN);
+        assertThat(d.decision()).isEqualTo(Decision.HOLD);
+        assertThat(d.reason()).isEqualTo("INVALID_PRICE");
+    }
+}
