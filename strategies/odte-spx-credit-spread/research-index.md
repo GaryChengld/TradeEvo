@@ -21,6 +21,7 @@ that names the one it supersedes. This index only gains rows.
 | ID | Date | Reviewed | Decision | Response |
 |---|---|---|---|---|
 | [R001](reviews/R001-review-of-A001-A002.md) | 2026-11-29 | A001, A002, E001 | Approved with minor changes | Accepted; clean baseline (A003), E001 revised, D002 → SUSPECTED, D007 found |
+| [R002](reviews/R002-review-of-A003-and-E001.md) | 2026-11-29 | A003, E001 | Approved with minor clarifications | E001 implemented; E009 added with a window change; E004 to start with asymmetric errors |
 
 ## Diagnoses
 
@@ -41,7 +42,7 @@ accepted changes are combined, and the combination is re-run, because changes ca
 
 | ID | Hypothesis | Baseline | Candidate | Result |
 |---|---|---|---|---|
-| [E001](experiments/E001-vix-sanity-check.md) | Central VIX validation removes impossible values and changes only what depended on them | v1 | v2 | Proposed (revised after R001) |
+| [E001](experiments/E001-vix-sanity-check.md) | Central VIX validation removes impossible values and changes only what depended on them | v1 | v2 | Implemented; provisional run meets criteria 1–10 and 12; official run pending a commit |
 | E002 | `stopLossMultiple` 2.5 / 3.0 with take-profit fixed at 0.25 (C002, needs the user's decision) | v2 | v3a, v3b | Not started |
 | E003 | Ablation of the wall rules and positive gamma (C003) | v2 | v4a, v4b | Not started |
 | E004 | Pricing sensitivity: do the conclusions hold if model prices are ×0.6, ×0.8, ×1.2? (R001) | v2 | pricing scenarios | Not started |
@@ -49,9 +50,11 @@ accepted changes are combined, and the combination is re-run, because changes ca
 | E006 | `takeProfitFraction` alone, separate from E002 (R001) | v2 | v6 | Not started |
 | E007 | Ablation of the VIX confirmation rules (R001) | v2 | v7 | Not started |
 | E008 | Ablation of the ADD confirmation rules (R001) | v2 | v8 | Not started |
+| E009 | Entry persistence: `entryConfirmationSteps` 2; the 09:55 step may count as the first confirmation, so timing stays out of the test (R002, changed in its response) | v2 | v9 | Not started |
 
-Order after E001 (R001): diagnostic capability (no decision changes) → E004 → E005 → E002, E006 → E003, E007,
-E008 → regime research (D005).
+Order after E001 (R001, revised by R002): diagnostic capability (no decision changes) → E004 → E005 and E009
+(independently, each against v2) → E007, E008, E003 → regime research (D005) and strike selection → E002, E006.
+v2 becomes the official baseline only after E001's official run passes and the user approves it.
 
 ## Diagnostic capability (no change to trading decisions)
 

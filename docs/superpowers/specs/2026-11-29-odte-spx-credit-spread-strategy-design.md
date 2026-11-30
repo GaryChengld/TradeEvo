@@ -469,3 +469,19 @@ Decision evaluate(MarketSnapshot market, TradingState state, StrategyConfig conf
 - **到 `exitBy` 时离卖出行权价的距离**（第 10.1 节）按 `exitBy` 时能看到的 K 线（`t ≤ exitBy − 5`）计算，不管这笔交易什么时候平仓；字段改名为 `exitByDistanceEm`。原来用的是平仓前最后一根 K 线。
 - **`stepMinutes` 上限 390。** 1440 会让回测死循环；重放的时钟也改为按分钟计数，不再依赖 `LocalTime` 在午夜回绕。
 - **检验期的限制**写进第 12 节。
+
+## 20. 第 4 版改动（E001：集中校验 VIX，策略第 2 版）
+
+- **原因。** 采集程序有时把别的指数的值写进 `vix` 字段（例如 `vix 478, add 498, tick 492`）。原来只排除 ≤ 0 的值，`vixOpen` 也不检查（A001 D001、A003 D007）。
+- **做法。** 读文件时按顺序把当天每个 VIX 点（包括盘前的点）检查一次，只用这个点和它之前的点：
+  - 超出 `[vixMin, vixMax]`（默认 5–100）为 `OUT_OF_RANGE`；
+  - 和最近一个接受的值相差超过 `maxVixStepChange`（默认 0.5）为 `JUMP`；
+  - 紧接在 `JUMP` 之后、和它相差不超过 `maxVixStepChange` 的点为 `NEW_LEVEL`，从这个点起使用新水平，被拒绝的那个点仍然是拒绝；
+  - 其余为 `ACCEPTED`，当天第一个点只检查范围。
+  - 原始值保留。
+- **使用。** `vix`、`vixOpen`（带 `vixOpenTime`）、`vixChange`、`emDay`、选行权价和开平仓定价，都只用接受的点。最新的点被拒绝时，用上一个接受的点，按它自己的时间算新鲜度，超过 `maxVixAgeMinutes` 就是 `STALE`。`vixOpen` 当天不再改写。
+- **报告。**
+  - `details.vixRejections` 列出每个被拒绝的点，`dataQuality.vix.REJECTED` 统计跳过了被拒绝点的评估步数。
+  - 新增指标 `vixRejections`、`stepsUsingEarlierVix`、`holdStepsUsingEarlierVix`、`holdStepsDataInsufficient`。
+  - 假设里新增 `assumptions.vixValidation`。
+- **已知限制。** 当天没有盘前点时（147 天中有 6 天），范围内的错误首个值会被接受，并作为 `vixOpen`。

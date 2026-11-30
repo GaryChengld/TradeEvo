@@ -1,6 +1,6 @@
 {
   "id": "odte-spx-credit-spread",
-  "version": 1,
+  "version": 2,
   "description": "SPX 0DTE call/put credit spread, scored every 5 minutes",
   "strategyClass": "com.tradeevo.strategies.odtespx.OdteSpxCreditSpreadStrategy",
   "dataset": "rawdata",
@@ -13,6 +13,7 @@
     "takeProfitFraction": 0.25, "stopLossMultiple": 2.0,
     "slippage": 0.05, "commission": 0,
     "maxSpxAgeMinutes": 10, "maxVixAgeMinutes": 10, "maxAddAgeMinutes": 10,
+    "vixMin": 5, "vixMax": 100, "maxVixStepChange": 0.5,
     "trace": true,
     "points": {
       "call-below-vwap": 2, "call-up-exhaustion": 2, "call-vix-rising": 1, "call-add-weak": 1,

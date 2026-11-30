@@ -93,6 +93,41 @@ Reject or revise the implementation if:
 - unrelated strategy behavior changes;
 - the result cannot be reproduced from the recorded config, dataset and commit.
 
+## Implementation status (2026-11-29, after R002)
+
+Implemented in `VixValidation` (checked in `DayData.parse`), `MarketView` (validated `vix`, `vixOpen`,
+`vixOpenTime`, `vixChange`, `emDay`), settings `vixMin` 5, `vixMax` 100 and `maxVixStepChange` 0.5, and config
+version 2. Tests: `VixValidationTest` (14), plus new cases in `MarketViewTest`, `EvaluatorExitTest`,
+`OdteSettingsTest` and `OdteSpxCreditSpreadStrategyTest`. Full suite green (core 63, app 203).
+
+Decision on R002 4.2: `vixOpen` is the first accepted point at or after 09:30 and is never rewritten. Pre-market
+points make this a checked value on 141 of 147 days.
+
+**Provisional run** (uncommitted engine, kept outside the results folder:
+`scratchpad/v2/20261130-035604-7eff5d54.json`) against the v1 baseline `20261130-033108-8ec0c9cf`:
+
+- 29 points rejected (27 `OUT_OF_RANGE`, 2 `JUMP`, 0 `NEW_LEVEL`); every known anomaly is among them, and all 29
+  are implausible (66 or more, 1.0, or negative).
+- Changed trades, each traced to the change:
+
+  | Day | v1 | v2 | Why |
+  |---|---|---|---|
+  | 05-04 | PUT, TAKE_PROFIT 10:30, +45.8 | PUT, STOP_LOSS 11:20, −84.6 | the 1.0 print no longer fakes a take-profit |
+  | 06-23 | PUT, STOP_LOSS 10:25, −307.1 | PUT, TAKE_PROFIT 12:30, +40.4 | the 154 print no longer fakes a stop-loss |
+  | 06-29 | CALL, TAKE_PROFIT 10:20, +52.8 | CALL, TAKE_PROFIT 10:15, +61.5 | at 10:15 VIX was −240: v1 held unpriced (INVALID), v2 prices at the 10:10 value (age 5) |
+  | 07-02 | PUT entered 10:05, −129.0 | PUT entered 10:00, −123.9 | at 10:00 VIX was −63: v1 blocked the entry, v2 uses the 09:55 value |
+  | 07-07 | no trade | CALL 10:05, TAKE_PROFIT, +49.6 | `vixOpen` is 15.87 instead of 483, so the VIX and exhaustion rules work and the call score reaches 5 |
+
+- Changed steps are on the days with a rejected point only, most of them on 05-29, 06-25 and 07-07 (whole days of
+  corrected `vixChange` and `emDay`) and on the 05-04 and 06-23 trade paths.
+- Holding: 4 hold steps used an earlier VIX, and 0 held for missing data. No TIME_LATE, SETTLED_AT_CLOSE or
+  unresolved trades.
+- For information only (not a criterion): 111 trades, net +286 (v1 +6), profit factor 1.10, maximum loss −190
+  (v1 −307), maximum drawdown 1,058 (v1 1,385).
+
+Criteria 1–10 and 12 are met by the provisional run. Criterion 11 (official run from a committed engine) is
+pending: the code must be committed first, then the run repeated into the results folder and analyzed as A004.
+
 ## Result
 
-Pending.
+Pending (official run).

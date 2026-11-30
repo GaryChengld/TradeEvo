@@ -44,6 +44,8 @@ public class OdteSpxCreditSpreadStrategy implements Strategy {
 
     static final List<String> ACTIONS = List.of(GATE, SCORE_CALL, SCORE_PUT, SCORE_BOTH, CLOSE);
     static final Set<String> SCORE_ACTIONS = Set.of(SCORE_CALL, SCORE_PUT, SCORE_BOTH);
+    /** Steps whose latest VIX point was rejected, so an earlier value (or none) was used (E001). */
+    private static final String REJECTED = "REJECTED";
 
     private final SpreadPricers pricers;
 
@@ -124,7 +126,7 @@ public class OdteSpxCreditSpreadStrategy implements Strategy {
                     + context.data().size());
         }
         DataFile file = context.data().get(0);
-        DayData day = DayData.parse(file.date(), file.content());
+        DayData day = DayData.parse(file.date(), file.content(), s.vixLimits());
         if (day.positionsError() != null) {
             throw new IllegalArgumentException(day.positionsError());
         }
@@ -188,15 +190,27 @@ public class OdteSpxCreditSpreadStrategy implements Strategy {
             }
             quality.put(item, counts);
         }
+        quality.get("vix").put(REJECTED, 0);
+        ArrayNode vixRejections = JsonNodeFactory.instance.arrayNode();
         List<Trade> allTrades = new ArrayList<>();
         for (DataFile file : context.data()) {
-            DayData day = DayData.parse(file.date(), file.content());
+            DayData day = DayData.parse(file.date(), file.content(), s.vixLimits());
             DayResult result = replay.replay(day);
             days.add(result);
             if (result.dataError() != null) {
                 warnings.add(file.label() + ": skipped, " + result.dataError());
                 dataErrors.addObject().put("date", file.label()).put("error", result.dataError());
                 continue;
+            }
+            for (DayData.Point p : day.history()) {
+                if (p.vix() != null && !p.vixUsable()) {
+                    ObjectNode row = vixRejections.addObject();
+                    row.put("date", day.date() == null ? file.label() : day.date().toString());
+                    row.put("time", p.time().format(OdteSettings.HH_MM));
+                    row.put("value", p.vix());
+                    row.put("reference", p.vixReference());
+                    row.put("reason", p.vixCheck().name());
+                }
             }
             result.trades().forEach(t -> trades.add(ResultJson.trade(t)));
             allTrades.addAll(result.trades());
@@ -205,6 +219,9 @@ public class OdteSpxCreditSpreadStrategy implements Strategy {
                 d.quality().forEach((item, status) -> {
                     String q = String.valueOf(((Map<?, ?>) status).get("status"));
                     quality.get(item).computeIfPresent(q, (k, v) -> v + 1);
+                    if (((Map<?, ?>) status).containsKey("rejected")) {
+                        quality.get(item).computeIfPresent(REJECTED, (k, v) -> v + 1);
+                    }
                 });
                 if (s.trace()) {
                     trace.add(ResultJson.trace(d, day.date()));
@@ -223,10 +240,13 @@ public class OdteSpxCreditSpreadStrategy implements Strategy {
         details.set("dataErrors", dataErrors);
         details.set("dataQuality", ResultJson.qualityCounts(quality));
         details.set("realTrades", realTrades);
+        details.set("vixRejections", vixRejections);
         if (s.trace()) {
             details.set("trace", trace);
         }
-        return new StrategyResult(BacktestMetrics.of(days), details, warnings, assumptions);
+        Map<String, Number> metrics = BacktestMetrics.of(days);
+        metrics.put("vixRejections", vixRejections.size());
+        return new StrategyResult(metrics, details, warnings, assumptions);
     }
 
     /** Design §11: the strategy's view at each real entry minute, assuming no position, and the model's price. */

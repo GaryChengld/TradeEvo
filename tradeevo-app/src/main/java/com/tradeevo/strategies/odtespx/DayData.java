@@ -28,8 +28,27 @@ record DayData(LocalDate date, List<Candle> candles, List<Point> history, Gex ge
     record Candle(LocalTime t, double o, double h, double l, double c, double vwap) {
     }
 
-    /** A history point; a field is null when it is absent, null or not a number. */
-    record Point(LocalTime time, Double vix, Double add) {
+    /**
+     * A history point; a field is null when it is absent, null or not a number.
+     *
+     * @param vix          the raw VIX value, kept even when rejected
+     * @param vixCheck     the VIX validation result; null when the point has no VIX
+     * @param vixReference the last accepted VIX this point was compared with; null for the first value of the day
+     */
+    record Point(LocalTime time, Double vix, Double add, VixValidation.Check vixCheck, Double vixReference) {
+
+        Point(LocalTime time, Double vix, Double add) {
+            this(time, vix, add, null, null);
+        }
+
+        Point withCheck(VixValidation.Check check, Double reference) {
+            return new Point(time, vix, add, check, reference);
+        }
+
+        /** True when the point has a VIX value that passed validation. */
+        boolean vixUsable() {
+            return vixCheck != null && vixCheck.usable();
+        }
     }
 
     record Gex(Double callWall, Double putWall, String regimeText, OffsetDateTime timestamp) {
@@ -88,7 +107,13 @@ record DayData(LocalDate date, List<Candle> candles, List<Point> history, Gex ge
                 .findFirst();
     }
 
+    /** Parses with the default VIX limits. */
     static DayData parse(LocalDate date, JsonNode content) {
+        return parse(date, content, VixValidation.Limits.DEFAULT);
+    }
+
+    /** Parses the file and validates every VIX point once ({@link VixValidation}). */
+    static DayData parse(LocalDate date, JsonNode content, VixValidation.Limits vixLimits) {
         if (date == null) {
             date = topLevelDate(content);
         }
@@ -134,7 +159,8 @@ record DayData(LocalDate date, List<Candle> candles, List<Point> history, Gex ge
         }
         List<String> positionErrors = new ArrayList<>();
         List<RealPosition> positions = positions(content.path("positions"), positionErrors);
-        return new DayData(date, List.copyOf(candles), List.copyOf(history), gex(content.get("market_summary")),
+        return new DayData(date, List.copyOf(candles), VixValidation.apply(history, vixLimits),
+                gex(content.get("market_summary")),
                 positions, errors.isEmpty() ? null : errors.get(0),
                 positionErrors.isEmpty() ? null : positionErrors.get(0));
     }

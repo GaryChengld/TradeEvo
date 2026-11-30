@@ -241,5 +241,32 @@ class OdteSpxCreditSpreadStrategyTest {
         assertThat(a.get("commission").asDouble()).isZero();
         assertThat(a.get("commissionUnit").asText()).isEqualTo("per contract per leg per fill");
         assertThat(a.get("prices").asText()).isEqualTo("model estimates, not real fills");
+        assertThat(a.at("/vixValidation/vixMin").asDouble()).isEqualTo(5);
+        assertThat(a.at("/vixValidation/vixMax").asDouble()).isEqualTo(100);
+        assertThat(a.at("/vixValidation/maxVixStepChange").asDouble()).isEqualTo(0.5);
+    }
+
+    @Test
+    void backtestListsEveryRejectedVixPointAndCountsTheStepsThatSkippedOne() {
+        ObjectNode day = flatDay();
+        for (JsonNode p : history(day)) {
+            if (p.get("time").asText().equals("12:00")) {
+                ((ObjectNode) p).put("vix", 493.0);
+            }
+        }
+        RunRecord r = ENGINE.run(example(null, true), List.of(new DataFile(LocalDate.of(2026, 4, 2), day)),
+                RunMode.BACKTEST, LocalDate.of(2026, 4, 2), LocalDate.of(2026, 4, 2));
+        assertThat(r.status()).as(r.error()).isEqualTo(RunStatus.COMPLETED);
+        JsonNode d = r.details();
+        assertThat(d.get("vixRejections")).hasSize(1);
+        assertThat(d.at("/vixRejections/0/date").asText()).isEqualTo("2026-04-02");
+        assertThat(d.at("/vixRejections/0/time").asText()).isEqualTo("12:00");
+        assertThat(d.at("/vixRejections/0/value").asDouble()).isEqualTo(493.0);
+        assertThat(d.at("/vixRejections/0/reference").asDouble()).isEqualTo(20.0);
+        assertThat(d.at("/vixRejections/0/reason").asText()).isEqualTo("OUT_OF_RANGE");
+        assertThat(d.at("/dataQuality/vix/REJECTED").asInt()).isEqualTo(1); // only the 12:00 step skips it
+        assertThat(r.metrics().get("vixRejections").intValue()).isEqualTo(1);
+        assertThat(r.metrics().get("stepsUsingEarlierVix").intValue()).isEqualTo(1);
+        assertThat(r.metrics()).containsKeys("holdStepsUsingEarlierVix", "holdStepsDataInsufficient");
     }
 }

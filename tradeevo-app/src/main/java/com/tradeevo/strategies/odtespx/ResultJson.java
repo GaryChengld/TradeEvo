@@ -72,6 +72,14 @@ final class ResultJson {
         freshness.put("maxSpxAgeMinutes", s.maxSpxAgeMinutes());
         freshness.put("maxVixAgeMinutes", s.maxVixAgeMinutes());
         freshness.put("maxAddAgeMinutes", s.maxAddAgeMinutes());
+        ObjectNode vix = a.putObject("vixValidation");
+        vix.put("vixMin", s.vixMin());
+        vix.put("vixMax", s.vixMax());
+        vix.put("maxVixStepChange", s.maxVixStepChange());
+        vix.put("rule", "each point checked once against itself and earlier points; outside [vixMin, vixMax] or a "
+                + "jump beyond maxVixStepChange from the last accepted value is rejected; a jump is accepted as a new "
+                + "level when the next point agrees with it; rejected points are skipped, and the last accepted value "
+                + "keeps its own age");
         a.put("settlement", "intrinsic value at the day's last candle close when a spread cannot be priced again");
         return a;
     }

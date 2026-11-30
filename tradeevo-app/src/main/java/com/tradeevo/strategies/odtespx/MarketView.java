@@ -28,6 +28,8 @@ final class MarketView {
     private final List<Point> points;
     private final DataPoint spx;
     private final DataPoint vix;
+    /** The latest rejected VIX point newer than the one used, or null: the step is using an earlier value. */
+    private final Point vixRejectedAfterSource;
     private final DataPoint add;
     private final boolean gexUsable;
     private final Quality walls;
@@ -42,8 +44,9 @@ final class MarketView {
         this.points = day.history().stream().filter(p -> !p.time().isAfter(t)).toList();
         this.spx = candles.isEmpty() ? DataPoint.MISSING
                 : status(candles.getLast().c(), candles.getLast().t(), s.maxSpxAgeMinutes(), true);
-        this.vix = latest(true, s.maxVixAgeMinutes());
-        this.add = latest(false, s.maxAddAgeMinutes());
+        this.vix = latestVix(s.maxVixAgeMinutes());
+        this.vixRejectedAfterSource = rejectedAfter(vix.sourceTime());
+        this.add = latestAdd(s.maxAddAgeMinutes());
         Gex gex = day.gex();
         this.gexUsable = gex.timestamp() != null && day.date() != null && published(gex);
         this.walls = gexUsable && gex.callWall() != null && gex.putWall() != null ? Quality.VALID : Quality.MISSING;
@@ -59,11 +62,37 @@ final class MarketView {
         return local.toLocalDate().equals(day.date()) && !local.toLocalTime().isAfter(t);
     }
 
-    private DataPoint latest(boolean vixField, int maxAge) {
+    /**
+     * The latest validated VIX at or before T. Rejected points are skipped (E001), and the value used keeps its own
+     * time, so it turns STALE when it gets older than {@code maxAge}.
+     */
+    private DataPoint latestVix(int maxAge) {
         for (int i = points.size() - 1; i >= 0; i--) {
-            Double v = vixField ? points.get(i).vix() : points.get(i).add();
+            if (points.get(i).vixUsable()) {
+                return status(points.get(i).vix(), points.get(i).time(), maxAge, true);
+            }
+        }
+        return DataPoint.MISSING;
+    }
+
+    private Point rejectedAfter(LocalTime source) {
+        for (int i = points.size() - 1; i >= 0; i--) {
+            Point p = points.get(i);
+            if (source != null && !p.time().isAfter(source)) {
+                return null;
+            }
+            if (p.vix() != null && !p.vixUsable()) {
+                return p;
+            }
+        }
+        return null;
+    }
+
+    private DataPoint latestAdd(int maxAge) {
+        for (int i = points.size() - 1; i >= 0; i--) {
+            Double v = points.get(i).add();
             if (v != null) {
-                return status(v, points.get(i).time(), maxAge, vixField);
+                return status(v, points.get(i).time(), maxAge, false);
             }
         }
         return DataPoint.MISSING;
@@ -83,10 +112,14 @@ final class MarketView {
     private void computeFacts(LocalTime close) {
         facts.put("time", t.format(OdteSettings.HH_MM));
         facts.put("minutesToClose", (double) Math.max(0, Duration.between(t, close).toMinutes()));
-        Double vixOpen = points.stream().filter(p -> !p.time().isBefore(OPEN) && p.vix() != null)
-                .map(Point::vix).findFirst().orElse(null);
-        if (vixOpen != null && vixOpen > 0) {
+        // The first validated point at or after the open, with its own time. It is never rewritten later in the day,
+        // even when the VIX reference moves to a new level (E001).
+        Point opening = points.stream().filter(p -> !p.time().isBefore(OPEN) && p.vixUsable()).findFirst()
+                .orElse(null);
+        Double vixOpen = opening == null ? null : opening.vix();
+        if (opening != null) {
             facts.put("vixOpen", vixOpen);
+            facts.put("vixOpenTime", opening.time().format(OdteSettings.HH_MM));
         }
         if (spx.valid()) {
             Candle last = candles.getLast();
@@ -124,7 +157,7 @@ final class MarketView {
             facts.put("dayLow", low.l());
             facts.put("minutesSinceHigh", (double) Duration.between(high.t(), last.t()).toMinutes());
             facts.put("minutesSinceLow", (double) Duration.between(low.t(), last.t()).toMinutes());
-            if (vixOpen != null && vixOpen > 0 && open > 0) {
+            if (vixOpen != null && open > 0) {
                 double em = open * vixOpen / 100 * Math.sqrt(390.0 / (252 * 390));
                 facts.put("emDay", em);
                 facts.put("rallyFromLowEm", (price - low.l()) / em);
@@ -186,6 +219,11 @@ final class MarketView {
         return add;
     }
 
+    /** True when the latest VIX point at or before T was rejected, so an earlier value (or none) is used. */
+    boolean usingEarlierVix() {
+        return vixRejectedAfterSource != null;
+    }
+
     Quality walls() {
         return walls;
     }
@@ -215,7 +253,12 @@ final class MarketView {
     Map<String, Object> qualityReport() {
         Map<String, Object> report = new LinkedHashMap<>();
         report.put("spx", item(spx));
-        report.put("vix", item(vix));
+        Map<String, Object> vixItem = item(vix);
+        if (vixRejectedAfterSource != null) {
+            vixItem.put("rejected", Map.of("time", vixRejectedAfterSource.time().format(OdteSettings.HH_MM),
+                    "value", vixRejectedAfterSource.vix(), "reason", vixRejectedAfterSource.vixCheck().name()));
+        }
+        report.put("vix", vixItem);
         report.put("add", item(add));
         report.put("walls", Map.of("status", walls.name()));
         return report;

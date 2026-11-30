@@ -68,7 +68,34 @@ At evaluation time T, the strategy may use only the following:
 
 **Freshness.** Each required input records when its value was produced. A value older than
 `maxSpxAgeMinutes`, `maxVixAgeMinutes` or `maxAddAgeMinutes` (default 10) is `STALE`. Every input has one of
-four statuses: `VALID`, `MISSING`, `STALE` or `INVALID` (not a finite number, or SPX/VIX ≤ 0).
+four statuses: `VALID`, `MISSING`, `STALE` or `INVALID` (not a finite number, or SPX ≤ 0).
+
+### VIX validation (version 2)
+
+The collector sometimes writes another index's value into the `vix` field (for example
+`vix 478, add 498, tick 492`). Every VIX point of the day, pre-market points included, is checked once, in file
+order, against itself and earlier points only:
+
+| Check | Condition |
+|---|---|
+| `OUT_OF_RANGE` | below `vixMin` (5) or above `vixMax` (100) |
+| `JUMP` | more than `maxVixStepChange` (0.5, that is 50%) away from the last accepted value |
+| `NEW_LEVEL` | an in-range point within `maxVixStepChange` of the jump just before it: the jump is real, and the new level is used from this point on. The jump point itself stays rejected |
+| `ACCEPTED` | everything else; the first point of the day is checked against the range only |
+
+Rejected points keep their raw value and are listed in `details.vixRejections`. Every VIX-derived value uses only
+accepted points:
+- `vix` is the latest accepted point, with its own age, so it turns `STALE` after `maxVixAgeMinutes`;
+- `vixOpen` is the first accepted point at or after 09:30, with its time in `vixOpenTime`;
+- `vixChange` and `emDay` come from those, and strikes and prices use the same `vix`.
+
+A check never changes when later points arrive, and `vixOpen` is never rewritten later in the day. Known limit: on
+a day without pre-market points (6 of 147 days), an in-range bad first point would be accepted and would stay
+`vixOpen`.
+
+When a step's latest VIX point was rejected, the step's VIX quality says so (`"rejected": {time, value, reason}`).
+With a position open, the spread is then priced at the last accepted VIX, or held as
+`DATA_INSUFFICIENT: vix=STALE` if that value is too old.
 
 **Data errors.** If a day has duplicate or out-of-order candle or intraday times, it is skipped and reported.
 In the 2026 data this applies to 04-01 and 04-02. Times written as `9:30` or with a full-width colon (`09：35`)
@@ -86,7 +113,7 @@ These are the field names the JSON rules refer to.
 | `dayHigh`, `dayLow`, `minutesSinceHigh`, `minutesSinceLow` | Extremes so far, and minutes since each was set |
 | `emDay` | Expected daily move at the open: spxOpen × vixOpen/100 × √(1/252) |
 | `rallyFromLowEm`, `dropFromHighEm` | (spx − dayLow) / emDay and (dayHigh − spx) / emDay |
-| `vix`, `vixOpen`, `vixChange` | Latest VIX, first VIX at or after 09:30, and the difference |
+| `vix`, `vixOpen`, `vixOpenTime`, `vixChange` | Latest accepted VIX, first accepted VIX at or after 09:30 and its time, and the difference |
 | `add`, `addChange30m` | Latest NYSE ADD, and its change over 30 minutes |
 | `callWall`, `putWall`, `distCallWallPts`, `distPutWallPts` | GEX walls and the SPX distance to each |
 | `gammaRegime` | `positive`, `negative` or `mixed`, normalized from the free-text `gamma_regime` |
@@ -192,6 +219,8 @@ After `exitBy` (when the spread could not be priced at `exitBy`), every exit is 
 | `stopLossMultiple` | 2.0 | > 1 |
 | `slippage`, `commission` | 0.05, 0 | ≥ 0 |
 | `maxSpxAgeMinutes`, `maxVixAgeMinutes`, `maxAddAgeMinutes` | 10 | > 0 |
+| `vixMin`, `vixMax` | 5, 100 | vixMin > 0, vixMax > vixMin. Data validation, not a trading parameter: do not tune it on P&L |
+| `maxVixStepChange` | 0.5 | > 0 |
 | `trace` | false (true in this config) | Record every evaluation step |
 | `points` | (see the score table) | One entry for each SCORE rule, and no others |
 | `pricing` | (shared model) | Optional pricing model overrides |
@@ -207,13 +236,18 @@ Unknown settings keys are rejected.
 - Each trade's MAE and MFE.
 - Price-free signal checks: how often the short strike was breached, and the distance to the short strike at
   `exitBy`, in expected-move units.
+- VIX validation: `vixRejections` (rejected points), `stepsUsingEarlierVix` (steps whose latest VIX point was
+  rejected), `holdStepsUsingEarlierVix` (those with a position open) and `holdStepsDataInsufficient` (steps that
+  held a position because an input was missing or stale).
 
 **Groups:** results are grouped by entry score, entry hour, VIX band and side.
 
 **Details:**
 - Every trade, with its score items and data sources.
 - A one-line summary per day: best scores, whether it opened, and the main reason for not opening.
-- A data-quality report.
+- A data-quality report; `dataQuality.vix.REJECTED` counts the steps that skipped a rejected VIX point.
+- `vixRejections`: every rejected VIX point with its date, time, raw value, the reference it was compared with,
+  and the reason.
 - The assumptions: pricing parameters, slippage, commission unit and data-timing rules.
 - The trace, when enabled.
 

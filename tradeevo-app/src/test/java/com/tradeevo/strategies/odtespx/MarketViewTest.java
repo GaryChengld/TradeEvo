@@ -63,6 +63,92 @@ class MarketViewTest {
         assertThat(v.requiredForEntryValid()).isFalse();
     }
 
+    // --- E001: VIX facts come from validated points only ----------------------------------------
+
+    private static ObjectNode spxDay() {
+        ObjectNode day = day();
+        OdteFixtures.flatCandles(day, "09:35", "11:00", 6000);
+        return day;
+    }
+
+    @Test
+    void vixOpenIsTheFirstUsablePointAfterTheOpenWithItsOwnTime() {
+        // 2026-06-25: 478 at 09:35 written over the opening VIX
+        ObjectNode day = spxDay();
+        point(day, "09:15", 17.88, null);
+        point(day, "09:35", 478.0, 498.0);
+        point(day, "09:55", 18.16, 869.0);
+        point(day, "10:00", 18.8, 855.0);
+        java.util.Map<String, Object> f = view(day, "10:00").facts();
+        assertThat(f.get("vixOpen")).isEqualTo(18.16);
+        assertThat(f.get("vixOpenTime")).isEqualTo("09:55");
+        assertThat((Double) f.get("vixChange")).isCloseTo(18.8 - 18.16, within(1e-9));
+        double em = 6000 * 18.16 / 100 * Math.sqrt(1.0 / 252);
+        assertThat((Double) f.get("emDay")).isCloseTo(em, within(1e-9));
+    }
+
+    @Test
+    void aNegativeOpeningVixGivesNoVixChangeFromIt() {
+        // 2026-05-29: -417 at 09:30
+        ObjectNode day = spxDay();
+        point(day, "09:30", -417.0, -487.0);
+        point(day, "09:35", 15.7, -357.0);
+        point(day, "10:00", 15.59, -300.0);
+        java.util.Map<String, Object> f = view(day, "10:00").facts();
+        assertThat(f.get("vixOpen")).isEqualTo(15.7);
+        assertThat((Double) f.get("vixChange")).isCloseTo(15.59 - 15.7, within(1e-9));
+    }
+
+    @Test
+    void withoutAUsableOpeningVixThereIsNoVixChangeOrDayMove() {
+        ObjectNode day = spxDay();
+        point(day, "09:30", -417.0, 1.0);
+        point(day, "09:35", 478.0, 1.0);
+        java.util.Map<String, Object> f = view(day, "09:40").facts();
+        assertThat(f).doesNotContainKeys("vixOpen", "vixOpenTime", "vixChange", "emDay", "rallyFromLowEm");
+        assertThat(view(day, "09:40").vix().status()).isEqualTo(Quality.MISSING);
+    }
+
+    @Test
+    void anInRangeBadFirstPointStaysTheOpeningVix() {
+        // Documented limitation: with no earlier point to compare with, 45.0 is accepted, and the later re-anchor does
+        // not rewrite vixOpen. The current VIX follows the new level.
+        ObjectNode day = spxDay();
+        point(day, "09:30", 45.0, 1.0);
+        point(day, "09:35", 18.0, 1.0);
+        point(day, "09:40", 18.2, 1.0);
+        MarketView v = view(day, "09:40");
+        assertThat(v.facts().get("vixOpen")).isEqualTo(45.0);
+        assertThat(v.facts().get("vixOpenTime")).isEqualTo("09:30");
+        assertThat(v.vix().value()).isEqualTo(18.2);
+    }
+
+    @Test
+    void aRejectedLatestVixUsesTheEarlierAcceptedValueWithItsOwnAge() {
+        // 2026-06-23 10:25: 154 while a put was open
+        ObjectNode day = spxDay();
+        point(day, "10:15", 19.49, 88.0);
+        point(day, "10:25", 154.0, 159.0);
+        MarketView v = view(day, "10:25");
+        assertThat(v.vix().status()).isEqualTo(Quality.VALID);
+        assertThat(v.vix().value()).isEqualTo(19.49);
+        assertThat(v.vix().sourceTime()).isEqualTo(t("10:15"));
+        assertThat(v.facts().get("vix")).isEqualTo(19.49);
+        assertThat(v.qualityReport().get("vix")).isEqualTo(java.util.Map.of("status", "VALID", "ageMinutes", 10L,
+                "rejected", java.util.Map.of("time", "10:25", "value", 154.0, "reason", "OUT_OF_RANGE")));
+        assertThat(view(day, "10:26").vix().status()).isEqualTo(Quality.STALE);
+        assertThat(v.add().value()).isEqualTo(159.0);
+    }
+
+    @Test
+    void anAcceptedLatestVixReportsNoRejection() {
+        ObjectNode day = spxDay();
+        point(day, "10:15", 154.0, 1.0);
+        point(day, "10:20", 19.5, 1.0);
+        assertThat(view(day, "10:20").qualityReport().get("vix"))
+                .isEqualTo(java.util.Map.of("status", "VALID", "ageMinutes", 0L));
+    }
+
     @Test
     void nonPositiveSpxIsInvalid() {
         ObjectNode day = day();

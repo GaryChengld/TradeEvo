@@ -15,6 +15,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 /**
  * The {@code settings} of an ODTE-SPX credit spread config, with defaults applied. See the design doc §9 and §8.5.
  *
+ * @param vixMin           lowest plausible VIX; lower points are rejected (E001)
+ * @param vixMax           highest plausible VIX; higher points are rejected
+ * @param maxVixStepChange largest relative change from the last accepted VIX before a point counts as a jump
  * @param pricing the {@code pricing} block handed to {@code SpreadPricers}; null for the default model
  * @param asOf    evaluation time for a real-time request; null to take it from the data
  */
@@ -22,8 +25,9 @@ public record OdteSettings(
         LocalTime entryStart, LocalTime entryEnd, LocalTime exitBy, int stepMinutes, int maxEntriesPerDay,
         int scoreThreshold, double shortDelta, double width, double strikeStep, double minCredit,
         boolean enforceMinCredit, double takeProfitFraction, double stopLossMultiple, double slippage,
-        double commission, int maxSpxAgeMinutes, int maxVixAgeMinutes, int maxAddAgeMinutes, boolean trace,
-        Map<String, Integer> points, JsonNode pricing, LocalTime asOf) {
+        double commission, int maxSpxAgeMinutes, int maxVixAgeMinutes, int maxAddAgeMinutes, double vixMin,
+        double vixMax, double maxVixStepChange, boolean trace, Map<String, Integer> points, JsonNode pricing,
+        LocalTime asOf) {
 
     static final DateTimeFormatter HH_MM = DateTimeFormatter.ofPattern("HH:mm");
     /** One regular session, 09:30 to 16:00; a longer step would skip the whole day. */
@@ -33,7 +37,7 @@ public record OdteSettings(
     private static final Set<String> KEYS = Set.of("entryStart", "entryEnd", "exitBy", "stepMinutes",
             "maxEntriesPerDay", "scoreThreshold", "shortDelta", "width", "strikeStep", "minCredit", "enforceMinCredit",
             "takeProfitFraction", "stopLossMultiple", "slippage", "commission", "maxSpxAgeMinutes", "maxVixAgeMinutes",
-            "maxAddAgeMinutes", "trace", "points", "pricing", "asOf");
+            "maxAddAgeMinutes", "vixMin", "vixMax", "maxVixStepChange", "trace", "points", "pricing", "asOf");
 
     public OdteSettings {
         points = Collections.unmodifiableMap(new LinkedHashMap<>(points));
@@ -52,9 +56,18 @@ public record OdteSettings(
                 s.path("takeProfitFraction").asDouble(0.25), s.path("stopLossMultiple").asDouble(2.0),
                 s.path("slippage").asDouble(0.05), s.path("commission").asDouble(0),
                 s.path("maxSpxAgeMinutes").asInt(10), s.path("maxVixAgeMinutes").asInt(10),
-                s.path("maxAddAgeMinutes").asInt(10), s.path("trace").asBoolean(false), points,
+                s.path("maxAddAgeMinutes").asInt(10),
+                s.path("vixMin").asDouble(VixValidation.Limits.DEFAULT.min()),
+                s.path("vixMax").asDouble(VixValidation.Limits.DEFAULT.max()),
+                s.path("maxVixStepChange").asDouble(VixValidation.Limits.DEFAULT.maxStepChange()),
+                s.path("trace").asBoolean(false), points,
                 pricing == null || pricing.isNull() ? null : pricing.deepCopy(),
                 s.hasNonNull("asOf") ? LocalTime.parse(s.get("asOf").asText(), HH_MM) : null);
+    }
+
+    /** The VIX validation limits (E001). */
+    VixValidation.Limits vixLimits() {
+        return new VixValidation.Limits(vixMin, vixMax, maxVixStepChange);
     }
 
     private static LocalTime time(JsonNode s, String key, String fallback) {
@@ -139,6 +152,13 @@ public record OdteSettings(
                 errors.add("settings." + key + ": must be >= 0");
             }
         }
+        Double vixMin = positive(s, "vixMin", errors);
+        Double vixMax = number(s, "vixMax", errors);
+        double min = vixMin != null ? vixMin : VixValidation.Limits.DEFAULT.min();
+        if (vixMax != null && vixMax <= min) {
+            errors.add("settings.vixMax: must be > vixMin (" + format(min) + ")");
+        }
+        positive(s, "maxVixStepChange", errors);
         for (String key : List.of("enforceMinCredit", "trace")) {
             JsonNode v = s.get(key);
             if (v != null && !v.isNull() && !v.isBoolean()) {

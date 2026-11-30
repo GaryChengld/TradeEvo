@@ -28,7 +28,22 @@ final class BacktestMetrics {
         List<Trade> trades = new ArrayList<>();
         int dataErrors = 0;
         long insufficient = 0;
+        long earlierVix = 0;
+        long holdEarlierVix = 0;
+        long holdInsufficient = 0;
         for (DayResult d : days) {
+            for (Decision x : d.trace()) {
+                boolean holding = Decision.HOLD.equals(x.decision()) || Decision.CLOSE.equals(x.decision());
+                Object vix = x.quality() == null ? null : x.quality().get("vix");
+                if (vix instanceof Map<?, ?> m && m.containsKey("rejected")) {
+                    earlierVix++;
+                    holdEarlierVix += holding ? 1 : 0;
+                }
+                if (Decision.HOLD.equals(x.decision()) && x.reason() != null
+                        && x.reason().startsWith("DATA_INSUFFICIENT")) {
+                    holdInsufficient++;
+                }
+            }
             trades.addAll(d.trades());
             if (d.dataError() != null) {
                 dataErrors++;
@@ -91,6 +106,9 @@ final class BacktestMetrics {
         m.put("daysWithDataErrors", dataErrors);
         m.put("entriesBelowMinCredit", (int) trades.stream().filter(Trade::belowMinCredit).count());
         m.put("stepsDataInsufficient", insufficient);
+        m.put("stepsUsingEarlierVix", earlierVix);
+        m.put("holdStepsUsingEarlierVix", holdEarlierVix);
+        m.put("holdStepsDataInsufficient", holdInsufficient);
         return m;
     }
 

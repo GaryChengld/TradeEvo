@@ -42,6 +42,7 @@ class OdteSettingsTest {
         assertThat(s.slippage()).isEqualTo(0.05);
         assertThat(s.commission()).isEqualTo(0);
         assertThat(s.maxSpxAgeMinutes()).isEqualTo(10);
+        assertThat(s.vixLimits()).isEqualTo(new VixValidation.Limits(5, 100, 0.5));
         assertThat(s.trace()).isFalse();
         assertThat(s.asOf()).isNull();
         assertThat(OdteSettings.errors(json("{'points':{}}"))).isEmpty();
@@ -92,6 +93,10 @@ class OdteSettingsTest {
         assertThat(errorsWith("width", "0")).contains("settings.width: must be > 0");
         assertThat(errorsWith("enforceMinCredit", "'yes'")).contains("settings.enforceMinCredit: must be a boolean");
         assertThat(errorsWith("shortDelta", "'x'")).contains("settings.shortDelta: must be a number");
+        assertThat(errorsWith("vixMin", "0")).contains("settings.vixMin: must be > 0");
+        assertThat(errorsWith("vixMax", "5")).contains("settings.vixMax: must be > vixMin (5)");
+        assertThat(errorsWith("maxVixStepChange", "0")).contains("settings.maxVixStepChange: must be > 0");
+        assertThat(errorsWith("maxVixStepChange", "'x'")).contains("settings.maxVixStepChange: must be a number");
     }
 
     // --- strategy-level validation -------------------------------------------------------------

@@ -157,6 +157,14 @@ SUSPECTED → SUPPORTED → (experiment) → CONFIRMED or REJECTED
 
 Never delete a rejected diagnosis. Failed ideas are part of what the research has learned.
 
+## Experiment end states
+
+`ACCEPTED`, `REJECTED`, `INCONCLUSIVE` or `PENDING_VALIDATION` (it passed on development data and waits for
+unseen data). An experiment does not have to end in an accepted change. Write the hypothesis, settings, metrics,
+acceptance and rejection criteria and the validation evidence needed before the run, never after seeing the
+result. Report results per trade and per valid trading day, with paired comparisons on the same days where
+possible.
+
 ## Final recommendation codes
 
 `KEEP_CURRENT`, `TEST_CANDIDATE`, `COLLECT_MORE_DATA`, `FIX_DATA_QUALITY`, `INVESTIGATE_PRICING`,

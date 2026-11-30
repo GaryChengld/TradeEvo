@@ -41,6 +41,41 @@ class EvaluatorExitTest {
         assertThat(exit(flatDay(), "12:00", 0.25).reason()).isEqualTo("TAKE_PROFIT");
     }
 
+    @Test
+    void aRejectedVixWhileHoldingIsNotPricedAndTheEarlierValueIsUsed() {
+        // 2026-06-23 10:25: a 154 print stopped out a put. The mark now comes from the last accepted VIX.
+        ObjectNode day = flatDay();
+        for (com.fasterxml.jackson.databind.JsonNode p : OdteFixtures.history(day)) {
+            if (p.get("time").asText().equals("12:00")) {
+                ((ObjectNode) p).put("vix", 154.0);
+            }
+        }
+        OdteSettings s = OdteFixtures.settings(SETTINGS);
+        com.tradeevo.pricing.SpreadPricer pricer = (spx, vix, now, d, shortK, longK) -> vix > 100 ? 9.0 : 0.80;
+        Evaluator e = new Evaluator(rules("", ""), s, new StrikeSelector(s, pricer, EvaluatorEntryTest.DELTAS), pricer);
+        MarketView v = MarketView.at(parse(day), t("12:00"), s, CLOSE);
+        Decision d = e.evaluate(v, HOLDING);
+        assertThat(d.decision()).isEqualTo(Decision.HOLD);
+        assertThat(d.markPrice()).isEqualTo(0.80);
+        assertThat(v.usingEarlierVix()).isTrue();
+        assertThat(d.quality().get("vix").toString()).contains("rejected");
+    }
+
+    @Test
+    void aRejectedVixLongerThanTheMaxAgeHoldsAsStaleAndSaysSo() {
+        ObjectNode day = flatDay();
+        for (com.fasterxml.jackson.databind.JsonNode p : OdteFixtures.history(day)) {
+            String time = p.get("time").asText();
+            if (time.compareTo("11:50") >= 0 && time.compareTo("12:05") <= 0) {
+                ((ObjectNode) p).put("vix", 154.0);
+            }
+        }
+        Decision d = exit(day, "12:00", 2.50);
+        assertThat(d.decision()).isEqualTo(Decision.HOLD);
+        assertThat(d.reason()).isEqualTo("DATA_INSUFFICIENT: vix=STALE");
+        assertThat(d.markPrice()).isNull();
+    }
+
     private static Decision exitWith(String at, double mark, String closeCondition) {
         com.tradeevo.core.rule.RuleConfig close = new com.tradeevo.core.rule.RuleConfig("vix-spike", "Compare",
                 com.tradeevo.AppTestSupport.json(closeCondition), "CLOSE");

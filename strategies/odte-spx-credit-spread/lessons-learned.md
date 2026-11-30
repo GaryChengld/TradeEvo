@@ -23,5 +23,13 @@ Short, durable lessons from the research. Each one names where it came from.
   have been entered later or on the other side instead. (R001)
 - **Keep the observation separate from the hypothesis.** "Most stopped trades were out of the money at exitBy" is
   a fact; "a wider stop is better" is not tested. (R001, D002)
+- **Find the root cause of bad data.** The bad VIX values are another index's value in the `vix` field (it
+  matches the same point's ADD or TICK). That explained why they come in isolated spikes, and showed that ADD was
+  not affected. (R002 response)
+- **A fix touches behavior next to the bug.** Skipping rejected VIX points also changed how v1 handled negative
+  VIX (held unpriced, entry blocked), which moved one exit and one entry by 5 minutes. List and explain such
+  changes rather than treating them as noise. (E001)
+- **Check whether a proposed experiment tests what it says.** E009 as first written would also have moved every
+  10:00 entry to 10:05, mixing persistence with timing. (R002 response)
 - **Run baselines from a clean commit.** A dirty working tree proves local determinism but not reproducibility.
   (A002, A003)
