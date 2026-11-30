@@ -47,6 +47,8 @@ strategies/<strategy-id>/
         A001-<topic>.md
     experiments/
         E001-<topic>.md
+    reviews/
+        R001-<topic>.md       a review of earlier analyses, kept separate from them
 ```
 
 Run JSON files, manifests and traces stay where the engine writes them (for ODTE-SPX,
@@ -95,6 +97,28 @@ Rules for every analysis:
 - Say when the validation data has already been looked at. Once a period has been used to form a hypothesis, it
   can no longer validate it.
 - Prefer one primary hypothesis per experiment.
+- Give the sample size for every comparison, and the uncertainty where practical. Check how much one large loss,
+  one day or one month carries.
+- An ablation, a window change or a parameter change is a full re-run. Never estimate it by filtering existing
+  trades: the change can move entry time, side, strikes and later state.
+- Experiments branch from one common baseline. Combine only accepted changes, then re-run the combination.
+- Run official baselines and experiments from a committed engine with a clean working tree.
+- Improved P&L alone never accepts a change. Data fixes are judged on correctness.
+
+## Three layers of evaluation
+
+Final P&L mixes three things. Report them separately, because a good entry can lose on a bad price or an early
+stop, and a poor entry can win on time decay or a pricing error.
+
+| Layer | Depends on option prices? | Metrics |
+|---|---|---|
+| Entry signal | No (EM needs VIX) | SPX move toward the short strike after 30, 60 and 120 minutes and at exitBy, in EM and in points; maximum favorable and adverse move; direction accuracy (secondary) |
+| Strike selection | No | Initial and minimum distance to the short strike; distance at 30, 60 and 120 minutes and at exitBy; breach while open and over the full horizon; time near the strike; intrinsic value at the close |
+| Exit and pricing | Yes | Entry credit, exit debit, maximum simulated profit and loss, stop-loss overshoot, take-profit and stop-loss frequency, holding time, late and unresolved exits, pricing and cost sensitivity |
+
+Underlying observation continues after the simulated trade exits, up to exitBy, so an early stop can be told apart
+from a genuinely bad entry. Report horizons that have no data separately, and never fill them with data from
+after the session.
 
 ## Diagnosis categories
 

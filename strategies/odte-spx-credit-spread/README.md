@@ -290,7 +290,7 @@ design doc.
 ## Research
 
 Analyses, diagnoses and experiments for this strategy are in this folder: start at
-[research-index.md](research-index.md), with [lessons-learned.md](lessons-learned.md), `analyses/` and
-`experiments/`. The workflow and the analysis template are in [docs/research/](../../docs/research/README.md).
+[research-index.md](research-index.md), with [lessons-learned.md](lessons-learned.md), `analyses/`,
+`experiments/` and `reviews/`. The workflow and the analysis template are in [docs/research/](../../docs/research/README.md).
 The first analysis, [A001](analyses/A001-baseline-analysis.md), found that impossible VIX values (such as 154)
 pass as valid and decided two version 1 trades, including the largest loss.

@@ -14,3 +14,14 @@ Short, durable lessons from the research. Each one names where it came from.
   proposed. Keep new data for validation. (A001)
 - **Model P&L is a comparison, not a forecast.** The model price is about 1.7× real fills on the real trades.
   (A001, D003)
+- **Validate derived values, not only the current one.** A bad opening VIX (478) corrupted `vixChange` and the
+  day's expected move for a whole day, while the current-VIX check never saw it. (A003, D007)
+- **Accept a data fix on correctness, not on a predefined list.** Acceptance criteria for a validation change
+  should require that the known anomalies are caught and that every other rejection is reviewed, not that an
+  exact set of points changes. (R001)
+- **An ablation or window change means a full re-run.** Filtering existing trades misses the trades that would
+  have been entered later or on the other side instead. (R001)
+- **Keep the observation separate from the hypothesis.** "Most stopped trades were out of the money at exitBy" is
+  a fact; "a wider stop is better" is not tested. (R001, D002)
+- **Run baselines from a clean commit.** A dirty working tree proves local determinism but not reproducibility.
+  (A002, A003)

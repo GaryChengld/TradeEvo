@@ -11,12 +11,14 @@
 - Strategy Version:
 - Strategy Hash:
 - Run ID:
-- Baseline Run ID:
+- Parent / Baseline Run ID:
+- Experiment ID:
 - Dataset:
 - Dataset Hash:
 - Backtest Period:
 - Engine Version / Commit:
-- Pricing Model:
+- Working Tree Status: clean / dirty
+- Pricing Model (and hash, or the parameters from `manifest.assumptions.pricing`):
 - Analysis Date:
 - Analyst / LLM Model:
 - Previous Analysis IDs:
@@ -97,6 +99,9 @@ VIX < 15, 15–20, 20–25, ≥ 25.
 TAKE_PROFIT, STOP_LOSS, CLOSE_RULE, TIME, TIME_LATE, SETTLED_AT_CLOSE, UNRESOLVED.
 
 ## 5. Entry Quality Analysis
+
+Report the three layers separately (docs/research/README.md, "Three layers of evaluation"): entry signal and
+strike selection without option prices, then exit and pricing.
 
 ### Underlying Price Movement
 
