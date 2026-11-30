@@ -31,5 +31,8 @@ Short, durable lessons from the research. Each one names where it came from.
   changes rather than treating them as noise. (E001)
 - **Check whether a proposed experiment tests what it says.** E009 as first written would also have moved every
   10:00 entry to 10:05, mixing persistence with timing. (R002 response)
+- **One bad trade can flip a rule's subgroup result.** In v1 the fake −307 trade sat in the positive-gamma FALSE
+  group; after E001 the gamma reading for April–August reversed. Re-check rule evidence after every data fix.
+  (A004)
 - **Run baselines from a clean commit.** A dirty working tree proves local determinism but not reproducibility.
   (A002, A003)

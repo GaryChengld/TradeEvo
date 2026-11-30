@@ -6,7 +6,8 @@ How this research is done: [docs/research/README.md](../../docs/research/README.
 Every run and every analysis is a new file; old ones are not edited. A new view of an old run is a new analysis
 that names the one it supersedes. This index only gains rows.
 
-**Official baseline: version 1, run `20261130-033108-8ec0c9cf` (commit `e3d817e`, clean), A003.**
+**Official baseline: version 2, run `20261130-041421-81f7c529` (commit `61354af`, clean), A004. Approved by the
+user on 2026-11-29.** Earlier: version 1, run `20261130-033108-8ec0c9cf` (commit `e3d817e`), A003.
 
 ## Analyses
 
@@ -15,6 +16,7 @@ that names the one it supersedes. This index only gains rows.
 | [A001](analyses/A001-baseline-analysis.md) | 2026-11-29 | 1 | `20261130-013644-fd1ec3ed` | FIX_DATA_QUALITY | PENDING |
 | [A002](analyses/A002-rerun-reproducibility.md) | 2026-11-29 | 1 | `20261130-031303-eebbeee9` (re-run, identical to A001's run) | FIX_DATA_QUALITY | PENDING |
 | [A003](analyses/A003-clean-baseline.md) | 2026-11-29 | 1 | `20261130-033108-8ec0c9cf` (clean commit, identical; official baseline) | FIX_DATA_QUALITY | PENDING |
+| [A004](analyses/A004-v2-vix-validation.md) | 2026-11-29 | 2 | `20261130-041421-81f7c529` (E001, clean commit `61354af`) | TEST_CANDIDATE | APPROVED (v2 is the baseline) |
 
 ## Reviews
 
@@ -27,13 +29,14 @@ that names the one it supersedes. This index only gains rows.
 
 | ID | Title | Category | Severity | Status | Source |
 |---|---|---|---|---|---|
-| D001 | Impossible VIX values pass as valid | DATA_QUALITY | HIGH | SUPPORTED | A001 |
+| D001 | Impossible VIX values pass as valid | DATA_QUALITY | HIGH | CONFIRMED (E001, A004) | A001 |
 | D002 | The 2× stop exits trades that would have recovered | EXIT_LOGIC | HIGH | SUSPECTED (was SUPPORTED; R001) | A001 |
 | D003 | Model prices are about 1.7× real fills | PRICING_MODEL | HIGH | SUSPECTED | A001 |
 | D004 | Rule effects reverse between periods | RULE_WEIGHT | MEDIUM | INCONCLUSIVE | A001 |
 | D005 | Results depend on the period | MARKET_REGIME | MEDIUM | SUSPECTED | A001 |
 | D006 | Entries crowd at 10:00 | ENTRY_TIMING | LOW | SUSPECTED | A001 |
-| D007 | The opening VIX is not validated | IMPLEMENTATION | HIGH | SUPPORTED | A003 |
+| D007 | The opening VIX is not validated | IMPLEMENTATION | HIGH | CONFIRMED (E001, A004) | A003 |
+| D008 | The collector writes other indexes into the VIX field | DATA_QUALITY | MEDIUM | SUPPORTED | A004 |
 
 ## Experiments
 
@@ -42,7 +45,7 @@ accepted changes are combined, and the combination is re-run, because changes ca
 
 | ID | Hypothesis | Baseline | Candidate | Result |
 |---|---|---|---|---|
-| [E001](experiments/E001-vix-sanity-check.md) | Central VIX validation removes impossible values and changes only what depended on them | v1 | v2 | Implemented; provisional run meets criteria 1–10 and 12; official run pending a commit |
+| [E001](experiments/E001-vix-sanity-check.md) | Central VIX validation removes impossible values and changes only what depended on them | v1 | v2 | ACCEPTED (data fix): all 12 criteria met, A004; approved by the user |
 | E002 | `stopLossMultiple` 2.5 / 3.0 with take-profit fixed at 0.25 (C002, needs the user's decision) | v2 | v3a, v3b | Not started |
 | E003 | Ablation of the wall rules and positive gamma (C003) | v2 | v4a, v4b | Not started |
 | E004 | Pricing sensitivity: do the conclusions hold if model prices are ×0.6, ×0.8, ×1.2? (R001) | v2 | pricing scenarios | Not started |
@@ -51,6 +54,7 @@ accepted changes are combined, and the combination is re-run, because changes ca
 | E007 | Ablation of the VIX confirmation rules (R001) | v2 | v7 | Not started |
 | E008 | Ablation of the ADD confirmation rules (R001) | v2 | v8 | Not started |
 | E009 | Entry persistence: `entryConfirmationSteps` 2; the 09:55 step may count as the first confirmation, so timing stays out of the test (R002, changed in its response) | v2 | v9 | Not started |
+| [E009](experiments/E009-entry-persistence.md) (revised) | Both window variants, as separate versions (user, 2026-11-29): 9a lets 09:55 confirm, 9b resets outside the window (R002 original) | v2 | v9a, v9b | Proposed |
 
 Order after E001 (R001, revised by R002): diagnostic capability (no decision changes) → E004 → E005 and E009
 (independently, each against v2) → E007, E008, E003 → regime research (D005) and strike selection → E002, E006.

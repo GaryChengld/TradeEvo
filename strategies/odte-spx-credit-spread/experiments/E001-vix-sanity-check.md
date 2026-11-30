@@ -130,4 +130,8 @@ pending: the code must be committed first, then the run repeated into the result
 
 ## Result
 
-Pending (official run).
+Official run `20261130-041421-81f7c529` (commit `61354af`, clean), analyzed in
+[A004](../analyses/A004-v2-vix-validation.md). It is identical to the provisional run above, and all 12 acceptance
+criteria are met. No rejection criterion applies.
+
+**End state: ACCEPTED as a data fix.** Approved by the user on 2026-11-29; version 2 is the official baseline.
