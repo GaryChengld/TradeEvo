@@ -1,7 +1,7 @@
 # E009 — Entry persistence
 
-- Status: PROPOSED (revised design, 2026-12-01, corrected after the strategy review of the same day; see "Design
-  review"). E009 was approved in
+- Status: run on 2026-12-01 from commit `3623d42`; both candidates **REJECTED** by the criteria below (A008; human
+  decision pending). Design revised and corrected after R008 and the strategy review (see "Design review"). E009 was approved in
   principle by the user on 2026-12-01 (A006) and approved for design by R008. The first version (2026-11-29,
   baseline v2, a P&L criterion) is in git history.
 - From: R002 §7 and its response; A006; R008
@@ -190,4 +190,17 @@ all accepted:
 
 ## Result
 
-(after the run)
+Twelve runs from clean commit `3623d42` (`git status --porcelain` empty before and after the build); all 19 script
+checks PASS; the version 3 run reproduces the official run. Tables: [E009/result-3623d42.md](E009/result-3623d42.md).
+
+| Criterion (development) | 9a | 9b |
+|---|---|---|
+| 1 near-strike at 60 minutes | wrong direction: 18/68 vs 13/69 | wrong direction: 19/68 vs 13/69 |
+| 2 matched trades | wrong direction: 21 better, 28 worse, 19 ties; medians 0 | wrong direction: 28 better, 40 worse; −0.036 EM, −2.5 pt |
+| 3 in the money at the close | fail: 5/68 vs 5/69 | pass: 4/68 vs 5/69 |
+| 4 trade frequency | pass: 68 of 69 | pass: 68 of 69 |
+| 5 initial distance | pass: 0.684 vs 0.693 EM | pass: 0.686 vs 0.693 EM |
+| 6 removed vs kept | not testable (1 removed) | not testable (1 removed) |
+
+Reference period: both downgrade conditions met for both candidates. Verdicts: **9a REJECTED, 9b REJECTED**.
+Confirmation removed only one trade per period and mainly delayed entries by 5 minutes. Interpretation: A008.

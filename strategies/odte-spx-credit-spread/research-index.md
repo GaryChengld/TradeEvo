@@ -22,6 +22,7 @@ version 2, run `20261130-041421-81f7c529` (commit `61354af`), A004; version 1, r
 | [A005](analyses/A005-v3-diagnostic-baseline.md) | 2026-11-30 | 3 | `20261201-032900-a25a579d` (clean commit `55d93eb`; regression vs v2 PASS) | INVESTIGATE_PRICING | APPROVED (v3 is the baseline; E004 next, E002 deferred) |
 | [A006](analyses/A006-e004-pricing-sensitivity.md) | 2026-12-01 | 3 (+ pricing scenarios) | control `20261201-050911-69d12919` + 16 cells (commit `758b993`) | COLLECT_MORE_DATA | APPROVED (E004 accepted; E005 next; E009 after E005; E002 deferred; quote collection started) |
 | [A007](analyses/A007-e005-entry-start-1030.md) | 2026-12-01 | 4 (candidate, E005) vs 3 | v4 `20261201-151431-8349f5d7`, v3 `20261201-151421-2f58074b` + 6 pricing cells (commit `2a038b6`) | KEEP_CURRENT | APPROVED (E005 rejected; v3 unchanged; E009 next) |
+| [A008](analyses/A008-e009-entry-persistence.md) | 2026-12-01 | 5 (9a), 6 (9b) vs 3 | 9a `20261201-171044-0d40a6d8`, 9b `20261201-171056-15d55131`, v3 `20261201-171032-f1672c39` + 9 pricing cells (commit `3623d42`) | KEEP_CURRENT | PENDING |
 
 ## Reviews
 
@@ -66,7 +67,7 @@ accepted changes are combined, and the combination is re-run, because changes ca
 | E007 | Ablation of the VIX confirmation rules (R001) | v2 | v7 | DEFERRED (reassess after A005; R004-F16) |
 | E008 | Ablation of the ADD confirmation rules (R001) | v2 | v8 | DEFERRED (reassess after A005; R004-F16) |
 | E009 | Entry persistence: `entryConfirmationSteps` 2; the 09:55 step may count as the first confirmation, so timing stays out of the test (R002, changed in its response) | v2 | v9 | Superseded by the revised E009 row below |
-| [E009](experiments/E009-entry-persistence.md) (revised) | Both window variants, as separate versions (user, 2026-11-29): 9a lets 09:55 confirm, 9b resets outside the window (R002 original) | v3 | 9a = version 5, 9b = version 6 | APPROVED IN PRINCIPLE (user, 2026-12-01); design revised after R008 (2026-12-01): price-path criteria fixed before the run, matched / removed / added days, no P&L criterion; for strategy review before implementation |
+| [E009](experiments/E009-entry-persistence.md) (revised) | Both window variants, as separate versions (user, 2026-11-29): 9a lets 09:55 confirm, 9b resets outside the window (R002 original) | v3 | 9a = version 5, 9b = version 6 | **9a REJECTED, 9b REJECTED** by their criteria (2026-12-01, A008): near-strike 18/68 and 19/68 vs 13/69; matched trades worse more often than better; confirmation removed 1 trade per period and mostly delayed entries by 5 minutes; human decision pending |
 | E010 | P1 candidate: replace only the VIX confirmation rules with short-term VIX change rules (R003, v3 spec section 10); acceptance criteria written before the run | v3 | v10 | Not started |
 | E011 | P1 candidate: replace only the ADD confirmation rules with short-term ADD change rules (R003) | v3 | v11 | Not started |
 | E012 | P1 candidate: both replacements together; run after the separate effects are clear (R003) | v3 | v12 | Not started |

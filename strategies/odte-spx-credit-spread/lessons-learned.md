@@ -57,3 +57,6 @@ Short, durable lessons from the research. Each one names where it came from.
   signal reliability and market conditions instead; this is a research direction, not a finding. (R008)
 - **A rejected experiment is a result.** It prevents a change that looked plausible and limits overfitting;
   do not follow it with a search over nearby parameter values (e.g. other fixed start times). (R008)
+- **Check that the mechanism under test actually happens.** E009 meant to filter short-lived signals, but
+  version 3's signals almost always persisted: confirmation removed one trade per period and acted as a
+  5-minute delay. Count how often a rule would bind before reading its outcome. (E009, A008)
