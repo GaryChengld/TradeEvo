@@ -148,6 +148,28 @@ class EvaluatorEntryTest {
         assertThat(entry(flatDay(), "11:30", SIX_TWO, 1.00, gate).reason()).isEqualTo("GATE_FAILED: calm");
     }
 
+    private static RuleConfig bothRule() {
+        return new RuleConfig("g", "Compare", json("{'field':'vix','operator':'>','value':0}"), "SCORE_BOTH");
+    }
+
+    @Test
+    void zeroWeightRuleIsEvaluatedButEarnsNothing() {
+        Decision d = entry(flatDay(), "11:30", "{'points':{'c':5,'p':2,'g':0}}", 1.00, bothRule());
+        assertThat(d.decision()).isEqualTo(Decision.OPEN);
+        assertThat(d.callScore()).isEqualTo(5);
+        assertThat(d.putScore()).isEqualTo(2);
+        assertThat(d.ruleResults()).containsEntry("g", "TRUE");
+    }
+
+    @Test
+    void zeroWeightCanDropAStepBelowThreshold() {
+        assertThat(entry(flatDay(), "11:30", "{'points':{'c':4,'p':2,'g':0}}", 1.00, bothRule()).reason())
+                .isEqualTo("BELOW_THRESHOLD");
+        Decision d = entry(flatDay(), "11:30", "{'points':{'c':4,'p':2,'g':1}}", 1.00, bothRule());
+        assertThat(d.decision()).isEqualTo(Decision.OPEN);
+        assertThat(d.callScore()).isEqualTo(5);
+    }
+
     @Test
     void unknownRuleIsRecordedAndScoresNothing() {
         ObjectNode day = flatDay();
