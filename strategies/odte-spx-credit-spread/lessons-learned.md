@@ -48,3 +48,7 @@ Short, durable lessons from the research. Each one names where it came from.
   says nothing about marks. (E004, A006, D011)
 - **Fix the classification rules before the run.** Defining per-cell tests, ties, empty groups and the overall
   verdict in advance left no room to choose a reading after seeing the grid. (E004)
+- **A subgroup difference among selected trades is not an intervention effect.** Version 3's later entries
+  looked safer than its 10:00 entries (A005), but moving the start to 10:30 made the same days' entries worse
+  (E005). Test a timing idea with a full re-run on matched days, not by comparing the trades a rule already
+  picked. (A005, E005, A007)

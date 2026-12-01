@@ -1,6 +1,7 @@
 # E005 — Start entries at 10:30
 
-- Status: APPROVED design (revised after two external reviews; "ready to implement", 2026-12-01). E005 itself was approved as the next experiment by the user on
+- Status: run on 2026-12-01 from commit `2a038b6`; result **REJECTED** by the criteria below (A007; human decision
+  pending). Design approved after two external reviews. E005 itself was approved as the next experiment by the user on
   2026-12-01 (A006).
 - From: A001 (D006), R001, R002, A005 (D006 supported on price-path data), A006
 - Category: ENTRY_TIMING
@@ -179,4 +180,17 @@ Second review (2026-12-01), "ready to implement", with two points to settle in t
 
 ## Result
 
-(after the run)
+Eight runs from clean commit `2a038b6` (`git status --porcelain` empty before and after the build); all script
+checks PASS; the v3 run reproduces the official version 3 run. Tables:
+[E005/result-2a038b6.md](E005/result-2a038b6.md).
+
+| Criterion (development) | Result |
+|---|---|
+| 1 near-strike at 60 minutes | wrong direction: 15/67 vs 13/69 |
+| 2 matched days, EM and points | wrong direction: 21 better, 27 worse; median −0.034 EM, −5.0 points |
+| 3 in the money at the close | pass: 2/67 vs 5/69 |
+| 4 trade frequency | pass: 67 of 69 |
+| 5 initial distance | pass: 0.693 vs 0.693 EM |
+
+Reference period: criteria 1 and 2 also in the wrong direction (10/39 vs 3/42; 10 better, 23 worse). Verdict:
+**REJECTED**. Simulated P&L is worse in all eight period/pricing comparisons (secondary). Interpretation: A007.
