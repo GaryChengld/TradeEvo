@@ -1,7 +1,7 @@
 # E003 — Positive-gamma and wall rule ablation
 
-- Status: APPROVED FOR IMPLEMENTATION (design 2026-12-01, revised after the strategy review of the same day;
-  see "Design review"). Ordered first among the
+- Status: run on 2026-12-01 from commit `ab01492`; both candidates **REJECTED** by the criteria below (A009; human
+  decision pending). Design revised after the strategy review of the same day (see "Design review"). Ordered first among the
   remaining entry-side work by the user's decision on A008 (2026-12-01).
 - From: A001 candidate C003, D004; A004, A006 (C7a, C7e, C7f); A008; user decision on A008
 - Category: RULE_WEIGHT
@@ -250,4 +250,19 @@ All four findings accepted:
 
 ## Result
 
-(after the run)
+Twelve runs from clean commit `ab01492` (`git status --porcelain` empty before and after the build); all 26 script
+checks PASS, including the replay of every day and the score check; the version 3 run reproduces the official run.
+Tables: [E003/result-ab01492.md](E003/result-ab01492.md).
+
+| Criterion (development) | 3a | 3b |
+|---|---|---|
+| 1 near-strike at 60 minutes | wrong direction: 9/39 vs 13/69 | wrong direction: 15/55 vs 13/69 |
+| 2 removed riskier than identical | wrong direction: 4/30 vs 5/28 (median 0.681 vs 0.797 EM) | wrong direction: 2/14 vs 6/35 (median 0.831 vs 0.663 EM) |
+| 3 changed trades no worse | fail: 3 better, 8 worse | fail: 7 better, 13 worse |
+| 4 in the money at the close | fail: 3/39 vs 5/69 | fail: 5/55 vs 5/69 |
+| 5 trade frequency | pass: 39 of 69 | pass: 55 of 69 |
+| 6 initial distance | pass: 0.685 vs 0.693 EM | pass: 0.693 vs 0.693 EM |
+
+Verdicts (step 3): **3a REJECTED, 3b REJECTED**; evidence source "both" for each. The reference period agrees for
+3b on both steps; for 3a it would downgrade by step 5. REJECTED means only "keep the version 3 weight at threshold
+5". Interpretation, including how weak 3a's removed-trade evidence is: A009.

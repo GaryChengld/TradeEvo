@@ -60,3 +60,7 @@ Short, durable lessons from the research. Each one names where it came from.
 - **Check that the mechanism under test actually happens.** E009 meant to filter short-lived signals, but
   version 3's signals almost always persisted: confirmation removed one trade per period and acted as a
   5-minute delay. Count how often a rule would bind before reading its outcome. (E009, A008)
+- **An ablation at a fixed threshold also moves entries.** Removing a rule's points did not only drop trades:
+  on many days the strategy opened later, sometimes on the other side, and those replacement entries were worse
+  (E003: 8 of 11 and 13 of 20 worse at 60 minutes). Report removed and replacement trades separately; in E005,
+  E009 and E003 alike, entries later than version 3's first eligible step were worse. (E003, A009)

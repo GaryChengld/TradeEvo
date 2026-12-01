@@ -23,6 +23,7 @@ version 2, run `20261130-041421-81f7c529` (commit `61354af`), A004; version 1, r
 | [A006](analyses/A006-e004-pricing-sensitivity.md) | 2026-12-01 | 3 (+ pricing scenarios) | control `20261201-050911-69d12919` + 16 cells (commit `758b993`) | COLLECT_MORE_DATA | APPROVED (E004 accepted; E005 next; E009 after E005; E002 deferred; quote collection started) |
 | [A007](analyses/A007-e005-entry-start-1030.md) | 2026-12-01 | 4 (candidate, E005) vs 3 | v4 `20261201-151431-8349f5d7`, v3 `20261201-151421-2f58074b` + 6 pricing cells (commit `2a038b6`) | KEEP_CURRENT | APPROVED (E005 rejected; v3 unchanged; E009 next) |
 | [A008](analyses/A008-e009-entry-persistence.md) | 2026-12-01 | 5 (9a), 6 (9b) vs 3 | 9a `20261201-171044-0d40a6d8`, 9b `20261201-171056-15d55131`, v3 `20261201-171032-f1672c39` + 9 pricing cells (commit `3623d42`) | KEEP_CURRENT | APPROVED (E009 rejected; v3 unchanged; next E003a, E003b, E007, E008, D010) |
+| [A009](analyses/A009-e003-rule-ablation.md) | 2026-12-01 | 7 (3a), 8 (3b) vs 3 | 3a `20261201-200503-8086435a`, 3b `20261201-200516-1c0b8e5b`, v3 `20261201-200452-927a4760` + 9 pricing cells (commit `ab01492`) | KEEP_CURRENT | PENDING |
 
 ## Reviews
 
@@ -42,7 +43,7 @@ version 2, run `20261130-041421-81f7c529` (commit `61354af`), A004; version 1, r
 | D001 | Impossible VIX values pass as valid | DATA_QUALITY | HIGH | CONFIRMED (E001, A004) | A001 |
 | D002 | The 2× stop exits trades that would have recovered | EXIT_LOGIC | HIGH | SUPPORTED (A005: 23 of 34 stops never touched the strike; profitability depends on D003) | A001 |
 | D003 | Model prices are about 1.7× real fills | PRICING_MODEL | HIGH | SUSPECTED | A001 |
-| D004 | Rule effects reverse between periods | RULE_WEIGHT | MEDIUM | INCONCLUSIVE | A001 |
+| D004 | Rule effects reverse between periods | RULE_WEIGHT | MEDIUM | Split (A009): the wall rules carry useful entry information at threshold 5, SUPPORTED (E003b: removed trades safer and replacements worse in both periods); positive gamma INCONCLUSIVE (no clear price-path information; ablation P&L reverses between periods) | A001 |
 | D005 | Results depend on the period | MARKET_REGIME | MEDIUM | SUSPECTED | A001 |
 | D006 | Entries crowd at 10:00 | ENTRY_TIMING | LOW | Split (R008): crowding at 10:00 CONFIRMED; naturally later version 3 entries looked better SUPPORTED (observational); "a fixed 10:30 start improves entry quality" REJECTED (E005, A007); other forms of delay NOT TESTED. A later entry also changes market conditions, side, strikes and time to expiry, so selection is not the only explanation. No search over other fixed start times | A001 |
 | D007 | The opening VIX is not validated | IMPLEMENTATION | HIGH | CONFIRMED (E001, A004) | A003 |
@@ -60,7 +61,7 @@ accepted changes are combined, and the combination is re-run, because changes ca
 |---|---|---|---|---|
 | [E001](experiments/E001-vix-sanity-check.md) | Central VIX validation removes impossible values and changes only what depended on them | v1 | v2 | ACCEPTED (data fix): all 12 criteria met, A004; approved by the user |
 | E002 | `stopLossMultiple` 2.5 / 3.0 with take-profit fixed at 0.25 (C002, needs the user's decision) | v2 | v3a, v3b | DEFERRED until enough real option mark data exist (user, 2026-12-01, A006; D011) |
-| [E003](experiments/E003-rule-ablation.md) | Ablation of positive gamma (3a) and of the wall rules (3b), each by weight 0, separately, threshold 5 kept (C003; user decision on A008) | v3 | 3a = version 7, 3b = version 8 | Design approved for implementation after the strategy review (2026-12-01): verdict order fixed, reference agreement required, replay frozen with a score check, REJECTED means only "keep the v3 weight" |
+| [E003](experiments/E003-rule-ablation.md) | Ablation of positive gamma (3a) and of the wall rules (3b), each by weight 0, separately, threshold 5 kept (C003; user decision on A008) | v3 | 3a = version 7, 3b = version 8 | **3a REJECTED, 3b REJECTED** by their criteria (2026-12-01, A009): near-strike 9/39 and 15/55 vs 13/69; replacement trades worse in both; 3b's removed trades clearly safer, 3a's mixed; human decision pending |
 | [E004](experiments/E004-pricing-sensitivity.md) | Pricing sensitivity: do the conclusions hold under entry and mark multipliers in {0.6, 0.8, 1.0, 1.2} (16-cell grid, symmetric and asymmetric; R001, R002) | v3 | 16 pricing scenarios | **ACCEPTED** (user, 2026-12-01): all acceptance criteria met; C3 and C7c ROBUST; C2, C4, C5, C7a/b/d/e/f SENSITIVE; C1 and C6 REVERSED (A006) |
 | [E005](experiments/E005-entry-start-1030.md) | `entryStart` 10:30 instead of 10:00, full re-run (D006) | v3 | v4 | **REJECTED** by its criteria (2026-12-01, A007): near-strike 15/67 vs 13/69, matched days 21 better / 27 worse; reference period the same direction; rejection confirmed by the user (2026-12-01) |
 | E006 | `takeProfitFraction` alone, separate from E002 (R001) | v2 | v6 | Not started |
