@@ -6,8 +6,10 @@ How this research is done: [docs/research/README.md](../../docs/research/README.
 Every run and every analysis is a new file; old ones are not edited. A new view of an old run is a new analysis
 that names the one it supersedes. This index only gains rows.
 
-**Official baseline: version 2, run `20261130-041421-81f7c529` (commit `61354af`, clean), A004. Approved by the
-user on 2026-11-29.** Earlier: version 1, run `20261130-033108-8ec0c9cf` (commit `e3d817e`), A003.
+**Official baseline: version 3 (diagnostic), run `20261201-032900-a25a579d` (commit `55d93eb`, clean), A005.
+Approved by the user on 2026-11-30. All future experiments branch independently from version 3.** Earlier:
+version 2, run `20261130-041421-81f7c529` (commit `61354af`), A004; version 1, run `20261130-033108-8ec0c9cf`
+(commit `e3d817e`), A003.
 
 ## Analyses
 
@@ -17,7 +19,7 @@ user on 2026-11-29.** Earlier: version 1, run `20261130-033108-8ec0c9cf` (commit
 | [A002](analyses/A002-rerun-reproducibility.md) | 2026-11-29 | 1 | `20261130-031303-eebbeee9` (re-run, identical to A001's run) | FIX_DATA_QUALITY | PENDING |
 | [A003](analyses/A003-clean-baseline.md) | 2026-11-29 | 1 | `20261130-033108-8ec0c9cf` (clean commit, identical; official baseline) | FIX_DATA_QUALITY | PENDING |
 | [A004](analyses/A004-v2-vix-validation.md) | 2026-11-29 | 2 | `20261130-041421-81f7c529` (E001, clean commit `61354af`) | TEST_CANDIDATE | APPROVED (v2 is the baseline) |
-| [A005](analyses/A005-v3-diagnostic-baseline.md) | 2026-11-30 | 3 | `20261201-032900-a25a579d` (clean commit `55d93eb`; regression vs v2 PASS) | INVESTIGATE_PRICING | PENDING |
+| [A005](analyses/A005-v3-diagnostic-baseline.md) | 2026-11-30 | 3 | `20261201-032900-a25a579d` (clean commit `55d93eb`; regression vs v2 PASS) | INVESTIGATE_PRICING | APPROVED (v3 is the baseline; E004 next, E002 deferred) |
 
 ## Reviews
 
@@ -52,9 +54,9 @@ accepted changes are combined, and the combination is re-run, because changes ca
 | ID | Hypothesis | Baseline | Candidate | Result |
 |---|---|---|---|---|
 | [E001](experiments/E001-vix-sanity-check.md) | Central VIX validation removes impossible values and changes only what depended on them | v1 | v2 | ACCEPTED (data fix): all 12 criteria met, A004; approved by the user |
-| E002 | `stopLossMultiple` 2.5 / 3.0 with take-profit fixed at 0.25 (C002, needs the user's decision) | v2 | v3a, v3b | Not started |
+| E002 | `stopLossMultiple` 2.5 / 3.0 with take-profit fixed at 0.25 (C002, needs the user's decision) | v2 | v3a, v3b | DEFERRED pending E004 results (user, 2026-11-30); reassess with E005 and E009 after E004 |
 | E003 | Ablation of the wall rules and positive gamma (C003) | v2 | v4a, v4b | Not started |
-| E004 | Pricing sensitivity: do the conclusions hold if model prices are ×0.6, ×0.8, ×1.2? (R001) | v2 | pricing scenarios | Not started |
+| [E004](experiments/E004-pricing-sensitivity.md) | Pricing sensitivity: do the conclusions hold under entry and mark multipliers in {0.6, 0.8, 1.0, 1.2} (16-cell grid, symmetric and asymmetric; R001, R002) | v3 | 16 pricing scenarios | APPROVED as the next experiment (user, 2026-11-30); branches from v3; symmetric and asymmetric entry/exit errors (R002) |
 | E005 | `entryStart` 10:30 instead of 10:00, full re-run (D006) | v2 | v5 | Not started |
 | E006 | `takeProfitFraction` alone, separate from E002 (R001) | v2 | v6 | Not started |
 | E007 | Ablation of the VIX confirmation rules (R001) | v2 | v7 | DEFERRED (reassess after A005; R004-F16) |
@@ -68,6 +70,11 @@ accepted changes are combined, and the combination is re-run, because changes ca
 Order after E001 (R001, revised by R002): diagnostic capability (no decision changes) → E004 → E005 and E009
 (independently, each against v2) → E007, E008, E003 → regime research (D005) and strike selection → E002, E006.
 v2 becomes the official baseline only after E001's official run passes and the user approves it.
+
+Decision after A005 (user, 2026-11-30): v3 is the official baseline and every experiment branches from it
+independently. E004 runs next and its analysis is reviewed before any other experiment starts. E002 is deferred;
+E002, E005 and E009 are re-prioritized after E004. The main objective remains entry signal quality, not
+simulated exit performance. No new diagnostic facts or rule changes during E004.
 
 ## Diagnostic capability (no change to trading decisions)
 
@@ -95,3 +102,4 @@ v2 becomes the official baseline only after E001's official run passes and the u
 |---|---|---|
 | 3 | Diagnostic facts only: new VIX, ADD and SPX facts, opening range, full observation of each trade to `exitBy`, `entryFacts`, fact coverage, pricing hash. No decision changes (spec: `docs/superpowers/specs/2026-11-30-odte-spx-v3-diagnostic-facts-design.md`; R003, R004, R005) | Candidate. Implemented; the official full-period run, the regression comparison against the v2 baseline and A005 are pending. v2 stays the official baseline until then |
 | 3 | Official run `20261201-032900-a25a579d` (commit `55d93eb`, clean): regression against the v2 baseline PASS (0 differences; 131,460 expected new fields); A005 | Proposed as the official (diagnostic) baseline; human decision pending |
+| 3 | Approved as the official (diagnostic) baseline by the user on 2026-11-30 (A005) | **Official baseline** |

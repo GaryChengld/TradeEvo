@@ -36,6 +36,20 @@ class EvaluatorExitTest {
     }
 
     @Test
+    void stopAndTakeProfitCompareScenarioMarkWithScenarioFill() {
+        String scaled = "{'points':{'c':6,'p':2},'priceScenario':{'entryMultiplier':1,'markMultiplier':1.2}}";
+        java.util.function.BiFunction<String, Double, Decision> at = (time, mark) -> evaluator(rules("", ""), scaled, mark)
+                .evaluate(MarketView.at(parse(flatDay()), t(time), OdteFixtures.settings(scaled), CLOSE), HOLDING);
+        Decision stop = at.apply("12:00", 1.70); // model 1.70 holds; scenario 1.2 x 1.70 = 2.04 >= 2 x 1.00
+        assertThat(stop.reason()).isEqualTo("STOP_LOSS");
+        assertThat(stop.markPrice()).isCloseTo(2.04, org.assertj.core.api.Assertions.within(1e-12));
+        Decision hold = at.apply("12:00", 0.21); // model 0.21 would take profit; scenario 0.252 > 0.25
+        assertThat(hold.decision()).isEqualTo(Decision.HOLD);
+        assertThat(hold.markPrice()).isCloseTo(0.252, org.assertj.core.api.Assertions.within(1e-12));
+        assertThat(at.apply("12:00", 0.20).reason()).isEqualTo("TAKE_PROFIT"); // 0.24 <= 0.25
+    }
+
+    @Test
     void takeProfitAtTwentyFivePercentOfCredit() {
         assertThat(exit(flatDay(), "12:00", 0.26).decision()).isEqualTo(Decision.HOLD);
         assertThat(exit(flatDay(), "12:00", 0.25).reason()).isEqualTo("TAKE_PROFIT");

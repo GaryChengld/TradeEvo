@@ -126,8 +126,9 @@ A missing fact makes the rules that use it UNKNOWN, and an UNKNOWN rule scores n
 ## Diagnostic facts (version 3)
 
 Version 3 adds diagnostic output only. No rule uses the new facts, so no decision, trade or P&L changes from
-version 2. This is a requirement still to be verified: after the official v3 run, `scripts/compare-diagnostic-runs.py`
-must show that it matches the official v2 run. Design:
+version 2. Verified: the official v3 run `20261201-032900-a25a579d` (commit `55d93eb`) matches the official v2 run
+in every existing field (`scripts/compare-diagnostic-runs.py`, A005). Version 3 is the official baseline since
+2026-11-30. Design:
 `docs/superpowers/specs/2026-11-30-odte-spx-v3-diagnostic-facts-design.md`. A new fact is left out when it cannot be
 computed (the same as an existing missing fact), and it is never NaN or Infinity.
 

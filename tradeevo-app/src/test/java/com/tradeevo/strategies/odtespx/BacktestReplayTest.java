@@ -255,6 +255,74 @@ class BacktestReplayTest {
         }
     }
 
+    private static String scenario(double a, double b) {
+        return "{'points':{'c':6,'p':2},'priceScenario':{'entryMultiplier':" + a + ",'markMultiplier':" + b + "}}";
+    }
+
+    @Test
+    void entriesDoNotDependOnTheScenario() {
+        Trade base = replay(OPENS, oneThenFifthAt("10:30")).replay(parse(flatDay())).trades().get(0);
+        for (double[] ab : new double[][] {{0.6, 1}, {1, 0.6}, {0.8, 0.8}, {1.2, 1.2}}) {
+            Trade t = replay(scenario(ab[0], ab[1]), oneThenFifthAt("10:30")).replay(parse(flatDay())).trades().get(0);
+            assertThat(t.entryTime()).isEqualTo(base.entryTime());
+            assertThat(t.side()).isEqualTo(base.side());
+            assertThat(t.shortStrike()).isEqualTo(base.shortStrike());
+            assertThat(t.longStrike()).isEqualTo(base.longStrike());
+            assertThat(t.entryPrice()).isEqualTo(base.entryPrice());
+        }
+    }
+
+    @Test
+    void entryFillUsesTheScaledCreditAndAbsoluteSlippage() {
+        Trade t = replay(scenario(0.6, 1), now -> 1.00).replay(parse(flatDay())).trades().get(0);
+        assertThat(t.entryPrice()).isEqualTo(1.00);
+        assertThat(t.entryFill()).isCloseTo(0.6 * 1.00 - 0.05, within(1e-12));
+    }
+
+    @Test
+    void markMultiplierCanChangeTheExit() {
+        Function<LocalTime, Double> price = now -> now.isBefore(t("11:00")) ? 1.00 : 1.80;
+        Trade plain = replay(scenario(1, 1), price).replay(parse(flatDay())).trades().get(0);
+        Trade scaled = replay(scenario(1, 1.2), price).replay(parse(flatDay())).trades().get(0);
+        assertThat(plain.exitReason()).isEqualTo("TIME"); // 1.80 < 2 x 0.95
+        assertThat(scaled.exitReason()).isEqualTo("STOP_LOSS"); // 1.2 x 1.80 = 2.16 >= 1.90
+        assertThat(scaled.exitTime()).isEqualTo(t("11:00"));
+        assertThat(scaled.exitFill()).isCloseTo(1.2 * 1.80 + 0.05, within(1e-12));
+    }
+
+    @Test
+    void identityScenarioEqualsNoScenario() {
+        Trade base = replay(OPENS, oneThenFifthAt("10:30")).replay(parse(flatDay())).trades().get(0);
+        Trade same = replay(scenario(1, 1), oneThenFifthAt("10:30")).replay(parse(flatDay())).trades().get(0);
+        assertThat(same).isEqualTo(base);
+    }
+
+    @Test
+    void nonPositiveFillFailsWithDetails() {
+        DayData day = parse(flatDay());
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> replay(scenario(0.01, 1), now -> 1.00).replay(day))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining(day.date().toString())
+                .hasMessageContaining("10:00")
+                .hasMessageContaining("1.0")
+                .hasMessageContaining("0.01")
+                .hasMessageContaining(String.valueOf(0.01 - 0.05));
+    }
+
+    @Test
+    void settlementAtTheCloseIsNotScaled() {
+        ObjectNode day = flatDay();
+        history(day).removeAll();
+        flatPoints(day, "09:30", "12:20", 20, 500);
+        candles(day).removeIf(c -> c.get("t").asText().equals("16:00"));
+        candle(day, "16:00", 6085, 6085, 6085, 6085, 6000);
+        for (double[] ab : new double[][] {{0.6, 0.6}, {1, 1}}) {
+            Trade t = replay(scenario(ab[0], ab[1]), now -> 1.00).replay(parse(day)).trades().get(0);
+            assertThat(t.exitReason()).isEqualTo("SETTLED_AT_CLOSE");
+            assertThat(t.exitFill()).isEqualTo(5.0);
+        }
+    }
+
     @Test
     void entryEmPtsEqualsTheEmBehindMaxMoveTowardShort() {
         ObjectNode day = flatDay();

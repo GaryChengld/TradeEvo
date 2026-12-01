@@ -135,4 +135,33 @@ class OdteSettingsTest {
         assertThat(STRATEGY.validate(config(json("{'points':{},'pricing':{'model':'nope'}}"), List.of())))
                 .anyMatch(e -> e.startsWith("settings.pricing"));
     }
+
+    @Test
+    void priceScenarioIsOptional() {
+        assertThat(OdteSettings.parse(json("{'points':{}}")).priceScenario()).isNull();
+    }
+
+    @Test
+    void priceScenarioParses() {
+        ObjectNode s = (ObjectNode) json("{'points':{}}");
+        s.set("priceScenario", json("{'entryMultiplier':0.6,'markMultiplier':1.2}"));
+        assertThat(OdteSettings.errors(s)).isEmpty();
+        assertThat(OdteSettings.parse(s).priceScenario()).isEqualTo(new PriceScenario(0.6, 1.2));
+    }
+
+    @Test
+    void priceScenarioRejectsBadValues() {
+        for (String bad : List.of("{'entryMultiplier':0,'markMultiplier':1}",
+                "{'entryMultiplier':-1,'markMultiplier':1}", "{'entryMultiplier':'x','markMultiplier':1}",
+                "{'markMultiplier':1}", "{'entryMultiplier':1}",
+                "{'entryMultiplier':1,'markMultiplier':1,'foo':2}", "5")) {
+            assertThat(errorsWith("priceScenario", bad)).as(bad).isNotEmpty()
+                    .allMatch(e -> e.startsWith("settings.priceScenario"));
+        }
+        assertThat(errorsWith("priceScenario", "{'entryMultiplier':0,'markMultiplier':1}"))
+                .containsExactly("settings.priceScenario.entryMultiplier: must be a finite number > 0");
+        assertThat(errorsWith("priceScenario", "{'entryMultiplier':1,'markMultiplier':1,'foo':2}"))
+                .containsExactly("settings.priceScenario.foo: unknown setting");
+        assertThat(errorsWith("priceScenario", "5")).containsExactly("settings.priceScenario: must be an object");
+    }
 }

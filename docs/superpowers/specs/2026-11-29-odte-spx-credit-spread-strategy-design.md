@@ -489,7 +489,7 @@ Decision evaluate(MarketSnapshot market, TradingState state, StrategyConfig conf
 ## 21. 第 5 版改动（策略第 3 版：只增加诊断指标）
 
 - **原因。** 评审 R003 建议先改进开仓质量；用户选择方案 B：先出只加指标的第 3 版，用 A005 分析，再设计候选（评审 R004、R005 见 `strategies/odte-spx-credit-spread/reviews/`）。
-- **做法。** 任何开仓、平仓决策、规则、权重、阈值、原有 fact 都不变，必须与第 2 版正式 run 逐笔一致（尚未验证：官方第 3 版 run 之后用 `scripts/compare-diagnostic-runs.py` 检查）。只增加：
+- **做法。** 任何开仓、平仓决策、规则、权重、阈值、原有 fact 都不变，必须与第 2 版正式 run 逐笔一致（已验证：正式 run `20261201-032900-a25a579d` 用 `scripts/compare-diagnostic-runs.py` 比较全部通过，A005；2026-11-30 起第 3 版为正式基线）。只增加：
   - 新 fact：VIX 15/30 分钟变化、ADD 15 分钟变化和严格 30 分钟变化（`addChange30mStrict`）、SPX 30 分钟变化、趋势效率、已实现波动率及其与 VIX 的比值、开盘区间；
   - 每笔交易：`entryFacts`、`entryEmPts`、从开仓到 `exitBy` 的完整观察（`horizon*`、`nearShortBarCount`、`distanceAt*Em`、`close*`）；
   - 运行结果：`details.factCoverage`、`manifest.assumptions.pricingHash`。

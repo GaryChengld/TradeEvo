@@ -63,6 +63,11 @@ final class ResultJson {
         ObjectNode a = F.objectNode();
         a.set("pricing", pricer.parameters());
         a.put("pricingHash", com.tradeevo.core.json.CanonicalJson.sha256(pricer.parameters()));
+        if (s.priceScenario() != null) {
+            ObjectNode scenario = a.putObject("priceScenario");
+            scenario.put("entryMultiplier", s.priceScenario().entryMultiplier());
+            scenario.put("markMultiplier", s.priceScenario().markMultiplier());
+        }
         a.put("prices", "model estimates, not real fills");
         a.put("deltas", "Black-Scholes delta with the pricing model's sigma");
         a.put("slippage", s.slippage());

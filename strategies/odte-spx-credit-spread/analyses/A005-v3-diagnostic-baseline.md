@@ -296,4 +296,13 @@ as a full backtest, and judge it on data after 2026-11-24 (PENDING_VALIDATION un
 
 ### Human Decision
 
-PENDING
+APPROVED (2026-11-30):
+
+1. Version 3 is the official diagnostic baseline (run `20261201-032900-a25a579d`, commit `55d93eb`, regression
+   PASS). All future experiments branch independently from it.
+2. E004 (pricing sensitivity) is the next experiment: symmetric and asymmetric entry/exit errors; entry
+   decisions, directions, strikes and absolute slippage preserved; expiration intrinsic values not scaled;
+   rules and exit parameters unchanged; no extensive parameter search.
+3. E002 is deferred pending E004. E002, E005 and E009 are re-prioritized after E004; the main objective is
+   entry signal quality, not simulated exit performance.
+4. No new diagnostic facts or rule changes during E004; its analysis is reviewed before the next experiment.

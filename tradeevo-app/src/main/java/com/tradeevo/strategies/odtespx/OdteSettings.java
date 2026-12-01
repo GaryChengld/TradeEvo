@@ -20,6 +20,7 @@ import com.fasterxml.jackson.databind.JsonNode;
  * @param maxVixStepChange largest relative change from the last accepted VIX before a point counts as a jump
  * @param pricing the {@code pricing} block handed to {@code SpreadPricers}; null for the default model
  * @param asOf    evaluation time for a real-time request; null to take it from the data
+ * @param priceScenario backtest-only pricing sensitivity (E004); null for none
  */
 public record OdteSettings(
         LocalTime entryStart, LocalTime entryEnd, LocalTime exitBy, int stepMinutes, int maxEntriesPerDay,
@@ -27,7 +28,7 @@ public record OdteSettings(
         boolean enforceMinCredit, double takeProfitFraction, double stopLossMultiple, double slippage,
         double commission, int maxSpxAgeMinutes, int maxVixAgeMinutes, int maxAddAgeMinutes, double vixMin,
         double vixMax, double maxVixStepChange, boolean trace, Map<String, Integer> points, JsonNode pricing,
-        LocalTime asOf) {
+        LocalTime asOf, PriceScenario priceScenario) {
 
     static final DateTimeFormatter HH_MM = DateTimeFormatter.ofPattern("HH:mm");
     /** One regular session, 09:30 to 16:00; a longer step would skip the whole day. */
@@ -37,7 +38,8 @@ public record OdteSettings(
     private static final Set<String> KEYS = Set.of("entryStart", "entryEnd", "exitBy", "stepMinutes",
             "maxEntriesPerDay", "scoreThreshold", "shortDelta", "width", "strikeStep", "minCredit", "enforceMinCredit",
             "takeProfitFraction", "stopLossMultiple", "slippage", "commission", "maxSpxAgeMinutes", "maxVixAgeMinutes",
-            "maxAddAgeMinutes", "vixMin", "vixMax", "maxVixStepChange", "trace", "points", "pricing", "asOf");
+            "maxAddAgeMinutes", "vixMin", "vixMax", "maxVixStepChange", "trace", "points", "pricing", "asOf",
+            "priceScenario");
 
     public OdteSettings {
         points = Collections.unmodifiableMap(new LinkedHashMap<>(points));
@@ -62,7 +64,9 @@ public record OdteSettings(
                 s.path("maxVixStepChange").asDouble(VixValidation.Limits.DEFAULT.maxStepChange()),
                 s.path("trace").asBoolean(false), points,
                 pricing == null || pricing.isNull() ? null : pricing.deepCopy(),
-                s.hasNonNull("asOf") ? LocalTime.parse(s.get("asOf").asText(), HH_MM) : null);
+                s.hasNonNull("asOf") ? LocalTime.parse(s.get("asOf").asText(), HH_MM) : null,
+                s.hasNonNull("priceScenario") ? new PriceScenario(s.get("priceScenario").get("entryMultiplier")
+                        .doubleValue(), s.get("priceScenario").get("markMultiplier").doubleValue()) : null);
     }
 
     /** The VIX validation limits (E001). */
@@ -165,7 +169,31 @@ public record OdteSettings(
                 errors.add("settings." + key + ": must be a boolean");
             }
         }
+        checkPriceScenario(s.get("priceScenario"), errors);
         return errors;
+    }
+
+    private static void checkPriceScenario(JsonNode v, List<String> errors) {
+        if (v == null || v.isNull()) {
+            return;
+        }
+        if (!v.isObject()) {
+            errors.add("settings.priceScenario: must be an object");
+            return;
+        }
+        v.fieldNames().forEachRemaining(key -> {
+            if (!key.equals("entryMultiplier") && !key.equals("markMultiplier")) {
+                errors.add("settings.priceScenario." + key + ": unknown setting");
+            }
+        });
+        for (String key : List.of("entryMultiplier", "markMultiplier")) {
+            JsonNode m = v.get(key);
+            if (m == null || m.isNull()) {
+                errors.add("settings.priceScenario." + key + ": required");
+            } else if (!m.isNumber() || !Double.isFinite(m.doubleValue()) || m.doubleValue() <= 0) {
+                errors.add("settings.priceScenario." + key + ": must be a finite number > 0");
+            }
+        }
     }
 
     private static String format(double v) {

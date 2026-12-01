@@ -284,4 +284,38 @@ class OdteSpxCreditSpreadStrategyTest {
         assertThat(d.at("/factCoverage/trades/total").asInt()).isEqualTo(d.get("trades").size());
         assertThat(d.at("/factCoverage/facts/vixChange15mPct/entryWindow/total").asInt()).isPositive();
     }
+
+    private static StrategyConfig withScenario(StrategyConfig base, String scenario) {
+        ObjectNode s = (ObjectNode) base.settingsOrEmpty();
+        if (scenario != null) {
+            s.set("priceScenario", AppTestSupport.json(scenario));
+        }
+        return new StrategyConfig(base.id(), null, base.description(), base.strategyClass(), base.dataset(), s,
+                base.rules());
+    }
+
+    @Test
+    void assumptionsRecordThePriceScenarioOnlyWhenSet() {
+        List<DataFile> files = List.of(new DataFile(LocalDate.of(2026, 4, 2), flatDay()));
+        JsonNode plain = ENGINE.run(withScenario(example(null, false), null), files, RunMode.BACKTEST,
+                LocalDate.of(2026, 4, 2), LocalDate.of(2026, 4, 2)).manifest().assumptions();
+        RunRecord r = ENGINE.run(withScenario(example(null, false), "{'entryMultiplier':0.6,'markMultiplier':1.2}"),
+                files, RunMode.BACKTEST, LocalDate.of(2026, 4, 2), LocalDate.of(2026, 4, 2));
+        assertThat(r.status()).as(r.error()).isEqualTo(RunStatus.COMPLETED);
+        JsonNode scenario = r.manifest().assumptions();
+        assertThat(plain.has("priceScenario")).isFalse();
+        assertThat(scenario.at("/priceScenario/entryMultiplier").asDouble()).isEqualTo(0.6);
+        assertThat(scenario.at("/priceScenario/markMultiplier").asDouble()).isEqualTo(1.2);
+        assertThat(scenario.get("priceScenario").size()).isEqualTo(2);
+        assertThat(scenario.get("pricingHash").asText()).isEqualTo(plain.get("pricingHash").asText());
+    }
+
+    @Test
+    void evaluationRejectsPriceScenario() {
+        RunRecord r = ENGINE.run(withScenario(example("11:30", false),
+                "{'entryMultiplier':0.6,'markMultiplier':1.2}"), List.of(new DataFile(null, flatDay())),
+                RunMode.EVALUATION, null, null);
+        assertThat(r.status()).isEqualTo(RunStatus.FAILED);
+        assertThat(r.error()).contains("settings.priceScenario: backtest only");
+    }
 }

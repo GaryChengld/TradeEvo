@@ -145,8 +145,13 @@ final class Evaluator {
         } catch (IllegalArgumentException e) {
             mark = Double.NaN;
         }
-        if (!Double.isFinite(mark) || mark < 0 || mark > Math.abs(p.longStrike() - p.shortStrike())) {
+        double width = Math.abs(p.longStrike() - p.shortStrike());
+        if (!Double.isFinite(mark) || mark < 0 || mark > width) {
             return ctx.decision(Decision.HOLD, p.direction(), null, "INVALID_PRICE", List.of(), null);
+        }
+        if (s.priceScenario() != null) { // E004, backtest only: the model mark is only scaled after it is validated
+            double intrinsic = p.direction().intrinsic(view.spx().value(), p.shortStrike(), p.longStrike());
+            mark = s.priceScenario().mark(mark, intrinsic, width);
         }
         String reason = null;
         if (view.time().isAfter(s.exitBy())) {

@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import com.tradeevo.pricing.SpreadDirection;
@@ -68,7 +69,7 @@ final class BacktestReplay {
                 if (Decision.OPEN.equals(d.decision())) {
                     open = new Open();
                     open.entry = d;
-                    open.fill = d.candidate().price() - s.slippage();
+                    open.fill = entryFill(day, t, d.candidate().price());
                     state = new TradingState(new TradingState.Position(d.side(), d.candidate().shortStrike(),
                             d.candidate().longStrike(), open.fill, t, 1), state.entriesToday() + 1);
                 }
@@ -92,6 +93,24 @@ final class BacktestReplay {
             trades.add(settle(day, open));
         }
         return new DayResult(day.date(), trades, trace, null, summary(trace, !trades.isEmpty()));
+    }
+
+    /**
+     * The entry fill: the model price less slippage, or with a price scenario (E004) the scaled credit less slippage.
+     * The width is the setting's width (equal to |long - short| for every opened spread).
+     */
+    private double entryFill(DayData day, LocalTime t, double modelPrice) {
+        PriceScenario scenario = s.priceScenario();
+        if (scenario == null) {
+            return modelPrice - s.slippage();
+        }
+        double fill = scenario.entryCredit(modelPrice, s.width()) - s.slippage();
+        if (!(fill > 0)) {
+            throw new IllegalArgumentException(String.format(Locale.ROOT,
+                    "priceScenario: non-positive entry fill on %s at %s: modelPrice=%s, entryMultiplier=%s, fill=%s",
+                    day.date(), t, modelPrice, scenario.entryMultiplier(), fill));
+        }
+        return fill;
     }
 
     private LocalTime next(LocalTime t) {

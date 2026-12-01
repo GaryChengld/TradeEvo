@@ -121,6 +121,9 @@ public class OdteSpxCreditSpreadStrategy implements Strategy {
 
     private StrategyResult evaluation(StrategyRunContext context, OdteSettings s, Evaluator evaluator, LocalTime close,
             ObjectNode assumptions) {
+        if (s.priceScenario() != null) {
+            throw new IllegalArgumentException("settings.priceScenario: backtest only");
+        }
         if (context.data().size() != 1) {
             throw new IllegalArgumentException("real-time evaluation needs exactly one day of data, got "
                     + context.data().size());
