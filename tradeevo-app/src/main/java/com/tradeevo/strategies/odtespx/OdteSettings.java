@@ -21,6 +21,8 @@ import com.fasterxml.jackson.databind.JsonNode;
  * @param pricing the {@code pricing} block handed to {@code SpreadPricers}; null for the default model
  * @param asOf    evaluation time for a real-time request; null to take it from the data
  * @param priceScenario backtest-only pricing sensitivity (E004); null for none
+ * @param entryConfirmationSteps consecutive eligible steps needed to open (E009); 1 is no confirmation
+ * @param entryConfirmationPreWindow whether the step before entryStart counts as a first confirmation (E009)
  */
 public record OdteSettings(
         LocalTime entryStart, LocalTime entryEnd, LocalTime exitBy, int stepMinutes, int maxEntriesPerDay,
@@ -28,7 +30,8 @@ public record OdteSettings(
         boolean enforceMinCredit, double takeProfitFraction, double stopLossMultiple, double slippage,
         double commission, int maxSpxAgeMinutes, int maxVixAgeMinutes, int maxAddAgeMinutes, double vixMin,
         double vixMax, double maxVixStepChange, boolean trace, Map<String, Integer> points, JsonNode pricing,
-        LocalTime asOf, PriceScenario priceScenario) {
+        LocalTime asOf, PriceScenario priceScenario, int entryConfirmationSteps,
+        boolean entryConfirmationPreWindow) {
 
     static final DateTimeFormatter HH_MM = DateTimeFormatter.ofPattern("HH:mm");
     /** One regular session, 09:30 to 16:00; a longer step would skip the whole day. */
@@ -39,7 +42,7 @@ public record OdteSettings(
             "maxEntriesPerDay", "scoreThreshold", "shortDelta", "width", "strikeStep", "minCredit", "enforceMinCredit",
             "takeProfitFraction", "stopLossMultiple", "slippage", "commission", "maxSpxAgeMinutes", "maxVixAgeMinutes",
             "maxAddAgeMinutes", "vixMin", "vixMax", "maxVixStepChange", "trace", "points", "pricing", "asOf",
-            "priceScenario");
+            "priceScenario", "entryConfirmationSteps", "entryConfirmationPreWindow");
 
     public OdteSettings {
         points = Collections.unmodifiableMap(new LinkedHashMap<>(points));
@@ -66,7 +69,8 @@ public record OdteSettings(
                 pricing == null || pricing.isNull() ? null : pricing.deepCopy(),
                 s.hasNonNull("asOf") ? LocalTime.parse(s.get("asOf").asText(), HH_MM) : null,
                 s.hasNonNull("priceScenario") ? new PriceScenario(s.get("priceScenario").get("entryMultiplier")
-                        .doubleValue(), s.get("priceScenario").get("markMultiplier").doubleValue()) : null);
+                        .doubleValue(), s.get("priceScenario").get("markMultiplier").doubleValue()) : null,
+                s.path("entryConfirmationSteps").asInt(1), s.path("entryConfirmationPreWindow").asBoolean(false));
     }
 
     /** The VIX validation limits (E001). */
@@ -170,7 +174,30 @@ public record OdteSettings(
             }
         }
         checkPriceScenario(s.get("priceScenario"), errors);
+        checkConfirmation(s, errors);
         return errors;
+    }
+
+    private static void checkConfirmation(JsonNode s, List<String> errors) {
+        JsonNode steps = s.get("entryConfirmationSteps");
+        int n = 1;
+        if (steps != null && !steps.isNull()) {
+            if (!steps.isIntegralNumber() || !steps.canConvertToInt()) {
+                errors.add("settings.entryConfirmationSteps: must be an integer");
+            } else if (steps.intValue() < 1) {
+                errors.add("settings.entryConfirmationSteps: must be >= 1");
+            } else {
+                n = steps.intValue();
+            }
+        }
+        JsonNode pre = s.get("entryConfirmationPreWindow");
+        if (pre != null && !pre.isNull()) {
+            if (!pre.isBoolean()) {
+                errors.add("settings.entryConfirmationPreWindow: must be a boolean");
+            } else if (pre.booleanValue() && n <= 1) {
+                errors.add("settings.entryConfirmationPreWindow: only allowed with entryConfirmationSteps > 1");
+            }
+        }
     }
 
     private static void checkPriceScenario(JsonNode v, List<String> errors) {

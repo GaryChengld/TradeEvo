@@ -137,6 +137,41 @@ class OdteSettingsTest {
     }
 
     @Test
+    void confirmationSettingsDefault() {
+        OdteSettings s = OdteSettings.parse(json("{'points':{}}"));
+        assertThat(s.entryConfirmationSteps()).isEqualTo(1);
+        assertThat(s.entryConfirmationPreWindow()).isFalse();
+    }
+
+    @Test
+    void confirmationSettingsParse() {
+        ObjectNode s = (ObjectNode) json("{'points':{},'entryConfirmationSteps':2,'entryConfirmationPreWindow':true}");
+        assertThat(OdteSettings.errors(s)).isEmpty();
+        OdteSettings parsed = OdteSettings.parse(s);
+        assertThat(parsed.entryConfirmationSteps()).isEqualTo(2);
+        assertThat(parsed.entryConfirmationPreWindow()).isTrue();
+        assertThat(OdteSettings.errors(json("{'points':{},'entryConfirmationSteps':1}"))).isEmpty();
+        assertThat(OdteSettings.errors(json("{'points':{},'entryConfirmationSteps':3,'entryConfirmationPreWindow':false}")))
+                .isEmpty();
+    }
+
+    @Test
+    void confirmationSettingsRejectBadValues() {
+        for (String bad : List.of("0", "-1", "1.5", "'2'", "true", "[2]")) {
+            assertThat(errorsWith("entryConfirmationSteps", bad)).as(bad).isNotEmpty()
+                    .allMatch(e -> e.startsWith("settings.entryConfirmationSteps:"));
+        }
+        for (String bad : List.of("1", "'true'", "0")) {
+            assertThat(errorsWith("entryConfirmationPreWindow", bad)).as(bad).isNotEmpty()
+                    .allMatch(e -> e.startsWith("settings.entryConfirmationPreWindow:"));
+        }
+        assertThat(errorsWith("entryConfirmationPreWindow", "true")).isNotEmpty()
+                .allMatch(e -> e.startsWith("settings.entryConfirmationPreWindow:"));
+        assertThat(OdteSettings.errors(json("{'points':{},'entryConfirmationSteps':1,'entryConfirmationPreWindow':true}")))
+                .isNotEmpty().allMatch(e -> e.startsWith("settings.entryConfirmationPreWindow:"));
+    }
+
+    @Test
     void priceScenarioIsOptional() {
         assertThat(OdteSettings.parse(json("{'points':{}}")).priceScenario()).isNull();
     }

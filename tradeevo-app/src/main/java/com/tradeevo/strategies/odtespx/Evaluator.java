@@ -37,6 +37,18 @@ final class Evaluator {
     }
 
     Decision evaluate(MarketView view, TradingState state) {
+        return evaluate(view, state, false);
+    }
+
+    /**
+     * The step before the entry window (E009 9a first confirmation): the entry path with only the window-start check
+     * relaxed. The caller must never open from it.
+     */
+    Decision evaluatePreWindow(MarketView view, TradingState state) {
+        return evaluate(view, state, true);
+    }
+
+    private Decision evaluate(MarketView view, TradingState state, boolean beforeWindowAllowed) {
         Map<String, Object> facts = view.facts();
         Map<String, Candidate> candidates = new LinkedHashMap<>();
         if (view.spx().valid() && view.vix().valid()) {
@@ -66,7 +78,7 @@ final class Evaluator {
         if (state.position() != null) {
             return exit(ctx, state.position());
         }
-        return entry(ctx, state);
+        return entry(ctx, state, beforeWindowAllowed);
     }
 
     private record Context(MarketView view, Scores scores, Map<String, Object> facts,
@@ -75,7 +87,7 @@ final class Evaluator {
         Decision decision(String kind, SpreadDirection side, Candidate candidate, String reason, List<String> warnings,
                 Double mark) {
             return new Decision(view.time(), kind, side, candidate, scores.call(), scores.put(), scores.results(), reason,
-                    warnings, facts, view.qualityReport(), candidates, mark);
+                    warnings, facts, view.qualityReport(), candidates, mark, null);
         }
 
         Decision noTrade(String reason) {
@@ -83,9 +95,9 @@ final class Evaluator {
         }
     }
 
-    private Decision entry(Context ctx, TradingState state) {
+    private Decision entry(Context ctx, TradingState state, boolean beforeWindowAllowed) {
         MarketView view = ctx.view();
-        if (view.time().isBefore(s.entryStart()) || view.time().isAfter(s.entryEnd())) {
+        if ((view.time().isBefore(s.entryStart()) && !beforeWindowAllowed) || view.time().isAfter(s.entryEnd())) {
             return ctx.noTrade("OUTSIDE_ENTRY_WINDOW");
         }
         if (state.entriesToday() >= s.maxEntriesPerDay()) {

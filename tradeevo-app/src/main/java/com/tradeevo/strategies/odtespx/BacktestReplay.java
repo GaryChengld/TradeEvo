@@ -53,15 +53,21 @@ final class BacktestReplay {
         List<Trade> trades = new ArrayList<>();
         TradingState state = TradingState.FLAT;
         Open open = null;
-        for (LocalTime t = s.entryStart(); !t.isAfter(close); t = next(t)) {
+        EntryConfirmation confirmation = s.entryConfirmationSteps() > 1
+                ? new EntryConfirmation(s.entryConfirmationSteps(), s.stepMinutes()) : null;
+        for (LocalTime t = start(); !t.isAfter(close); t = next(t)) {
             if (t.isAfter(s.exitBy()) && open == null) {
                 break;
             }
             MarketView view = MarketView.at(day, t, s, close);
             boolean eligible = open == null && state.entriesToday() < s.maxEntriesPerDay();
-            Decision d = evaluator.evaluate(view, state);
+            boolean preWindow = t.isBefore(s.entryStart()); // only 9a: a first confirmation, never an entry
+            Decision d = preWindow ? evaluator.evaluatePreWindow(view, state) : evaluator.evaluate(view, state);
+            if (confirmation != null && open == null) {
+                d = preWindow ? confirmation.applyPreWindow(d) : confirmation.apply(d);
+            }
             trace.add(d);
-            if (!t.isAfter(s.entryEnd())) {
+            if (!preWindow && !t.isAfter(s.entryEnd())) {
                 coverage.step(d.facts(), view.lookbackMinutes(), view.notYetAvailable(), eligible,
                         Decision.OPEN.equals(d.decision()));
             }
@@ -92,7 +98,7 @@ final class BacktestReplay {
         if (open != null) {
             trades.add(settle(day, open));
         }
-        return new DayResult(day.date(), trades, trace, null, summary(trace, !trades.isEmpty()));
+        return new DayResult(day.date(), trades, trace, null, summary(entryWindowSteps(trace), !trades.isEmpty()));
     }
 
     /**
@@ -111,6 +117,22 @@ final class BacktestReplay {
                     day.date(), t, modelPrice, scenario.entryMultiplier(), fill));
         }
         return fill;
+    }
+
+    /** The day summary ignores 9a's pre-window step, which is not part of the entry window. */
+    private List<Decision> entryWindowSteps(List<Decision> trace) {
+        return trace.stream().filter(d -> !d.time().isBefore(s.entryStart())).toList();
+    }
+
+    /** entryStart, or with entryConfirmationPreWindow the step before it (E009 9a). */
+    private LocalTime start() {
+        if (s.entryConfirmationSteps() > 1 && s.entryConfirmationPreWindow()) {
+            long minute = s.entryStart().toSecondOfDay() / 60 - (long) s.stepMinutes();
+            if (minute >= 0) {
+                return LocalTime.ofSecondOfDay(minute * 60);
+            }
+        }
+        return s.entryStart();
     }
 
     private LocalTime next(LocalTime t) {

@@ -271,6 +271,25 @@ class OdteSpxCreditSpreadStrategyTest {
     }
 
     @Test
+    void defaultDecisionJsonHasNoConfirmationKey() {
+        assertThat(evaluate(flatDay(), "11:30").details().has("confirmation")).isFalse();
+        RunRecord r = ENGINE.run(example(null, true), List.of(new DataFile(LocalDate.of(2026, 4, 2), flatDay())),
+                RunMode.BACKTEST, LocalDate.of(2026, 4, 2), LocalDate.of(2026, 4, 2));
+        assertThat(r.details().get("trace")).isNotEmpty();
+        for (JsonNode entry : r.details().get("trace")) {
+            assertThat(entry.has("confirmation")).isFalse();
+        }
+        Decision withConfirmation = new Decision(java.time.LocalTime.of(10, 0), Decision.NO_TRADE, null, null, 0, 0,
+                java.util.Map.of(), "AWAITING_CONFIRMATION", List.of(), java.util.Map.of(), java.util.Map.of(),
+                java.util.Map.of(), null, new Decision.Confirmation(1, 2, "CALL", "PENDING", null));
+        JsonNode traced = ResultJson.trace(withConfirmation, LocalDate.of(2026, 4, 2));
+        assertThat(traced.at("/confirmation/confirmationCount").asInt()).isEqualTo(1);
+        assertThat(traced.at("/confirmation/requiredConfirmationSteps").asInt()).isEqualTo(2);
+        assertThat(traced.at("/confirmation/pendingEntryDirection").asText()).isEqualTo("CALL");
+        assertThat(traced.at("/confirmation/confirmationStatus").asText()).isEqualTo("PENDING");
+    }
+
+    @Test
     void backtestReportsFactCoverageWithTraceOff() {
         RunRecord r = ENGINE.run(example(null, false), List.of(new DataFile(LocalDate.of(2026, 4, 2), flatDay())),
                 RunMode.BACKTEST, LocalDate.of(2026, 4, 2), LocalDate.of(2026, 4, 2));
@@ -317,5 +336,227 @@ class OdteSpxCreditSpreadStrategyTest {
                 RunMode.EVALUATION, null, null);
         assertThat(r.status()).isEqualTo(RunStatus.FAILED);
         assertThat(r.error()).contains("settings.priceScenario: backtest only");
+    }
+
+    // ---- E009 entry confirmation in real-time evaluation -------------------------------------------------
+
+    private static final String POINTS = "'points':{'c':2,'addCall':4,'addPut':6}";
+    private static final String CONFIRM2 = "{" + POINTS + ",'entryConfirmationSteps':2}";
+    private static final String CONFIRM2_PRE = "{" + POINTS + ",'entryConfirmationSteps':2,"
+            + "'entryConfirmationPreWindow':true}";
+    private static final String CONFIRM2_TWO = "{" + POINTS + ",'entryConfirmationSteps':2,'maxEntriesPerDay':2}";
+    private static final String CONFIRM2_PRE_TWO = "{" + POINTS + ",'entryConfirmationSteps':2,"
+            + "'entryConfirmationPreWindow':true,'maxEntriesPerDay':2}";
+    private static final String CONFIRM3 = "{" + POINTS + ",'entryConfirmationSteps':3,'maxEntriesPerDay':2}";
+    private static final java.time.LocalTime CLOSE_TIME = OdteFixtures.t("16:00");
+    private static final java.util.function.Function<java.time.LocalTime, Double> DROP_AT_1030 =
+            now -> now.isBefore(OdteFixtures.t("10:30")) ? 1.00 : 0.20;
+
+    private static com.tradeevo.core.rule.RuleSet addRules() {
+        return EvaluatorEntryTest.rules("", "",
+                new com.tradeevo.core.rule.RuleConfig("addCall", "Compare",
+                        AppTestSupport.json("{'field':'add','operator':'<','value':550}"), "SCORE_CALL"),
+                new com.tradeevo.core.rule.RuleConfig("addPut", "Compare",
+                        AppTestSupport.json("{'field':'add','operator':'>=','value':650}"), "SCORE_PUT"),
+                new com.tradeevo.core.rule.RuleConfig("calm", "Compare",
+                        AppTestSupport.json("{'field':'add','operator':'<','value':800}"), "GATE"));
+    }
+
+    private static Evaluator addEvaluator(OdteSettings s, java.util.function.Function<java.time.LocalTime, Double> price) {
+        com.tradeevo.pricing.SpreadPricer pricer = (spx, vix, now, d, shortK, longK) -> price.apply(now);
+        return new Evaluator(addRules(), s, new StrikeSelector(s, pricer, EvaluatorEntryTest.DELTAS), pricer);
+    }
+
+    /** Sets ADD at each listed time ("10:05", 700); every other point keeps ADD 500 (a call signal). */
+    private static ObjectNode withAdd(Object... timeAndValue) {
+        ObjectNode day = flatDay();
+        for (int i = 0; i < timeAndValue.length; i += 2) {
+            for (JsonNode p : history(day)) {
+                if (p.get("time").asText().equals(timeAndValue[i])) {
+                    ((ObjectNode) p).put("add", ((Number) timeAndValue[i + 1]).doubleValue());
+                }
+            }
+        }
+        return day;
+    }
+
+    private static Decision realTimeAt(ObjectNode day, String settings,
+            java.util.function.Function<java.time.LocalTime, Double> price, String at) {
+        OdteSettings s = OdteFixtures.settings(settings);
+        DayData parsed = OdteFixtures.parse(day);
+        java.time.LocalTime t = OdteFixtures.t(at);
+        return OdteSpxCreditSpreadStrategy.decideAt(addEvaluator(s, price), s, parsed, CLOSE_TIME, t,
+                OdteSpxCreditSpreadStrategy.stateAt(parsed, t));
+    }
+
+    private static String strikes(Trade trade) {
+        int shortK = (int) trade.shortStrike();
+        int longK = (int) trade.longStrike();
+        return trade.side() == com.tradeevo.pricing.SpreadDirection.BEAR_CALL ? shortK + "/" + longK
+                : longK + "/" + shortK;
+    }
+
+    /** The day with the positions the replay had before its decision at {@code t}: no fill at {@code t}. */
+    private static ObjectNode withReplayPositions(ObjectNode base, DayResult replay, java.time.LocalTime t) {
+        ObjectNode day = base.deepCopy();
+        for (Trade trade : replay.trades()) {
+            if (!trade.entryTime().isBefore(t)) {
+                continue;
+            }
+            boolean closed = trade.exitTime().isBefore(t);
+            String type = trade.side() == com.tradeevo.pricing.SpreadDirection.BEAR_CALL ? "CALL" : "PUT";
+            position(day, closed ? "CLOSED" : "OPEN", type, strikes(trade), closed ? 0 : 1,
+                    OdteFixtures.DATE + "T" + trade.entryTime());
+            if (closed) { // the real exit comes just after the replay's exit step, which still saw the position
+                ((ObjectNode) day.get("positions").get(day.get("positions").size() - 1)).putArray("exits")
+                        .addObject().put("exitQuantity", 1)
+                        .put("exitTime", OdteFixtures.DATE + "T" + trade.exitTime().plusMinutes(1) + ":00");
+            }
+        }
+        return day;
+    }
+
+    private static boolean heldBefore(DayResult replay, java.time.LocalTime t) {
+        return replay.trades().stream().anyMatch(x -> x.entryTime().isBefore(t) && !x.exitTime().isBefore(t));
+    }
+
+    private static int parityChecks;
+
+    private static void assertParity(ObjectNode day, String settings,
+            java.util.function.Function<java.time.LocalTime, Double> price) {
+        OdteSettings s = OdteFixtures.settings(settings);
+        DayResult replay = new BacktestReplay(addEvaluator(s, price), s, CLOSE_TIME).replay(OdteFixtures.parse(day));
+        for (Decision expected : replay.trace()) {
+            java.time.LocalTime t = expected.time();
+            if (t.isBefore(s.entryStart()) || heldBefore(replay, t)) {
+                continue;
+            }
+            Decision actual = realTimeAt(withReplayPositions(day, replay, t), settings, price, t.toString());
+            assertThat(actual).as(settings + " at " + t).isEqualTo(expected);
+            parityChecks++;
+        }
+    }
+
+    @Test
+    void realTimeMatchesReplayOnGrid() {
+        parityChecks = 0;
+        ObjectNode[] days = {withAdd(), // opens after one pending step (9a: after the pre-window step)
+                withAdd("10:05", 700, "10:10", 700, "10:15", 700), // side change, then opens
+                withAdd("10:05", 600), // a reset by BELOW_THRESHOLD
+                withAdd("09:55", 600), // an ineligible pre-window step
+                withAdd("10:00", 600, "10:05", 900)}; // a gate failure
+        for (ObjectNode day : days) {
+            for (String settings : new String[] {CONFIRM2, CONFIRM2_PRE, CONFIRM2_TWO, CONFIRM2_PRE_TWO, CONFIRM3}) {
+                assertParity(day, settings, now -> 1.00);
+                assertParity(day, settings, DROP_AT_1030);
+            }
+        }
+        assertThat(parityChecks).isGreaterThan(500);
+    }
+
+    @Test
+    void realTimeOpensAfterAPendingStepAndOnASideChange() {
+        ObjectNode day = withAdd("10:05", 700, "10:10", 700);
+        Decision pending = realTimeAt(day, CONFIRM2, now -> 1.00, "10:00");
+        assertThat(pending.reason()).isEqualTo("AWAITING_CONFIRMATION");
+        assertThat(pending.confirmation()).isEqualTo(new Decision.Confirmation(1, 2, "BEAR_CALL", "PENDING", null));
+        Decision flip = realTimeAt(day, CONFIRM2, now -> 1.00, "10:05");
+        assertThat(flip.decision()).isEqualTo(Decision.NO_TRADE);
+        assertThat(flip.confirmation())
+                .isEqualTo(new Decision.Confirmation(1, 2, "BULL_PUT", "RESET", "SIDE_CHANGED"));
+        Decision open = realTimeAt(day, CONFIRM2, now -> 1.00, "10:10");
+        assertThat(open.decision()).isEqualTo(Decision.OPEN);
+        assertThat(open.side()).isEqualTo(com.tradeevo.pricing.SpreadDirection.BULL_PUT);
+        assertThat(open.confirmation()).isEqualTo(new Decision.Confirmation(2, 2, "BULL_PUT", "CONFIRMED", null));
+    }
+
+    @Test
+    void realTimeUsesThePreWindowStepOnlyFor9a() {
+        ObjectNode day = withAdd();
+        assertThat(realTimeAt(day, CONFIRM2_PRE, now -> 1.00, "10:00").decision()).isEqualTo(Decision.OPEN);
+        assertThat(realTimeAt(day, CONFIRM2, now -> 1.00, "10:00").reason()).isEqualTo("AWAITING_CONFIRMATION");
+        Decision pre = realTimeAt(day, CONFIRM2_PRE, now -> 1.00, "09:55"); // before entryStart: off the grid
+        assertThat(pre.reason()).isEqualTo("OUTSIDE_ENTRY_WINDOW");
+    }
+
+    @Test
+    void realTimeHeldPositionBeforeT() {
+        // a position entered at 10:05 and closed at 10:30 (the replay's exit step); two entries a day
+        OdteSettings s = OdteFixtures.settings(CONFIRM2_TWO);
+        ObjectNode base = withAdd();
+        DayResult replay = new BacktestReplay(addEvaluator(s, DROP_AT_1030), s, CLOSE_TIME)
+                .replay(OdteFixtures.parse(base));
+        assertThat(replay.trades().get(0).entryTime()).isEqualTo(OdteFixtures.t("10:05"));
+        assertThat(replay.trades().get(0).exitTime()).isEqualTo(OdteFixtures.t("10:30"));
+        ObjectNode day = withReplayPositions(base, replay, OdteFixtures.t("10:35"));
+        // 10:35: the previous step 10:30 still held the position, so the count restarts at this step
+        Decision first = realTimeAt(day, CONFIRM2_TWO, DROP_AT_1030, "10:35");
+        assertThat(first.reason()).isEqualTo("AWAITING_CONFIRMATION");
+        assertThat(first.confirmation()).isEqualTo(new Decision.Confirmation(1, 2, "BEAR_CALL", "PENDING", null));
+        ObjectNode later = withReplayPositions(base, replay, OdteFixtures.t("10:40"));
+        Decision second = realTimeAt(later, CONFIRM2_TWO, DROP_AT_1030, "10:40");
+        assertThat(second.decision()).isEqualTo(Decision.OPEN);
+        // while the position is held there is no confirmation
+        ObjectNode held = withReplayPositions(base, replay, OdteFixtures.t("10:20"));
+        Decision hold = realTimeAt(held, CONFIRM2_TWO, DROP_AT_1030, "10:20");
+        assertThat(hold.decision()).isEqualTo(Decision.HOLD);
+        assertThat(hold.confirmation()).isNull();
+    }
+
+    @Test
+    void offGridDoesNotOpen() {
+        ObjectNode day = withAdd();
+        Decision d = realTimeAt(day, CONFIRM2, now -> 1.00, "11:32");
+        assertThat(d.decision()).isEqualTo(Decision.NO_TRADE);
+        assertThat(d.reason()).isEqualTo("OFF_GRID_CONFIRMATION");
+        assertThat(d.side()).isNull();
+        assertThat(d.candidate()).isNull();
+        assertThat(realTimeAt(day, CONFIRM2, now -> 1.00, "11:30").decision()).isEqualTo(Decision.OPEN); // on the grid, 11:25 eligible
+        // only a would-be entry changes: other reasons stay
+        Decision below = realTimeAt(withAdd("11:30", 600), CONFIRM2, now -> 1.00, "11:32");
+        assertThat(below.reason()).isEqualTo("BELOW_THRESHOLD");
+        // with a single step nothing changes
+        assertThat(realTimeAt(day, "{" + POINTS + "}", now -> 1.00, "11:32").decision()).isEqualTo(Decision.OPEN);
+    }
+
+    @Test
+    void offGridExitStillEvaluated() {
+        ObjectNode day = withAdd();
+        position(day, "OPEN", "CALL", "6090/6100", 1, "2026-04-02T10:25");
+        Decision d = realTimeAt(day, CONFIRM2, now -> 1.00, "11:32");
+        assertThat(d.decision()).isEqualTo(Decision.HOLD);
+        Decision close = realTimeAt(day, CONFIRM2, now -> 5.00, "11:32"); // a mark beyond the stop
+        assertThat(close.decision()).isIn(Decision.CLOSE, Decision.HOLD);
+        assertThat(close.confirmation()).isNull();
+    }
+
+    @Test
+    void defaultRealTimeUnchanged() {
+        ObjectNode day = withAdd();
+        OdteSettings s = OdteFixtures.settings("{" + POINTS + "}");
+        DayData parsed = OdteFixtures.parse(day);
+        for (String at : new String[] {"10:00", "10:03", "11:32", "09:50"}) {
+            java.time.LocalTime t = OdteFixtures.t(at);
+            TradingState state = OdteSpxCreditSpreadStrategy.stateAt(parsed, t);
+            Evaluator ev = addEvaluator(s, now -> 1.00);
+            assertThat(OdteSpxCreditSpreadStrategy.decideAt(ev, s, parsed, CLOSE_TIME, t, state))
+                    .isEqualTo(ev.evaluate(MarketView.at(parsed, t, s, CLOSE_TIME), state));
+        }
+    }
+
+    @Test
+    void realTimeDetailsIncludeTheConfirmationObject() {
+        StrategyConfig base = example("11:30", false);
+        ObjectNode settings = (ObjectNode) base.settingsOrEmpty();
+        settings.put("entryConfirmationSteps", 2);
+        StrategyConfig config = new StrategyConfig(base.id(), null, base.description(), base.strategyClass(),
+                base.dataset(), settings, base.rules());
+        RunRecord r = ENGINE.run(config, List.of(new DataFile(null, flatDay())), RunMode.EVALUATION, null, null);
+        assertThat(r.status()).as(r.error()).isEqualTo(RunStatus.COMPLETED);
+        JsonNode c = r.details().get("confirmation");
+        assertThat(c).isNotNull();
+        assertThat(c.get("confirmationStatus").asText()).isEqualTo("NOT_ELIGIBLE");
+        assertThat(c.get("requiredConfirmationSteps").asInt()).isEqualTo(2);
+        assertThat(c.get("confirmationCount").asInt()).isZero();
     }
 }

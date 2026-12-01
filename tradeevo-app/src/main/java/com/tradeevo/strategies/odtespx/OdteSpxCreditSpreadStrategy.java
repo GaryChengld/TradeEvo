@@ -1,5 +1,6 @@
 package com.tradeevo.strategies.odtespx;
 
+import java.time.Duration;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -46,6 +47,7 @@ public class OdteSpxCreditSpreadStrategy implements Strategy {
     static final Set<String> SCORE_ACTIONS = Set.of(SCORE_CALL, SCORE_PUT, SCORE_BOTH);
     /** Steps whose latest VIX point was rejected, so an earlier value (or none) was used (E001). */
     private static final String REJECTED = "REJECTED";
+    static final String OFF_GRID = "OFF_GRID_CONFIRMATION";
 
     private final SpreadPricers pricers;
 
@@ -143,11 +145,8 @@ public class OdteSpxCreditSpreadStrategy implements Strategy {
             warnings.add("settings.asOf not set; evaluating at " + t.format(OdteSettings.HH_MM)
                     + ", the latest data time. Set asOf to the time of the request so a stalled feed shows as stale.");
         }
-        TradingState.Position position = day.openPositionAt(t).map(p -> new TradingState.Position(
-                p.type() == OptionType.CALL ? SpreadDirection.BEAR_CALL : SpreadDirection.BULL_PUT,
-                p.shortStrike(), p.longStrike(), p.entryPrice(), p.entryTime(), p.quantity())).orElse(null);
-        TradingState state = new TradingState(position, day.entriesAtOrBefore(t));
-        Decision d = evaluator.evaluate(MarketView.at(day, t, s, close), state);
+        TradingState state = stateAt(day, t);
+        Decision d = decideAt(evaluator, s, day, close, t, state);
         List<RuleSet.NamedRule> scored = context.rules().all().stream()
                 .filter(r -> GATE.equals(r.action()) || SCORE_ACTIONS.contains(r.action()) || CLOSE.equals(r.action()))
                 .toList();
@@ -157,6 +156,59 @@ public class OdteSpxCreditSpreadStrategy implements Strategy {
         metrics.put("callScore", d.callScore());
         metrics.put("putScore", d.putScore());
         return new StrategyResult(metrics, ResultJson.realTime(d, s, state, scored, configs), warnings, assumptions);
+    }
+
+    /** The trading state a real-time call at {@code t} builds from the file's positions. */
+    static TradingState stateAt(DayData day, LocalTime t) {
+        TradingState.Position position = day.openPositionAt(t).map(p -> new TradingState.Position(
+                p.type() == OptionType.CALL ? SpreadDirection.BEAR_CALL : SpreadDirection.BULL_PUT,
+                p.shortStrike(), p.longStrike(), p.entryPrice(), p.entryTime(), p.quantity())).orElse(null);
+        return new TradingState(position, day.entriesAtOrBefore(t));
+    }
+
+    /**
+     * The real-time decision at {@code t}. With entry confirmation (E009) and no position held, the previous
+     * {@code steps - 1} grid steps are re-evaluated with the state a call at each would have built and fed, with
+     * {@code t}, through the same {@link EntryConfirmation} as the backtest. Off the grid (entryStart + k steps) an
+     * entry never opens; exits are unchanged.
+     */
+    static Decision decideAt(Evaluator evaluator, OdteSettings s, DayData day, LocalTime close, LocalTime t,
+            TradingState state) {
+        Decision d = evaluator.evaluate(MarketView.at(day, t, s, close), state);
+        int steps = s.entryConfirmationSteps();
+        if (steps <= 1 || state.position() != null) {
+            return d;
+        }
+        long sinceStart = Duration.between(s.entryStart(), t).toMinutes();
+        boolean onGrid = sinceStart >= 0 && sinceStart % s.stepMinutes() == 0 && t.getSecond() == 0;
+        if (!onGrid) {
+            if (!Decision.OPEN.equals(d.decision())) {
+                return d;
+            }
+            return new Decision(d.time(), Decision.NO_TRADE, null, null, d.callScore(), d.putScore(), d.ruleResults(),
+                    OFF_GRID, d.warnings(), d.facts(), d.quality(), d.candidates(), d.markPrice(), null);
+        }
+        EntryConfirmation confirmation = new EntryConfirmation(steps, s.stepMinutes());
+        for (int k = steps - 1; k >= 1; k--) {
+            LocalTime earlier = t.minusMinutes((long) k * s.stepMinutes());
+            boolean preWindow = earlier.isBefore(s.entryStart());
+            if (preWindow && !(s.entryConfirmationPreWindow()
+                    && Duration.between(earlier, s.entryStart()).toMinutes() == s.stepMinutes())) {
+                continue; // before the first grid step, and not 9a's pre-window step: never evaluated
+            }
+            TradingState before = stateAt(day, earlier);
+            if (before.position() != null) {
+                confirmation.reset(); // a held position is not an entry-side step
+                continue;
+            }
+            MarketView view = MarketView.at(day, earlier, s, close);
+            if (preWindow) {
+                confirmation.applyPreWindow(evaluator.evaluatePreWindow(view, before));
+            } else {
+                confirmation.apply(evaluator.evaluate(view, before));
+            }
+        }
+        return confirmation.apply(d);
     }
 
     /**
