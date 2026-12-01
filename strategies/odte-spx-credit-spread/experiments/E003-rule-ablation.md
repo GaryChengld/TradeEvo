@@ -1,7 +1,7 @@
 # E003 — Positive-gamma and wall rule ablation
 
-- Status: run on 2026-12-01 from commit `ab01492`; both candidates **REJECTED** by the criteria below (A009; human
-  decision pending). Design revised after the strategy review of the same day (see "Design review"). Ordered first among the
+- Status: run on 2026-12-01 from commit `ab01492`; both candidates **REJECTED** by the criteria below (A009); rejection
+  accepted by the user (2026-12-01). Design revised after the strategy review of the same day (see "Design review"). Ordered first among the
   remaining entry-side work by the user's decision on A008 (2026-12-01).
 - From: A001 candidate C003, D004; A004, A006 (C7a, C7e, C7f); A008; user decision on A008
 - Category: RULE_WEIGHT

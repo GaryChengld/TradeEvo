@@ -134,4 +134,23 @@ Development, changed trades, paired candidate − version 3 at 30 / 60 / 120 min
 
 ### Human Decision
 
-PENDING
+**APPROVED** (user, 2026-12-01); final recommendation KEEP_CURRENT_AND_TEST_VIX_RULE_EFFECTIVENESS:
+
+1. E003 rejected: version 7 (3a) and version 8 (3b) REJECTED; version 3 remains the official baseline. All
+   experiment results are preserved; the predefined acceptance criteria are not modified; no optimization of the
+   gamma weight, the wall weights or the score threshold at this stage.
+2. Walls: the existing wall scoring is retained. E003b supports retaining the wall rules at their current
+   weights and `scoreThreshold` 5; it does not establish that the weights are optimal or that walls have
+   proven independent predictive value.
+3. Positive gamma: the existing contribution is retained. E003a rejects the tested removal at threshold 5; the
+   independent information value of gamma remains INCONCLUSIVE. The mixed findings are preserved: better
+   development simulated P&L, lower absolute risk-event counts, weaker replacement trades.
+4. New diagnosis D012, replacement entry degradation: across E005, E009 and E003, blocking the original
+   version 3 entry often produced replacement entries with worse post-entry price paths. Not proof that
+   earlier entries are universally better; future analyses separate timing, direction changes, strike
+   selection and market conditions where practical.
+5. E007 approved for design (VIX confirmation ablation; requirements in the E007 spec), to be submitted for
+   strategy review before implementation and formal backtesting.
+6. Priorities: E007, E008 (ADD ablation), D010 (realized volatility), D012 (replacement effect research),
+   then a future layered entry architecture; reassessed after each experiment. E002 and E006 stay deferred;
+   real option quote collection continues independently.
