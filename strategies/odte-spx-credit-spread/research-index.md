@@ -17,6 +17,7 @@ user on 2026-11-29.** Earlier: version 1, run `20261130-033108-8ec0c9cf` (commit
 | [A002](analyses/A002-rerun-reproducibility.md) | 2026-11-29 | 1 | `20261130-031303-eebbeee9` (re-run, identical to A001's run) | FIX_DATA_QUALITY | PENDING |
 | [A003](analyses/A003-clean-baseline.md) | 2026-11-29 | 1 | `20261130-033108-8ec0c9cf` (clean commit, identical; official baseline) | FIX_DATA_QUALITY | PENDING |
 | [A004](analyses/A004-v2-vix-validation.md) | 2026-11-29 | 2 | `20261130-041421-81f7c529` (E001, clean commit `61354af`) | TEST_CANDIDATE | APPROVED (v2 is the baseline) |
+| [A005](analyses/A005-v3-diagnostic-baseline.md) | 2026-11-30 | 3 | `20261201-032900-a25a579d` (clean commit `55d93eb`; regression vs v2 PASS) | INVESTIGATE_PRICING | PENDING |
 
 ## Reviews
 
@@ -33,14 +34,15 @@ user on 2026-11-29.** Earlier: version 1, run `20261130-033108-8ec0c9cf` (commit
 | ID | Title | Category | Severity | Status | Source |
 |---|---|---|---|---|---|
 | D001 | Impossible VIX values pass as valid | DATA_QUALITY | HIGH | CONFIRMED (E001, A004) | A001 |
-| D002 | The 2× stop exits trades that would have recovered | EXIT_LOGIC | HIGH | SUSPECTED (was SUPPORTED; R001) | A001 |
+| D002 | The 2× stop exits trades that would have recovered | EXIT_LOGIC | HIGH | SUPPORTED (A005: 23 of 34 stops never touched the strike; profitability depends on D003) | A001 |
 | D003 | Model prices are about 1.7× real fills | PRICING_MODEL | HIGH | SUSPECTED | A001 |
 | D004 | Rule effects reverse between periods | RULE_WEIGHT | MEDIUM | INCONCLUSIVE | A001 |
 | D005 | Results depend on the period | MARKET_REGIME | MEDIUM | SUSPECTED | A001 |
-| D006 | Entries crowd at 10:00 | ENTRY_TIMING | LOW | SUSPECTED | A001 |
+| D006 | Entries crowd at 10:00 | ENTRY_TIMING | LOW | SUPPORTED (A005: smaller distance at 60 minutes for 10:00 entries) | A001 |
 | D007 | The opening VIX is not validated | IMPLEMENTATION | HIGH | CONFIRMED (E001, A004) | A003 |
 | D008 | The collector writes other indexes into the VIX field | DATA_QUALITY | MEDIUM | SUPPORTED | A004 |
-| D009 | Abnormal SPX candle volume makes cumulative VWAP jump (2026-11-30: several candles 20–80x normal, up to 22M). The VWAP rule is worth 2 points, so it may indirectly change which trades are selected (R005-F05; a possible mechanism, not confirmed) | DATA_QUALITY | MEDIUM | SUSPECTED; to be checked in A005 (list affected days, steps, trades and VWAP rule results; no exclusion for better results) | R005, v3 spec section 7 |
+| D009 | Abnormal SPX candle volume makes cumulative VWAP jump (2026-11-30: several candles 20–80x normal, up to 22M). The VWAP rule is worth 2 points, so it may indirectly change which trades are selected (R005-F05; a possible mechanism, not confirmed) | DATA_QUALITY | MEDIUM | CONFIRMED as a data issue (A005: 19 days from 2026-08-17; no entry decision changed, approximate check); fix at the source | R005, v3 spec section 7 |
+| D010 | Higher realized volatility over the last 30 minutes precedes larger adverse moves (ρ 0.33 with full-horizon MAE, n 46, entries after 10:00 only) | MARKET_REGIME | LOW | SUSPECTED (hypothesis; validate on data after 2026-11-24) | A005 |
 
 ## Experiments
 
@@ -92,3 +94,4 @@ v2 becomes the official baseline only after E001's official run passes and the u
 | Version | Change | Status |
 |---|---|---|
 | 3 | Diagnostic facts only: new VIX, ADD and SPX facts, opening range, full observation of each trade to `exitBy`, `entryFacts`, fact coverage, pricing hash. No decision changes (spec: `docs/superpowers/specs/2026-11-30-odte-spx-v3-diagnostic-facts-design.md`; R003, R004, R005) | Candidate. Implemented; the official full-period run, the regression comparison against the v2 baseline and A005 are pending. v2 stays the official baseline until then |
+| 3 | Official run `20261201-032900-a25a579d` (commit `55d93eb`, clean): regression against the v2 baseline PASS (0 differences; 131,460 expected new fields); A005 | Proposed as the official (diagnostic) baseline; human decision pending |
