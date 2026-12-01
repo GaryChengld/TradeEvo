@@ -119,4 +119,5 @@ Other diagnoses unchanged.
 
 ### Human Decision
 
-PENDING
+APPROVED (2026-12-01): E005 REJECTED; version 4 not adopted; version 3 stays the official baseline with
+`entryStart` 10:00; no retrospective change of criteria; no search over other fixed start times (R008).

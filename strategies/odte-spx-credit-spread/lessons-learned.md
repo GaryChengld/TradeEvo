@@ -51,4 +51,9 @@ Short, durable lessons from the research. Each one names where it came from.
 - **A subgroup difference among selected trades is not an intervention effect.** Version 3's later entries
   looked safer than its 10:00 entries (A005), but moving the start to 10:30 made the same days' entries worse
   (E005). Test a timing idea with a full re-run on matched days, not by comparing the trades a rule already
-  picked. (A005, E005, A007)
+  picked. Selection is one explanation; a later entry also changes market conditions, side, strikes and time
+  to expiry. (A005, E005, A007, R008)
+- **A fixed clock time is not a market condition.** Waiting a fixed time did not improve entries. Look at
+  signal reliability and market conditions instead; this is a research direction, not a finding. (R008)
+- **A rejected experiment is a result.** It prevents a change that looked plausible and limits overfitting;
+  do not follow it with a search over nearby parameter values (e.g. other fixed start times). (R008)

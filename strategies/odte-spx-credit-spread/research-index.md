@@ -21,7 +21,7 @@ version 2, run `20261130-041421-81f7c529` (commit `61354af`), A004; version 1, r
 | [A004](analyses/A004-v2-vix-validation.md) | 2026-11-29 | 2 | `20261130-041421-81f7c529` (E001, clean commit `61354af`) | TEST_CANDIDATE | APPROVED (v2 is the baseline) |
 | [A005](analyses/A005-v3-diagnostic-baseline.md) | 2026-11-30 | 3 | `20261201-032900-a25a579d` (clean commit `55d93eb`; regression vs v2 PASS) | INVESTIGATE_PRICING | APPROVED (v3 is the baseline; E004 next, E002 deferred) |
 | [A006](analyses/A006-e004-pricing-sensitivity.md) | 2026-12-01 | 3 (+ pricing scenarios) | control `20261201-050911-69d12919` + 16 cells (commit `758b993`) | COLLECT_MORE_DATA | APPROVED (E004 accepted; E005 next; E009 after E005; E002 deferred; quote collection started) |
-| [A007](analyses/A007-e005-entry-start-1030.md) | 2026-12-01 | 4 (candidate, E005) vs 3 | v4 `20261201-151431-8349f5d7`, v3 `20261201-151421-2f58074b` + 6 pricing cells (commit `2a038b6`) | KEEP_CURRENT | PENDING |
+| [A007](analyses/A007-e005-entry-start-1030.md) | 2026-12-01 | 4 (candidate, E005) vs 3 | v4 `20261201-151431-8349f5d7`, v3 `20261201-151421-2f58074b` + 6 pricing cells (commit `2a038b6`) | KEEP_CURRENT | APPROVED (E005 rejected; v3 unchanged; E009 next) |
 
 ## Reviews
 
@@ -32,6 +32,7 @@ version 2, run `20261130-041421-81f7c529` (commit `61354af`), A004; version 1, r
 | [R003](reviews/R003-review-of-v2-and-next-version-priorities.md) | 2026-11-30 | A004, v2 baseline | Priorities P1 (dynamic VIX/ADD), P2 (SPX trend and volatility), P3 (layered entry) | User chose option B: v3 adds diagnostic facts only, then A005, then P1 candidates (E010–E012) |
 | [R004](reviews/R004-review-of-v3-design.md) | 2026-11-30 | v3 design | Approved with minor revisions | 17 findings: 14 accepted, 2 partly accepted or kept as approximation, F11 not implemented; spec revised (section 12). E007/E008 DEFERRED (F16) |
 | [R005](reviews/R005-review-of-revised-v3-design.md) | 2026-11-30 | Revised v3 design | Approved, no blocking items | Six non-blocking comments, all incorporated (spec section 12); D009 indirect effect on the sample to be checked in A005 |
+| [R008](reviews/R008-review-of-A007-and-E005.md) | 2026-12-01 | A007, E005 | Approved with comments; E005 REJECTED; E009 approved for design | All 10 findings accepted: D006 narrowed to the tested change, selection bias not the only explanation, E009 revised (v3 baseline, no P&L criterion, matched days incl. removed trades) |
 
 ## Diagnoses
 
@@ -42,7 +43,7 @@ version 2, run `20261130-041421-81f7c529` (commit `61354af`), A004; version 1, r
 | D003 | Model prices are about 1.7× real fills | PRICING_MODEL | HIGH | SUSPECTED | A001 |
 | D004 | Rule effects reverse between periods | RULE_WEIGHT | MEDIUM | INCONCLUSIVE | A001 |
 | D005 | Results depend on the period | MARKET_REGIME | MEDIUM | SUSPECTED | A001 |
-| D006 | Entries crowd at 10:00 | ENTRY_TIMING | LOW | REJECTED as a cause (E005, A007: starting at 10:30 made the same days' entries worse; A005's subgroup difference reflected selection) | A001 |
+| D006 | Entries crowd at 10:00 | ENTRY_TIMING | LOW | Split (R008): crowding at 10:00 CONFIRMED; naturally later version 3 entries looked better SUPPORTED (observational); "a fixed 10:30 start improves entry quality" REJECTED (E005, A007); other forms of delay NOT TESTED. A later entry also changes market conditions, side, strikes and time to expiry, so selection is not the only explanation. No search over other fixed start times | A001 |
 | D007 | The opening VIX is not validated | IMPLEMENTATION | HIGH | CONFIRMED (E001, A004) | A003 |
 | D008 | The collector writes other indexes into the VIX field | DATA_QUALITY | MEDIUM | SUPPORTED | A004 |
 | D009 | Abnormal SPX candle volume makes cumulative VWAP jump (2026-11-30: several candles 20–80x normal, up to 22M). The VWAP rule is worth 2 points, so it may indirectly change which trades are selected (R005-F05; a possible mechanism, not confirmed) | DATA_QUALITY | MEDIUM | CONFIRMED as a data issue (A005: 19 days from 2026-08-17; no entry decision changed, approximate check); fix at the source | R005, v3 spec section 7 |
@@ -60,12 +61,12 @@ accepted changes are combined, and the combination is re-run, because changes ca
 | E002 | `stopLossMultiple` 2.5 / 3.0 with take-profit fixed at 0.25 (C002, needs the user's decision) | v2 | v3a, v3b | DEFERRED until enough real option mark data exist (user, 2026-12-01, A006; D011) |
 | E003 | Ablation of the wall rules and positive gamma (C003) | v2 | v4a, v4b | Not started |
 | [E004](experiments/E004-pricing-sensitivity.md) | Pricing sensitivity: do the conclusions hold under entry and mark multipliers in {0.6, 0.8, 1.0, 1.2} (16-cell grid, symmetric and asymmetric; R001, R002) | v3 | 16 pricing scenarios | **ACCEPTED** (user, 2026-12-01): all acceptance criteria met; C3 and C7c ROBUST; C2, C4, C5, C7a/b/d/e/f SENSITIVE; C1 and C6 REVERSED (A006) |
-| [E005](experiments/E005-entry-start-1030.md) | `entryStart` 10:30 instead of 10:00, full re-run (D006) | v3 | v4 | **REJECTED** by its criteria (2026-12-01, A007): near-strike 15/67 vs 13/69, matched days 21 better / 27 worse; reference period the same direction; human decision pending |
+| [E005](experiments/E005-entry-start-1030.md) | `entryStart` 10:30 instead of 10:00, full re-run (D006) | v3 | v4 | **REJECTED** by its criteria (2026-12-01, A007): near-strike 15/67 vs 13/69, matched days 21 better / 27 worse; reference period the same direction; rejection confirmed by the user (2026-12-01) |
 | E006 | `takeProfitFraction` alone, separate from E002 (R001) | v2 | v6 | Not started |
 | E007 | Ablation of the VIX confirmation rules (R001) | v2 | v7 | DEFERRED (reassess after A005; R004-F16) |
 | E008 | Ablation of the ADD confirmation rules (R001) | v2 | v8 | DEFERRED (reassess after A005; R004-F16) |
-| E009 | Entry persistence: `entryConfirmationSteps` 2; the 09:55 step may count as the first confirmation, so timing stays out of the test (R002, changed in its response) | v2 | v9 | Not started |
-| [E009](experiments/E009-entry-persistence.md) (revised) | Both window variants, as separate versions (user, 2026-11-29): 9a lets 09:55 confirm, 9b resets outside the window (R002 original) | v3 | v9a, v9b | APPROVED IN PRINCIPLE (user, 2026-12-01): after E005 is completed and reviewed; branches independently from v3; not combined with E005 automatically |
+| E009 | Entry persistence: `entryConfirmationSteps` 2; the 09:55 step may count as the first confirmation, so timing stays out of the test (R002, changed in its response) | v2 | v9 | Superseded by the revised E009 row below |
+| [E009](experiments/E009-entry-persistence.md) (revised) | Both window variants, as separate versions (user, 2026-11-29): 9a lets 09:55 confirm, 9b resets outside the window (R002 original) | v3 | 9a = version 5, 9b = version 6 | APPROVED IN PRINCIPLE (user, 2026-12-01); design revised after R008 (2026-12-01): price-path criteria fixed before the run, matched / removed / added days, no P&L criterion; for strategy review before implementation |
 | E010 | P1 candidate: replace only the VIX confirmation rules with short-term VIX change rules (R003, v3 spec section 10); acceptance criteria written before the run | v3 | v10 | Not started |
 | E011 | P1 candidate: replace only the ADD confirmation rules with short-term ADD change rules (R003) | v3 | v11 | Not started |
 | E012 | P1 candidate: both replacements together; run after the separate effects are clear (R003) | v3 | v12 | Not started |
