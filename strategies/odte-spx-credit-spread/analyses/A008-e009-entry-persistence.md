@@ -119,4 +119,18 @@ which on this data acts mostly as a 5-minute delay, does not improve entries eit
 
 ### Human Decision
 
-PENDING
+**APPROVED** (user, 2026-12-01):
+
+1. The rejection of E009 is accepted. Versions 5 and 6 are not adopted; version 3 remains the official baseline.
+2. The proposed research directions are approved, in this order: E003a (positive-gamma ablation), E003b (wall
+   rule ablation), E007 (VIX confirmation ablation), E008 (ADD confirmation ablation), D010 (realized
+   volatility hypothesis).
+3. Start with the E003 design. The gamma and wall ablations are independent candidates branching from version 3;
+   both factors are never removed together; `scoreThreshold` stays 5; all unrelated rules and settings stay
+   unchanged.
+4. Acceptance criteria are defined before backtesting, prioritising entry quality and underlying price-path
+   metrics over simulated P&L, and accounting for changes in trade frequency, entry timing, direction, strike
+   selection and removed trades.
+5. The design goes to strategy review before implementation; research priorities are reassessed after each
+   experiment.
+6. E002 and E006 remain deferred; real option quote collection continues independently.

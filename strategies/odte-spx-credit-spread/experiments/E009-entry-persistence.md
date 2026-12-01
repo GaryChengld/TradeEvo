@@ -1,7 +1,7 @@
 # E009 — Entry persistence
 
-- Status: run on 2026-12-01 from commit `3623d42`; both candidates **REJECTED** by the criteria below (A008; human
-  decision pending). Design revised and corrected after R008 and the strategy review (see "Design review"). E009 was approved in
+- Status: run on 2026-12-01 from commit `3623d42`; both candidates **REJECTED** by the criteria below (A008); rejection
+  accepted by the user (2026-12-01). Design revised and corrected after R008 and the strategy review (see "Design review"). E009 was approved in
   principle by the user on 2026-12-01 (A006) and approved for design by R008. The first version (2026-11-29,
   baseline v2, a P&L criterion) is in git history.
 - From: R002 §7 and its response; A006; R008
