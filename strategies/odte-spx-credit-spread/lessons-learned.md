@@ -64,3 +64,7 @@ Short, durable lessons from the research. Each one names where it came from.
   on many days the strategy opened later, sometimes on the other side, and those replacement entries were worse
   (E003: 8 of 11 and 13 of 20 worse at 60 minutes). Report removed and replacement trades separately; in E005,
   E009 and E003 alike, entries later than version 3's first eligible step were worse. (E003, A009)
+- **Keep real-data sanity checks outcome-free until the official run.** In E007 an implementation check of the
+  script printed version 3 outcome figures, which revealed the likely verdict before the run. Verify counts,
+  dates and signals on real data; leave price-path and P&L fields out until the criteria have been applied.
+  (E007, A010)

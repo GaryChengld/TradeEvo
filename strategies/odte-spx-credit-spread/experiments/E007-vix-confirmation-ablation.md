@@ -1,7 +1,7 @@
 # E007 — VIX confirmation rule ablation
 
-- Status: APPROVED FOR IMPLEMENTATION (design 2026-12-01, revised after the strategy review of the same day; see
-  "Design review").
+- Status: run on 2026-12-01 from commit `2f161fe`; the candidate is **REJECTED** by the criteria below (A010; human
+  decision pending). Design revised after the strategy review of the same day (see "Design review").
   Approved for design by the user's decision on A009 (2026-12-01).
 - From: R001; R004-F16; A001, A004 (rule subgroups); user decisions on A008 and A009; D012
 - Category: RULE_WEIGHT
@@ -245,4 +245,22 @@ trades, 41 blocked development entries, 21 later replacements and 15 side change
 
 ## Result
 
-(after the run)
+Eight runs from clean commit `2f161fe` (`git status --porcelain` empty before and after the build); all script
+checks PASS, including the replay, the score check and the winning-side invariant; the version 3 run reproduces
+the official run. Tables: [E007/result-2f161fe.md](E007/result-2f161fe.md).
+
+| Criterion (development) | Result |
+|---|---|
+| 1 near-strike at 60 minutes | wrong direction: 13/49 vs 13/69 |
+| 2 blocked riskier than passing | wrong direction: 7/41 vs 6/28 (median 0.663 vs 0.736 EM) |
+| 3 replacements no worse | fail: 7 better, 14 worse |
+| 4 in the money at the close | fail: 4/49 vs 5/69 |
+| 5 trade frequency | pass: 49 of 69 |
+| 6 initial distance | pass: 0.660 vs 0.693 EM |
+| 7 near-strike per valid day | pass: 13/95 vs 13/95 |
+
+Verdict (step 3): **REJECTED**; evidence source "both". Three arms in development: version 3 13 near-strike
+events, filter-only 6, candidate 13 (C − B 0 = F − B −7 + C − F +7). The reference period points the same way
+(steps 5 and 6 would both downgrade). **Disclosure:** the development blocked/passing near-strike counts were seen
+during implementation, before the official run (Task 3 real-data check); the criteria had been fixed and
+committed at `35e4e55` and were not changed. Interpretation: A010.
