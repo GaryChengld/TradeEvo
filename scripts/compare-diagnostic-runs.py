@@ -38,7 +38,7 @@ NEW_PATHS = (
 # Allowed value changes (the path must exist on both sides).
 METADATA_CHANGES = {
     ("runId",), ("startedAt",), ("finishedAt",), ("strategy", "version"),
-    ("manifest", "strategyHash"), ("manifest", "engineCommit"), ("manifest", "engineDirty"),
+    ("manifest", "strategyHash"), ("manifest", "engineCommit"),
 }
 DECISION_FIELDS = ("decision", "reason", "callScore", "putScore", "side")
 MAX_EXAMPLES = 50
@@ -183,6 +183,8 @@ def compare(baseline, candidate):
         "Pricing Configuration Match": same(baseline, candidate,
                                             ("manifest", "assumptions", "pricing")),
         "Trading Configuration Match": same(baseline, candidate, ("strategy", "settings")),
+        # The candidate must come from a clean commit (spec section 8.1).
+        "Candidate Clean Commit": dig(candidate, ("manifest", "engineDirty")) is False,
     }
     walk(baseline, candidate, (), report)
     report.passed = all(report.checks.values()) and not report.unexpected

@@ -58,7 +58,6 @@ def candidate_run():
     c["strategy"]["version"] = 3
     c["manifest"]["strategyHash"] = "s3"
     c["manifest"]["engineCommit"] = "c3"
-    c["manifest"]["engineDirty"] = True
     c["manifest"]["assumptions"]["pricingHash"] = "ph"
     c["details"]["factCoverage"] = {"vixChange15mPct": {"present": 1}}
     for step in c["details"]["trace"]:
@@ -94,6 +93,18 @@ class CompareTest(unittest.TestCase):
         r = self.run_compare(candidate_run())
         self.assertTrue(r.passed, r.lines)
         self.assertTrue(any("Regression Result" in l and "PASS" in l for l in r.lines))
+
+    def test_dirty_candidate_fails(self):
+        c = candidate_run()
+        c["manifest"]["engineDirty"] = True
+        r = self.run_compare(c)
+        self.assertFalse(r.passed)
+        self.assertIn("Candidate Clean Commit: FAIL", r.lines)
+
+    def test_candidate_without_engine_dirty_fails(self):
+        c = candidate_run()
+        del c["manifest"]["engineDirty"]
+        self.assertFalse(self.run_compare(c).passed)
 
     def test_dataset_hash_difference_fails(self):
         c = base_run()

@@ -154,7 +154,7 @@ option prices.
 |---|---|
 | `entryEmPts` | The trade's entry expected move in points; every EM field below divides by it |
 | `horizonExpectedBars`, `horizonObservedBars`, `horizonComplete` | Candle labels expected in `(entry, exitBy − 5]`, how many exist and are valid, and whether all do |
-| `horizonMaePts`, `horizonMfePts` | Largest move against and toward the position (calls use the high, puts the low); `…Em` versions too |
+| `horizonMaePts`, `horizonMfePts` | Largest move against and toward the position, never negative. MAE: calls use the highest high, puts the lowest low; MFE: calls use the lowest low, puts the highest high. `…Em` versions too |
 | `horizonMinDistancePts`, `horizonMinDistanceEm` | Smallest distance to the short strike (positive = out of the money, 0 = touched, negative = crossed) |
 | `horizonBreached` | true if any candle touched or crossed the short strike; false only if the horizon is complete; otherwise null |
 | `nearShortBarCount` | Candles whose distance is at most 0.25 × `entryEmPts` (a descriptive constant, not a parameter) |

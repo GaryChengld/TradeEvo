@@ -74,7 +74,10 @@ v2 becomes the official baseline only after E001's official run passes and the u
 - Descriptive market facts in the trace, not scored: opening range against EM, 30- and 60-minute SPX trend,
   realized volatility, ADD trend, distance to each wall (D005, R001).
 - A pricing model hash in the run manifest.
-- Version 3 adds these; see the Versions section at the end of this file.
+- Version 3 adds most of these (see the Versions section at the end of this file): the post-exit observation, the
+  opening range, the 30-minute SPX trend and realized volatility, the VIX/ADD changes and the pricing hash. It does
+  not add a 60-minute window (a v3 non-goal); wall distances already existed in v2 (`distCallWallPts`,
+  `distPutWallPts`).
 
 ## Data periods
 
