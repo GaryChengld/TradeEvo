@@ -1,7 +1,7 @@
 # E007 — VIX confirmation rule ablation
 
-- Status: run on 2026-12-01 from commit `2f161fe`; the candidate is **REJECTED** by the criteria below (A010; human
-  decision pending). Design revised after the strategy review of the same day (see "Design review").
+- Status: run on 2026-12-01 from commit `2f161fe`; the candidate is **REJECTED** by the criteria below (A010); rejection
+  accepted by the user (2026-12-01). Design revised after the strategy review of the same day (see "Design review").
   Approved for design by the user's decision on A009 (2026-12-01).
 - From: R001; R004-F16; A001, A004 (rule subgroups); user decisions on A008 and A009; D012
 - Category: RULE_WEIGHT

@@ -123,4 +123,23 @@ reproducibility HIGH.
 
 ### Human Decision
 
-PENDING
+**APPROVED** (user, 2026-12-01); final recommendation KEEP_CURRENT_AND_INVESTIGATE_REPLACEMENT_EFFECT:
+
+1. E007 rejected: version 9 not adopted; version 3 remains the official baseline with both VIX confirmation
+   weights at 1 and `scoreThreshold` 5. All E007 results are preserved; no optimization of the VIX weights or
+   thresholds. The independent information value of the VIX confirmation rules remains INCONCLUSIVE.
+2. D012 is the next research priority: a focused diagnostic investigation of replacement entry degradation
+   using the existing E005, E009, E003a, E003b and E007 results, separating (A) entry timing, (B) direction
+   selection (direction changes are not automatically wrong), (C) strike selection (initial distance against
+   subsequent SPX movement, in points and EM), (D) counterfactuals where practical (original time and direction;
+   replacement time with the original direction; replacement time and direction), clearly marked hypothetical,
+   (E) the three-arm method (exposure against F, quality against B), and (F) sample independence (overlapping
+   dates across experiments are not independent; development and reference reported separately).
+3. Scope: a diagnostic investigation, not a strategy. No change to version 3, no new version, no new scoring
+   factors, no weight or threshold optimization, no new diagnostic framework, no new pricing experiments; existing
+   run files, traces and raw data only; focused and limited; unseen validation data preserved. Deliverable: a
+   small number of actionable strategy hypotheses, if the evidence supports them. The research plan is reviewed
+   before execution.
+4. E008: DEFERRED_PENDING_D012 (not rejected); reassessed after the D012 findings.
+5. D010 remains a future candidate; E002 and E006 stay deferred; real option quote collection continues; all
+   historical experiments and lessons are preserved.
