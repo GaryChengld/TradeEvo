@@ -148,6 +148,24 @@ def window_rows(run):
     return by_date
 
 
+def eligible_entry(row, points, ablated, sides, threshold, slippage):
+    """(time, side, shortStrike, longStrike) if the trace row is an eligible entry under the ablated weights, else
+    None: valid quality, expected scores, threshold, no tie, the winning side's stored candidate priced above the
+    slippage (the frozen procedure of the spec, Checks). The entry window and data-error days are the caller's."""
+    quality = row.get("quality") or {}
+    if any((quality.get(k) or {}).get("status") != "VALID" for k in QUALITY_KEYS):
+        return None
+    call, put = expected_scores(row, points, ablated, sides)
+    call_ok, put_ok = call >= threshold, put >= threshold
+    if not call_ok and not put_ok or call_ok and put_ok and call == put:
+        return None
+    side = "CALL" if call_ok and (not put_ok or call > put) else "PUT"
+    candidate = (row.get("candidates") or {}).get(side.lower())
+    if not candidate or candidate.get("price") is None or candidate["price"] - slippage <= 0:
+        return None
+    return row["time"], side, candidate["shortStrike"], candidate["longStrike"]
+
+
 def replay_entries(control, ablated):
     """Date -> (entryTime, side, shortStrike, longStrike) or None, by the frozen procedure of the spec (Checks)."""
     require_replayable(control)
@@ -161,19 +179,10 @@ def replay_entries(control, ablated):
         if day in errors:
             continue
         for r in rows:
-            quality = r.get("quality") or {}
-            if any((quality.get(k) or {}).get("status") != "VALID" for k in QUALITY_KEYS):
-                continue
-            call, put = expected_scores(r, points, ablated, sides)
-            call_ok, put_ok = call >= threshold, put >= threshold
-            if not call_ok and not put_ok or call_ok and put_ok and call == put:
-                continue
-            side = "CALL" if call_ok and (not put_ok or call > put) else "PUT"
-            candidate = (r.get("candidates") or {}).get(side.lower())
-            if not candidate or candidate.get("price") is None or candidate["price"] - slippage <= 0:
-                continue
-            result[day] = (r["time"], side, candidate["shortStrike"], candidate["longStrike"])
-            break
+            entry = eligible_entry(r, points, ablated, sides, threshold, slippage)
+            if entry is not None:
+                result[day] = entry
+                break
     return result
 
 

@@ -24,6 +24,16 @@ class ExampleConfigTest {
     }
 
     @Test
+    void e007VixAblationConfigIsValid() throws Exception {
+        var config = com.tradeevo.AppTestSupport.MAPPER.readValue(
+                com.tradeevo.AppTestSupport.STRATEGIES
+                        .resolve("odte-spx-credit-spread/experiments/E007/odte-spx-credit-spread-v9.json")
+                        .toFile(),
+                com.tradeevo.core.strategy.StrategyConfig.class);
+        assertThat(OdteSpxCreditSpreadStrategyTest.ENGINE.validate(config)).isEmpty();
+    }
+
+    @Test
     void exampleConfigCarriesItsVersion() throws Exception {
         assertThat(com.tradeevo.AppTestSupport.MAPPER
                 .readValue(OdteSpxCreditSpreadStrategyTest.CONFIG.toFile(), com.tradeevo.core.strategy.StrategyConfig.class)
