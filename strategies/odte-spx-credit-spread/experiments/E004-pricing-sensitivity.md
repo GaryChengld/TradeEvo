@@ -1,7 +1,7 @@
 # E004 — Pricing sensitivity
 
 - Status: APPROVED design (revised after two external design reviews; the user asked for it to be implemented,
-  2026-11-30). Implemented; official runs pending. E004 itself was approved on 2026-11-30 (A005).
+  2026-11-30). Implemented in `758b993`; run on 2026-12-01; result below and in A006 (human decision pending).
 - From: A001 (D003), R001, R002, A005 (D002, D003); design review of 2026-11-30 (section "Design review")
 - Category: PRICING_MODEL
 - Baseline: version 3 (official), run `20261201-032900-a25a579d` (clean, commit `55d93eb`)
@@ -196,4 +196,21 @@ Second review (2026-11-30), all accepted:
 
 ## Result
 
-(after the run)
+Run from clean commit `758b993` on 2026-12-01: control `20261201-050911-69d12919` and 16 cells (list and full
+tables: [E004/result-758b993.md](E004/result-758b993.md)). All 7 acceptance criteria are met; the control matches
+the archived version 3 run (compare script PASS).
+
+| Test | Classification | Pass / fail of 16 |
+|---|---|---|
+| C1 net P&L > 0 | REVERSED | 8 / 8 |
+| C2 unconfirmed stops > 50 % of losses | SENSITIVE | 13 / 3 |
+| C3 holding stopped trades beats stopping | ROBUST | 16 / 0 |
+| C4 development < 0 and reference > 0 | SENSITIVE | 6 / 10 |
+| C5 10:00 worse than 10:05–10:55 | SENSITIVE | 13 / 3 |
+| C6 PUT better than CALL | REVERSED | 13 / 3 |
+| C7a / C7b wall, dev / ref | SENSITIVE / SENSITIVE | 15 / 1, 9 / 7 |
+| C7c / C7d score, dev / ref | ROBUST / SENSITIVE | 16 / 0, 14 / 2 |
+| C7e / C7f gamma, dev / ref | SENSITIVE / SENSITIVE | 12 / 4, 15 / 1 |
+
+Net P&L ranges from −5,066 to +3,270 with identical entries, and its sign follows the mark error relative to the
+entry error. Interpretation, diagnosis D011 and the re-assessment of E002, E005 and E009: A006.

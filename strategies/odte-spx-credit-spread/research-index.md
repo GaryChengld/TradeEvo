@@ -20,6 +20,7 @@ version 2, run `20261130-041421-81f7c529` (commit `61354af`), A004; version 1, r
 | [A003](analyses/A003-clean-baseline.md) | 2026-11-29 | 1 | `20261130-033108-8ec0c9cf` (clean commit, identical; official baseline) | FIX_DATA_QUALITY | PENDING |
 | [A004](analyses/A004-v2-vix-validation.md) | 2026-11-29 | 2 | `20261130-041421-81f7c529` (E001, clean commit `61354af`) | TEST_CANDIDATE | APPROVED (v2 is the baseline) |
 | [A005](analyses/A005-v3-diagnostic-baseline.md) | 2026-11-30 | 3 | `20261201-032900-a25a579d` (clean commit `55d93eb`; regression vs v2 PASS) | INVESTIGATE_PRICING | APPROVED (v3 is the baseline; E004 next, E002 deferred) |
+| [A006](analyses/A006-e004-pricing-sensitivity.md) | 2026-12-01 | 3 (+ pricing scenarios) | control `20261201-050911-69d12919` + 16 cells (commit `758b993`) | COLLECT_MORE_DATA | PENDING |
 
 ## Reviews
 
@@ -45,6 +46,7 @@ version 2, run `20261130-041421-81f7c529` (commit `61354af`), A004; version 1, r
 | D008 | The collector writes other indexes into the VIX field | DATA_QUALITY | MEDIUM | SUPPORTED | A004 |
 | D009 | Abnormal SPX candle volume makes cumulative VWAP jump (2026-11-30: several candles 20–80x normal, up to 22M). The VWAP rule is worth 2 points, so it may indirectly change which trades are selected (R005-F05; a possible mechanism, not confirmed) | DATA_QUALITY | MEDIUM | CONFIRMED as a data issue (A005: 19 days from 2026-08-17; no entry decision changed, approximate check); fix at the source | R005, v3 spec section 7 |
 | D010 | Higher realized volatility over the last 30 minutes precedes larger adverse moves (ρ 0.33 with full-horizon MAE, n 46, entries after 10:00 only) | MARKET_REGIME | LOW | SUSPECTED (hypothesis; validate on data after 2026-11-24) | A005 |
+| D011 | Simulated P&L is not identifiable without real mark prices: with identical entries, net P&L ranges from −5,066 to +3,270 across the E004 grid and its sign follows the mark error relative to the entry error | PRICING_MODEL | HIGH | CONFIRMED (E004, A006) | A006 |
 
 ## Experiments
 
@@ -56,7 +58,7 @@ accepted changes are combined, and the combination is re-run, because changes ca
 | [E001](experiments/E001-vix-sanity-check.md) | Central VIX validation removes impossible values and changes only what depended on them | v1 | v2 | ACCEPTED (data fix): all 12 criteria met, A004; approved by the user |
 | E002 | `stopLossMultiple` 2.5 / 3.0 with take-profit fixed at 0.25 (C002, needs the user's decision) | v2 | v3a, v3b | DEFERRED pending E004 results (user, 2026-11-30); reassess with E005 and E009 after E004 |
 | E003 | Ablation of the wall rules and positive gamma (C003) | v2 | v4a, v4b | Not started |
-| [E004](experiments/E004-pricing-sensitivity.md) | Pricing sensitivity: do the conclusions hold under entry and mark multipliers in {0.6, 0.8, 1.0, 1.2} (16-cell grid, symmetric and asymmetric; R001, R002) | v3 | 16 pricing scenarios | APPROVED as the next experiment (user, 2026-11-30); branches from v3; symmetric and asymmetric entry/exit errors (R002) |
+| [E004](experiments/E004-pricing-sensitivity.md) | Pricing sensitivity: do the conclusions hold under entry and mark multipliers in {0.6, 0.8, 1.0, 1.2} (16-cell grid, symmetric and asymmetric; R001, R002) | v3 | 16 pricing scenarios | DONE (2026-12-01): all acceptance criteria met; C3 and C7c ROBUST; C2, C4, C5, C7a/b/d/e/f SENSITIVE; C1 and C6 REVERSED (A006); human decision pending |
 | E005 | `entryStart` 10:30 instead of 10:00, full re-run (D006) | v2 | v5 | Not started |
 | E006 | `takeProfitFraction` alone, separate from E002 (R001) | v2 | v6 | Not started |
 | E007 | Ablation of the VIX confirmation rules (R001) | v2 | v7 | DEFERRED (reassess after A005; R004-F16) |
