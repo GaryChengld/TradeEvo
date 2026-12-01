@@ -269,4 +269,19 @@ class OdteSpxCreditSpreadStrategyTest {
         assertThat(r.metrics().get("stepsUsingEarlierVix").intValue()).isEqualTo(1);
         assertThat(r.metrics()).containsKeys("holdStepsUsingEarlierVix", "holdStepsDataInsufficient");
     }
+
+    @Test
+    void backtestReportsFactCoverageWithTraceOff() {
+        RunRecord r = ENGINE.run(example(null, false), List.of(new DataFile(LocalDate.of(2026, 4, 2), flatDay())),
+                RunMode.BACKTEST, LocalDate.of(2026, 4, 2), LocalDate.of(2026, 4, 2));
+        assertThat(r.status()).as(r.error()).isEqualTo(RunStatus.COMPLETED);
+        JsonNode d = r.details();
+        assertThat(d.has("trace")).isFalse();
+        JsonNode facts = d.at("/factCoverage/facts");
+        for (String name : DiagnosticFacts.NAMES) {
+            assertThat(facts.has(name)).as(name).isTrue();
+        }
+        assertThat(d.at("/factCoverage/trades/total").asInt()).isEqualTo(d.get("trades").size());
+        assertThat(d.at("/factCoverage/facts/vixChange15mPct/entryWindow/total").asInt()).isPositive();
+    }
 }

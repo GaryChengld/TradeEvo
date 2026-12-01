@@ -16,6 +16,6 @@ class ExampleConfigTest {
     void exampleConfigCarriesItsVersion() throws Exception {
         assertThat(com.tradeevo.AppTestSupport.MAPPER
                 .readValue(OdteSpxCreditSpreadStrategyTest.CONFIG.toFile(), com.tradeevo.core.strategy.StrategyConfig.class)
-                .version()).isEqualTo(2);
+                .version()).isEqualTo(3);
     }
 }

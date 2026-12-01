@@ -244,6 +244,7 @@ public class OdteSpxCreditSpreadStrategy implements Strategy {
         if (s.trace()) {
             details.set("trace", trace);
         }
+        details.set("factCoverage", replay.coverage().toJson());
         Map<String, Number> metrics = BacktestMetrics.of(days);
         metrics.put("vixRejections", vixRejections.size());
         return new StrategyResult(metrics, details, warnings, assumptions);

@@ -24,6 +24,9 @@ user on 2026-11-29.** Earlier: version 1, run `20261130-033108-8ec0c9cf` (commit
 |---|---|---|---|---|
 | [R001](reviews/R001-review-of-A001-A002.md) | 2026-11-29 | A001, A002, E001 | Approved with minor changes | Accepted; clean baseline (A003), E001 revised, D002 → SUSPECTED, D007 found |
 | [R002](reviews/R002-review-of-A003-and-E001.md) | 2026-11-29 | A003, E001 | Approved with minor clarifications | E001 implemented; E009 added with a window change; E004 to start with asymmetric errors |
+| [R003](reviews/R003-review-of-v2-and-next-version-priorities.md) | 2026-11-30 | A004, v2 baseline | Priorities P1 (dynamic VIX/ADD), P2 (SPX trend and volatility), P3 (layered entry) | User chose option B: v3 adds diagnostic facts only, then A005, then P1 candidates (E010–E012) |
+| [R004](reviews/R004-review-of-v3-design.md) | 2026-11-30 | v3 design | Approved with minor revisions | 17 findings: 14 accepted, 2 partly accepted or kept as approximation, F11 not implemented; spec revised (section 12). E007/E008 DEFERRED (F16) |
+| [R005](reviews/R005-review-of-revised-v3-design.md) | 2026-11-30 | Revised v3 design | Approved, no blocking items | Six non-blocking comments, all incorporated (spec section 12); D009 indirect effect on the sample to be checked in A005 |
 
 ## Diagnoses
 
@@ -37,6 +40,7 @@ user on 2026-11-29.** Earlier: version 1, run `20261130-033108-8ec0c9cf` (commit
 | D006 | Entries crowd at 10:00 | ENTRY_TIMING | LOW | SUSPECTED | A001 |
 | D007 | The opening VIX is not validated | IMPLEMENTATION | HIGH | CONFIRMED (E001, A004) | A003 |
 | D008 | The collector writes other indexes into the VIX field | DATA_QUALITY | MEDIUM | SUPPORTED | A004 |
+| D009 | Abnormal SPX candle volume makes cumulative VWAP jump (2026-11-30: several candles 20–80x normal, up to 22M). The VWAP rule is worth 2 points, so it may indirectly change which trades are selected (R005-F05; a possible mechanism, not confirmed) | DATA_QUALITY | MEDIUM | SUSPECTED; to be checked in A005 (list affected days, steps, trades and VWAP rule results; no exclusion for better results) | R005, v3 spec section 7 |
 
 ## Experiments
 
@@ -51,10 +55,13 @@ accepted changes are combined, and the combination is re-run, because changes ca
 | E004 | Pricing sensitivity: do the conclusions hold if model prices are ×0.6, ×0.8, ×1.2? (R001) | v2 | pricing scenarios | Not started |
 | E005 | `entryStart` 10:30 instead of 10:00, full re-run (D006) | v2 | v5 | Not started |
 | E006 | `takeProfitFraction` alone, separate from E002 (R001) | v2 | v6 | Not started |
-| E007 | Ablation of the VIX confirmation rules (R001) | v2 | v7 | Not started |
-| E008 | Ablation of the ADD confirmation rules (R001) | v2 | v8 | Not started |
+| E007 | Ablation of the VIX confirmation rules (R001) | v2 | v7 | DEFERRED (reassess after A005; R004-F16) |
+| E008 | Ablation of the ADD confirmation rules (R001) | v2 | v8 | DEFERRED (reassess after A005; R004-F16) |
 | E009 | Entry persistence: `entryConfirmationSteps` 2; the 09:55 step may count as the first confirmation, so timing stays out of the test (R002, changed in its response) | v2 | v9 | Not started |
 | [E009](experiments/E009-entry-persistence.md) (revised) | Both window variants, as separate versions (user, 2026-11-29): 9a lets 09:55 confirm, 9b resets outside the window (R002 original) | v2 | v9a, v9b | Proposed |
+| E010 | P1 candidate: replace only the VIX confirmation rules with short-term VIX change rules (R003, v3 spec section 10); acceptance criteria written before the run | v3 | v10 | Not started |
+| E011 | P1 candidate: replace only the ADD confirmation rules with short-term ADD change rules (R003) | v3 | v11 | Not started |
+| E012 | P1 candidate: both replacements together; run after the separate effects are clear (R003) | v3 | v12 | Not started |
 
 Order after E001 (R001, revised by R002): diagnostic capability (no decision changes) → E004 → E005 and E009
 (independently, each against v2) → E007, E008, E003 → regime research (D005) and strike selection → E002, E006.
@@ -67,6 +74,7 @@ v2 becomes the official baseline only after E001's official run passes and the u
 - Descriptive market facts in the trace, not scored: opening range against EM, 30- and 60-minute SPX trend,
   realized volatility, ADD trend, distance to each wall (D005, R001).
 - A pricing model hash in the run manifest.
+- Version 3 adds these; see the Versions section at the end of this file.
 
 ## Data periods
 
@@ -75,3 +83,9 @@ v2 becomes the official baseline only after E001's official run passes and the u
   calibration days (11-02 to 11-19).
 - Validation for new hypotheses: data after 2026-11-24.
 - Data-quality fixes such as E001 use the whole period, because they are judged on correctness, not performance.
+
+## Versions
+
+| Version | Change | Status |
+|---|---|---|
+| 3 | Diagnostic facts only: new VIX, ADD and SPX facts, opening range, full observation of each trade to `exitBy`, `entryFacts`, fact coverage, pricing hash. No decision changes (spec: `docs/superpowers/specs/2026-11-30-odte-spx-v3-diagnostic-facts-design.md`; R003, R004, R005) | Candidate. Implemented; the official full-period run, the regression comparison against the v2 baseline and A005 are pending. v2 stays the official baseline until then |

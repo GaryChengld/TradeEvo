@@ -18,7 +18,7 @@ class BacktestMetricsTest {
     static Trade trade(SpreadDirection side, String entry, Double pnl, String reason, int score, double vix) {
         return new Trade(DATE, side, 6080, 6090, t(entry), 1.0, 0.95, t(entry).plusMinutes(30), pnl == null ? null : 0.5,
                 reason, pnl, side == SpreadDirection.BEAR_CALL ? score : 0, side == SpreadDirection.BULL_PUT ? score : 0,
-                Map.of(), 0.1, 6000, vix, Map.of(), true, 10, 20, reason.equals("STOP_LOSS"), 1.0, 0.5, 0);
+                Map.of(), 0.1, 6000, vix, Map.of(), true, 10, 20, reason.equals("STOP_LOSS"), 1.0, 0.5, 0, 0.0, null, Map.of());
     }
 
     private static DayResult day(Trade... trades) {

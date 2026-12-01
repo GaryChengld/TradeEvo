@@ -1,6 +1,6 @@
 # ODTE-SPX Credit Spread Strategy
 
-**Version:** 1 (the `version` field in `odte-spx-credit-spread.json`)
+**Version:** 3 (the `version` field in `odte-spx-credit-spread.json`)
 **Class:** `com.tradeevo.strategies.odtespx.OdteSpxCreditSpreadStrategy`
 **Design:** `docs/superpowers/specs/2026-11-29-odte-spx-credit-spread-strategy-design.md` (in Chinese, with full detail)
 
@@ -122,6 +122,72 @@ These are the field names the JSON rules refer to.
 | `time`, `minutesToClose` | T as `HH:mm`, and the minutes left to the close |
 
 A missing fact makes the rules that use it UNKNOWN, and an UNKNOWN rule scores nothing.
+
+## Diagnostic facts (version 3)
+
+Version 3 adds diagnostic output only. No rule uses the new facts, so no decision, trade or P&L changes from
+version 2. This is a requirement still to be verified: after the official v3 run, `scripts/compare-diagnostic-runs.py`
+must show that it matches the official v2 run. Design:
+`docs/superpowers/specs/2026-11-30-odte-spx-v3-diagnostic-facts-design.md`. A new fact is left out when it cannot be
+computed (the same as an existing missing fact), and it is never NaN or Infinity.
+
+**Look-back rule.** "N minutes ago" is measured from the actual time S of the current value (not from T): the last
+usable point with time in `[S − N − 5, S − N]`. If there is none, the fact is missing; no earlier point stands in.
+Rejected VIX points are never used as a reference. The 5-minute tolerance is fixed.
+
+| Fact | Definition |
+|---|---|
+| `vixChange15mPct`, `vixChange30mPct` | % change of the accepted VIX over 15 and 30 minutes |
+| `addChange15m` | Change of NYSE ADD over 15 minutes |
+| `addChange30mStrict` | Change of ADD over 30 minutes with the strict look-back above. The existing `addChange30m` is unchanged and can use a much earlier reference point |
+| `spxChange30mPts`, `spxChange30mEm` | SPX change over 30 minutes, in points and divided by `emDay` |
+| `trendEfficiency30m` | \|P6 − P0\| / Σ\|Pi − Pi−1\| over seven consecutive 5-minute closes; 0 (not missing) on a flat window. It has no direction |
+| `realizedVol30m` | √Σ ri² of the six log returns of the same seven closes; not annualized |
+| `realizedVsImplied30m` | `realizedVol30m` / (vix/100 × √(30 / (252 × 390))). Descriptive only |
+| `openingRangeHigh`, `openingRangeLow`, `openingRangePts`, `openingRangeEm` | High, low and range of the first six 5-minute candles, and the range divided by `emDay` |
+
+**Trade fields.** Each trade gains `entryFacts` (a copy of the facts at the opening step, available without
+`trace`) and a full observation of the underlying from entry to `exitBy`, whatever the exit time. None of it uses
+option prices.
+
+| Field | Definition |
+|---|---|
+| `entryEmPts` | The trade's entry expected move in points; every EM field below divides by it |
+| `horizonExpectedBars`, `horizonObservedBars`, `horizonComplete` | Candle labels expected in `(entry, exitBy − 5]`, how many exist and are valid, and whether all do |
+| `horizonMaePts`, `horizonMfePts` | Largest move against and toward the position (calls use the high, puts the low); `…Em` versions too |
+| `horizonMinDistancePts`, `horizonMinDistanceEm` | Smallest distance to the short strike (positive = out of the money, 0 = touched, negative = crossed) |
+| `horizonBreached` | true if any candle touched or crossed the short strike; false only if the horizon is complete; otherwise null |
+| `nearShortBarCount` | Candles whose distance is at most 0.25 × `entryEmPts` (a descriptive constant, not a parameter) |
+| `distanceAt30mEm`, `distanceAt60mEm`, `distanceAt120mEm` | Distance to the short strike at entry + N minutes, in EM; null past `exitBy` |
+| `closeDistancePts`, `closeDistanceEm`, `closeOtm` | Distance and out-of-the-money flag at the last candle of the day |
+
+Run-level additions: `details.factCoverage` (each new fact as `{available, total, coverage}` for the entry window,
+the eligible entry steps and the actual entries, plus look-back exact/extended counts and `notYetAvailable`) and
+`manifest.assumptions.pricingHash` (SHA-256 of the effective pricing configuration).
+
+**Limitations.**
+- **Early-day gaps are structural.** By the `t ≤ T − 5` rule, the 30-minute SPX facts first exist at 10:05 (first
+  candle 09:30) or 10:10 (first candle 09:35), and the opening range at 10:00 or 10:05. In version 2, 53.2% of
+  trades opened at 10:00, so these facts are missing for many real entries. `notYetAvailable` separates this from
+  data gaps. The opening range comes from the first six candles, not from the labels 09:30–09:55, because the first
+  candle is 09:30 on some days and 09:35 on others; this does not prove what period a candle covers.
+- **The candle timestamp convention is unconfirmed.** The horizon covers labels in `(entry, exitBy − 5]`. If a label
+  is the start time, the first 5 minutes after entry are left out; if it is the end time, the last 5 minutes before
+  `exitBy` are. Touch and distance values are therefore approximations. `horizonComplete` means "complete under this
+  label convention", not "observed every minute".
+- **Incomplete horizons.** MAE, MFE, minimum distance and `nearShortBarCount` describe only the candles observed. No
+  valid candle means null, never "did not touch". `nearShortBarCount` counts 5-minute candles; it is not time spent
+  near the strike. Candles with non-positive or non-finite prices, `high < low` or a close outside the range are not
+  counted as observed (new facts only; existing facts are unchanged).
+- **`realizedVsImplied30m`** scales a roughly 30-day implied volatility to 30 minutes. That is an approximation, not
+  the 0DTE implied volatility, and it uses the current VIX, not the VIX from 30 minutes ago. A ratio above 1 does not
+  mean options are cheap, and below 1 does not mean selling is favorable. It has no threshold.
+- **Close outcome.** The last candle counts only if its label is within `close − 5 ≤ t ≤ close` (15:55 or 16:00 by
+  default); otherwise the three close fields are null, including on early-close days. `closeOtm` approximates expiry
+  using the last candle. It is not the official settlement price, so it does not decide a trade's expiry P&L.
+- **Data issues are not fixed here.** The VIX field errors (D008) still affect the VIX change facts, and abnormal
+  volume on 2026-11-30 (D009) distorts cumulative VWAP, which may change which trades were selected. Both are
+  recorded for A005.
 
 ## Entry
 

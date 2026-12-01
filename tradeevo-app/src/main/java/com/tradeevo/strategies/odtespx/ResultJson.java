@@ -36,6 +36,10 @@ final class ResultJson {
 
     static ObjectNode trade(Trade t) {
         ObjectNode n = tree(t);
+        n.remove("horizon");
+        if (t.horizon() != null) {
+            n.setAll(tree(t.horizon())); // flattened: every horizon field is a top-level trade field
+        }
         n.put("side", side(t.side()));
         n.put("holdMinutes", t.holdMinutes());
         return n;
@@ -58,6 +62,7 @@ final class ResultJson {
     static ObjectNode assumptions(OdteSettings s, ResolvedPricer pricer) {
         ObjectNode a = F.objectNode();
         a.set("pricing", pricer.parameters());
+        a.put("pricingHash", com.tradeevo.core.json.CanonicalJson.sha256(pricer.parameters()));
         a.put("prices", "model estimates, not real fills");
         a.put("deltas", "Black-Scholes delta with the pricing model's sigma");
         a.put("slippage", s.slippage());

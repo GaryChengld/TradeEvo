@@ -24,12 +24,18 @@ import com.tradeevo.pricing.SpreadDirection;
  *                             Null when no candle after entry is available by exitBy
  * @param maxMoveTowardShortEm largest SPX move toward the short strike during the trade, in entry EMs
  * @param lateMinutes          minutes after exitBy for a TIME_LATE exit, else 0
+ * @param entryEmPts           the entry expected move in SPX points (the EM behind {@code maxMoveTowardShortEm}); every
+ *                             EM field of {@code horizon} divides by it
+ * @param horizon              the full-horizon observation, independent of when the trade closed; serialized flattened
+ *                             into the trade object (v3 design section 5)
+ * @param entryFacts           an unmodifiable, insertion-ordered copy of the facts of the OPEN decision
  */
 record Trade(LocalDate date, SpreadDirection side, double shortStrike, double longStrike, LocalTime entryTime,
         double entryPrice, double entryFill, LocalTime exitTime, Double exitFill, String exitReason, Double netPnl,
         int callScore, int putScore, Map<String, String> ruleResults, double shortDelta, double spxAtEntry,
         double vixAtEntry, Map<String, Object> entryQuality, boolean belowMinCredit, double mae, double mfe,
-        boolean breached, Double exitByDistanceEm, double maxMoveTowardShortEm, int lateMinutes) {
+        boolean breached, Double exitByDistanceEm, double maxMoveTowardShortEm, int lateMinutes,
+        double entryEmPts, Horizon horizon, Map<String, Object> entryFacts) {
 
     boolean resolved() {
         return netPnl != null;

@@ -485,3 +485,12 @@ Decision evaluate(MarketSnapshot market, TradingState state, StrategyConfig conf
   - 新增指标 `vixRejections`、`stepsUsingEarlierVix`、`holdStepsUsingEarlierVix`、`holdStepsDataInsufficient`。
   - 假设里新增 `assumptions.vixValidation`。
 - **已知限制。** 当天没有盘前点时（147 天中有 6 天），范围内的错误首个值会被接受，并作为 `vixOpen`。
+
+## 21. 第 5 版改动（策略第 3 版：只增加诊断指标）
+
+- **原因。** 评审 R003 建议先改进开仓质量；用户选择方案 B：先出只加指标的第 3 版，用 A005 分析，再设计候选（评审 R004、R005 见 `strategies/odte-spx-credit-spread/reviews/`）。
+- **做法。** 任何开仓、平仓决策、规则、权重、阈值、原有 fact 都不变，必须与第 2 版正式 run 逐笔一致（尚未验证：官方第 3 版 run 之后用 `scripts/compare-diagnostic-runs.py` 检查）。只增加：
+  - 新 fact：VIX 15/30 分钟变化、ADD 15 分钟变化和严格 30 分钟变化（`addChange30mStrict`）、SPX 30 分钟变化、趋势效率、已实现波动率及其与 VIX 的比值、开盘区间；
+  - 每笔交易：`entryFacts`、`entryEmPts`、从开仓到 `exitBy` 的完整观察（`horizon*`、`nearShortBarCount`、`distanceAt*Em`、`close*`）；
+  - 运行结果：`details.factCoverage`、`manifest.assumptions.pricingHash`。
+- **详细设计。** `docs/superpowers/specs/2026-11-30-odte-spx-v3-diagnostic-facts-design.md`；指标定义和限制见策略 README 的 “Diagnostic facts (version 3)”。

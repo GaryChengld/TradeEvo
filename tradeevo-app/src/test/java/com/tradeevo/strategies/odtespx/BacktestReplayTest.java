@@ -62,6 +62,23 @@ class BacktestReplayTest {
     }
 
     @Test
+    void serializedTradeCarriesTheHorizonFieldsAtTopLevelAndCountsInCoverage() {
+        BacktestReplay r = replay(OPENS, oneThenFifthAt("10:30"));
+        Trade trade = r.replay(parse(flatDay())).trades().get(0);
+        com.fasterxml.jackson.databind.JsonNode j = ResultJson.trade(trade);
+        assertThat(j.has("horizonExpectedBars")).isTrue();
+        assertThat(j.has("closeOtm")).isTrue();
+        assertThat(j.has("horizon")).isFalse();
+        assertThat(j.has("entryFacts")).isTrue();
+        assertThat(j.has("entryEmPts")).isTrue();
+        com.fasterxml.jackson.databind.JsonNode c = r.coverage().toJson();
+        assertThat(c.at("/trades/total").asInt()).isEqualTo(1);
+        assertThat(c.at("/facts/vixChange15mPct/actualEntry/total").asInt()).isEqualTo(1);
+        assertThat(c.at("/facts/vixChange15mPct/entryWindow/total").asInt()).isEqualTo(61); // 10:00..15:00 every 5 min
+        assertThat(c.at("/facts/vixChange15mPct/eligibleEntry/total").asInt()).isEqualTo(1); // only 10:00 is flat
+    }
+
+    @Test
     void oneEntryPerDay() {
         DayResult r = replay(OPENS, oneThenFifthAt("10:30")).replay(parse(flatDay()));
         assertThat(r.trades()).hasSize(1);
@@ -205,5 +222,49 @@ class BacktestReplayTest {
         assertThat(trade.maxMoveTowardShortEm()).isCloseTo(40 / em, within(1e-9));
         assertThat(trade.exitByDistanceEm()).isCloseTo(80 / em, within(1e-9));
         assertThat(trade.breached()).isFalse();
+    }
+
+    @Test
+    void horizonSeesABreachAfterTheTradeClosed() {
+        ObjectNode day = flatDay();
+        for (com.fasterxml.jackson.databind.JsonNode c : candles(day)) {
+            if (c.get("t").asText().equals("11:00")) {
+                ((ObjectNode) c).put("h", 6085); // above the 6080 short call, after the 10:30 exit
+            }
+        }
+        Trade trade = replay(OPENS, oneThenFifthAt("10:30")).replay(parse(day)).trades().get(0);
+        assertThat(trade.exitReason()).isEqualTo("TAKE_PROFIT");
+        assertThat(trade.breached()).isFalse();
+        assertThat(trade.horizon().horizonBreached()).isTrue();
+        assertThat(trade.horizon().horizonMinDistancePts()).isCloseTo(-5, within(1e-9));
+    }
+
+    @Test
+    void entryFactsExistWithTraceOffAndEqualTheOpenStep() {
+        for (String trace : new String[] {"false", "true"}) {
+            DayResult r = replay("{'points':{'c':6,'p':2},'trace':" + trace + "}", oneThenFifthAt("10:30"))
+                    .replay(parse(flatDay()));
+            Trade trade = r.trades().get(0);
+            Decision open = r.trace().stream().filter(d -> Decision.OPEN.equals(d.decision())).findFirst()
+                    .orElseThrow();
+            assertThat(trade.entryFacts()).isEqualTo(open.facts());
+            assertThat(trade.entryFacts()).isNotEmpty();
+            assertThat(trade.entryFacts().keySet()).noneMatch(k -> k.startsWith("horizon"));
+            org.junit.jupiter.api.Assertions.assertThrows(UnsupportedOperationException.class,
+                    () -> trade.entryFacts().put("x", 1));
+        }
+    }
+
+    @Test
+    void entryEmPtsEqualsTheEmBehindMaxMoveTowardShort() {
+        ObjectNode day = flatDay();
+        candles(day).removeAll();
+        for (LocalTime c = t("09:35"); !c.isAfter(t("16:00")); c = c.plusMinutes(5)) {
+            candle(day, c.toString(), 6000, c.equals(t("10:20")) ? 6040 : 6000, 6000, 6000, 6000);
+        }
+        Trade trade = replay(OPENS, now -> 1.00).replay(parse(day)).trades().get(0);
+        double em = 6000 * 0.20 * Math.sqrt(360.0 / (252 * 390));
+        assertThat(trade.entryEmPts()).isCloseTo(em, within(1e-9));
+        assertThat(trade.entryEmPts() * trade.maxMoveTowardShortEm()).isCloseTo(40, within(1e-9));
     }
 }

@@ -3,6 +3,7 @@ package com.tradeevo.strategies.odtespx;
 import java.time.Duration;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,6 +24,11 @@ final class BacktestReplay {
     private final Evaluator evaluator;
     private final OdteSettings s;
     private final LocalTime close;
+    private final FactCoverage coverage = new FactCoverage();
+
+    FactCoverage coverage() {
+        return coverage;
+    }
 
     BacktestReplay(Evaluator evaluator, OdteSettings settings, LocalTime close) {
         this.evaluator = evaluator;
@@ -50,8 +56,14 @@ final class BacktestReplay {
             if (t.isAfter(s.exitBy()) && open == null) {
                 break;
             }
-            Decision d = evaluator.evaluate(MarketView.at(day, t, s, close), state);
+            MarketView view = MarketView.at(day, t, s, close);
+            boolean eligible = open == null && state.entriesToday() < s.maxEntriesPerDay();
+            Decision d = evaluator.evaluate(view, state);
             trace.add(d);
+            if (!t.isAfter(s.entryEnd())) {
+                coverage.step(d.facts(), view.lookbackMinutes(), view.notYetAvailable(), eligible,
+                        Decision.OPEN.equals(d.decision()));
+            }
             if (open == null) {
                 if (Decision.OPEN.equals(d.decision())) {
                     open = new Open();
@@ -129,10 +141,14 @@ final class BacktestReplay {
         Double exitDistance = atExitBy == null || !atExitBy.t().isAfter(e.time()) ? null
                 : (call ? shortStrike - atExitBy.c() : atExitBy.c() - shortStrike) / em;
         Map<String, Object> quality = new LinkedHashMap<>(e.quality());
-        return new Trade(day.date(), side, shortStrike, e.candidate().longStrike(), e.time(), e.candidate().price(),
-                open.fill, exitTime, exitFill, reason, pnl, e.callScore(), e.putScore(), e.ruleResults(),
+        Trade trade = new Trade(day.date(), side, shortStrike, e.candidate().longStrike(), e.time(),
+                e.candidate().price(), open.fill, exitTime, exitFill, reason, pnl, e.callScore(), e.putScore(), e.ruleResults(),
                 e.candidate().shortDelta(), spx, vix, quality, e.candidate().price() < s.minCredit(), open.mae,
-                open.mfe, breached, exitDistance, maxMove / em, late);
+                open.mfe, breached, exitDistance, maxMove / em, late, em,
+                Horizon.observe(day.candles(), e.time(), s.exitBy(), close, call, shortStrike, spx, em),
+                Collections.unmodifiableMap(new LinkedHashMap<>(e.facts())));
+        coverage.trade(trade);
+        return trade;
     }
 
     private static DaySummary summary(List<Decision> trace, boolean opened) {

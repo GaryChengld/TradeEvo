@@ -1,6 +1,6 @@
 {
   "id": "odte-spx-credit-spread",
-  "version": 2,
+  "version": 3,
   "description": "SPX 0DTE call/put credit spread, scored every 5 minutes",
   "strategyClass": "com.tradeevo.strategies.odtespx.OdteSpxCreditSpreadStrategy",
   "dataset": "rawdata",

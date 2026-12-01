@@ -5,8 +5,10 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import com.tradeevo.strategies.odtespx.DayData.Candle;
 import com.tradeevo.strategies.odtespx.DayData.Gex;
@@ -34,6 +36,7 @@ final class MarketView {
     private final boolean gexUsable;
     private final Quality walls;
     private final Map<String, Object> facts = new LinkedHashMap<>();
+    private DiagnosticFacts.Result diagnostics;
 
     private MarketView(DayData day, LocalTime t, OdteSettings s, LocalTime close) {
         this.day = day;
@@ -197,6 +200,18 @@ final class MarketView {
                 facts.put("gammaRegime", regime);
             }
         }
+        diagnostics = DiagnosticFacts.compute(candles, points, spx, vix, add, (Double) facts.get("emDay"));
+        facts.putAll(diagnostics.facts());
+    }
+
+    /** Minutes between the current observation and its lookback reference, per diagnostic fact present. */
+    Map<String, Long> lookbackMinutes() {
+        return new LinkedHashMap<>(diagnostics.lookbackMinutes());
+    }
+
+    /** Diagnostic facts that cannot be computed yet because the history is too short. */
+    Set<String> notYetAvailable() {
+        return new LinkedHashSet<>(diagnostics.notYetAvailable());
     }
 
     LocalTime time() {
