@@ -20,7 +20,7 @@ version 2, run `20261130-041421-81f7c529` (commit `61354af`), A004; version 1, r
 | [A003](analyses/A003-clean-baseline.md) | 2026-11-29 | 1 | `20261130-033108-8ec0c9cf` (clean commit, identical; official baseline) | FIX_DATA_QUALITY | PENDING |
 | [A004](analyses/A004-v2-vix-validation.md) | 2026-11-29 | 2 | `20261130-041421-81f7c529` (E001, clean commit `61354af`) | TEST_CANDIDATE | APPROVED (v2 is the baseline) |
 | [A005](analyses/A005-v3-diagnostic-baseline.md) | 2026-11-30 | 3 | `20261201-032900-a25a579d` (clean commit `55d93eb`; regression vs v2 PASS) | INVESTIGATE_PRICING | APPROVED (v3 is the baseline; E004 next, E002 deferred) |
-| [A006](analyses/A006-e004-pricing-sensitivity.md) | 2026-12-01 | 3 (+ pricing scenarios) | control `20261201-050911-69d12919` + 16 cells (commit `758b993`) | COLLECT_MORE_DATA | PENDING |
+| [A006](analyses/A006-e004-pricing-sensitivity.md) | 2026-12-01 | 3 (+ pricing scenarios) | control `20261201-050911-69d12919` + 16 cells (commit `758b993`) | COLLECT_MORE_DATA | APPROVED (E004 accepted; E005 next; E009 after E005; E002 deferred; quote collection started) |
 
 ## Reviews
 
@@ -56,15 +56,15 @@ accepted changes are combined, and the combination is re-run, because changes ca
 | ID | Hypothesis | Baseline | Candidate | Result |
 |---|---|---|---|---|
 | [E001](experiments/E001-vix-sanity-check.md) | Central VIX validation removes impossible values and changes only what depended on them | v1 | v2 | ACCEPTED (data fix): all 12 criteria met, A004; approved by the user |
-| E002 | `stopLossMultiple` 2.5 / 3.0 with take-profit fixed at 0.25 (C002, needs the user's decision) | v2 | v3a, v3b | DEFERRED pending E004 results (user, 2026-11-30); reassess with E005 and E009 after E004 |
+| E002 | `stopLossMultiple` 2.5 / 3.0 with take-profit fixed at 0.25 (C002, needs the user's decision) | v2 | v3a, v3b | DEFERRED until enough real option mark data exist (user, 2026-12-01, A006; D011) |
 | E003 | Ablation of the wall rules and positive gamma (C003) | v2 | v4a, v4b | Not started |
-| [E004](experiments/E004-pricing-sensitivity.md) | Pricing sensitivity: do the conclusions hold under entry and mark multipliers in {0.6, 0.8, 1.0, 1.2} (16-cell grid, symmetric and asymmetric; R001, R002) | v3 | 16 pricing scenarios | DONE (2026-12-01): all acceptance criteria met; C3 and C7c ROBUST; C2, C4, C5, C7a/b/d/e/f SENSITIVE; C1 and C6 REVERSED (A006); human decision pending |
-| E005 | `entryStart` 10:30 instead of 10:00, full re-run (D006) | v2 | v5 | Not started |
+| [E004](experiments/E004-pricing-sensitivity.md) | Pricing sensitivity: do the conclusions hold under entry and mark multipliers in {0.6, 0.8, 1.0, 1.2} (16-cell grid, symmetric and asymmetric; R001, R002) | v3 | 16 pricing scenarios | **ACCEPTED** (user, 2026-12-01): all acceptance criteria met; C3 and C7c ROBUST; C2, C4, C5, C7a/b/d/e/f SENSITIVE; C1 and C6 REVERSED (A006) |
+| E005 | `entryStart` 10:30 instead of 10:00, full re-run (D006) | v3 | v5 | **APPROVED as the next experiment** (user, 2026-12-01): price-path metrics first, matched days, fixed-horizon risk, trade frequency, initial strike distance; acceptance criteria before the run |
 | E006 | `takeProfitFraction` alone, separate from E002 (R001) | v2 | v6 | Not started |
 | E007 | Ablation of the VIX confirmation rules (R001) | v2 | v7 | DEFERRED (reassess after A005; R004-F16) |
 | E008 | Ablation of the ADD confirmation rules (R001) | v2 | v8 | DEFERRED (reassess after A005; R004-F16) |
 | E009 | Entry persistence: `entryConfirmationSteps` 2; the 09:55 step may count as the first confirmation, so timing stays out of the test (R002, changed in its response) | v2 | v9 | Not started |
-| [E009](experiments/E009-entry-persistence.md) (revised) | Both window variants, as separate versions (user, 2026-11-29): 9a lets 09:55 confirm, 9b resets outside the window (R002 original) | v2 | v9a, v9b | Proposed |
+| [E009](experiments/E009-entry-persistence.md) (revised) | Both window variants, as separate versions (user, 2026-11-29): 9a lets 09:55 confirm, 9b resets outside the window (R002 original) | v3 | v9a, v9b | APPROVED IN PRINCIPLE (user, 2026-12-01): after E005 is completed and reviewed; branches independently from v3; not combined with E005 automatically |
 | E010 | P1 candidate: replace only the VIX confirmation rules with short-term VIX change rules (R003, v3 spec section 10); acceptance criteria written before the run | v3 | v10 | Not started |
 | E011 | P1 candidate: replace only the ADD confirmation rules with short-term ADD change rules (R003) | v3 | v11 | Not started |
 | E012 | P1 candidate: both replacements together; run after the separate effects are clear (R003) | v3 | v12 | Not started |
@@ -77,6 +77,19 @@ Decision after A005 (user, 2026-11-30): v3 is the official baseline and every ex
 independently. E004 runs next and its analysis is reviewed before any other experiment starts. E002 is deferred;
 E002, E005 and E009 are re-prioritized after E004. The main objective remains entry signal quality, not
 simulated exit performance. No new diagnostic facts or rule changes during E004.
+
+Decision after A006 (user, 2026-12-01): E004 accepted, no further pricing model optimization now. Next E005,
+then E009 after E005 is reviewed; each branches independently from v3 and they are not combined
+automatically. E002 deferred until real option marks exist. v3 stays the official baseline; any candidate needs
+its own review and human decision. Entry experiments are judged on underlying price-path metrics first, simulated
+P&L second.
+
+## Data collection (outside TradeEvo)
+
+- **Real option quotes (approved 2026-12-01, A006, D011).** Collect bid/ask quotes of the spread (both legs)
+  during each position's life, aligned with the 5-minute evaluation steps where possible. TradeEvo has no data
+  collection by design, so this is a collector task; the quotes will later be compared with the model's marks.
+  It is independent of entry research and does not delay E005 or E009. Status: started (collector side).
 
 ## Diagnostic capability (no change to trading decisions)
 

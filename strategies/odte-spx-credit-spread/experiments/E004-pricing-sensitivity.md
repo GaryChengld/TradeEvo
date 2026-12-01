@@ -1,7 +1,7 @@
 # E004 — Pricing sensitivity
 
-- Status: APPROVED design (revised after two external design reviews; the user asked for it to be implemented,
-  2026-11-30). Implemented in `758b993`; run on 2026-12-01; result below and in A006 (human decision pending).
+- Status: **ACCEPTED** (user, 2026-12-01, A006). Implemented in `758b993`; run on 2026-12-01; result below and
+  in A006. No further pricing model optimization at this stage.
 - From: A001 (D003), R001, R002, A005 (D002, D003); design review of 2026-11-30 (section "Design review")
 - Category: PRICING_MODEL
 - Baseline: version 3 (official), run `20261201-032900-a25a579d` (clean, commit `55d93eb`)

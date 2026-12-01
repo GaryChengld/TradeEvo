@@ -36,3 +36,15 @@ Short, durable lessons from the research. Each one names where it came from.
   (A004)
 - **Run baselines from a clean commit.** A dirty working tree proves local determinism but not reproducibility.
   (A002, A003)
+- **A behavior-preserving release needs its own regression gate.** v3 added 13 facts and 19 trade fields; a
+  strict allowlist compare against the official v2 run (0 differences) is what made it safe to adopt. (A005)
+- **Price-path outcomes before simulated P&L.** 23 of 34 stop-losses never touched the strike, which the
+  model P&L alone could not show. Judge entry changes on the full-horizon fields first. (A005, D002)
+- **A conversion convention can flip a conclusion.** Scaling the fill instead of the price before slippage
+  turned hold-to-close at 1/1.71 from −101 into +129. State the convention next to every sensitivity number.
+  (E004 design review)
+- **Exit pricing matters as much as entry pricing.** With identical entries, net P&L ranged from −5,066 to
+  +3,270 and its sign followed the mark error relative to the entry error. A real-fill ratio measured at entry
+  says nothing about marks. (E004, A006, D011)
+- **Fix the classification rules before the run.** Defining per-cell tests, ties, empty groups and the overall
+  verdict in advance left no room to choose a reading after seeing the grid. (E004)

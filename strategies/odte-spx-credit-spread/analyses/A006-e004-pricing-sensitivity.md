@@ -164,4 +164,17 @@ E005 next, then E009; E002 stays deferred.
 
 ### Human Decision
 
-PENDING
+APPROVED (2026-12-01):
+
+1. E004 ACCEPTED, with its findings. No further pricing model optimization at this stage.
+2. E002 DEFERRED until enough real option mark data are available.
+3. E005 APPROVED as the next experiment: `entryStart` 10:00 → 10:30, every other setting unchanged;
+   underlying price-path metrics before simulated P&L; matched-day comparisons, fixed-horizon risk metrics,
+   trade frequency and initial strike distance; acceptance criteria defined before the run.
+4. E009 APPROVED IN PRINCIPLE: after E005 is completed and reviewed; branches independently from v3; not
+   combined with E005 automatically.
+5. Real option quote collection APPROVED: bid/ask quotes during each position's life, aligned with the 5-minute
+   evaluation steps where possible; independent of entry research; it does not delay E005 or E009.
+6. Official baseline unchanged: version 3. Accepting any candidate needs a separate review and human decision.
+
+Research priority: entry signal quality rather than simulated exit profitability.
