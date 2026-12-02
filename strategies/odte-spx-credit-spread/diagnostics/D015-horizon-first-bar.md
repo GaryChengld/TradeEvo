@@ -1,8 +1,12 @@
 # D015 — Diagnostic horizon leaves out the first bar after entry: correction design
 
 - Status: **APPROVED FOR IMPLEMENTATION** (user, 2026-12-02, revision 1; the impact table was corrected for D005 and
-  D010 at approval, with no further review). An implementation plan comes next. D014 is reviewed separately after
-  D015 is accepted.
+  D010 at approval, with no further review). Implemented at commit `1335c26`. Verified on the corrected run
+  `20261202-184054-98cce0f1` ([result](D015/result-1335c26.md): preview, D015 comparison PASS, parity 0 problems).
+  **ACCEPTED; diagnostic baseline approved** (user, 2026-12-02): `20261202-184054-98cce0f1` is the v3 diagnostic
+  baseline for later research, and `20261201-032900-a25a579d` stays the reference for A005 and the existing
+  analyses. D010 and D005 are re-scored on it as new result files (D005 development-only first). D014 goes to its
+  own design review.
 - Category: IMPLEMENTATION (diagnostic output only; no trading decision changes)
 - Source: the candle-timestamp investigation of 2026-12-02. Candle labels are bar start times, confirmed from the
   collector's code and by the user (README "Timestamp conventions").
