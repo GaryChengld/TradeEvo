@@ -68,3 +68,16 @@ Short, durable lessons from the research. Each one names where it came from.
   script printed version 3 outcome figures, which revealed the likely verdict before the run. Verify counts,
   dates and signals on real data; leave price-path and P&L fields out until the criteria have been applied.
   (E007, A010)
+- **Replacement entries carry a cost of their own.** In all six ablation and timing arms and both periods,
+  replacement entries finished closer to the short strike than the trades they replaced more often than not, but
+  no mechanism (timing, side switch, strike distance) passed the fixed rules. Any rule that blocks entries must be
+  judged with the filter view and the replacement view kept apart. (D012, A011)
+- **A correlation among selected trades can shrink on a wider, time-matched sample.** RV/IV correlated 0.37 with
+  the negated minimum distance in EM (positive = the spread came closer to the strike) among version 3's
+  development trades, but only 0.13 within fixed entry times on all dates, and the sign reversed in the reference
+  period. Test a hypothesis found in selected trades on a sample that
+  removes the selection and holds entry time fixed before treating it as a condition. (D010, A005, A012)
+- **Check predictor coverage at the times the strategy actually trades.** A 30-minute predictor does not exist at
+  10:00, version 3's main entry time, so any condition on it could not touch most entries. (D010, A012)
+- **Wider swings are not drift.** RV/IV related to how far SPX travelled within the session, not to where it stood
+  30–120 minutes later or at the close. Name the outcome a mechanism should move before testing it. (D010, A012)

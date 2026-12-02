@@ -188,4 +188,39 @@ the opposite sign. By rule, **no strategy hypothesis is advanced.**
 
 ### Human Decision
 
-PENDING
+**APPROVED** (user, 2026-12-01); final recommendation KEEP_CURRENT_AND_BEGIN_RULE_ENHANCEMENT_RESEARCH:
+
+1. **D010 is INCONCLUSIVE; the findings of A012 are accepted.**
+   - Version 3 remains the official baseline.
+   - No realized-volatility rule is introduced.
+   - The predefined correlation threshold is not lowered, and no alternative RV/IV thresholds are searched.
+   - Reserved validation data is not used to rescue D010.
+   - The complete diagnostic results are preserved.
+2. **Preserved observations:**
+   - RV/IV shows some association with intraday adverse excursions and short-strike breaches in development.
+   - That association is not strong enough, or stable enough across periods.
+   - RV/IV does not show reliable directional predictive value.
+   - Predictor coverage is insufficient at 10:00, version 3's principal entry time.
+   - Call and put associations differ in development; this remains an exploratory observation.
+   - The descriptive filter results do not justify a strategy condition.
+3. **D010 status: INCONCLUSIVE — CLOSED FOR CURRENT RESEARCH CYCLE.** Realized volatility may be reconsidered in
+   future market-regime or strike-risk research, but no strategy hypothesis is advanced from A012.
+4. **Next direction:** shift emphasis gradually from rule ablation and diagnostics to rule enhancement.
+   - **Priority: D005 (market regime research).** Prepare a focused research and candidate design that asks
+     whether market conditions can improve the existing entry decision.
+   - Requirements:
+     - version 3 as the baseline;
+     - information available at 10:00 first;
+     - existing market data where possible;
+     - underlying price-path outcomes;
+     - market direction kept distinct from market risk;
+     - call and put asymmetry considered;
+     - no broad parameter search and no new diagnostic framework;
+     - one simple, testable rule modification or new entry condition;
+     - acceptance criteria defined before testing;
+     - genuinely unseen validation data preserved.
+   - No complete layered architecture yet. The design is submitted for strategy review before implementation.
+5. **Other research:**
+   - E008, E002 and E006 remain deferred (not rejected).
+   - Real option quote collection continues.
+   - D012 is preserved as an observational finding, and the D010 results are kept for reference.
