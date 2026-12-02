@@ -1,6 +1,10 @@
 # D014 — Short-strike selection: research and candidate design
 
-- Status: DRAFT for strategy review. Not executed.
+- Status: DRAFT, revision 1, after the strategy review of 2026-12-02 ("revise, then implement stage A"). Not
+  executed.
+- Baseline (2026-12-02): the v3 diagnostic baseline `20261202-184054-98cce0f1` (D015). Stage A's breach outcomes use
+  the corrected horizon window (the bars that start at or after entry) through the D010 port at commit `1335c26`.
+  The design-stage findings below use entry-time values only, so they are the same on either run.
 - From: user decision on A013 (2026-12-02): strike selection approved for design; one focused, testable
   candidate against version 3, reviewed before implementation.
 - Category: STRIKE_SELECTION
@@ -42,8 +46,13 @@ matches the engine on all 19,878 trace candidates (price within 3e-12, delta wit
 | Initial distance, points (median) | 48.1 | 53.8 | 44.4 | 58.3 |
 | Initial distance, entry EM (median) | 0.65 | 0.73 | 0.60 | 0.75 |
 | Short \|delta\| (range) | 0.074–0.097 | 0.081–0.100 | 0.080–0.100 | 0.079–0.100 |
-| Short inside the wall (wall beyond the strike) | 14 | 19 | 6 | 1 |
-| Short beyond the wall | 20 | 16 | 9 | 26 |
+| **inside** (v3 wall rule FALSE: CALL S < callWall, PUT S > putWall) | 14 | 19 | 6 | 1 |
+| **beyond** (v3 wall rule TRUE: CALL S ≥ callWall, PUT S ≤ putWall) | 20 | 16 | 9 | 26 |
+| of which the wall is on the far side of spot (CALL wall < SPX, PUT wall > SPX) | 5 | 4 | 5 | 10 |
+| of which S equals the wall (a tie, counted as beyond) | 3 | 1 | 0 | 1 |
+
+Combined over both sides: development inside 33, beyond 36; reference inside 7, beyond 35. These counts are the
+same on the official run and on the D015 baseline, because they use entry-time values only.
 
 Entry EM = SPX × VIX/100 × √(minutes left / (252 × 390)), the unit of the price-path outcomes. Model entry
 credit: median 0.64 (range 0.50–0.83).
@@ -72,19 +81,28 @@ So the only direction that both applies to many trades and keeps credit roughly 
 ## Candidate rule W (wall-conditioned one-step shift)
 
 - Compute version 3's delta strike S (unchanged).
-- If the side's wall is usable at the step:
-  - **inside** (the wall lies beyond S, so no wall stands between spot and the strike): the short moves **one grid
-    step (5 points) farther** from spot;
-  - **beyond** (the wall lies between spot and S): the short moves **one grid step closer** to spot.
+- **The groups are version 3's own wall comparison,** exactly as `Evaluator` computes `callShortAboveWall` and
+  `putShortBelowWall` for S. If the side's wall is usable at the step:
+  - **beyond** (the v3 wall rule is TRUE: CALL S ≥ callWall, PUT S ≤ putWall; equality counts here): the short moves
+    **one grid step (5 points) closer** to spot;
+  - **inside** (the v3 wall rule is FALSE: CALL S < callWall, PUT S > putWall): the short moves **one grid step
+    farther** from spot.
 - If the wall is not usable (missing or not as of the step), S is kept (fail-open).
+- **No spot boundary.** "beyond" includes trades whose wall is on the far side of spot (CALL wall < SPX, PUT wall >
+  SPX): 9 development and 15 reference trades. For these, no wall stands between spot and the strike, yet v3 still
+  awards the wall points. They are counted separately in the preview and the results, and are not a separate group.
 - The long leg stays 10 points beyond the short (width unchanged).
 - **Scoring is unchanged:** the wall rules keep testing the delta strike S, exactly as in version 3. Entry times,
   sides and eligibility are therefore identical to version 3, and only the traded strikes differ.
 
 **Why this rule:**
 - One step is the smallest possible change on the grid. It is a fixed constant, and nothing is searched.
-- The direction follows version 3's own premise for the wall rules: a wall between spot and the short strike
-  protects it (the rules award 2 points). W tests whether that premise is also worth acting on in placement.
+- **What W tests.** Version 3's wall rule, as the engine evaluates it, rewards a short at or beyond the wall (2
+  points). W asks whether that same classification is also worth acting on in placement. It is not a test of a
+  geometric "wall between spot and strike" rule.
+  - That rule would need a spot boundary, which gives a third group and different traded strikes on this sample.
+  - It would be a different candidate and is not tested here.
+  - Keeping v3's inequality keeps the placement rule and the score on one definition.
 - Credit stays roughly unchanged. Model credit relative to version 3, entry-time:
   - development calls ×1.07, puts ×0.99;
   - reference calls ×1.08, puts ×1.18 (26 of 27 reference puts are beyond the wall).
@@ -109,39 +127,62 @@ strikes:
 - near-strike bars to exitBy (≤ 0.25 EM);
 - ITM at the close.
 
-**Primary measure M** = breaches + near-strike-at-60 events, summed over the trades of a group. Both count events
-toward the short strike, and together they give more events than breaches alone. Every count is reported with
-its denominator and its exclusions.
+**Primary measure M** = (number of breaches) + (number of near-strike-at-60 events), summed over the trades of a
+group.
+- **Double counting is intended.** A trade that breaches and is also near the strike at 60 minutes contributes 2.
+- **One observable set per component.** Both components have a fixed set of trades, the same for S, W and every
+  null draw:
+  - breach: the trades with `horizonComplete` true;
+  - near-60: the trades with a 60-minute value.
+
+  Neither set depends on the strike, because the candles and the 60-minute bar are the same for any strike. A trade
+  outside a set contributes 0 to that component under every strike.
+- Every count is reported with its denominator and its exclusions.
 
 **Mechanical null (genuine vs mechanical).**
 - Within each period and side, the inside/beyond labels are randomly reassigned among the trades, keeping the
   number of +5 and −5 shifts.
-- Each draw applies the same moves to different trades, so it has the same mechanics. Only the link to the wall is
-  broken.
-- 2,000 draws, seed 20261202. The null distribution of M gives its median and 10th percentile.
+- Each draw applies the same moves to different trades. It therefore controls the **total shift in points**, not the
+  credit: a 5-point move changes the model credit by a different amount on each trade.
+- So the claim tested is: **at the same total shift in points, W has fewer risk events than a random assignment,
+  and keeps the credit floor (B2).** It is not a claim that W is better at equal credit. That would need a
+  credit-matching method fixed in advance, which this design does not include.
+- The null's total model credit is reported (its median, 10th and 90th percentiles) beside W's and S's.
+- 2,000 draws, seed 20261202.
+- **Lower-tail share, ties included:** p = (1 + number of draws with M_null ≤ M(W)) / 2001. M is an integer, so
+  ties are common, and p counts every draw that did as well as W.
 
-**Criteria** (development; ordered, the first matching row decides):
+**Criteria** (development; ordered, the first matching row decides). The groups combine both sides.
 
 | Step | Result | Condition |
 |---|---|---|
-| 1 | INSUFFICIENT | Fewer than 12 development trades in either group (inside, beyond); or fewer than 10 version 3 events (M of S) on development |
-| 2 | NOT SUPPORTED | M(W) ≥ the null median |
+| 1 | INSUFFICIENT | Fewer than 12 development trades in either combined group (inside, beyond); or fewer than 10 version 3 events (M of S) on development |
+| 2 | NOT SUPPORTED | p > 0.5 (W is not in the better half of the null, ties included) |
 | 3 | SUPPORTED (development) | All of B1–B4 hold |
 | 4 | INCONCLUSIVE | Otherwise |
 
-- **B1. Genuine selection:** M(W) ≤ the null's 10th percentile.
+- **B1. Genuine selection:** p ≤ 0.10.
 - **B2. Not worse than version 3:** M(W) ≤ M(S), and W's total model credit ≥ 0.95 × version 3's.
 - **B3. Each side:** M(W) ≤ M(S) for calls and for puts separately.
 - **B4. Close:** ITM-at-close count of W ≤ version 3's.
 
-**Reference check** (only if development is SUPPORTED; frozen rule, no recalibration):
-- M(W) ≤ M(S) and M(W) below the reference null's median.
-- Fewer than 6 reference trades in either group gives "development only", and nothing advances. Reference puts
-  have 1 inside trade, so the reference check is expected to be "development only" for puts.
-- Pass the reference check, or nothing advances.
+**Reference check.** It runs only if development is SUPPORTED, with the frozen rule and no recalibration. The
+reference results of W and of the null are computed only then.
+- **One W, both sides together.** The threshold is at least 6 reference trades in each combined group (inside,
+  beyond). On this sample that is 7 and 35, so it passes.
+- **Per side:** CALL 6/9, PUT 1/26. The per-side results are reported as descriptive evidence only. PUT's single
+  inside trade is not a reason to stop.
+- **Pass:** M(W) ≤ M(S) and p_ref ≤ 0.5 (the same tie-inclusive share, on the reference null).
+- **Returns:** PASS, FAIL, or "development only" (when a combined group has fewer than 6 trades). Only PASS
+  advances.
 
-**Binding preview** (counts only, printed before any outcome): trades per group, side and period; credit ratios;
-wall crossings.
+**Binding preview** (counts only, printed before any outcome):
+- trades per group, side and period;
+- the far-side and tie counts;
+- whether the reference threshold of 6 per combined group is met (yes/no);
+- credit ratios and the null's credit spread;
+- wall crossings;
+- W tradability: every W credit minus slippage > 0. On this sample the smallest is 0.238, so all are tradable.
 
 ## Stage B — the candidate (E014, version 14; only if stage A passes)
 
@@ -150,6 +191,13 @@ wall crossings.
 - **E014 design:** its own short design, reviewed before implementation. Acceptance criteria for the full run on
   seen data, which is a sanity check, not a validation, are fixed now:
   1. Every entry date, time and side is identical to version 3. Strikes differ exactly as in stage A.
+     - The entry check of `Evaluator` (candidate price − slippage > 0, line 127) is applied to the traded W
+       candidate, not to S.
+     - A replay compares the E014 entries step by step with version 3's (`compare-diagnostic-runs.py`).
+     - **Untradable W.** A step where W's price − slippage ≤ 0 is listed separately. The rule is fixed now: such a
+       step is **not** entered under W. It must not keep S's quote to stay "identical". The E014 run then has a
+       different entry set, so criterion 1 fails and E014 is not accepted in that form. Stage A's preview shows that
+       no version 3 trade is in this case today (smallest W credit − slippage 0.238).
   2. M per trade is not higher than version 3's, in development and in the full period.
   3. Total model credit is ≥ 0.95 × version 3's.
   4. Exits may differ, because take-profit and stop-loss are priced on the new strikes. They are reported, and
@@ -159,9 +207,16 @@ wall crossings.
 
 - **Runs:** version 3 and E014 on the same unseen dates. Entries are identical by construction, and both use the
   D005 missing-outcome rule (one matched date set per outcome).
+- **Observable trade:** a trade in both component sets, that is, with a complete horizon **and** a 60-minute value.
+  Only observable trades count toward the stopping rule. M is still computed on each component's own set, as in
+  stage A.
 - **Scoring date:** scored once, at the first date with ≥ 40 unseen trading days and ≥ 12 observable trades in each
-  group. If that has not happened after 120 unseen trading days, the result is INSUFFICIENT and the user decides.
-- **Criteria:** M(W) ≤ M(S); M(W) below the null median on the unseen trades; credit ≥ 0.95 × version 3's.
+  combined group (inside, beyond).
+  - If that has not happened after 120 unseen trading days, the result is INSUFFICIENT and the user decides.
+  - If at the scoring date a required denominator is empty (a component set without trades, or a null without
+    defined draws), the result is INSUFFICIENT. No outcome is computed after it.
+- **Criteria:** M(W) ≤ M(S); p ≤ 0.5 on the unseen trades (the same tie-inclusive share); credit ≥ 0.95 × version
+  3's.
 - **Result:** CONFIRMED, NOT CONFIRMED or INSUFFICIENT.
 
 ## How it is computed (no new framework)
@@ -197,10 +252,34 @@ wall crossings.
 
 1. **The three directions** are assessed at the design stage on entry-time data. Delta and EM coincide up to one
    grid step at matched credit, and absolute wall moves are mechanical. W is the one candidate.
-2. **W shifts by one grid step,** credit-neutral by construction. Scoring stays on the delta strike, so entries
-   are identical. Re-scoring would be a separate, full-strategy experiment.
-3. **Mechanical vs genuine** is judged against a null that applies the same shifts to randomly chosen trades, and
-   against version 3 at no lower credit.
-4. **M = breaches + near-strike-at-60 events** is the primary measure. Distances, deltas, credit, near-strike bars
-   and ITM at the close are reported.
-5. **Stage C** is scored once, after ≥ 40 unseen days and ≥ 12 observable trades per group.
+2. **W shifts by one grid step.**
+   - The groups are version 3's own wall comparison (≥ / ≤, ties beyond), with no spot boundary.
+   - Far-side walls are counted, not separated.
+   - Scoring stays on the delta strike, so entries are identical. Re-scoring would be a separate, full-strategy
+     experiment.
+3. **Mechanical vs genuine** is judged against a null that applies the same shifts to randomly chosen trades.
+   - The claim is about the same total shift in points, with a credit floor. It is not about equal credit.
+   - B1 uses the tie-inclusive lower-tail share p ≤ 0.10.
+4. **M = breaches + near-strike-at-60 events.**
+   - A trade can count twice.
+   - Each component has one strike-independent observable set.
+   - Distances, deltas, credit, near-strike bars and ITM at the close are reported.
+5. **The reference check** tests one W, with both sides together (≥ 6 per combined group). Per-side results are
+   descriptive.
+6. **Stage B** applies the tradability check to W. An untradable W is not entered, and that fails criterion 1.
+7. **Stage C** is scored once.
+   - Scoring needs ≥ 40 unseen days and ≥ 12 observable trades (both components) per combined group.
+   - An empty required denominator gives INSUFFICIENT.
+
+## Strategy review (2026-12-02) — findings and changes
+
+The reviewer confirmed the references to the new baseline and to D015's corrected window. They checked the 111
+trades' groups on entry data and found the same counts as this design.
+
+| # | Finding | Verified | Change |
+|---|---|---|---|
+| 1 | The groups (v3's ≥ / ≤) do not match "a wall between spot and strike": 9 development and 15 reference trades have the wall on the far side of spot; 5 ties are unassigned | Yes (entry-time recount: far side 5+4 and 5+10; ties 3+1+0+1) | Chosen: v3's own inequality, ties beyond, no spot boundary; far-side and tie counts reported; the explanation rewritten. The spot-bounded rule is a different candidate |
+| 2 | The null fixes points, not credit; a discrete percentile with ties overstates B1 | Yes | The claim is limited to equal shift points with a credit floor; the null credit distribution is reported; B1 and the other null tests use p = (1 + #{M_null ≤ M(W)}) / 2001 |
+| 3 | The reference threshold of 6 can be read per side or combined | Yes (combined 7 / 35; per side CALL 6/9, PUT 1/26) | Frozen: one W, both sides combined; per-side results descriptive; the preview prints whether the threshold is met; reference results only after development SUPPORTED |
+| 4 | Scoring on S does not guarantee identical entries: `Evaluator.java:127` requires price − slippage > 0 | Yes (slippage 0.05; smallest W credit − slippage 0.238 on this sample) | Stage B checks tradability on W and replays the entries; an untradable W is listed and not entered, which fails criterion 1 |
+| 5 | M's missing handling and Stage C's counting need executable rules | Yes | Double counting stated; one strike-independent observable set per component for S, W and the null; Stage C observable = both components; an empty denominator gives INSUFFICIENT |
