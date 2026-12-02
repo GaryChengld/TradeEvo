@@ -93,3 +93,23 @@ Short, durable lessons from the research. Each one names where it came from.
 - **A consistent direction below the fixed strength is not a finding.** The previous day's range pointed the
   expected way on every measure but reached 1.70× against the 2× fixed in advance, on 9 against 10 breaches. Record
   it, do not lower the bar, and do not open held-out data to rescue it. (A013)
+- **Check that a timing measure's scale is neutral across the day.**
+  - The delta-0.10 strike's median distance falls from 1.62 EM60 in the 10:xx bucket to 0.77 in the 14:xx bucket.
+    The 13:xx median (0.98) is already within a 1.0 threshold.
+  - M001's timing test (B1) compared v3's mostly early entries with random times of day. Its pre-set EDGE therefore
+    mixes timing with the strike's starting distance, and the two cannot be separated.
+  - At the design stage, check the scale's drift across the day from entry-time values. Match the time of day, or
+    use a scale tied to the strike rule. (M001, A015)
+- **Test the strategy against simple benchmarks.**
+  - The changes tested earlier did not advance: E003, E005, E007 and E009 were rejected, D005 stage A was
+    INCONCLUSIVE, and D014's strike shift was NOT SUPPORTED.
+  - M001 then compared v3 with simple benchmarks and did not establish an incremental advantage for its scoring.
+  - A benchmark comparison tells whether a strategy's rules add anything beyond simple choices. (A015)
+- **M001 summary (development, price paths, for future sessions):**
+  - direction A1: this sample shows no edge over a random side (p 0.69). A2 is descriptive, on 7 discordant
+    entries;
+  - no-trade C1: this sample shows no edge (p 0.87);
+  - timing B1: EDGE by the pre-set rule, but it mixes timing with strike distance;
+  - D: v3 has the highest M per trade among the listed benchmarks (descriptive).
+
+  Do not retest these on the same data without new evidence. (A015)
