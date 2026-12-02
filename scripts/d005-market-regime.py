@@ -521,14 +521,25 @@ def _k2_step1(binding):
             for v in K2_VARIANTS if binding[v][1] >= MIN_FLAGGED_DATES and binding[v][2] >= MIN_FLAGGED_TRADES]
 
 
-def analyse(run, raw_dir, path="", preview=False):
+def development_run(run):
+    """A shallow copy of the run with only development-period trades and trace rows. With --development-only the
+    price-path outcomes (and the parity checks that compute them) are built from it, so no reference-period outcome is
+    computed (D015 re-scoring: the reference check is the user's decision)."""
+    details = dict(run["details"])
+    details["trades"] = [t for t in run["details"]["trades"] if d10.period_of(t["date"]) == "dev"]
+    details["trace"] = [r for r in run["details"].get("trace") or []
+                        if isinstance(r.get("date"), str) and d10.period_of(r["date"]) == "dev"]
+    return dict(run, details=details)
+
+
+def analyse(run, raw_dir, path="", preview=False, development_only=False):
     """The whole report. When a check fails, "ok" is False and the report holds the inputs and the checks only. In
     preview no outcome is computed; the raw files are read only for the session open, the 09:55 close and the
     previous-session inputs."""
     del d10.READ_DATES[:]
     report = {"inputs": [("control", d12.run_name(run), path, len(run["details"]["trades"]),
                           len(run["details"].get("trace") or []))],
-              "rawDir": str(raw_dir), "preview": preview, "checks": []}
+              "rawDir": str(raw_dir), "preview": preview, "developmentOnly": development_only, "checks": []}
     checks = report["checks"]
     dates = d10._run_dates(run)
     late = [x for x in dates if x > d10.LAST_DATA_DATE]
@@ -539,7 +550,7 @@ def analyse(run, raw_dir, path="", preview=False):
         report["ok"] = False
         return report
     try:
-        _analyse_checked(report, run, raw_dir, preview)
+        _analyse_checked(report, run, raw_dir, preview, development_only)
     except d10.ReadGuardError as e:
         checks.append(d12._check("raw files read", [str(e)], ""))
         report["ok"] = False
@@ -549,17 +560,18 @@ def analyse(run, raw_dir, path="", preview=False):
     return report
 
 
-def _analyse_checked(report, run, raw_dir, preview):
+def _analyse_checked(report, run, raw_dir, preview, development_only=False):
     checks = report["checks"]
     name = d12.run_name(run)
-    n_trades = len(run["details"]["trades"])
+    outcome_run = development_run(run) if development_only else run
+    n_trades = len(outcome_run["details"]["trades"])
     if preview:
         checks.append((f"parity trades ({name})", "SKIP", f"preview: {PREVIEW_NOTE}"))
         checks.append((f"parity measures ({name})", "SKIP", f"preview: {PREVIEW_NOTE}"))
     else:
-        checks.append(d12._check(f"parity trades ({name})", d10.parity_problems(run, raw_dir),
+        checks.append(d12._check(f"parity trades ({name})", d10.parity_problems(outcome_run, raw_dir),
                                  f"{n_trades} trades, the port reproduces the horizon fields"))
-        checks.append(d12._check(f"parity measures ({name})", d12.parity_problems(run, raw_dir),
+        checks.append(d12._check(f"parity measures ({name})", d12.parity_problems(outcome_run, raw_dir),
                                  f"{n_trades} trades, the D012 port reproduces the fixed-horizon measures"))
     facts = day_facts(run, raw_dir)
     checks.append(d12._check("session open sources agree", [f"{d}: 09:30 candle open and daily_stats.o differ"
@@ -584,8 +596,8 @@ def _analyse_checked(report, run, raw_dir, preview):
     if preview:
         checks.append(("version 3 trades on flagged dates (V3 sample)", "SKIP", f"preview: {PREVIEW_NOTE}"))
     else:
-        h_units, h_ex = d10.s3_units(run, raw_dir)
-        v3, v3_ex = v3_units(run, raw_dir)
+        h_units, h_ex = d10.s3_units(outcome_run, raw_dir)
+        v3, v3_ex = v3_units(outcome_run, raw_dir)
         report["exclusions"] = {"H": h_ex, "V3": v3_ex}
         problems = []
         for v in K1_VARIANTS:
@@ -606,10 +618,10 @@ def _analyse_checked(report, run, raw_dir, preview):
                   binding=binding, hDates=h_dates(run, facts, cuts))
     if preview:
         return
-    report["stageA"] = stage_a(h_units, v3, facts, cuts, disputed)
+    report["stageA"] = stage_a(h_units, v3, facts, cuts, disputed, development_only)
 
 
-def stage_a(h_units, v3, facts, cuts, disputed):
+def stage_a(h_units, v3, facts, cuts, disputed, development_only=False):
     """Development statistics of the K1 variants, the selection, and for the winner only the reference check and
     the sensitivity check; the outcome line."""
     k1, dev_stats = {}, {}
@@ -622,6 +634,10 @@ def stage_a(h_units, v3, facts, cuts, disputed):
     out = {"k1": k1, "winner": winner, "reference": None, "sensitivity": None}
     if winner is None:
         out["outcome"] = "NOTHING ADVANCES (no K1 variant is SUPPORTED in development)"
+        return out
+    if development_only:
+        out["outcome"] = (f"DEVELOPMENT ONLY: {winner} SUPPORTED in development; reference check not run "
+                          "(user decision)")
         return out
     ref = k1_stats(winner, h_units, v3, facts, cuts, "ref")
     check = reference_check(ref)
@@ -674,7 +690,9 @@ def _exclusion_rows(exclusions):
 def render(report):
     out = ["# D005 market regime, stage A", "", "## Inputs", ""]
     out += _table(["Run", "Run ID", "File", "Trades", "Trace rows"], [list(r) for r in report["inputs"]])
-    out += [f"Raw files: {report['rawDir']}; mode: {'preview (counts only)' if report['preview'] else 'full'}", "",
+    mode = ("preview (counts only)" if report["preview"]
+            else "development only" if report.get("developmentOnly") else "full")
+    out += [f"Raw files: {report['rawDir']}; mode: {mode}", "",
             "## Checks", ""]
     out += _table(["Check", "Result", "Detail"], [list(c) for c in report["checks"]])
     out += [f"Checks: {'PASS' if report['ok'] else 'FAIL'}", ""]
@@ -722,7 +740,10 @@ def render(report):
     out += ["## Selection", ""]
     winner = a["winner"]
     out += [f"Winner: {winner}" if winner else "Winner: none (no K1 variant is SUPPORTED in development)", ""]
-    if winner:
+    if winner and a["reference"] is None:
+        out += ["## Reference check", "", "Not run: development-only mode; whether to run it is the user's decision.",
+                ""]
+    elif winner:
         r = a["reference"]
         out += [f"## Reference check ({winner}, development cuts)", ""]
         out += _stats_lines(winner, r["stats"], r["riskDifference"], r["medianEm"], "ref")
@@ -745,6 +766,8 @@ def main(argv):
     parser.add_argument("--control", required=True)
     parser.add_argument("--raw-dir", required=True)
     parser.add_argument("--preview", action="store_true", help=f"counts only: {PREVIEW_NOTE}")
+    parser.add_argument("--development-only", action="store_true",
+                        help="build outcomes for the development period only; no reference check (D015 re-scoring)")
     try:
         args = parser.parse_args(argv)
     except SystemExit as e:
@@ -754,7 +777,8 @@ def main(argv):
             raise ValueError(f"--raw-dir is not a directory: {args.raw_dir}")
         with open(args.control, encoding="utf-8") as f:
             run = json.load(f)
-        report = analyse(run, args.raw_dir, args.control, preview=args.preview)
+        report = analyse(run, args.raw_dir, args.control, preview=args.preview,
+                         development_only=args.development_only)
         text = render(report)
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
         print(f"error: {type(e).__name__}: {e}", file=sys.stderr)

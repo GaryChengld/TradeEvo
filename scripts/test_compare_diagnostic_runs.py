@@ -251,5 +251,154 @@ class CompareTest(unittest.TestCase):
             self.assertEqual(run().returncode, 2)
 
 
+HORIZON = {"horizonExpectedBars": 68, "horizonObservedBars": 68, "horizonComplete": True, "horizonBreached": False,
+           "horizonMinDistancePts": 30.0, "horizonMinDistanceEm": 1.5, "horizonMaePts": 20.0, "horizonMaeEm": 1.0,
+           "horizonMfePts": 20.0, "horizonMfeEm": 1.0, "nearShortBarCount": 0, "distanceAt60mEm": 2.0,
+           "closeDistancePts": 40.0, "closeOtm": True}
+
+
+def summary_of(trades):
+    breached = [t["horizonBreached"] for t in trades]
+    return {"total": len(trades), "horizonComplete": sum(t["horizonComplete"] is True for t in trades),
+            "horizonBreached": {"true": breached.count(True), "false": breached.count(False),
+                                "unknown": sum(b is None for b in breached)},
+            "closeOtmAvailable": len(trades)}
+
+
+def v3_run():
+    """A version 3 style run: horizon fields on every trade and a consistent factCoverage summary."""
+    r = candidate_run()
+    for t in r["details"]["trades"]:
+        t.update(copy.deepcopy(HORIZON))
+    r["details"]["factCoverage"] = {"trades": summary_of(r["details"]["trades"])}
+    return r
+
+
+def corrected(run, **changes):
+    """The D015 candidate: one new engine commit, trade 0 changed as given, summaries recomputed."""
+    c = copy.deepcopy(run)
+    c["runId"] = "run-d015"
+    c["manifest"]["engineCommit"] = "c4"
+    c["details"]["trades"][0].update(changes)
+    c["details"]["factCoverage"]["trades"] = summary_of(c["details"]["trades"])
+    return c
+
+
+class D015ModeTest(unittest.TestCase):
+    def setUp(self):
+        self.m = load_module()
+        self.base = v3_run()
+
+    def d015(self, candidate, baseline=None):
+        return self.m.compare(baseline or self.base, candidate, mode="d015")
+
+    def test_d015_mode_allows_horizon_changes(self):
+        c = corrected(self.base, horizonExpectedBars=69, horizonObservedBars=69, horizonBreached=True,
+                      horizonMinDistancePts=-1.0, horizonMinDistanceEm=-0.05, horizonMaePts=51.0, nearShortBarCount=1)
+        r = self.d015(c)
+        self.assertTrue(r.passed, r.lines)
+
+    def test_d015_mode_rejects_fixed_horizon_change(self):
+        r = self.d015(corrected(self.base, horizonExpectedBars=69, distanceAt60mEm=1.9))
+        self.assertFalse(r.passed)
+        self.assertTrue(any("distanceAt60mEm" in path for _, _, path, _ in r.unexpected))
+
+    def test_d015_mode_rejects_close_change(self):
+        self.assertFalse(self.d015(corrected(self.base, closeOtm=False)).passed)
+
+    def test_d015_mode_rejects_pnl_change(self):
+        self.assertFalse(self.d015(corrected(self.base, pnl=99.0)).passed)
+
+    def test_d015_mode_rejects_decision_change(self):
+        c = corrected(self.base)
+        c["details"]["trace"][0]["decision"] = "ENTER"
+        self.assertFalse(self.d015(c).passed)
+
+    def test_d015_mode_summary_mismatch_fails(self):
+        c = corrected(self.base, horizonBreached=True)
+        c["details"]["factCoverage"]["trades"]["horizonBreached"]["true"] = 0  # inconsistent with its trades
+        r = self.d015(c)
+        self.assertFalse(r.passed)
+        self.assertFalse(r.checks["Candidate Horizon Summary Consistent"])
+
+    def test_d015_mode_baseline_summary_mismatch_fails(self):
+        base = v3_run()
+        base["details"]["factCoverage"]["trades"]["horizonComplete"] = 0
+        r = self.d015(corrected(base), baseline=base)
+        self.assertFalse(r.checks["Baseline Horizon Summary Consistent"])
+        self.assertFalse(r.passed)
+
+    def test_d015_mode_breached_false_to_null_with_consistent_summary_passes(self):
+        c = corrected(self.base, horizonExpectedBars=69, horizonComplete=False, horizonBreached=None)
+        self.assertTrue(self.d015(c).passed)
+
+    def test_d015_mode_near_count_null_to_int_passes(self):
+        base = v3_run()
+        base["details"]["trades"][0].update(horizonObservedBars=0, horizonComplete=False, horizonBreached=None,
+                                            horizonMinDistancePts=None, horizonMinDistanceEm=None,
+                                            horizonMaePts=None, horizonMaeEm=None, horizonMfePts=None,
+                                            horizonMfeEm=None, nearShortBarCount=None)
+        base["details"]["factCoverage"]["trades"] = summary_of(base["details"]["trades"])
+        c = corrected(base, horizonExpectedBars=69, horizonObservedBars=1, horizonMinDistancePts=30.0,
+                      horizonMinDistanceEm=1.5, horizonMaePts=0.0, horizonMaeEm=0.0, horizonMfePts=1.0,
+                      horizonMfeEm=0.05, nearShortBarCount=0)
+        self.assertTrue(self.m.compare(base, c, mode="d015").passed)
+        self.assertFalse(self.m.compare(base, c).passed)  # the default mode stays strict
+
+    def test_d015_mode_rejects_unrelated_type_change(self):
+        self.assertFalse(self.d015(corrected(self.base, horizonBreached="yes")).passed)
+
+    def test_d015_mode_rejects_null_to_wrong_type(self):
+        base = v3_run()
+        base["details"]["trades"][0].update(horizonComplete=False, horizonBreached=None, horizonMaePts=None)
+        base["details"]["factCoverage"]["trades"] = summary_of(base["details"]["trades"])
+        for change in ({"horizonBreached": "yes"}, {"horizonMaePts": True}, {"nearShortBarCount": None},
+                       {"horizonBreached": 1}):
+            c = corrected(base, **change)
+            if change == {"nearShortBarCount": None}:
+                c["details"]["trades"][0]["nearShortBarCount"] = "3"
+                base2 = copy.deepcopy(base)
+                base2["details"]["trades"][0]["nearShortBarCount"] = None
+                self.assertFalse(self.m.compare(base2, c, mode="d015").passed, change)
+                continue
+            self.assertFalse(self.m.compare(base, c, mode="d015").passed, change)
+
+    def test_d015_mode_rejects_bar_count_jump(self):
+        r = self.d015(corrected(self.base, horizonExpectedBars=5))
+        self.assertFalse(r.passed)
+        self.assertFalse(r.checks["Bar Counts Change By 0 Or +1"])
+        self.assertFalse(self.d015(corrected(self.base, horizonObservedBars=70)).passed)
+        self.assertTrue(self.d015(corrected(self.base, horizonExpectedBars=69, horizonObservedBars=69)).passed)
+
+    def test_d015_mode_prints_no_values(self):
+        c = corrected(self.base, horizonExpectedBars=69, horizonMaePts=123.456, horizonBreached=True)
+        r = self.d015(c)
+        text = "\n".join(r.lines)
+        self.assertTrue(r.passed)
+        self.assertIn("horizonMaePts: 1", text)
+        self.assertNotIn("123.456", text)
+        self.assertNotIn("True", text)
+
+    def test_d015_mode_rejects_new_field(self):
+        c = corrected(self.base)
+        c["details"]["trades"][0]["newThing"] = 1
+        self.assertFalse(self.d015(c).passed)
+
+    def test_default_mode_still_rejects_horizon_change(self):
+        self.assertFalse(self.m.compare(self.base, corrected(self.base, horizonExpectedBars=69)).passed)
+
+    def test_cli_mode(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / "b.json").write_text(json.dumps(self.base))
+            (d / "c.json").write_text(json.dumps(corrected(self.base, horizonExpectedBars=69)))
+
+            def run(*args):
+                return subprocess.run([sys.executable, str(SCRIPT), *map(str, args)], capture_output=True, text=True)
+            self.assertEqual(run(d / "b.json", d / "c.json", "--mode", "d015").returncode, 0)
+            self.assertEqual(run(d / "b.json", d / "c.json").returncode, 1)
+            self.assertEqual(run(d / "b.json", d / "c.json", "--mode", "other").returncode, 2)
+
+
 if __name__ == "__main__":
     unittest.main()

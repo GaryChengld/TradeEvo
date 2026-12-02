@@ -176,7 +176,7 @@ option prices.
 | Field | Definition |
 |---|---|
 | `entryEmPts` | The trade's entry expected move in points; every EM field below divides by it |
-| `horizonExpectedBars`, `horizonObservedBars`, `horizonComplete` | Candle labels expected in `(entry, exitBy − 5]`, how many exist and are valid, and whether all do |
+| `horizonExpectedBars`, `horizonObservedBars`, `horizonComplete` | Candle labels expected from the first 5-minute grid point at or after entry to `exitBy − 5` (the bars that start at or after entry; D015), how many exist and are valid, and whether all do |
 | `horizonMaePts`, `horizonMfePts` | Largest move against and toward the position, never negative. MAE: calls use the highest high, puts the lowest low; MFE: calls use the lowest low, puts the highest high. `…Em` versions too |
 | `horizonMinDistancePts`, `horizonMinDistanceEm` | Smallest distance to the short strike (positive = out of the money, 0 = touched, negative = crossed) |
 | `horizonBreached` | true if any candle touched or crossed the short strike; false only if the horizon is complete; otherwise null |
@@ -195,11 +195,12 @@ the eligible entry steps and the actual entries, plus look-back exact/extended c
   data gaps. The opening range comes from the first six candles, not from the labels 09:30–09:55, because the first
   candle is 09:30 on some days and 09:35 on others. On the 09:35 days the opening bar is missing (D013a), so the
   range there covers 09:35–10:05.
-- **The horizon leaves out the first 5 minutes after entry.** The horizon covers labels in `(entry, exitBy − 5]`.
-  Labels are bar start times (confirmed 2026-12-02), so the bar labelled `entry` (for example 10:00–10:05), which lies
-  wholly after entry, is left out of the touch, distance, MAE/MFE and near-strike values, and `horizonExpectedBars` is
-  one bar short. The end `exitBy − 5` is correct. A fix is proposed as D015. Until then, `horizonComplete` means
-  "complete from entry + 5 minutes", not "observed every minute".
+- **Horizon window (D015).** Runs made before D015, including the official version 3 run
+  `20261201-032900-a25a579d`, used labels in `(entry, exitBy − 5]`, which left out the bar starting at entry (for
+  example 10:00–10:05). The engine now uses the bars starting at or after entry: from the first 5-minute grid point at
+  or after entry, seconds included, to `exitBy − 5`. A corrected run becomes the diagnostic baseline only with the
+  user's approval. `horizonComplete` means "every 5-minute bar in the window is present and valid", not "observed every
+  minute".
 - **Incomplete horizons.** MAE, MFE, minimum distance and `nearShortBarCount` describe only the candles observed. No
   valid candle means null, never "did not touch". `nearShortBarCount` counts 5-minute candles; it is not time spent
   near the strike. Candles with non-positive or non-finite prices, `high < low` or a close outside the range are not

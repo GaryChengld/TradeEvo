@@ -1,4 +1,6 @@
+import contextlib
 import importlib.util
+import io
 import json
 import tempfile
 import unittest
@@ -690,6 +692,72 @@ class AnalyseTest(unittest.TestCase):
         self.assertIn("ADVANCE K1-vix to the E013 design", text)
         for d in sorted(m.EXPECTED_DISPUTED):
             self.assertIn(d, text[text.index("## Sensitivity"):])
+
+    def _development_only_patches(self, h, v3):
+        """Outcome builders that build units only for the dates of the run they get, and record those dates;
+        k1_stats raises on the reference period."""
+        seen = []
+
+        def from_run(units):
+            def build(run, raw_dir):
+                dates = {r["date"] for r in run["details"]["trace"]} | {t["date"] for t in run["details"]["trades"]}
+                seen.extend(sorted(dates))
+                return [u for u in units if u["date"] in dates], {}
+            return build
+
+        original_k1 = m.k1_stats
+
+        def k1_dev_only(variant, *args, **kwargs):
+            if (args[4] if len(args) > 4 else kwargs.get("period")) == "ref":
+                raise AssertionError("a reference-period result was computed")
+            return original_k1(variant, *args, **kwargs)
+
+        for module, name, fn in ((d10, "s3_units", from_run(h)), (m, "v3_units", from_run(v3)),
+                                 (m, "k1_stats", k1_dev_only)):
+            original = getattr(module, name)
+            setattr(module, name, fn)
+            self.addCleanup(setattr, module, name, original)
+        return seen
+
+    def test_development_only_does_not_compute_reference(self):
+        run, facts, h, v3 = full_fixture(self)
+        seen = self._development_only_patches(h, v3)
+        report = m.analyse(run, self.tmp.name, development_only=True)
+        self.assertTrue(report["ok"], report["checks"])
+        self.assertTrue(seen)
+        self.assertTrue(all(d10.period_of(x) == "dev" for x in seen), seen)
+        a = report["stageA"]
+        self.assertEqual(a["winner"], "K1-vix")
+        self.assertIsNone(a["reference"])
+        self.assertIsNone(a["sensitivity"])
+        self.assertEqual(a["outcome"], "DEVELOPMENT ONLY: K1-vix SUPPORTED in development; reference check not run "
+                                       "(user decision)")
+
+    def test_development_only_cli_with_winner(self):
+        run, facts, h, v3 = full_fixture(self)
+        self._development_only_patches(h, v3)
+        run_file = Path(self.tmp.name, "run.json")
+        run_file.write_text(json.dumps(run), encoding="utf-8")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = m.main(["--control", str(run_file), "--raw-dir", self.tmp.name, "--development-only"])
+        text = out.getvalue()
+        self.assertEqual(code, 0, text)
+        self.assertIn("DEVELOPMENT ONLY: K1-vix SUPPORTED in development", text)
+        self.assertIn("Not run: development-only mode", text)
+        self.assertNotIn("## Sensitivity", text)
+        self.assertNotIn("Reference check (K1-vix", text)
+
+    def test_development_only_without_winner_same_outcome(self):
+        run, facts, h, v3 = full_fixture(self, extra_supported=False)
+        for u in h:
+            u["breached"] = False
+        self._development_only_patches(h, v3)
+        report = m.analyse(run, self.tmp.name, development_only=True)
+        self.assertIsNone(report["stageA"]["winner"])
+        text = m.render(report)
+        self.assertIn("NOTHING ADVANCES (no K1 variant is SUPPORTED in development)", text)
+        self.assertNotIn("## Reference check", text)
 
     def test_no_winner_outcome_and_undefined_risk_difference(self):
         run, facts, h, v3 = full_fixture(self, extra_supported=False)

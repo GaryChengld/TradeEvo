@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Compare two TradeEvo backtest run files and fail on any unexpected difference.
 
-Usage: python scripts/compare-diagnostic-runs.py BASELINE.json CANDIDATE.json
+Usage: python scripts/compare-diagnostic-runs.py BASELINE.json CANDIDATE.json [--mode default|d015]
+--mode d015 (D015 horizon correction): only the per-trade horizon fields and the factCoverage horizon summaries may
+change, each run's summaries must match its own trades, and allowed changes are reported as counts only.
 Exit code: 0 = PASS, 1 = unexpected difference, 2 = usage or IO error.
 
 Every path in the baseline must exist in the candidate with the same value and
@@ -41,6 +43,26 @@ METADATA_CHANGES = {
     ("manifest", "strategyHash"), ("manifest", "engineCommit"),
 }
 DECISION_FIELDS = ("decision", "reason", "callScore", "putScore", "side")
+
+# D015 mode (--mode d015): the corrected horizon window may change these per-trade fields and the factCoverage
+# horizon summaries, and nothing else. The fixed-horizon distances and the close fields are not in the list.
+MODES = ("default", "d015")
+D015_TRADE_FIELDS = (
+    "horizonExpectedBars", "horizonObservedBars", "horizonComplete", "horizonBreached",
+    "horizonMinDistancePts", "horizonMinDistanceEm", "horizonMaePts", "horizonMaeEm",
+    "horizonMfePts", "horizonMfeEm", "nearShortBarCount",
+)
+# Fields that may go between null and a value (a first bar observed where none was, or a breach no longer provable),
+# with the type the non-null side must have: bool for horizonBreached, a number (not bool) for the others.
+D015_NULLABLE = {("details", "trades", ANY, f): ("bool" if f == "horizonBreached" else "number")
+                 for f in D015_TRADE_FIELDS
+                 if f not in ("horizonExpectedBars", "horizonObservedBars", "horizonComplete")}
+D015_BAR_COUNTS = ("horizonExpectedBars", "horizonObservedBars")
+D015_VALUE_PATHS = (
+    {("details", "trades", ANY, f) for f in D015_TRADE_FIELDS}
+    | {("details", "factCoverage", "trades", "horizonComplete")}
+    | {("details", "factCoverage", "trades", "horizonBreached", k) for k in ("true", "false", "unknown")}
+)
 MAX_EXAMPLES = 50
 
 
@@ -53,6 +75,8 @@ class Report:
         self.ids = ("?", "?")
         self.passed = False
         self.lines = []
+        self.mode = "default"
+        self.allowed = {}             # D015 mode: allowed change label -> count (no values kept)
 
     def count(self, category):
         return sum(1 for _, c, _, _ in self.unexpected if c == category)
@@ -103,9 +127,25 @@ def trace_index(trace, side, report):
     return index
 
 
+def _typed(value, kind):
+    if kind == "bool":
+        return isinstance(value, bool)
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def allow_d015(report, pattern):
+    """Count an allowed D015 change under its field label, without its value."""
+    label = pattern[-1] if pattern[:2] == ("details", "trades") else ".".join(p for p in pattern if p is not ANY)
+    report.allowed[label] = report.allowed.get(label, 0) + 1
+
+
 def walk(base, cand, path, report):
     pattern = pattern_of(path)
-    if type(base) is not type(cand):
+    d015 = report.mode == "d015"
+    if (d015 and type(base) is not type(cand) and pattern in D015_NULLABLE and (base is None or cand is None)
+            and _typed(cand if base is None else base, D015_NULLABLE[pattern])):
+        allow_d015(report, pattern)
+    elif type(base) is not type(cand):
         report.unexpected.append(("type change", category_of(pattern), display_of(path),
                                   f"{type(base).__name__} -> {type(cand).__name__}"))
     elif isinstance(base, dict):
@@ -117,7 +157,7 @@ def walk(base, cand, path, report):
                                           display_of(path + (k,)), "absent in candidate"))
         for k in cand:
             if k not in base:
-                if pattern_of(path + (k,)) in NEW_PATHS:
+                if not d015 and pattern_of(path + (k,)) in NEW_PATHS:
                     report.expected_new.append(display_of(path + (k,)))
                 else:
                     report.unexpected.append(("unexpected new field", "unexpected",
@@ -132,7 +172,9 @@ def walk(base, cand, path, report):
         for i in range(min(len(base), len(cand))):
             walk(base[i], cand[i], path + (i,), report)
     elif base != cand:
-        if pattern in METADATA_CHANGES:
+        if d015 and pattern in D015_VALUE_PATHS:
+            allow_d015(report, pattern)
+        elif pattern in METADATA_CHANGES:
             report.expected_metadata.append(display_of(path))
         else:
             report.unexpected.append(("value change", category_of(pattern), display_of(path),
@@ -172,8 +214,39 @@ def same(baseline, candidate, *paths):
     return True
 
 
-def compare(baseline, candidate):
+def horizon_summary_consistent(run):
+    """D015: the run's factCoverage horizon summaries equal the counts recomputed from its own trades."""
+    trades = dig(run, ("details", "trades"))
+    summary = dig(run, ("details", "factCoverage", "trades"))
+    if not isinstance(trades, list) or not isinstance(summary, dict):
+        return False
+    breached = [t.get("horizonBreached") if isinstance(t, dict) else MISSING for t in trades]
+    expected = {"horizonComplete": sum(isinstance(t, dict) and t.get("horizonComplete") is True for t in trades),
+                "horizonBreached": {"true": sum(b is True for b in breached), "false": sum(b is False for b in breached),
+                                    "unknown": sum(b is None for b in breached)}}
+    return (summary.get("horizonComplete") == expected["horizonComplete"]
+            and summary.get("horizonBreached") == expected["horizonBreached"])
+
+
+def bar_counts_step(baseline, candidate):
+    """D015: on each trade (paired by position) the expected and observed bar counts stay the same or rise by 1,
+    the most one added bar (the first bar after entry) can change them."""
+    base, cand = dig(baseline, ("details", "trades")), dig(candidate, ("details", "trades"))
+    if not isinstance(base, list) or not isinstance(cand, list) or len(base) != len(cand):
+        return False
+    for b, c in zip(base, cand):
+        for f in D015_BAR_COUNTS:
+            x, y = (b.get(f) if isinstance(b, dict) else None), (c.get(f) if isinstance(c, dict) else None)
+            if not (_typed(x, "number") and _typed(y, "number") and y - x in (0, 1)):
+                return False
+    return True
+
+
+def compare(baseline, candidate, mode="default"):
+    if mode not in MODES:
+        raise ValueError(f"unknown mode {mode!r}")
     report = Report()
+    report.mode = mode
     if not isinstance(baseline, dict) or not isinstance(candidate, dict):
         raise TypeError("a run file must contain a JSON object")
     report.ids = (baseline.get("runId", "?"), candidate.get("runId", "?"))
@@ -186,6 +259,10 @@ def compare(baseline, candidate):
         # The candidate must come from a clean commit (spec section 8.1).
         "Candidate Clean Commit": dig(candidate, ("manifest", "engineDirty")) is False,
     }
+    if mode == "d015":
+        report.checks["Baseline Horizon Summary Consistent"] = horizon_summary_consistent(baseline)
+        report.checks["Candidate Horizon Summary Consistent"] = horizon_summary_consistent(candidate)
+        report.checks["Bar Counts Change By 0 Or +1"] = bar_counts_step(baseline, candidate)
     walk(baseline, candidate, (), report)
     report.passed = all(report.checks.values()) and not report.unexpected
     report.lines = build_lines(report)
@@ -196,6 +273,8 @@ def build_lines(r):
     def pf(ok):
         return "PASS" if ok else "FAIL"
     lines = [f"Baseline Run ID: {r.ids[0]}", f"Candidate Run ID: {r.ids[1]}"]
+    if r.mode != "default":
+        lines.append(f"Mode: {r.mode}")
     lines += [f"{name}: {pf(ok)}" for name, ok in r.checks.items()]
     for label, cat in (("Decision Differences", "decision"), ("Trade Differences", "trade"),
                        ("Original Fact Differences", "fact"), ("Rule Result Differences", "rule"),
@@ -204,6 +283,9 @@ def build_lines(r):
         lines.append(f"{label}: {r.count(cat)}")
     lines.append(f"Expected New Fields: {len(r.expected_new)}")
     lines.append(f"Expected Metadata Changes: {len(r.expected_metadata)}")
+    if r.mode == "d015":
+        lines.append(f"D015 Allowed Horizon Changes (counts only): {sum(r.allowed.values())}")
+        lines += [f"  {label}: {n}" for label, n in sorted(r.allowed.items())]
     lines.append(f"Regression Result: {pf(r.passed)}")
     for kind, _, path, detail in r.unexpected[:MAX_EXAMPLES]:
         lines.append(f"  {kind}: {path} ({detail})")
@@ -213,19 +295,28 @@ def build_lines(r):
 
 
 def main(argv):
-    if len(argv) != 3:
-        print("usage: compare-diagnostic-runs.py BASELINE.json CANDIDATE.json", file=sys.stderr)
+    args = list(argv[1:])
+    mode = "default"
+    if "--mode" in args:
+        i = args.index("--mode")
+        if i + 1 >= len(args):
+            args = []
+        else:
+            mode = args[i + 1]
+            del args[i:i + 2]
+    if len(args) != 2 or mode not in MODES:
+        print("usage: compare-diagnostic-runs.py BASELINE.json CANDIDATE.json [--mode default|d015]", file=sys.stderr)
         return 2
     try:
-        with open(argv[1], encoding="utf-8") as f:
+        with open(args[0], encoding="utf-8") as f:
             baseline = json.load(f)
-        with open(argv[2], encoding="utf-8") as f:
+        with open(args[1], encoding="utf-8") as f:
             candidate = json.load(f)
     except (OSError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
     try:
-        report = compare(baseline, candidate)
+        report = compare(baseline, candidate, mode)
     except (AttributeError, TypeError, KeyError) as e:
         print(f"error: malformed run file ({e!r})", file=sys.stderr)
         return 2

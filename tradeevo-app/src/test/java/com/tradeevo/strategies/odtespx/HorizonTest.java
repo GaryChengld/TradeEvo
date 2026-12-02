@@ -30,10 +30,10 @@ class HorizonTest {
         return new Candle(x, close, h, l, close, close);
     }
 
-    /** Candles every 5 minutes over 10:05..15:40, each made by {@code f}. */
+    /** Candles every 5 minutes over 10:00..15:40 (the bar labelled 10:00 starts at entry), each made by {@code f}. */
     private static List<Candle> series(Function<LocalTime, Candle> f) {
         List<Candle> out = new ArrayList<>();
-        for (LocalTime x = t("10:05"); !x.isAfter(t("15:40")); x = x.plusMinutes(5)) {
+        for (LocalTime x = t("10:00"); !x.isAfter(t("15:40")); x = x.plusMinutes(5)) {
             out.add(f.apply(x));
         }
         return out;
@@ -54,8 +54,8 @@ class HorizonTest {
     @Test
     void callWithNoBreachOverACompleteInterval() {
         Horizon h = call(calm());
-        assertThat(h.horizonExpectedBars()).isEqualTo(68);
-        assertThat(h.horizonObservedBars()).isEqualTo(68);
+        assertThat(h.horizonExpectedBars()).isEqualTo(69);
+        assertThat(h.horizonObservedBars()).isEqualTo(69);
         assertThat(h.horizonComplete()).isTrue();
         assertThat(h.horizonBreached()).isFalse();
         assertThat(h.horizonMaePts()).isCloseTo(20, within(EPS));
@@ -106,7 +106,7 @@ class HorizonTest {
 
     @Test
     void missingCandleBeforeEntryKeepsHorizonComplete() {
-        assertThat(call(calm()).horizonComplete()).isTrue(); // nothing at 10:00 or earlier
+        assertThat(call(calm()).horizonComplete()).isTrue(); // nothing before 10:00
     }
 
     @Test
@@ -123,8 +123,8 @@ class HorizonTest {
     void invalidBarIsNotObserved() {
         List<Candle> cs = series(x -> x.equals(t("12:00")) ? c("12:00", 1, 9999, 6000) : bar(x, 6010, 5990, 6000));
         Horizon h = call(cs);
-        assertThat(h.horizonExpectedBars()).isEqualTo(68);
-        assertThat(h.horizonObservedBars()).isEqualTo(67);
+        assertThat(h.horizonExpectedBars()).isEqualTo(69);
+        assertThat(h.horizonObservedBars()).isEqualTo(68);
         assertThat(h.horizonComplete()).isFalse();
         assertThat(h.horizonBreached()).isNull();
         assertThat(h.horizonMaePts()).isCloseTo(10, within(EPS));
@@ -133,7 +133,7 @@ class HorizonTest {
     @Test
     void noValidCandleGivesAllPriceFieldsNull() {
         Horizon h = call(List.of());
-        assertThat(h.horizonExpectedBars()).isEqualTo(68);
+        assertThat(h.horizonExpectedBars()).isEqualTo(69);
         assertThat(h.horizonObservedBars()).isEqualTo(0);
         assertThat(h.horizonComplete()).isFalse();
         assertThat(h.horizonBreached()).isNull();
@@ -211,5 +211,95 @@ class HorizonTest {
         assertThat(h.horizonMaeEm()).isNull();
         assertThat(h.horizonMinDistanceEm()).isNull();
         assertThat(h.nearShortBarCount()).isNull();
+    }
+
+    // ---- D015 shared acceptance cases (the same cases are in scripts/test_d010_realized_volatility.py)
+
+    private static List<Candle> fullDay() {
+        List<Candle> out = new ArrayList<>();
+        for (LocalTime x = t("09:30"); !x.isAfter(t("15:55")); x = x.plusMinutes(5)) {
+            out.add(bar(x, 6010, 5990, 6000));
+        }
+        return out;
+    }
+
+    private static Horizon callAt(String entry, List<Candle> candles) {
+        return Horizon.observe(candles, LocalTime.parse(entry), EXIT_BY, CLOSE, true, 6050, SPX, EM);
+    }
+
+    @Test
+    void firstBarAfterEntryIsInTheHorizon() {
+        Horizon h = callAt("10:00", fullDay());
+        assertThat(h.horizonExpectedBars()).isEqualTo(69);
+        assertThat(h.horizonObservedBars()).isEqualTo(69);
+        assertThat(h.horizonComplete()).isTrue();
+        assertThat(h.horizonBreached()).isFalse();
+    }
+
+    @Test
+    void offGridEntryStartsAtNextGridPoint() {
+        Horizon h = callAt("10:02", fullDay());
+        assertThat(h.horizonExpectedBars()).isEqualTo(68);
+        assertThat(h.horizonObservedBars()).isEqualTo(68);
+        assertThat(h.horizonComplete()).isTrue();
+        assertThat(h.horizonBreached()).isFalse();
+    }
+
+    @Test
+    void missingFirstBarMakesHorizonIncomplete() {
+        List<Candle> cs = fullDay();
+        cs.removeIf(c -> c.t().equals(t("10:00")));
+        Horizon h = callAt("10:00", cs);
+        assertThat(h.horizonExpectedBars()).isEqualTo(69);
+        assertThat(h.horizonObservedBars()).isEqualTo(68);
+        assertThat(h.horizonComplete()).isFalse();
+        assertThat(h.horizonBreached()).isNull();
+    }
+
+    @Test
+    void breachOnlyInFirstBarIsABreach() {
+        List<Candle> cs = fullDay();
+        cs.replaceAll(c -> c.t().equals(t("10:00")) ? bar(c.t(), 6050, 5990, 6000) : c);
+        Horizon h = callAt("10:00", cs);
+        assertThat(h.horizonExpectedBars()).isEqualTo(69);
+        assertThat(h.horizonObservedBars()).isEqualTo(69);
+        assertThat(h.horizonComplete()).isTrue();
+        assertThat(h.horizonBreached()).isTrue();
+    }
+
+    @Test
+    void entryAtLastLabelHasOneBar() {
+        Horizon h = callAt("15:40:00", fullDay());
+        assertThat(h.horizonExpectedBars()).isEqualTo(1);
+        assertThat(h.horizonObservedBars()).isEqualTo(1);
+        assertThat(h.horizonComplete()).isTrue();
+        assertThat(h.horizonBreached()).isFalse();
+    }
+
+    @Test
+    void entryJustAfterLastLabelHasNoBar() {
+        Horizon h = callAt("15:40:01", fullDay());
+        assertThat(h.horizonExpectedBars()).isEqualTo(0);
+        assertThat(h.horizonObservedBars()).isEqualTo(0);
+        assertThat(h.horizonComplete()).isFalse();
+        assertThat(h.horizonBreached()).isNull();
+        assertThat(h.horizonMaePts()).isNull();
+        assertThat(h.closeDistancePts()).isCloseTo(50, within(EPS)); // the 15:55 bar, close 6000
+    }
+
+    @Test
+    void entryWithSecondsSkipsStraddlingBar() {
+        Horizon h = callAt("10:00:30", fullDay());
+        assertThat(h.horizonExpectedBars()).isEqualTo(68);
+        assertThat(h.horizonObservedBars()).isEqualTo(68);
+        assertThat(h.horizonComplete()).isTrue();
+    }
+
+    @Test
+    void firstLabelRoundsUpToTheGrid() {
+        assertThat(Horizon.firstLabel(LocalTime.parse("10:00"))).isEqualTo(600);
+        assertThat(Horizon.firstLabel(LocalTime.parse("10:00:30"))).isEqualTo(605);
+        assertThat(Horizon.firstLabel(LocalTime.parse("10:02"))).isEqualTo(605);
+        assertThat(Horizon.firstLabel(LocalTime.parse("15:40:01"))).isEqualTo(945);
     }
 }

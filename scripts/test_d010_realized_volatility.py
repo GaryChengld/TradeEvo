@@ -67,8 +67,8 @@ class FullHorizonTest(unittest.TestCase):
     def test_full_horizon_complete_path(self):
         candles = with_bar(flat_day(6000.0), "11:00", 6020.0, 5990.0, 6000.0)
         h = d.full_horizon(candles, "10:00:00", "CALL", 6030.0, 6000.0, 50.0)
-        self.assertEqual(h["expectedBars"], 68)  # 10:05..15:40
-        self.assertEqual(h["observedBars"], 68)
+        self.assertEqual(h["expectedBars"], 69)  # 10:00..15:40 (D015: the bar starting at entry is included)
+        self.assertEqual(h["observedBars"], 69)
         self.assertTrue(h["complete"])
         self.assertIs(h["breached"], False)
         self.assertEqual(h["minDistPts"], 10.0)
@@ -87,14 +87,14 @@ class FullHorizonTest(unittest.TestCase):
                                  6000.0, 50.0)
         self.assertIs(touched["breached"], True)
         self.assertEqual(touched["minDistPts"], 0.0)
-        # the entry bar and the bar after exitBy - 5 are not observed
-        edge = with_bar(with_bar(candles, "10:00", 6100.0, 5900.0, 6000.0), "15:45", 6100.0, 5900.0, 6000.0)
-        self.assertEqual(d.full_horizon(edge, "10:00", "CALL", 6030.0, 6000.0, 50.0)["observedBars"], 68)
+        # the bar before entry and the bar after exitBy - 5 are not observed
+        edge = with_bar(with_bar(candles, "09:55", 6100.0, 5900.0, 6000.0), "15:45", 6100.0, 5900.0, 6000.0)
+        self.assertEqual(d.full_horizon(edge, "10:00", "CALL", 6030.0, 6000.0, 50.0)["observedBars"], 69)
 
     def test_full_horizon_incomplete_path(self):
         candles = with_bar(flat_day(6000.0), "11:00", 5990.0, 6010.0, 6000.0)  # high < low: invalid
         h = d.full_horizon(candles, "10:00", "CALL", 6030.0, 6000.0, 50.0)
-        self.assertEqual((h["expectedBars"], h["observedBars"]), (68, 67))
+        self.assertEqual((h["expectedBars"], h["observedBars"]), (69, 68))
         self.assertFalse(h["complete"])
         self.assertIsNone(h["breached"])
         self.assertEqual(h["minDistPts"], 29.0)  # over the observed bars only
@@ -106,8 +106,48 @@ class FullHorizonTest(unittest.TestCase):
         gap = [c for c in flat_day(6000.0) if c[0] != "11:00"]
         self.assertFalse(d.full_horizon(gap, "10:00", "CALL", 6030.0, 6000.0, 50.0)["complete"])
 
+    # ---- D015 shared acceptance cases (the same cases are in HorizonTest.java)
+
+    def _call(self, entry, candles):
+        return d.full_horizon(candles, entry, "CALL", 6050.0, 6000.0, 20.0)
+
+    def _day(self):
+        return [(label(m), 6010.0, 5990.0, 6000.0) for m in range(570, 956, 5)]  # 09:30..15:55
+
+    def _summary(self, h):
+        return h["expectedBars"], h["observedBars"], h["complete"], h["breached"]
+
+    def test_first_bar_after_entry_is_in_the_horizon(self):
+        self.assertEqual(self._summary(self._call("10:00", self._day())), (69, 69, True, False))
+
+    def test_off_grid_entry_starts_at_next_grid_point(self):
+        self.assertEqual(self._summary(self._call("10:02", self._day())), (68, 68, True, False))
+
+    def test_missing_first_bar_makes_horizon_incomplete(self):
+        day = [c for c in self._day() if c[0] != "10:00"]
+        self.assertEqual(self._summary(self._call("10:00", day)), (69, 68, False, None))
+
+    def test_breach_only_in_first_bar_is_a_breach(self):
+        day = with_bar(self._day(), "10:00", 6050.0, 5990.0, 6000.0)
+        self.assertEqual(self._summary(self._call("10:00", day)), (69, 69, True, True))
+
+    def test_entry_at_last_label_has_one_bar(self):
+        self.assertEqual(self._summary(self._call("15:40:00", self._day())), (1, 1, True, False))
+
+    def test_entry_just_after_last_label_has_no_bar(self):
+        h = self._call("15:40:01", self._day())
+        self.assertEqual(self._summary(h), (0, 0, False, None))
+        self.assertIsNone(h["maePts"])
+
+    def test_entry_with_seconds_skips_straddling_bar(self):
+        self.assertEqual(self._summary(self._call("10:00:30", self._day())), (68, 68, True, False))
+
+    def test_first_label_rounds_up(self):
+        self.assertEqual([d.first_label(x) for x in ("10:00", "10:00:00", "10:00:30", "10:02", "15:40:01")],
+                         [600, 600, 605, 605, 945])
+
     def test_full_horizon_no_observed_bar(self):
-        h = d.full_horizon(flat_day(6000.0), "15:40", "CALL", 6030.0, 6000.0, 50.0)
+        h = d.full_horizon(flat_day(6000.0), "15:40:01", "CALL", 6030.0, 6000.0, 50.0)
         self.assertEqual((h["expectedBars"], h["observedBars"]), (0, 0))
         self.assertFalse(h["complete"])
         for key in ("breached", "minDistPts", "minDistEm", "maePts", "maeEm", "mfePts", "mfeEm", "nearBars"):

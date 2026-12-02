@@ -9,8 +9,9 @@ import com.tradeevo.strategies.odtespx.DayData.Candle;
 
 /**
  * The full-horizon observation of one trade, independent of option prices and of when the trade closed
- * (v3 design §5). Prices come from the day's candles with label {@code entryTime < t <= exitBy - 5}; the labels are a
- * conservative approximation (§5.1). Distances are "how far the short strike still is": call short - SPX, put
+ * (v3 design §5). Prices come from the day's candles with label {@code firstLabel(entryTime) <= t <= exitBy - 5}: labels
+ * are bar start times, so these are the bars that start at or after entry (D015). Fractional seconds of the entry time
+ * are ignored ({@code toSecondOfDay}); version 3 entries are whole step times. Distances are "how far the short strike still is": call short - SPX, put
  * SPX - short (positive = out of the money, 0 = touched).
  *
  * <p>Price fields are null when no valid candle was observed. When the observation is incomplete, MAE, MFE, the
@@ -24,12 +25,13 @@ record Horizon(int horizonExpectedBars, int horizonObservedBars, boolean horizon
         Boolean closeOtm) {
 
     private static final int CANDLE_DELAY = MarketView.CANDLE_DELAY_MINUTES;
+    private static final int BAR_MINUTES = 5;
     private static final double NEAR_SHORT_EM = 0.25;
 
     static Horizon observe(List<Candle> dayCandles, LocalTime entryTime, LocalTime exitBy, LocalTime close,
             boolean call, double shortStrike, double entrySpx, double entryEmPts) {
         boolean emOk = Double.isFinite(entryEmPts) && entryEmPts > 0;
-        int entryMin = minute(entryTime);
+        int first = firstLabel(entryTime);
         int lastLabel = minute(exitBy) - CANDLE_DELAY;
 
         Set<LocalTime> validLabels = new HashSet<>();
@@ -44,7 +46,7 @@ record Horizon(int horizonExpectedBars, int horizonObservedBars, boolean horizon
             }
             validLabels.add(c.t());
             int m = minute(c.t());
-            if (m <= entryMin || m > lastLabel) {
+            if (m < first || m > lastLabel) {
                 continue;
             }
             observedCount++;
@@ -59,7 +61,7 @@ record Horizon(int horizonExpectedBars, int horizonObservedBars, boolean horizon
 
         int expected = 0;
         int observedLabels = 0;
-        for (int m = entryMin + 5; m <= lastLabel; m += 5) {
+        for (int m = first; m <= lastLabel; m += 5) {
             expected++;
             if (validLabels.contains(LocalTime.ofSecondOfDay(m * 60L))) {
                 observedLabels++;
@@ -128,6 +130,15 @@ record Horizon(int horizonExpectedBars, int horizonObservedBars, boolean horizon
 
     private static Double em(Double pts, double entryEmPts, boolean emOk) {
         return pts == null || !emOk ? null : pts / entryEmPts;
+    }
+
+    /**
+     * Minute of the day of the first 5-minute grid label at or after {@code entry}, seconds included (D015). Candle
+     * labels are bar start times, so this is the first bar that starts at or after entry.
+     */
+    static int firstLabel(LocalTime entry) {
+        int barSeconds = BAR_MINUTES * 60;
+        return (entry.toSecondOfDay() + barSeconds - 1) / barSeconds * BAR_MINUTES;
     }
 
     private static int minute(LocalTime t) {

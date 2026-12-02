@@ -5,8 +5,8 @@ The plan and the rules are fixed in strategies/odte-spx-credit-spread/diagnostic
 Nothing here changes a run file or the raw data.
 
 This part holds the ports and the statistics primitives:
-- full_horizon is an exact port of Horizon.observe's full-horizon fields (candles with label in
-  (entry, exitBy - 5]; breached = TRUE when a bar touched the strike, FALSE only when the observation is complete,
+- full_horizon is an exact port of Horizon.observe's full-horizon fields (candles with label from first_label(entry),
+  the first 5-minute grid point at or after entry, to exitBy - 5 (D015); breached = TRUE when a bar touched the strike, FALSE only when the observation is complete,
   else null; EM fields null unless the entry EM is finite and positive);
 - rv_ratio is an exact port of DiagnosticFacts.spxFacts' realizedVol30m and realizedVsImplied30m over the candles
   visible at a step (MarketView: label <= t - 5);
@@ -85,13 +85,26 @@ NEAR_SHORT_EM = 0.25  # Horizon.NEAR_SHORT_EM
 
 # ---------------------------------------------------------------- full-horizon port (Horizon.observe)
 
+BAR_MINUTES = 5
+
+
+def first_label(time):
+    """Minute of the day of the first 5-minute grid label at or after the entry time text, seconds included (D015,
+    as Horizon.firstLabel). Candle labels are bar start times, so this is the first bar starting at or after entry."""
+    seconds = d12._seconds(time)
+    if seconds is None:
+        raise ValueError(f"not a time: {time!r}")
+    bar = BAR_MINUTES * 60
+    return (seconds + bar - 1) // bar * BAR_MINUTES
+
+
 def full_horizon(candles, time, side, short, spx, em_pts):
     """Horizon.observe's full-horizon fields for one (hypothetical) trade entered at `time` (text) with the entry SPX
     and entry EM in points. Keys: expectedBars, observedBars, complete, breached, minDistPts, minDistEm, maePts,
     maeEm, mfePts, mfeEm, nearBars. Candles are (label, high, low, close)."""
     call = d12._is_call(side)
     em_ok = math.isfinite(em_pts) and em_pts > 0
-    entry_min = _minute(time)
+    first = first_label(time)
     last_label = _minute(EXIT_BY) - CANDLE_DELAY
     valid_labels = set()
     observed_count = 0
@@ -103,7 +116,7 @@ def full_horizon(candles, time, side, short, spx, em_pts):
             continue
         m = _minute(c[0])
         valid_labels.add(m)
-        if m <= entry_min or m > last_label:
+        if m < first or m > last_label:
             continue
         observed_count += 1
         high, low = max(high, c[1]), min(low, c[2])
@@ -112,7 +125,7 @@ def full_horizon(candles, time, side, short, spx, em_pts):
             distance = short - c[1] if call else c[2] - short
             near = (0 if near is None else near) + (1 if distance <= NEAR_SHORT_EM * em_pts else 0)
     expected = observed_labels = 0
-    for m in range(entry_min + 5, last_label + 1, 5):
+    for m in range(first, last_label + 1, BAR_MINUTES):
         expected += 1
         observed_labels += m in valid_labels
     complete = expected > 0 and observed_labels == expected
