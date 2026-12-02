@@ -153,12 +153,52 @@ class OdteSpxCreditSpreadStrategyTest {
     }
 
     @Test
-    void evaluationCountsClosedTradesTowardMaxEntries() {
+    void realTimeIgnoresClosedRealTradesForEntry() {
         ObjectNode day = flatDay();
         position(day, "CLOSED", "CALL", "6090/6100", 0, "2026-04-02T10:25");
         JsonNode d = evaluate(day, "11:30").details();
-        assertThat(d.get("decision").asText()).isEqualTo("NO_TRADE");
-        assertThat(d.get("reason").asText()).isEqualTo("MAX_ENTRIES_REACHED");
+        assertThat(d.get("decision").asText()).isIn("OPEN", "NO_TRADE");
+        assertThat(d.has("position")).isFalse();
+        assertThat(d.path("reason").asText("")).isNotEqualTo("MAX_ENTRIES_REACHED");
+        assertThat(d.has("entriesToday")).isFalse();
+    }
+
+    @Test
+    void realTimeStateIsTheOpenOneOfTwoTradesToday() {
+        ObjectNode day = flatDay();
+        position(day, "CLOSED", "CALL", "6090/6100", 0, "2026-04-02T10:25");
+        position(day, "OPEN", "PUT", "5940/5950", 1, "2026-04-02T11:00");
+        JsonNode d = evaluate(day, "11:30").details();
+        assertThat(d.get("decision").asText()).isIn("HOLD", "CLOSE");
+        assertThat(d.at("/position/shortStrike").asDouble()).isEqualTo(5950);
+    }
+
+    @Test
+    void backtestIgnoresWrongTypePositions() {
+        ObjectNode day = flatDay();
+        day.put("positions", "not an array");
+        RunRecord r = ENGINE.run(example(null, false), List.of(new DataFile(LocalDate.of(2026, 4, 2), day)),
+                RunMode.BACKTEST, LocalDate.of(2026, 4, 2), LocalDate.of(2026, 4, 2));
+        assertThat(r.status()).as(r.error()).isEqualTo(RunStatus.COMPLETED);
+        assertThat(r.warnings()).noneMatch(w -> w.contains("positions"));
+    }
+
+    @Test
+    void realTimePositionsOfWrongTypeFail() {
+        ObjectNode day = flatDay();
+        day.putObject("positions").put("optionType", "PUT");
+        RunRecord r = evaluate(day, "11:30");
+        assertThat(r.status()).isEqualTo(RunStatus.FAILED);
+        assertThat(r.error()).contains("positions: must be an array");
+    }
+
+    @Test
+    void realTimeEmptyPositionsIsNoPosition() {
+        ObjectNode day = flatDay();
+        day.putArray("positions");
+        RunRecord r = evaluate(day, "11:30");
+        assertThat(r.status()).isEqualTo(RunStatus.COMPLETED);
+        assertThat(r.details().has("position")).isFalse();
     }
 
     @Test
@@ -191,7 +231,7 @@ class OdteSpxCreditSpreadStrategyTest {
         JsonNode d = evaluate(day, "10:30").details();
         assertThat(d.get("decision").asText()).isIn("OPEN", "NO_TRADE");
         assertThat(d.has("position")).isFalse();
-        assertThat(d.get("entriesToday").asInt()).isZero();
+        assertThat(d.has("entriesToday")).isFalse();
     }
 
     @Test
@@ -232,10 +272,10 @@ class OdteSpxCreditSpreadStrategyTest {
         assertThat(d.has("groups")).isTrue();
         assertThat(d.at("/dataQuality/walls/MISSING").asInt()).isEqualTo(70); // the 04-03 file's GEX is dated 04-02
         assertThat(d.get("trace")).hasSize(140);
-        assertThat(d.get("realTrades")).hasSize(1);
-        assertThat(d.at("/realTrades/0/strikes").asText()).isEqualTo("6090/6100");
-        assertThat(d.at("/realTrades/0/modelPrice").isNumber()).isTrue();
-        assertThat(r.warnings()).anyMatch(w -> w.startsWith("2026-04-03: positions[0].strike"));
+        assertThat(d.has("realTrades")).isFalse(); // the backtest ignores real trades
+        assertThat(r.warnings()).noneMatch(w -> w.contains("positions")); // the bad file's positions are not read
+        r.ruleStats().forEach((name, c) -> assertThat(c.matched() + c.notMatched() + c.unknown())
+                .as(name).isEqualTo(140)); // one evaluation per replay step, none for real trades
         JsonNode a = r.manifest().assumptions();
         assertThat(a.get("candleRule").asText()).isEqualTo("t <= T - 5min");
         assertThat(a.get("commission").asDouble()).isZero();
@@ -421,17 +461,27 @@ class OdteSpxCreditSpreadStrategyTest {
     }
 
     private static int parityChecks;
+    private static int dailyLimitSteps;
 
     private static void assertParity(ObjectNode day, String settings,
             java.util.function.Function<java.time.LocalTime, Double> price) {
         OdteSettings s = OdteFixtures.settings(settings);
         DayResult replay = new BacktestReplay(addEvaluator(s, price), s, CLOSE_TIME).replay(OdteFixtures.parse(day));
+        boolean limitReached = false;
         for (Decision expected : replay.trace()) {
             java.time.LocalTime t = expected.time();
             if (t.isBefore(s.entryStart()) || heldBefore(replay, t)) {
                 continue;
             }
             Decision actual = realTimeAt(withReplayPositions(day, replay, t), settings, price, t.toString());
+            limitReached |= "MAX_ENTRIES_REACHED".equals(expected.reason());
+            if (limitReached) {
+                // From the replay's daily limit on, real time differs by design: it has no daily count (the user
+                // decides whether to open), so it keeps evaluating entries and its confirmation history diverges.
+                assertThat(actual.reason()).as(settings + " at " + t).isNotEqualTo("MAX_ENTRIES_REACHED");
+                dailyLimitSteps++;
+                continue;
+            }
             assertThat(actual).as(settings + " at " + t).isEqualTo(expected);
             parityChecks++;
         }
@@ -440,6 +490,7 @@ class OdteSpxCreditSpreadStrategyTest {
     @Test
     void realTimeMatchesReplayOnGrid() {
         parityChecks = 0;
+        dailyLimitSteps = 0;
         ObjectNode[] days = {withAdd(), // opens after one pending step (9a: after the pre-window step)
                 withAdd("10:05", 700, "10:10", 700, "10:15", 700), // side change, then opens
                 withAdd("10:05", 600), // a reset by BELOW_THRESHOLD
@@ -451,7 +502,10 @@ class OdteSpxCreditSpreadStrategyTest {
                 assertParity(day, settings, DROP_AT_1030);
             }
         }
-        assertThat(parityChecks).isGreaterThan(500);
+        // exact parity up to the replay's daily limit; after it, only "no MAX_ENTRIES_REACHED in real time" is checked
+        assertThat(parityChecks).isGreaterThan(150);
+        assertThat(dailyLimitSteps).isGreaterThan(150); // the intended difference is exercised
+        assertThat(parityChecks + dailyLimitSteps).isGreaterThan(500);
     }
 
     @Test

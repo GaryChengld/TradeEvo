@@ -9,6 +9,7 @@ import static com.tradeevo.strategies.odtespx.OdteFixtures.t;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
@@ -83,9 +84,49 @@ class DayDataTest {
         assertThat(open.longStrike()).isEqualTo(6490);
         assertThat(d.positions().get(1).position().shortStrike()).isEqualTo(6600);
         assertThat(d.positions().get(1).position().longStrike()).isEqualTo(6610);
-        assertThat(d.entriesAtOrBefore(t("11:39"))).isEqualTo(1);
-        assertThat(d.entriesAtOrBefore(t("11:40"))).isEqualTo(2);
         assertThat(d.positionsError()).isNull();
+    }
+
+    @Test
+    void positionsSkippedWhenNotRead() {
+        ObjectNode day = day();
+        day.withArray("positions").addObject().put("optionType", "SPREAD"); // malformed
+        DayData d = DayData.parse(LocalDate.of(2026, 4, 2), day, VixValidation.Limits.DEFAULT, false);
+        assertThat(d.positions()).isEmpty();
+        assertThat(d.positionsError()).isNull();
+        ObjectNode wrongType = day();
+        wrongType.put("positions", "not an array");
+        DayData w = DayData.parse(LocalDate.of(2026, 4, 2), wrongType, VixValidation.Limits.DEFAULT, false);
+        assertThat(w.positions()).isEmpty();
+        assertThat(w.positionsError()).isNull();
+    }
+
+    @Test
+    void positionsMissingNullOrEmptyMeanNoPosition() {
+        ObjectNode missing = day();
+        missing.remove("positions");
+        ObjectNode nul = day();
+        nul.putNull("positions");
+        ObjectNode empty = day();
+        empty.putArray("positions");
+        for (ObjectNode day : List.of(missing, nul, empty)) {
+            DayData d = parse(day);
+            assertThat(d.positions()).isEmpty();
+            assertThat(d.positionsError()).isNull();
+        }
+    }
+
+    @Test
+    void positionsOfWrongTypeIsAnError() {
+        ObjectNode object = day();
+        object.putObject("positions").put("optionType", "PUT");
+        ObjectNode text = day();
+        text.put("positions", "none");
+        ObjectNode number = day();
+        number.put("positions", 1);
+        for (ObjectNode day : List.of(object, text, number)) {
+            assertThat(parse(day).positionsError()).isEqualTo("positions: must be an array");
+        }
     }
 
     @Test

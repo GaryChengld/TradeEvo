@@ -4,6 +4,8 @@
 Usage: python scripts/compare-diagnostic-runs.py BASELINE.json CANDIDATE.json [--mode default|d015]
 --mode d015 (D015 horizon correction): only the per-trade horizon fields and the factCoverage horizon summaries may
 change, each run's summaries must match its own trades, and allowed changes are reported as counts only.
+--mode real-trades: details.realTrades must be removed, ruleStats must equal the counts from the candidate's
+trace, its UNKNOWN warnings must be regenerated from them, and every other warning and field is unchanged.
 Exit code: 0 = PASS, 1 = unexpected difference, 2 = usage or IO error.
 
 Every path in the baseline must exist in the candidate with the same value and
@@ -46,7 +48,12 @@ DECISION_FIELDS = ("decision", "reason", "callScore", "putScore", "side")
 
 # D015 mode (--mode d015): the corrected horizon window may change these per-trade fields and the factCoverage
 # horizon summaries, and nothing else. The fixed-horizon distances and the close fields are not in the list.
-MODES = ("default", "d015")
+MODES = ("default", "d015", "real-trades")
+# real-trades mode: the backtest no longer compares real trades. details.realTrades must be gone, ruleStats must equal
+# the counts recomputed from the candidate's own trace (the 20 real-trade evaluations disappear), the UNKNOWN warnings
+# must be the ones generated from those counts, and every other warning and field is unchanged.
+RT_SKIPPED_TOP = ("ruleStats", "warnings")
+RESULT_KEYS = {"TRUE": "matched", "FALSE": "notMatched", "UNKNOWN": "unknown"}
 D015_TRADE_FIELDS = (
     "horizonExpectedBars", "horizonObservedBars", "horizonComplete", "horizonBreached",
     "horizonMinDistancePts", "horizonMinDistanceEm", "horizonMaePts", "horizonMaeEm",
@@ -150,6 +157,10 @@ def walk(base, cand, path, report):
                                   f"{type(base).__name__} -> {type(cand).__name__}"))
     elif isinstance(base, dict):
         for k, v in base.items():
+            if report.mode == "real-trades" and path == () and k in RT_SKIPPED_TOP:
+                continue  # checked by the real-trades checks
+            if report.mode == "real-trades" and path == ("details",) and k == "realTrades":
+                continue  # required to be absent in the candidate (checked separately)
             if k in cand:
                 walk(v, cand[k], path + (k,), report)
             else:
@@ -242,6 +253,66 @@ def bar_counts_step(baseline, candidate):
     return True
 
 
+def trace_rule_counts(run):
+    """Per-rule counts from the run's own trace ruleResults, in first-seen order; None if a result is not
+    TRUE/FALSE/UNKNOWN."""
+    out = {}
+    trace = dig(run, ("details", "trace"))
+    if not isinstance(trace, list):
+        return None
+    for step in trace:
+        if not isinstance(step, dict) or not isinstance(step.get("ruleResults", {}), dict):
+            return None
+        for name, result in (step.get("ruleResults") or {}).items():
+            key = RESULT_KEYS.get(result)
+            if key is None:
+                return None
+            c = out.setdefault(name, {"matched": 0, "notMatched": 0, "unknown": 0})
+            c[key] += 1
+    return out
+
+
+def generated_unknown_warnings(stats):
+    """StrategyEngine.unknownWarnings, in ruleStats order."""
+    return [f"rule '{name}' was UNKNOWN for {c['unknown']} of {c['matched'] + c['notMatched'] + c['unknown']} "
+            "evaluations (missing or incompatible facts)" for name, c in stats.items() if c.get("unknown", 0) > 0]
+
+
+def _is_unknown_warning(w):
+    return isinstance(w, str) and w.startswith("rule '") and " was UNKNOWN for " in w
+
+
+REMOVED_WARNING_SUFFIX = " (real trades not compared)"  # the backtest's old positions warning, removed on purpose
+
+
+def _other_warnings(warnings, drop_removed):
+    return [w for w in warnings if not _is_unknown_warning(w)
+            and not (drop_removed and isinstance(w, str) and w.endswith(REMOVED_WARNING_SUFFIX))]
+
+
+def real_trades_checks(baseline, candidate):
+    stats = candidate.get("ruleStats")
+    recomputed = trace_rule_counts(candidate)
+    warnings_c = candidate.get("warnings") or []
+    warnings_b = baseline.get("warnings") or []
+    stats_ok = isinstance(stats, dict) and recomputed is not None and stats == recomputed
+    return {
+        "realTrades Removed": dig(baseline, ("details", "realTrades")) is not MISSING
+        and dig(candidate, ("details", "realTrades")) is MISSING,
+        "RuleStats Recomputed From Trace": stats_ok,
+        "Unknown Warnings Regenerated": isinstance(stats, dict)
+        and [w for w in warnings_c if _is_unknown_warning(w)] == generated_unknown_warnings(stats),
+        "Other Warnings Unchanged": _other_warnings(warnings_b, True) == _other_warnings(warnings_c, False),
+    }
+
+
+def real_trades_counts(candidate):
+    stats = candidate.get("ruleStats")
+    recomputed = trace_rule_counts(candidate) or {}
+    warnings = [w for w in candidate.get("warnings") or [] if _is_unknown_warning(w)]
+    return {"rules": len(recomputed), "unknownWarnings": len(warnings) if isinstance(stats, dict) else 0}
+
+
 def compare(baseline, candidate, mode="default"):
     if mode not in MODES:
         raise ValueError(f"unknown mode {mode!r}")
@@ -263,6 +334,9 @@ def compare(baseline, candidate, mode="default"):
         report.checks["Baseline Horizon Summary Consistent"] = horizon_summary_consistent(baseline)
         report.checks["Candidate Horizon Summary Consistent"] = horizon_summary_consistent(candidate)
         report.checks["Bar Counts Change By 0 Or +1"] = bar_counts_step(baseline, candidate)
+    if mode == "real-trades":
+        report.checks.update(real_trades_checks(baseline, candidate))
+        report.rtCounts = real_trades_counts(candidate)
     walk(baseline, candidate, (), report)
     report.passed = all(report.checks.values()) and not report.unexpected
     report.lines = build_lines(report)
@@ -286,6 +360,9 @@ def build_lines(r):
     if r.mode == "d015":
         lines.append(f"D015 Allowed Horizon Changes (counts only): {sum(r.allowed.values())}")
         lines += [f"  {label}: {n}" for label, n in sorted(r.allowed.items())]
+    if r.mode == "real-trades":
+        lines.append(f"Rules recomputed from trace: {r.rtCounts['rules']}")
+        lines.append(f"Unknown warnings regenerated: {r.rtCounts['unknownWarnings']}")
     lines.append(f"Regression Result: {pf(r.passed)}")
     for kind, _, path, detail in r.unexpected[:MAX_EXAMPLES]:
         lines.append(f"  {kind}: {path} ({detail})")
@@ -305,7 +382,8 @@ def main(argv):
             mode = args[i + 1]
             del args[i:i + 2]
     if len(args) != 2 or mode not in MODES:
-        print("usage: compare-diagnostic-runs.py BASELINE.json CANDIDATE.json [--mode default|d015]", file=sys.stderr)
+        print("usage: compare-diagnostic-runs.py BASELINE.json CANDIDATE.json [--mode default|d015|real-trades]",
+              file=sys.stderr)
         return 2
     try:
         with open(args[0], encoding="utf-8") as f:

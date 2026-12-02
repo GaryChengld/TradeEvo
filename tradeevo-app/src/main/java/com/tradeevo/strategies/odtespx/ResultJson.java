@@ -135,7 +135,6 @@ final class ResultJson {
         ArrayNode warnings = n.putArray("warnings");
         d.warnings().forEach(warnings::add);
         warnings.add(ESTIMATES_WARNING);
-        n.put("entriesToday", state.entriesToday());
         if (d.confirmation() != null) {
             n.set("confirmation", tree(d.confirmation()));
         }

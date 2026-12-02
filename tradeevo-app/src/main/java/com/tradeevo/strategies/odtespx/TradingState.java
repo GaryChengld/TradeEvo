@@ -8,7 +8,8 @@ import com.tradeevo.pricing.SpreadDirection;
  * What the strategy holds at time T.
  *
  * @param position     the open spread, or null when flat
- * @param entriesToday spreads opened today so far, open or closed
+ * @param entriesToday spreads opened today so far, open or closed, in the backtest; always 0 in real time, which
+ *                     has no daily count (the user decides whether to open)
  */
 record TradingState(Position position, int entriesToday) {
 

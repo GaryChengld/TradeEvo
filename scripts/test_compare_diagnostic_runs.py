@@ -400,5 +400,117 @@ class D015ModeTest(unittest.TestCase):
             self.assertEqual(run(d / "b.json", d / "c.json", "--mode", "other").returncode, 2)
 
 
+def rule_counts(trace):
+    out = {}
+    for step in trace:
+        for name, r in step["ruleResults"].items():
+            c = out.setdefault(name, {"matched": 0, "notMatched": 0, "unknown": 0})
+            c[{"TRUE": "matched", "FALSE": "notMatched", "UNKNOWN": "unknown"}[r]] += 1
+    return out
+
+
+def unknown_warnings(stats):
+    return [f"rule '{n}' was UNKNOWN for {c['unknown']} of {c['matched'] + c['notMatched'] + c['unknown']} "
+            "evaluations (missing or incompatible facts)" for n, c in stats.items() if c["unknown"] > 0]
+
+
+def rt_baseline():
+    """A run with a real-trade comparison: one extra evaluation per real trade in ruleStats."""
+    r = candidate_run()
+    r["details"]["trace"][1]["ruleResults"]["a"] = "UNKNOWN"
+    stats = rule_counts(r["details"]["trace"])
+    stats["a"]["unknown"] += 1  # the real trade's evaluation
+    r["ruleStats"] = stats
+    r["warnings"] = ["2 date(s) have no data file"] + unknown_warnings(stats)
+    r["details"]["realTrades"] = [{"date": "2026-04-01"}]
+    return r
+
+
+def rt_candidate(base):
+    c = copy.deepcopy(base)
+    c["runId"] = "run-rt"
+    c["manifest"]["engineCommit"] = "c5"
+    c["details"].pop("realTrades", None)
+    c["ruleStats"] = rule_counts(c["details"]["trace"])
+    c["warnings"] = ["2 date(s) have no data file"] + unknown_warnings(c["ruleStats"])
+    return c
+
+
+class RealTradesModeTest(unittest.TestCase):
+    def setUp(self):
+        self.m = load_module()
+        self.base = rt_baseline()
+
+    def rt(self, cand):
+        return self.m.compare(self.base, cand, mode="real-trades")
+
+    def test_real_trades_mode_passes(self):
+        r = self.rt(rt_candidate(self.base))
+        self.assertTrue(r.passed, r.lines)
+
+    def test_real_trades_mode_requires_realtrades_removed(self):
+        c = rt_candidate(self.base)
+        c["details"]["realTrades"] = []
+        self.assertFalse(self.rt(c).passed)
+        base = copy.deepcopy(self.base)
+        del base["details"]["realTrades"]
+        self.assertFalse(self.m.compare(base, rt_candidate(base), mode="real-trades").passed)
+
+    def test_real_trades_mode_rulestats_mismatch_fails(self):
+        c = rt_candidate(self.base)
+        c["ruleStats"]["a"]["matched"] += 1
+        c["warnings"] = ["2 date(s) have no data file"] + unknown_warnings(c["ruleStats"])
+        r = self.rt(c)
+        self.assertFalse(r.passed)
+        self.assertFalse(r.checks["RuleStats Recomputed From Trace"])
+
+    def test_real_trades_mode_unknown_warning_mismatch_fails(self):
+        c = rt_candidate(self.base)
+        c["warnings"] = ["2 date(s) have no data file"]  # the UNKNOWN warning is missing
+        self.assertFalse(self.rt(c).checks["Unknown Warnings Regenerated"])
+
+    def test_real_trades_mode_other_warning_change_fails(self):
+        c = rt_candidate(self.base)
+        c["warnings"][0] = "3 date(s) have no data file"
+        self.assertFalse(self.rt(c).checks["Other Warnings Unchanged"])
+
+    def test_real_trades_mode_trade_change_fails(self):
+        c = rt_candidate(self.base)
+        c["details"]["trades"][0]["pnl"] = 9.9
+        self.assertFalse(self.rt(c).passed)
+
+    def test_real_trades_mode_drops_removed_positions_warning(self):
+        base = copy.deepcopy(self.base)
+        base["warnings"].insert(1, "2026-04-03: positions[0].strike: bad (real trades not compared)")
+        self.assertTrue(self.m.compare(base, rt_candidate(self.base), mode="real-trades").passed)
+
+    def test_real_trades_mode_missing_trace_fails_not_crashes(self):
+        c = rt_candidate(self.base)
+        del c["details"]["trace"]
+        r = self.rt(c)
+        self.assertFalse(r.passed)
+        self.assertFalse(r.checks["RuleStats Recomputed From Trace"])
+        c = rt_candidate(self.base)
+        c["details"]["trace"][0]["ruleResults"] = ["TRUE"]  # not an object
+        self.assertFalse(self.rt(c).checks["RuleStats Recomputed From Trace"])
+
+    def test_real_trades_mode_prints_counts(self):
+        text = "\n".join(self.rt(rt_candidate(self.base)).lines)
+        self.assertIn("Rules recomputed from trace: 1", text)
+        self.assertIn("Unknown warnings regenerated: 1", text)
+
+    def test_default_mode_rejects_missing_realtrades(self):
+        self.assertFalse(self.m.compare(self.base, rt_candidate(self.base)).passed)
+
+    def test_cli_real_trades_mode(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / "b.json").write_text(json.dumps(self.base))
+            (d / "c.json").write_text(json.dumps(rt_candidate(self.base)))
+            r = subprocess.run([sys.executable, str(SCRIPT), str(d / "b.json"), str(d / "c.json"), "--mode",
+                                "real-trades"], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

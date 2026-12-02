@@ -67,7 +67,7 @@ record DayData(LocalDate date, List<Candle> candles, List<Point> history, Gex ge
      * @param quantityRemaining contracts still open in the file (0 when the status is CLOSED)
      * @param exits             the position's real exits
      */
-    record RealPosition(int index, LocalDate entryDate, LocalTime entryTime, int quantityRemaining, List<Exit> exits,
+    record RealPosition(LocalDate entryDate, LocalTime entryTime, int quantityRemaining, List<Exit> exits,
             OpenPosition position) {
 
         /** Contracts open at {@code t} on {@code day}: what is open now plus what was closed after {@code t}. */
@@ -81,14 +81,6 @@ record DayData(LocalDate date, List<Candle> candles, List<Point> history, Gex ge
     }
 
     private static final LocalTime HISTORY_END = LocalTime.of(16, 0);
-
-    /** Real positions entered on this day at or before {@code t}, open or closed. */
-    int entriesAtOrBefore(LocalTime t) {
-        return (int) positions.stream()
-                .filter(p -> date == null || date.equals(p.entryDate()))
-                .filter(p -> !p.entryTime().isAfter(t))
-                .count();
-    }
 
     /**
      * The first position open at {@code t}: entered on this day at or before {@code t}, with contracts not yet closed
@@ -112,8 +104,16 @@ record DayData(LocalDate date, List<Candle> candles, List<Point> history, Gex ge
         return parse(date, content, VixValidation.Limits.DEFAULT);
     }
 
-    /** Parses the file and validates every VIX point once ({@link VixValidation}). */
+    /** Parses the file, positions included (real time), and validates every VIX point once ({@link VixValidation}). */
     static DayData parse(LocalDate date, JsonNode content, VixValidation.Limits vixLimits) {
+        return parse(date, content, vixLimits, true);
+    }
+
+    /**
+     * Parses the file and validates every VIX point once. With {@code readPositions} false (the backtest, which ignores
+     * real trades) {@code positions} is not read at all: the list is empty and there is no positions error.
+     */
+    static DayData parse(LocalDate date, JsonNode content, VixValidation.Limits vixLimits, boolean readPositions) {
         if (date == null) {
             date = topLevelDate(content);
         }
@@ -158,7 +158,8 @@ record DayData(LocalDate date, List<Candle> candles, List<Point> history, Gex ge
             history.add(new Point(t, num(p, "vix"), num(p, "add")));
         }
         List<String> positionErrors = new ArrayList<>();
-        List<RealPosition> positions = positions(content.path("positions"), positionErrors);
+        List<RealPosition> positions = readPositions ? positions(content.path("positions"), positionErrors)
+                : List.of();
         return new DayData(date, List.copyOf(candles), VixValidation.apply(history, vixLimits),
                 gex(content.get("market_summary")),
                 positions, errors.isEmpty() ? null : errors.get(0),
@@ -199,7 +200,11 @@ record DayData(LocalDate date, List<Candle> candles, List<Point> history, Gex ge
 
     private static List<RealPosition> positions(JsonNode raw, List<String> errors) {
         List<RealPosition> out = new ArrayList<>();
+        if (raw.isMissingNode() || raw.isNull()) {
+            return out; // no positions: no open position
+        }
         if (!raw.isArray()) {
+            errors.add("positions: must be an array");
             return out;
         }
         for (int i = 0; i < raw.size(); i++) {
@@ -261,7 +266,7 @@ record DayData(LocalDate date, List<Candle> candles, List<Point> history, Gex ge
             if (badExit) {
                 continue;
             }
-            out.add(new RealPosition(i, entry.toLocalDate(), entry.toLocalTime(), quantity, List.copyOf(exits),
+            out.add(new RealPosition(entry.toLocalDate(), entry.toLocalTime(), quantity, List.copyOf(exits),
                     new OpenPosition(type, shortStrike, longStrike, entryPrice, quantity, entry.toLocalTime())));
         }
         return List.copyOf(out);

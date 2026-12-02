@@ -118,7 +118,7 @@ public class OdteSpxCreditSpreadStrategy implements Strategy {
         if (context.mode() == RunMode.EVALUATION) {
             return evaluation(context, s, evaluator, close, assumptions);
         }
-        return backtest(context, s, evaluator, pricer, close, assumptions);
+        return backtest(context, s, evaluator, close, assumptions);
     }
 
     private StrategyResult evaluation(StrategyRunContext context, OdteSettings s, Evaluator evaluator, LocalTime close,
@@ -158,12 +158,15 @@ public class OdteSpxCreditSpreadStrategy implements Strategy {
         return new StrategyResult(metrics, ResultJson.realTime(d, s, state, scored, configs), warnings, assumptions);
     }
 
-    /** The trading state a real-time call at {@code t} builds from the file's positions. */
+    /**
+     * The trading state a real-time call at {@code t} builds from the file's positions: the open position, if any.
+     * Earlier real trades of the day do not count; the user decides whether to open.
+     */
     static TradingState stateAt(DayData day, LocalTime t) {
         TradingState.Position position = day.openPositionAt(t).map(p -> new TradingState.Position(
                 p.type() == OptionType.CALL ? SpreadDirection.BEAR_CALL : SpreadDirection.BULL_PUT,
                 p.shortStrike(), p.longStrike(), p.entryPrice(), p.entryTime(), p.quantity())).orElse(null);
-        return new TradingState(position, day.entriesAtOrBefore(t));
+        return new TradingState(position, 0); // real time: open position or not; no daily entry count
     }
 
     /**
@@ -228,7 +231,7 @@ public class OdteSpxCreditSpreadStrategy implements Strategy {
     }
 
     private StrategyResult backtest(StrategyRunContext context, OdteSettings s, Evaluator evaluator,
-            SpreadPricer pricer, LocalTime close, ObjectNode assumptions) {
+            LocalTime close, ObjectNode assumptions) {
         BacktestReplay replay = new BacktestReplay(evaluator, s, close);
         List<DayResult> days = new ArrayList<>();
         List<String> warnings = new ArrayList<>();
@@ -236,7 +239,6 @@ public class OdteSpxCreditSpreadStrategy implements Strategy {
         ArrayNode summaries = JsonNodeFactory.instance.arrayNode();
         ArrayNode trace = JsonNodeFactory.instance.arrayNode();
         ArrayNode dataErrors = JsonNodeFactory.instance.arrayNode();
-        ArrayNode realTrades = JsonNodeFactory.instance.arrayNode();
         Map<String, Map<String, Integer>> quality = new LinkedHashMap<>();
         for (String item : List.of("spx", "vix", "add", "walls")) {
             Map<String, Integer> counts = new LinkedHashMap<>();
@@ -249,7 +251,7 @@ public class OdteSpxCreditSpreadStrategy implements Strategy {
         ArrayNode vixRejections = JsonNodeFactory.instance.arrayNode();
         List<Trade> allTrades = new ArrayList<>();
         for (DataFile file : context.data()) {
-            DayData day = DayData.parse(file.date(), file.content(), s.vixLimits());
+            DayData day = DayData.parse(file.date(), file.content(), s.vixLimits(), false); // real trades ignored
             DayResult result = replay.replay(day);
             days.add(result);
             if (result.dataError() != null) {
@@ -282,11 +284,6 @@ public class OdteSpxCreditSpreadStrategy implements Strategy {
                     trace.add(ResultJson.trace(d, day.date()));
                 }
             }
-            if (day.positionsError() != null) {
-                warnings.add(file.label() + ": " + day.positionsError() + " (real trades not compared)");
-            } else {
-                compareRealTrades(day, evaluator, pricer, s, close, file.content(), realTrades);
-            }
         }
         ObjectNode details = JsonNodeFactory.instance.objectNode();
         details.set("trades", trades);
@@ -294,7 +291,6 @@ public class OdteSpxCreditSpreadStrategy implements Strategy {
         details.set("groups", BacktestMetrics.groups(allTrades));
         details.set("dataErrors", dataErrors);
         details.set("dataQuality", ResultJson.qualityCounts(quality));
-        details.set("realTrades", realTrades);
         details.set("vixRejections", vixRejections);
         if (s.trace()) {
             details.set("trace", trace);
@@ -303,55 +299,5 @@ public class OdteSpxCreditSpreadStrategy implements Strategy {
         Map<String, Number> metrics = BacktestMetrics.of(days);
         metrics.put("vixRejections", vixRejections.size());
         return new StrategyResult(metrics, details, warnings, assumptions);
-    }
-
-    /** Design §11: the strategy's view at each real entry minute, assuming no position, and the model's price. */
-    private static void compareRealTrades(DayData day, Evaluator evaluator, SpreadPricer pricer, OdteSettings s,
-            LocalTime close, JsonNode content, ArrayNode out) {
-        for (DayData.RealPosition rp : day.positions()) {
-            DayData.OpenPosition p = rp.position();
-            SpreadDirection side = p.type() == OptionType.CALL ? SpreadDirection.BEAR_CALL : SpreadDirection.BULL_PUT;
-            MarketView view = MarketView.at(day, rp.entryTime(), s, close);
-            Decision d = evaluator.evaluate(view, TradingState.FLAT);
-            ObjectNode row = out.addObject();
-            row.put("date", day.date() == null ? null : day.date().toString());
-            row.put("side", ResultJson.side(side));
-            row.put("strikes", content.path("positions").path(rp.index()).path("strike").asText());
-            row.put("entryTime", rp.entryTime().format(OdteSettings.HH_MM));
-            row.put("realEntryPrice", p.entryPrice());
-            if (view.spx().valid() && view.vix().valid()) {
-                try {
-                    double model = pricer.price(view.spx().value(), view.vix().value(), rp.entryTime(), side,
-                            p.shortStrike(), p.longStrike());
-                    row.put("modelPrice", model);
-                    if (p.entryPrice() > 0) {
-                        row.put("modelToReal", model / p.entryPrice());
-                    }
-                } catch (IllegalArgumentException e) {
-                    row.putNull("modelPrice");
-                }
-            } else {
-                row.putNull("modelPrice");
-            }
-            row.put("callScore", d.callScore());
-            row.put("putScore", d.putScore());
-            row.put("strategyDecision", d.decision());
-            row.put("strategySide", ResultJson.side(d.side()));
-            row.put("strategyReason", d.reason());
-            row.put("sameSide", Decision.OPEN.equals(d.decision()) && d.side() == side);
-            row.put("realPnl", realPnl(content.path("positions").path(rp.index())));
-        }
-    }
-
-    private static Double realPnl(JsonNode position) {
-        double total = 0;
-        boolean any = false;
-        for (JsonNode exit : position.path("exits")) {
-            if (exit.path("pnl").isNumber()) {
-                total += exit.get("pnl").doubleValue();
-                any = true;
-            }
-        }
-        return any ? total : null;
     }
 }

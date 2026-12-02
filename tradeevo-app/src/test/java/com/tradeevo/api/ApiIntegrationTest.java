@@ -43,6 +43,7 @@ class ApiIntegrationTest {
         storeDir = Files.createTempDirectory("tradeevo-store");
         registry.add("tradeevo.store-dir", storeDir::toString);
         registry.add("tradeevo.data-dir", () -> AppTestSupport.EXAMPLE_DATA_DIR.toAbsolutePath().toString());
+        registry.add("tradeevo.pricing-file", () -> AppTestSupport.PRICING_FILE.toAbsolutePath().toString());
     }
 
     @Autowired
@@ -161,6 +162,28 @@ class ApiIntegrationTest {
                 .andExpect(jsonPath("$.metrics.signals").value(1));
 
         assertThat(countRuns()).isEqualTo(runsBefore);
+    }
+
+    private ObjectNode odteConfigAt(String asOf) throws IOException {
+        ObjectNode config = (ObjectNode) mapper.readTree(AppTestSupport.STRATEGIES.resolve("odte-spx-credit-spread")
+                .resolve("odte-spx-credit-spread.json").toFile());
+        config.remove("version"); // an inline strategy carries no stored version
+        ((ObjectNode) config.get("settings")).put("asOf", asOf);
+        return config;
+    }
+
+    @Test
+    void realTimePositionsTypeIsChecked() throws Exception {
+        String day = "{\"timestamp\": \"2026-04-02 11:30 ET\", \"market_data\": {}, \"positions\": %s}";
+        postJson("/api/evaluations", "{\"strategy\": " + odteConfigAt("11:30") + ", \"data\": "
+                + String.format(day, "{\"optionType\": \"PUT\"}") + "}")
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.status").value("FAILED"))
+                .andExpect(jsonPath("$.error", containsString("positions: must be an array")));
+        postJson("/api/evaluations", "{\"strategy\": " + odteConfigAt("11:30") + ", \"data\": "
+                + String.format(day, "[]") + "}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("COMPLETED"));
     }
 
     @Test

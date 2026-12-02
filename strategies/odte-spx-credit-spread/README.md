@@ -37,8 +37,11 @@ evaluation time is the later of two values, the latest candle time plus 5 minute
 and the result carries a warning. Taking the later one means a feed that stopped early shows as `STALE`. Neither
 choice can detect both feeds stalling together, which only `asOf` can.
 
-The position and the entry count are taken as of T. A position counts as open at T if it was entered at or before
-T and still had contracts open then: its open quantity now, plus any exits after T. The `exitTime` values end in
+Real time knows only whether a position is open at T (user, 2026-12-02). With one open it advises HOLD or CLOSE;
+without one it evaluates the entry, and the user decides whether to open. There is no daily entry count in real time.
+A position counts as open at T if it was entered at or before T and still had contracts open then: its open quantity
+now, plus any exits after T. `positions` missing, null or `[]` means no position; any other type is an error (the
+request fails, HTTP 422). The `exitTime` values end in
 `Z`, but they are New York time and are read that way.
 
 ## Input data
@@ -52,7 +55,7 @@ reads:
 | `market_data.other_indexes_history[]` | VIX and NYSE ADD snapshots, about every 5 minutes |
 | `market_summary.gex_data` | `call_wall`, `put_wall`, `gamma_regime` |
 | `market_summary.timestamp` | Decides whether the GEX data was available at the evaluation time |
-| `positions[]` | Real-time mode only: the position open at T (from `entryTime`, `quantityRemaining` and `exits[]`) and today's entry count. In a backtest it is used only for the comparison report |
+| `positions[]` | Real-time mode only: the position open at T (from `entryTime`, `quantityRemaining` and `exits[]`). The backtest does not read it (real trades are ignored) |
 
 `daily_stats` is never used, because it is written after the close.
 
@@ -87,6 +90,15 @@ From the collector's code (`0DTE-Copilot`: `server/src/services/marketData.ts`, 
   open is then not the session open (0 of 77 days equal `daily_stats.o`).
 - **VWAP** is cumulative from the first kept candle, with SPY volume. On days without the 09:30 candle it starts at
   09:35.
+
+**Data policy (user, 2026-12-02).** The current data format is accepted as it is, and unreasonable data is
+ignored rather than repaired:
+- Without a 09:30 candle, the 09:35 candle is the first candle (`spxOpen`, `emDay` and the day's extremes start
+  there).
+- A rejected VIX point (see "VIX validation") is skipped. The latest accepted point is used, which is normally the one
+  5 minutes earlier, and it turns STALE after `maxVixAgeMinutes`.
+
+No collector change is planned (D013).
 
 **Freshness.** Each required input records when its value was produced. A value older than
 `maxSpxAgeMinutes`, `maxVixAgeMinutes` or `maxAddAgeMinutes` (default 10) is `STALE`. Every input has one of
@@ -343,10 +355,9 @@ Unknown settings keys are rejected.
 - The assumptions: pricing parameters, slippage, commission unit and data-timing rules.
 - The trace, when enabled.
 
-**Real-trade comparison:** each real trade in the files is evaluated at its actual entry minute, as if no
-position were open. The report shows the strategy's scores and suggestion, whether it agrees with the user's
-side, and the ratio of the model price to the real fill. This comparison is a report only; it never affects the
-backtest.
+**Real trades** are ignored by the backtest (user, 2026-12-02): `positions` is not parsed, and there is no
+real-trade comparison. Runs before this change carry `details.realTrades` and 20 extra rule evaluations in
+`ruleStats`; the decisions, trades and P&L are the same.
 
 **Real-time result:** `OPEN`, `NO_TRADE`, `HOLD` or `CLOSE`, with the reason, side, strikes, estimated credit and
 delta, both scores, each score item, the data quality and warnings. With an open position, it also gives the
@@ -394,8 +405,8 @@ These are diagnostics on model prices, not real P&L.
 
 ## Known limitations
 
-- **Model prices run high for April–July.** On the user's real trades, the model price is about 1.7× the real
-  fill, and the model's short-leg delta is higher than the user's (about 0.20 versus 0.10). P&L figures are only
+- **Model prices run high for April–July.** On the user's real trades (measured before 2026-12-02; the comparison
+  is no longer computed), the model price is about 1.7× the real fill, and the model's short-leg delta is higher than the user's (about 0.20 versus 0.10). P&L figures are only
   useful for comparing versions until the model is recalibrated.
 - **Credits are small at delta 0.10.** The median model credit is about 0.64, so `minCredit` 0.75 is only a
   warning.
