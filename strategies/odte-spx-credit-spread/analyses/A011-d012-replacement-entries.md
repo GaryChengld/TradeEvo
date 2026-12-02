@@ -289,4 +289,12 @@ tests (all pass). No further findings.
 
 ### Human Decision
 
-PENDING
+**APPROVED** (user, 2026-12-01); final recommendation KEEP_CURRENT:
+
+1. Version 3 remains the official baseline.
+2. D012 is accepted as an observational finding: across all six candidate arms and both periods, replacement
+   entries more often finished closer to the short strike at 60 minutes. All seven mechanism contrasts were
+   inconclusive. D012 is closed without advancing a strategy change or a delay-based hypothesis to validation.
+3. E008: DEFERRED as a lower research priority; its merits remain open.
+4. D010: APPROVED FOR DESIGN as the next research step. A realized-volatility research plan against version 3 is
+   prepared and submitted for review before execution. Data after 2026-11-24 is preserved for validation.
