@@ -109,6 +109,37 @@ Five tasks; Task 5 waits for the user's commit.
   - **Horizon and measures of S** on a development-only copy of the run (`d005.development_run`). The reference copy
     is used only past the reference gate.
 
+**Rulings during implementation:**
+- **Side match.** The OPEN trace rows give the side in `row.side` (CALL or PUT); `candidate.direction` is
+  BEAR_CALL or BULL_PUT. S parity therefore matches trades on (date, entry time, `row.side`). The first fixture
+  assumed the direction field and passed; it was corrected to the real format, failed, and then the code was
+  fixed.
+- **After the final review** (no critical issues; all findings taken except where noted):
+  - **Reference parity failure.** A failure of S's reference parity is now a failed check, not a research outcome:
+    exit 1, the problems are listed, and no tables are printed.
+  - **D012 loader.** `d12.load_candles` is wrapped with the read guard and `READ_DATES` for the whole of `analyse`.
+  - **S parity additions.** S parity also checks `entryPrice` at the trade's `spxAtEntry`/`vixAtEntry`, the basis of
+    `creditS`. A missing `facts.spx`/`vix` at the entry step is reported, not skipped.
+  - **New tests.** The multiplier clip (VIX 14) and σ = 0 (ivMultiplier 0). Both passed on their first run, so they
+    pin behaviour that was already correct.
+  - **Labels.**
+    - The trade count and the number of draws come from the data.
+    - The threshold return is "development only".
+    - The null credit table states that its percentiles are nearest-rank.
+    - The unused `statistics` import is removed.
+  - **Not changed:** fractions of a second in time texts are dropped (`d12._seconds`), as in D015. This is now
+    documented; version 3 times are whole steps.
+- **Before commit** (user review):
+  - **Descriptives.** The report adds, for S and W, values that are not criteria:
+    - initial distance (points, entry EM);
+    - minimum distance on complete paths (points, EM);
+    - short |delta|;
+    - near-strike bars on complete paths;
+    - the close's observable and excluded counts;
+    - the trades and the breach and near-60 set sizes per side.
+  - **Pricer parity count.** A row with candidates but no valid spx or vix is a failure, not a skip. The number of
+    candidates actually checked is part of the expected values (19,878).
+
 ## Review Focus
 
 - A trade whose 60-minute value exists under S but whose breach set differs under W: impossible by construction,
