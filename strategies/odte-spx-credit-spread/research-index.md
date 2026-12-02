@@ -161,6 +161,23 @@ preserved), reviewed before implementation. D013 approved for design as a parall
 corrections first). E008, E002 and E006 stay deferred; D010 closed; D012 observational; pricing research waits for
 real quotes; quote collection continues.
 
+## Research tasks (M)
+
+User request of 2026-12-02:
+- version 3 stays the official baseline;
+- the existing raw data and the current simulated pricing model are used;
+- data-quality corrections are handled separately;
+- neither v3 nor the pricing model is changed, and no new raw-data parameters are needed;
+- exploration uses development data only, and data after 2026-11-24 is preserved;
+- findings, evidence, limitations and rejected hypotheses are saved for future sessions;
+- previously rejected experiments are not repeated without new evidence.
+
+| ID | Question | Status |
+|---|---|---|
+| [M001](research/M001-strategy-edge-validation.md) | Strategy edge validation: does v3 beat simple benchmarks (random direction, VWAP-only direction, random or first entry time, trading every day) at direction, timing and no-trade, judged on price-path outcomes before simulated P&L | **APPROVED for an implementation plan** (second review, 2026-12-02; revision 2: data-eligible vs side-tradable, preview reads candle validity only through guarded loaders, the earliest locked step vs the first data-eligible step, d60 ≤ 1.0 EM60 confirmed as a pre-set exploratory threshold); plan `docs/superpowers/plans/2026-12-02-m001-strategy-edge.md`. Revision 1 after the first review (2026-12-02): B uses an exact 60-minute observation on a fixed EM60 scale, with times locked per day; C's primary benchmark is 10:30 on all days; one VWAP tie rule, and the fill check applies to benchmarks; conclusions narrowed, with INSUFFICIENT defined; the development guard is tested at both candle loaders. Entry-time facts: v3's side equals the VWAP side on 62 of 69 development entries; 57 entries in the 10:xx hour; 15 eligible days without a trade |
+| M002 | Independent feature effectiveness: the predictive value of SPX, VWAP, VIX, ADD, TICK and gamma, current values and recent changes; direction vs adverse-move risk; information and redundancy | Not started; priority reassessed after M001 |
+| M003 | Market behaviour patterns: trend continuation, exhaustion, and divergence between SPX, VIX and breadth; hypotheses for entry signals or a new structure | Not started; based on M001 and M002 |
+
 ## Data collection (outside TradeEvo)
 
 - **Real option quotes (approved 2026-12-01, A006, D011).** Collect bid/ask quotes of the spread (both legs)
