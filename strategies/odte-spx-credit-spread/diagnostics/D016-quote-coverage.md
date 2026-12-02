@@ -1,7 +1,9 @@
 # D016 — Real-quote coverage: acceptance design for pricing research (D003, D011)
 
-- Status: DRAFT, revision 2, kept as a design draft (user, 2026-12-02). Design only; nothing is implemented or
-  computed. Pending: the quote source, how targets are generated, and the separate pricing-research dates.
+- Status: **ON HOLD** (user, 2026-12-02). There is no API for option quotes, so pricing continues with the model
+  (the engine's Black-Scholes pricer). The design stays a DRAFT, revision 2, and resumes only when a quote source
+  exists. Nothing is implemented or computed. Pending at that point: the quote source, how targets are generated,
+  and the separate pricing-research dates.
   - Already settled: the denominator comes from an independent target list; the reserve stays sealed; the
     thresholds stay a draft.
   - Revision 1 adds:
