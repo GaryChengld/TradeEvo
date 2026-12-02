@@ -139,4 +139,41 @@ cannot be answered at the fixed minimums with the data up to 2026-11-24.
 
 ### Human Decision
 
-PENDING
+**APPROVED** (user, 2026-12-02); final recommendation KEEP_CURRENT_AND_INVESTIGATE_STRIKE_SELECTION:
+
+1. **A013 is approved; the findings and the predefined classification are accepted.**
+   - D005 stage A: INCONCLUSIVE. K1-gap, K1-range and K1-vix: INCONCLUSIVE. K2-call and K2-put: INSUFFICIENT.
+   - No candidate advances. E013 remains undefined and is not implemented.
+   - Version 3 remains the official baseline.
+   - The predefined acceptance criteria are not lowered, no alternative cuts are searched, and the reference
+     period is not reopened to rescue any candidate. The complete research results are preserved.
+   - The result does not establish that market regime is irrelevant, and it does not explain the original period
+     dependence identified by D005.
+2. **Next strategy research: strike selection, APPROVED FOR DESIGN.** The priority shifts from entry filtering to
+   short-strike selection: the limitations and possible improvements of the delta-based selection, considering
+   delta-based, expected-move-based and wall-aware selection as research directions (not three approved
+   candidates). One focused, testable candidate design, against version 3:
+   - isolate strike selection first by preserving version 3's entry times and directions in the diagnostic
+     comparison, and preserve the spread width;
+   - no broad delta or distance parameter search;
+   - report the initial strike distance in points and EM, the short delta and estimated entry credit, breach
+     rates, near-strike exposure and closing ITM rates;
+   - distinguish mechanical improvements from genuine improvements in risk selection, and account for the
+     trade-off between strike distance and credit and for changes in wall scoring caused by different strike
+     placement;
+   - evaluate the complete strategy separately if the strike selection changes entry eligibility, direction or
+     timing; simulated profitability is secondary;
+   - acceptance criteria defined before testing; genuinely unseen validation data preserved.
+   - A lower breach rate obtained merely by selecting more distant strikes is not sufficient evidence of an
+     improved trading strategy. The design is submitted for strategy review before implementation.
+3. **D013 data-quality fix: APPROVED FOR DESIGN as a parallel engineering task.** Collector-side corrections are
+   prioritized: D013a session-open handling, D013b market-summary as-of integrity, D013c previous-close
+   discrepancies, D013d a reliable trading calendar. Historical raw data is preserved. The impact on the facts and
+   rules used by version 3 is assessed. The official baseline is not silently modified, and data corrections are
+   not mixed with strategy changes: any correction that affects strategy decisions needs separate regression
+   testing and approval. If parallel work is not possible, the collector corrections come first.
+4. **Deferred research:** E008 deferred, not rejected; E002 and E006 deferred; D010 closed for the current cycle;
+   D012 an observational finding; pricing research waits for sufficient real option quote data. Real option quote
+   collection continues.
+5. **Records:** A013, the research index, the lessons, the D005 status and the D013 engineering status are
+   updated. The validation reserve stays untouched.

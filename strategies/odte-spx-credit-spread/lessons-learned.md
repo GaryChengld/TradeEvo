@@ -81,3 +81,15 @@ Short, durable lessons from the research. Each one names where it came from.
   10:00, version 3's main entry time, so any condition on it could not touch most entries. (D010, A012)
 - **Wider swings are not drift.** RV/IV related to how far SPX travelled within the session, not to where it stood
   30–120 minutes later or at the close. Name the outcome a mechanism should move before testing it. (D010, A012)
+- **Count coverage on the facts, not on their inputs.** D005's first coverage table counted raw inputs and
+  overstated the facts available at 10:00; a missing trace row or `emDay` removes a fact even when the raw file has
+  everything else. Recount in the form the rule will see it. (D005 reviews, A013)
+- **Check that an input is as of the decision time.** Six market summaries were stamped after 10:00 or on another
+  date, and 77 of 148 files had no 09:30 candle. Verify timestamps and sources before calling a fact "known at
+  10:00". (D005, D013)
+- **A two-condition rule thins the sample fast.** K2 combined a gap with an opening move at tercile cuts and was
+  left with 10–16 dates and 5 trades per side, below the fixed minimums before any outcome was read. Check the
+  binding counts of a conjunction in the design. (D005, A013)
+- **A consistent direction below the fixed strength is not a finding.** The previous day's range pointed the
+  expected way on every measure but reached 1.70× against the 2× fixed in advance, on 9 against 10 breaches. Record
+  it, do not lower the bar, and do not open held-out data to rescue it. (A013)
