@@ -56,7 +56,7 @@ One record per option leg per capture:
 | `right`, `strike` | C or P; strike in index points |
 | `bid`, `ask` | Prices; sizes optional |
 | `source` | Data source and its version |
-| `targetId` | The target it was captured for (below) |
+| `targetId` | The target it was captured for. **Optional:** under option A (a cached chain) quotes are kept by contract and time before any target exists, and are linked to targets only by matching |
 
 The quotes live in their own dataset, for example `{data}/quotes/{yyyy-MM-dd}.json`, beside `rawdata` and not
 inside it. Nothing in the raw files or the engine changes.
@@ -93,7 +93,14 @@ Every expected slot is in the denominator whatever the target files contain. A s
 | `side missing` | The list has the step but not this side | Missing |
 | `candidate unavailable` | The rule could not produce a spread (for example, no valid candidate at the lock time) | Missing; reason recorded |
 | `registered late` | The target was registered after its deadline (below) | Missing |
-| `duplicate` | More than one target for the slot | The first valid one fills the slot; the others are ignored and reported |
+**Duplicates are an exception reported apart, not a status.** When a slot has more than one target, the first valid
+one fills it, and the slot counts once: matched if that target matched, otherwise missing. The extra targets are
+listed as anomalies.
+
+A slot still counts as exactly one missing in each of these cases:
+- the whole step was never registered;
+- only late registrations exist;
+- the holding target's link to its entry target is invalid.
 
 A target outside every slot (an unscheduled step or date) is ignored and reported. A holding target is valid only
 when it is linked by `entryTargetId` to the entry target of the same slot and the same spread.
@@ -104,10 +111,18 @@ captured. Which option applies depends on what the source can deliver:
   at T: the call and put candidate that real-time evaluation reports at T, with the delta rule and 10-point width.
   It is registered by T + 60 s. The leg quotes are then taken from the chain as it was visible at T. The target
   records `decidedAt` = T.
+  - The real-time result at T (its `candidates` field) or the request record is kept as a snapshot. It proves that
+    the spread registered by T + 60 s is the one selected at T.
+  - Quotes are stored by contract and time without a `targetId`, and are linked to the target only by matching.
 - **B. The source can only subscribe to named contracts.** The spread is locked before T by a fixed rule: the
   real-time evaluation's candidate at the lock time L = T − 5 min. It is registered by L + 60 s, and the
   subscription runs from then on. Quotes are still matched at T. The target records `lockedAt` = L, and the gap
   between the locked strike and the candidate at T is reported, not used.
+  - The 10:00 target is locked at 09:55. The engine produces candidates before its entry-window check and returns
+    them in the real-time result's `candidates`, so this works mechanically.
+  - B is usable only if the sample shows two things: valid SPX and VIX at 09:55, and both legs' quotes arriving
+    before T after subscribing.
+  - A candidate that cannot be produced at L still counts in its slot (`candidate unavailable`).
 
 The candidate is taken whether or not the strategy would enter, so the targets depend on no decision or outcome.
 
@@ -195,7 +210,10 @@ matched **and** their linked entry target matched)
 - **Reported beside H2 and H3 (before they are frozen): the de-duplicated holding steps.** The same spread can be
   chosen at several entry steps of a day, and then its holding windows share the same quotes. The report counts
   the distinct (date, short contract, long contract, step) observations within covered positions, next to the
-  raw step counts. Whether H2 and H3 should count the de-duplicated steps is decided when they are frozen.
+  raw step counts.
+  - **User preference (2026-12-02, to confirm at freezing):** H2 and H3 use the de-duplicated steps as their
+    minimum sample, because holding windows that share one quote add no valuation observation.
+  - H1 and H5 keep measuring coverage over the pre-declared holding targets.
 
 **Why these sizes.** D003's 20 real fills gave model/real ratios from 0.20 to 2.46. A median and a spread of the
 error per side need several dozen observations at least, and the holding error needs them across the day.
@@ -252,3 +270,18 @@ error per side need several dozen observations at least, and the holding error n
 | 2 | The denominator must cover partial gaps | Expected slots per date, step and side from the schedule (10 entry, 10 holding, 450 holding steps on a normal day; early closes fixed in advance); slot statuses for a missing side, an unavailable candidate, late registration and duplicates |
 | 3 | Missing-reason order, historical variant, locked quotes | `no quote in window` before `captured after T`; the historical variant drops only `captureTime ≤ T` and keeps the 60 s age; locked quotes (bid = ask) invalid again, since revision 1's ask ≥ bid was an unintended change |
 | — | Shared holding quotes | De-duplicated holding steps reported beside H2/H3 before they are frozen |
+
+## To confirm with the source sample, before finalizing (user, 2026-12-02)
+
+1. **Option A:**
+   - quote records may have no `targetId`; quotes are kept by contract and time and linked by matching;
+   - the T-time candidate snapshot or request record is kept, to verify the registration by T + 60 s.
+2. **Option B:**
+   - the 10:00 target is locked at 09:55;
+   - it is usable only with valid SPX and VIX at 09:55 and both legs' quotes arriving before T;
+   - a missing candidate still counts in its slot.
+3. **Duplicates** are an anomaly reported apart. A slot whose first valid target matched counts once as a success.
+   A step never registered, a step with only late registrations, or an invalid holding link counts once as missing.
+
+Also recorded: H2 and H3 will most likely use de-duplicated steps; H1 and H5 measure coverage over the declared
+holding targets. The thresholds stay a draft.
