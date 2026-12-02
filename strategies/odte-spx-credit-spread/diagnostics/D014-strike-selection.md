@@ -1,7 +1,9 @@
 # D014 — Short-strike selection: research and candidate design
 
-- Status: DRAFT, revision 1, after the strategy review of 2026-12-02 ("revise, then implement stage A"). Not
-  executed.
+- Status: **Stage A APPROVED FOR IMPLEMENTATION** (user, 2026-12-02, revision 1 after the re-review: v3's wall
+  grouping kept, ties beyond, no spot boundary). Two clarifications were added before the first score: the
+  reference gate also covers S's reference parity, and the wording of points vs credit. Stages B and C go to E014's
+  own design review. Not executed.
 - Baseline (2026-12-02): the v3 diagnostic baseline `20261202-184054-98cce0f1` (D015). Stage A's breach outcomes use
   the corrected horizon window (the bars that start at or after entry) through the D010 port at commit `1335c26`.
   The design-stage findings below use entry-time values only, so they are the same on either run.
@@ -21,8 +23,12 @@ at most 0.10. The long leg is 10 points further. Can strike placement be improve
 **selection of risk**, not just more distance?
 
 A farther strike always breaches less and earns less credit. So a lower breach rate obtained by moving strikes
-out is **mechanical** and is not accepted as evidence. A **genuine** improvement places the same amount of
-distance (and credit) where it lowers risk more.
+out is **mechanical** and is not accepted as evidence. A **genuine** improvement places the same total shift in
+points where it lowers risk more than a random placement does:
+- the null keeps, in each period and side, the same number of +5 and −5 point moves (B1);
+- W must also keep at least 95 % of version 3's total model credit (B2).
+
+Credit is a floor, not something matched.
 
 ## How version 3's strike selection works today
 
@@ -166,8 +172,12 @@ group.
 - **B3. Each side:** M(W) ≤ M(S) for calls and for puts separately.
 - **B4. Close:** ITM-at-close count of W ≤ version 3's.
 
-**Reference check.** It runs only if development is SUPPORTED, with the frozen rule and no recalibration. The
-reference results of W and of the null are computed only then.
+**Reference check.** It runs only if development is SUPPORTED **and** the reference threshold below is met, with the
+frozen rule and no recalibration. Only then are any reference outcomes computed:
+- W's and the null's reference results;
+- the parity check of S's reference outcomes (breach, 60-minute distance, close) against the engine's trades.
+
+Before that, the preview and the checks use reference entry data only: groups, quotes and credit.
 - **One W, both sides together.** The threshold is at least 6 reference trades in each combined group (inside,
   beyond). On this sample that is 7 and 35, so it passes.
 - **Per side:** CALL 6/9, PUT 1/26. The per-side results are reported as descriptive evidence only. PUT's single
@@ -185,6 +195,14 @@ reference results of W and of the null are computed only then.
 - W tradability: every W credit minus slippage > 0. On this sample the smallest is 0.238, so all are tradable.
 
 ## Stage B — the candidate (E014, version 14; only if stage A passes)
+
+Stages B and C are outlined here. Their details belong to E014's own design review. Two points are fixed now:
+- **Entry comparison.** Both modes of `compare-diagnostic-runs.py` reject the strike and fill differences E014 is
+  meant to have. E014 therefore needs its own check of the entry set: every entry date, time and side, and the
+  expected W strike of each one.
+- **Stage C entry set.** Before stage C is scored, it must check that the E014 and version 3 entry sets are the
+  same. The verdict for a mismatch is fixed in E014's design before any unseen data is read. On unseen data a W can
+  still be untradable (price − slippage ≤ 0).
 
 - **Engine change:** a `strikeMode` setting with the value `wallShift`. Scoring still uses the delta strike; only
   the traded strike is shifted. No other setting changes.
@@ -228,7 +246,8 @@ reference results of W and of the null are computed only then.
 - **Checks:**
   - pricer and delta parity on the trace candidates;
   - the port reproduces version 3's strike and credit for all 111 trades;
-  - horizon and measures parity;
+  - horizon and measures parity of S: on development trades in the main run; on reference trades only when the
+    reference check is reached (development SUPPORTED and the combined threshold met);
   - no read after 2026-11-24;
   - binding counts equal the values in this design.
   If a check fails, the script exits 1 and prints no tables.
@@ -283,3 +302,14 @@ trades' groups on entry data and found the same counts as this design.
 | 3 | The reference threshold of 6 can be read per side or combined | Yes (combined 7 / 35; per side CALL 6/9, PUT 1/26) | Frozen: one W, both sides combined; per-side results descriptive; the preview prints whether the threshold is met; reference results only after development SUPPORTED |
 | 4 | Scoring on S does not guarantee identical entries: `Evaluator.java:127` requires price − slippage > 0 | Yes (slippage 0.05; smallest W credit − slippage 0.238 on this sample) | Stage B checks tradability on W and replays the entries; an untradable W is listed and not entered, which fails criterion 1 |
 | 5 | M's missing handling and Stage C's counting need executable rules | Yes | Double counting stated; one strike-independent observable set per component for S, W and the null; Stage C observable = both components; an empty denominator gives INSUFFICIENT |
+
+## Re-review (2026-12-02) — decision and clarifications
+
+- Kept: version 3's wall grouping, with ties counted as beyond and no spot boundary. Far-side walls and ties stay
+  counted separately. Stage A is approved for an implementation plan, with no further strategy review.
+- **Clarification 1.** The reference gate (development SUPPORTED and at least 6 per combined group) also governs S's
+  reference parity check (breach, 60-minute distance, close). Before the gate, only reference entry data is used.
+- **Clarification 2.** The Question section now matches B1 and B2: the null keeps the ± 5-point move counts per
+  period and side, and W must keep at least 95 % of version 3's total model credit.
+- Stages B and C are left to E014's design review. The entry-set check (the comparison modes reject the intended
+  strike differences) and stage C's entry-set verdict are noted under Stage B.
