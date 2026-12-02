@@ -16,6 +16,16 @@ It is version 3 unchanged, with the corrected horizon window: decisions, trades 
 `20261201-032900-a25a579d`, and only the horizon fields differ. Approved by the user on 2026-12-02. Later research
 uses it. The run `20261201-032900-a25a579d` stays the reference for reproducing A005 and the existing analyses.
 
+**Real trades ignored (2026-12-02, user decision; commit `e9216e3`).** The backtest no longer reads `positions`.
+Real time uses only the open position (HOLD/CLOSE when open, entry evaluation otherwise) and has no daily entry
+count. Regression run `20261202-210902-c99677c4` (clean engine commit `eee1d80`) against the D015 baseline:
+`compare-diagnostic-runs.py --mode real-trades` PASS.
+- Unchanged: every decision, trade, fact, rule result and metric.
+- `details.realTrades` is gone, and its 20 extra rule evaluations are gone from `ruleStats` (now equal to the trace
+  counts, 11 rules). The 9 UNKNOWN warnings are regenerated, and the other warnings are unchanged.
+
+The D015 baseline stays the v3 diagnostic baseline unless the user decides otherwise.
+
 ## Analyses
 
 | ID | Date | Strategy version | Run | Recommendation | Human decision |
