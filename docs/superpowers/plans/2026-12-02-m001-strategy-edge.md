@@ -80,6 +80,19 @@ implementation plan 2026-12-02).
    - M per trade is computed only on trades where both components are observable.
    - The breach rate, the near-60 rate and the ITM-at-close rate each show their own denominator.
 
+**Rulings during implementation:**
+- **Report keys.** The preview counts are stored as `previewCounts`, separate from the `preview` mode flag. They
+  shared one key, and removing the counts after a failed check also removed the flag.
+- **Final review** (no critical or important issues). All minors were taken except one test:
+  - D statuses count "traded, breach missing" and "traded, near-60 missing";
+  - the preview counts B steps excluded because v3's side is untradable;
+  - C is classified with the actual traded count;
+  - the reference-rows test now also watches `observation60`, `d10._unit` and both parity functions, all of which
+    must receive development dates only.
+  - **Not taken: a C test for "near-60 not observable".** That status is unreachable at 10:30 while the horizon check
+    passes, because the 60-minute reference candle lies inside the horizon. It is kept as a guard and documented
+    in the code.
+
 ## Review Focus
 
 - A trace row of a reference date in the run must never reach `_unit` (development copy first).
