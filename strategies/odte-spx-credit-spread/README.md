@@ -60,11 +60,33 @@ reads:
 
 At evaluation time T, the strategy may use only the following:
 
-- **Candles** with `t ≤ T − 5 min`. The files label candles inconsistently: some days start at 09:30 and some at
-  09:35. So `t` may be the start or the end of the bar, and this rule is safe either way.
+- **Candles** with `t ≤ T − 5 min`. A candle's `t` is the **start** of its 5-minute bar (confirmed 2026-12-02, see
+  "Timestamp conventions" below), so the bar labelled `t` is complete at `t + 5`. The rule therefore uses exactly the
+  bars complete by T: at 10:00 the last one is labelled 09:55 (09:55–10:00), whose close is the price at 10:00. Using
+  `t ≤ T` would look 5 minutes ahead.
 - **Intraday points** with `time ≤ T`. Points at or after 16:00 are ignored.
 - **GEX** only if `market_summary.timestamp` is on the file's date and at or before T. Otherwise the walls and
   gamma regime count as missing.
+
+### Timestamp conventions (confirmed 2026-12-02)
+
+From the collector's code (`0DTE-Copilot`: `server/src/services/marketData.ts`, `fetchSpxReplayData`;
+`tools/tv_feed.py`) and the archive 04-01..11-24:
+
+| Data | `t` / `time` means | Value |
+|---|---|---|
+| SPX `candles_5m` | Start of the 5-minute bar (Yahoo Finance bar time, written unchanged). `09:30` = 09:30–09:35; `15:55` = 15:55–16:00, the last real bar | OHLC of the bar; `v` is SPY volume |
+| SPX `16:00` candle | Not a 5-minute bar: the closing print after the close (tiny range, mostly volume 0) | Close = the day's close |
+| `other_indexes_history` (VIX, ADD, TICK) | Start of a 1-minute TradingView bar, polled every 5 minutes at :x0:10 | Close of that bar at the poll: the minute label and the actual capture differ by about 10 seconds |
+| `daily_stats.o` | The open of the Yahoo daily bar when that bar exists; otherwise the open of the first kept 5-minute bar; 0 when both are missing | Not a verified official open in every file: on a fallback day it equals the first kept bar's open (09:35 on days without the 09:30 bar) |
+
+- **Alignment.** A point at `time` X matches the SPX close of the candle labelled X − 5 (or the open of the candle
+  labelled X), not the candle labelled X, whose close is 5 minutes later. The engine's rules above align them.
+- **Missing opening bar.** On 77 of 148 days the 09:30 candle is absent: the collector drops a bar whose ^GSPC volume
+  is 0 or missing, so the first candle is 09:35–09:40. These days do not use another convention (D013a). The 09:35
+  open is then not the session open (0 of 77 days equal `daily_stats.o`).
+- **VWAP** is cumulative from the first kept candle, with SPY volume. On days without the 09:30 candle it starts at
+  09:35.
 
 **Freshness.** Each required input records when its value was produced. A value older than
 `maxSpxAgeMinutes`, `maxVixAgeMinutes` or `maxAddAgeMinutes` (default 10) is `STALE`. Every input has one of
@@ -171,11 +193,13 @@ the eligible entry steps and the actual entries, plus look-back exact/extended c
   candle 09:30) or 10:10 (first candle 09:35), and the opening range at 10:00 or 10:05. In version 2, 53.2% of
   trades opened at 10:00, so these facts are missing for many real entries. `notYetAvailable` separates this from
   data gaps. The opening range comes from the first six candles, not from the labels 09:30–09:55, because the first
-  candle is 09:30 on some days and 09:35 on others; this does not prove what period a candle covers.
-- **The candle timestamp convention is unconfirmed.** The horizon covers labels in `(entry, exitBy − 5]`. If a label
-  is the start time, the first 5 minutes after entry are left out; if it is the end time, the last 5 minutes before
-  `exitBy` are. Touch and distance values are therefore approximations. `horizonComplete` means "complete under this
-  label convention", not "observed every minute".
+  candle is 09:30 on some days and 09:35 on others. On the 09:35 days the opening bar is missing (D013a), so the
+  range there covers 09:35–10:05.
+- **The horizon leaves out the first 5 minutes after entry.** The horizon covers labels in `(entry, exitBy − 5]`.
+  Labels are bar start times (confirmed 2026-12-02), so the bar labelled `entry` (for example 10:00–10:05), which lies
+  wholly after entry, is left out of the touch, distance, MAE/MFE and near-strike values, and `horizonExpectedBars` is
+  one bar short. The end `exitBy − 5` is correct. A fix is proposed as D015. Until then, `horizonComplete` means
+  "complete from entry + 5 minutes", not "observed every minute".
 - **Incomplete horizons.** MAE, MFE, minimum distance and `nearShortBarCount` describe only the candles observed. No
   valid candle means null, never "did not touch". `nearShortBarCount` counts 5-minute candles; it is not time spent
   near the strike. Candles with non-positive or non-finite prices, `high < low` or a close outside the range are not
