@@ -1,0 +1,4106 @@
+{
+ "checks": [
+  [
+   "stage 1: the preview file is the approved one",
+   "PASS",
+   "SHA-256 matches"
+  ],
+  [
+   "stage 1: the approved preview has no hard stop",
+   "PASS",
+   "none"
+  ],
+  [
+   "stage 1: the 28 runs (one clean commit, configs, span, data hashes, seal)",
+   "PASS",
+   "28 runs"
+  ],
+  [
+   "stage 1: engine, build, configs and scripts at f162822, D015 and the candle files equal the preview's fingerprints",
+   "PASS",
+   "164 files, 146 candle files"
+  ],
+  [
+   "stage 1: the working tree that scores (scripts, configs, engine) equals the preview's fingerprints",
+   "PASS",
+   "the scoring code is the approved code"
+  ],
+  [
+   "stage 2: v3 (1,1) step parity with D015 (every field and fact; the four momentum facts against the candles)",
+   "PASS",
+   "10220 steps"
+  ],
+  [
+   "stage 3: module facts (1e-9), outputs and rule results equal Python on every step of A0-A5 (1,1)",
+   "PASS",
+   "6 traces"
+  ],
+  [
+   "stage 4: entry identities: each (1,1) equals the approved preview, each cell its (1,1)",
+   "PASS",
+   "28 runs"
+  ],
+  [
+   "stage 5: v3 trades equal D015's with P&L; unchanged days equal v3 in every cell",
+   "PASS",
+   "7 labels x 4 cells"
+  ]
+ ],
+ "commit": "f162822",
+ "dependence": {
+  "acf": [
+   -0.04026695376438259,
+   -0.04050016394962531,
+   -0.08890145850289197,
+   -0.009167521149956507,
+   0.10413720415272175
+  ],
+  "days": 146,
+  "varianceRatio5": 0.8281355604693209
+ },
+ "go": {
+  "conditions": {
+   "1": false,
+   "2": false,
+   "3": false,
+   "4": true
+  },
+  "go": false
+ },
+ "inputs": {
+  "preview": {
+   "path": "C:/Users/Gary/AppData/Local/Temp/claude/d95134acef11d317/3725793c-cf47-4af4-bcaf-ed79a19697e2/scratchpad/preview-f162822-blob.json",
+   "sha256": "f7738c280698604e9bbe1836efd8e37c20f32c7f2602e525463f32acceb6e092"
+  },
+  "runs": {
+   "A0:0.6-0.6": {
+    "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/20261203-213220-46ad77b0.json",
+    "runId": "20261203-213220-46ad77b0",
+    "sha256": "1b7dae7860208dcd7ef3dc6e463983c79a412802dd9afd08ede0d5a2ba7dd946"
+   },
+   "A0:0.6-1.0": {
+    "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/20261203-213230-715a852a.json",
+    "runId": "20261203-213230-715a852a",
+    "sha256": "eea8bd7a8bb304d079c16503e742500fe3ed43db07856689200f92daa4fed723"
+   },
+   "A0:1-1": {
+    "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/20261203-213208-4ea36938.json",
+    "runId": "20261203-213208-4ea36938",
+    "sha256": "4c1baae7ead464f76996099b0ee301711c089d5abfae065b6c90c9f7ac040dd8"
+   },
+   "A0:1.0-0.6": {
+    "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/20261203-213238-2cb8ac66.json",
+    "runId": "20261203-213238-2cb8ac66",
+    "sha256": "bc028ac581397f067487c2121e70c23d7fd324c9414fe6d581c0077d4a0719c1"
+   },
+   "A1:0.6-0.6": {
+    "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/20261203-213300-f9aad182.json",
+    "runId": "20261203-213300-f9aad182",
+    "sha256": "420c762f445853eb3a79bb767c6169c2033aab3bff136f7ef47b76826885bbc7"
+   },
+   "A1:0.6-1.0": {
+    "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/20261203-213311-da011f02.json",
+    "runId": "20261203-213311-da011f02",
+    "sha256": "e0eea2633d84506cf232f97bfdbff4bdf0fa18313552401a7e5fa12c304635c5"
+   },
+   "A1:1-1": {
+    "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/20261203-213248-01e63183.json",
+    "runId": "20261203-213248-01e63183",
+    "sha256": "f7c49ca4b0fcbdd0f6dbfd6bf98c19d2539f39f6bc093e77d99635ce0b144e4f"
+   },
+   "A1:1.0-0.6": {
+    "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/20261203-213323-d858e48a.json",
+    "runId": "20261203-213323-d858e48a",
+    "sha256": "a059d1ef0ba0de2f6545c884a507f61e800f24855387fc601c1374403789ab8d"
+   },
+   "A2:0.6-0.6": {
+    "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/20261203-213345-6da3a045.json",
+    "runId": "20261203-213345-6da3a045",
+    "sha256": "4b38a8686aefedd74081c43e0a0213193968b75b775d9d2ead32e4e76b9ad9c4"
+   },
+   "A2:0.6-1.0": {
+    "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/20261203-213353-c23a0b1d.json",
+    "runId": "20261203-213353-c23a0b1d",
+    "sha256": "7fb36fe932c1a9772bcfcd4a5519e03e013b448c8d8fdc78a73d3c81a6dc4be6"
+   },
+   "A2:1-1": {
+    "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/20261203-213332-e928a681.json",
+    "runId": "20261203-213332-e928a681",
+    "sha256": "79eb609c30b06ded4e6de203fdfbf3deaea09e897c197f199051bacab13ae08f"
+   },
+   "A2:1.0-0.6": {
+    "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/20261203-213403-9987df41.json",
+    "runId": "20261203-213403-9987df41",
+    "sha256": "0f7acd1a73779953a4473e792c073aac5c4c4b664580c034ef160976ee3d17a7"
+   },
+   "A3:0.6-0.6": {
+    "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/20261203-213432-75611760.json",
+    "runId": "20261203-213432-75611760",
+    "sha256": "7ab91bc84405aebcbe841659e85c1245b3321d2ffa237818831d963e2de023d9"
+   },
+   "A3:0.6-1.0": {
+    "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/20261203-213441-ee4a3faa.json",
+    "runId": "20261203-213441-ee4a3faa",
+    "sha256": "4ad223c8e1b428a6443b7435c9536946fd8fbb252425b0e5e04fb845e72e4c18"
+   },
+   "A3:1-1": {
+    "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/20261203-213417-b73387e5.json",
+    "runId": "20261203-213417-b73387e5",
+    "sha256": "973ef6c3e9954f2322e1abc331af20c809ee3c00f2fc361a9c4b1135da78ad69"
+   },
+   "A3:1.0-0.6": {
+    "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/20261203-213449-258368fa.json",
+    "runId": "20261203-213449-258368fa",
+    "sha256": "a2cba90450345562a83056457fe5758184800c2b0bc97797f51eeded8c3ae1f7"
+   },
+   "A4:0.6-0.6": {
+    "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/20261203-213508-ed214035.json",
+    "runId": "20261203-213508-ed214035",
+    "sha256": "89032ff3711fb37e9931f841a17087920df5f3e592f4c0db7bab6ce013aa8da6"
+   },
+   "A4:0.6-1.0": {
+    "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/20261203-213517-779ec904.json",
+    "runId": "20261203-213517-779ec904",
+    "sha256": "0e30f649dbfd273be1574653dd7475e92a9f6f3f864f5592ed064a96ac5f5fab"
+   },
+   "A4:1-1": {
+    "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/20261203-213457-1fb35321.json",
+    "runId": "20261203-213457-1fb35321",
+    "sha256": "a060a9d1f65df88e56bdbd8eb35b86e0b4638f55dce891e3faa70aff5bed877d"
+   },
+   "A4:1.0-0.6": {
+    "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/20261203-213525-a1b1cf41.json",
+    "runId": "20261203-213525-a1b1cf41",
+    "sha256": "ee669e8eb3a52b685ecc1a1bcf63a2c70c64374c7a7841fa358dfe49ab058852"
+   },
+   "A5:0.6-0.6": {
+    "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/20261203-213551-dd5791ba.json",
+    "runId": "20261203-213551-dd5791ba",
+    "sha256": "f95423b796a409f266f81ffc4d5648405e9102c77c6d139ccd8351004c1a6762"
+   },
+   "A5:0.6-1.0": {
+    "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/20261203-213600-c5038a6c.json",
+    "runId": "20261203-213600-c5038a6c",
+    "sha256": "cd04c4cd65ec4762730fc0e5abc6223b43970bc9cfdcab250616d6368f0a3385"
+   },
+   "A5:1-1": {
+    "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/20261203-213538-200e94b5.json",
+    "runId": "20261203-213538-200e94b5",
+    "sha256": "bc299b438c287a212eec96852a11a5ac978d8a1a82d8e8096907b7c5294679ea"
+   },
+   "A5:1.0-0.6": {
+    "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/20261203-213611-49ecf09a.json",
+    "runId": "20261203-213611-49ecf09a",
+    "sha256": "cf448075071a03deac170d0b347c6a386691285f95285d62572b6bb59a9cf838"
+   },
+   "v3:0.6-0.6": {
+    "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/20261203-213140-41b3b529.json",
+    "runId": "20261203-213140-41b3b529",
+    "sha256": "1a62a5e9ae99d409b186f3824f7fcd129bd124abe1df5d4843a6c022d7e1f2cb"
+   },
+   "v3:0.6-1.0": {
+    "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/20261203-213151-10780ed7.json",
+    "runId": "20261203-213151-10780ed7",
+    "sha256": "da86009a5bfe8faac5620c09a6b88de9832d8a653311930cf4db498d6e308fbf"
+   },
+   "v3:1-1": {
+    "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/20261203-213128-25417aa6.json",
+    "runId": "20261203-213128-25417aa6",
+    "sha256": "adff62db807db4666c855bf7c7d9cd9cae49a2e532b109b672d10a7924ab702b"
+   },
+   "v3:1.0-0.6": {
+    "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/20261203-213200-58749e63.json",
+    "runId": "20261203-213200-58749e63",
+    "sha256": "86e2937a5015821c04fbef77e9aa102e9d05628179fd48413702d33d76e6a1eb"
+   }
+  }
+ },
+ "ok": true,
+ "periods": {
+  "combined": {
+   "ablation": {
+    "A1": {
+     "mean": -0.295171860931951,
+     "median": 0.0,
+     "n": 146,
+     "sd": 4.365146894284673,
+     "unresolved": 0
+    },
+    "A2": {
+     "mean": 3.2857311011452013,
+     "median": 0.0,
+     "n": 146,
+     "sd": 39.244820176525565,
+     "unresolved": 0
+    },
+    "A3": {
+     "mean": -4.6434555795736925,
+     "median": -1.0333033624455368,
+     "n": 146,
+     "sd": 99.31116642460928,
+     "unresolved": 0
+    },
+    "A4": {
+     "mean": 1.6193109595273028,
+     "median": 0.0,
+     "n": 146,
+     "sd": 19.31019110587018,
+     "unresolved": 0
+    },
+    "A5": {
+     "mean": 0.6140643222853784,
+     "median": 0.0,
+     "n": 146,
+     "sd": 7.4197674369184226,
+     "unresolved": 0
+    }
+   },
+   "baseUnresolved": false,
+   "better": 43,
+   "byHour": {
+    "A0": {
+     "10": [
+      133,
+      -589.6220486585617
+     ]
+    },
+    "A1": {
+     "10": [
+      134,
+      -546.5269569624968
+     ]
+    },
+    "A2": {
+     "10": [
+      133,
+      -1069.3387894257612
+     ]
+    },
+    "A3": {
+     "10": [
+      133,
+      88.32246595919713
+     ]
+    },
+    "A4": {
+     "10": [
+      133,
+      -826.0414487495477
+     ]
+    },
+    "A5": {
+     "10": [
+      133,
+      -589.6220486585617
+     ],
+     "12": [
+      1,
+      -89.65339105366526
+     ]
+    },
+    "v3": {
+     "10": [
+      97,
+      612.8231851862262
+     ],
+     "11": [
+      4,
+      -17.91160317428379
+     ],
+     "12": [
+      7,
+      -200.74961677108806
+     ],
+     "13": [
+      1,
+      43.49371393242777
+     ],
+     "14": [
+      2,
+      -151.47819745755112
+     ]
+    }
+   },
+   "changedDays": {
+    "A0": 91,
+    "A1": 90,
+    "A2": 78,
+    "A3": 120,
+    "A4": 91,
+    "A5": 91
+   },
+   "criteria": {
+    "1": {
+     "detail": "net P&L E018 -589.62 vs v3 286.18",
+     "pass": false
+    },
+    "2": {
+     "detail": "E018 not below v3 in 1 resolved cell(s) of 4",
+     "pass": false
+    },
+    "3": {
+     "detail": "profit factor E018 0.859 vs v3 1.096",
+     "pass": false
+    },
+    "4": {
+     "detail": "max drawdown E018 1173.96 vs v3 1058.46",
+     "pass": false
+    },
+    "5": {
+     "detail": "expectancy E018 -4.43 vs v3 2.58",
+     "pass": false
+    },
+    "6": {
+     "detail": "trades E018 133 vs v3 111 (band 80-120 %)",
+     "pass": true
+    },
+    "7": {
+     "detail": "changed days 91: better 43, worse 48, ties 0",
+     "pass": false
+    },
+    "8": {
+     "detail": "near at 60 min: E018 28/133 (missing 0) vs v3 16/111 (missing 0)",
+     "pass": false
+    }
+   },
+   "d": {
+    "A0": {
+     "mean": -5.998626920371871,
+     "median": 0.0,
+     "n": 146,
+     "sd": 58.327540610783316,
+     "unresolved": 0
+    },
+    "A1": {
+     "mean": -5.70345505943992,
+     "median": 0.0,
+     "n": 146,
+     "sd": 58.31900189770332,
+     "unresolved": 0
+    },
+    "A2": {
+     "mean": -9.28435802151707,
+     "median": 0.0,
+     "n": 146,
+     "sd": 57.837028571451235,
+     "unresolved": 0
+    },
+    "A3": {
+     "mean": -1.355171340798178,
+     "median": 0.0,
+     "n": 146,
+     "sd": 83.76934803287807,
+     "unresolved": 0
+    },
+    "A4": {
+     "mean": -7.6179378798991735,
+     "median": 0.0,
+     "n": 146,
+     "sd": 61.554689955650716,
+     "unresolved": 0
+    },
+    "A5": {
+     "mean": -6.612691242657249,
+     "median": 0.0,
+     "n": 146,
+     "sd": 57.77296832257902,
+     "unresolved": 0
+    }
+   },
+   "decomposition": {
+    "A0": {
+     "0.6-0.6": {
+      "added": {
+       "days": 24,
+       "sum": -341.7826477530578
+      },
+      "removed": {
+       "days": 2,
+       "sum": 31.557669315514556
+      },
+      "replacement": {
+       "days": 65,
+       "sum": -267.0292805625827
+      }
+     },
+     "0.6-1.0": {
+      "added": {
+       "days": 24,
+       "sum": -866.8402018361278
+      },
+      "removed": {
+       "days": 2,
+       "sum": 90.37219383882247
+      },
+      "replacement": {
+       "days": 65,
+       "sum": -177.1543365561673
+      }
+     },
+     "1-1": {
+      "added": {
+       "days": 24,
+       "sum": -347.6672911610254
+      },
+      "removed": {
+       "days": 2,
+       "sum": 39.26278219252426
+      },
+      "replacement": {
+       "days": 65,
+       "sum": -567.395021405792
+      }
+     },
+     "1.0-0.6": {
+      "added": {
+       "days": 24,
+       "sum": 346.32640414462134
+      },
+      "removed": {
+       "days": 2,
+       "sum": -82.4110315102257
+      },
+      "replacement": {
+       "days": 65,
+       "sum": 3.015705988341189
+      }
+     }
+    },
+    "A1": {
+     "0.6-0.6": {
+      "added": {
+       "days": 24,
+       "sum": -347.5238201754742
+      },
+      "removed": {
+       "days": 1,
+       "sum": 58.3528951047174
+      },
+      "replacement": {
+       "days": 65,
+       "sum": -267.5590164092939
+      }
+     },
+     "0.6-1.0": {
+      "added": {
+       "days": 24,
+       "sum": -863.594255299125
+      },
+      "removed": {
+       "days": 1,
+       "sum": 114.10289849092807
+      },
+      "replacement": {
+       "days": 65,
+       "sum": -172.01611061847765
+      }
+     },
+     "1-1": {
+      "added": {
+       "days": 24,
+       "sum": -357.23591186505274
+      },
+      "removed": {
+       "days": 1,
+       "sum": 90.58815850786233
+      },
+      "replacement": {
+       "days": 65,
+       "sum": -566.0566853210379
+      }
+     },
+     "1.0-0.6": {
+      "added": {
+       "days": 24,
+       "sum": 482.08644536944365
+      },
+      "removed": {
+       "days": 1,
+       "sum": -38.019243860097156
+      },
+      "replacement": {
+       "days": 65,
+       "sum": 5.110011207811311
+      }
+     }
+    },
+    "A2": {
+     "0.6-0.6": {
+      "added": {
+       "days": 24,
+       "sum": -445.4251777086373
+      },
+      "removed": {
+       "days": 2,
+       "sum": 31.557669315514556
+      },
+      "replacement": {
+       "days": 52,
+       "sum": -354.7952289754351
+      }
+     },
+     "0.6-1.0": {
+      "added": {
+       "days": 24,
+       "sum": -932.1224919812443
+      },
+      "removed": {
+       "days": 2,
+       "sum": 90.37219383882247
+      },
+      "replacement": {
+       "days": 52,
+       "sum": -71.0497814076684
+      }
+     },
+     "1-1": {
+      "added": {
+       "days": 24,
+       "sum": -570.3000327971434
+      },
+      "removed": {
+       "days": 2,
+       "sum": 39.26278219252426
+      },
+      "replacement": {
+       "days": 52,
+       "sum": -824.4790205368732
+      }
+     },
+     "1.0-0.6": {
+      "added": {
+       "days": 24,
+       "sum": 483.33559471450377
+      },
+      "removed": {
+       "days": 2,
+       "sum": -82.4110315102257
+      },
+      "replacement": {
+       "days": 52,
+       "sum": 179.77220178463978
+      }
+     }
+    },
+    "A3": {
+     "0.6-0.6": {
+      "added": {
+       "days": 24,
+       "sum": 5.407507600545481
+      },
+      "removed": {
+       "days": 2,
+       "sum": 31.557669315514556
+      },
+      "replacement": {
+       "days": 94,
+       "sum": -34.79014041001412
+      }
+     },
+     "0.6-1.0": {
+      "added": {
+       "days": 24,
+       "sum": -707.1320661639902
+      },
+      "removed": {
+       "days": 2,
+       "sum": 90.37219383882247
+      },
+      "replacement": {
+       "days": 94,
+       "sum": 169.79299872196088
+      }
+     },
+     "1-1": {
+      "added": {
+       "days": 24,
+       "sum": 194.83729217029097
+      },
+      "removed": {
+       "days": 2,
+       "sum": 39.26278219252426
+      },
+      "replacement": {
+       "days": 94,
+       "sum": -431.9550901193492
+      }
+     },
+     "1.0-0.6": {
+      "added": {
+       "days": 24,
+       "sum": 831.2148138267665
+      },
+      "removed": {
+       "days": 2,
+       "sum": -82.4110315102257
+      },
+      "replacement": {
+       "days": 94,
+       "sum": 290.08509949429026
+      }
+     }
+    },
+    "A4": {
+     "0.6-0.6": {
+      "added": {
+       "days": 24,
+       "sum": -341.7826477530578
+      },
+      "removed": {
+       "days": 2,
+       "sum": 31.557669315514556
+      },
+      "replacement": {
+       "days": 65,
+       "sum": -334.06253597899547
+      }
+     },
+     "0.6-1.0": {
+      "added": {
+       "days": 24,
+       "sum": -866.8402018361278
+      },
+      "removed": {
+       "days": 2,
+       "sum": 90.37219383882247
+      },
+      "replacement": {
+       "days": 65,
+       "sum": -254.32416575043203
+      }
+     },
+     "1-1": {
+      "added": {
+       "days": 24,
+       "sum": -347.6672911610254
+      },
+      "removed": {
+       "days": 2,
+       "sum": 39.26278219252426
+      },
+      "replacement": {
+       "days": 65,
+       "sum": -803.8144214967782
+      }
+     },
+     "1.0-0.6": {
+      "added": {
+       "days": 24,
+       "sum": 346.32640414462134
+      },
+      "removed": {
+       "days": 2,
+       "sum": -82.4110315102257
+      },
+      "replacement": {
+       "days": 65,
+       "sum": -142.1586008867162
+      }
+     }
+    },
+    "A5": {
+     "0.6-0.6": {
+      "added": {
+       "days": 24,
+       "sum": -341.7826477530578
+      },
+      "removed": {
+       "days": 1,
+       "sum": -26.795225789202842
+      },
+      "replacement": {
+       "days": 66,
+       "sum": -266.46842009006446
+      }
+     },
+     "0.6-1.0": {
+      "added": {
+       "days": 24,
+       "sum": -866.8402018361278
+      },
+      "removed": {
+       "days": 1,
+       "sum": -23.7307046521056
+      },
+      "replacement": {
+       "days": 66,
+       "sum": -176.59347608364905
+      }
+     },
+     "1-1": {
+      "added": {
+       "days": 24,
+       "sum": -347.6672911610254
+      },
+      "removed": {
+       "days": 1,
+       "sum": -51.32537631533807
+      },
+      "replacement": {
+       "days": 66,
+       "sum": -566.460253951595
+      }
+     },
+     "1.0-0.6": {
+      "added": {
+       "days": 24,
+       "sum": 346.32640414462134
+      },
+      "removed": {
+       "days": 1,
+       "sum": -44.39178765012854
+      },
+      "replacement": {
+       "days": 66,
+       "sum": 3.950473442538261
+      }
+     }
+    }
+   },
+   "metrics": {
+    "0.6-0.6": {
+     "A0": {
+      "avgLoss": -51.175296397424795,
+      "avgWin": 22.14024126621949,
+      "bySide": {
+       "CALL": [
+        58,
+        -413.99127031491713
+       ],
+       "PUT": [
+        75,
+        -600.395675114682
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 54,
+       "TAKE_PROFIT": 79
+      },
+      "expectancy": -7.626969514508264,
+      "maxDrawdown": 1073.6581400700486,
+      "maxLosingStreak": 6,
+      "netPnl": -1014.3869454295991,
+      "profitFactor": 0.6329294648730799,
+      "trades": 133,
+      "unresolved": 0,
+      "winRate": 0.5939849624060151
+     },
+     "A1": {
+      "avgLoss": -51.30453178603211,
+      "avgWin": 22.207276106702626,
+      "bySide": {
+       "CALL": [
+        59,
+        -387.1960445257143
+       ],
+       "PUT": [
+        75,
+        -606.6665833838097
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 54,
+       "TAKE_PROFIT": 80
+      },
+      "expectancy": -7.416885282906895,
+      "maxDrawdown": 1080.6368510548434,
+      "maxLosingStreak": 6,
+      "netPnl": -993.8626279095239,
+      "profitFactor": 0.6412624218740691,
+      "trades": 134,
+      "unresolved": 0,
+      "winRate": 0.5970149253731343
+     },
+     "A2": {
+      "avgLoss": -50.5230715961641,
+      "avgWin": 22.026574436622667,
+      "bySide": {
+       "CALL": [
+        53,
+        -532.785592822885
+       ],
+       "PUT": [
+        80,
+        -673.0098309751461
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 57,
+       "TAKE_PROFIT": 76
+      },
+      "expectancy": -9.066131006000232,
+      "maxDrawdown": 1336.6072494737211,
+      "maxLosingStreak": 3,
+      "netPnl": -1205.795423798031,
+      "profitFactor": 0.581294149141294,
+      "trades": 133,
+      "unresolved": 0,
+      "winRate": 0.5714285714285714
+     },
+     "A3": {
+      "avgLoss": -52.80114887200989,
+      "avgWin": 22.918335611368132,
+      "bySide": {
+       "CALL": [
+        75,
+        -445.5328474458251
+       ],
+       "PUT": [
+        58,
+        10.57519752239781
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 46,
+       "TAKE_PROFIT": 87
+      },
+      "expectancy": -3.270358270100957,
+      "maxDrawdown": 689.8526307164589,
+      "maxLosingStreak": 4,
+      "netPnl": -434.9576499234273,
+      "profitFactor": 0.8209205426909877,
+      "trades": 133,
+      "unresolved": 0,
+      "winRate": 0.6541353383458647
+     },
+     "A4": {
+      "avgLoss": -50.9864135503091,
+      "avgWin": 22.087596723346007,
+      "bySide": {
+       "CALL": [
+        57,
+        -440.2377859252685
+       ],
+       "PUT": [
+        76,
+        -641.1824149207434
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 55,
+       "TAKE_PROFIT": 78
+      },
+      "expectancy": -8.130978953729414,
+      "maxDrawdown": 1140.6913954864615,
+      "maxLosingStreak": 6,
+      "netPnl": -1081.420200846012,
+      "profitFactor": 0.61436421782194,
+      "trades": 133,
+      "unresolved": 0,
+      "winRate": 0.5864661654135338
+     },
+     "A5": {
+      "avgLoss": -51.29560072896615,
+      "avgWin": 22.14024126621949,
+      "bySide": {
+       "CALL": [
+        58,
+        -413.99127031491713
+       ],
+       "PUT": [
+        76,
+        -658.1877097468812
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 55,
+       "TAKE_PROFIT": 79
+      },
+      "expectancy": -8.001335672102972,
+      "maxDrawdown": 1131.4501747022478,
+      "maxLosingStreak": 6,
+      "netPnl": -1072.1789800617983,
+      "profitFactor": 0.6199642270132786,
+      "trades": 134,
+      "unresolved": 0,
+      "winRate": 0.5895522388059702
+     },
+     "v3": {
+      "avgLoss": -53.71088750075773,
+      "avgWin": 21.970973131497544,
+      "bySide": {
+       "CALL": [
+        49,
+        -198.4805025127552
+       ],
+       "PUT": [
+        62,
+        -238.65218391671795
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 38,
+       "TAKE_PROFIT": 73
+      },
+      "expectancy": -3.9381323101754337,
+      "maxDrawdown": 774.741721679633,
+      "maxLosingStreak": 4,
+      "netPnl": -437.13268642947315,
+      "profitFactor": 0.7858256997153186,
+      "trades": 111,
+      "unresolved": 0,
+      "winRate": 0.6576576576576577
+     }
+    },
+    "0.6-1.0": {
+     "A0": {
+      "avgLoss": -53.77838643959763,
+      "avgWin": 22.31103288830112,
+      "bySide": {
+       "CALL": [
+        58,
+        -2136.5212362191505
+       ],
+       "PUT": [
+        75,
+        -2428.9639030987764
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 99,
+       "TAKE_PROFIT": 34
+      },
+      "expectancy": -34.326955934721255,
+      "maxDrawdown": 4565.485139317929,
+      "maxLosingStreak": 8,
+      "netPnl": -4565.485139317927,
+      "profitFactor": 0.14248056586714258,
+      "trades": 133,
+      "unresolved": 0,
+      "winRate": 0.2556390977443609
+     },
+     "A1": {
+      "avgLoss": -53.67345917762878,
+      "avgWin": 22.29434846840341,
+      "bySide": {
+       "CALL": [
+        59,
+        -2112.790531567045
+       ],
+       "PUT": [
+        75,
+        -2420.5797306240843
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 99,
+       "TAKE_PROFIT": 35
+      },
+      "expectancy": -33.83112135963529,
+      "maxDrawdown": 4533.370262191131,
+      "maxLosingStreak": 8,
+      "netPnl": -4533.370262191129,
+      "profitFactor": 0.14684800436530346,
+      "trades": 134,
+      "unresolved": 0,
+      "winRate": 0.26119402985074625
+     },
+     "A2": {
+      "avgLoss": -54.044335113803704,
+      "avgWin": 22.048056195377683,
+      "bySide": {
+       "CALL": [
+        53,
+        -2110.4848431423793
+       ],
+       "PUT": [
+        80,
+        -2414.1780311721654
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 98,
+       "TAKE_PROFIT": 35
+      },
+      "expectancy": -34.020021611387556,
+      "maxDrawdown": 4524.662874314547,
+      "maxLosingStreak": 8,
+      "netPnl": -4524.662874314545,
+      "profitFactor": 0.14570085407623504,
+      "trades": 133,
+      "unresolved": 0,
+      "winRate": 0.2631578947368421
+     },
+     "A3": {
+      "avgLoss": -52.85085932068929,
+      "avgWin": 23.31156686608028,
+      "bySide": {
+       "CALL": [
+        75,
+        -2515.453635950513
+       ],
+       "PUT": [
+        58,
+        -1543.3760324171485
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 94,
+       "TAKE_PROFIT": 39
+      },
+      "expectancy": -30.517516303516253,
+      "maxDrawdown": 4090.5427179075573,
+      "maxLosingStreak": 8,
+      "netPnl": -4058.8296683676617,
+      "profitFactor": 0.18300213884536046,
+      "trades": 133,
+      "unresolved": 0,
+      "winRate": 0.2932330827067669
+     },
+     "A4": {
+      "avgLoss": -53.78408252166786,
+      "avgWin": 22.29555405013922,
+      "bySide": {
+       "CALL": [
+        57,
+        -2159.3430707667944
+       ],
+       "PUT": [
+        76,
+        -2483.3118977453973
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 100,
+       "TAKE_PROFIT": 33
+      },
+      "expectancy": -34.907180214377384,
+      "maxDrawdown": 4642.654968512194,
+      "maxLosingStreak": 8,
+      "netPnl": -4642.654968512192,
+      "profitFactor": 0.1367975893905382,
+      "trades": 133,
+      "unresolved": 0,
+      "winRate": 0.24812030075187969
+     },
+     "A5": {
+      "avgLoss": -54.37602295538575,
+      "avgWin": 22.31103288830112,
+      "bySide": {
+       "CALL": [
+        58,
+        -2136.5212362191505
+       ],
+       "PUT": [
+        76,
+        -2542.5059411171865
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 100,
+       "TAKE_PROFIT": 34
+      },
+      "expectancy": -34.91811326370401,
+      "maxDrawdown": 4679.02717733634,
+      "maxLosingStreak": 8,
+      "netPnl": -4679.027177336337,
+      "profitFactor": 0.139505443203272,
+      "trades": 134,
+      "unresolved": 0,
+      "winRate": 0.2537313432835821
+     },
+     "v3": {
+      "avgLoss": -52.582085337213265,
+      "avgWin": 21.57620391832733,
+      "bySide": {
+       "CALL": [
+        49,
+        -1913.3721632676145
+       ],
+       "PUT": [
+        62,
+        -1698.49063149684
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 81,
+       "TAKE_PROFIT": 30
+      },
+      "expectancy": -32.53930445733743,
+      "maxDrawdown": 3632.3516713904546,
+      "maxLosingStreak": 23,
+      "netPnl": -3611.8627947644545,
+      "profitFactor": 0.1519754605616987,
+      "trades": 111,
+      "unresolved": 0,
+      "winRate": 0.2702702702702703
+     }
+    },
+    "1-1": {
+     "A0": {
+      "avgLoss": -85.46539127642568,
+      "avgWin": 42.83550147483686,
+      "bySide": {
+       "CALL": [
+        58,
+        -394.57955694194027
+       ],
+       "PUT": [
+        75,
+        -195.042491716622
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 49,
+       "TAKE_PROFIT": 84
+      },
+      "expectancy": -4.4332484861546035,
+      "maxDrawdown": 1173.9566490381394,
+      "maxLosingStreak": 6,
+      "netPnl": -589.6220486585622,
+      "profitFactor": 0.8592049617496181,
+      "trades": 133,
+      "unresolved": 0,
+      "winRate": 0.631578947368421
+     },
+     "A1": {
+      "avgLoss": -85.70276239835748,
+      "avgWin": 42.97539294772963,
+      "bySide": {
+       "CALL": [
+        59,
+        -343.2541806266022
+       ],
+       "PUT": [
+        75,
+        -203.27277633589523
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 49,
+       "TAKE_PROFIT": 85
+      },
+      "expectancy": -4.078559380317144,
+      "maxDrawdown": 1173.9566490381394,
+      "maxLosingStreak": 6,
+      "netPnl": -546.5269569624974,
+      "profitFactor": 0.8698570378077412,
+      "trades": 134,
+      "unresolved": 0,
+      "winRate": 0.6343283582089553
+     },
+     "A2": {
+      "avgLoss": -83.8290938725012,
+      "avgWin": 42.17003982271003,
+      "bySide": {
+       "CALL": [
+        53,
+        -754.1405161959816
+       ],
+       "PUT": [
+        80,
+        -315.19827322978
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 53,
+       "TAKE_PROFIT": 80
+      },
+      "expectancy": -8.040141273877907,
+      "maxDrawdown": 1386.9866284546151,
+      "maxLosingStreak": 3,
+      "netPnl": -1069.3387894257617,
+      "profitFactor": 0.7593174082883717,
+      "trades": 133,
+      "unresolved": 0,
+      "winRate": 0.6015037593984962
+     },
+     "A3": {
+      "avgLoss": -83.56680215570326,
+      "avgWin": 43.73668821552095,
+      "bySide": {
+       "CALL": [
+        75,
+        -249.14044618513896
+       ],
+       "PUT": [
+        58,
+        337.46291214433575
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 45,
+       "TAKE_PROFIT": 88
+      },
+      "expectancy": 0.6640786914225323,
+      "maxDrawdown": 547.1387367964311,
+      "maxLosingStreak": 4,
+      "netPnl": 88.32246595919679,
+      "profitFactor": 1.0234868562052064,
+      "trades": 133,
+      "unresolved": 0,
+      "winRate": 0.6616541353383458
+     },
+     "A4": {
+      "avgLoss": -87.47625426570518,
+      "avgWin": 42.74423210283989,
+      "bySide": {
+       "CALL": [
+        57,
+        -444.9904162925259
+       ],
+       "PUT": [
+        76,
+        -381.0510324570226
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 50,
+       "TAKE_PROFIT": 83
+      },
+      "expectancy": -6.2108379605229205,
+      "maxDrawdown": 1410.3760491291257,
+      "maxLosingStreak": 6,
+      "netPnl": -826.0414487495484,
+      "profitFactor": 0.8111392730099108,
+      "trades": 133,
+      "unresolved": 0,
+      "winRate": 0.6240601503759399
+     },
+     "A5": {
+      "avgLoss": -85.54915127197047,
+      "avgWin": 42.83550147483686,
+      "bySide": {
+       "CALL": [
+        58,
+        -394.57955694194027
+       ],
+       "PUT": [
+        76,
+        -284.69588277028726
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 50,
+       "TAKE_PROFIT": 84
+      },
+      "expectancy": -5.069219699344981,
+      "maxDrawdown": 1263.6100400918049,
+      "maxLosingStreak": 6,
+      "netPnl": -679.2754397122275,
+      "profitFactor": 0.8411964514872313,
+      "trades": 134,
+      "unresolved": 0,
+      "winRate": 0.6268656716417911
+     },
+     "v3": {
+      "avgLoss": -87.74116108332609,
+      "avgWin": 42.45944102011452,
+      "bySide": {
+       "CALL": [
+        49,
+        69.97560828188618
+       ],
+       "PUT": [
+        62,
+        216.20187343384467
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 34,
+       "TAKE_PROFIT": 77
+      },
+      "expectancy": 2.57817551095253,
+      "maxDrawdown": 1058.4639365584671,
+      "maxLosingStreak": 4,
+      "netPnl": 286.17748171573083,
+      "profitFactor": 1.0959297170498072,
+      "trades": 111,
+      "unresolved": 0,
+      "winRate": 0.6936936936936937
+     }
+    },
+    "1.0-0.6": {
+     "A0": {
+      "avgLoss": -89.06023257470243,
+      "avgWin": 42.25882256883146,
+      "bySide": {
+       "CALL": [
+        58,
+        998.7012488870265
+       ],
+       "PUT": [
+        75,
+        1470.0648293227446
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 24,
+       "TAKE_PROFIT": 109
+      },
+      "expectancy": 18.56215096398324,
+      "maxDrawdown": 385.79110331340985,
+      "maxLosingStreak": 4,
+      "netPnl": 2468.766078209771,
+      "profitFactor": 2.155007687325076,
+      "trades": 133,
+      "unresolved": 0,
+      "winRate": 0.8195488721804511
+     },
+     "A1": {
+      "avgLoss": -88.88817271299251,
+      "avgWin": 42.30126292525244,
+      "bySide": {
+       "CALL": [
+        59,
+        1043.093036537155
+       ],
+       "PUT": [
+        75,
+        1607.919175767037
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 23,
+       "TAKE_PROFIT": 111
+      },
+      "expectancy": 19.783673226150686,
+      "maxDrawdown": 385.79110331340985,
+      "maxLosingStreak": 4,
+      "netPnl": 2651.012212304192,
+      "profitFactor": 2.296701203512506,
+      "trades": 134,
+      "unresolved": 0,
+      "winRate": 0.8283582089552238
+     },
+     "A2": {
+      "avgLoss": -86.39475794904254,
+      "avgWin": 42.19113909418818,
+      "bySide": {
+       "CALL": [
+        53,
+        1087.463217477607
+       ],
+       "PUT": [
+        80,
+        1695.068547098345
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 22,
+       "TAKE_PROFIT": 111
+      },
+      "expectancy": 20.92129146297708,
+      "maxDrawdown": 239.98532915539192,
+      "maxLosingStreak": 2,
+      "netPnl": 2782.531764575952,
+      "profitFactor": 2.463962855781528,
+      "trades": 133,
+      "unresolved": 0,
+      "winRate": 0.8345864661654135
+     },
+     "A3": {
+      "avgLoss": -75.61673884642848,
+      "avgWin": 44.18281203620984,
+      "bySide": {
+       "CALL": [
+        75,
+        1962.0757317084904
+       ],
+       "PUT": [
+        58,
+        1278.648149689375
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 22,
+       "TAKE_PROFIT": 111
+      },
+      "expectancy": 24.36634497291628,
+      "maxDrawdown": 210.72784208441976,
+      "maxLosingStreak": 2,
+      "netPnl": 3240.723881397865,
+      "profitFactor": 2.948055856677397,
+      "trades": 133,
+      "unresolved": 0,
+      "winRate": 0.8345864661654135
+     },
+     "A4": {
+      "avgLoss": -89.1513739301849,
+      "avgWin": 42.1516307369383,
+      "bySide": {
+       "CALL": [
+        57,
+        944.8657084737333
+       ],
+       "PUT": [
+        76,
+        1378.7260628609804
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 25,
+       "TAKE_PROFIT": 108
+      },
+      "expectancy": 17.470614822065514,
+      "maxDrawdown": 388.8837437304983,
+      "maxLosingStreak": 4,
+      "netPnl": 2323.5917713347135,
+      "profitFactor": 2.0425377283155886,
+      "trades": 133,
+      "unresolved": 0,
+      "winRate": 0.8120300751879699
+     },
+     "A5": {
+      "avgLoss": -89.06023257470243,
+      "avgWin": 42.22877883015385,
+      "bySide": {
+       "CALL": [
+        58,
+        998.7012488870265
+       ],
+       "PUT": [
+        76,
+        1509.0188406370387
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 24,
+       "TAKE_PROFIT": 110
+      },
+      "expectancy": 18.714329026298994,
+      "maxDrawdown": 385.79110331340985,
+      "maxLosingStreak": 4,
+      "netPnl": 2507.7200895240653,
+      "profitFactor": 2.1732322501612535,
+      "trades": 134,
+      "unresolved": 0,
+      "winRate": 0.8208955223880597
+     },
+     "v3": {
+      "avgLoss": -86.3464835900424,
+      "avgWin": 41.76541508475913,
+      "bySide": {
+       "CALL": [
+        49,
+        716.4156821392294
+       ],
+       "PUT": [
+        62,
+        1485.4193174478048
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 19,
+       "TAKE_PROFIT": 92
+      },
+      "expectancy": 19.83635134763094,
+      "maxDrawdown": 482.21567792547773,
+      "maxLosingStreak": 3,
+      "netPnl": 2201.8349995870344,
+      "profitFactor": 2.342105060815795,
+      "trades": 111,
+      "unresolved": 0,
+      "winRate": 0.8288288288288288
+     }
+    }
+   },
+   "ownChangedNet": -654.6594977332136,
+   "validDays": 146,
+   "verdict": "FAIL",
+   "worse": 48
+  },
+  "development": {
+   "ablation": {
+    "A1": {
+     "mean": 0.0,
+     "median": 0.0,
+     "n": 95,
+     "sd": 0.0,
+     "unresolved": 0
+    },
+    "A2": {
+     "mean": 0.280248068783467,
+     "median": 0.0,
+     "n": 95,
+     "sd": 37.86645668355102,
+     "unresolved": 0
+    },
+    "A3": {
+     "mean": -10.583772543280494,
+     "median": -2.2304674034081984,
+     "n": 95,
+     "sd": 98.81028026258036,
+     "unresolved": 0
+    },
+    "A4": {
+     "mean": 2.488625264115644,
+     "median": 0.0,
+     "n": 95,
+     "sd": 23.93754771400761,
+     "unresolved": 0
+    },
+    "A5": {
+     "mean": 0.9437199058280553,
+     "median": 0.0,
+     "n": 95,
+     "sd": 9.198243841208537,
+     "unresolved": 0
+    }
+   },
+   "baseUnresolved": false,
+   "better": 29,
+   "byHour": {
+    "A0": {
+     "10": [
+      83,
+      -729.002453105612
+     ]
+    },
+    "A1": {
+     "10": [
+      83,
+      -729.002453105612
+     ]
+    },
+    "A2": {
+     "10": [
+      83,
+      -755.6260196400414
+     ]
+    },
+    "A3": {
+     "10": [
+      83,
+      276.45593850603507
+     ]
+    },
+    "A4": {
+     "10": [
+      83,
+      -965.421853196598
+     ]
+    },
+    "A5": {
+     "10": [
+      83,
+      -729.002453105612
+     ],
+     "12": [
+      1,
+      -89.65339105366526
+     ]
+    },
+    "v3": {
+     "10": [
+      57,
+      -63.3827431237907
+     ],
+     "11": [
+      3,
+      -72.81290963138034
+     ],
+     "12": [
+      6,
+      -230.96145622956203
+     ],
+     "13": [
+      1,
+      43.49371393242777
+     ],
+     "14": [
+      2,
+      -151.47819745755112
+     ]
+    }
+   },
+   "changedDays": {
+    "A0": 60,
+    "A1": 60,
+    "A2": 54,
+    "A3": 76,
+    "A4": 60,
+    "A5": 60
+   },
+   "criteria": {
+    "1": {
+     "detail": "net P&L E018 -729.00 vs v3 -475.14",
+     "pass": false
+    },
+    "2": {
+     "detail": "E018 not below v3 in 1 resolved cell(s) of 4",
+     "pass": false
+    },
+    "3": {
+     "detail": "profit factor E018 0.744 vs v3 0.793",
+     "pass": false
+    },
+    "4": {
+     "detail": "max drawdown E018 1155.72 vs v3 1058.46",
+     "pass": false
+    },
+    "5": {
+     "detail": "expectancy E018 -8.78 vs v3 -6.89",
+     "pass": false
+    },
+    "6": {
+     "detail": "trades E018 83 vs v3 69 (band 80-120 %)",
+     "pass": false
+    },
+    "7": {
+     "detail": "changed days 60: better 29, worse 31, ties 0",
+     "pass": false
+    },
+    "8": {
+     "detail": "near at 60 min: E018 19/83 (missing 0) vs v3 13/69 (missing 0)",
+     "pass": false
+    }
+   },
+   "d": {
+    "A0": {
+     "mean": -2.6722195852184822,
+     "median": 0.0,
+     "n": 95,
+     "sd": 59.033292612778574,
+     "unresolved": 0
+    },
+    "A1": {
+     "mean": -2.6722195852184822,
+     "median": 0.0,
+     "n": 95,
+     "sd": 59.033292612778574,
+     "unresolved": 0
+    },
+    "A2": {
+     "mean": -2.9524676540019485,
+     "median": 0.0,
+     "n": 95,
+     "sd": 58.38050526722527,
+     "unresolved": 0
+    },
+    "A3": {
+     "mean": 7.911552958062014,
+     "median": 0.6316659832009464,
+     "n": 95,
+     "sd": 84.07495658597007,
+     "unresolved": 0
+    },
+    "A4": {
+     "mean": -5.160844849334127,
+     "median": 0.0,
+     "n": 95,
+     "sd": 64.00199527334694,
+     "unresolved": 0
+    },
+    "A5": {
+     "mean": -3.6159394910465372,
+     "median": 0.0,
+     "n": 95,
+     "sd": 58.23780032908672,
+     "unresolved": 0
+    }
+   },
+   "decomposition": {
+    "A0": {
+     "0.6-0.6": {
+      "added": {
+       "days": 15,
+       "sum": -264.6736308058746
+      },
+      "removed": {
+       "days": 1,
+       "sum": 58.3528951047174
+      },
+      "replacement": {
+       "days": 44,
+       "sum": -26.252464457970024
+      }
+     },
+     "0.6-1.0": {
+      "added": {
+       "days": 15,
+       "sum": -680.4301434563639
+      },
+      "removed": {
+       "days": 1,
+       "sum": 114.10289849092807
+      },
+      "replacement": {
+       "days": 44,
+       "sum": 437.3899897380722
+      }
+     },
+     "1-1": {
+      "added": {
+       "days": 15,
+       "sum": -279.1522629157201
+      },
+      "removed": {
+       "days": 1,
+       "sum": 90.58815850786233
+      },
+      "replacement": {
+       "days": 44,
+       "sum": -65.29675618789805
+      }
+     },
+     "1.0-0.6": {
+      "added": {
+       "days": 15,
+       "sum": 226.1182124790357
+      },
+      "removed": {
+       "days": 1,
+       "sum": -38.019243860097156
+      },
+      "replacement": {
+       "days": 44,
+       "sum": 323.59490614124496
+      }
+     }
+    },
+    "A1": {
+     "0.6-0.6": {
+      "added": {
+       "days": 15,
+       "sum": -264.6736308058746
+      },
+      "removed": {
+       "days": 1,
+       "sum": 58.3528951047174
+      },
+      "replacement": {
+       "days": 44,
+       "sum": -26.252464457970024
+      }
+     },
+     "0.6-1.0": {
+      "added": {
+       "days": 15,
+       "sum": -680.4301434563639
+      },
+      "removed": {
+       "days": 1,
+       "sum": 114.10289849092807
+      },
+      "replacement": {
+       "days": 44,
+       "sum": 437.3899897380722
+      }
+     },
+     "1-1": {
+      "added": {
+       "days": 15,
+       "sum": -279.1522629157201
+      },
+      "removed": {
+       "days": 1,
+       "sum": 90.58815850786233
+      },
+      "replacement": {
+       "days": 44,
+       "sum": -65.29675618789805
+      }
+     },
+     "1.0-0.6": {
+      "added": {
+       "days": 15,
+       "sum": 226.1182124790357
+      },
+      "removed": {
+       "days": 1,
+       "sum": -38.019243860097156
+      },
+      "replacement": {
+       "days": 44,
+       "sum": 323.59490614124496
+      }
+     }
+    },
+    "A2": {
+     "0.6-0.6": {
+      "added": {
+       "days": 15,
+       "sum": -302.50472496898044
+      },
+      "removed": {
+       "days": 1,
+       "sum": 58.3528951047174
+      },
+      "replacement": {
+       "days": 38,
+       "sum": 104.11717194166192
+      }
+     },
+     "0.6-1.0": {
+      "added": {
+       "days": 15,
+       "sum": -631.9680801631741
+      },
+      "removed": {
+       "days": 1,
+       "sum": 114.10289849092807
+      },
+      "replacement": {
+       "days": 38,
+       "sum": 519.4062285453346
+      }
+     },
+     "1-1": {
+      "added": {
+       "days": 15,
+       "sum": -375.43343638805254
+      },
+      "removed": {
+       "days": 1,
+       "sum": 90.58815850786233
+      },
+      "replacement": {
+       "days": 38,
+       "sum": 4.360850750005078
+      }
+     },
+     "1.0-0.6": {
+      "added": {
+       "days": 15,
+       "sum": 366.40334169283796
+      },
+      "removed": {
+       "days": 1,
+       "sum": -38.019243860097156
+      },
+      "replacement": {
+       "days": 38,
+       "sum": 629.0054832286963
+      }
+     }
+    },
+    "A3": {
+     "0.6-0.6": {
+      "added": {
+       "days": 15,
+       "sum": 14.827697345225197
+      },
+      "removed": {
+       "days": 1,
+       "sum": 58.3528951047174
+      },
+      "replacement": {
+       "days": 60,
+       "sum": 371.5269404777975
+      }
+     },
+     "0.6-1.0": {
+      "added": {
+       "days": 15,
+       "sum": -356.39215427259205
+      },
+      "removed": {
+       "days": 1,
+       "sum": 114.10289849092807
+      },
+      "replacement": {
+       "days": 60,
+       "sum": 643.8778293190487
+      }
+     },
+     "1-1": {
+      "added": {
+       "days": 15,
+       "sum": 173.73648888956828
+      },
+      "removed": {
+       "days": 1,
+       "sum": 90.58815850786233
+      },
+      "replacement": {
+       "days": 60,
+       "sum": 487.2728836184607
+      }
+     },
+     "1.0-0.6": {
+      "added": {
+       "days": 15,
+       "sum": 441.22426186424616
+      },
+      "removed": {
+       "days": 1,
+       "sum": -38.019243860097156
+      },
+      "replacement": {
+       "days": 60,
+       "sum": 889.6935227256557
+      }
+     }
+    },
+    "A4": {
+     "0.6-0.6": {
+      "added": {
+       "days": 15,
+       "sum": -264.6736308058746
+      },
+      "removed": {
+       "days": 1,
+       "sum": 58.3528951047174
+      },
+      "replacement": {
+       "days": 44,
+       "sum": -93.28571987438278
+      }
+     },
+     "0.6-1.0": {
+      "added": {
+       "days": 15,
+       "sum": -680.4301434563639
+      },
+      "removed": {
+       "days": 1,
+       "sum": 114.10289849092807
+      },
+      "replacement": {
+       "days": 44,
+       "sum": 360.2201605438075
+      }
+     },
+     "1-1": {
+      "added": {
+       "days": 15,
+       "sum": -279.1522629157201
+      },
+      "removed": {
+       "days": 1,
+       "sum": 90.58815850786233
+      },
+      "replacement": {
+       "days": 44,
+       "sum": -301.7161562788842
+      }
+     },
+     "1.0-0.6": {
+      "added": {
+       "days": 15,
+       "sum": 226.1182124790357
+      },
+      "removed": {
+       "days": 1,
+       "sum": -38.019243860097156
+      },
+      "replacement": {
+       "days": 44,
+       "sum": 178.42059926618762
+      }
+     }
+    },
+    "A5": {
+     "0.6-0.6": {
+      "added": {
+       "days": 15,
+       "sum": -264.6736308058746
+      },
+      "removed": {
+       "days": 0,
+       "sum": 0.0
+      },
+      "replacement": {
+       "days": 45,
+       "sum": -25.69160398545178
+      }
+     },
+     "0.6-1.0": {
+      "added": {
+       "days": 15,
+       "sum": -680.4301434563639
+      },
+      "removed": {
+       "days": 0,
+       "sum": 0.0
+      },
+      "replacement": {
+       "days": 45,
+       "sum": 437.95085021059043
+      }
+     },
+     "1-1": {
+      "added": {
+       "days": 15,
+       "sum": -279.1522629157201
+      },
+      "removed": {
+       "days": 0,
+       "sum": 0.0
+      },
+      "replacement": {
+       "days": 45,
+       "sum": -64.36198873370098
+      }
+     },
+     "1.0-0.6": {
+      "added": {
+       "days": 15,
+       "sum": 226.1182124790357
+      },
+      "removed": {
+       "days": 0,
+       "sum": 0.0
+      },
+      "replacement": {
+       "days": 45,
+       "sum": 324.52967359544203
+      }
+     }
+    }
+   },
+   "metrics": {
+    "0.6-0.6": {
+     "A0": {
+      "avgLoss": -51.46560755780939,
+      "avgWin": 21.70353849004114,
+      "bySide": {
+       "CALL": [
+        35,
+        -502.85990535993704
+       ],
+       "PUT": [
+        48,
+        -329.83565768926746
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 36,
+       "TAKE_PROFIT": 47
+      },
+      "expectancy": -10.032476663243427,
+      "maxDrawdown": 929.4288564493891,
+      "maxLosingStreak": 6,
+      "netPnl": -832.6955630492045,
+      "profitFactor": 0.5505652530975993,
+      "trades": 83,
+      "unresolved": 0,
+      "winRate": 0.5662650602409639
+     },
+     "A1": {
+      "avgLoss": -51.46560755780939,
+      "avgWin": 21.70353849004114,
+      "bySide": {
+       "CALL": [
+        35,
+        -502.85990535993704
+       ],
+       "PUT": [
+        48,
+        -329.83565768926746
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 36,
+       "TAKE_PROFIT": 47
+      },
+      "expectancy": -10.032476663243427,
+      "maxDrawdown": 929.4288564493891,
+      "maxLosingStreak": 6,
+      "netPnl": -832.6955630492045,
+      "profitFactor": 0.5505652530975993,
+      "trades": 83,
+      "unresolved": 0,
+      "winRate": 0.5662650602409639
+     },
+     "A2": {
+      "avgLoss": -49.38178019902239,
+      "avgWin": 22.076320560683563,
+      "bySide": {
+       "CALL": [
+        34,
+        -399.52533855095425
+       ],
+       "PUT": [
+        49,
+        -340.6316822617241
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 36,
+       "TAKE_PROFIT": 47
+      },
+      "expectancy": -8.91755446762263,
+      "maxDrawdown": 904.2261340205278,
+      "maxLosingStreak": 3,
+      "netPnl": -740.1570208126783,
+      "profitFactor": 0.5836537856283349,
+      "trades": 83,
+      "unresolved": 0,
+      "winRate": 0.5662650602409639
+     },
+     "A3": {
+      "avgLoss": -51.39633913783785,
+      "avgWin": 23.339684834493138,
+      "bySide": {
+       "CALL": [
+        49,
+        -243.54185695807055
+       ],
+       "PUT": [
+        34,
+        88.12702699573335
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 28,
+       "TAKE_PROFIT": 55
+      },
+      "expectancy": -1.8724678308715326,
+      "maxDrawdown": 491.0489594859358,
+      "maxLosingStreak": 3,
+      "netPnl": -155.4148299623372,
+      "profitFactor": 0.8920053502910725,
+      "trades": 83,
+      "unresolved": 0,
+      "winRate": 0.6626506024096386
+     },
+     "A4": {
+      "avgLoss": -51.17698951046485,
+      "avgWin": 21.604778117860484,
+      "bySide": {
+       "CALL": [
+        34,
+        -529.1064209702885
+       ],
+       "PUT": [
+        49,
+        -370.62239749532887
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 37,
+       "TAKE_PROFIT": 46
+      },
+      "expectancy": -10.840106246573702,
+      "maxDrawdown": 996.462111865802,
+      "maxLosingStreak": 6,
+      "netPnl": -899.7288184656172,
+      "profitFactor": 0.524845143759523,
+      "trades": 83,
+      "unresolved": 0,
+      "winRate": 0.5542168674698795
+     },
+     "A5": {
+      "avgLoss": -51.63659207333344,
+      "avgWin": 21.70353849004114,
+      "bySide": {
+       "CALL": [
+        35,
+        -502.85990535993704
+       ],
+       "PUT": [
+        49,
+        -387.6276923214666
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 37,
+       "TAKE_PROFIT": 47
+      },
+      "expectancy": -10.60104282954052,
+      "maxDrawdown": 987.2208910815882,
+      "maxLosingStreak": 6,
+      "netPnl": -890.4875976814036,
+      "profitFactor": 0.5339112942312735,
+      "trades": 84,
+      "unresolved": 0,
+      "winRate": 0.5595238095238095
+     },
+     "v3": {
+      "avgLoss": -53.22045555540188,
+      "avgWin": 21.70854616246769,
+      "bySide": {
+       "CALL": [
+        34,
+        -328.8348090936995
+       ],
+       "PUT": [
+        35,
+        -271.2875537963777
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 28,
+       "TAKE_PROFIT": 41
+      },
+      "expectancy": -8.697425549131555,
+      "maxDrawdown": 774.741721679633,
+      "maxLosingStreak": 4,
+      "netPnl": -600.1223628900773,
+      "profitFactor": 0.5972800061909086,
+      "trades": 69,
+      "unresolved": 0,
+      "winRate": 0.5942028985507246
+     }
+    },
+    "0.6-1.0": {
+     "A0": {
+      "avgLoss": -53.327943270969456,
+      "avgWin": 22.26824692007305,
+      "bySide": {
+       "CALL": [
+        35,
+        -1455.7866898195587
+       ],
+       "PUT": [
+        48,
+        -1458.5087978500555
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 63,
+       "TAKE_PROFIT": 20
+      },
+      "expectancy": -35.111993827344754,
+      "maxDrawdown": 2936.623986815348,
+      "maxLosingStreak": 8,
+      "netPnl": -2914.2954876696144,
+      "profitFactor": 0.13256248606121454,
+      "trades": 83,
+      "unresolved": 0,
+      "winRate": 0.24096385542168675
+     },
+     "A1": {
+      "avgLoss": -53.327943270969456,
+      "avgWin": 22.26824692007305,
+      "bySide": {
+       "CALL": [
+        35,
+        -1455.7866898195587
+       ],
+       "PUT": [
+        48,
+        -1458.5087978500555
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 63,
+       "TAKE_PROFIT": 20
+      },
+      "expectancy": -35.111993827344754,
+      "maxDrawdown": 2936.623986815348,
+      "maxLosingStreak": 8,
+      "netPnl": -2914.2954876696144,
+      "profitFactor": 0.13256248606121454,
+      "trades": 83,
+      "unresolved": 0,
+      "winRate": 0.24096385542168675
+     },
+     "A2": {
+      "avgLoss": -53.70783364635179,
+      "avgWin": 22.380030311740757,
+      "bySide": {
+       "CALL": [
+        34,
+        -1425.4377665308173
+       ],
+       "PUT": [
+        49,
+        -1358.379419038345
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 61,
+       "TAKE_PROFIT": 22
+      },
+      "expectancy": -33.53996609119472,
+      "maxDrawdown": 2806.1456847148957,
+      "maxLosingStreak": 8,
+      "netPnl": -2783.817185569162,
+      "profitFactor": 0.15028508494845166,
+      "trades": 83,
+      "unresolved": 0,
+      "winRate": 0.26506024096385544
+     },
+     "A3": {
+      "avgLoss": -52.295599116482684,
+      "avgWin": 22.96459579748643,
+      "bySide": {
+       "CALL": [
+        49,
+        -1731.3737242581371
+       ],
+       "PUT": [
+        34,
+        -652.3959346467287
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 57,
+       "TAKE_PROFIT": 26
+      },
+      "expectancy": -28.720116372347782,
+      "maxDrawdown": 2383.7696589048655,
+      "maxLosingStreak": 7,
+      "netPnl": -2383.769658904866,
+      "profitFactor": 0.20030516834669565,
+      "trades": 83,
+      "unresolved": 0,
+      "winRate": 0.3132530120481928
+     },
+     "A4": {
+      "avgLoss": -53.34388157371401,
+      "avgWin": 22.239110729148276,
+      "bySide": {
+       "CALL": [
+        34,
+        -1478.6085243672026
+       ],
+       "PUT": [
+        49,
+        -1512.8567924966765
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 64,
+       "TAKE_PROFIT": 19
+      },
+      "expectancy": -36.041750805588904,
+      "maxDrawdown": 3013.793816009613,
+      "maxLosingStreak": 8,
+      "netPnl": -2991.4653168638793,
+      "profitFactor": 0.12376744629264558,
+      "trades": 83,
+      "unresolved": 0,
+      "winRate": 0.2289156626506024
+     },
+     "A5": {
+      "avgLoss": -54.268788501398205,
+      "avgWin": 22.26824692007305,
+      "bySide": {
+       "CALL": [
+        35,
+        -1455.7866898195587
+       ],
+       "PUT": [
+        49,
+        -1572.0508358684654
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 64,
+       "TAKE_PROFIT": 20
+      },
+      "expectancy": -36.04568482961933,
+      "maxDrawdown": 3050.1660248337575,
+      "maxLosingStreak": 8,
+      "netPnl": -3027.837525688024,
+      "profitFactor": 0.1282289020021801,
+      "trades": 84,
+      "unresolved": 0,
+      "winRate": 0.23809523809523808
+     },
+     "v3": {
+      "avgLoss": -53.383648175731636,
+      "avgWin": 21.459142797871035,
+      "bySide": {
+       "CALL": [
+        34,
+        -1571.2902616420986
+       ],
+       "PUT": [
+        35,
+        -1214.0679708001521
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 57,
+       "TAKE_PROFIT": 12
+      },
+      "expectancy": -40.36751061510508,
+      "maxDrawdown": 2807.6867315879845,
+      "maxLosingStreak": 23,
+      "netPnl": -2785.358232442251,
+      "profitFactor": 0.0846273049448459,
+      "trades": 69,
+      "unresolved": 0,
+      "winRate": 0.17391304347826086
+     }
+    },
+    "1-1": {
+     "A0": {
+      "avgLoss": -86.16285100708758,
+      "avgWin": 42.287432602565566,
+      "bySide": {
+       "CALL": [
+        35,
+        -661.2255455918777
+       ],
+       "PUT": [
+        48,
+        -67.77690751373461
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 33,
+       "TAKE_PROFIT": 50
+      },
+      "expectancy": -8.783162085609787,
+      "maxDrawdown": 1155.7194434335638,
+      "maxLosingStreak": 6,
+      "netPnl": -729.0024531056123,
+      "profitFactor": 0.7436135971681621,
+      "trades": 83,
+      "unresolved": 0,
+      "winRate": 0.6024096385542169
+     },
+     "A1": {
+      "avgLoss": -86.16285100708758,
+      "avgWin": 42.287432602565566,
+      "bySide": {
+       "CALL": [
+        35,
+        -661.2255455918777
+       ],
+       "PUT": [
+        48,
+        -67.77690751373461
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 33,
+       "TAKE_PROFIT": 50
+      },
+      "expectancy": -8.783162085609787,
+      "maxDrawdown": 1155.7194434335638,
+      "maxLosingStreak": 6,
+      "netPnl": -729.0024531056123,
+      "profitFactor": 0.7436135971681621,
+      "trades": 83,
+      "unresolved": 0,
+      "winRate": 0.6024096385542169
+     },
+     "A2": {
+      "avgLoss": -82.98387748163277,
+      "avgWin": 42.15971050480557,
+      "bySide": {
+       "CALL": [
+        34,
+        -651.1916478995812
+       ],
+       "PUT": [
+        49,
+        -104.43437174046045
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 34,
+       "TAKE_PROFIT": 49
+      },
+      "expectancy": -9.10392794747038,
+      "maxDrawdown": 1128.3929124417336,
+      "maxLosingStreak": 3,
+      "netPnl": -755.6260196400416,
+      "profitFactor": 0.7321853910693151,
+      "trades": 83,
+      "unresolved": 0,
+      "winRate": 0.5903614457831325
+     },
+     "A3": {
+      "avgLoss": -81.59001771974314,
+      "avgWin": 44.27475744534107,
+      "bySide": {
+       "CALL": [
+        49,
+        -54.223486453044345
+       ],
+       "PUT": [
+        34,
+        330.67942495907914
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 27,
+       "TAKE_PROFIT": 56
+      },
+      "expectancy": 3.3307944398317453,
+      "maxDrawdown": 477.67419534330327,
+      "maxLosingStreak": 3,
+      "netPnl": 276.45593850603484,
+      "profitFactor": 1.1254946269129098,
+      "trades": 83,
+      "unresolved": 0,
+      "winRate": 0.6746987951807228
+     },
+     "A4": {
+      "avgLoss": -89.09948894042033,
+      "avgWin": 42.121648383218215,
+      "bySide": {
+       "CALL": [
+        34,
+        -711.6364049424633
+       ],
+       "PUT": [
+        49,
+        -253.7854482541352
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 34,
+       "TAKE_PROFIT": 49
+      },
+      "expectancy": -11.631588592730102,
+      "maxDrawdown": 1392.1388435245499,
+      "maxLosingStreak": 6,
+      "netPnl": -965.4218531965985,
+      "profitFactor": 0.6813139926411648,
+      "trades": 83,
+      "unresolved": 0,
+      "winRate": 0.5903614457831325
+     },
+     "A5": {
+      "avgLoss": -86.265513949634,
+      "avgWin": 42.287432602565566,
+      "bySide": {
+       "CALL": [
+        35,
+        -661.2255455918777
+       ],
+       "PUT": [
+        49,
+        -157.43029856739986
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 34,
+       "TAKE_PROFIT": 50
+      },
+      "expectancy": -9.745902906658065,
+      "maxDrawdown": 1245.3728344872293,
+      "maxLosingStreak": 6,
+      "netPnl": -818.6558441592775,
+      "profitFactor": 0.7208836769051636,
+      "trades": 84,
+      "unresolved": 0,
+      "winRate": 0.5952380952380952
+     },
+     "v3": {
+      "avgLoss": -88.11026913479681,
+      "avgWin": 42.2261722091828,
+      "bySide": {
+       "CALL": [
+        34,
+        -242.8794591113779
+       ],
+       "PUT": [
+        35,
+        -232.2621333984786
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 26,
+       "TAKE_PROFIT": 43
+      },
+      "expectancy": -6.886110036374732,
+      "maxDrawdown": 1058.4639365584671,
+      "maxLosingStreak": 4,
+      "netPnl": -475.14159250985654,
+      "profitFactor": 0.7925931129884907,
+      "trades": 69,
+      "unresolved": 0,
+      "winRate": 0.6231884057971014
+     }
+    },
+    "1.0-0.6": {
+     "A0": {
+      "avgLoss": -92.78935489401697,
+      "avgWin": 42.04147742949342,
+      "bySide": {
+       "CALL": [
+        35,
+        344.47904425673147
+       ],
+       "PUT": [
+        48,
+        987.6702652150565
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 16,
+       "TAKE_PROFIT": 67
+      },
+      "expectancy": 16.049991680382988,
+      "maxDrawdown": 385.79110331340985,
+      "maxLosingStreak": 4,
+      "netPnl": 1332.149309471788,
+      "profitFactor": 1.8972940046526314,
+      "trades": 83,
+      "unresolved": 0,
+      "winRate": 0.8072289156626506
+     },
+     "A1": {
+      "avgLoss": -92.78935489401697,
+      "avgWin": 42.04147742949342,
+      "bySide": {
+       "CALL": [
+        35,
+        344.47904425673147
+       ],
+       "PUT": [
+        48,
+        987.6702652150565
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 16,
+       "TAKE_PROFIT": 67
+      },
+      "expectancy": 16.049991680382988,
+      "maxDrawdown": 385.79110331340985,
+      "maxLosingStreak": 4,
+      "netPnl": 1332.149309471788,
+      "profitFactor": 1.8972940046526314,
+      "trades": 83,
+      "unresolved": 0,
+      "winRate": 0.8072289156626506
+     },
+     "A2": {
+      "avgLoss": -90.74364181892817,
+      "avgWin": 42.25017656313011,
+      "bySide": {
+       "CALL": [
+        34,
+        626.7215853929805
+       ],
+       "PUT": [
+        49,
+        1151.123430380061
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 13,
+       "TAKE_PROFIT": 70
+      },
+      "expectancy": 21.419819467145082,
+      "maxDrawdown": 239.98532915539192,
+      "maxLosingStreak": 2,
+      "netPnl": 1777.8450157730417,
+      "profitFactor": 2.50707318071394,
+      "trades": 83,
+      "unresolved": 0,
+      "winRate": 0.8433734939759037
+     },
+     "A3": {
+      "avgLoss": -74.63912290828385,
+      "avgWin": 44.052322474987136,
+      "bySide": {
+       "CALL": [
+        49,
+        1215.7371421844466
+       ],
+       "PUT": [
+        34,
+        897.6168332569625
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 13,
+       "TAKE_PROFIT": 70
+      },
+      "expectancy": 25.46209608965553,
+      "maxDrawdown": 210.72784208441976,
+      "maxLosingStreak": 2,
+      "netPnl": 2113.353975441409,
+      "profitFactor": 3.178022518007477,
+      "trades": 83,
+      "unresolved": 0,
+      "winRate": 0.8433734939759037
+     },
+     "A4": {
+      "avgLoss": -92.70402616270798,
+      "avgWin": 41.862779505496455,
+      "bySide": {
+       "CALL": [
+        34,
+        290.64350384343834
+       ],
+       "PUT": [
+        49,
+        896.3314987532923
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 17,
+       "TAKE_PROFIT": 66
+      },
+      "expectancy": 14.300903645743741,
+      "maxDrawdown": 388.8837437304983,
+      "maxLosingStreak": 4,
+      "netPnl": 1186.9750025967305,
+      "profitFactor": 1.7531718078104959,
+      "trades": 83,
+      "unresolved": 0,
+      "winRate": 0.7951807228915663
+     },
+     "A5": {
+      "avgLoss": -92.78935489401697,
+      "avgWin": 41.99607351603461,
+      "bySide": {
+       "CALL": [
+        35,
+        344.47904425673147
+       ],
+       "PUT": [
+        49,
+        1026.6242765293507
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 16,
+       "TAKE_PROFIT": 68
+      },
+      "expectancy": 16.32265858078669,
+      "maxDrawdown": 385.79110331340985,
+      "maxLosingStreak": 4,
+      "netPnl": 1371.1033207860821,
+      "profitFactor": 1.9235322052514416,
+      "trades": 84,
+      "unresolved": 0,
+      "winRate": 0.8095238095238095
+     },
+     "v3": {
+      "avgLoss": -84.69086050481238,
+      "avgWin": 41.04734344884156,
+      "bySide": {
+       "CALL": [
+        34,
+        220.72073969598094
+       ],
+       "PUT": [
+        35,
+        599.7346950156235
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 16,
+       "TAKE_PROFIT": 53
+      },
+      "expectancy": 11.890658474081224,
+      "maxDrawdown": 482.21567792547773,
+      "maxLosingStreak": 3,
+      "netPnl": 820.4554347116044,
+      "profitFactor": 1.6054781397168765,
+      "trades": 69,
+      "unresolved": 0,
+      "winRate": 0.7681159420289855
+     }
+    }
+   },
+   "ownChangedNet": -321.16476893860386,
+   "validDays": 95,
+   "verdict": "FAIL",
+   "worse": 31
+  },
+  "reference": {
+   "ablation": {
+    "A1": {
+     "mean": -0.8450017979620559,
+     "median": 0.0,
+     "n": 51,
+     "sd": 7.401633066702915,
+     "unresolved": 0
+    },
+    "A2": {
+     "mean": 8.884179886917059,
+     "median": 0.0,
+     "n": 51,
+     "sd": 41.492737164465105,
+     "unresolved": 0
+    },
+    "A3": {
+     "mean": 6.421840725370353,
+     "median": 3.552409876385809,
+     "n": 51,
+     "sd": 100.27258133038403,
+     "unresolved": 0
+    },
+    "A4": {
+     "mean": 0.0,
+     "median": 0.0,
+     "n": 51,
+     "sd": 0.0,
+     "unresolved": 0
+    },
+    "A5": {
+     "mean": 0.0,
+     "median": 0.0,
+     "n": 51,
+     "sd": 0.0,
+     "unresolved": 0
+    }
+   },
+   "baseUnresolved": false,
+   "better": 14,
+   "byHour": {
+    "A0": {
+     "10": [
+      50,
+      139.38040444705
+     ]
+    },
+    "A1": {
+     "10": [
+      51,
+      182.4754961431148
+     ]
+    },
+    "A2": {
+     "10": [
+      50,
+      -313.71276978571996
+     ]
+    },
+    "A3": {
+     "10": [
+      50,
+      -188.13347254683794
+     ]
+    },
+    "A4": {
+     "10": [
+      50,
+      139.38040444705
+     ]
+    },
+    "A5": {
+     "10": [
+      50,
+      139.38040444705
+     ]
+    },
+    "v3": {
+     "10": [
+      40,
+      676.2059283100168
+     ],
+     "11": [
+      1,
+      54.901306457096545
+     ],
+     "12": [
+      1,
+      30.21183945847398
+     ]
+    }
+   },
+   "changedDays": {
+    "A0": 31,
+    "A1": 30,
+    "A2": 24,
+    "A3": 44,
+    "A4": 31,
+    "A5": 31
+   },
+   "criteria": {
+    "1": {
+     "detail": "net P&L E018 139.38 vs v3 761.32",
+     "pass": false
+    },
+    "2": {
+     "detail": "E018 not below v3 in 0 resolved cell(s) of 4",
+     "pass": false
+    },
+    "3": {
+     "detail": "profit factor E018 1.104 vs v3 2.100",
+     "pass": false
+    },
+    "4": {
+     "detail": "max drawdown E018 296.07 vs v3 199.13",
+     "pass": false
+    },
+    "5": {
+     "detail": "expectancy E018 2.79 vs v3 18.13",
+     "pass": false
+    },
+    "6": {
+     "detail": "trades E018 50 vs v3 42 (band 80-120 %)",
+     "pass": true
+    },
+    "7": {
+     "detail": "changed days 31: better 14, worse 17, ties 0",
+     "pass": false
+    },
+    "8": {
+     "detail": "near at 60 min: E018 9/50 (missing 0) vs v3 3/42 (missing 0)",
+     "pass": false
+    }
+   },
+   "d": {
+    "A0": {
+     "mean": -12.194875878010537,
+     "median": 0.0,
+     "n": 51,
+     "sd": 57.04597462240069,
+     "unresolved": 0
+    },
+    "A1": {
+     "mean": -11.34987408004848,
+     "median": 0.0,
+     "n": 51,
+     "sd": 57.110086717931196,
+     "unresolved": 0
+    },
+    "A2": {
+     "mean": -21.079055764927595,
+     "median": 0.0,
+     "n": 51,
+     "sd": 55.45454959693966,
+     "unresolved": 0
+    },
+    "A3": {
+     "mean": -18.616716603380887,
+     "median": 0.0,
+     "n": 51,
+     "sd": 81.20430091696585,
+     "unresolved": 0
+    },
+    "A4": {
+     "mean": -12.194875878010537,
+     "median": 0.0,
+     "n": 51,
+     "sd": 57.04597462240069,
+     "unresolved": 0
+    },
+    "A5": {
+     "mean": -12.194875878010537,
+     "median": 0.0,
+     "n": 51,
+     "sd": 57.04597462240069,
+     "unresolved": 0
+    }
+   },
+   "decomposition": {
+    "A0": {
+     "0.6-0.6": {
+      "added": {
+       "days": 9,
+       "sum": -77.10901694718319
+      },
+      "removed": {
+       "days": 1,
+       "sum": -26.795225789202842
+      },
+      "replacement": {
+       "days": 21,
+       "sum": -240.7768161046127
+      }
+     },
+     "0.6-1.0": {
+      "added": {
+       "days": 9,
+       "sum": -186.41005837976388
+      },
+      "removed": {
+       "days": 1,
+       "sum": -23.7307046521056
+      },
+      "replacement": {
+       "days": 21,
+       "sum": -614.5443262942395
+      }
+     },
+     "1-1": {
+      "added": {
+       "days": 9,
+       "sum": -68.51502824530533
+      },
+      "removed": {
+       "days": 1,
+       "sum": -51.32537631533807
+      },
+      "replacement": {
+       "days": 21,
+       "sum": -502.0982652178939
+      }
+     },
+     "1.0-0.6": {
+      "added": {
+       "days": 9,
+       "sum": 120.20819166558564
+      },
+      "removed": {
+       "days": 1,
+       "sum": -44.39178765012854
+      },
+      "replacement": {
+       "days": 21,
+       "sum": -320.5792001529038
+      }
+     }
+    },
+    "A1": {
+     "0.6-0.6": {
+      "added": {
+       "days": 9,
+       "sum": -82.8501893695996
+      },
+      "removed": {
+       "days": 0,
+       "sum": 0.0
+      },
+      "replacement": {
+       "days": 21,
+       "sum": -241.3065519513239
+      }
+     },
+     "0.6-1.0": {
+      "added": {
+       "days": 9,
+       "sum": -183.16411184276114
+      },
+      "removed": {
+       "days": 0,
+       "sum": 0.0
+      },
+      "replacement": {
+       "days": 21,
+       "sum": -609.4061003565498
+      }
+     },
+     "1-1": {
+      "added": {
+       "days": 9,
+       "sum": -78.08364894933268
+      },
+      "removed": {
+       "days": 0,
+       "sum": 0.0
+      },
+      "replacement": {
+       "days": 21,
+       "sum": -500.7599291331398
+      }
+     },
+     "1.0-0.6": {
+      "added": {
+       "days": 9,
+       "sum": 255.96823289040796
+      },
+      "removed": {
+       "days": 0,
+       "sum": 0.0
+      },
+      "replacement": {
+       "days": 21,
+       "sum": -318.4848949334337
+      }
+     }
+    },
+    "A2": {
+     "0.6-0.6": {
+      "added": {
+       "days": 9,
+       "sum": -142.92045273965687
+      },
+      "removed": {
+       "days": 1,
+       "sum": -26.795225789202842
+      },
+      "replacement": {
+       "days": 14,
+       "sum": -458.91240091709705
+      }
+     },
+     "0.6-1.0": {
+      "added": {
+       "days": 9,
+       "sum": -300.1544118180701
+      },
+      "removed": {
+       "days": 1,
+       "sum": -23.7307046521056
+      },
+      "replacement": {
+       "days": 14,
+       "sum": -590.4560099530029
+      }
+     },
+     "1-1": {
+      "added": {
+       "days": 9,
+       "sum": -194.8665964090909
+      },
+      "removed": {
+       "days": 1,
+       "sum": -51.32537631533807
+      },
+      "replacement": {
+       "days": 14,
+       "sum": -828.8398712868784
+      }
+     },
+     "1.0-0.6": {
+      "added": {
+       "days": 9,
+       "sum": 116.93225302166579
+      },
+      "removed": {
+       "days": 1,
+       "sum": -44.39178765012854
+      },
+      "replacement": {
+       "days": 14,
+       "sum": -449.2332814440566
+      }
+     }
+    },
+    "A3": {
+     "0.6-0.6": {
+      "added": {
+       "days": 9,
+       "sum": -9.420189744679716
+      },
+      "removed": {
+       "days": 1,
+       "sum": -26.795225789202842
+      },
+      "replacement": {
+       "days": 34,
+       "sum": -406.3170808878116
+      }
+     },
+     "0.6-1.0": {
+      "added": {
+       "days": 9,
+       "sum": -350.7399118913982
+      },
+      "removed": {
+       "days": 1,
+       "sum": -23.7307046521056
+      },
+      "replacement": {
+       "days": 34,
+       "sum": -474.0848305970879
+      }
+     },
+     "1-1": {
+      "added": {
+       "days": 9,
+       "sum": 21.100803280722673
+      },
+      "removed": {
+       "days": 1,
+       "sum": -51.32537631533807
+      },
+      "replacement": {
+       "days": 34,
+       "sum": -919.22797373781
+      }
+     },
+     "1.0-0.6": {
+      "added": {
+       "days": 9,
+       "sum": 389.9905519625204
+      },
+      "removed": {
+       "days": 1,
+       "sum": -44.39178765012854
+      },
+      "replacement": {
+       "days": 34,
+       "sum": -599.6084232313656
+      }
+     }
+    },
+    "A4": {
+     "0.6-0.6": {
+      "added": {
+       "days": 9,
+       "sum": -77.10901694718319
+      },
+      "removed": {
+       "days": 1,
+       "sum": -26.795225789202842
+      },
+      "replacement": {
+       "days": 21,
+       "sum": -240.7768161046127
+      }
+     },
+     "0.6-1.0": {
+      "added": {
+       "days": 9,
+       "sum": -186.41005837976388
+      },
+      "removed": {
+       "days": 1,
+       "sum": -23.7307046521056
+      },
+      "replacement": {
+       "days": 21,
+       "sum": -614.5443262942395
+      }
+     },
+     "1-1": {
+      "added": {
+       "days": 9,
+       "sum": -68.51502824530533
+      },
+      "removed": {
+       "days": 1,
+       "sum": -51.32537631533807
+      },
+      "replacement": {
+       "days": 21,
+       "sum": -502.0982652178939
+      }
+     },
+     "1.0-0.6": {
+      "added": {
+       "days": 9,
+       "sum": 120.20819166558564
+      },
+      "removed": {
+       "days": 1,
+       "sum": -44.39178765012854
+      },
+      "replacement": {
+       "days": 21,
+       "sum": -320.5792001529038
+      }
+     }
+    },
+    "A5": {
+     "0.6-0.6": {
+      "added": {
+       "days": 9,
+       "sum": -77.10901694718319
+      },
+      "removed": {
+       "days": 1,
+       "sum": -26.795225789202842
+      },
+      "replacement": {
+       "days": 21,
+       "sum": -240.7768161046127
+      }
+     },
+     "0.6-1.0": {
+      "added": {
+       "days": 9,
+       "sum": -186.41005837976388
+      },
+      "removed": {
+       "days": 1,
+       "sum": -23.7307046521056
+      },
+      "replacement": {
+       "days": 21,
+       "sum": -614.5443262942395
+      }
+     },
+     "1-1": {
+      "added": {
+       "days": 9,
+       "sum": -68.51502824530533
+      },
+      "removed": {
+       "days": 1,
+       "sum": -51.32537631533807
+      },
+      "replacement": {
+       "days": 21,
+       "sum": -502.0982652178939
+      }
+     },
+     "1.0-0.6": {
+      "added": {
+       "days": 9,
+       "sum": 120.20819166558564
+      },
+      "removed": {
+       "days": 1,
+       "sum": -44.39178765012854
+      },
+      "replacement": {
+       "days": 21,
+       "sum": -320.5792001529038
+      }
+     }
+    }
+   },
+   "metrics": {
+    "0.6-0.6": {
+     "A0": {
+      "avgLoss": -50.5946740766556,
+      "avgWin": 22.781648468731444,
+      "bySide": {
+       "CALL": [
+        23,
+        88.86863504501993
+       ],
+       "PUT": [
+        27,
+        -270.56001742541457
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 18,
+       "TAKE_PROFIT": 32
+      },
+      "expectancy": -3.6338276476078932,
+      "maxDrawdown": 250.59820018993884,
+      "maxLosingStreak": 3,
+      "netPnl": -181.69138238039466,
+      "profitFactor": 0.8004935129633128,
+      "trades": 50,
+      "unresolved": 0,
+      "winRate": 0.64
+     },
+     "A1": {
+      "avgLoss": -50.98238024247754,
+      "avgWin": 22.924720591038675,
+      "bySide": {
+       "CALL": [
+        24,
+        115.66386083422277
+       ],
+       "PUT": [
+        27,
+        -276.8309256945422
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 18,
+       "TAKE_PROFIT": 33
+      },
+      "expectancy": -3.1601385266729296,
+      "maxDrawdown": 257.57691117473365,
+      "maxLosingStreak": 3,
+      "netPnl": -161.1670648603194,
+      "profitFactor": 0.8243760730081953,
+      "trades": 51,
+      "unresolved": 0,
+      "winRate": 0.6470588235294118
+     },
+     "A2": {
+      "avgLoss": -52.479571134121315,
+      "avgWin": 21.945951407972238,
+      "bySide": {
+       "CALL": [
+        19,
+        -133.2602542719307
+       ],
+       "PUT": [
+        31,
+        -332.378148713422
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 21,
+       "TAKE_PROFIT": 29
+      },
+      "expectancy": -9.312768059707054,
+      "maxDrawdown": 520.1901454160071,
+      "maxLosingStreak": 3,
+      "netPnl": -465.6384029853527,
+      "profitFactor": 0.5774878337258339,
+      "trades": 50,
+      "unresolved": 0,
+      "winRate": 0.58
+     },
+     "A3": {
+      "avgLoss": -54.986408458499724,
+      "avgWin": 22.19414163412203,
+      "bySide": {
+       "CALL": [
+        26,
+        -201.99099048775457
+       ],
+       "PUT": [
+        24,
+        -77.55182947333554
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 18,
+       "TAKE_PROFIT": 32
+      },
+      "expectancy": -5.590856399221803,
+      "maxDrawdown": 311.1521342449875,
+      "maxLosingStreak": 4,
+      "netPnl": -279.5428199610901,
+      "profitFactor": 0.7175637198376724,
+      "trades": 50,
+      "unresolved": 0,
+      "winRate": 0.64
+     },
+     "A4": {
+      "avgLoss": -50.5946740766556,
+      "avgWin": 22.781648468731444,
+      "bySide": {
+       "CALL": [
+        23,
+        88.86863504501993
+       ],
+       "PUT": [
+        27,
+        -270.56001742541457
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 18,
+       "TAKE_PROFIT": 32
+      },
+      "expectancy": -3.6338276476078932,
+      "maxDrawdown": 250.59820018993884,
+      "maxLosingStreak": 3,
+      "netPnl": -181.69138238039466,
+      "profitFactor": 0.8004935129633128,
+      "trades": 50,
+      "unresolved": 0,
+      "winRate": 0.64
+     },
+     "A5": {
+      "avgLoss": -50.5946740766556,
+      "avgWin": 22.781648468731444,
+      "bySide": {
+       "CALL": [
+        23,
+        88.86863504501993
+       ],
+       "PUT": [
+        27,
+        -270.56001742541457
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 18,
+       "TAKE_PROFIT": 32
+      },
+      "expectancy": -3.6338276476078932,
+      "maxDrawdown": 250.59820018993884,
+      "maxLosingStreak": 3,
+      "netPnl": -181.69138238039466,
+      "profitFactor": 0.8004935129633128,
+      "trades": 50,
+      "unresolved": 0,
+      "winRate": 0.64
+     },
+     "v3": {
+      "avgLoss": -55.08409694775412,
+      "avgWin": 22.30720768556704,
+      "bySide": {
+       "CALL": [
+        15,
+        130.3543065809443
+       ],
+       "PUT": [
+        27,
+        32.63536987965978
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 10,
+       "TAKE_PROFIT": 32
+      },
+      "expectancy": 3.880706582395335,
+      "maxDrawdown": 188.42534964124684,
+      "maxLosingStreak": 3,
+      "netPnl": 162.98967646060407,
+      "profitFactor": 1.2958924362782887,
+      "trades": 42,
+      "unresolved": 0,
+      "winRate": 0.7619047619047619
+     }
+    },
+    "0.6-1.0": {
+     "A0": {
+      "avgLoss": -54.566661984696935,
+      "avgWin": 22.372155700055504,
+      "bySide": {
+       "CALL": [
+        23,
+        -680.7345463995919
+       ],
+       "PUT": [
+        27,
+        -970.4551052487209
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 36,
+       "TAKE_PROFIT": 14
+      },
+      "expectancy": -33.02379303296625,
+      "maxDrawdown": 1691.3276980349265,
+      "maxLosingStreak": 8,
+      "netPnl": -1651.1896516483127,
+      "profitFactor": 0.15944319215794758,
+      "trades": 50,
+      "unresolved": 0,
+      "winRate": 0.28
+     },
+     "A1": {
+      "avgLoss": -54.278112014282584,
+      "avgWin": 22.32915053284389,
+      "bySide": {
+       "CALL": [
+        24,
+        -657.0038417474863
+       ],
+       "PUT": [
+        27,
+        -962.0709327740285
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 36,
+       "TAKE_PROFIT": 15
+      },
+      "expectancy": -31.746564206304214,
+      "maxDrawdown": 1659.2128209081284,
+      "maxLosingStreak": 7,
+      "netPnl": -1619.0747745215149,
+      "profitFactor": 0.1714100284027954,
+      "trades": 51,
+      "unresolved": 0,
+      "winRate": 0.29411764705882354
+     },
+     "A2": {
+      "avgLoss": -54.599107803386616,
+      "avgWin": 21.486253844609408,
+      "bySide": {
+       "CALL": [
+        19,
+        -685.0470766115621
+       ],
+       "PUT": [
+        31,
+        -1055.7986121338204
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 37,
+       "TAKE_PROFIT": 13
+      },
+      "expectancy": -34.81691377490765,
+      "maxDrawdown": 1780.9837351319961,
+      "maxLosingStreak": 7,
+      "netPnl": -1740.8456887453824,
+      "profitFactor": 0.13826644111047962,
+      "trades": 50,
+      "unresolved": 0,
+      "winRate": 0.26
+     },
+     "A3": {
+      "avgLoss": -53.706260175818365,
+      "avgWin": 24.005509003267985,
+      "bySide": {
+       "CALL": [
+        26,
+        -784.0799116923758
+       ],
+       "PUT": [
+        24,
+        -890.9800977704198
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 37,
+       "TAKE_PROFIT": 13
+      },
+      "expectancy": -33.50120018925591,
+      "maxDrawdown": 1706.7730590026888,
+      "maxLosingStreak": 8,
+      "netPnl": -1675.0600094627955,
+      "profitFactor": 0.15704627357339013,
+      "trades": 50,
+      "unresolved": 0,
+      "winRate": 0.26
+     },
+     "A4": {
+      "avgLoss": -54.566661984696935,
+      "avgWin": 22.372155700055504,
+      "bySide": {
+       "CALL": [
+        23,
+        -680.7345463995919
+       ],
+       "PUT": [
+        27,
+        -970.4551052487209
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 36,
+       "TAKE_PROFIT": 14
+      },
+      "expectancy": -33.02379303296625,
+      "maxDrawdown": 1691.3276980349265,
+      "maxLosingStreak": 8,
+      "netPnl": -1651.1896516483127,
+      "profitFactor": 0.15944319215794758,
+      "trades": 50,
+      "unresolved": 0,
+      "winRate": 0.28
+     },
+     "A5": {
+      "avgLoss": -54.566661984696935,
+      "avgWin": 22.372155700055504,
+      "bySide": {
+       "CALL": [
+        23,
+        -680.7345463995919
+       ],
+       "PUT": [
+        27,
+        -970.4551052487209
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 36,
+       "TAKE_PROFIT": 14
+      },
+      "expectancy": -33.02379303296625,
+      "maxDrawdown": 1691.3276980349265,
+      "maxLosingStreak": 8,
+      "netPnl": -1651.1896516483127,
+      "profitFactor": 0.15944319215794758,
+      "trades": 50,
+      "unresolved": 0,
+      "winRate": 0.28
+     },
+     "v3": {
+      "avgLoss": -50.67837359573213,
+      "avgWin": 21.654244665298194,
+      "bySide": {
+       "CALL": [
+        15,
+        -342.0819016255159
+       ],
+       "PUT": [
+        27,
+        -484.4226606966879
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 24,
+       "TAKE_PROFIT": 18
+      },
+      "expectancy": -19.678680055290567,
+      "maxDrawdown": 890.1638631891708,
+      "maxLosingStreak": 4,
+      "netPnl": -826.5045623222038,
+      "profitFactor": 0.3204657597839989,
+      "trades": 42,
+      "unresolved": 0,
+      "winRate": 0.42857142857142855
+     }
+    },
+    "1-1": {
+     "A0": {
+      "avgLoss": -84.02688058193549,
+      "avgWin": 43.641485110529935,
+      "bySide": {
+       "CALL": [
+        23,
+        266.6459886499374
+       ],
+       "PUT": [
+        27,
+        -127.2655842028874
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 16,
+       "TAKE_PROFIT": 34
+      },
+      "expectancy": 2.7876080889410004,
+      "maxDrawdown": 296.07070509077175,
+      "maxLosingStreak": 3,
+      "netPnl": 139.38040444705,
+      "profitFactor": 1.1036724821582087,
+      "trades": 50,
+      "unresolved": 0,
+      "winRate": 0.68
+     },
+     "A1": {
+      "avgLoss": -84.75382964285161,
+      "avgWin": 43.95819344082116,
+      "bySide": {
+       "CALL": [
+        24,
+        317.9713649652755
+       ],
+       "PUT": [
+        27,
+        -135.49586882216062
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 16,
+       "TAKE_PROFIT": 35
+      },
+      "expectancy": 3.577950904766958,
+      "maxDrawdown": 296.07070509077175,
+      "maxLosingStreak": 3,
+      "netPnl": 182.47549614311487,
+      "profitFactor": 1.1345628693948533,
+      "trades": 51,
+      "unresolved": 0,
+      "winRate": 0.6862745098039216
+     },
+     "A2": {
+      "avgLoss": -85.34158636142367,
+      "avgWin": 42.18636680907515,
+      "bySide": {
+       "CALL": [
+        19,
+        -102.94886829640049
+       ],
+       "PUT": [
+        31,
+        -210.76390148931952
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 19,
+       "TAKE_PROFIT": 31
+      },
+      "expectancy": -6.2742553957144,
+      "maxDrawdown": 457.60863648999145,
+      "maxLosingStreak": 3,
+      "netPnl": -313.71276978572,
+      "profitFactor": 0.8065281053032057,
+      "trades": 50,
+      "unresolved": 0,
+      "winRate": 0.62
+     },
+     "A3": {
+      "avgLoss": -86.53197880964343,
+      "avgWin": 42.79506706333574,
+      "bySide": {
+       "CALL": [
+        26,
+        -194.9169597320946
+       ],
+       "PUT": [
+        24,
+        6.7834871852565755
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 18,
+       "TAKE_PROFIT": 32
+      },
+      "expectancy": -3.7626694509367606,
+      "maxDrawdown": 312.72662208440016,
+      "maxLosingStreak": 4,
+      "netPnl": -188.13347254683802,
+      "profitFactor": 0.879213907624511,
+      "trades": 50,
+      "unresolved": 0,
+      "winRate": 0.64
+     },
+     "A4": {
+      "avgLoss": -84.02688058193549,
+      "avgWin": 43.641485110529935,
+      "bySide": {
+       "CALL": [
+        23,
+        266.6459886499374
+       ],
+       "PUT": [
+        27,
+        -127.2655842028874
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 16,
+       "TAKE_PROFIT": 34
+      },
+      "expectancy": 2.7876080889410004,
+      "maxDrawdown": 296.07070509077175,
+      "maxLosingStreak": 3,
+      "netPnl": 139.38040444705,
+      "profitFactor": 1.1036724821582087,
+      "trades": 50,
+      "unresolved": 0,
+      "winRate": 0.68
+     },
+     "A5": {
+      "avgLoss": -84.02688058193549,
+      "avgWin": 43.641485110529935,
+      "bySide": {
+       "CALL": [
+        23,
+        266.6459886499374
+       ],
+       "PUT": [
+        27,
+        -127.2655842028874
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 16,
+       "TAKE_PROFIT": 34
+      },
+      "expectancy": 2.7876080889410004,
+      "maxDrawdown": 296.07070509077175,
+      "maxLosingStreak": 3,
+      "netPnl": 139.38040444705,
+      "profitFactor": 1.1036724821582087,
+      "trades": 50,
+      "unresolved": 0,
+      "winRate": 0.68
+     },
+     "v3": {
+      "avgLoss": -86.54155991604627,
+      "avgWin": 42.754457457469336,
+      "bySide": {
+       "CALL": [
+        15,
+        312.8550673932641
+       ],
+       "PUT": [
+        27,
+        448.46400683232326
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 8,
+       "TAKE_PROFIT": 34
+      },
+      "expectancy": 18.126644624418745,
+      "maxDrawdown": 199.13440702020625,
+      "maxLosingStreak": 2,
+      "netPnl": 761.3190742255873,
+      "profitFactor": 2.099643736148477,
+      "trades": 42,
+      "unresolved": 0,
+      "winRate": 0.8095238095238095
+     }
+    },
+    "1.0-0.6": {
+     "A0": {
+      "avgLoss": -81.60198793607336,
+      "avgWin": 42.60553981491834,
+      "bySide": {
+       "CALL": [
+        23,
+        654.2222046302951
+       ],
+       "PUT": [
+        27,
+        482.39456410768804
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 8,
+       "TAKE_PROFIT": 42
+      },
+      "expectancy": 22.732335374759664,
+      "maxDrawdown": 166.29751811053666,
+      "maxLosingStreak": 2,
+      "netPnl": 1136.6167687379832,
+      "profitFactor": 2.7410984669092926,
+      "trades": 50,
+      "unresolved": 0,
+      "winRate": 0.84
+     },
+     "A1": {
+      "avgLoss": -79.97118487065093,
+      "avgWin": 42.69684538470365,
+      "bySide": {
+       "CALL": [
+        24,
+        698.6139922804236
+       ],
+       "PUT": [
+        27,
+        620.2489105519804
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 7,
+       "TAKE_PROFIT": 44
+      },
+      "expectancy": 25.86005691828243,
+      "maxDrawdown": 166.29751811053666,
+      "maxLosingStreak": 2,
+      "netPnl": 1318.862902832404,
+      "profitFactor": 3.355960917968844,
+      "trades": 51,
+      "unresolved": 0,
+      "winRate": 0.8627450980392157
+     },
+     "A2": {
+      "avgLoss": -80.1130368036522,
+      "avgWin": 42.09034341550684,
+      "bySide": {
+       "CALL": [
+        19,
+        460.7416320846264
+       ],
+       "PUT": [
+        31,
+        543.945116718284
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 9,
+       "TAKE_PROFIT": 41
+      },
+      "expectancy": 20.093734976058208,
+      "maxDrawdown": 169.09513052623083,
+      "maxLosingStreak": 2,
+      "netPnl": 1004.6867488029104,
+      "profitFactor": 2.3934294021545828,
+      "trades": 50,
+      "unresolved": 0,
+      "winRate": 0.82
+     },
+     "A3": {
+      "avgLoss": -77.02885075708183,
+      "avgWin": 44.40559909195592,
+      "bySide": {
+       "CALL": [
+        26,
+        746.3385895240438
+       ],
+       "PUT": [
+        24,
+        381.03131643241244
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 9,
+       "TAKE_PROFIT": 41
+      },
+      "expectancy": 22.547398119129124,
+      "maxDrawdown": 160.85720215263507,
+      "maxLosingStreak": 1,
+      "netPnl": 1127.3699059564563,
+      "profitFactor": 2.6261870929254947,
+      "trades": 50,
+      "unresolved": 0,
+      "winRate": 0.82
+     },
+     "A4": {
+      "avgLoss": -81.60198793607336,
+      "avgWin": 42.60553981491834,
+      "bySide": {
+       "CALL": [
+        23,
+        654.2222046302951
+       ],
+       "PUT": [
+        27,
+        482.39456410768804
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 8,
+       "TAKE_PROFIT": 42
+      },
+      "expectancy": 22.732335374759664,
+      "maxDrawdown": 166.29751811053666,
+      "maxLosingStreak": 2,
+      "netPnl": 1136.6167687379832,
+      "profitFactor": 2.7410984669092926,
+      "trades": 50,
+      "unresolved": 0,
+      "winRate": 0.84
+     },
+     "A5": {
+      "avgLoss": -81.60198793607336,
+      "avgWin": 42.60553981491834,
+      "bySide": {
+       "CALL": [
+        23,
+        654.2222046302951
+       ],
+       "PUT": [
+        27,
+        482.39456410768804
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 8,
+       "TAKE_PROFIT": 42
+      },
+      "expectancy": 22.732335374759664,
+      "maxDrawdown": 166.29751811053666,
+      "maxLosingStreak": 2,
+      "netPnl": 1136.6167687379832,
+      "profitFactor": 2.7410984669092926,
+      "trades": 50,
+      "unresolved": 0,
+      "winRate": 0.84
+     },
+     "v3": {
+      "avgLoss": -95.1764733779358,
+      "avgWin": 42.74125602587788,
+      "bySide": {
+       "CALL": [
+        15,
+        495.69494244324835
+       ],
+       "PUT": [
+        27,
+        885.6846224321814
+       ]
+      },
+      "exits": {
+       "STOP_LOSS": 3,
+       "TAKE_PROFIT": 39
+      },
+      "expectancy": 32.88998963989119,
+      "maxDrawdown": 223.20141150850986,
+      "maxLosingStreak": 2,
+      "netPnl": 1381.3795648754299,
+      "profitFactor": 5.837958779267212,
+      "trades": 42,
+      "unresolved": 0,
+      "winRate": 0.9285714285714286
+     }
+    }
+   },
+   "ownChangedNet": -333.4947287946097,
+   "validDays": 51,
+   "verdict": "FAIL",
+   "worse": 17
+  }
+ },
+ "plus12": {
+  "combined": {
+   "bar8": false,
+   "mean": -5.998626920371871,
+   "target12": false
+  },
+  "development": {
+   "bar8": false,
+   "mean": -2.6722195852184822,
+   "target12": false
+  },
+  "reference": {
+   "bar8": false,
+   "mean": -12.194875878010537,
+   "target12": false
+  }
+ },
+ "v3ByModules": {
+  "risk HIGH": [
+   2,
+   100.85970334789025
+  ],
+  "risk LOW": [
+   109,
+   185.31777836784033
+  ],
+  "side CALL": [
+   12,
+   -175.02804486195743
+  ],
+  "side PUT": [
+   11,
+   9.473224070673297
+  ],
+  "side same": [
+   88,
+   451.73230250701516
+  ],
+  "state NORMAL": [
+   109,
+   385.1178450848786
+  ],
+  "state STRESSED": [
+   2,
+   -98.9403633691478
+  ]
+ },
+ "verdict": "FAIL"
+}

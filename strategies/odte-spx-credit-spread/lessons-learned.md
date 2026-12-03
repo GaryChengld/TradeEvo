@@ -196,3 +196,24 @@ Short, durable lessons from the research. Each one names where it came from.
   5-day block bootstrap on the base-cell daily difference, adoption only with p <= 0.05 and an observed mean of at
   least +8 USD per valid day plus the eight criteria, over 250 consecutive valid days with one decision at the end.
   Those values are research choices, not M006 optima. (A021)
+- **E018 summary (for future sessions):** M008 modular entry: market state, move-away direction, impulse risk and
+  the first eligible step 10:00-12:00, as version 18 (`ModularOdteStrategy`). NO-GO on the opened data (A023): mean
+  d -2.67 per valid day in development, -12.19 in the reference; combined net -589.62 vs 286.18; 7 of 8 criteria
+  fail. Decision (user, 2026-12-03): REJECTED (NO-GO), v3 retained; E018's direction rule and its swap are closed
+  on this data; no new entry-architecture candidates on the opened 146 days; the modular classes stay as research
+  infrastructure. (A023)
+- **A direction rule whose result against v3 flips sign between periods is not supported for adoption.** In this
+  comparison, swapping E018's direction (A3) was ahead of v3 in development (+7.91 per day) and behind in the
+  reference (-18.62). Before building a candidate on a direction fact, check in an outcome-free diagnostic that it
+  behaves the same way in both periods. (A023)
+- **A module that never acts is not tested.** At the frozen thresholds, state and risk changed 4 and 2 days of 146,
+  so E018 was in effect "direction at 10:00". Report how often each module decides in the preview, and read the
+  ablations only for the days it decided. (A023)
+- **A by-hour comparison of two strategies does not isolate entry timing.** v3's hour-10 entries made +612.82;
+  E018's 133 hour-10 entries lost -589.62 with a higher near-strike rate (21 % vs 14 %). The two groups differ in
+  days, sides and minutes at once, so the effect of entering early is not estimated. (A023)
+- **A larger loss in the reference period is exploratory, not validation.** E018's deficit was larger in the
+  reference (-12.19 vs -2.67 per day). Both periods are opened data, so this is recorded as a same-direction
+  exploratory result. (A023)
+- **A clean clone with core.autocrlf rewrites committed text files.** Bind an approval to the committed blob
+  (`git show <commit>:<file>`), not to a checkout, when the hash is over raw bytes. (A023)
