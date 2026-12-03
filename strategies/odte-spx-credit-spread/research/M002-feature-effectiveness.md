@@ -252,6 +252,9 @@ the others as well.
   - a rejected VIX point is replaced by the last accepted one;
   - days without walls lose only the wall features.
 - **TICK** has no engine fact; its as-of rule is new and tested.
+- **Labels with seconds.** The script floors point and candle labels to the minute, while the engine keeps the
+  seconds when comparing with T (10:30:30 would count as 10:30 here). The development data has HH:MM labels only
+  (implementation acceptance, 2026-12-02).
 
 ## Design calls for review
 
