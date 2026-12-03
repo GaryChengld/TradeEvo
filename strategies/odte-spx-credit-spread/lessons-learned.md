@@ -180,3 +180,14 @@ Short, durable lessons from the research. Each one names where it came from.
   rules. PENDING_VALIDATION on development (A019), NOT VALIDATED on the reference (A020): 477.00 vs 761.32, profit
   factor 1.443 vs 2.100, 6 better and 7 worse changed days. Do not retest it or a variant of it on 04-01..11-24
   without new evidence. (A020)
+- **Read an added-trade loss narrowly.** E017's added trades lost in both periods (17 days, −249.47 in the base
+  cell). That says the days this rule picked were poor entries. It does not show that v3's no-trade days in general
+  have predictive value. (A020)
+- **The period matters more than the rule so far.** v3 itself made −475.14 in development and +761.32 in the
+  reference, while E015–E017 changed it by roughly ±300 or less. A single-rule change of that size may not be
+  detectable on one period of about 50 trading days; M006 estimates how much data is needed. (A020)
+- **The sealed holdout is small.** On 2026-12-03 the data after 2026-11-24 has 5 trading days. Independent
+  validation of a new candidate needs forward data, and M006 sets how much, not a guess. The opened data
+  (2026-04-01..11-24) serves exploration only. (A020)
+- **Incremental entry-rule experiments are paused** (user, 2026-12-03) until the power analysis (M006) is done.
+  The strategy architecture (direction, risk, entry timing) is reconsidered after it. (A020)

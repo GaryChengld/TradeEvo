@@ -250,4 +250,16 @@ The checks ran in this order:
 
 ### Human Decision
 
-PENDING.
+**APPROVED** (user, 2026-12-03):
+1. **A020 is approved: KEEP_CURRENT.** E017 (v17) is NOT VALIDATED, and v3 stays the official baseline.
+2. **Lessons are recorded with their limits.** The negative P&L of E017's added trades does not show that v3's
+   no-trade days in general have predictive value.
+3. **Incremental entry-rule experiments are paused.** The next task is M006, a read-only analysis of statistical
+   power, the minimum detectable effect and the joint pass probability of the eight criteria. It runs no new
+   backtest and changes no strategy, and its design is reviewed before implementation.
+4. **Data:**
+   - the data after 2026-11-24 stays sealed;
+   - data already opened (2026-04-01..11-24) may be used for exploratory research, but not as independent
+     validation.
+5. **Strategy architecture** (separating direction selection, risk assessment and entry timing) is reconsidered
+   after M006, not before.
