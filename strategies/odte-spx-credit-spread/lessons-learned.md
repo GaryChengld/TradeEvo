@@ -191,3 +191,8 @@ Short, durable lessons from the research. Each one names where it came from.
   (2026-04-01..11-24) serves exploration only. (A020)
 - **Incremental entry-rule experiments are paused** (user, 2026-12-03) until the power analysis (M006) is done.
   The strategy architecture (direction, risk, entry timing) is reconsidered after it. (A020)
+- **Fix the evidence bar before the candidate.** M006 showed that one ~50-day period with the eight criteria cannot
+  detect gains of the size studied (A021). For the next candidate the user fixed, in advance: a one-sided paired
+  5-day block bootstrap on the base-cell daily difference, adoption only with p <= 0.05 and an observed mean of at
+  least +8 USD per valid day plus the eight criteria, over 250 consecutive valid days with one decision at the end.
+  Those values are research choices, not M006 optima. (A021)

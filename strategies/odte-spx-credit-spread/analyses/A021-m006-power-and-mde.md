@@ -292,4 +292,58 @@ Each criterion is ranked by the mean gain in P(VALIDATED) from removing it alone
 
 ### Human Decision
 
-PENDING.
+**APPROVED: KEEP_CURRENT**, with the validation protocol for the next candidate (user, 2026-12-03). The three values
+(+8 per day, 250 days, the C6/C8 tolerances) are the user's research choices for this round. They are not optimal
+parameters computed by M006.
+
+1. **Baseline:** v3 stays the official baseline.
+2. **Primary metric:** the paired daily net P&L difference in the base cell (1.0, 1.0).
+   - For each valid day, d_t = candidate net P&L_t − v3 net P&L_t.
+   - Both arms use the same position unit and a cost model frozen in advance.
+   - A valid day on which neither arm trades counts as 0. A day on which only one arm trades is included.
+3. **Primary test:** one-sided, 5 % level, a paired block bootstrap testing whether the mean improvement is above 0.
+   - Order d_t by date and subtract the sample mean.
+   - Resample circularly in blocks of 5 consecutive valid days, concatenated to 250 days.
+   - Fixed seed 20261203, 20,000 resamples.
+   - With k the number of resampled means ≥ the observed mean, p = (k + 1) / 20001.
+4. **Adoption** requires all three:
+   - p ≤ 0.05;
+   - an observed mean improvement ≥ +8 USD per valid day;
+   - all eight current criteria passing.
+
+   - **What M006's power does not give.** A true effect of exactly +8 can still show an observed mean below +8, so
+     M006's 80 % power is not the final adoption rate.
+   - **Reporting.** The report lists the three results separately, so that insufficient evidence, too small a gain
+     and a failed risk constraint can be told apart.
+5. **Validation period:**
+   - **The sample:** the first 250 consecutive valid paired days after a start registered in advance. Validity is
+     judged by data-quality rules frozen in advance.
+   - **Start rule** (user, 2026-12-03):
+     1. First, everything is frozen: the candidate rules, the configuration, the cost model, the test code and the
+        data-quality rules.
+     2. The commit hash and the freeze time are recorded.
+     3. The sample starts at the first trading session that opens after the freeze, and takes the first 250 valid
+        paired days in date order.
+     - **Why the first opening session:** a freeze during a session leaves that day entirely out of the validation.
+     - **The five sealed days are excluded.** 2026-11-25..12-02 stay sealed and are not among the 250 days.
+     - **Why:** the user prefers to be able to show later that the candidate was designed before the whole
+       validation period, over saving about a week.
+     - **No start date is set now.**
+   - **One decision at the end only.** There is no early pass on interim results, and no extension when the result
+     narrowly misses.
+   - **One candidate per sealed batch.** Each batch of sealed data formally judges one candidate frozen in advance.
+   - **Calendar time.** At the historical usable ratio, 250 valid days take about 283 exchange trading days, about
+     13.5 months.
+   - **Basis:** at p = 0.25 and a true gain of +8, the M006 paired test first reaches 80 % power at 250 days under A,
+     B and C, and at 100 days under D. M006 used each scenario's own null critical value, so the new five-day block
+     test's false-positive rate and power still have to be checked on the opened data.
+6. **C6, trade frequency:** kept at 80–120 % of v3's trades over the same period, both ends included.
+   - Cost accepted: a candidate whose gain comes mainly from many more trades can be rejected even with a
+     significantly better net P&L. This round studies improvements with a trade frequency comparable to v3's.
+7. **C8, near the short strike:** the allowed increase over v3 is 0 percentage points.
+   - It keeps the current definition: signed distance ≤ 0.5 EM at 60 minutes after entry, with the current
+     denominators and missing-observation rules.
+   - Cost accepted: a single extra near-strike observation can fail it. The constraint stays until there is
+     independent evidence for pricing the risk increase.
+8. **The other criteria.** The eight criteria keep issuing their gate result under the current rules. C1/C2/C3/C5
+   keep their decision role for now.
