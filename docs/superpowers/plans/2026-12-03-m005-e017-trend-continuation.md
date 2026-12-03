@@ -63,7 +63,8 @@ plan 2026-12-03, with its "First review" changes).
   - activations: CALL / PUT window steps 133 / 130; at the 10:00 step 5 / 9; agreeing with the VWAP side 239
     of 263;
   - 69 v3 and 79 E017 trades;
-  - 27 changed days: 16 earlier (8 same side, 8 other side), 10 added, 1 later on the other side, 0 removed;
+  - 27 changed days: 16 earlier (9 same side, 7 other side), 10 added, 1 later on the other side (05-18), 0
+    removed. Corrected 2026-12-03: the original design count put all 8 side-switch days under "earlier, other side", including 05-18, which is later (+115 minutes) on the other side; corrected with the user's approval, 2026-12-03;
   - removal-only: 4 changed days (3 removed, 1 later on the same side);
   - 27 days differ from the removal-only replay;
   - 0 tie breaks;

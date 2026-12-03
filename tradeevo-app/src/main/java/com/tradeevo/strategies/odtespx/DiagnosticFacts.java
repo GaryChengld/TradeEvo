@@ -22,7 +22,7 @@ final class DiagnosticFacts {
     static final List<String> NAMES = List.of("vixChange15mPct", "vixChange30mPct", "addChange15m",
             "addChange30mStrict", "spxChange30mPts", "spxChange30mEm", "trendEfficiency30m", "realizedVol30m",
             "realizedVsImplied30m", "openingRangeHigh", "openingRangeLow", "openingRangePts", "openingRangeEm",
-            "spxMom10mEm", "spxMomPrev10mEm", "spxMomChange10mEm");
+            "spxMom10mEm", "spxMomPrev10mEm", "spxMomChange10mEm", "spxMom20mEm");
 
     /** Facts that use a lookback reference observation. */
     static final Set<String> LOOKBACK = Set.of("vixChange15mPct", "vixChange30mPct", "addChange15m",
@@ -93,10 +93,12 @@ final class DiagnosticFacts {
         double r1 = (b5.c() - b15.c()) / emDay;
         double r0 = (b15.c() - b25.c()) / emDay;
         double change = r1 - r0;
-        if (Double.isFinite(r1) && Double.isFinite(r0) && Double.isFinite(change)) {
+        double m20 = (b5.c() - b25.c()) / emDay; // M005 / E017: from the two outer endpoints directly
+        if (Double.isFinite(r1) && Double.isFinite(r0) && Double.isFinite(change) && Double.isFinite(m20)) {
             out.put("spxMom10mEm", r1);
             out.put("spxMomPrev10mEm", r0);
             out.put("spxMomChange10mEm", change);
+            out.put("spxMom20mEm", m20);
         }
         return out;
     }

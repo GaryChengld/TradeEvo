@@ -20,7 +20,7 @@ import com.tradeevo.strategies.odtespx.DayData.Candle;
 /** M004 / E016: momentum facts looked up from the decision time T with exact labels, no fallback. */
 class MomentumFactsTest {
 
-    static final List<String> MOM = List.of("spxMom10mEm", "spxMomPrev10mEm", "spxMomChange10mEm");
+    static final List<String> MOM = List.of("spxMom10mEm", "spxMomPrev10mEm", "spxMomChange10mEm", "spxMom20mEm");
 
     private static MarketView view(ObjectNode day, String at) {
         return MarketView.at(parse(day), t(at), defaults(), LocalTime.of(16, 0));
@@ -55,6 +55,14 @@ class MomentumFactsTest {
         assertThat((Double) v.facts().get("spxMomPrev10mEm")).isCloseTo((6010 - 6000) / em, within(1e-12));
         assertThat((Double) v.facts().get("spxMomChange10mEm"))
                 .isCloseTo((6005 - 6010) / em - (6010 - 6000) / em, within(1e-12));
+        // M005 / E017: from the two outer endpoints directly
+        assertThat((Double) v.facts().get("spxMom20mEm")).isEqualTo((6005.0 - 6000.0) / em);
+    }
+
+    @Test
+    void aMissingMiddleEndpointRemovesAllFourEvenWithBothOuterEndpoints() {
+        MarketView v = view(morning("09:45", null, null, false), "10:00");
+        assertThat(v.facts()).doesNotContainKeys(MOM.toArray(String[]::new));
     }
 
     @Test

@@ -104,9 +104,9 @@ step 5 / 9; agreeing with the VWAP side 239 of 263.
 | Class | Days |
 |---|---|
 | unchanged | 68 |
-| earlier entry | 16 (8 of them on the other side) |
+| earlier entry | 16 (9 same side, 7 other side; corrected, see below) |
 | added trade (v3 no trade) | 10 |
-| later, other side | 1 |
+| later, other side | 1 (05-18, +115 minutes) |
 | removed | 0 |
 | tie breaks | 0 |
 
@@ -214,6 +214,8 @@ step 5 / 9; agreeing with the VWAP side 239 of 263.
 4. **Resumption after a pullback is not chosen.** With two windows it cannot be told apart from a reversal.
 5. **E016's checks, decomposition and criteria are reused unchanged,** with the band 56–82.
 6. **Development only;** the reference and validation periods stay sealed.
+
+**Correction (2026-12-03, before implementation was committed):** the original design count put all 8 side-switch days under "earlier, other side", including 05-18, which is later (+115 minutes) on the other side; corrected with the user's approval, 2026-12-03. 8 days switch side in all: 7 earlier and 1 later. The preview's stop check caught it. Nothing else in the counts changed, and the classification, rule and criteria are unchanged.
 
 ## First review (2026-12-03) — findings and changes
 
