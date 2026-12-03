@@ -69,8 +69,8 @@ public class OdteSpxCreditSpreadStrategy implements Strategy {
         Set<String> scoreRules = new java.util.HashSet<>();
         for (int i = 0; i < config.rules().size(); i++) {
             RuleConfig rule = config.rules().get(i);
-            if (!ACTIONS.contains(rule.action())) {
-                errors.add("rules[" + i + "].action: must be one of " + String.join(", ", ACTIONS));
+            if (!allowedActions().contains(rule.action())) {
+                errors.add("rules[" + i + "].action: must be one of " + String.join(", ", allowedActions()));
             } else if (SCORE_ACTIONS.contains(rule.action())) {
                 scoreRules.add(rule.name());
                 if (points.isObject() && !points.has(rule.name())) {
@@ -102,6 +102,16 @@ public class OdteSpxCreditSpreadStrategy implements Strategy {
         return errors;
     }
 
+    /** The rule actions this strategy accepts (M008: the modular subclass has its own). */
+    protected List<String> allowedActions() {
+        return ACTIONS;
+    }
+
+    /** The entry decision (M008 seam): v3 scores. */
+    EntryPolicy entryPolicy(RuleSet rules, OdteSettings settings) {
+        return new ScoreEntryPolicy(rules, settings);
+    }
+
     static LocalTime expiration(ResolvedPricer resolved) {
         return LocalTime.parse(resolved.parameters().path("time").path("expiration").asText());
     }
@@ -113,7 +123,7 @@ public class OdteSpxCreditSpreadStrategy implements Strategy {
         LocalTime close = expiration(resolved);
         SpreadPricer pricer = resolved.pricer();
         Evaluator evaluator = new Evaluator(context.rules(), s,
-                new StrikeSelector(s, pricer, (OptionDeltas) pricer), pricer);
+                new StrikeSelector(s, pricer, (OptionDeltas) pricer), pricer, entryPolicy(context.rules(), s));
         ObjectNode assumptions = ResultJson.assumptions(s, resolved);
         if (context.mode() == RunMode.EVALUATION) {
             return evaluation(context, s, evaluator, close, assumptions);
@@ -148,7 +158,7 @@ public class OdteSpxCreditSpreadStrategy implements Strategy {
         TradingState state = stateAt(day, t);
         Decision d = decideAt(evaluator, s, day, close, t, state);
         List<RuleSet.NamedRule> scored = context.rules().all().stream()
-                .filter(r -> GATE.equals(r.action()) || SCORE_ACTIONS.contains(r.action()) || CLOSE.equals(r.action()))
+                .filter(r -> allowedActions().contains(r.action()))
                 .toList();
         Map<String, RuleConfig> configs = new LinkedHashMap<>();
         context.config().rules().forEach(r -> configs.put(r.name(), r));

@@ -104,7 +104,7 @@ final class DiagnosticFacts {
     }
 
     /** The last candle whose label equals {@code label} exactly, or null. */
-    private static Candle exact(List<Candle> candles, LocalTime label) {
+    static Candle exact(List<Candle> candles, LocalTime label) {
         Candle found = null;
         for (Candle c : candles) {
             if (c.t().equals(label)) {

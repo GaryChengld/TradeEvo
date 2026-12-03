@@ -25,15 +25,19 @@ final class Evaluator {
     private final OdteSettings s;
     private final StrikeSelector selector;
     private final SpreadPricer pricer;
+    private final EntryPolicy policy;
 
+    /** v3: the score decision ({@link ScoreEntryPolicy}). */
     Evaluator(RuleSet rules, OdteSettings settings, StrikeSelector selector, SpreadPricer pricer) {
+        this(rules, settings, selector, pricer, new ScoreEntryPolicy(rules, settings));
+    }
+
+    Evaluator(RuleSet rules, OdteSettings settings, StrikeSelector selector, SpreadPricer pricer, EntryPolicy policy) {
         this.rules = rules;
         this.s = settings;
         this.selector = selector;
         this.pricer = pricer;
-    }
-
-    private record Scores(int call, int put, Map<String, String> results, List<String> failedGates) {
+        this.policy = policy;
     }
 
     Decision evaluate(MarketView view, TradingState state) {
@@ -73,7 +77,7 @@ final class Evaluator {
                 facts.put("putShortBelowWall", put.shortStrike() <= view.putWall());
             }
         }
-        Scores scores = score(facts);
+        EntryPolicy.Step scores = policy.evaluate(view, facts);
         Context ctx = new Context(view, scores, facts, candidates);
         if (state.position() != null) {
             return exit(ctx, state.position());
@@ -81,12 +85,13 @@ final class Evaluator {
         return entry(ctx, state, beforeWindowAllowed);
     }
 
-    private record Context(MarketView view, Scores scores, Map<String, Object> facts,
+    private record Context(MarketView view, EntryPolicy.Step scores, Map<String, Object> facts,
             Map<String, Candidate> candidates) {
 
         Decision decision(String kind, SpreadDirection side, Candidate candidate, String reason, List<String> warnings,
                 Double mark) {
-            return new Decision(view.time(), kind, side, candidate, scores.call(), scores.put(), scores.results(), reason,
+            return new Decision(view.time(), kind, side, candidate, scores.callScore(), scores.putScore(),
+                    scores.ruleResults(), reason,
                     warnings, facts, view.qualityReport(), candidates, mark, null);
         }
 
@@ -112,18 +117,11 @@ final class Evaluator {
         if (!ctx.scores().failedGates().isEmpty()) {
             return ctx.noTrade("GATE_FAILED: " + String.join(",", ctx.scores().failedGates()));
         }
-        int callScore = ctx.scores().call();
-        int putScore = ctx.scores().put();
-        boolean callPasses = callScore >= s.scoreThreshold();
-        boolean putPasses = putScore >= s.scoreThreshold();
-        if (!callPasses && !putPasses) {
-            return ctx.noTrade("BELOW_THRESHOLD");
+        EntryPolicy.Choice choice = policy.choose(ctx.scores(), ctx.candidates());
+        if (choice.side() == null) {
+            return ctx.noTrade(choice.reason());
         }
-        if (callPasses && putPasses && callScore == putScore) {
-            return ctx.noTrade("TIED_SCORES");
-        }
-        boolean callSide = callPasses && (!putPasses || callScore > putScore);
-        Candidate candidate = ctx.candidates().get(callSide ? "call" : "put");
+        Candidate candidate = ctx.candidates().get(choice.side());
         if (candidate == null || candidate.price() - s.slippage() <= 0) {
             return ctx.noTrade("INVALID_PRICE");
         }
@@ -193,7 +191,7 @@ final class Evaluator {
                 continue;
             }
             Truth truth = rules.evaluate(rule.name(), facts);
-            ctx.scores().results().put(rule.name(), truth.name());
+            ctx.scores().ruleResults().put(rule.name(), truth.name());
             if (truth == Truth.UNKNOWN && rule.onUnknown() == UnknownPolicy.FAIL) {
                 throw new UnknownFactsException("rule '" + rule.name() + "' is UNKNOWN (onUnknown=FAIL) at "
                         + ctx.facts().get("time"));
@@ -204,41 +202,5 @@ final class Evaluator {
             }
         }
         return first;
-    }
-
-    private Scores score(Map<String, Object> factMap) {
-        Facts facts = Facts.of(factMap);
-        int call = 0;
-        int put = 0;
-        Map<String, String> results = new LinkedHashMap<>();
-        List<String> failedGates = new ArrayList<>();
-        for (RuleSet.NamedRule rule : rules.all()) {
-            String action = rule.action();
-            boolean gate = OdteSpxCreditSpreadStrategy.GATE.equals(action);
-            if (!gate && !OdteSpxCreditSpreadStrategy.SCORE_ACTIONS.contains(action)) {
-                continue;
-            }
-            Truth truth = rules.evaluate(rule.name(), facts);
-            results.put(rule.name(), truth.name());
-            if (truth == Truth.UNKNOWN && rule.onUnknown() == UnknownPolicy.FAIL) {
-                throw new UnknownFactsException("rule '" + rule.name() + "' is UNKNOWN (onUnknown=FAIL) at "
-                        + factMap.get("time"));
-            }
-            boolean matched = truth == Truth.TRUE || (truth == Truth.UNKNOWN && rule.onUnknown() == UnknownPolicy.MATCH);
-            if (gate) {
-                if (!matched) {
-                    failedGates.add(rule.name());
-                }
-                continue;
-            }
-            int points = s.points().getOrDefault(rule.name(), 0);
-            if (matched && !OdteSpxCreditSpreadStrategy.SCORE_PUT.equals(action)) {
-                call += points;
-            }
-            if (matched && !OdteSpxCreditSpreadStrategy.SCORE_CALL.equals(action)) {
-                put += points;
-            }
-        }
-        return new Scores(call, put, results, failedGates);
     }
 }

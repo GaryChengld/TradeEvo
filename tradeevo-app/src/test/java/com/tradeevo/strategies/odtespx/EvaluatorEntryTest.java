@@ -179,4 +179,40 @@ class EvaluatorEntryTest {
         assertThat(d.callScore()).isZero();
         assertThat(d.reason()).startsWith("DATA_INSUFFICIENT: vix=MISSING");
     }
+    /** M008 seam: scores, rule results and gate results are produced at every step, not only on the entry path. */
+    @Test
+    void holdCloseAndOutOfWindowStepsKeepTheirScoresAndRuleResults() {
+        OdteSettings s = OdteFixtures.settings(SIX_TWO);
+        Evaluator ev = evaluator(rules("", ""), SIX_TWO, 1.00);
+        MarketView v = MarketView.at(parse(flatDay()), t("11:30"), s, CLOSE);
+        TradingState holding = new TradingState(new TradingState.Position(SpreadDirection.BEAR_CALL, 6080, 6090, 1.00,
+                t("10:00"), 1), 1);
+        Decision hold = ev.evaluate(v, holding);
+        assertThat(hold.decision()).isEqualTo(Decision.HOLD);
+        assertThat(hold.callScore()).isEqualTo(6);
+        assertThat(hold.putScore()).isEqualTo(2);
+        assertThat(hold.ruleResults()).containsEntry("c", "TRUE").containsEntry("p", "TRUE");
+        TradingState losing = new TradingState(new TradingState.Position(SpreadDirection.BEAR_CALL, 6080, 6090, 0.40,
+                t("10:00"), 1), 1);
+        Decision close = ev.evaluate(v, losing);
+        assertThat(close.decision()).isEqualTo(Decision.CLOSE);
+        assertThat(close.reason()).isEqualTo("STOP_LOSS");
+        assertThat(close.callScore()).isEqualTo(6);
+        assertThat(close.ruleResults()).containsEntry("c", "TRUE").containsEntry("p", "TRUE");
+        Decision early = ev.evaluate(MarketView.at(parse(flatDay()), t("09:55"), s, CLOSE), TradingState.FLAT);
+        assertThat(early.reason()).isEqualTo("OUTSIDE_ENTRY_WINDOW");
+        assertThat(early.callScore()).isEqualTo(6);
+        assertThat(early.putScore()).isEqualTo(2);
+        assertThat(early.ruleResults()).containsEntry("c", "TRUE").containsEntry("p", "TRUE");
+    }
+
+    @Test
+    void aFailedGateStillComesBeforeTheThresholdAndATieStillDoesNotTrade() {
+        RuleConfig gate = new RuleConfig("g", "Compare", json("{'field':'vix','operator':'<','value':0}"), "GATE");
+        Decision d = entry(flatDay(), "11:30", SIX_TWO, 1.00, gate);
+        assertThat(d.reason()).isEqualTo("GATE_FAILED: g");
+        assertThat(d.callScore()).isEqualTo(6);
+        assertThat(d.ruleResults()).containsEntry("g", "FALSE");
+        assertThat(entry(flatDay(), "11:30", "{'points':{'c':6,'p':6}}", 1.00).reason()).isEqualTo("TIED_SCORES");
+    }
 }

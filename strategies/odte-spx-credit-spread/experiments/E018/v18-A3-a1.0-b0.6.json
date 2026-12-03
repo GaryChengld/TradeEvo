@@ -1,0 +1,88 @@
+{
+  "id": "odte-spx-credit-spread",
+  "version": 18,
+  "description": "E018 ablation arm A3 (M008): direction swapped",
+  "strategyClass": "com.tradeevo.strategies.odtespx.ModularOdteStrategy",
+  "dataset": "rawdata",
+  "settings": {
+    "entryStart": "10:00",
+    "entryEnd": "12:00",
+    "exitBy": "15:45",
+    "stepMinutes": 5,
+    "maxEntriesPerDay": 1,
+    "scoreThreshold": 5,
+    "shortDelta": 0.1,
+    "width": 10,
+    "strikeStep": 5,
+    "minCredit": 0.75,
+    "enforceMinCredit": false,
+    "takeProfitFraction": 0.25,
+    "stopLossMultiple": 2.0,
+    "slippage": 0.05,
+    "commission": 0,
+    "maxSpxAgeMinutes": 10,
+    "maxVixAgeMinutes": 10,
+    "maxAddAgeMinutes": 10,
+    "vixMin": 5,
+    "vixMax": 100,
+    "maxVixStepChange": 0.5,
+    "trace": false,
+    "points": {},
+    "priceScenario": {
+      "entryMultiplier": 1.0,
+      "markMultiplier": 0.6
+    }
+  },
+  "rules": [
+    {
+      "name": "state-stressed",
+      "rule": "Compare",
+      "params": {
+        "field": "rangeEm",
+        "operator": ">=",
+        "value": 2.5
+      },
+      "action": "STATE_BLOCK"
+    },
+    {
+      "name": "direction-put",
+      "rule": "Compare",
+      "params": {
+        "field": "move30Em",
+        "operator": "<",
+        "value": 0
+      },
+      "action": "DIRECTION_PUT"
+    },
+    {
+      "name": "direction-call",
+      "rule": "Compare",
+      "params": {
+        "field": "move30Em",
+        "operator": ">",
+        "value": 0
+      },
+      "action": "DIRECTION_CALL"
+    },
+    {
+      "name": "risk-put-impulse",
+      "rule": "Compare",
+      "params": {
+        "field": "putImpulseTowardEm",
+        "operator": ">=",
+        "value": 1.0
+      },
+      "action": "RISK_BLOCK_PUT"
+    },
+    {
+      "name": "risk-call-impulse",
+      "rule": "Compare",
+      "params": {
+        "field": "callImpulseTowardEm",
+        "operator": ">=",
+        "value": 1.0
+      },
+      "action": "RISK_BLOCK_CALL"
+    }
+  ]
+}
