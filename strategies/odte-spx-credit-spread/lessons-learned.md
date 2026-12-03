@@ -113,3 +113,16 @@ Short, durable lessons from the research. Each one names where it came from.
   - D: v3 has the highest M per trade among the listed benchmarks (descriptive).
 
   Do not retest these on the same data without new evidence. (A015)
+- **Separate direction from risk.** In M002 no indicator, not even the VWAP deviation v3 follows, predicted the
+  direction of the next 60 minutes or of the move to 15:45, while six predicted the size of the coming excursion
+  beyond recent realized volatility. Test the two questions separately before building rules on either. (M002, A016)
+- **Check a normalized outcome in a raw scale too.** Dividing by EM puts VIX into the outcome. M002 required each
+  result to hold in percent of SPX, with a control free of VIX, before calling it a candidate. (M002, A016)
+- **M002 summary (development, price paths, for future sessions):**
+  - direction: no CANDIDATE; VWAP benchmark NONE (ρ̄ 0.036); WEAK `tickMean30m` 0.094, `addChange15m` 0.089,
+    change from open, `spxChange30mEm`, wall skew; range position INSUFFICIENT (≥ 0.95 with VWAP in every cell);
+  - adverse move: CANDIDATE opening range 0.347, VIX 0.224, |30-minute move| 0.200, |30-minute VIX change| 0.200,
+    |VWAP deviation| 0.121, |ADD| 0.121; NONE trend efficiency, |TICK mean|, nearest wall;
+  - gamma: lower median excursion on positive-regime days in all 8 cells (descriptive).
+
+  Candidates are hypotheses; do not retest the WEAK or NONE features on the same data without new evidence. (A016)
