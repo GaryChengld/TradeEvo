@@ -156,3 +156,14 @@ Short, durable lessons from the research. Each one names where it came from.
 - **Check which state a rule actually fires on.** E016 was meant to catch trend exhaustion, but 81.7 % of its 208
   activations were stalls, 16.8 % reversals and 1.4 % deceleration. Report activations by state before reading
   outcomes, and name the rule after what it fires on. (M004, A018)
+- **A pass can come mostly from what a rule stops doing.** E017 passed all eight criteria, but in the base cell
+  removing v3's original entries on the changed days gave +442.47, while E017's own entries there gave −127.01 (the
+  10 added trades −199.38). Its own entries were net negative in three of four pricing cells. Report removal and
+  addition before reading a pass as support for the mechanism. (M005, A019)
+- **Moving entries earlier changes the strike's starting distance too.** E017's gain was concentrated on late v3
+  entries moved into the morning, where the delta-0.10 strike starts farther away in EM terms (M001). Validation of
+  such a rule needs a timing-neutral check. (M005, A019)
+- **E017 summary (development, simulated pricing, for future sessions):** persistent-momentum continuation (both
+  10-minute windows with the trend, |net 20 min| ≥ 0.23 emDay) replacing v3's static exhaustion rules.
+  PENDING_VALIDATION; all eight criteria pass; +315.46 against v3 in the base cell, above v3 in all four cells; 16
+  better and 11 worse changed days. Not adopted; do not tune it on the same data. (A019)
