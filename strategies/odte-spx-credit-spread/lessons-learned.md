@@ -167,3 +167,16 @@ Short, durable lessons from the research. Each one names where it came from.
   10-minute windows with the trend, |net 20 min| ≥ 0.23 emDay) replacing v3's static exhaustion rules.
   PENDING_VALIDATION; all eight criteria pass; +315.46 against v3 in the base cell, above v3 in all four cells; 16
   better and 11 worse changed days. Not adopted; do not tune it on the same data. (A019)
+- **A development pass can rest on a feature of the period.** E017's development gain sat on late v3 entries moved
+  into the morning (+586.97 on 7 days with v3 at or after 12:00). The reference period had one such day, and there
+  E017 was 284.32 below v3 and NOT VALIDATED. Check before validating whether a gain depends on a situation the next
+  period may not contain. (M005, A020)
+- **Bind an approval to its inputs.** The E017 reference preview was approved by SHA-256, together with the
+  fingerprints of every run, the baseline and every candle file. Scoring rechecked them before reading P&L, so the
+  approved evidence and the scored evidence are the same. (A020)
+- **A git worktree can break the build's dirty flag.** The git-commit-id plugin marked a clean worktree build as
+  dirty, and the stage 1 check refused the runs. Build validation runs from a full clone. (A020)
+- **E017 summary (for future sessions):** P20 persistent-momentum continuation replacing v3's static exhaustion
+  rules. PENDING_VALIDATION on development (A019), NOT VALIDATED on the reference (A020): 477.00 vs 761.32, profit
+  factor 1.443 vs 2.100, 6 better and 7 worse changed days. Do not retest it or a variant of it on 04-01..11-24
+  without new evidence. (A020)

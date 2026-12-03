@@ -220,4 +220,18 @@ validation.
 
 ### Human Decision
 
-PENDING.
+**APPROVED** (user, 2026-12-03):
+1. **A019 is approved.** E017 (v17) stays PENDING_VALIDATION, and v3 stays the official baseline.
+2. **The reference period (2026-09-01..11-24) may be opened for E017 validation:**
+   - all rules, parameters, strike selection, exits and simulated pricing are frozen first;
+   - the run uses the same four pricing cells and eight criteria, with any sample-size adjustments defined before
+     the run.
+3. **Report:**
+   - **Periods:** development, reference and combined, each reported separately.
+   - **Metrics, v3 against v17:** net P&L, profit factor, win rate, average win/loss ratio, expectancy, maximum
+     drawdown and trade frequency.
+   - **Mechanism:** whether the improvement comes from trend continuation or mainly from earlier entry timing,
+     with earlier entries, side switches and added trades kept separate.
+4. **The data after 2026-11-24 stays sealed** for final validation.
+5. **No optimization of v17 and no v18 design** at this stage. The validation design is reviewed before any
+   run.
