@@ -142,3 +142,14 @@ Short, durable lessons from the research. Each one names where it came from.
   moved against the side over 15 minutes. REJECTED; only trade frequency passed. It delayed 7 entries (two switched
   side and both hit stops; the five same-side delays netted +4.28). Do not retest it, or a variant of its point
   value or inequalities, on the same data without new evidence. (A017)
+- **A replacement can hurt through what it adds, not what it removes.** E016 removed v3's 12 original entries on the
+  changed days (net −198.72 in the base cell) and placed 17 of its own (−929.76). It was below v3 in all four
+  pricing cells. Report removal and addition separately, per class. (M004, A018)
+- **Check new engine facts against an independent computation before reading P&L.** E016's three momentum facts
+  were compared on all 6650 development steps with an exact-label candle preview (presence and value), and v3's
+  decisions with the baseline step by step. Only then were the P&L reconciliations run. (M004, A018)
+- **E016 summary (development, simulated pricing, for future sessions):** momentum exhaustion (previous 10 minutes
+  ≥ 0.16 emDay in the trend, then momentum down by ≥ 0.16) replacing v3's static exhaustion rules. REJECTED; only
+  trade frequency passed; changed days 7 better, 11 worse; the four side-switch days carried about −420 of the −731.
+  Do not retest it, a threshold or state variant of it, or a removal-only variant chosen from these results, on the
+  same data without new evidence. (A018)
