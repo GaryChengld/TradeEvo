@@ -153,3 +153,6 @@ Short, durable lessons from the research. Each one names where it came from.
   trade frequency passed; changed days 7 better, 11 worse; the four side-switch days carried about −420 of the −731.
   Do not retest it, a threshold or state variant of it, or a removal-only variant chosen from these results, on the
   same data without new evidence. (A018)
+- **Check which state a rule actually fires on.** E016 was meant to catch trend exhaustion, but 81.7 % of its 208
+  activations were stalls, 16.8 % reversals and 1.4 % deceleration. Report activations by state before reading
+  outcomes, and name the rule after what it fires on. (M004, A018)

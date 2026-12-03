@@ -203,4 +203,19 @@ evidence):
 
 ### Human Decision
 
-PENDING.
+**APPROVED: KEEP_CURRENT** (user, 2026-12-03):
+1. **A018 is approved.** E016 is rejected, and v3 stays the official baseline. The results and all limitations
+   are preserved.
+2. **No retuning on the same data:** not E016's threshold, its scoring weight or its trend-state conditions.
+3. **Two observations are recorded:**
+   - **Removal against addition.** In the base cell, removing v3's original entries on the changed days improved
+     the P&L (+198.72), but the entries E016 placed instead did worse (−929.76). This is a decomposition, not a
+     tested candidate. The removed set is the one E016's rule selected.
+   - **Mostly stalls.** 81.7 % of the new rule's activations were stalls, not genuine deceleration. Over the window
+     steps the rules scored 208 times:
+     - stall 170 (up 90, down 80);
+     - reversal 35 (up 9, down 26);
+     - deceleration 3 (up 3, down 0).
+4. **Next:** trend continuation instead of trend exhaustion, as one replacement entry rule on dynamic price
+   behaviour. The design is reviewed before implementation. Development data only; the reference and validation
+   periods stay sealed.
