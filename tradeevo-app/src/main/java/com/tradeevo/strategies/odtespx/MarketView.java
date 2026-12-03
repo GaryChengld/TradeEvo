@@ -200,7 +200,7 @@ final class MarketView {
                 facts.put("gammaRegime", regime);
             }
         }
-        diagnostics = DiagnosticFacts.compute(candles, points, spx, vix, add, (Double) facts.get("emDay"));
+        diagnostics = DiagnosticFacts.compute(t, candles, points, spx, vix, add, (Double) facts.get("emDay"));
         facts.putAll(diagnostics.facts());
     }
 

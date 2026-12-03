@@ -21,7 +21,8 @@ final class DiagnosticFacts {
     /** All diagnostic fact names, in the order of the design. */
     static final List<String> NAMES = List.of("vixChange15mPct", "vixChange30mPct", "addChange15m",
             "addChange30mStrict", "spxChange30mPts", "spxChange30mEm", "trendEfficiency30m", "realizedVol30m",
-            "realizedVsImplied30m", "openingRangeHigh", "openingRangeLow", "openingRangePts", "openingRangeEm");
+            "realizedVsImplied30m", "openingRangeHigh", "openingRangeLow", "openingRangePts", "openingRangeEm",
+            "spxMom10mEm", "spxMomPrev10mEm", "spxMomChange10mEm");
 
     /** Facts that use a lookback reference observation. */
     static final Set<String> LOOKBACK = Set.of("vixChange15mPct", "vixChange30mPct", "addChange15m",
@@ -51,8 +52,8 @@ final class DiagnosticFacts {
                 && c.h() > 0 && c.l() > 0 && c.c() > 0 && c.h() >= c.l() && c.l() <= c.c() && c.c() <= c.h();
     }
 
-    static Result compute(List<Candle> candles, List<Point> points, DataPoint spx, DataPoint vix, DataPoint add,
-            Double emDay) {
+    static Result compute(LocalTime t, List<Candle> candles, List<Point> points, DataPoint spx, DataPoint vix,
+            DataPoint add, Double emDay) {
         Map<String, Object> facts = new LinkedHashMap<>();
         Map<String, Long> lookback = new LinkedHashMap<>();
         Set<String> notYet = new LinkedHashSet<>();
@@ -66,11 +67,50 @@ final class DiagnosticFacts {
         }
         spxFacts(candles, spx, vix, emDay, facts, lookback);
         openingRange(candles, emDay, facts);
+        facts.putAll(momentum(candles, t, emDay));
         notYetAvailable(candles, notYet);
         return new Result(facts, lookback, notYet);
     }
 
     private static final int RANGE_BARS = 6;
+
+    /**
+     * M004 / E016: the SPX momentum of the last two 10-minute windows at the decision time {@code t}, in emDay units.
+     * The bars are looked up by their exact labels t-5, t-15 and t-25 (seconds included), each valid; with any of
+     * them missing or invalid, or emDay not finite and positive, none of the three facts is present (no fallback).
+     */
+    static Map<String, Double> momentum(List<Candle> candles, LocalTime t, Double emDay) {
+        Map<String, Double> out = new LinkedHashMap<>();
+        if (t == null || emDay == null || !Double.isFinite(emDay) || emDay <= 0) {
+            return out;
+        }
+        Candle b5 = exact(candles, t.minusMinutes(5));
+        Candle b15 = exact(candles, t.minusMinutes(15));
+        Candle b25 = exact(candles, t.minusMinutes(25));
+        if (!validBar(b5) || !validBar(b15) || !validBar(b25)) {
+            return out;
+        }
+        double r1 = (b5.c() - b15.c()) / emDay;
+        double r0 = (b15.c() - b25.c()) / emDay;
+        double change = r1 - r0;
+        if (Double.isFinite(r1) && Double.isFinite(r0) && Double.isFinite(change)) {
+            out.put("spxMom10mEm", r1);
+            out.put("spxMomPrev10mEm", r0);
+            out.put("spxMomChange10mEm", change);
+        }
+        return out;
+    }
+
+    /** The last candle whose label equals {@code label} exactly, or null. */
+    private static Candle exact(List<Candle> candles, LocalTime label) {
+        Candle found = null;
+        for (Candle c : candles) {
+            if (c.t().equals(label)) {
+                found = c;
+            }
+        }
+        return found;
+    }
 
     /** Facts that are absent only because too little of the session has passed (§4.3 table). */
     private static void notYetAvailable(List<Candle> candles, Set<String> notYet) {
