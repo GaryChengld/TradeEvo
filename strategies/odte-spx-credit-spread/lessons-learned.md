@@ -126,3 +126,19 @@ Short, durable lessons from the research. Each one names where it came from.
   - gamma: lower median excursion on positive-regime days in all 8 cells (descriptive).
 
   Candidates are hypotheses; do not retest the WEAK or NONE features on the same data without new evidence. (A016)
+- **Count a rule's effect on the real entries before designing around it.** M003's first idea, an SPX impulse toward
+  the short strike, fired on 279 window steps but on none of v3's 69 existing entry steps. That alone does not prove it would
+  change no trade: a veto can break a tie at a step where v3 did not enter. Count the hits on the real entries,
+  and replay the trace for tie breaks, before building a rule. (M003, A017)
+- **Split a veto into avoidance and replacement.** E015's −234.64 in the base cell was −85.12 from removing the
+  original entries (6 of 7 were take-profits) and −149.52 from the delayed replacements. The replacements were worse
+  than not trading in all four pricing cells. Without the split, the one cell where E015 beat v3 would have looked
+  like support. (M003, A017)
+- **Check entry identity before reading P&L.** E015's script first checked the dates, a regenerated preview, the
+  expected changes and each cell against its base, using entry identities only. Only then did it read P&L, in
+  two reconciliations: the control against the baseline, and the unchanged days. Scoring came after all 12
+  checks. This kept the result from being shaped by what the P&L showed. (M003, A017)
+- **E015 summary (development, simulated pricing, for future sessions):** a −10 side veto when VIX and ADD both
+  moved against the side over 15 minutes. REJECTED; only trade frequency passed. It delayed 7 entries (two switched
+  side and both hit stops; the five same-side delays netted +4.28). Do not retest it, or a variant of its point
+  value or inequalities, on the same data without new evidence. (A017)
