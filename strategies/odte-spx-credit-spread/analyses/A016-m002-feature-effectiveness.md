@@ -153,4 +153,16 @@ confirmation and for the simplified-strategy decision.
 
 ### Human Decision
 
-Pending.
+**APPROVED: KEEP_CURRENT** (user, 2026-12-02):
+1. **A016 is approved.** v3 stays the official baseline; all findings and limitations are preserved.
+2. **Confirmation of the six risk candidates is deferred.** The reference period (09-01..11-24) stays sealed; the
+   candidates are preserved for possible future research.
+3. **Next: M003, with a revised focus.**
+   - Dynamic market behaviour rather than absolute levels or distances: trend continuation and acceleration, trend
+     deceleration and exhaustion, and dynamic confirmation and divergence between SPX, VIX and ADD.
+   - It does not repeat M002's directional change tests.
+   - The aim is a new strategy rule, not another extensive diagnostic study: one promising candidate rule, tested
+     independently against v3 by backtest, with P&L, profit factor, win rate, average win and loss, and drawdown.
+   - Raw data, strike selection and the simulated pricing model stay unchanged.
+   - Particular attention to whether the rule can be evaluated at 10:00 without delaying entry.
+   - The M003 design is reviewed before implementation.
