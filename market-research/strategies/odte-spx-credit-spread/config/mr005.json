@@ -1,0 +1,87 @@
+{
+  "study": "MR005",
+  "reference": "c54404676925be4e4ed65051baf88de3dc832087",
+  "parent_clock_run": "20261204T193609Z-52471317d3",
+  "opens": "09:30",
+  "start": "10:00",
+  "core_end": "11:00",
+  "end": "12:00",
+  "deadline": "13:00",
+  "spreads": [
+    "d10w5",
+    "d10w10",
+    "d20w10"
+  ],
+  "policies": [
+    "half-credit-60m",
+    "three-quarter-credit-120m"
+  ],
+  "clocks": [
+    "0",
+    "15"
+  ],
+  "pricing": [
+    "baseline",
+    "conservative"
+  ],
+  "caps": [
+    1,
+    2
+  ],
+  "primary_spread": "d10w10",
+  "primary_policy": "half-credit-60m",
+  "seed": 20261204,
+  "draws": 2000,
+  "block": 5,
+  "variants": [
+    [
+      "E01",
+      "CALL",
+      "consolidation",
+      0,
+      false
+    ],
+    [
+      "E02",
+      "PUT",
+      "consolidation",
+      0,
+      false
+    ],
+    [
+      "E03",
+      "PUT",
+      "continuation",
+      0,
+      false
+    ],
+    [
+      "E04-D1",
+      "CALL",
+      "consolidation",
+      1,
+      false
+    ],
+    [
+      "E04-D2",
+      "CALL",
+      "consolidation",
+      2,
+      false
+    ],
+    [
+      "E04-P1",
+      "CALL",
+      "consolidation",
+      1,
+      true
+    ],
+    [
+      "E04-P2",
+      "CALL",
+      "consolidation",
+      2,
+      true
+    ]
+  ]
+}
