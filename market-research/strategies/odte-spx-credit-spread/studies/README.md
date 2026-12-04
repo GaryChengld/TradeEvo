@@ -1,3 +1,3 @@
 # Study records
 
-This directory has no registered studies. For a future authorized study, use the next local ID from the [research index](../research-index.md) and start from the [common templates](../../../common/templates/README.md). Commit small approved records and use external storage for large or generated outputs.
+[MR001](MR001-opportunity-discovery/README.md) is the Phase 1 retrospective opportunity discovery study. The [research index](../research-index.md) is the source of lifecycle status. Use the [common templates](../../../common/templates/README.md) for future authorized studies.

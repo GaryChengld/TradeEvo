@@ -1,0 +1,46 @@
+{
+  "study": "odte-spx-credit-spread/MR001",
+  "session_open": "09:30",
+  "session_close": "16:00",
+  "early_closes": {"2026-11-27": "13:00", "2026-12-24": "13:00"},
+  "exchange_holidays": ["2026-04-03", "2026-05-25", "2026-06-19", "2026-07-03", "2026-09-07", "2026-11-26", "2026-12-25"],
+  "earliest_entry": "09:30",
+  "latest_entry": "15:45",
+  "forced_liquidation": null,
+  "forced_minutes_before_close": 10,
+  "entry_step_minutes": 5,
+  "minimum_remaining_minutes": 15,
+  "indicator_capture_delay_seconds": 10,
+  "opening_range_minutes": 30,
+  "vix_range": [5, 100],
+  "vix_max_step_change": 0.5,
+  "strike_step": 5,
+  "contract_multiplier": 100,
+  "spreads": [
+    {"id": "d10w5", "distance": 10, "width": 5},
+    {"id": "d10w10", "distance": 10, "width": 10},
+    {"id": "d20w10", "distance": 20, "width": 10}
+  ],
+  "profit_targets": [0.50, 0.75],
+  "loss_thresholds": [1.0, 1.5],
+  "policies": [
+    {"id": "half-credit-60m", "profit_target": 0.50, "stop_loss": 1.0, "max_hold_minutes": 60},
+    {"id": "three-quarter-credit-120m", "profit_target": 0.75, "stop_loss": 1.5, "max_hold_minutes": 120}
+  ],
+  "scenarios": [
+    {"id": "baseline", "entry_factor": 1.0, "exit_factor": 1.0, "iv_factor": 1.0, "slippage_points": 0.025, "round_trip_cost": 2.0},
+    {"id": "conservative", "entry_factor": 0.8, "exit_factor": 1.2, "iv_factor": 1.0, "slippage_points": 0.05, "round_trip_cost": 4.0},
+    {"id": "optimistic", "entry_factor": 1.2, "exit_factor": 0.8, "iv_factor": 1.0, "slippage_points": 0.0, "round_trip_cost": 0.0},
+    {"id": "iv-lower", "entry_factor": 1.0, "exit_factor": 1.0, "iv_factor": 0.8, "slippage_points": 0.025, "round_trip_cost": 2.0},
+    {"id": "iv-higher", "entry_factor": 1.0, "exit_factor": 1.0, "iv_factor": 1.2, "slippage_points": 0.025, "round_trip_cost": 2.0}
+  ],
+  "quality": {
+    "minimum_credit_points": 0.30,
+    "minimum_net_return_on_risk": 0.03,
+    "maximum_mae_multiple_of_credit": 0.50,
+    "minimum_hold_minutes": 5,
+    "maximum_oracle_hold_minutes": 90,
+    "maximum_observation_gap_minutes": 15,
+    "minimum_window_observations": 2
+  }
+}

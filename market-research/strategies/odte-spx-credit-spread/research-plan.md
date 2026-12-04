@@ -1,5 +1,7 @@
 # Research plan
 
-This document holds the strategy research roadmap, objectives, priorities, dependencies between studies, and constraints.
+## Phase 1 — Retrospective trading opportunity discovery
 
-The research plan has yet to be established. Record a versioned roadmap here when the user authorizes planning.
+[MR001](studies/MR001-opportunity-discovery/README.md) replaces the earlier daily-analysis direction. Scan both put and call credit spreads at supported historical entry times. Use the existing calculator and contemporaneous valuation inputs. Preserve the full candidate universe and characterize when favorable or unfavorable windows occurred. Full-session hindsight applies to outcome evaluation and descriptive selection.
+
+Phase 1 proceeds through a scoped inventory, implementation, synthetic tests, representative sample-day validation, then a batch scan and review. Use the results as exploratory observations and model estimates. Keep Track A's strategy rules, calculator, and holdout ownership intact. Phase 2 requires separate instructions.

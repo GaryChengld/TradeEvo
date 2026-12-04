@@ -2,12 +2,11 @@
 
 | Question | State |
 | --- | --- |
-| What is complete? | Track B initialization is complete and verified. |
-| What is active? | No active research. No market research has started and no studies are registered. |
-| What was approved? | Initialization, checks without market data, and a path-scoped commit and push of the dedicated initialization branch. |
-| What requires separate approval? | Research planning and design, implementation, external data access, research execution, or integration into Track A. |
-| What remains unresolved? | Research priorities, external locations, and any future approval scope await separate instructions. No raw market data has been accessed. |
-| What is the next authorized task? | Await separate user instructions before taking on new work. |
-| What restrictions apply? | Keep Track A read-only, leave external and sealed data untouched, and await research authorization before starting a study or running research or backtests. |
+| What is complete? | Track B initialization, the Phase 1 design, the scoped data inventory, and the strategy-local discovery pipeline. |
+| What is active? | [MR001](studies/MR001-opportunity-discovery/README.md) sample validation and batch discovery. |
+| What was approved? | Phase 1 design, implementation, read-only data access within the approved scope, exploratory execution, and path-scoped Git delivery on the existing Track B branch. |
+| What needs separate instructions? | Release of the Track A holdout, entry-signal or rule development, formal validation, and Track A integration. |
+| What remains open? | Batch results and scope confirmation for the files after November 24, 2026. |
+| What is the next authorized task? | Verify the sample, process the opened archive, and document Phase 1. |
 
-No research execution has been authorized. Start future work by reading the [strategy instructions](AGENTS.md) and [Track B instructions](../../AGENTS.md).
+Keep project writes inside Track B. Use the designated external Phase 1 directory for generated artifacts. Read the [strategy instructions](AGENTS.md) and [Track B instructions](../../AGENTS.md) before resuming.
