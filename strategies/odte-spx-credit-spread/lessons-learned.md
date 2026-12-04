@@ -242,3 +242,24 @@ Short, durable lessons from the research. Each one names where it came from.
 - **Run the jar with the JDK it was built for.** The default `java` on PATH (17) refuses the Java 25 class files
   before the application starts. Use `"$JAVA_HOME/bin/java"` in run drivers; a failed launch leaves no result and is
   not a run. (A024)
+- **Diagnose the existing strategy before building a new candidate.** M011's Phase 1 on existing records pointed
+  to the exit logic and to pricing credibility, a clearer direction than the series of entry-rule candidates
+  (E013-E019). (A025)
+- **A real-fill ratio is a sample statistic, not a calibration.** On 21 user-chosen positions the median real / model
+  mid entry credit was 0.578, but 0.567 in April, 0.607 in May and 1.019 in July. Do not apply it as a uniform
+  correction to the model or to backtest P&L; whether the gap is stable across market periods is an open question.
+  (A025)
+- **Without bid/ask quotes, model error and execution cost cannot be separated.** The entry difference between a
+  real fill and the simulated mid is not slippage by itself, and it must not be counted once as a pricing
+  correction and again as an execution cost. (A025)
+- **Keep counterfactuals on the same basis as what they are compared with.** The base cell's 34 stops lost -2983.20
+  net, while holding to expiry was +233.16 gross at the 15:55 proxy; the second is descriptive only and is not X1's
+  expected gain. Fewer stops can also mean larger tail losses, so an exit change is judged on tail and drawdown, not
+  only on the stops it removes. (A025)
+- **Record every hash the result file does not hold.** The scoring result lists the runs and the strategy config;
+  the pricing config and the JAR actually used are recorded in the analysis, from a clone with core.autocrlf=false
+  so that each file equals its committed blob. (A025)
+- **Research state after M011 Phase 1 (user, 2026-12-03):** v3 stays official; M011 Phase 2 runs E020 / X1 only
+  (X2 not run), 8 runs, approved X1 definition, pricing model and criteria unchanged, exploratory only; pricing
+  credibility is the first open problem but the model is not changed and E020 is not blocked; M010 is DRAFT /
+  DEFERRED; forward data collection, the seal arrangement and the A021/A022 protocol are unchanged. (A025)

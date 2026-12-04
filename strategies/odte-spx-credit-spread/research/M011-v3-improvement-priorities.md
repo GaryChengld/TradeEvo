@@ -1,5 +1,12 @@
 # M011 — Where v3 most needs improvement: diagnosis and one round of pre-specified exploration (design)
 
+- **Status after Phase 1 (user, 2026-12-03):**
+  - Phase 1 was scored once. A025 is APPROVED (user, 2026-12-04).
+  - Phase 2 is approved as E020 / X1 only. X2 does not run, because no group qualified.
+  - E020 takes 8 runs: v3 and X1 once per cell.
+  - The §6.1 X1 definition, the pricing model and the §6.4 criteria are used unchanged. The results are exploratory.
+  - The extra reporting items are listed in A025 §7.
+  - The design text below is unchanged.
 - **Status: revision 2** (2026-12-03). The user approved the two-phase structure with the corrections below, and
   authorized Phase 1 Tasks 1–7 in this session, followed by one independent final review. Before the opened data
   is scored, the formal run list is sent for review. Phase 2 starts only after A025 and the experiment registration
