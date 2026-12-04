@@ -17,3 +17,7 @@ Phase 1 proceeds through a scoped inventory, implementation, synthetic tests, re
 [MR003](studies/MR003-post-opening-range-features/report.md) completed the requested descriptive research on frozen MR002-S01 labels and completed-bar causal features. It compared the full population, matched unfavorable entries, and session-level Opening Range context without changing entry or exit criteria.
 
 The [candidate MR004 hypotheses](studies/MR003-post-opening-range-features/hypotheses.md) preserve supporting and contradictory evidence. Follow-up scope, input access, and execution require separate instructions.
+
+## Phase 2 price action patterns
+
+[MR004](studies/MR004-price-action-pattern-discovery/report.md) completed price-clock sensitivity, full-population price patterns, dynamic Opening Range, risk and matching robustness on the frozen opened sample. Its proposed comparisons are call consolidation prevalence and put continuation as a low-prevalence comparison. Proceed with a subsequent study only under separate instructions.

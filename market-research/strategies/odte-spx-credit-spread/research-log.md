@@ -67,3 +67,11 @@ Append meaningful research and development activity chronologically. Include dat
 - Verified all 53,280 cells and 4,440 feature stacks. Thirty-eight Track B tests passed. Reproduced three dates exactly and checked all 13 SVGs. No raw or sealed data was opened.
 - Run `20261204T191501Z-067182e9df`. [Report](studies/MR003-post-opening-range-features/report.md)
 - Await instructions for any further study.
+
+## 2026-12-04 - MR004 price action patterns and opportunity robustness
+
+- Replayed the fixed-policy parent population under four exact-lag VIX clocks with unchanged production pricing. The reviewed 15-minute clock retained 89.7% of original robust cells and 188 of 217 stable zones. Aggregate robust day coverage changed by one.
+- Completed the full-population pattern, complete and partial OR, future SPX, marked risk, and matching comparisons. Applied price controls on matched and all-cell common support. Produced 16 supportive and contradictory case charts.
+- Verified all 53,280 unique cells, all 148 daily pricing hashes, exact three-date clock and feature reproduction, and 3,672 alternate pairs. All 45 Track B tests passed.
+- Clock run `20261204T193609Z-52471317d3`. [MR004 results](studies/MR004-price-action-pattern-discovery/report.md).
+- Await separate instructions for any preregistered experiment.

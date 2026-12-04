@@ -30,3 +30,10 @@ Record durable lessons from authorized work. Link each substantive research less
 - Lesson - Compare matched feature effects with the full timestamp population. A strong within-stratum contrast can arise in a restricted sample even when aggregate differences are small. Verify bar completion and source receipt timing independently before treating a feature as observed.
 - Evidence - [MR003 results](studies/MR003-post-opening-range-features/report.md) and [clock audit](studies/MR003-post-opening-range-features/design.md).
 - Limits - The archive lacks actual indicator receipt timestamps. Modeled outcomes keep the parent pricing-clock assumption.
+
+## 2026-12-04 - Label turnover and fixed horizons
+
+- Context - MR004 replay and full opportunity population comparison.
+- Lesson - Aggregate coverage can remain stable while individual outcomes and stable zones turn over. Compare retention on the scheduled grid and on common assessable support. Use fixed horizons to evaluate whether apparent risk differences also occur without realized policy exits.
+- Evidence - [Clock review](studies/MR004-price-action-pattern-discovery/pricing-clock.md) and [MR004 results](studies/MR004-price-action-pattern-discovery/report.md).
+- Limits - Timing scenarios are hypothetical. Matched and pricing-stratified effects have restricted support.
