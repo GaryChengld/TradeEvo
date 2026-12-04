@@ -1,10 +1,16 @@
 # M012 — Market Structure & Trend-based Risk Diagnosis
 
-- **Status: Phase 2 (implementation and synthetic-data tests) COMPLETE, awaiting the user's approval of Phase 3**
+- **Status: Phase 3 (Q0 coverage) COMPLETE and accepted by the user; awaiting the user's separate approval of Phase 4**
   (2026-12-04).
   - The design (revision 2, `b693389`) was approved by the user on 2026-12-04, together with Phase 2.
-  - No real data has been read. Q0 has not been run, and there is no scoring, strategy or backtest.
-  - Implementation notes and clarifications are in §12.
+  - Phase 2 was accepted by the user, and Phase 3 ran once at `9c0951b` (§13).
+  - **Q-A1 is INSUFFICIENT EVIDENCE** at the original thresholds: Q0's coverage leaves at most 2 entries per
+    alignment group per period.
+  - Q-B keeps all 34 stops in its coverage record. 19 are UNKNOWN at the stop, so only 15 can be described by a known
+    structure.
+  - No outcome, P&L or M/L label has been read. There is no scoring, A027, strategy or backtest; each waits for
+    separate approval.
+  - Implementation notes and clarifications are in §12, and the Q0 record is in §13.
 - Revision 2 was a DRAFT for review. The direction and main design were approved in principle at revision 1
   (`f68b63b`).
 - **Phases, each approved separately:**
@@ -391,7 +397,8 @@ a search for an entry time, and no parameter (k or any other) is changed after Q
 
 **Expected from the definition:**
 - At 10:00 the visible bars are 09:30–09:55. Only 09:40 and 09:45 can be swings, so there cannot be two highs and two
-  lows. The output is therefore UNKNOWN at 10:00 on every day; the earliest possible known state is 10:10.
+  lows. The output is therefore UNKNOWN at 10:00 on every day. The theoretical earliest known state is 10:15, and
+  10:20 on days without the 09:30 bar (corrected after Q0; erratum E1 in §12).
 - This is accepted (option a). It is not a failure of the study.
 
 ### 5.2 Q-A0 — structure persistence (market level; primary)
@@ -789,3 +796,69 @@ a search for an entry time, and no parameter (k or any other) is changed after Q
 
 v3, its weights, entry time, strikes, exits, the engine and the pricing model are unchanged. There is no v21, and
 M012 builds no strategy.
+
+**Erratum E1 (2026-12-04, after Q0; approved by the user)**
+- **Original text:** §5.1 said "the earliest possible known state is 10:10".
+- **Correction:** under the approved definition the theoretical earliest known state is **10:15**, and **10:20** on
+  days without the 09:30 bar. The reasons:
+  - a swing needs two bars on each side, so two swings of the same type are at least three bars apart;
+  - the base class needs two retained highs and two retained lows, which alternate;
+  - the first candidate is 09:40 (09:45 without the 09:30 bar). The earliest pattern is therefore H 09:40, L 09:45,
+    H 09:55, L 10:00, confirmed at 10:15.
+- **Check:** a synthetic replay with the committed code reaches a known state at 10:15 with the 09:30 bar, and at
+  10:20 without it.
+- **In the sample:** the earliest known state was **10:25** (3 days).
+- **Scope:** only the expectation's wording changed. The definition, the code and every threshold stay as approved.
+  The 10:00 statement (UNKNOWN on every day) was right and is unchanged.
+
+## 13. Phase 3: Q0 coverage (2026-12-04)
+
+**Run**
+- Q0 ran once, outcome-free, from a separate clean clone (`core.autocrlf=false`) at
+  `9c0951b508f642cdc1795a7267f889871f5c11fd`.
+- Inputs:
+  - the extraction file `research/M012/q0-input-9c0951b.json` (111 entries, 34 stops; date, times and side only);
+  - the 148 raw files of 2026-04-01 … 2026-11-24, each bound by SHA-256 in the report.
+- The second replay matched on every step of all 148 days.
+- **Record:** `research/M012/q0-9c0951b.md` / `.json` (the formal output, unchanged). The summary is
+  `q0-9c0951b-summary.md`.
+- The user reviewed and accepted Q0 on 2026-12-04.
+
+**Main facts** (combined; by period in the record)
+- **10:00:** UNKNOWN on all 148 days.
+- **First known state:** earliest 10:25, median 11:20, latest 13:00. Known on 31 % of days at 11:00, 62 % at 11:30
+  and 89 % at 12:00 (descriptive only).
+- **First UP or DOWN:** median 11:30.
+- **v3's 111 entries:** 100 are UNKNOWN (insufficient swings). 76 are before 10:15, so they can never have a state.
+- **v3's 34 stops:** 19 are UNKNOWN at the stop step, and 15 have a known state.
+- **VIX / ADD anchor coverage:** 95.6 % and 95.8 %. It is above 99 % in the reference period and about 93.7 % in
+  development, partly because of 130 steps whose history was unusable.
+
+**Consequences at the original definitions and thresholds**
+- **Q-A1:** INSUFFICIENT EVIDENCE. WITH and AGAINST have at most 2 entries in development and 0 in reference, below
+  the minimum of 10 resolved per group per period.
+- **Q-B:** the coverage record keeps all 34 stops. Only the 15 with a known state can be described by structure.
+- **Q-A0** (market level, independent of v3's entries):
+  - its primary UP/DOWN sample has no observation at 10:00;
+  - at 10:30, 4 days have a known structure (1 UP, 2 DOWN, 1 RANGE-EXPANSION), so the primary test has at most 3
+    candidate observations at 10:30;
+  - the final counts are set only by the approved data-eligibility rules in Phase 4.
+
+**Descriptive note: the 09:30 bar** (user-approved, after Q0)
+- **Files:** `research/M012/q0-0930-split-9c0951b.md` / `.json`, written by `research/M012/q0-0930-split.py`. The script
+  is outside `scripts/`, so the Phase 4 script binding is unaffected.
+- **How it was run:**
+  - It re-read only the 148 files bound by Q0, checking each SHA-256 against Q0's before and after reading.
+  - It used the clone's code unchanged, with the second replay (0 mismatches).
+  - Its split adds up exactly to Q0's first-known distributions.
+
+| | days | median first known | mean (min after 09:30) | known by 11:00 / 12:00 |
+|---|---|---|---|---|
+| with the 09:30 bar | 71 | 11:15 | 112.0 | 25 / 61 |
+| without the 09:30 bar | 77 | 11:20 | 112.7 | 21 / 70 |
+
+- **Reading:** the observed difference is small (about 0.7 minutes in the mean, one step in the median). It is a
+  description of two groups of days, not an effect estimate. The groups may differ in other ways, so the difference
+  is not attributed to the missing bar alone.
+- **Definition-level effect:** losing the 09:40 candidate moves the theoretical earliest known time from 10:15 to
+  10:20.

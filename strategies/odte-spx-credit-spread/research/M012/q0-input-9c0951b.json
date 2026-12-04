@@ -1,0 +1,769 @@
+{
+  "entries": [
+    {
+      "date": "2026-04-09",
+      "entryTime": "10:10:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-04-13",
+      "entryTime": "10:05:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-04-15",
+      "entryTime": "10:00:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-04-16",
+      "entryTime": "10:40:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-04-20",
+      "entryTime": "10:20:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-04-22",
+      "entryTime": "10:30:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-04-23",
+      "entryTime": "10:00:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-04-27",
+      "entryTime": "10:00:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-04-29",
+      "entryTime": "11:15:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-05-01",
+      "entryTime": "10:00:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-05-04",
+      "entryTime": "10:20:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-05-06",
+      "entryTime": "12:55:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-05-07",
+      "entryTime": "12:20:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-05-11",
+      "entryTime": "10:00:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-05-13",
+      "entryTime": "10:05:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-05-14",
+      "entryTime": "10:00:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-05-18",
+      "entryTime": "12:25:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-05-19",
+      "entryTime": "10:20:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-05-20",
+      "entryTime": "10:00:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-05-21",
+      "entryTime": "10:20:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-05-22",
+      "entryTime": "10:05:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-05-26",
+      "entryTime": "11:05:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-05-27",
+      "entryTime": "12:40:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-05-28",
+      "entryTime": "10:05:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-06-01",
+      "entryTime": "10:00:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-06-02",
+      "entryTime": "10:00:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-06-03",
+      "entryTime": "10:00:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-06-04",
+      "entryTime": "10:00:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-06-05",
+      "entryTime": "10:00:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-06-09",
+      "entryTime": "11:15:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-06-10",
+      "entryTime": "10:00:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-06-15",
+      "entryTime": "10:05:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-06-16",
+      "entryTime": "10:05:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-06-17",
+      "entryTime": "14:05:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-06-22",
+      "entryTime": "10:00:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-06-23",
+      "entryTime": "10:00:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-06-26",
+      "entryTime": "10:00:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-06-29",
+      "entryTime": "10:00:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-06-30",
+      "entryTime": "10:35:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-07-01",
+      "entryTime": "10:05:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-07-02",
+      "entryTime": "10:00:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-07-06",
+      "entryTime": "10:00:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-07-07",
+      "entryTime": "10:05:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-07-08",
+      "entryTime": "10:30:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-07-09",
+      "entryTime": "10:00:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-07-13",
+      "entryTime": "10:00:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-07-15",
+      "entryTime": "10:00:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-07-16",
+      "entryTime": "10:00:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-07-20",
+      "entryTime": "10:15:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-07-21",
+      "entryTime": "10:00:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-07-23",
+      "entryTime": "12:30:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-07-24",
+      "entryTime": "10:10:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-07-28",
+      "entryTime": "10:30:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-07-29",
+      "entryTime": "13:05:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-08-03",
+      "entryTime": "10:30:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-08-04",
+      "entryTime": "14:10:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-08-05",
+      "entryTime": "10:05:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-08-06",
+      "entryTime": "10:00:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-08-07",
+      "entryTime": "10:20:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-08-11",
+      "entryTime": "10:00:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-08-12",
+      "entryTime": "10:25:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-08-13",
+      "entryTime": "10:45:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-08-17",
+      "entryTime": "12:05:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-08-18",
+      "entryTime": "10:05:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-08-24",
+      "entryTime": "10:00:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-08-25",
+      "entryTime": "10:00:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-08-26",
+      "entryTime": "10:00:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-08-28",
+      "entryTime": "10:00:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-08-31",
+      "entryTime": "10:00:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-09-01",
+      "entryTime": "10:00:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-09-02",
+      "entryTime": "10:00:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-09-03",
+      "entryTime": "10:00:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-09-04",
+      "entryTime": "10:05:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-09-08",
+      "entryTime": "10:00:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-09-09",
+      "entryTime": "10:00:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-09-10",
+      "entryTime": "10:40:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-09-16",
+      "entryTime": "10:00:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-09-17",
+      "entryTime": "10:00:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-09-21",
+      "entryTime": "10:15:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-09-22",
+      "entryTime": "10:00:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-09-23",
+      "entryTime": "10:05:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-09-24",
+      "entryTime": "10:00:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-09-25",
+      "entryTime": "10:00:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-09-28",
+      "entryTime": "10:55:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-09-29",
+      "entryTime": "10:00:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-10-01",
+      "entryTime": "12:30:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-10-05",
+      "entryTime": "10:00:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-10-06",
+      "entryTime": "10:25:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-10-07",
+      "entryTime": "10:00:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-10-08",
+      "entryTime": "10:00:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-10-09",
+      "entryTime": "10:00:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-10-12",
+      "entryTime": "10:00:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-10-13",
+      "entryTime": "10:00:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-10-14",
+      "entryTime": "10:00:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-10-15",
+      "entryTime": "10:05:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-10-16",
+      "entryTime": "10:00:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-10-19",
+      "entryTime": "10:15:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-10-20",
+      "entryTime": "10:00:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-10-21",
+      "entryTime": "10:00:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-10-22",
+      "entryTime": "10:00:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-10-23",
+      "entryTime": "10:00:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-10-26",
+      "entryTime": "10:05:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-10-27",
+      "entryTime": "10:40:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-10-28",
+      "entryTime": "10:00:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-10-29",
+      "entryTime": "10:00:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-11-02",
+      "entryTime": "10:00:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-11-03",
+      "entryTime": "10:10:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-11-05",
+      "entryTime": "10:00:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-11-06",
+      "entryTime": "10:00:00",
+      "side": "PUT"
+    },
+    {
+      "date": "2026-11-23",
+      "entryTime": "11:05:00",
+      "side": "CALL"
+    },
+    {
+      "date": "2026-11-24",
+      "entryTime": "10:45:00",
+      "side": "PUT"
+    }
+  ],
+  "source": {
+    "runId": "20261204-011356-60461730",
+    "sha256": "55c1a97a4464a612076a897fdfd58d132f2cf7ca4fadd2115aaa4da7515a3b60"
+  },
+  "stops": [
+    {
+      "date": "2026-04-09",
+      "entryTime": "10:10:00",
+      "side": "CALL",
+      "stopTime": "11:55:00"
+    },
+    {
+      "date": "2026-04-16",
+      "entryTime": "10:40:00",
+      "side": "CALL",
+      "stopTime": "11:10:00"
+    },
+    {
+      "date": "2026-05-04",
+      "entryTime": "10:20:00",
+      "side": "PUT",
+      "stopTime": "11:20:00"
+    },
+    {
+      "date": "2026-05-06",
+      "entryTime": "12:55:00",
+      "side": "CALL",
+      "stopTime": "14:20:00"
+    },
+    {
+      "date": "2026-05-07",
+      "entryTime": "12:20:00",
+      "side": "CALL",
+      "stopTime": "12:25:00"
+    },
+    {
+      "date": "2026-05-13",
+      "entryTime": "10:05:00",
+      "side": "CALL",
+      "stopTime": "11:40:00"
+    },
+    {
+      "date": "2026-05-14",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "stopTime": "10:20:00"
+    },
+    {
+      "date": "2026-05-18",
+      "entryTime": "12:25:00",
+      "side": "PUT",
+      "stopTime": "12:30:00"
+    },
+    {
+      "date": "2026-05-19",
+      "entryTime": "10:20:00",
+      "side": "CALL",
+      "stopTime": "12:45:00"
+    },
+    {
+      "date": "2026-05-27",
+      "entryTime": "12:40:00",
+      "side": "PUT",
+      "stopTime": "13:10:00"
+    },
+    {
+      "date": "2026-06-01",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "stopTime": "13:45:00"
+    },
+    {
+      "date": "2026-06-05",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "stopTime": "10:10:00"
+    },
+    {
+      "date": "2026-06-09",
+      "entryTime": "11:15:00",
+      "side": "PUT",
+      "stopTime": "11:25:00"
+    },
+    {
+      "date": "2026-06-10",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "stopTime": "11:00:00"
+    },
+    {
+      "date": "2026-06-17",
+      "entryTime": "14:05:00",
+      "side": "CALL",
+      "stopTime": "14:10:00"
+    },
+    {
+      "date": "2026-06-22",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "stopTime": "10:25:00"
+    },
+    {
+      "date": "2026-06-30",
+      "entryTime": "10:35:00",
+      "side": "PUT",
+      "stopTime": "10:55:00"
+    },
+    {
+      "date": "2026-07-02",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "stopTime": "10:30:00"
+    },
+    {
+      "date": "2026-07-06",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "stopTime": "10:30:00"
+    },
+    {
+      "date": "2026-07-09",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "stopTime": "10:20:00"
+    },
+    {
+      "date": "2026-07-13",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "stopTime": "10:20:00"
+    },
+    {
+      "date": "2026-07-21",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "stopTime": "11:30:00"
+    },
+    {
+      "date": "2026-08-06",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "stopTime": "11:45:00"
+    },
+    {
+      "date": "2026-08-11",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "stopTime": "13:15:00"
+    },
+    {
+      "date": "2026-08-26",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "stopTime": "10:30:00"
+    },
+    {
+      "date": "2026-08-28",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "stopTime": "10:45:00"
+    },
+    {
+      "date": "2026-09-03",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "stopTime": "11:15:00"
+    },
+    {
+      "date": "2026-09-09",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "stopTime": "11:15:00"
+    },
+    {
+      "date": "2026-09-25",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "stopTime": "10:05:00"
+    },
+    {
+      "date": "2026-09-28",
+      "entryTime": "10:55:00",
+      "side": "CALL",
+      "stopTime": "11:10:00"
+    },
+    {
+      "date": "2026-10-06",
+      "entryTime": "10:25:00",
+      "side": "CALL",
+      "stopTime": "11:15:00"
+    },
+    {
+      "date": "2026-10-08",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "stopTime": "13:05:00"
+    },
+    {
+      "date": "2026-10-21",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "stopTime": "10:15:00"
+    },
+    {
+      "date": "2026-10-22",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "stopTime": "10:25:00"
+    }
+  ]
+}
