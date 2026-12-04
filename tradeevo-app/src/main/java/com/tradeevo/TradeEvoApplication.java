@@ -17,7 +17,8 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 public class TradeEvoApplication {
 
     public static void main(String[] args) {
-        if (args.length > 0 && com.tradeevo.cli.CliRunner.COMMAND.equals(args[0])) {
+        if (args.length > 0 && (com.tradeevo.cli.CliRunner.COMMAND.equals(args[0])
+                || com.tradeevo.cli.CliRunner.PRICE_SPREADS.equals(args[0]))) {
             SpringApplication app = new SpringApplication(TradeEvoApplication.class);
             app.setWebApplicationType(WebApplicationType.NONE);
             app.setBannerMode(Banner.Mode.OFF);
