@@ -59,3 +59,11 @@ Append meaningful research and development activity chronologically. Include dat
 - All 30 Track B tests passed. Verified 148 parent replay fingerprints, the rebuilt zone counts, 1,776 selection records, and seven SVGs. Visually reviewed an Opening Range example.
 - Replay 20261204T183722Z-b183796209 and analysis 20261204T184143Z-2d048b5628. [Supplemental report](studies/MR002-morning-opportunity-analysis/MR002-S01/report.md)
 - Await separate instructions for MR003.
+
+## 2026-12-04 - MR003 post-Opening Range features
+
+- Reconciled the opened generated population to MR002-S01 and built causal SPX and VWAP features at entry and four pre-entry lags. Independently traced the bar clock to the committed collector. Retained contextual indicator and Gamma data with explicit timing uncertainty.
+- Compared policy cells, deduplicated timestamps and days. Reviewed matched, strict-control, time-only, configuration-only, low-MAE and chronological comparisons. Preserved contrary cases and session-block intervals.
+- Verified all 53,280 cells and 4,440 feature stacks. Thirty-eight Track B tests passed. Reproduced three dates exactly and checked all 13 SVGs. No raw or sealed data was opened.
+- Run `20261204T191501Z-067182e9df`. [Report](studies/MR003-post-opening-range-features/report.md)
+- Await instructions for any further study.

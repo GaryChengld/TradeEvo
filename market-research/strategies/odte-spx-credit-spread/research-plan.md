@@ -11,3 +11,9 @@ Phase 1 proceeds through a scoped inventory, implementation, synthetic tests, re
 [MR002](studies/MR002-morning-opportunity-analysis/README.md) audits the existing timeline and compares morning opportunities against afternoon and full-session coverage. Test prescribed exit deadlines and pricing robustness while preserving the full opportunity dataset. Report the evidence for prioritizing morning market behavior in a separately authorized follow-up.
 
 [MR002-S01](studies/MR002-morning-opportunity-analysis/MR002-S01/report.md) supports using post-Opening Range opportunities as the primary population for a separately authorized MR003.
+
+## Phase 2 feature analysis
+
+[MR003](studies/MR003-post-opening-range-features/report.md) completed the requested descriptive research on frozen MR002-S01 labels and completed-bar causal features. It compared the full population, matched unfavorable entries, and session-level Opening Range context without changing entry or exit criteria.
+
+The [candidate MR004 hypotheses](studies/MR003-post-opening-range-features/hypotheses.md) preserve supporting and contradictory evidence. Follow-up scope, input access, and execution require separate instructions.

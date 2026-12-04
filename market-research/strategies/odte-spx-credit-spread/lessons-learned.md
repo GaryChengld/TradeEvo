@@ -23,3 +23,10 @@ Record durable lessons from authorized work. Link each substantive research less
 - Lesson — Count unique dates separately from configuration-specific windows. For capped exits, select an observable mark before the stated deadline and leave a missing mark unassessable. Compare both dollar and credit-normalized risks when entry credit and common holding durations differ by time.
 - Evidence — [MR002 report](studies/MR002-morning-opportunity-analysis/report.md) and [timestamp audit](studies/MR002-morning-opportunity-analysis/timestamp-audit.md).
 - Limits — The historical spread prices and risk shocks are model estimates built on sampled observations.
+
+## 2026-12-04 - Matched support and data clocks
+
+- Context - MR003 feature analysis on archived opportunity labels.
+- Lesson - Compare matched feature effects with the full timestamp population. A strong within-stratum contrast can arise in a restricted sample even when aggregate differences are small. Verify bar completion and source receipt timing independently before treating a feature as observed.
+- Evidence - [MR003 results](studies/MR003-post-opening-range-features/report.md) and [clock audit](studies/MR003-post-opening-range-features/design.md).
+- Limits - The archive lacks actual indicator receipt timestamps. Modeled outcomes keep the parent pricing-clock assumption.
