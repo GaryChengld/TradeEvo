@@ -2,11 +2,11 @@
 
 | Question | State |
 | --- | --- |
-| What is complete? | Track B initialization, the Phase 1 design, the scoped data inventory, and the strategy-local discovery pipeline. |
-| What is active? | [MR001](studies/MR001-opportunity-discovery/README.md) sample validation and batch discovery. |
-| What was approved? | Phase 1 design, implementation, read-only data access within the approved scope, exploratory execution, and path-scoped Git delivery on the existing Track B branch. |
-| What needs separate instructions? | Release of the Track A holdout, entry-signal or rule development, formal validation, and Track A integration. |
-| What remains open? | Batch results and scope confirmation for the files after November 24, 2026. |
-| What is the next authorized task? | Verify the sample, process the opened archive, and document Phase 1. |
+| What is complete? | [MR001](studies/MR001-opportunity-discovery/README.md) implementation, synthetic and representative-day validation, and the opened-scope batch. The run produced 148 profiles, including 145 analyzable and three unassessable sessions. |
+| What is active? | No active execution. Run `20261204T165424Z-0838c836e1` is preserved outside Git. |
+| What was approved? | Phase 1 opportunity discovery, implementation, exploratory runs on the approved scope, and Track B Git delivery. |
+| What remains open? | Six post-November 24 archive files remain under Track A's seal. The Phase 1 batch did not value those dates. Real quotes, strike listing history, and opening/Gamma coverage remain limitations. |
+| What is the next authorized task? | Await separate instructions on scope or Phase 2. |
+| What restrictions apply? | Keep project writes in Track B. Read permitted inputs only and retain generated outputs externally. Signal design, formal validation, and Track A integration require separate instructions. |
 
-Keep project writes inside Track B. Use the designated external Phase 1 directory for generated artifacts. Read the [strategy instructions](AGENTS.md) and [Track B instructions](../../AGENTS.md) before resuming.
+See the [Phase 1 report](studies/MR001-opportunity-discovery/report.md), [validation](studies/MR001-opportunity-discovery/validation.md), and [strategy instructions](AGENTS.md).

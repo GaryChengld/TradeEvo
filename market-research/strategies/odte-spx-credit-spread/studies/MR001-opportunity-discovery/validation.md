@@ -11,3 +11,9 @@ For every sample candidate with pricing, validation checked strike ordering, bou
 ## Scope note
 
 The initial schema probe parsed the archive before the committed Track A holdout cutoff was identified and displayed structural sample excerpts for November 27 and December 3. Subsequent inspections and valuations enforce the November 24 cutoff before file reads. Sample results and configurations use opened data only. The affected initial probe should be considered when assessing the independence of future holdout work.
+
+## Batch verification
+
+The batch ran from clean pipeline commit `5d6ffbbe457cde2bc5217f927abc0edc5bdd6960`. Fifty-two focused existing Java pricing tests passed using the production source in a temporary compile directory. The full scan verified 148 input hashes unchanged, produced 148 profiles and compressed candidate files, and excluded three sessions from assessed counts for lack of usable VIX. Every candidate was audited for available-at timing, strike order, spread bounds, and exit chronology where applicable.
+
+All six sample days replayed exactly at candidate level across the sample and batch when ignoring the run ID. The daily and aggregate window counts reconcile. Every representative holding interval is disjoint within its day, the six SVGs parse, and a representative SVG was visually inspected. The batch's exact code, calculator, and dependency hashes are in its manifest. See the [Phase 1 report](report.md) for coverage and data limitations.
