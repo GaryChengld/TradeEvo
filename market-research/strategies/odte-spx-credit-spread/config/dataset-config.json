@@ -1,0 +1,14 @@
+{
+  "strategyId": "odte-spx-credit-spread",
+  "dataSource": {
+    "type": "external-directory",
+    "pathEnvironmentVariable": "TRADEEVO_RAW_DATA_DIR",
+    "accessMode": "READ_ONLY"
+  },
+  "outputLocation": {
+    "type": "external-directory",
+    "pathEnvironmentVariable": "TRADEEVO_RESEARCH_OUTPUT_DIR"
+  },
+  "dataAccessAuthorized": false,
+  "executionAuthorized": false
+}

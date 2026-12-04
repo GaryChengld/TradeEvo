@@ -1,0 +1,9 @@
+# Decision log
+
+Use stable decision IDs. Record the date, decision, rationale, alternatives where relevant, references, approval status, and consequences. Classify entries as user-approved, proposed, technical implementation, rejected, or superseded. Technical implementation records document choices within an approved scope and confer no research or integration approval.
+
+| Decision ID | Date | Decision | Reason | Alternatives considered | Supporting references | Approval status | Consequences or constraints |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| D001 | 2026-12-04 | Maintain independent tracks, matching strategy IDs, a common layer, and strategy-local research records and publications. | Enables parallel development and controlled sharing. | — | User initialization instructions §§1–4, 6–7, 14. [Track B README](../../README.md). | User-approved | Track A retains its own build and runtime. Integration requires separate approval. |
+| D002 | 2026-12-04 | Limit initialization to scaffolding and initialize only `odte-spx-credit-spread`. | Establishes a durable environment before any research is authorized. | — | User initialization instructions §§5, 19–21. [Current state](current-research-state.md). | User-approved | Research topics, studies, real data access, algorithms, and execution are outside this task. |
+| D003 | 2026-12-04 | Keep all project writes under `market-research/`, use external read-only inputs and external runtime storage, and isolate and publish the authorized branch. | Protects concurrent Track A work and data boundaries. | — | User initialization instructions §§12, 16, 18. [Data management](../../common/methodology/data-management.md). | User-approved | Track A references are read-only. Initialization Git authorization expires with this task, and subsequent data access requires scoped approval. |

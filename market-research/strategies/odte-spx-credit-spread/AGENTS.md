@@ -1,0 +1,7 @@
+# Strategy research agent instructions
+
+- This workspace owns Track B research for strategy type `odte-spx-credit-spread`. The corresponding Track A directory is `strategies/odte-spx-credit-spread/` at the repository root. Use its committed materials as read-only references.
+- Follow the [Track B instructions](../../AGENTS.md). Read the [current research state](current-research-state.md), then consult the [research plan](research-plan.md), [research index](research-index.md), [research log](research-log.md), [decision log](decision-log.md), and [lessons learned](lessons-learned.md) as applicable.
+- Keep strategy-specific config, source, tests, studies, findings, and publications here. Future study IDs are local to this directory. Use the strategy ID with the study ID for references across strategies. Keep decision-time features and later outcomes in their respective source directories.
+- Treat the [dataset configuration](config/dataset-config.json) as a template. Leave actual inputs untouched pending scoped approval. Enforce approved access before opening files and follow Track A governance and sealed-data restrictions. Use only externally configured storage for large or generated research output.
+- Initialization grants no approval for research design, implementation, data access, or execution. Await separate user instructions. Record later approvals and handover state in this knowledge base.

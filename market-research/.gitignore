@@ -1,0 +1,30 @@
+# Local Python and build artifacts
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.pyc
+*.pyo
+*.egg-info/
+build/
+dist/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.local.json
+*.local.toml
+*.local.yaml
+*.local.yml
+
+# Accidental local data and temporary output
+workspace/
+rawdata/
+data/
+cache/
+outputs/
+results/
+*.tmp
+*.log

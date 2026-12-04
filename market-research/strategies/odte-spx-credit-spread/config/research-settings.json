@@ -1,0 +1,5 @@
+{
+  "strategyId": "odte-spx-credit-spread",
+  "studyIdPrefix": "MR",
+  "studyIdMinimumDigits": 3
+}

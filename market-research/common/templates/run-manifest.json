@@ -1,0 +1,19 @@
+{
+  "strategyId": null,
+  "studyId": null,
+  "runId": null,
+  "designReference": null,
+  "configurationReference": null,
+  "codeRevision": null,
+  "dataAccessApprovalReference": null,
+  "runApprovalReference": null,
+  "inputReferences": null,
+  "executionCommand": null,
+  "executionEnvironment": null,
+  "startedAt": null,
+  "finishedAt": null,
+  "status": null,
+  "deviations": null,
+  "summaryReference": null,
+  "externalOutputReferences": null
+}

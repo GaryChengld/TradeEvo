@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tradeevo-market-research"
+version = "0.1.0"
+description = "Standalone TradeEvo Track B research scaffolding"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.setuptools]
+package-dir = {"" = "common/src"}
+packages = ["tradeevo_research"]
