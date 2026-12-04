@@ -47,22 +47,22 @@ def requests_for(mark, row, iv, spot=None, vix=None):
     return (mark.request(row[key], row["direction"], iv, spot, vix) for key in ("short_strike", "long_strike"))
 
 
-def quote_batch(candidates, marks, observations, settings, price_config, rules, calculator, opened, close):
+def quote_batch(candidates, marks, observations, settings, price_config, rules, calculator, opened, close,
+                *, include_shocks=True):
     liquidations = [rule["liquidation"] for rule in rules.values() if rule["liquidation"] is not None]
     last = max(liquidations)
     factors = {scenario["iv_factor"] for scenario in price_config["scenarios"]}
     candidates_by_strike = defaultdict(list)
     requests = set()
-    shock_sizes = settings["risk_shocks_spx_points"]
-    bump = min(shock_sizes)
     for row in candidates:
         if "path" not in row:
             continue
         entry = clock(row["entry_label_et"])
         sign = -1 if row["direction"] == "PUT" else 1
         mark = marks[entry]
-        if row["assessment"] == "valued":
-            for movement in {*[sign * shock for shock in shock_sizes], -sign * bump}:
+        if include_shocks and row["assessment"] == "valued":
+            shock_sizes = settings["risk_shocks_spx_points"]
+            for movement in {*[sign * shock for shock in shock_sizes], -sign * min(shock_sizes)}:
                 requests.update(requests_for(mark, row, 1, mark.spot + movement))
         if mark.at < last:
             candidates_by_strike[row["direction"], row["short_strike"], row["long_strike"]].append((entry, row))
@@ -194,6 +194,25 @@ def clip_hold(row, event, observations, config, policy, baseline_credit, baselin
     }
 
 
+def policy_outcome(row, observations, cfg, scenarios, policy, missing_liquidation):
+    baseline = scenarios.get("baseline", {})
+    event, status = result_for(baseline, policy)
+    stressed, stressed_status = result_for(scenarios.get("conservative", {}), policy)
+    scenario_results = {scenario["id"]: result_for(scenarios.get(scenario["id"], {}), policy)
+                        for scenario in cfg["scenarios"]}
+    credit = baseline.get("entry_credit_points")
+    return {
+        "status": status, "paired_assessable": status != "unassessable" and stressed_status != "unassessable",
+        "robust": status == stressed_status == "favorable", "baseline": event, "conservative": stressed,
+        "scenario_status": {name: state for name, (_, state) in scenario_results.items()},
+        "scenario_model_pnl_dollars": {name: outcome["net_pnl_dollars"] if outcome else None
+                                      for name, (outcome, _) in scenario_results.items()},
+        "baseline_entry_credit_points": credit, "missing_liquidation": bool(
+            missing_liquidation and policy != "oracle" and event is None and credit is not None),
+        "holding_metrics": clip_hold(row, event, observations, cfg, policy, credit, baseline) if "path" in row else {},
+    }
+
+
 def daily_replay(profile, candidates, calculator, settings, cfg):
     opened = clock(cfg["session_open"])
     close = clock(profile["data"]["session_close_et"])
@@ -228,30 +247,13 @@ def daily_replay(profile, candidates, calculator, settings, cfg):
             if stamp >= rule["entry_before"]:
                 continue
             scenarios, missing_liquidation = caps[rule["liquidation"]] if rule["deadline"] else (row["scenarios"], False)
-            baseline = scenarios.get("baseline", {})
-            conservative = scenarios.get("conservative", {})
             events = {}
             for policy in policies:
                 if not rule["deadline"] and policy in reference:
                     events[policy] = reference[policy]
                     continue
-                event, status = result_for(baseline, policy)
-                stressed, stressed_status = result_for(conservative, policy)
-                states = {scenario["id"]: result_for(scenarios.get(scenario["id"], {}), policy)[1]
-                          for scenario in cfg["scenarios"]}
-                shock_event = {scenario["id"]: result_for(scenarios.get(scenario["id"], {}), policy)[0]
-                               for scenario in cfg["scenarios"]}
-                credit = baseline.get("entry_credit_points")
-                metrics = clip_hold(row, event, observations, cfg, policy, credit, baseline) if available else {}
-                missing = bool(rule["deadline"] and policy != "oracle" and event is None
-                               and missing_liquidation and baseline.get("entry_credit_points") is not None)
-                data = {
-                    "status": status, "paired_assessable": status != "unassessable" and stressed_status != "unassessable",
-                    "robust": status == stressed_status == "favorable", "baseline": event, "conservative": stressed,
-                    "scenario_status": states, "scenario_model_pnl_dollars":
-                        {name: result["net_pnl_dollars"] if result else None for name, result in shock_event.items()},
-                    "baseline_entry_credit_points": credit, "missing_liquidation": missing, "holding_metrics": metrics,
-                }
+                data = policy_outcome(row, observations, cfg, scenarios, policy,
+                                      rule["deadline"] is not None and missing_liquidation)
                 events[policy] = data
                 if not rule["deadline"]:
                     reference[policy] = data

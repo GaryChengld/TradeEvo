@@ -51,3 +51,11 @@ Append meaningful research and development activity chronologically. Include dat
 - Validation — All 148 opened profiles reconciled. The full-day favorable and robust counts matched MR001. All 42,420 replayed baseline path prefixes matched the archived source. Selection intervals, deadline clocks and SVG structure passed checks.
 - References — Implementation 06e65691fa5fc0c026dcd7b296fb5b451283058f, replay 20261204T174926Z-c13838f08a, analysis 20261204T175743Z-d9af05a5a6, [report](studies/MR002-morning-opportunity-analysis/report.md).
 - Next action — Await separate research instructions.
+
+## 2026-12-04 — MR002-S01 post-Opening Range supplement
+
+- Rebuilt compatible windows and selectors after 10:00 ET. Replayed the six additional noon-to-12:30 slots per session under the same 13:00 deadline.
+- Robust entries remained on 142 of 145 analyzable dates before noon, with 122 stable dates. The extension yielded 144 robust dates.
+- All 30 Track B tests passed. Verified 148 parent replay fingerprints, the rebuilt zone counts, 1,776 selection records, and seven SVGs. Visually reviewed an Opening Range example.
+- Replay 20261204T183722Z-b183796209 and analysis 20261204T184143Z-2d048b5628. [Supplemental report](studies/MR002-morning-opportunity-analysis/MR002-S01/report.md)
+- Await separate instructions for MR003.

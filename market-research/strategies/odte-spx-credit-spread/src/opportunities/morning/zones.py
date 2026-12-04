@@ -82,7 +82,7 @@ def has_two(entries, robust=False):
                                    for entry in entries))
 
 
-def representatives(entries, method):
+def representatives(entries, method, *, limit=2):
     def earliest(entry):
         return entry["entry"], ends(entry, True), -entry["zone_slots"], entry["ref"], entry["policy"]
 
@@ -97,6 +97,6 @@ def representatives(entries, method):
         if all(item["zone"] != other["zone"] and (ends(item, True) <= other["entry"]
                or item["entry"] >= ends(other, True)) for other in chosen):
             chosen.append(item)
-        if len(chosen) == 2:
+        if len(chosen) == limit:
             break
     return sorted(chosen, key=lambda item: item["entry"])

@@ -9,3 +9,5 @@ Phase 1 proceeds through a scoped inventory, implementation, synthetic tests, re
 ## Morning opportunity analysis
 
 [MR002](studies/MR002-morning-opportunity-analysis/README.md) audits the existing timeline and compares morning opportunities against afternoon and full-session coverage. Test prescribed exit deadlines and pricing robustness while preserving the full opportunity dataset. Report the evidence for prioritizing morning market behavior in a separately authorized follow-up.
+
+[MR002-S01](studies/MR002-morning-opportunity-analysis/MR002-S01/report.md) supports using post-Opening Range opportunities as the primary population for a separately authorized MR003.

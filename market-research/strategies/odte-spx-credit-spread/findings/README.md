@@ -5,3 +5,5 @@
 The [Track A reference index](track-a-references.md) points to committed source material. Controlled cross-track publications are tracked in the [publication area](../published/README.md).
 
 [MR002](../studies/MR002-morning-opportunity-analysis/report.md) found robust fixed-policy morning opportunities on 143 of 145 analyzable dates, including with a 13:00 exit deadline. Morning pooled dollar MAE was greater, while adverse-shock sensitivity was higher after 14:00. The report separates date coverage, candidate robustness, and retrospective selection. Predictive value and executable pricing remain untested.
+
+[MR002-S01](../studies/MR002-morning-opportunity-analysis/MR002-S01/report.md) found robust fixed opportunities on 142 of 145 days after 10:00 and before noon under the existing early exit deadline. Stable zones appeared on 122 dates. The 10:30 half-hour had a slightly higher normalized robust rate than the 10:00 half-hour. These results support the post-Opening Range research population under the user-defined constraint.
