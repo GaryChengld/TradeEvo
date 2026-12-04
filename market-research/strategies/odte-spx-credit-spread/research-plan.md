@@ -5,3 +5,7 @@
 [MR001](studies/MR001-opportunity-discovery/README.md) replaces the earlier daily-analysis direction. Scan both put and call credit spreads at supported historical entry times. Use the existing calculator and contemporaneous valuation inputs. Preserve the full candidate universe and characterize when favorable or unfavorable windows occurred. Full-session hindsight applies to outcome evaluation and descriptive selection.
 
 Phase 1 proceeds through a scoped inventory, implementation, synthetic tests, representative sample-day validation, then a batch scan and review. Use the results as exploratory observations and model estimates. Keep Track A's strategy rules, calculator, and holdout ownership intact. Phase 2 requires separate instructions.
+
+## Morning opportunity analysis
+
+[MR002](studies/MR002-morning-opportunity-analysis/README.md) audits the existing timeline and compares morning opportunities against afternoon and full-session coverage. Test prescribed exit deadlines and pricing robustness while preserving the full opportunity dataset. Report the evidence for prioritizing morning market behavior in a separately authorized follow-up.

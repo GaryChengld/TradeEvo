@@ -1,0 +1,22 @@
+{
+  "study": "odte-spx-credit-spread/MR002",
+  "segments": {
+    "opening": ["09:30", "10:00"],
+    "primary_morning": ["10:00", "11:00"],
+    "secondary_morning": ["11:00", "12:00"],
+    "extended_morning": ["12:00", "12:30"],
+    "early_afternoon": ["12:30", "14:00"],
+    "late_afternoon": ["14:00", "15:00"],
+    "expiration_proximity": ["15:00", "16:00"]
+  },
+  "cutoffs": ["10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00", "14:00", "16:00"],
+  "scenarios": {
+    "A": {"entry_before": "12:00", "exit_by": null},
+    "B": {"entry_before": "12:00", "exit_by": "13:00"},
+    "C": {"entry_before": "12:30", "exit_by": "14:00"},
+    "D": {"entry_before": "14:00", "exit_by": "14:00"},
+    "E": {"entry_before": "16:00", "exit_by": null}
+  },
+  "representative_scenario": "B",
+  "risk_shocks_spx_points": [5, 10, 20]
+}

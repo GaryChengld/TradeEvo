@@ -28,3 +28,18 @@ python -B $runner
 ```
 
 Use a day or date range for incremental runs. Every invocation creates a separate run ID and preserves prior outputs. [Configuration](config/README.md) lists path overrides and the checked-in research assumptions.
+
+## MR002 morning opportunity analysis
+
+MR002 audits the approved generated MR001 data and preserves its full-session results. It reprices deadline-limited trajectories and introduces no entry rule. See the [methodology](studies/MR002-morning-opportunity-analysis/design.md) and [output contract](schemas/morning-opportunities.md).
+
+From the repository root, with the same Java and Jackson environment used for MR001:
+
+```powershell
+$opportunities = 'market-research/strategies/odte-spx-credit-spread/src/opportunities'
+python -B "$opportunities/audit_morning_source.py"
+python -B "$opportunities/run_morning.py" --workers 3
+python -B "$opportunities/summarize_morning.py" --run <replay-run-id>
+```
+
+The runner prints the replay ID and verifies the timestamp audit before replay. The summarizer assigns a separate analysis ID. The approved generated MR001 source must exist at its original external location. All outputs go under `market-research/morning-opportunity-analysis/runs/` in the shared external data root.

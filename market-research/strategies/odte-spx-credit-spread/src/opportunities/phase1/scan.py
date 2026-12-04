@@ -53,7 +53,7 @@ def candidate_status(entry, outcome, quality):
     return "unfavorable"
 
 
-def evaluate_path(entry, width, path, scenario, config, forced, expiration):
+def evaluate_path(entry, width, path, scenario, config, forced, expiration, *, liquidation_mark=None):
     """A path element contains mark time, nominal time, model debit, and optional OHLC stress debit range."""
     multiplier = config["contract_multiplier"]
     slippage = scenario["slippage_points"]
@@ -65,6 +65,8 @@ def evaluate_path(entry, width, path, scenario, config, forced, expiration):
     greatest_gap = 0
     previous_time = entry_at
     for at, stamp, debit, min_debit, max_debit in path[1:]:
+        if liquidation_mark is not None and at > liquidation_mark:
+            break
         def adjusted(value):
             return value if at == expiration else bounded(value * scenario["exit_factor"] + slippage, width)
 
@@ -116,7 +118,9 @@ def evaluate_path(entry, width, path, scenario, config, forced, expiration):
         for i, (at, stamp, debit, gross, _, proxy) in enumerate(pricing_marks):
             if at >= expiration:
                 break
-            if at >= deadline or stamp >= forced:
+            if at == liquidation_mark:
+                result = record(i, "fixed", "deadline_liquidation")
+            elif at >= deadline or stamp >= forced:
                 reason = "forced_liquidation" if stamp >= forced and forced <= deadline else "maximum_hold"
                 result = record(i, "fixed", reason)
             elif proxy is not None and (credit - min(proxy[0], debit)) * multiplier >= target and (
