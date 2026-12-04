@@ -8,6 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Supplier;
 
 import com.tradeevo.pricing.SpreadDirection;
 import com.tradeevo.strategies.odtespx.DayData.Candle;
@@ -26,15 +27,22 @@ final class BacktestReplay {
     private final OdteSettings s;
     private final LocalTime close;
     private final FactCoverage coverage = new FactCoverage();
+    private final Supplier<OpenFilter> filters;
 
     FactCoverage coverage() {
         return coverage;
     }
 
     BacktestReplay(Evaluator evaluator, OdteSettings settings, LocalTime close) {
+        this(evaluator, settings, close, null);
+    }
+
+    /** @param filters a new {@link OpenFilter} per day (M009), or null for none (v3) */
+    BacktestReplay(Evaluator evaluator, OdteSettings settings, LocalTime close, Supplier<OpenFilter> filters) {
         this.evaluator = evaluator;
         this.s = settings;
         this.close = close;
+        this.filters = filters;
     }
 
     /** What is known about the open trade until it closes. */
@@ -55,6 +63,7 @@ final class BacktestReplay {
         Open open = null;
         EntryConfirmation confirmation = s.entryConfirmationSteps() > 1
                 ? new EntryConfirmation(s.entryConfirmationSteps(), s.stepMinutes()) : null;
+        OpenFilter filter = filters == null ? null : filters.get();
         for (LocalTime t = start(); !t.isAfter(close); t = next(t)) {
             if (t.isAfter(s.exitBy()) && open == null) {
                 break;
@@ -65,6 +74,9 @@ final class BacktestReplay {
             Decision d = preWindow ? evaluator.evaluatePreWindow(view, state) : evaluator.evaluate(view, state);
             if (confirmation != null && open == null) {
                 d = preWindow ? confirmation.applyPreWindow(d) : confirmation.apply(d);
+            }
+            if (filter != null && open == null && !preWindow) {
+                d = filter.apply(d); // M009: only ever turns the final OPEN into a no-trade
             }
             trace.add(d);
             if (!preWindow && !t.isAfter(s.entryEnd())) {

@@ -1,6 +1,9 @@
 # M008 — Strategy architecture redesign (E018)
 
-- Status: **APPROVED for an implementation plan, revision 1** (user, 2026-12-03).
+- Status: **CLOSED** (user, 2026-12-03, A023 APPROVED): E018 REJECTED (NO-GO), v3 retained; the modular classes
+  stay as research infrastructure; E018's direction rule and its swap are closed on the opened data. Result:
+  [experiments/E018/result-f162822.md](../experiments/E018/result-f162822.md). Follow-up: M009.
+- Earlier status: **APPROVED for an implementation plan, revision 1** (user, 2026-12-03).
   - The section 8 decisions are recorded there.
   - Revision 1 adds:
     - the frozen candle-sampling rules (section 2);

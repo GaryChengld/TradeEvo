@@ -112,6 +112,11 @@ public class OdteSpxCreditSpreadStrategy implements Strategy {
         return new ScoreEntryPolicy(rules, settings);
     }
 
+    /** A new per-day filter on the final entry decision (M009 seam); v3 has none. */
+    OpenFilter openFilter(RuleSet rules) {
+        return null;
+    }
+
     static LocalTime expiration(ResolvedPricer resolved) {
         return LocalTime.parse(resolved.parameters().path("time").path("expiration").asText());
     }
@@ -157,6 +162,7 @@ public class OdteSpxCreditSpreadStrategy implements Strategy {
         }
         TradingState state = stateAt(day, t);
         Decision d = decideAt(evaluator, s, day, close, t, state);
+        d = gateAt(evaluator, s, day, close, t, state, d, openFilter(context.rules()));
         List<RuleSet.NamedRule> scored = context.rules().all().stream()
                 .filter(r -> allowedActions().contains(r.action()))
                 .toList();
@@ -225,6 +231,34 @@ public class OdteSpxCreditSpreadStrategy implements Strategy {
     }
 
     /**
+     * The real-time decision at {@code t} through a per-day {@link OpenFilter} (M009). With no filter, or with a
+     * position held at {@code t}, {@code d} is returned as it is. Otherwise every grid step {@code entryStart + k step}
+     * strictly earlier than {@code t} is evaluated with the state a call at it would have built (steps with a held
+     * position are skipped) and fed to the filter, and then the current decision. So a gated OPEN at 10:00 also blocks
+     * an off-grid OPEN at 10:02. Steps after {@code entryEnd} are not replayed: no OPEN, so no filter action, is
+     * possible there.
+     */
+    static Decision gateAt(Evaluator evaluator, OdteSettings s, DayData day, LocalTime close, LocalTime t,
+            TradingState state, Decision d, OpenFilter filter) {
+        if (filter == null || state.position() != null) {
+            return d;
+        }
+        // Step in minutes of the day (LocalTime wraps at midnight); no OPEN, so no filter action, after entryEnd.
+        for (long m = s.entryStart().toSecondOfDay() / 60; m < 24 * 60; m += s.stepMinutes()) {
+            LocalTime x = LocalTime.ofSecondOfDay(m * 60);
+            if (!x.isBefore(t) || x.isAfter(s.entryEnd())) {
+                break;
+            }
+            TradingState before = stateAt(day, x);
+            if (before.position() != null) {
+                continue;
+            }
+            filter.apply(evaluator.evaluate(MarketView.at(day, x, s, close), before));
+        }
+        return filter.apply(d);
+    }
+
+    /**
      * The later of (latest candle label + 5 min) and the latest history time. Taking the later one means a feed that
      * stopped early is judged against the other feed's time and shows as STALE, instead of rewinding the clock to it.
      */
@@ -242,7 +276,8 @@ public class OdteSpxCreditSpreadStrategy implements Strategy {
 
     private StrategyResult backtest(StrategyRunContext context, OdteSettings s, Evaluator evaluator,
             LocalTime close, ObjectNode assumptions) {
-        BacktestReplay replay = new BacktestReplay(evaluator, s, close);
+        BacktestReplay replay = openFilter(context.rules()) == null ? new BacktestReplay(evaluator, s, close)
+                : new BacktestReplay(evaluator, s, close, () -> openFilter(context.rules()));
         List<DayResult> days = new ArrayList<>();
         List<String> warnings = new ArrayList<>();
         ArrayNode trades = JsonNodeFactory.instance.arrayNode();

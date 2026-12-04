@@ -1,0 +1,3761 @@
+{
+ "counts": {
+  "A1": {
+   "combined": 13,
+   "development": 9,
+   "reference": 4
+  },
+  "A2": {
+   "combined": 56,
+   "development": 34,
+   "reference": 22
+  },
+  "E019": {
+   "combined": 7,
+   "development": 4,
+   "reference": 3
+  },
+  "missing": {
+   "combined": 0,
+   "development": 0,
+   "reference": 0
+  }
+ },
+ "denominator": 111,
+ "entries": [
+  {
+   "date": "2026-04-09",
+   "missing": false,
+   "rangeEm": 0.44893741107774804,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "10:10:00",
+   "vixChange": -0.16999999999999815
+  },
+  {
+   "date": "2026-04-13",
+   "missing": false,
+   "rangeEm": 1.3612513458341953,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:05:00",
+   "vixChange": -0.2099999999999973
+  },
+  {
+   "date": "2026-04-15",
+   "missing": false,
+   "rangeEm": 1.0754201727028723,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "10:00:00",
+   "vixChange": 0.28999999999999915
+  },
+  {
+   "date": "2026-04-16",
+   "missing": false,
+   "rangeEm": 0.842649401763213,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "10:40:00",
+   "vixChange": 0.7899999999999991
+  },
+  {
+   "date": "2026-04-20",
+   "missing": false,
+   "rangeEm": 0.5916916954052082,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "10:20:00",
+   "vixChange": 0.09999999999999787
+  },
+  {
+   "date": "2026-04-22",
+   "missing": false,
+   "rangeEm": 0.753833835107884,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:30:00",
+   "vixChange": -0.05999999999999872
+  },
+  {
+   "date": "2026-04-23",
+   "missing": false,
+   "rangeEm": 0.8201480833052016,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "10:00:00",
+   "vixChange": -0.6000000000000014
+  },
+  {
+   "date": "2026-04-27",
+   "missing": false,
+   "rangeEm": 0.8857414990409131,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:00:00",
+   "vixChange": -0.0799999999999983
+  },
+  {
+   "date": "2026-04-29",
+   "missing": false,
+   "rangeEm": 0.6356089724938152,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "11:15:00",
+   "vixChange": 0.010000000000001563
+  },
+  {
+   "date": "2026-05-01",
+   "missing": false,
+   "rangeEm": 1.198420057395294,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:00:00",
+   "vixChange": -0.120000000000001
+  },
+  {
+   "date": "2026-05-04",
+   "missing": false,
+   "rangeEm": 0.7137988606388829,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:20:00",
+   "vixChange": -0.28000000000000114
+  },
+  {
+   "date": "2026-05-06",
+   "missing": false,
+   "rangeEm": 0.7558154968364494,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "12:55:00",
+   "vixChange": 0.39000000000000057
+  },
+  {
+   "date": "2026-05-07",
+   "missing": false,
+   "rangeEm": 0.8529577263276186,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "12:20:00",
+   "vixChange": 0.04999999999999716
+  },
+  {
+   "date": "2026-05-11",
+   "missing": false,
+   "rangeEm": 0.8764169229565689,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "10:00:00",
+   "vixChange": 0.07000000000000028
+  },
+  {
+   "date": "2026-05-13",
+   "missing": false,
+   "rangeEm": 0.9971674945355917,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "10:05:00",
+   "vixChange": 0.22000000000000242
+  },
+  {
+   "date": "2026-05-14",
+   "missing": false,
+   "rangeEm": 0.7769495157679903,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "10:00:00",
+   "vixChange": 0.05000000000000071
+  },
+  {
+   "date": "2026-05-18",
+   "missing": false,
+   "rangeEm": 1.068341594879802,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "12:25:00",
+   "vixChange": -0.010000000000001563
+  },
+  {
+   "date": "2026-05-19",
+   "missing": false,
+   "rangeEm": 1.3321331639766358,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "10:20:00",
+   "vixChange": 0.07000000000000028
+  },
+  {
+   "date": "2026-05-20",
+   "missing": false,
+   "rangeEm": 1.3235832606890603,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:00:00",
+   "vixChange": -0.1700000000000017
+  },
+  {
+   "date": "2026-05-21",
+   "missing": false,
+   "rangeEm": 1.0944857209244754,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "10:20:00",
+   "vixChange": -0.3000000000000007
+  },
+  {
+   "date": "2026-05-22",
+   "missing": false,
+   "rangeEm": 1.302503752064112,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "10:05:00",
+   "vixChange": 0.2099999999999973
+  },
+  {
+   "date": "2026-05-26",
+   "missing": false,
+   "rangeEm": 0.7843171187753397,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "11:05:00",
+   "vixChange": 0.09999999999999787
+  },
+  {
+   "date": "2026-05-27",
+   "missing": false,
+   "rangeEm": 0.5336262414535455,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "12:40:00",
+   "vixChange": -0.10000000000000142
+  },
+  {
+   "date": "2026-05-28",
+   "missing": false,
+   "rangeEm": 0.6853899896917683,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:05:00",
+   "vixChange": -0.120000000000001
+  },
+  {
+   "date": "2026-06-01",
+   "missing": false,
+   "rangeEm": 1.0754297215051016,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "10:00:00",
+   "vixChange": 0.08000000000000185
+  },
+  {
+   "date": "2026-06-02",
+   "missing": false,
+   "rangeEm": 0.6246222822582007,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:00:00",
+   "vixChange": -0.120000000000001
+  },
+  {
+   "date": "2026-06-03",
+   "missing": false,
+   "rangeEm": 1.830960497956796,
+   "rule": {
+    "A1": "TRUE",
+    "A2": "TRUE",
+    "E019": "TRUE"
+   },
+   "side": "CALL",
+   "time": "10:00:00",
+   "vixChange": 0.11999999999999744
+  },
+  {
+   "date": "2026-06-04",
+   "missing": false,
+   "rangeEm": 1.6131306795524878,
+   "rule": {
+    "A1": "TRUE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:00:00",
+   "vixChange": -0.17999999999999972
+  },
+  {
+   "date": "2026-06-05",
+   "missing": false,
+   "rangeEm": 2.1378950444492273,
+   "rule": {
+    "A1": "TRUE",
+    "A2": "TRUE",
+    "E019": "TRUE"
+   },
+   "side": "CALL",
+   "time": "10:00:00",
+   "vixChange": 0.3699999999999992
+  },
+  {
+   "date": "2026-06-09",
+   "missing": false,
+   "rangeEm": 2.803803847527874,
+   "rule": {
+    "A1": "TRUE",
+    "A2": "TRUE",
+    "E019": "TRUE"
+   },
+   "side": "PUT",
+   "time": "11:15:00",
+   "vixChange": 0.8599999999999994
+  },
+  {
+   "date": "2026-06-10",
+   "missing": false,
+   "rangeEm": 2.194996452392147,
+   "rule": {
+    "A1": "TRUE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:00:00",
+   "vixChange": -0.8100000000000023
+  },
+  {
+   "date": "2026-06-15",
+   "missing": false,
+   "rangeEm": 1.5544748113791875,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:05:00",
+   "vixChange": -0.00999999999999801
+  },
+  {
+   "date": "2026-06-16",
+   "missing": false,
+   "rangeEm": 0.7050253941274066,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "10:05:00",
+   "vixChange": -0.1999999999999993
+  },
+  {
+   "date": "2026-06-17",
+   "missing": false,
+   "rangeEm": 1.0835501122334787,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "14:05:00",
+   "vixChange": 0.7100000000000009
+  },
+  {
+   "date": "2026-06-22",
+   "missing": false,
+   "rangeEm": 0.981207339391223,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:00:00",
+   "vixChange": -0.030000000000001137
+  },
+  {
+   "date": "2026-06-23",
+   "missing": false,
+   "rangeEm": 1.9933915411049528,
+   "rule": {
+    "A1": "TRUE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:00:00",
+   "vixChange": -0.6400000000000006
+  },
+  {
+   "date": "2026-06-26",
+   "missing": false,
+   "rangeEm": 1.5259166053819415,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:00:00",
+   "vixChange": -0.17999999999999972
+  },
+  {
+   "date": "2026-06-29",
+   "missing": false,
+   "rangeEm": 1.8310095305950065,
+   "rule": {
+    "A1": "TRUE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "10:00:00",
+   "vixChange": -0.16000000000000014
+  },
+  {
+   "date": "2026-06-30",
+   "missing": false,
+   "rangeEm": 1.2308439774245743,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:35:00",
+   "vixChange": -0.4499999999999993
+  },
+  {
+   "date": "2026-07-01",
+   "missing": false,
+   "rangeEm": 1.5445591635309848,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:05:00",
+   "vixChange": -0.0799999999999983
+  },
+  {
+   "date": "2026-07-02",
+   "missing": false,
+   "rangeEm": 2.133218834618708,
+   "rule": {
+    "A1": "TRUE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:00:00",
+   "vixChange": -0.18999999999999773
+  },
+  {
+   "date": "2026-07-06",
+   "missing": false,
+   "rangeEm": 0.9923798419141457,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "10:00:00",
+   "vixChange": -0.16000000000000014
+  },
+  {
+   "date": "2026-07-07",
+   "missing": false,
+   "rangeEm": 1.2131657815383456,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "10:05:00",
+   "vixChange": 0.0600000000000005
+  },
+  {
+   "date": "2026-07-08",
+   "missing": false,
+   "rangeEm": 0.7502412679633496,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "10:30:00",
+   "vixChange": 0.03999999999999915
+  },
+  {
+   "date": "2026-07-09",
+   "missing": false,
+   "rangeEm": 1.0142264452560894,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:00:00",
+   "vixChange": -0.14999999999999858
+  },
+  {
+   "date": "2026-07-13",
+   "missing": false,
+   "rangeEm": 0.9732968350537248,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:00:00",
+   "vixChange": -0.1700000000000017
+  },
+  {
+   "date": "2026-07-15",
+   "missing": false,
+   "rangeEm": 1.0941724473645107,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "10:00:00",
+   "vixChange": -0.03999999999999915
+  },
+  {
+   "date": "2026-07-16",
+   "missing": false,
+   "rangeEm": 1.3556814085802509,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:00:00",
+   "vixChange": 0.259999999999998
+  },
+  {
+   "date": "2026-07-20",
+   "missing": false,
+   "rangeEm": 1.4657033681179596,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "10:15:00",
+   "vixChange": 0.120000000000001
+  },
+  {
+   "date": "2026-07-21",
+   "missing": false,
+   "rangeEm": 1.0560449116415596,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "10:00:00",
+   "vixChange": 0.14000000000000057
+  },
+  {
+   "date": "2026-07-23",
+   "missing": false,
+   "rangeEm": 1.2248992085100563,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "12:30:00",
+   "vixChange": -0.0400000000000027
+  },
+  {
+   "date": "2026-07-24",
+   "missing": false,
+   "rangeEm": 0.9005043905188002,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:10:00",
+   "vixChange": 0.07000000000000028
+  },
+  {
+   "date": "2026-07-28",
+   "missing": false,
+   "rangeEm": 0.8837500871632669,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:30:00",
+   "vixChange": 0.389999999999997
+  },
+  {
+   "date": "2026-07-29",
+   "missing": false,
+   "rangeEm": 1.2968168625319052,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "13:05:00",
+   "vixChange": 0.9599999999999973
+  },
+  {
+   "date": "2026-08-03",
+   "missing": false,
+   "rangeEm": 1.4431183340793097,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:30:00",
+   "vixChange": -0.09999999999999964
+  },
+  {
+   "date": "2026-08-04",
+   "missing": false,
+   "rangeEm": 1.9772793079886946,
+   "rule": {
+    "A1": "TRUE",
+    "A2": "TRUE",
+    "E019": "TRUE"
+   },
+   "side": "CALL",
+   "time": "14:10:00",
+   "vixChange": 0.9600000000000009
+  },
+  {
+   "date": "2026-08-05",
+   "missing": false,
+   "rangeEm": 1.0000155562186768,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "10:05:00",
+   "vixChange": 0.240000000000002
+  },
+  {
+   "date": "2026-08-06",
+   "missing": false,
+   "rangeEm": 1.1674572073588285,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:00:00",
+   "vixChange": -0.21000000000000085
+  },
+  {
+   "date": "2026-08-07",
+   "missing": false,
+   "rangeEm": 1.1231412985736065,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:20:00",
+   "vixChange": -0.25
+  },
+  {
+   "date": "2026-08-11",
+   "missing": false,
+   "rangeEm": 0.8847163434032704,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:00:00",
+   "vixChange": -0.010000000000001563
+  },
+  {
+   "date": "2026-08-12",
+   "missing": false,
+   "rangeEm": 0.6680553181646797,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:25:00",
+   "vixChange": -0.16000000000000014
+  },
+  {
+   "date": "2026-08-13",
+   "missing": false,
+   "rangeEm": 1.3443960192067945,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "10:45:00",
+   "vixChange": 0.33000000000000007
+  },
+  {
+   "date": "2026-08-17",
+   "missing": false,
+   "rangeEm": 0.28057198163113994,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "12:05:00",
+   "vixChange": 0.02000000000000135
+  },
+  {
+   "date": "2026-08-18",
+   "missing": false,
+   "rangeEm": 0.6620354029276246,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:05:00",
+   "vixChange": 0.010000000000001563
+  },
+  {
+   "date": "2026-08-24",
+   "missing": false,
+   "rangeEm": 0.9237597971360173,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:00:00",
+   "vixChange": 0.1800000000000015
+  },
+  {
+   "date": "2026-08-25",
+   "missing": false,
+   "rangeEm": 0.5813708619450942,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "10:00:00",
+   "vixChange": 0.02999999999999936
+  },
+  {
+   "date": "2026-08-26",
+   "missing": false,
+   "rangeEm": 1.1442833486830837,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:00:00",
+   "vixChange": -0.20000000000000107
+  },
+  {
+   "date": "2026-08-28",
+   "missing": false,
+   "rangeEm": 0.684210391833226,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "10:00:00",
+   "vixChange": 0.08999999999999986
+  },
+  {
+   "date": "2026-08-31",
+   "missing": false,
+   "rangeEm": 0.5849668780864068,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "10:00:00",
+   "vixChange": 0.09999999999999964
+  },
+  {
+   "date": "2026-09-01",
+   "missing": false,
+   "rangeEm": 0.544865317299727,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:00:00",
+   "vixChange": -0.14000000000000057
+  },
+  {
+   "date": "2026-09-02",
+   "missing": false,
+   "rangeEm": 0.6219723099587051,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:00:00",
+   "vixChange": -0.29999999999999893
+  },
+  {
+   "date": "2026-09-03",
+   "missing": false,
+   "rangeEm": 0.7913081894450162,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "10:00:00",
+   "vixChange": -0.07000000000000028
+  },
+  {
+   "date": "2026-09-04",
+   "missing": false,
+   "rangeEm": 0.5587708945673835,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "10:05:00",
+   "vixChange": -0.030000000000001137
+  },
+  {
+   "date": "2026-09-08",
+   "missing": false,
+   "rangeEm": 1.6396356734103605,
+   "rule": {
+    "A1": "TRUE",
+    "A2": "TRUE",
+    "E019": "TRUE"
+   },
+   "side": "CALL",
+   "time": "10:00:00",
+   "vixChange": 0.28999999999999915
+  },
+  {
+   "date": "2026-09-09",
+   "missing": false,
+   "rangeEm": 0.3905559800230467,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:00:00",
+   "vixChange": -0.030000000000001137
+  },
+  {
+   "date": "2026-09-10",
+   "missing": false,
+   "rangeEm": 0.9472812119609909,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:40:00",
+   "vixChange": -0.360000000000003
+  },
+  {
+   "date": "2026-09-16",
+   "missing": false,
+   "rangeEm": 0.8556383340261523,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:00:00",
+   "vixChange": 0.23999999999999844
+  },
+  {
+   "date": "2026-09-17",
+   "missing": false,
+   "rangeEm": 1.3320516835302112,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "10:00:00",
+   "vixChange": 0.3200000000000003
+  },
+  {
+   "date": "2026-09-21",
+   "missing": false,
+   "rangeEm": 0.7518013505314192,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:15:00",
+   "vixChange": -0.009999999999999787
+  },
+  {
+   "date": "2026-09-22",
+   "missing": false,
+   "rangeEm": 0.7727798600991872,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "10:00:00",
+   "vixChange": 0.08000000000000007
+  },
+  {
+   "date": "2026-09-23",
+   "missing": false,
+   "rangeEm": 1.1511516984159744,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "10:05:00",
+   "vixChange": 0.02000000000000135
+  },
+  {
+   "date": "2026-09-24",
+   "missing": false,
+   "rangeEm": 0.9011779526914677,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:00:00",
+   "vixChange": -0.1999999999999993
+  },
+  {
+   "date": "2026-09-25",
+   "missing": false,
+   "rangeEm": 1.2502185839938413,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:00:00",
+   "vixChange": 0.08000000000000007
+  },
+  {
+   "date": "2026-09-28",
+   "missing": false,
+   "rangeEm": 1.2708961407229307,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "10:55:00",
+   "vixChange": 0.04999999999999716
+  },
+  {
+   "date": "2026-09-29",
+   "missing": false,
+   "rangeEm": 1.1275117892212543,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "10:00:00",
+   "vixChange": 0.16000000000000014
+  },
+  {
+   "date": "2026-10-01",
+   "missing": false,
+   "rangeEm": 1.259885588376174,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "12:30:00",
+   "vixChange": 0.6999999999999993
+  },
+  {
+   "date": "2026-10-05",
+   "missing": false,
+   "rangeEm": 0.3690696073247123,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:00:00",
+   "vixChange": -0.20000000000000107
+  },
+  {
+   "date": "2026-10-06",
+   "missing": false,
+   "rangeEm": 0.9831325099794391,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "10:25:00",
+   "vixChange": 0.16999999999999993
+  },
+  {
+   "date": "2026-10-07",
+   "missing": false,
+   "rangeEm": 1.1677827273536354,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "10:00:00",
+   "vixChange": 0.030000000000001137
+  },
+  {
+   "date": "2026-10-08",
+   "missing": false,
+   "rangeEm": 0.6386443236356348,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:00:00",
+   "vixChange": -0.019999999999999574
+  },
+  {
+   "date": "2026-10-09",
+   "missing": false,
+   "rangeEm": 0.7875993693603545,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:00:00",
+   "vixChange": 0.019999999999999574
+  },
+  {
+   "date": "2026-10-12",
+   "missing": false,
+   "rangeEm": 0.5847025029483987,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "10:00:00",
+   "vixChange": -0.03999999999999915
+  },
+  {
+   "date": "2026-10-13",
+   "missing": false,
+   "rangeEm": 0.9036857097664341,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:00:00",
+   "vixChange": -0.16000000000000014
+  },
+  {
+   "date": "2026-10-14",
+   "missing": false,
+   "rangeEm": 1.598397046504674,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "10:00:00",
+   "vixChange": -0.14000000000000057
+  },
+  {
+   "date": "2026-10-15",
+   "missing": false,
+   "rangeEm": 1.1905088927168135,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:05:00",
+   "vixChange": 0.16000000000000014
+  },
+  {
+   "date": "2026-10-16",
+   "missing": false,
+   "rangeEm": 0.9627290877070824,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "CALL",
+   "time": "10:00:00",
+   "vixChange": 0.11999999999999922
+  },
+  {
+   "date": "2026-10-19",
+   "missing": false,
+   "rangeEm": 0.8561869354730499,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:15:00",
+   "vixChange": -0.19000000000000128
+  },
+  {
+   "date": "2026-10-20",
+   "missing": false,
+   "rangeEm": 1.4659832003429194,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:00:00",
+   "vixChange": 0.16000000000000014
+  },
+  {
+   "date": "2026-10-21",
+   "missing": false,
+   "rangeEm": 0.7232916380514556,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:00:00",
+   "vixChange": 0.0799999999999983
+  },
+  {
+   "date": "2026-10-22",
+   "missing": false,
+   "rangeEm": 0.8659734348661967,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:00:00",
+   "vixChange": -0.08999999999999986
+  },
+  {
+   "date": "2026-10-23",
+   "missing": false,
+   "rangeEm": 0.7988859948824144,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:00:00",
+   "vixChange": -0.03999999999999915
+  },
+  {
+   "date": "2026-10-26",
+   "missing": false,
+   "rangeEm": 0.7856747514485117,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:05:00",
+   "vixChange": -0.3999999999999986
+  },
+  {
+   "date": "2026-10-27",
+   "missing": false,
+   "rangeEm": 0.8630191039308737,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:40:00",
+   "vixChange": 0.16999999999999815
+  },
+  {
+   "date": "2026-10-28",
+   "missing": false,
+   "rangeEm": 1.0425454852543032,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:00:00",
+   "vixChange": 0.1999999999999993
+  },
+  {
+   "date": "2026-10-29",
+   "missing": false,
+   "rangeEm": 1.1037078479225444,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:00:00",
+   "vixChange": 0.05999999999999872
+  },
+  {
+   "date": "2026-11-02",
+   "missing": false,
+   "rangeEm": 0.830462732929528,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "TRUE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:00:00",
+   "vixChange": 0.05000000000000071
+  },
+  {
+   "date": "2026-11-03",
+   "missing": false,
+   "rangeEm": 0.5334663899593461,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:10:00",
+   "vixChange": -0.08000000000000185
+  },
+  {
+   "date": "2026-11-05",
+   "missing": false,
+   "rangeEm": 5.72390206841983,
+   "rule": {
+    "A1": "TRUE",
+    "A2": "TRUE",
+    "E019": "TRUE"
+   },
+   "side": "CALL",
+   "time": "10:00:00",
+   "vixChange": 2.5199999999999996
+  },
+  {
+   "date": "2026-11-06",
+   "missing": false,
+   "rangeEm": 2.2857795221458397,
+   "rule": {
+    "A1": "TRUE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:00:00",
+   "vixChange": -2.0500000000000007
+  },
+  {
+   "date": "2026-11-23",
+   "missing": false,
+   "rangeEm": 2.3840827409354093,
+   "rule": {
+    "A1": "TRUE",
+    "A2": "TRUE",
+    "E019": "TRUE"
+   },
+   "side": "CALL",
+   "time": "11:05:00",
+   "vixChange": 0.010000000000001563
+  },
+  {
+   "date": "2026-11-24",
+   "missing": false,
+   "rangeEm": 1.468529137609076,
+   "rule": {
+    "A1": "FALSE",
+    "A2": "FALSE",
+    "E019": "FALSE"
+   },
+   "side": "PUT",
+   "time": "10:45:00",
+   "vixChange": -0.5499999999999972
+  }
+ ],
+ "fingerprints": {
+  "baseline": {
+   "path": "C:\\Workspaces\\sharedData\\ODTE-SPX\\backtest-results\\20261202-184054-98cce0f1.json",
+   "sha256": "b46a2e17aa32b272ee6440ff00d0bf0fd972bd591c509a5c8c2b7cd73d9f3237"
+  },
+  "candles": {
+   "2026-04-09": "4f9101b424cc9b8ec8b33f9a454c53a79948798aff71aa8b8ce4c56a8fd5f9b2",
+   "2026-04-13": "f97dc69e440c9cb8f4dc429e233fab89169a1ac1c6cc787d109bc8bb6e9a7f1d",
+   "2026-04-15": "a8dadc252534ed4acca8472340ee55fadfc78d3af7f7331a9e2fc684536477d9",
+   "2026-04-16": "b8be9de7cad503dfad5ed74315caa56195878e6256ecba0a1412128ead2b5bfe",
+   "2026-04-20": "e37e2df863cbc30c8efa61edd9ffec4095132a6eeb9b51f48a83c42af4b547f1",
+   "2026-04-22": "180f4d5719c4126aecb96a5f53316e9741195659b8ba2077b61bf2a0fe5d3560",
+   "2026-04-23": "f6ca90dc1b6653f778011f93caa19db160b8ab84823a5cf9818b6241785acade",
+   "2026-04-27": "c92ce3733ed09efc581d4b2e0e36a65c1ec5c2f077b1626c267c4421248ec3e3",
+   "2026-04-29": "ce27a61ea03ed9323b9332c100e65b6509a53311c3d8acc0b2f96d67680763b2",
+   "2026-05-01": "da2a5647d06e7eda694bb83382a4fdfbe28aac72e988a1cfdf0fef462adc549b",
+   "2026-05-04": "cdda844be52c505ce4275014f13de75180395c39563866c0c6b5b2979291a56a",
+   "2026-05-06": "b9b63909239d31b345d8a0c1ae621f67c886a52b0dfb968b93218dde90548b58",
+   "2026-05-07": "d5a478c1547f1d389e40636de3b55192f21d29ddc9f5c86f665552227233b4b8",
+   "2026-05-11": "e8f2fca1972d88e5d9247b8c0051339f4f1ad79d55fd794fbe1cc2e99169f8f0",
+   "2026-05-13": "65e1160927350da42cbb1e21a014373c4f456c8063bc2b6b4c19942ca0d4c1f8",
+   "2026-05-14": "fb501c26532dbfd28b4b2535361c2a9253e874a3fed597cc208f1ebafa503050",
+   "2026-05-18": "4aebabeee3e94f707ad69c1191693b720b0d462b55bd5d3ea342187d940a2013",
+   "2026-05-19": "399944d1bb8227f343f86dc01d72f36150bda83197b27287c6b77016651f8aed",
+   "2026-05-20": "675470dd043076d47f05e036023f54324e06c66c1a778c7bf91c2ce30cdde767",
+   "2026-05-21": "9c0fa53ce28102940c542af570a37ef27b6dd1a1c8f994718fef96203b20d790",
+   "2026-05-22": "f458d6472893fc4dace7bbfa6991c7ed40bbe31c1707bdcbbed721f4ebbf7529",
+   "2026-05-26": "0a5192aea79a3e0d795b2e997887c279c3d9cd348eba31a62eb978df71755080",
+   "2026-05-27": "b7ec9a7c39d27edba196c6c0fb5632daa6a127621aee03d372c6c76685a48347",
+   "2026-05-28": "e325633040f04045f9789c2b8c17f33e2d1e526aa5911dd53413382de093f54d",
+   "2026-06-01": "3f0ae28498ebd6a02019d01b23e3df682dd1400dfb60b1d0c7c994a8211fbc45",
+   "2026-06-02": "d86bd1f02be379856d8e61bb62e1f68fe3d8bc366a42e951533bce0c49abfa19",
+   "2026-06-03": "12fd67fac3a13a684f12135abd38738b1d169bd315f2d714a34c88654883edac",
+   "2026-06-04": "4e71daaffc8ea2cefaf4dcf278acca60b922c60573c14881c94ecd63b8fe3d85",
+   "2026-06-05": "51d7b9a1fe70a9cc5cf5b07dec819d09e620ce57123422d1563f3c7612356454",
+   "2026-06-09": "188ddf04e01ebf676e989f7ec43f6f239854a4dc7cdca05877af7425f57bd1e7",
+   "2026-06-10": "dde41622f55f783ddffc4108ea5dfa8296624d1246dc759cca916fbca4cdf4b4",
+   "2026-06-15": "785fb8155b43662acc148041b270dfed192368e86ed34dab2fce129f9dd834be",
+   "2026-06-16": "56f1a29b4926739752843059352862b8aaed11b51f130e9f732c88ece62eaaf8",
+   "2026-06-17": "da7ca06d0090cb648d8e3c24b8f03fdcaae3fbdc9b5f1d374e03a025ed114726",
+   "2026-06-22": "33be6663d5289305ac42537f0768108b97cecc98b3294c83d39d409c6364048d",
+   "2026-06-23": "4f44996501c4be7b47b3b489cd0083e6840f2e75457630e999ac3d7814340220",
+   "2026-06-26": "976dac21ea131935fdf07273a9bc866c0dd942475519dff0f8cacfd40cf42662",
+   "2026-06-29": "65fc0a281ef19f906b9ae1606f6df0ae0cde445dbde72e1ce43fd141f8f6810f",
+   "2026-06-30": "97a2e340427b77c18bcb451ae710f364f76eabc47fb30ddd918c71a57b333df5",
+   "2026-07-01": "b132d0af3c696120d046d84074a5effa11d94b26f7f1d4edf0e3d5a120b06c93",
+   "2026-07-02": "bc7406ce4f0a04b637c18f7fbed483803e10661ce2c544427a55a2f919084df9",
+   "2026-07-06": "7c65817b39f88273091ecdefcc551765e50ca8e0009808b8effe8597405af1f1",
+   "2026-07-07": "24a569f200e8552bccbe24d811f29dfc01b2b06ccf0b0cbcd364d3b3f20bf672",
+   "2026-07-08": "30a93137ac4165d70cef06eaf8d5ac36766873cd11c43c2b29504c63f8aa7095",
+   "2026-07-09": "d6cb413eef960986f90f24d865d62dbaca8de27181065107d5f04851dfe32230",
+   "2026-07-13": "6a359068ac3b529fc55782834e689f2d7239ba771fd9a3341b944c63d2080e8e",
+   "2026-07-15": "8479b133f388dfa7ffdbf43a864c7954064641f89256d0713516edb72d830d1e",
+   "2026-07-16": "9135968243103692f8916cf1a2bff54913890b1619e9f9aee9390780a5b85b13",
+   "2026-07-20": "34d0b5ddfa1be46772db06c81735a0e45baaad5e220d4c823485d1ee0b6d0001",
+   "2026-07-21": "c203d8ea91da15a835deb10fc55f768afebdd2adb265bb1c055fe8978595e31a",
+   "2026-07-23": "6908e3bf694eedb004b4fa99303420d55fbf7e4412ddde8f94dbf8dd713412f0",
+   "2026-07-24": "a754f7ad28ec7ea81b975279a7234f84cba4897db689f5d8d2bb5dc45cd66dc5",
+   "2026-07-28": "1ca4b81f4882d6f3b1b9736af21a825f44aa38530ecbc1998a2de6d4db794da4",
+   "2026-07-29": "4a0e913d714f59cfdbc2b59a06081e7187c56e17119c1b72e3e4f0c5aed33ea0",
+   "2026-08-03": "8baa5f676dc9491f7ab164abb26e6c4854f945634995a18d7356512c49af03b4",
+   "2026-08-04": "266d7b3673b2641bdaaf298f83fe5f5a53176f87c96897fb115b5928ee60b152",
+   "2026-08-05": "3f43dba89ae0d8d720a099b25b4872569372b94dd5ba6664c725def35e2bb653",
+   "2026-08-06": "a23a08d262048bd452db59dfbed07d07594eeb584727a6f927ecf48749f62a59",
+   "2026-08-07": "7efb740cd115aa1a49e94983152e3703e62e299df2d856d1af6040420fd572d2",
+   "2026-08-11": "a1442fcb3bd5913032619e662b6dea7bc15bebcec575d25dfacf1899ec2692ed",
+   "2026-08-12": "9ef3ee6f67103e166c9b249d5763aa6f543b26d0675182fc8ae3d9fd843fd2b5",
+   "2026-08-13": "43fd85a791c5897b386da772cc4a16d3e244dad1399388cacfb0e8c65a2439e8",
+   "2026-08-17": "e33193ef9b773d328bda07f9a5da211a15dd063f695dc484427bf591255d1ba3",
+   "2026-08-18": "975d8bbcfa5890349e4fb3681a2182c34b6a56564fb02ea21d826e73d3a2afcd",
+   "2026-08-24": "e1f9ccb5485e5b082cd3e88aea0885885122b1cdb352cfb2758b2e6b86a758d8",
+   "2026-08-25": "d0275397a7f3125582f19e3e05fc501321042bd5a0a49d6a7c423bf51538fd10",
+   "2026-08-26": "c0f1d6baf8930b40f3db100121feff92b5e5b08bdbe68fe6244afc23ceb67c8f",
+   "2026-08-28": "6a6af2d8f992937673d3d3a1569f938e1a4f448c7934a4acc74a1c084ab23993",
+   "2026-08-31": "353ce52ea0cda15260d3e35422f805df99a2c9b36ae3a3721399b88ed6decc30",
+   "2026-09-01": "1609e5d203511a77607f3f0ddda304e092a69ec42e44f3f807972f554dd34cf5",
+   "2026-09-02": "ac6e994ccc15e34b59e74646ab1c0ff025211727c8d74a1081d7d38ef83c7031",
+   "2026-09-03": "28f5c760af872a943120fc65c47646292e65c08999625d4f43321b558a322bdf",
+   "2026-09-04": "733d40a3df396925e212dbd5930e9dfa932c37fe7823decedbc7ba1f4ee17fd6",
+   "2026-09-08": "4696d0974d96ca467e1d720b73978c720df046b28083de9ba9d9e7a70da856b0",
+   "2026-09-09": "83a4e2794fe57f7ae3accca42e7860b17387cc8971170d60d3d1c37315e5e0a3",
+   "2026-09-10": "c31c30cbfc11eb8bcc5b1bc274e872fd8d9afe473c13794ae4f9f9a67ab56dcc",
+   "2026-09-16": "95e05364c1f2ddc1bf3679fb21948db6f6d668dcb82ad3b4bcda18ce036f2947",
+   "2026-09-17": "fecd9d08ffbec207f97d0ce0c69c4e8a60142cd2c1f97d0c7cb97e87d7ec649c",
+   "2026-09-21": "a9dbddffe7dadf64636cfce43794c0c2a6f803a4f3db9df578c573ac3d752ada",
+   "2026-09-22": "104f7faa27bdc32aabdc6ca0e3e80ea2e18159782846b66179594efb90e3cd2f",
+   "2026-09-23": "e35bb59c1d97552e09691c82ca1b908c409c9604fac36ba10ed6dfe643464076",
+   "2026-09-24": "113d295d1d569c878e450b2193125e9b93ddc3b8b4f1e4e3095fc80a3a1047c0",
+   "2026-09-25": "bcd8d0bd1dec283de2440f47e2ae2c078291c5c87b4b35f6443ff67efc86adde",
+   "2026-09-28": "000c1820122f92a1fed60ef959ff820c96fc0afc64c022a6edc1cd373cd54573",
+   "2026-09-29": "75c44913ccd58175cfc4f7a30aa942d6acb18fd8cff1f14bdb6b144a873157e0",
+   "2026-10-01": "bd3a1c644e97b30190066b1517a1652062dea9bdef841272a78dd09f28f23d5e",
+   "2026-10-05": "e4b3f39dc7835daf3d7350dd11a8e6b4140ce80a808ca211196851b59e6083bb",
+   "2026-10-06": "2dac61931df4d83b705f9c2346710d2f2e8abfd8a0cd52e42653a0fe7be5fd91",
+   "2026-10-07": "602bd9b8e25cc24f100ec796d7612296fa78a037b6c0e610189aa0ba04df4db5",
+   "2026-10-08": "2e2d07ae3158764df2a9098200d3180e9652c639cac107eda3342ef271824ed6",
+   "2026-10-09": "0237f5c3a50c0a0268c7446bcf04ad0da0362db555a9bd4fb0b5c787162ddd68",
+   "2026-10-12": "dac240f06e81bf64d61bcdee4f4a4ca60947478e0117c63634f3b1cb78fe6dbc",
+   "2026-10-13": "bc0135ee619f71bdd7a97321f2a04189ad4fadd5f6e4352af8548a6b62f0f95c",
+   "2026-10-14": "1900375bade15dd42bc1b6218023fcf4df2ff9f4b2281595caadf2cedfc45e20",
+   "2026-10-15": "6705ef3de22d668166411ece4e617a146f5827d5e338edc04ea9d070ba076a82",
+   "2026-10-16": "5ff15314b3bb792daa8020f10c474ffbfe74ca5b9bb7201fc976e9c09e3d0518",
+   "2026-10-19": "cf8ff08ebb7c73c4b44bb0c50114c5f858d7ce0b34848a3734627dc9890a9c9f",
+   "2026-10-20": "98a5eba9405bf3ec33272a4301daeb90958c742073226365f0f81ef62376aad7",
+   "2026-10-21": "53a8048b0355677ae6f96ef57ddef70e0da746d151311cf2b401a57e90b155e7",
+   "2026-10-22": "0faa28d6eb6730ce89bce8d633fd766c78dbc7b8dbb4a1793d01becb3d697c9d",
+   "2026-10-23": "dd3f6f6ebaf00641898101ac268fcb0776e1cc9c271a177b71b403751ade7d16",
+   "2026-10-26": "7eb082e9e8c04ff549a0450888ed2759ccb4de2bce8fe489a3045f76cd1a52ae",
+   "2026-10-27": "f7e8f9be8eddd02773dbb93396611a7101369e9a755944f6bff9b575ccf6eaa8",
+   "2026-10-28": "421af388389428ff215a0801fe564e929cbd3b88d668032f17f39225b2dffe2d",
+   "2026-10-29": "e9236f7e7f10673f6d86b7e6a23c9089f1d4ac3b548f99d77b05cc15766ec9b1",
+   "2026-11-02": "53f3c8295868dcf46e65ea8776cb365a12149ebb3ead940e00dd076aba9c2734",
+   "2026-11-03": "744e0ae9e0cf83bfd50e97eb817ace960e1f0420374457512ec878e9c7f1ceca",
+   "2026-11-05": "3491a0aa4865ecc61d17072fb23075be2dea8bc31e66ff3210df36823ffff2ec",
+   "2026-11-06": "c1e447f1c88cab8d919d7068b7a779b1338d60593592cc8c524866aef1bb755f",
+   "2026-11-23": "ddb41de43b39c747e875cf550f0046a8ca6e02d3ad59e2f24215fb10ba175f05",
+   "2026-11-24": "9899abf15d854af18400f6499607eaabf56a0dadc23973f3418f3c3a2ef96085"
+  },
+  "combined": "ac70f33f04e2d9f615325eaf29323c624dea30bf6a1a58126644848994a50dbe",
+  "repo": {
+   "combined": "d74fc99bd03d66ee882dc0b3548ef32167e3420dbc5caa8fb95ae404cf4d288b",
+   "files": {
+    ".mvn/wrapper/maven-wrapper.properties": "d273d446021ce5e3015b50516a4d145134d6e065bf5cb461c5a378d4e1097af4",
+    "config/pricing-models.json": "932458277ec0ab178bdc57680235cbc46d5dcce2e34372d643bf443cfe3815ce",
+    "mvnw": "a0408899a3aea3318d0d3d7849dd17d15eb7f679d33a4702de52414cf5923005",
+    "mvnw.cmd": "cdce71f42f0b44c2c533ce2fc5c94684ea77643cf5d034be7a7b69935a9857a6",
+    "pom.xml": "36d8421dda71ba44843d64e01ed9e51ef6f093d62cf678739b2a74c7ded0e19d",
+    "scripts/compare-entry-candidate.py": "beedd6f57198be550ecd2bd8c399a3298dc32e1d6ffdb9ec93cccd39cdb7ef0c",
+    "scripts/d010-realized-volatility.py": "c58982bc9509c54c346d8668cc2d6bb4b8fb76b01bd6554a92c9bc1124a4e448",
+    "scripts/d012-replacement-diagnostics.py": "67e0532c4733cbf88f73c7bfa0d1668686c40eb848ddf58ef15cb0a07b67d70a",
+    "scripts/e003-rule-ablation.py": "9d8cb53a9271378bb3585d1d2bd436eaa2c77dcc6d0f4c8ae918b11db74e5e29",
+    "scripts/e009-entry-persistence.py": "8149a29407eeb9e0555c321495a4544fcaa4606913249a3d449ca5b3a1403497",
+    "scripts/e015-cross-divergence.py": "f2ed7de26b4136bf36edb62f2082e8f9171bd1854f97921d14c241239c498229",
+    "scripts/e017-trend-continuation.py": "9531888d2da81a710bcb43fd23eef29f2e5d85df0845ae60ab4393106dfc9dee",
+    "scripts/e017-validation.py": "4d35ce15594e25f48e800dab094b3f5b6e1848e089191fec1cd5676ac670ac16",
+    "scripts/m006-power-mde.py": "421aba3d87b3585a4037a19acc188a9ffb42bcba0db04fce8fb90f2230ec20e1",
+    "scripts/m007-block-bootstrap-check.py": "b50a7bfed0a236c80e7927b5b57bbec6a83fb70edcc2d2bd0ca9c9c0c6e15ea2",
+    "scripts/m008-modular-architecture.py": "abd7bd473d2cb106a7e4f4f747b79eb953dac333de0f92d95ea8a265916c4187",
+    "scripts/m009-expansion-gate.py": "1c94d6d23c84bb226199e3995e83b14d0a5d68ae96b4a797c014ada01b529dfb",
+    "strategies/odte-spx-credit-spread/experiments/E004/a0.6-b0.6.json": "3acfa61f636d8350021bdc6883af2576de03c9198c39f7a04681647878631dc9",
+    "strategies/odte-spx-credit-spread/experiments/E004/a0.6-b1.0.json": "18827cdba4abddd13d4a2ae5613ff53def09d227279130c37f7551b26dc379f9",
+    "strategies/odte-spx-credit-spread/experiments/E004/a1.0-b0.6.json": "e3696ee9ed3590ad731968d268dcca401c594476b8967a8e93e8b8335b386518",
+    "strategies/odte-spx-credit-spread/experiments/E019/odte-spx-credit-spread-v19.json": "770dca1aef7ba4efb15e31cc8460e064a27527fc0f2e529b75193ab3876e63c9",
+    "strategies/odte-spx-credit-spread/experiments/E019/v19-A1-a0.6-b0.6.json": "603ee71332328c5485c3cf45801013a6105db00f69887b8e0f5048795d7b1550",
+    "strategies/odte-spx-credit-spread/experiments/E019/v19-A1-a0.6-b1.0.json": "a57fbcf1782f34500091b9e0f90f98554dd16dcce43303bd666702c7005b6019",
+    "strategies/odte-spx-credit-spread/experiments/E019/v19-A1-a1.0-b0.6.json": "23adeddb131bcd8f0b235226fca5c17ac651b362bf0912887a0b2ed53de10ca3",
+    "strategies/odte-spx-credit-spread/experiments/E019/v19-A1.json": "f9e2c970b1e0e66d8008eb47aa202ed2d9afcf0e9943aad56d4af428f00bd408",
+    "strategies/odte-spx-credit-spread/experiments/E019/v19-A2-a0.6-b0.6.json": "153d439f610e00c2ac64f9ebe647c521edba917e96b177949d4c067022722f80",
+    "strategies/odte-spx-credit-spread/experiments/E019/v19-A2-a0.6-b1.0.json": "68e35182fae5190f1ef2597f10b17c05878790116745d02f4e14eb21e034d8b4",
+    "strategies/odte-spx-credit-spread/experiments/E019/v19-A2-a1.0-b0.6.json": "8de991f5223ea5f0bf5bb4fea906dc59b6a445f0bcc86c33fb31389a85233b33",
+    "strategies/odte-spx-credit-spread/experiments/E019/v19-A2.json": "59be11c3e98e421f4928ab294d0474403f0a4ba6ff13e766d32075f9a944f9e9",
+    "strategies/odte-spx-credit-spread/experiments/E019/v19-a0.6-b0.6.json": "73de9fa8487497f2782051f63102154c4b099db80182c1b8cc297d352245609d",
+    "strategies/odte-spx-credit-spread/experiments/E019/v19-a0.6-b1.0.json": "c9c0a634bc4613cd55837d7edd882d1bd47fdbb4af1f565832610c43925fc03b",
+    "strategies/odte-spx-credit-spread/experiments/E019/v19-a1.0-b0.6.json": "ac00fc38610a13ec0c8e645cf48d577d26b798a513069c5cc4200b68e92bc39f",
+    "strategies/odte-spx-credit-spread/odte-spx-credit-spread.json": "7051c9138fa8a87f53f978f3d652955119a27beb86c06ea6c5792362a40e6913",
+    "tradeevo-app/pom.xml": "c15e0cf6dfc060a346131387bd3632e85671d81d96b5fcd69a869709045fa086",
+    "tradeevo-app/src/main/java/com/tradeevo/TradeEvoApplication.java": "895fdd0b7330043f6a245bfbca0f3f297496cf5130407182205aea2f09c5d966",
+    "tradeevo-app/src/main/java/com/tradeevo/api/ApiExceptionHandler.java": "67c06de3161d0d97d996f373b25eb0ec94328eb79aa278b9f9a0be660b34d9e6",
+    "tradeevo-app/src/main/java/com/tradeevo/api/BacktestController.java": "80d6c5aedd408c5f19c132b32a5db4f095092219ca515adbce837cd8e8e2171c",
+    "tradeevo-app/src/main/java/com/tradeevo/api/CatalogController.java": "f5bd026fb927be3195c6a157c5cf9364a2e621fda7ffb415b2ee54b4324a314d",
+    "tradeevo-app/src/main/java/com/tradeevo/api/EvaluationController.java": "4031dd6b80726dde1c566f875b19030633b7dd52623c0fea43645f75c3ddb955",
+    "tradeevo-app/src/main/java/com/tradeevo/api/StrategyController.java": "f26cd0d76afafa3ec6c128696ae13b2d5bd7e30033149ce4dc2a868d80b1b0af",
+    "tradeevo-app/src/main/java/com/tradeevo/cli/BacktestCommand.java": "47d68dcf07dfba31c7fe015ee26e534b02f09e1c8a994556424df32109a44588",
+    "tradeevo-app/src/main/java/com/tradeevo/cli/CliRunner.java": "18472f9412d32cd07f0f318116fc43d3efee47ff5be62f9dab0e8179940b2cb5",
+    "tradeevo-app/src/main/java/com/tradeevo/config/CoreConfiguration.java": "e634c558e06aba13cb17095c3388c67791411c3d60b8983dc7f1ad13a85c8400",
+    "tradeevo-app/src/main/java/com/tradeevo/config/TradeEvoConfiguration.java": "1c1ae86d836c1f3bb38e5474e58e03e5a0511e3669357cc7c12c831f5d9e833b",
+    "tradeevo-app/src/main/java/com/tradeevo/config/TradeEvoProperties.java": "916f41105c99d44b4497da23d143ed79686a351ef810d409b45bf91c720c3ace",
+    "tradeevo-app/src/main/java/com/tradeevo/pricing/BlackScholes.java": "c1a80c38d883817aaaa2d04f7979db0d46ea6268707f9512a5e4772f2f75f02e",
+    "tradeevo-app/src/main/java/com/tradeevo/pricing/BlackScholesParams.java": "36488ce5c0b1a1f51d36a624b6017b2093a1872de802dddb6c2b0d312c8c6b40",
+    "tradeevo-app/src/main/java/com/tradeevo/pricing/BlackScholesSpreadPricer.java": "534d27df2204f36bb3d6227a205624a3d6090254fd734b306bfaabdb296eb416",
+    "tradeevo-app/src/main/java/com/tradeevo/pricing/EmpiricalParams.java": "b66d85835ac8ec36d6483631c8eaaeb4d6042a1f4a73f381e93774f42c25c3a4",
+    "tradeevo-app/src/main/java/com/tradeevo/pricing/EmpiricalSpreadPricer.java": "9165ef84fd6052b4e17e15dfdd9e2a350cf2e4527fd77460d1007c0c974ef366",
+    "tradeevo-app/src/main/java/com/tradeevo/pricing/ExpectedMove.java": "e4be3c623dd0fc91822bcdddf04955d967f0d0474eef0d4c849c4beebc50d6ba",
+    "tradeevo-app/src/main/java/com/tradeevo/pricing/Inputs.java": "4fcb4a3811f3062e534e94a206b3b27e0b3baec23e211842d0e28ecc338f8896",
+    "tradeevo-app/src/main/java/com/tradeevo/pricing/NormalDistribution.java": "be797ab6e5e6c781c185bfcbe22e2479ac0128fbb141da9d6d34b2dfc0fe79df",
+    "tradeevo-app/src/main/java/com/tradeevo/pricing/OptionDeltas.java": "ccf6e1e5215bf0f6ae1be3332a1102bc84140a13c50ee6797c97fa2299a21220",
+    "tradeevo-app/src/main/java/com/tradeevo/pricing/OptionType.java": "1e8638606d8b85f349df88342231d45dabfc3aa5a7ab149abe3bc8aa0eba0592",
+    "tradeevo-app/src/main/java/com/tradeevo/pricing/ParamKind.java": "acca2c0c1eee5d8e768e371375a285ae462c39584d506a223c8d40d3467bf4b7",
+    "tradeevo-app/src/main/java/com/tradeevo/pricing/PricingModels.java": "ec7dda20e9844041cdfc75d5fd9e8d32660e168b53a71c3b29574fa4402e4e02",
+    "tradeevo-app/src/main/java/com/tradeevo/pricing/ResolvedPricer.java": "72b83faa1e55507f74f45bff22444636048dcf53e26ed2650d9bba1b2a6577e2",
+    "tradeevo-app/src/main/java/com/tradeevo/pricing/SpreadDirection.java": "1041ab65e1c148a3af4c5fbf995f51633683534b8bb35bc596d6c5a383228aa9",
+    "tradeevo-app/src/main/java/com/tradeevo/pricing/SpreadPricer.java": "1c5ff25c63b13a5af7dc038ea1a3feac59b9f713163928495bb7b9b83efdd515",
+    "tradeevo-app/src/main/java/com/tradeevo/pricing/SpreadPricers.java": "013eacd98caee40a27c225ea76804ab22ebfd0bf146b7d30890a4a7b632176ff",
+    "tradeevo-app/src/main/java/com/tradeevo/pricing/TimeParams.java": "dc6a6ced40050edfedc2727d3943c1986f4761e3e67b1ed43efb38f9f756937d",
+    "tradeevo-app/src/main/java/com/tradeevo/pricing/ZeroDteOptionPricer.java": "475974dbd9ac64a3c98251777c476751e9574844e9560d32954bc124cd717fd3",
+    "tradeevo-app/src/main/java/com/tradeevo/pricing/ZeroDteTime.java": "e3540510b96d49cb69eef58684a184d133fe01daed78fd3373fc656fdbbc0e0b",
+    "tradeevo-app/src/main/java/com/tradeevo/service/BacktestRequest.java": "81d5472d96aeea49d62230d0c1f7607f622f196e88c2f5a441c25254ccc20474",
+    "tradeevo-app/src/main/java/com/tradeevo/service/BacktestService.java": "582e36ade1bc40902cd9c3f8bc57d63944483aa4e5c706aa393943a614f0319c",
+    "tradeevo-app/src/main/java/com/tradeevo/service/EvaluationRequest.java": "97d294059c0d2da2457dbb6416df8a4d586a0f0157c4a53350444e53f9fd8436",
+    "tradeevo-app/src/main/java/com/tradeevo/service/EvaluationService.java": "d0bd316d33398a657e6388e48394a5c27dcaf57e03dcaa61e4bb4de91a953f5a",
+    "tradeevo-app/src/main/java/com/tradeevo/service/StrategyResolver.java": "b0e62f7139613931fb2e18c43424acdf514c8991d4e6a63777c7e71f5cbab85a",
+    "tradeevo-app/src/main/java/com/tradeevo/service/StrategyService.java": "5adc3ae39d3af1291d4d2c313d8034b7d4f7a864a39dbb94d7aa011b9f989133",
+    "tradeevo-app/src/main/java/com/tradeevo/strategies/example/ThresholdSignalStrategy.java": "1dcbca153b856fb297d71209348c24cff28c8613fa338c1b6b9f9f5f32f450c4",
+    "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/BacktestMetrics.java": "c16099685b35d0cc552d87bf57c0dc75fd1bd55b382dd01c08736d101b5e72a4",
+    "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/BacktestReplay.java": "d1b8112470ac20f1037c14e5c0d590af737c8c9cb9a58a3b9709ad05a9b3c3af",
+    "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/DayData.java": "1fa24dd22b158ca9eab6097065108bec7030f359ac8a5d7d65eadd7258b9de04",
+    "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/DayResult.java": "89b38df0d1e49e0170398d9c6ab1aa9ea948b6fb5fd4c882245204308452ae27",
+    "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/Decision.java": "b305c01e012507756e43a791a9261d116865a0e5d006e354abb61663dd518c74",
+    "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/DiagnosticFacts.java": "b4912d815812edc764098dbad9c85fe7281019990b36c73b4db0afe45447d6b3",
+    "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/EntryConfirmation.java": "068c3ac6cf7b554836e6b6fd7b922473fdc39b96ebce277836f1b3104274bc88",
+    "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/EntryPolicy.java": "b2581bc4a1daa01d0c1568eced5b9dfcc832738a13f8407ead7c91ad14c9367d",
+    "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/Evaluator.java": "a5934c4574f5a3af35e219e60976a1219b3a87f7ee42eb69e1afcf448d2d6157",
+    "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/ExpansionGate.java": "ef7d72d370fe3742393f8605c1f565cb9e0030f00c706f18304c2c56ee7a4631",
+    "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/ExpansionGateOdteStrategy.java": "289b9a8eada94436c0dfa4b4cbb391abd93eea9f83423b97d5df467b7a08319e",
+    "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/ExpansionGatePolicy.java": "e05e4dbf7249fa1f665812a58fd86ae3d3c0278838a53d35cdd51f62e59651d4",
+    "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/FactCoverage.java": "095f34694a4590542a95beab1337b27d622e28a7f63731ee8afc789634ae5de4",
+    "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/GammaRegime.java": "3ed3ce247a4a4d834a579cc5d4c41732ffcaa750da3ae93124368dfd75882d8f",
+    "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/Horizon.java": "a7f6b0784aea829a5e165ce8cd55f9d100fa107c4b45e7bf6d6eeee1c68d354c",
+    "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/MarketView.java": "e067f4d69b27d0ed475f493a7ea1633af0864ee7a6cf6b220511a90ffb4b7246",
+    "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/ModularEntryPolicy.java": "313eb8a0d8fa2668bd36d73fa1ac431b5da97fea356cd43bf2baff713dd225c6",
+    "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/ModularFacts.java": "8d3385fe904104e5679a64bbc14097ef44b9a0d0a076438560f06aedc63a7f21",
+    "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/ModularOdteStrategy.java": "1679de7861c747dbf71a641ca260ed5a55eaa91a9dcde4f16f5f9701203adb02",
+    "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/OdteSettings.java": "02d2c3d7d065c961d546792427275b8a6ed26b2c9035857483348f61b702f0e8",
+    "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/OdteSpxCreditSpreadStrategy.java": "a58a4e59eab8dece098f6767d9fbd99403ce685bb56613014d867ae1715424bb",
+    "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/OpenFilter.java": "676c23bae41a28cd256e588148575c7043526ee6b84e53c2919bc77f789c5905",
+    "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/PriceScenario.java": "7500ffdda92affcce76bf8caedd06f70d70c6ed7bd066b35a56467cba0231ffb",
+    "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/Quality.java": "f43c51ad23e0eb4d9d369e334ef0786533af5d1c69879d2521c7242a2e02f3d3",
+    "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/ResultJson.java": "e057491a7c996747ce96bfbf8b840dd987995626282b1cc8a5d06669105b291e",
+    "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/ScoreEntryPolicy.java": "65fe27319ee48dcf84ab16200cc735b36ef0bbfe8e0124c0a21d51fb46298684",
+    "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/StrikeSelector.java": "e3edf4ca09ec4283d7c1909ac2c4c35c1e8c957c9b938744823b687e5be65566",
+    "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/Trade.java": "34fa9b5ffbee93c8e60f136aa24d65c754928de0f2c355beb811f570722558fa",
+    "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/TradingState.java": "8c0274c61be6a8269bec35b1b08130e287618786f004fd3325d8c237856db5a9",
+    "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/VixValidation.java": "1a58e23f959c96d790d48efbcfc80c1d0b946a08ca7baf2a7e50eefdf6c5d4b0",
+    "tradeevo-app/src/main/resources/application.yml": "fb9c9bba1f54a5e6dc80c8820dee449bd8a72b8e6d0f17195bb50b205d96cbc3",
+    "tradeevo-core/pom.xml": "736b4f49a6983b374c6522f55cc54301e634809f72e1ef8b3d1eb851dead976a",
+    "tradeevo-core/src/main/java/com/tradeevo/core/Identifiers.java": "bf905ffbd975b68cbe785bfb8b6a9d2e20386b0fb958f3563edb7b9fc1edf036",
+    "tradeevo-core/src/main/java/com/tradeevo/core/data/DataCoverage.java": "a2fb6a93a5ff371cf9f91b9751639d9b3478b9711c570297f51adcc1def2bdde",
+    "tradeevo-core/src/main/java/com/tradeevo/core/data/DataFile.java": "81e5a10f2e4bde6e205f22a816fdd6aa234764e3b8699df5aa4e47a9031760eb",
+    "tradeevo-core/src/main/java/com/tradeevo/core/data/DataRepository.java": "dbf9fef635c2d148569758341e17b72f8c95891a8182c273985db2bcf8b8577c",
+    "tradeevo-core/src/main/java/com/tradeevo/core/data/DataSet.java": "9a368dd693eb9e5c71e36e93a742c68eb5e6a6b7fc2efa2149709d37ced95270",
+    "tradeevo-core/src/main/java/com/tradeevo/core/data/InvalidRecordOrderException.java": "29170c222e19a1ebf00f70fd8f832869e87ea60a887b8a4b16d73dd2cb49938e",
+    "tradeevo-core/src/main/java/com/tradeevo/core/data/TimeOrder.java": "e691c0a5b40848669f5a53b6e6b4958a2f8e3f4f8d42bdfd948af661bd742a95",
+    "tradeevo-core/src/main/java/com/tradeevo/core/engine/EngineVersion.java": "9271130f473db3923d8044a3e967b96ec52399888d3a051c08810c38e4a3281c",
+    "tradeevo-core/src/main/java/com/tradeevo/core/engine/RunComparator.java": "e0462215b0336996a2a97b46434c7508691a95cd1f61f9e72cc5d565d1ce8a2b",
+    "tradeevo-core/src/main/java/com/tradeevo/core/engine/RunComparison.java": "02ebe448d4e4b4300ffade93581096679c984cee7c59de972fa504b57ae065dc",
+    "tradeevo-core/src/main/java/com/tradeevo/core/engine/RunManifest.java": "a379c222d1a7832f6c55589e23ef66187a919264ce014f3aa6037cfd83db18b1",
+    "tradeevo-core/src/main/java/com/tradeevo/core/engine/RunRecord.java": "54808f888ff59cce3d5d34f89674edb416002d19410667668f53834287a1c112",
+    "tradeevo-core/src/main/java/com/tradeevo/core/engine/RunStatus.java": "8edc63f94628756f2338045c902339e4fd7cc4b6ac924e244fb059819646b58a",
+    "tradeevo-core/src/main/java/com/tradeevo/core/engine/StrategyEngine.java": "c2ec41a2879f2bcd4bd43a95b8353b1b5e22c79aad57a959e9777118d5de675c",
+    "tradeevo-core/src/main/java/com/tradeevo/core/error/BadRequestException.java": "f6acaf35ce3655f78ff2f52da05a9e3b7ea3ef25ef8903060c70c7e9dc9de5f8",
+    "tradeevo-core/src/main/java/com/tradeevo/core/error/ConflictException.java": "9c42353d7dc5433faffde5db71081f62f32fe6512699d53376ba0c46d14dfb52",
+    "tradeevo-core/src/main/java/com/tradeevo/core/error/InvalidConfigException.java": "9c67761fc18b3b46a2e26eeea407ae25de29a817ede746f9e9621b287409cdb6",
+    "tradeevo-core/src/main/java/com/tradeevo/core/error/InvalidDataException.java": "7fc9b5824523b1bd53d621dfca5594459eb51d4d9a84f3d777662583c4692833",
+    "tradeevo-core/src/main/java/com/tradeevo/core/error/NotFoundException.java": "5f6fcc511327b96bc39a92b92737586e7bfcd570a94090baada7fdeb88ecc836",
+    "tradeevo-core/src/main/java/com/tradeevo/core/error/TradeEvoException.java": "81158ef8e50d19b9a1ef2b27e7c5b38b15ea7532f5fa103184a04863ec9efdc4",
+    "tradeevo-core/src/main/java/com/tradeevo/core/json/CanonicalJson.java": "e34b1779eddf5d146fdd3ee5a4be803f77d0ec6813694954c6f9eb60f1b0b83b",
+    "tradeevo-core/src/main/java/com/tradeevo/core/rule/Facts.java": "ce15627f979543dc9a2765720a0d937f36b99810797c60a60c95679df4dbf73b",
+    "tradeevo-core/src/main/java/com/tradeevo/core/rule/ParamSchema.java": "7d9901a13e6c7f30b7818315a60164574770a430ef8e0e22fe340e049fc8b1ce",
+    "tradeevo-core/src/main/java/com/tradeevo/core/rule/ParamSpec.java": "562f6111366a6d2aec8611a5bfbc38361f4330ddd475bdaa6bf3cfc5d514e7e3",
+    "tradeevo-core/src/main/java/com/tradeevo/core/rule/ParamType.java": "0051c4d388b00b39fdd6cc71bcbefd2cd653abced85653b0d70c6a7db41fa746",
+    "tradeevo-core/src/main/java/com/tradeevo/core/rule/Rule.java": "5af06b7d361c9565f8654160345150c40d95d61999a7e49223493b4996ce81c9",
+    "tradeevo-core/src/main/java/com/tradeevo/core/rule/RuleConfig.java": "01925f17fee2aadae64e23dca8d5715e1942d7f72c80e9ffc34e11afca4664b5",
+    "tradeevo-core/src/main/java/com/tradeevo/core/rule/RuleFactory.java": "d6d0028417831827da3b05cc0c8edd2d39b07710b511d6a79defedf8fa47fe1e",
+    "tradeevo-core/src/main/java/com/tradeevo/core/rule/RuleRegistry.java": "12c8f122aee82d55f9ab6f7f60f2f23bdf0c259f211fbd29dd53e7b2b384f387",
+    "tradeevo-core/src/main/java/com/tradeevo/core/rule/RuleSet.java": "a3c61452ce2a548ff9a493e99fb1ed040b8949b3308721abbbde3a398b93d622",
+    "tradeevo-core/src/main/java/com/tradeevo/core/rule/RuleStats.java": "84261b08470d7fe5c7d7be1b6523d0b73552437eb6ddf3e226aafc3f9c32af50",
+    "tradeevo-core/src/main/java/com/tradeevo/core/rule/RuleType.java": "e22a3f89a21efe09807b82ad69021c7c59e522e49470b3203c06ab7c0a1be4fa",
+    "tradeevo-core/src/main/java/com/tradeevo/core/rule/Truth.java": "8e9073a0d96c7bb89d425f9779123718936742ca97eefe3c8729d6b866a6aa48",
+    "tradeevo-core/src/main/java/com/tradeevo/core/rule/UnknownFactsException.java": "06f8473a8b7e8bca528bc32d323938e2383623a325673c9b50d18b7206009471",
+    "tradeevo-core/src/main/java/com/tradeevo/core/rule/UnknownPolicy.java": "ee5d346e552a195dcfe4191b9ddf3b474301798545379e6e8b84693ea5111f33",
+    "tradeevo-core/src/main/java/com/tradeevo/core/rule/Values.java": "b7cdf850fb66da19af5b48365cfbe350ef44b32242b6894816d5563edecfd312",
+    "tradeevo-core/src/main/java/com/tradeevo/core/rule/types/AllRule.java": "d614c78dbc58d88e4dbf79408f72e4a811c2f3f91d9383d060bee92e321d6623",
+    "tradeevo-core/src/main/java/com/tradeevo/core/rule/types/AnyRule.java": "ee03d5ef57262f4ac84aa933217ea3db90c01656f8cc9d46f3c7faac745115fe",
+    "tradeevo-core/src/main/java/com/tradeevo/core/rule/types/BetweenRule.java": "11165165e05519a49bc88e8210de59028c4cfce6f064e9e48603f683134cb398",
+    "tradeevo-core/src/main/java/com/tradeevo/core/rule/types/CompareRule.java": "b854f849c873537051e4b5e84d050796c49f5728b1d72be0d64da8fee5439c53",
+    "tradeevo-core/src/main/java/com/tradeevo/core/rule/types/CoreRuleTypes.java": "cfa36eb919f1d2da0f36bdc3384c2e140958304bbf1a14d64a09db12df5d58cc",
+    "tradeevo-core/src/main/java/com/tradeevo/core/rule/types/InRule.java": "263ae1798a09d77d6937a6132066fccd46dd2e7bbfe26dfc852015afd34cc054",
+    "tradeevo-core/src/main/java/com/tradeevo/core/rule/types/NotRule.java": "8e5d9662e973ade8d4160df9892a2ab7e5a61f84f86f209c6796c5197b125484",
+    "tradeevo-core/src/main/java/com/tradeevo/core/rule/types/TimeWindowRule.java": "7facdb527df78a4bbfda8462227d6c6e9046fef2240d9d7eaffdd313ebbaab0e",
+    "tradeevo-core/src/main/java/com/tradeevo/core/strategy/RunMode.java": "5127330ba82aec3f346919dcb08f7be442bd0f73d44640ab7b9493c6104f05d7",
+    "tradeevo-core/src/main/java/com/tradeevo/core/strategy/Strategy.java": "6e1c151e27ee56660206b64438422daf2b265f143ca6eb4c9dada5bd1deb172a",
+    "tradeevo-core/src/main/java/com/tradeevo/core/strategy/StrategyClassRegistry.java": "2ac21cca48397e5a3cce28b53e371f1cdb428b0b30a5282d30f468262d32e2e0",
+    "tradeevo-core/src/main/java/com/tradeevo/core/strategy/StrategyConfig.java": "527a9cf863f3d0c3398b7c0b4d944e28941f463a89884fe91c02a349e5ce7608",
+    "tradeevo-core/src/main/java/com/tradeevo/core/strategy/StrategyResult.java": "7908b4ebbdd3f857687e5d3863529972219eab00c1aa780d75a9d086ab404f7d",
+    "tradeevo-core/src/main/java/com/tradeevo/core/strategy/StrategyRunContext.java": "b3db44cc12be5b7f60309d6200c985ec26d27baa3a166654757da157987c9bf5",
+    "tradeevo-core/src/main/java/com/tradeevo/store/JsonFiles.java": "047d27f3d1ddae3320321dbe9e026b0b0490d1143f909070fa669379a0a1dae4",
+    "tradeevo-core/src/main/java/com/tradeevo/store/RunStore.java": "ca443c615e9e1a0902cfa2b51da131bc62e1fa25375044e3b5b0d0a7e0cdfe18",
+    "tradeevo-core/src/main/java/com/tradeevo/store/StrategyStore.java": "8ed1483f1c4642c77851c4874b190b0ebc70186285eb990e155fac17faf089e9",
+    "tradeevo-core/src/main/java/com/tradeevo/store/StrategySummary.java": "c78394e7bc57acf9276a06f1e2de88b606ef1b7b3fcf99b4779c35590c8e77c3",
+    "tradeevo-core/src/main/resources/com/tradeevo/core/engine-version.properties": "99271365b768dbf086663f3aa3150015ece1d01f17e48121aaf305b58baa00a1"
+   }
+  }
+ },
+ "missing": {
+  "combined": [],
+  "development": [],
+  "reference": []
+ },
+ "removed": {
+  "A1": {
+   "combined": [
+    {
+     "date": "2026-06-03",
+     "missing": false,
+     "rangeEm": 1.830960497956796,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.11999999999999744
+    },
+    {
+     "date": "2026-06-04",
+     "missing": false,
+     "rangeEm": 1.6131306795524878,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "FALSE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:00:00",
+     "vixChange": -0.17999999999999972
+    },
+    {
+     "date": "2026-06-05",
+     "missing": false,
+     "rangeEm": 2.1378950444492273,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.3699999999999992
+    },
+    {
+     "date": "2026-06-09",
+     "missing": false,
+     "rangeEm": 2.803803847527874,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "PUT",
+     "time": "11:15:00",
+     "vixChange": 0.8599999999999994
+    },
+    {
+     "date": "2026-06-10",
+     "missing": false,
+     "rangeEm": 2.194996452392147,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "FALSE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:00:00",
+     "vixChange": -0.8100000000000023
+    },
+    {
+     "date": "2026-06-23",
+     "missing": false,
+     "rangeEm": 1.9933915411049528,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "FALSE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:00:00",
+     "vixChange": -0.6400000000000006
+    },
+    {
+     "date": "2026-06-29",
+     "missing": false,
+     "rangeEm": 1.8310095305950065,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "FALSE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": -0.16000000000000014
+    },
+    {
+     "date": "2026-07-02",
+     "missing": false,
+     "rangeEm": 2.133218834618708,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "FALSE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:00:00",
+     "vixChange": -0.18999999999999773
+    },
+    {
+     "date": "2026-08-04",
+     "missing": false,
+     "rangeEm": 1.9772793079886946,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "CALL",
+     "time": "14:10:00",
+     "vixChange": 0.9600000000000009
+    },
+    {
+     "date": "2026-09-08",
+     "missing": false,
+     "rangeEm": 1.6396356734103605,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.28999999999999915
+    },
+    {
+     "date": "2026-11-05",
+     "missing": false,
+     "rangeEm": 5.72390206841983,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 2.5199999999999996
+    },
+    {
+     "date": "2026-11-06",
+     "missing": false,
+     "rangeEm": 2.2857795221458397,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "FALSE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:00:00",
+     "vixChange": -2.0500000000000007
+    },
+    {
+     "date": "2026-11-23",
+     "missing": false,
+     "rangeEm": 2.3840827409354093,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "CALL",
+     "time": "11:05:00",
+     "vixChange": 0.010000000000001563
+    }
+   ],
+   "development": [
+    {
+     "date": "2026-06-03",
+     "missing": false,
+     "rangeEm": 1.830960497956796,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.11999999999999744
+    },
+    {
+     "date": "2026-06-04",
+     "missing": false,
+     "rangeEm": 1.6131306795524878,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "FALSE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:00:00",
+     "vixChange": -0.17999999999999972
+    },
+    {
+     "date": "2026-06-05",
+     "missing": false,
+     "rangeEm": 2.1378950444492273,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.3699999999999992
+    },
+    {
+     "date": "2026-06-09",
+     "missing": false,
+     "rangeEm": 2.803803847527874,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "PUT",
+     "time": "11:15:00",
+     "vixChange": 0.8599999999999994
+    },
+    {
+     "date": "2026-06-10",
+     "missing": false,
+     "rangeEm": 2.194996452392147,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "FALSE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:00:00",
+     "vixChange": -0.8100000000000023
+    },
+    {
+     "date": "2026-06-23",
+     "missing": false,
+     "rangeEm": 1.9933915411049528,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "FALSE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:00:00",
+     "vixChange": -0.6400000000000006
+    },
+    {
+     "date": "2026-06-29",
+     "missing": false,
+     "rangeEm": 1.8310095305950065,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "FALSE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": -0.16000000000000014
+    },
+    {
+     "date": "2026-07-02",
+     "missing": false,
+     "rangeEm": 2.133218834618708,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "FALSE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:00:00",
+     "vixChange": -0.18999999999999773
+    },
+    {
+     "date": "2026-08-04",
+     "missing": false,
+     "rangeEm": 1.9772793079886946,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "CALL",
+     "time": "14:10:00",
+     "vixChange": 0.9600000000000009
+    }
+   ],
+   "reference": [
+    {
+     "date": "2026-09-08",
+     "missing": false,
+     "rangeEm": 1.6396356734103605,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.28999999999999915
+    },
+    {
+     "date": "2026-11-05",
+     "missing": false,
+     "rangeEm": 5.72390206841983,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 2.5199999999999996
+    },
+    {
+     "date": "2026-11-06",
+     "missing": false,
+     "rangeEm": 2.2857795221458397,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "FALSE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:00:00",
+     "vixChange": -2.0500000000000007
+    },
+    {
+     "date": "2026-11-23",
+     "missing": false,
+     "rangeEm": 2.3840827409354093,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "CALL",
+     "time": "11:05:00",
+     "vixChange": 0.010000000000001563
+    }
+   ]
+  },
+  "A2": {
+   "combined": [
+    {
+     "date": "2026-04-15",
+     "missing": false,
+     "rangeEm": 1.0754201727028723,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.28999999999999915
+    },
+    {
+     "date": "2026-04-16",
+     "missing": false,
+     "rangeEm": 0.842649401763213,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:40:00",
+     "vixChange": 0.7899999999999991
+    },
+    {
+     "date": "2026-04-20",
+     "missing": false,
+     "rangeEm": 0.5916916954052082,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:20:00",
+     "vixChange": 0.09999999999999787
+    },
+    {
+     "date": "2026-04-29",
+     "missing": false,
+     "rangeEm": 0.6356089724938152,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "11:15:00",
+     "vixChange": 0.010000000000001563
+    },
+    {
+     "date": "2026-05-06",
+     "missing": false,
+     "rangeEm": 0.7558154968364494,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "12:55:00",
+     "vixChange": 0.39000000000000057
+    },
+    {
+     "date": "2026-05-07",
+     "missing": false,
+     "rangeEm": 0.8529577263276186,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "12:20:00",
+     "vixChange": 0.04999999999999716
+    },
+    {
+     "date": "2026-05-11",
+     "missing": false,
+     "rangeEm": 0.8764169229565689,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.07000000000000028
+    },
+    {
+     "date": "2026-05-13",
+     "missing": false,
+     "rangeEm": 0.9971674945355917,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:05:00",
+     "vixChange": 0.22000000000000242
+    },
+    {
+     "date": "2026-05-14",
+     "missing": false,
+     "rangeEm": 0.7769495157679903,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.05000000000000071
+    },
+    {
+     "date": "2026-05-19",
+     "missing": false,
+     "rangeEm": 1.3321331639766358,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:20:00",
+     "vixChange": 0.07000000000000028
+    },
+    {
+     "date": "2026-05-22",
+     "missing": false,
+     "rangeEm": 1.302503752064112,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:05:00",
+     "vixChange": 0.2099999999999973
+    },
+    {
+     "date": "2026-05-26",
+     "missing": false,
+     "rangeEm": 0.7843171187753397,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "11:05:00",
+     "vixChange": 0.09999999999999787
+    },
+    {
+     "date": "2026-06-01",
+     "missing": false,
+     "rangeEm": 1.0754297215051016,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.08000000000000185
+    },
+    {
+     "date": "2026-06-03",
+     "missing": false,
+     "rangeEm": 1.830960497956796,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.11999999999999744
+    },
+    {
+     "date": "2026-06-05",
+     "missing": false,
+     "rangeEm": 2.1378950444492273,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.3699999999999992
+    },
+    {
+     "date": "2026-06-09",
+     "missing": false,
+     "rangeEm": 2.803803847527874,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "PUT",
+     "time": "11:15:00",
+     "vixChange": 0.8599999999999994
+    },
+    {
+     "date": "2026-06-17",
+     "missing": false,
+     "rangeEm": 1.0835501122334787,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "14:05:00",
+     "vixChange": 0.7100000000000009
+    },
+    {
+     "date": "2026-07-07",
+     "missing": false,
+     "rangeEm": 1.2131657815383456,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:05:00",
+     "vixChange": 0.0600000000000005
+    },
+    {
+     "date": "2026-07-08",
+     "missing": false,
+     "rangeEm": 0.7502412679633496,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:30:00",
+     "vixChange": 0.03999999999999915
+    },
+    {
+     "date": "2026-07-16",
+     "missing": false,
+     "rangeEm": 1.3556814085802509,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:00:00",
+     "vixChange": 0.259999999999998
+    },
+    {
+     "date": "2026-07-20",
+     "missing": false,
+     "rangeEm": 1.4657033681179596,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:15:00",
+     "vixChange": 0.120000000000001
+    },
+    {
+     "date": "2026-07-21",
+     "missing": false,
+     "rangeEm": 1.0560449116415596,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.14000000000000057
+    },
+    {
+     "date": "2026-07-24",
+     "missing": false,
+     "rangeEm": 0.9005043905188002,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:10:00",
+     "vixChange": 0.07000000000000028
+    },
+    {
+     "date": "2026-07-28",
+     "missing": false,
+     "rangeEm": 0.8837500871632669,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:30:00",
+     "vixChange": 0.389999999999997
+    },
+    {
+     "date": "2026-07-29",
+     "missing": false,
+     "rangeEm": 1.2968168625319052,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "13:05:00",
+     "vixChange": 0.9599999999999973
+    },
+    {
+     "date": "2026-08-04",
+     "missing": false,
+     "rangeEm": 1.9772793079886946,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "CALL",
+     "time": "14:10:00",
+     "vixChange": 0.9600000000000009
+    },
+    {
+     "date": "2026-08-05",
+     "missing": false,
+     "rangeEm": 1.0000155562186768,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:05:00",
+     "vixChange": 0.240000000000002
+    },
+    {
+     "date": "2026-08-13",
+     "missing": false,
+     "rangeEm": 1.3443960192067945,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:45:00",
+     "vixChange": 0.33000000000000007
+    },
+    {
+     "date": "2026-08-17",
+     "missing": false,
+     "rangeEm": 0.28057198163113994,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "12:05:00",
+     "vixChange": 0.02000000000000135
+    },
+    {
+     "date": "2026-08-18",
+     "missing": false,
+     "rangeEm": 0.6620354029276246,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:05:00",
+     "vixChange": 0.010000000000001563
+    },
+    {
+     "date": "2026-08-24",
+     "missing": false,
+     "rangeEm": 0.9237597971360173,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:00:00",
+     "vixChange": 0.1800000000000015
+    },
+    {
+     "date": "2026-08-25",
+     "missing": false,
+     "rangeEm": 0.5813708619450942,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.02999999999999936
+    },
+    {
+     "date": "2026-08-28",
+     "missing": false,
+     "rangeEm": 0.684210391833226,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.08999999999999986
+    },
+    {
+     "date": "2026-08-31",
+     "missing": false,
+     "rangeEm": 0.5849668780864068,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.09999999999999964
+    },
+    {
+     "date": "2026-09-08",
+     "missing": false,
+     "rangeEm": 1.6396356734103605,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.28999999999999915
+    },
+    {
+     "date": "2026-09-16",
+     "missing": false,
+     "rangeEm": 0.8556383340261523,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:00:00",
+     "vixChange": 0.23999999999999844
+    },
+    {
+     "date": "2026-09-17",
+     "missing": false,
+     "rangeEm": 1.3320516835302112,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.3200000000000003
+    },
+    {
+     "date": "2026-09-22",
+     "missing": false,
+     "rangeEm": 0.7727798600991872,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.08000000000000007
+    },
+    {
+     "date": "2026-09-23",
+     "missing": false,
+     "rangeEm": 1.1511516984159744,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:05:00",
+     "vixChange": 0.02000000000000135
+    },
+    {
+     "date": "2026-09-25",
+     "missing": false,
+     "rangeEm": 1.2502185839938413,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:00:00",
+     "vixChange": 0.08000000000000007
+    },
+    {
+     "date": "2026-09-28",
+     "missing": false,
+     "rangeEm": 1.2708961407229307,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:55:00",
+     "vixChange": 0.04999999999999716
+    },
+    {
+     "date": "2026-09-29",
+     "missing": false,
+     "rangeEm": 1.1275117892212543,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.16000000000000014
+    },
+    {
+     "date": "2026-10-01",
+     "missing": false,
+     "rangeEm": 1.259885588376174,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "12:30:00",
+     "vixChange": 0.6999999999999993
+    },
+    {
+     "date": "2026-10-06",
+     "missing": false,
+     "rangeEm": 0.9831325099794391,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:25:00",
+     "vixChange": 0.16999999999999993
+    },
+    {
+     "date": "2026-10-07",
+     "missing": false,
+     "rangeEm": 1.1677827273536354,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.030000000000001137
+    },
+    {
+     "date": "2026-10-09",
+     "missing": false,
+     "rangeEm": 0.7875993693603545,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:00:00",
+     "vixChange": 0.019999999999999574
+    },
+    {
+     "date": "2026-10-15",
+     "missing": false,
+     "rangeEm": 1.1905088927168135,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:05:00",
+     "vixChange": 0.16000000000000014
+    },
+    {
+     "date": "2026-10-16",
+     "missing": false,
+     "rangeEm": 0.9627290877070824,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.11999999999999922
+    },
+    {
+     "date": "2026-10-20",
+     "missing": false,
+     "rangeEm": 1.4659832003429194,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:00:00",
+     "vixChange": 0.16000000000000014
+    },
+    {
+     "date": "2026-10-21",
+     "missing": false,
+     "rangeEm": 0.7232916380514556,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:00:00",
+     "vixChange": 0.0799999999999983
+    },
+    {
+     "date": "2026-10-27",
+     "missing": false,
+     "rangeEm": 0.8630191039308737,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:40:00",
+     "vixChange": 0.16999999999999815
+    },
+    {
+     "date": "2026-10-28",
+     "missing": false,
+     "rangeEm": 1.0425454852543032,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:00:00",
+     "vixChange": 0.1999999999999993
+    },
+    {
+     "date": "2026-10-29",
+     "missing": false,
+     "rangeEm": 1.1037078479225444,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:00:00",
+     "vixChange": 0.05999999999999872
+    },
+    {
+     "date": "2026-11-02",
+     "missing": false,
+     "rangeEm": 0.830462732929528,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:00:00",
+     "vixChange": 0.05000000000000071
+    },
+    {
+     "date": "2026-11-05",
+     "missing": false,
+     "rangeEm": 5.72390206841983,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 2.5199999999999996
+    },
+    {
+     "date": "2026-11-23",
+     "missing": false,
+     "rangeEm": 2.3840827409354093,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "CALL",
+     "time": "11:05:00",
+     "vixChange": 0.010000000000001563
+    }
+   ],
+   "development": [
+    {
+     "date": "2026-04-15",
+     "missing": false,
+     "rangeEm": 1.0754201727028723,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.28999999999999915
+    },
+    {
+     "date": "2026-04-16",
+     "missing": false,
+     "rangeEm": 0.842649401763213,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:40:00",
+     "vixChange": 0.7899999999999991
+    },
+    {
+     "date": "2026-04-20",
+     "missing": false,
+     "rangeEm": 0.5916916954052082,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:20:00",
+     "vixChange": 0.09999999999999787
+    },
+    {
+     "date": "2026-04-29",
+     "missing": false,
+     "rangeEm": 0.6356089724938152,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "11:15:00",
+     "vixChange": 0.010000000000001563
+    },
+    {
+     "date": "2026-05-06",
+     "missing": false,
+     "rangeEm": 0.7558154968364494,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "12:55:00",
+     "vixChange": 0.39000000000000057
+    },
+    {
+     "date": "2026-05-07",
+     "missing": false,
+     "rangeEm": 0.8529577263276186,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "12:20:00",
+     "vixChange": 0.04999999999999716
+    },
+    {
+     "date": "2026-05-11",
+     "missing": false,
+     "rangeEm": 0.8764169229565689,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.07000000000000028
+    },
+    {
+     "date": "2026-05-13",
+     "missing": false,
+     "rangeEm": 0.9971674945355917,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:05:00",
+     "vixChange": 0.22000000000000242
+    },
+    {
+     "date": "2026-05-14",
+     "missing": false,
+     "rangeEm": 0.7769495157679903,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.05000000000000071
+    },
+    {
+     "date": "2026-05-19",
+     "missing": false,
+     "rangeEm": 1.3321331639766358,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:20:00",
+     "vixChange": 0.07000000000000028
+    },
+    {
+     "date": "2026-05-22",
+     "missing": false,
+     "rangeEm": 1.302503752064112,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:05:00",
+     "vixChange": 0.2099999999999973
+    },
+    {
+     "date": "2026-05-26",
+     "missing": false,
+     "rangeEm": 0.7843171187753397,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "11:05:00",
+     "vixChange": 0.09999999999999787
+    },
+    {
+     "date": "2026-06-01",
+     "missing": false,
+     "rangeEm": 1.0754297215051016,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.08000000000000185
+    },
+    {
+     "date": "2026-06-03",
+     "missing": false,
+     "rangeEm": 1.830960497956796,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.11999999999999744
+    },
+    {
+     "date": "2026-06-05",
+     "missing": false,
+     "rangeEm": 2.1378950444492273,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.3699999999999992
+    },
+    {
+     "date": "2026-06-09",
+     "missing": false,
+     "rangeEm": 2.803803847527874,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "PUT",
+     "time": "11:15:00",
+     "vixChange": 0.8599999999999994
+    },
+    {
+     "date": "2026-06-17",
+     "missing": false,
+     "rangeEm": 1.0835501122334787,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "14:05:00",
+     "vixChange": 0.7100000000000009
+    },
+    {
+     "date": "2026-07-07",
+     "missing": false,
+     "rangeEm": 1.2131657815383456,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:05:00",
+     "vixChange": 0.0600000000000005
+    },
+    {
+     "date": "2026-07-08",
+     "missing": false,
+     "rangeEm": 0.7502412679633496,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:30:00",
+     "vixChange": 0.03999999999999915
+    },
+    {
+     "date": "2026-07-16",
+     "missing": false,
+     "rangeEm": 1.3556814085802509,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:00:00",
+     "vixChange": 0.259999999999998
+    },
+    {
+     "date": "2026-07-20",
+     "missing": false,
+     "rangeEm": 1.4657033681179596,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:15:00",
+     "vixChange": 0.120000000000001
+    },
+    {
+     "date": "2026-07-21",
+     "missing": false,
+     "rangeEm": 1.0560449116415596,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.14000000000000057
+    },
+    {
+     "date": "2026-07-24",
+     "missing": false,
+     "rangeEm": 0.9005043905188002,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:10:00",
+     "vixChange": 0.07000000000000028
+    },
+    {
+     "date": "2026-07-28",
+     "missing": false,
+     "rangeEm": 0.8837500871632669,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:30:00",
+     "vixChange": 0.389999999999997
+    },
+    {
+     "date": "2026-07-29",
+     "missing": false,
+     "rangeEm": 1.2968168625319052,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "13:05:00",
+     "vixChange": 0.9599999999999973
+    },
+    {
+     "date": "2026-08-04",
+     "missing": false,
+     "rangeEm": 1.9772793079886946,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "CALL",
+     "time": "14:10:00",
+     "vixChange": 0.9600000000000009
+    },
+    {
+     "date": "2026-08-05",
+     "missing": false,
+     "rangeEm": 1.0000155562186768,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:05:00",
+     "vixChange": 0.240000000000002
+    },
+    {
+     "date": "2026-08-13",
+     "missing": false,
+     "rangeEm": 1.3443960192067945,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:45:00",
+     "vixChange": 0.33000000000000007
+    },
+    {
+     "date": "2026-08-17",
+     "missing": false,
+     "rangeEm": 0.28057198163113994,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "12:05:00",
+     "vixChange": 0.02000000000000135
+    },
+    {
+     "date": "2026-08-18",
+     "missing": false,
+     "rangeEm": 0.6620354029276246,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:05:00",
+     "vixChange": 0.010000000000001563
+    },
+    {
+     "date": "2026-08-24",
+     "missing": false,
+     "rangeEm": 0.9237597971360173,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:00:00",
+     "vixChange": 0.1800000000000015
+    },
+    {
+     "date": "2026-08-25",
+     "missing": false,
+     "rangeEm": 0.5813708619450942,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.02999999999999936
+    },
+    {
+     "date": "2026-08-28",
+     "missing": false,
+     "rangeEm": 0.684210391833226,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.08999999999999986
+    },
+    {
+     "date": "2026-08-31",
+     "missing": false,
+     "rangeEm": 0.5849668780864068,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.09999999999999964
+    }
+   ],
+   "reference": [
+    {
+     "date": "2026-09-08",
+     "missing": false,
+     "rangeEm": 1.6396356734103605,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.28999999999999915
+    },
+    {
+     "date": "2026-09-16",
+     "missing": false,
+     "rangeEm": 0.8556383340261523,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:00:00",
+     "vixChange": 0.23999999999999844
+    },
+    {
+     "date": "2026-09-17",
+     "missing": false,
+     "rangeEm": 1.3320516835302112,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.3200000000000003
+    },
+    {
+     "date": "2026-09-22",
+     "missing": false,
+     "rangeEm": 0.7727798600991872,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.08000000000000007
+    },
+    {
+     "date": "2026-09-23",
+     "missing": false,
+     "rangeEm": 1.1511516984159744,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:05:00",
+     "vixChange": 0.02000000000000135
+    },
+    {
+     "date": "2026-09-25",
+     "missing": false,
+     "rangeEm": 1.2502185839938413,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:00:00",
+     "vixChange": 0.08000000000000007
+    },
+    {
+     "date": "2026-09-28",
+     "missing": false,
+     "rangeEm": 1.2708961407229307,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:55:00",
+     "vixChange": 0.04999999999999716
+    },
+    {
+     "date": "2026-09-29",
+     "missing": false,
+     "rangeEm": 1.1275117892212543,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.16000000000000014
+    },
+    {
+     "date": "2026-10-01",
+     "missing": false,
+     "rangeEm": 1.259885588376174,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "12:30:00",
+     "vixChange": 0.6999999999999993
+    },
+    {
+     "date": "2026-10-06",
+     "missing": false,
+     "rangeEm": 0.9831325099794391,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:25:00",
+     "vixChange": 0.16999999999999993
+    },
+    {
+     "date": "2026-10-07",
+     "missing": false,
+     "rangeEm": 1.1677827273536354,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.030000000000001137
+    },
+    {
+     "date": "2026-10-09",
+     "missing": false,
+     "rangeEm": 0.7875993693603545,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:00:00",
+     "vixChange": 0.019999999999999574
+    },
+    {
+     "date": "2026-10-15",
+     "missing": false,
+     "rangeEm": 1.1905088927168135,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:05:00",
+     "vixChange": 0.16000000000000014
+    },
+    {
+     "date": "2026-10-16",
+     "missing": false,
+     "rangeEm": 0.9627290877070824,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.11999999999999922
+    },
+    {
+     "date": "2026-10-20",
+     "missing": false,
+     "rangeEm": 1.4659832003429194,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:00:00",
+     "vixChange": 0.16000000000000014
+    },
+    {
+     "date": "2026-10-21",
+     "missing": false,
+     "rangeEm": 0.7232916380514556,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:00:00",
+     "vixChange": 0.0799999999999983
+    },
+    {
+     "date": "2026-10-27",
+     "missing": false,
+     "rangeEm": 0.8630191039308737,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:40:00",
+     "vixChange": 0.16999999999999815
+    },
+    {
+     "date": "2026-10-28",
+     "missing": false,
+     "rangeEm": 1.0425454852543032,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:00:00",
+     "vixChange": 0.1999999999999993
+    },
+    {
+     "date": "2026-10-29",
+     "missing": false,
+     "rangeEm": 1.1037078479225444,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:00:00",
+     "vixChange": 0.05999999999999872
+    },
+    {
+     "date": "2026-11-02",
+     "missing": false,
+     "rangeEm": 0.830462732929528,
+     "rule": {
+      "A1": "FALSE",
+      "A2": "TRUE",
+      "E019": "FALSE"
+     },
+     "side": "PUT",
+     "time": "10:00:00",
+     "vixChange": 0.05000000000000071
+    },
+    {
+     "date": "2026-11-05",
+     "missing": false,
+     "rangeEm": 5.72390206841983,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 2.5199999999999996
+    },
+    {
+     "date": "2026-11-23",
+     "missing": false,
+     "rangeEm": 2.3840827409354093,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "CALL",
+     "time": "11:05:00",
+     "vixChange": 0.010000000000001563
+    }
+   ]
+  },
+  "E019": {
+   "combined": [
+    {
+     "date": "2026-06-03",
+     "missing": false,
+     "rangeEm": 1.830960497956796,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.11999999999999744
+    },
+    {
+     "date": "2026-06-05",
+     "missing": false,
+     "rangeEm": 2.1378950444492273,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.3699999999999992
+    },
+    {
+     "date": "2026-06-09",
+     "missing": false,
+     "rangeEm": 2.803803847527874,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "PUT",
+     "time": "11:15:00",
+     "vixChange": 0.8599999999999994
+    },
+    {
+     "date": "2026-08-04",
+     "missing": false,
+     "rangeEm": 1.9772793079886946,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "CALL",
+     "time": "14:10:00",
+     "vixChange": 0.9600000000000009
+    },
+    {
+     "date": "2026-09-08",
+     "missing": false,
+     "rangeEm": 1.6396356734103605,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.28999999999999915
+    },
+    {
+     "date": "2026-11-05",
+     "missing": false,
+     "rangeEm": 5.72390206841983,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 2.5199999999999996
+    },
+    {
+     "date": "2026-11-23",
+     "missing": false,
+     "rangeEm": 2.3840827409354093,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "CALL",
+     "time": "11:05:00",
+     "vixChange": 0.010000000000001563
+    }
+   ],
+   "development": [
+    {
+     "date": "2026-06-03",
+     "missing": false,
+     "rangeEm": 1.830960497956796,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.11999999999999744
+    },
+    {
+     "date": "2026-06-05",
+     "missing": false,
+     "rangeEm": 2.1378950444492273,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.3699999999999992
+    },
+    {
+     "date": "2026-06-09",
+     "missing": false,
+     "rangeEm": 2.803803847527874,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "PUT",
+     "time": "11:15:00",
+     "vixChange": 0.8599999999999994
+    },
+    {
+     "date": "2026-08-04",
+     "missing": false,
+     "rangeEm": 1.9772793079886946,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "CALL",
+     "time": "14:10:00",
+     "vixChange": 0.9600000000000009
+    }
+   ],
+   "reference": [
+    {
+     "date": "2026-09-08",
+     "missing": false,
+     "rangeEm": 1.6396356734103605,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 0.28999999999999915
+    },
+    {
+     "date": "2026-11-05",
+     "missing": false,
+     "rangeEm": 5.72390206841983,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "CALL",
+     "time": "10:00:00",
+     "vixChange": 2.5199999999999996
+    },
+    {
+     "date": "2026-11-23",
+     "missing": false,
+     "rangeEm": 2.3840827409354093,
+     "rule": {
+      "A1": "TRUE",
+      "A2": "TRUE",
+      "E019": "TRUE"
+     },
+     "side": "CALL",
+     "time": "11:05:00",
+     "vixChange": 0.010000000000001563
+    }
+   ]
+  }
+ },
+ "stops": []
+}

@@ -217,3 +217,13 @@ Short, durable lessons from the research. Each one names where it came from.
   exploratory result. (A023)
 - **A clean clone with core.autocrlf rewrites committed text files.** Bind an approval to the committed blob
   (`git show <commit>:<file>`), not to a checkout, when the hash is over raw bytes. (A023)
+- **Research state after M008 (user, 2026-12-03):** v3 is the official baseline; forward data collection
+  continues; the data after 2026-11-24 stays sealed. No entry-rule search or parameter optimization on the opened
+  146 days. Option pricing calibration (D016 on hold, D003, D011) and the M008 review minors are deferred; the
+  simulated pricing model and the four cells stay in use. The A021/A022 protocol is unchanged, and its 250-day
+  window counts only from the first open after a candidate is frozen; a candidate is not frozen merely to start
+  it. Next: M009, a risk-driven thesis. (A023, M009)
+- **Check what the protocol allows a mechanism to gain before designing it.** Under C6 a gate that only removes
+  v3's trades can drop at most 20 % of them, so reaching +8 USD per valid day needs the removed trades to average
+  roughly -53 USD, which is mostly losers. Do this arithmetic from published aggregates at design time, without
+  new data. (M009)
