@@ -227,3 +227,18 @@ Short, durable lessons from the research. Each one names where it came from.
   v3's trades can drop at most 20 % of them, so reaching +8 USD per valid day needs the removed trades to average
   roughly -53 USD, which is mostly losers. Do this arithmetic from published aggregates at design time, without
   new data. (M009)
+- **Judge a remove-only gate by the net P&L of what it removes, period by period.** E019's removed v3 trades netted
+  -134.05 in development and +156.58 in the reference (all three winners), so the pre-set bound of <= 0 failed. In
+  this sample E019 lost less in development and earned less in the reference. The removed trades' win rates (E019
+  5/7, A1 9/13, A2 40/56, against v3's 69.4 %) are descriptive and showed no clear separation; the net combines
+  frequency and size. (A024)
+- **Range and VIX-change facts carry no direction.** 6 of E019's 7 removals were bear call spreads, but `rangeEm`
+  measures the size of the range and `vixChange` the VIX change from the open; neither says which way SPX moved.
+  Whether adverse-move risk differs by side is an untested hypothesis; it needs an outcome-free diagnostic, not a
+  candidate built on the opened data. (A024)
+- **Research state after M009 (user, 2026-12-03):** E019 REJECTED (NO-GO), not frozen; v3 stays official; no new
+  candidates on the opened 146 days; forward data collection continues; the seal arrangement continues; no
+  candidate is approved for freezing, so the 250-day A021/A022 window has not started. M009 is closed. (A024)
+- **Run the jar with the JDK it was built for.** The default `java` on PATH (17) refuses the Java 25 class files
+  before the application starts. Use `"$JAVA_HOME/bin/java"` in run drivers; a failed launch leaves no result and is
+  not a run. (A024)

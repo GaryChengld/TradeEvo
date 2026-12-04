@@ -1,6 +1,18 @@
 # M009 — Market behaviour and trading thesis (candidate E019)
 
-- **Status: D2 count APPROVED; D3 authorized; D4 pending** (user, 2026-12-03).
+- **Status: CLOSED** (user, 2026-12-03, D4).
+  - E019 is REJECTED (NO-GO) and not frozen. v3 stays the official baseline ([A024](../analyses/A024-e019-expansion-gate.md)
+    APPROVED).
+  - Option 1: no new candidates on the opened 146 days. Forward data collection continues, and the seal
+    arrangement continues.
+  - No candidate is approved for freezing, so the 250 valid paired days of A021/A022 have not started.
+  - The off-grid real-time refusal (I2) closes with E019 and is not implemented.
+  - The implementation review record is in section 13.
+- **Earlier status: D3 screen FAIL; D4 pending** (2026-12-03).
+  - [A024](../analyses/A024-e019-expansion-gate.md): every check passed and the 16 runs were scored once.
+    - The removed v3 trades netted −134.05 in development and +156.58 in the reference, so the screen fails.
+    - The recommendation is not to freeze E019 and to record it REJECTED (NO-GO). The user decides D4.
+- **Earlier status: D2 count APPROVED; D3 authorized; D4 pending** (user, 2026-12-03).
   - **D2:** the outcome-free count passed every stop and the user approved it.
     - E019 removes 7 of D015's 111 v3 entries: 4 in development, 3 in reference.
     - 0 entries have either fact missing.
@@ -386,5 +398,52 @@ stated.
 | D1 | **Candidate form** | **Approved.** `rangeEm` ≥ 1.6 and `vixChange` > 0, applied only when v3 has completed its own checks and returns `OPEN`. When it triggers, that entry is cancelled and no entry is taken later that day. If either fact is missing, v3's decision stands. |
 | D2 | **Outcome-free count** | **Approved once, to run after the implementation plan is approved.** The denominator is D015's 111 v3 entries. Combined, **6–22** must be removed, and at most **11** entries may have a missing fact. Both periods are reported. Past a line: stop and report; the thresholds are not adjusted. **Count approved (user, 2026-12-03):** 7 removed (4 development, 3 reference), 0 with a fact missing; count JSON SHA-256 `ef910cbc9d86b3f141e4a8ed3148dd5dd917ce7779bb2a1e0d38710dc6c1d23f`. |
 | D3 | **Screen on the opened data** | **Option B.** After D2 passes and the count is confirmed: 4 labels × 4 pricing cells = **16 runs**, scored once. In the base cell, the removed v3 trades must net **≤ 0** in each period separately, and **C6 and C8** must pass in the combined period. A period with zero removals is reported as giving no screen evidence. A1 and A2 are diagnostics only. **Authorized (user, 2026-12-03):** after the commit, verify the committed count blob, run the 16 runs once, score once, write A024. |
-| D4 | **Freezing E019** | **Decided separately after D2 and D3.** A passed screen is exploratory evidence only. If a freeze is approved, the 250 valid paired days of A021/A022 count from the first open after the freeze. **Pending.** Before any freeze, the entry-limited off-grid refusal (I2) is implemented and the count is bound again. |
+| D4 | **Freezing E019** | **Decided separately after D2 and D3.** A passed screen is exploratory evidence only. If a freeze is approved, the 250 valid paired days of A021/A022 count from the first open after the freeze. **Decided (user, 2026-12-03): not frozen; E019 REJECTED (NO-GO), v3 retained (A024).** The entry-limited off-grid refusal (I2) closes with E019. |
 | D5 | **Next step** | **Approved: draft the implementation plan and send it for review.** The current authorization ends at the plan's review. Code, the count and the runs wait for the next approval. |
+
+## 13. Closure and implementation review record (2026-12-03)
+
+This section keeps what the temporary execution ledger held. The E019 code stays in the repository as research
+infrastructure: `OpenFilter`, `ExpansionGate`, `ExpansionGatePolicy` and `ExpansionGateOdteStrategy`. Without a
+filter, v3 is unchanged; stage 2 parity passed on all 10,220 steps.
+
+**Execution.**
+- Tasks 1–5 were run inline. The count was run once and approved (commit `6974ee9`).
+- Task 6 ran from a clean clone of `6974ee9`. One launch failed before any run because Java 17 was on PATH; it wrote
+  no result (A024 §1).
+
+**Final review.** One independent reviewer (Opus) read the whole implementation before the count.
+- It found 0 Critical and 3 Important issues, and agreed with all nine rulings.
+- Each fix had a test that failed first:
+  - **I1:** the real-time replay looped forever for `asOf` 23:56–23:59, because `LocalTime` wraps at midnight. It
+    now steps in minutes of the day and stops at `entryEnd`.
+  - **I3:** a test now runs the engine BACKTEST path through the gate and the trace. Two mutants check it: no
+    filter, and one gate shared across days.
+  - **Minor 1, re-graded Important:** the count report rounded `rangeEm` 1.59996 to "1.6000" next to FALSE. It now
+    prints exact values.
+- **I2,** the off-grid real-time limit, was recorded as a known limit. It closes with E019.
+
+**Rulings during execution.** Each stood, and none changed a result.
+- The real-time regression test was written in Task 2, because its class did not exist in Task 1.
+- The two missing-fact cases were tested at the policy and gate level. In the engine, the combination cannot be
+  built from a market view.
+- The fixture days used small test rule sets with the real gate rule and a stub pricer.
+- The count had two extra stops (more than one OPEN on a date, a read outside the span) and a seal guard before
+  any file read.
+- Stage 3 judged the gate from each step's own facts, with `rangeEm` checked against Python at 1e-9.
+- Stage 5 compared whole kept trades, and any unresolved trade stopped the scoring. None occurred.
+- C1–C8 reused m008's criteria, relabelled for E019.
+
+**Deferred minors.** These matter only if the gate code is reused.
+1. The replay invariant has no case where the gate is TRUE at a step without a v3 OPEN, followed by an ungated
+   OPEN. One test comment mislabels FALSE-gate steps.
+2. The gate rule's `onUnknown` setting is ignored; `validate` could reject non-default values.
+3. `--commit` must be the 7-character id that the manifests carry. The script compares the strings exactly.
+4. A real-time `EXPANSION_DAY_CLOSED` does not name the step that closed the day.
+5. The day-closed state does not survive a real position taken at the gated step. This is consistent with v3's
+   real-time behaviour.
+6. A period with zero removals makes the screen an overall FAIL, not a separate NO EVIDENCE verdict.
+7. A `ReadGuardError` in full mode is not caught. It exits 1 with a traceback instead of 3, and is practically
+   unreachable after stage 1.
+8. The `OpenFilter` remove-only contract is not checked at runtime.
+
