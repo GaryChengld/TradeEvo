@@ -1,9 +1,12 @@
 # M012 — Market Structure & Trend-based Risk Diagnosis
 
-- **Status: revision 2, DRAFT for the user's review** (2026-12-04). The direction and the main design were approved
-  in principle at revision 1 (`f68b63b`).
-  - Only the design is authorized. Nothing is implemented, read, computed or scored, and there is no new strategy or
-    backtest.
+- **Status: Phase 2 (implementation and synthetic-data tests) COMPLETE, awaiting the user's approval of Phase 3**
+  (2026-12-04).
+  - The design (revision 2, `b693389`) was approved by the user on 2026-12-04, together with Phase 2.
+  - No real data has been read. Q0 has not been run, and there is no scoring, strategy or backtest.
+  - Implementation notes and clarifications are in §12.
+- Revision 2 was a DRAFT for review. The direction and main design were approved in principle at revision 1
+  (`f68b63b`).
 - **Phases, each approved separately:**
   1. design review (this document);
   2. implementation and synthetic-data tests;
@@ -703,3 +706,86 @@ a search for an entry time, and no parameter (k or any other) is changed after Q
 - No change to the pricing model, the engine, the raw data or the seal. No previous-day data.
 - M010 stays DEFERRED. The A021/A022 protocol is unchanged.
 - M and L never enter any state, measure or rule.
+
+## 12. Phase 2: implementation notes (2026-12-04)
+
+**Files**
+- `scripts/m012-structure.py`: the main implementation. Its subcommands:
+  - `extract`: the Q0 input file;
+  - `q0`: Phase 3;
+  - `score`: Phase 4.
+- `scripts/m012-structure-check.py`: the independent second replay.
+  - It was written by a separate agent from §3 alone, without seeing the main code, and uses the standard library
+    only.
+  - It is compared field by field with the main replay on every step:
+    - the output, reason, internal state, parent and break direction;
+    - the trend age and events;
+    - the swing check, the swing confirmed at the step, the last retained swing and the protecting price;
+    - the state entry step, the break record and the changes made at the step.
+- `scripts/test_m012_structure.py` and `scripts/test_m012_structure_check.py`: synthetic-data tests only.
+
+**User's checks (Phase 2 approval)**
+- **First swings:** the first swing of each type gets no label (no HH, HL, LH or LL). The state stays UNKNOWN
+  (insufficient swings) until two highs and two lows are retained.
+- **Missing latest bar:** the output is UNKNOWN (no current bar), and the internal record is untouched. Tested with
+  UP → BROKEN → missing bar → BROKEN.
+- **As-of records:** each step's record is a copy. Later replacements never rewrite earlier steps. This is tested,
+  together with truncation invariance: removing every bar after T − 5 leaves the record at T unchanged.
+- **Beyond momentum:** a paired difference reads STRONGER THAN 30-MINUTE MOMENTUM only if it has the sign of the
+  structure's own combined effect in both periods and the interval lies on that side. A difference of the opposite
+  sign reads WEAKER THAN OR DIFFERENT FROM 30-MINUTE MOMENTUM. Neither reading is a SIGNAL.
+- **M class:** M is A025's definition, implemented by A025's own `stop_class`:
+  - the full price path is observed before and after the stop;
+  - the short strike was not touched before the stop, nor after it that day;
+  - the settlement proxy is out of the money.
+
+  Scoring stops if the recomputed base-cell classes differ from A025's (22 M, 12 L).
+- **§6.3:** the 12–23 % is an illustrative calculation under stated assumptions (no effect, independent tests). It is
+  not a measured false-positive rate.
+
+**Clarifications made during implementation.** None changes a threshold or a SIGNAL rule.
+
+| # | Point | Decision | Effect |
+|---|---|---|---|
+| 1 | BROKEN resolving to a RANGE state | parent trend = none, RANGE-COMPRESSION included. A broken trend is not carried into a range | fewer later "breaks" of an already broken trend |
+| 2 | Swing on the break bar itself | does not count toward resolution (occurrence strictly after the break bar, as §3.5) | resolution may come one swing later |
+| 3 | Swing price | the pivot bar's high or low; the break compares the latest close | as §3 |
+| 4 | Swing window before 09:30 | "NOT YET", kept apart from an in-session "GAP". On days whose first bar is 09:35 (D013), the 09:40 swing is blocked, and Q0 counts the leading missing bars | structure forms later on those days; reported, not worked around |
+| 5 | State changes without a named event (e.g. FORMING → RANGE) | no event, but the state duration resets and the change is recorded | descriptive only |
+| 6 | Q-A1 distance at 60 minutes | two values are reported: the engine's `distanceAt60mEm` (entry EM, the engine's reference rule, checked against the trade field) and §5.3's strict bar entry + 55 / `emDay` | descriptive only; breach stays the primary measure |
+| 7 | Q-B categories | non-exclusive flags. The L share compares L with M; other A025 classes are counted. The other three cells' distinct stop events are reported separately | descriptive only |
+| 8 | Engine facts | `emDay`, `spxChange30mEm`, `openingRangeEm`, `vixChange30mPct`, `addChange15m`, VIX and ADD come from the base A024 run's trace (every step to 15:45). The engine's data-error days are excluded | no new raw-data parameter |
+| 9 | VIX / ADD point times | seconds are kept. A point at 10:00:40 is not visible at the 10:00 step, and age is counted in whole minutes, as `MarketView` does | removes up to 59 seconds of look-ahead |
+| 10 | Entry and stop times | must lie on the 5-minute grid, otherwise the run stops | no rounding toward later steps |
+| 11 | Q-A1 WEAK | AGAINST above WITH in both periods, but the combined difference is below 0.15 | as §5.3 |
+| 12 | SIGNAL interval | the combined interval must lie on the side of the shared period sign | stricter than "excludes 0" |
+| 13 | UNKNOWN groups | split by reason: insufficient swings, no current bar, day not available | as §5.3 |
+
+**Reproducibility and safeguards**
+- **Read guard:** both readers refuse any date after 2026-11-24. Later files are never opened, and the dates read
+  are reported.
+- **Input binding:** every raw file read is bound by its byte SHA-256, with one overall hash. The extracted file,
+  the four runs, D015, the A025 and A026 results and the Q0 report are bound by SHA-256.
+- **Phase 3 to Phase 4:** scoring requires the Q0 report with confirmed provenance and identical raw files.
+  `scripts/` must be identical at Q0's commit and at the scoring commit; documents may be committed in between.
+  Both commits are recorded.
+- **Clean clone:** both drivers stop unless git confirms a clean clone with `core.autocrlf=false`. The current
+  working copy uses `core.autocrlf=true`, so Phase 3 must run from a separate clean clone.
+- **Outputs:** create-only; nothing is written until both files render.
+- **Q0 input:** the extracted file holds only dates, entry and stop times and sides. Extraction checks the base run
+  (status, seal, 111 entries, 34 stops). Q0 reads no strikes, P&L, M/L labels or outcomes.
+- **Look-ahead checks:** a swing anchor before its confirmation, an outcome bar before T, or a record after the stop
+  stops the run.
+
+**Tests (synthetic only)**
+- **Main suite:** 61 tests, including:
+  - property checks over 600 random days;
+  - the cross-check against the second replay on every field over 400 random days, plus each scenario;
+  - end-to-end runs of Q0 and scoring on temporary synthetic files;
+  - scoring's guards: the scripts must match, the raw files must match, and the base classes must match A025.
+- **Second replay's own suite:** 19 tests. Both suites pass, 80 tests in total.
+- **Injected bugs:** five deliberate errors (swing before the break check, a replacement counted as continuation, a
+  missing bar resetting the state, a first swing labelled, X not floored at 0) each make the suite fail.
+
+v3, its weights, entry time, strikes, exits, the engine and the pricing model are unchanged. There is no v21, and
+M012 builds no strategy.
