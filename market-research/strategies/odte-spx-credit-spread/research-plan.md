@@ -21,3 +21,7 @@ The [candidate MR004 hypotheses](studies/MR003-post-opening-range-features/hypot
 ## Phase 2 price action patterns
 
 [MR004](studies/MR004-price-action-pattern-discovery/report.md) completed price-clock sensitivity, full-population price patterns, dynamic Opening Range, risk and matching robustness on the frozen opened sample. Its proposed comparisons are call consolidation prevalence and put continuation as a low-prevalence comparison. Proceed with a subsequent study only under separate instructions.
+
+## Phase 2 chronological signal experiments
+
+[MR005](studies/MR005-market-pattern-signals/report.md) evaluated call consolidation, put symmetry, put continuation and delayed call entries under a frozen design. Only the put-continuation low-prevalence hypothesis met its preregistered evidence gates. Further study and independent validation require separate instructions. The holdout remains sealed.

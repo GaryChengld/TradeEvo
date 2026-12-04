@@ -75,3 +75,11 @@ Append meaningful research and development activity chronologically. Include dat
 - Verified all 53,280 unique cells, all 148 daily pricing hashes, exact three-date clock and feature reproduction, and 3,672 alternate pairs. All 45 Track B tests passed.
 - Clock run `20261204T193609Z-52471317d3`. [MR004 results](studies/MR004-price-action-pattern-discovery/report.md).
 - Await separate instructions for any preregistered experiment.
+
+## 2026-12-04 - MR005 preregistered chronological signals
+
+- Committed the frozen [specification](studies/MR005-market-pattern-signals/specification.md) in `8961a61f69b061cfa1ea7580cc11a974669eaa14` before execution.
+- Reproduced the archived MR004 entry-time patterns on all opened dates and replayed independent one- and two-entry books. Kept entry quotes distinct from timestamped exit events and retained unknown outcomes.
+- Call consolidation had a positive conditioned identification difference. Its designated book lost modeled money under all four pricing books. Put continuation passed the negative-prevalence comparison. Delay and put-consolidation comparisons remained exploratory.
+- All 52 tests passed. Verified 75,552 modeled entries across all separate books, 88 rate tables, exact three-date reproducibility and 11 charts.
+- Run `20261204T225937Z-4c5f8463c2`. [Results and limitations](studies/MR005-market-pattern-signals/report.md).

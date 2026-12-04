@@ -9,3 +9,5 @@
 [run_mr003.py](run_mr003.py) builds causal feature snapshots and joins retrospective labels from the frozen opened generated sample. [summarize_mr003_sessions.py](summarize_mr003_sessions.py) consumes a completed MR003 run for session-level Opening Range and exposure comparisons. [Study and reproduction](../../studies/MR003-post-opening-range-features/README.md)
 
 [run_mr004_clock.py](run_mr004_clock.py) replays the approved VIX timing assumptions. [summarize_mr004_clock.py](summarize_mr004_clock.py) verifies the parent labels and reports sensitivity before [analyze_mr004_patterns.py](analyze_mr004_patterns.py). [summarize_mr004_controls.py](summarize_mr004_controls.py) adds the full-population trend and pricing controls. [MR004 reproduction](../../studies/MR004-price-action-pattern-discovery/README.md)
+
+[run_mr005.py](run_mr005.py) reuses the generated MR004 valuation tape and reconstructs its causal entry patterns for preregistered independent books. [MR005 reproduction](../../studies/MR005-market-pattern-signals/README.md)

@@ -37,3 +37,10 @@ Record durable lessons from authorized work. Link each substantive research less
 - Lesson - Aggregate coverage can remain stable while individual outcomes and stable zones turn over. Compare retention on the scheduled grid and on common assessable support. Use fixed horizons to evaluate whether apparent risk differences also occur without realized policy exits.
 - Evidence - [Clock review](studies/MR004-price-action-pattern-discovery/pricing-clock.md) and [MR004 results](studies/MR004-price-action-pattern-discovery/report.md).
 - Limits - Timing scenarios are hypothetical. Matched and pricing-stratified effects have restricted support.
+
+## 2026-12-04 - Identification and executable timing
+
+- Context - MR005 chronological pattern experiments.
+- Lesson - Measure raw opportunity coverage separately from realized variant coverage. Retained aggregate recall after delay can conceal turnover within the same original signal cohort. Relative P&L improvement over a losing control does not establish positive modeled expectancy.
+- Evidence - [MR005 results](studies/MR005-market-pattern-signals/report.md).
+- Limits - Opened historical data and model-based pricing, with the holdout seal preserved.
