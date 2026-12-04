@@ -1,0 +1,2302 @@
+{
+  "days": {
+    "2026-04-01": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "6585.18",
+      "low": "6554.29"
+    },
+    "2026-04-02": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "6522.24",
+      "low": "6474.94"
+    },
+    "2026-04-06": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "6608.11",
+      "low": "6579.95"
+    },
+    "2026-04-07": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "6586.78",
+      "low": "6564.61"
+    },
+    "2026-04-08": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "6788.07",
+      "low": "6763.97"
+    },
+    "2026-04-09": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "6782.44",
+      "low": "6770.29"
+    },
+    "2026-04-13": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "6820.13",
+      "low": "6790.02"
+    },
+    "2026-04-14": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "6924.56",
+      "low": "6909.55"
+    },
+    "2026-04-15": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "6988.22",
+      "low": "6967.13"
+    },
+    "2026-04-16": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7036.36",
+      "low": "7008.52"
+    },
+    "2026-04-17": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7108.32",
+      "low": "7082.7"
+    },
+    "2026-04-20": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7122.65",
+      "low": "7105.65"
+    },
+    "2026-04-22": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7118.41",
+      "low": "7106.28"
+    },
+    "2026-04-23": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7136.84",
+      "low": "7118.42"
+    },
+    "2026-04-24": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7128.77",
+      "low": "7112.82"
+    },
+    "2026-04-27": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7167.7",
+      "low": "7148.42"
+    },
+    "2026-04-28": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7152.52",
+      "low": "7132.52"
+    },
+    "2026-04-29": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7133.19",
+      "low": "7119.54"
+    },
+    "2026-05-01": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7265.08",
+      "low": "7241.78"
+    },
+    "2026-05-04": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7231.7",
+      "low": "7218.11"
+    },
+    "2026-05-05": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7252.04",
+      "low": "7233.62"
+    },
+    "2026-05-06": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7322.19",
+      "low": "7306.35"
+    },
+    "2026-05-07": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7370.92",
+      "low": "7359.77"
+    },
+    "2026-05-11": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7414.12",
+      "low": "7395.26"
+    },
+    "2026-05-13": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7398.38",
+      "low": "7375.13"
+    },
+    "2026-05-14": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7481.05",
+      "low": "7464.5"
+    },
+    "2026-05-15": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7429.86",
+      "low": "7397.5"
+    },
+    "2026-05-18": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7434.06",
+      "low": "7394.11"
+    },
+    "2026-05-19": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7381.64",
+      "low": "7349.5"
+    },
+    "2026-05-20": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7391.6",
+      "low": "7360.96"
+    },
+    "2026-05-21": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7418.86",
+      "low": "7392.03"
+    },
+    "2026-05-22": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7499.46",
+      "low": "7468.82"
+    },
+    "2026-05-26": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7529.04",
+      "low": "7508.39"
+    },
+    "2026-05-27": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7530.59",
+      "low": "7507.83"
+    },
+    "2026-05-28": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7520.77",
+      "low": "7508.04"
+    },
+    "2026-05-29": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7597.49",
+      "low": "7577.23"
+    },
+    "2026-06-01": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7585.49",
+      "low": "7562.61"
+    },
+    "2026-06-02": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7595.28",
+      "low": "7582.99"
+    },
+    "2026-06-03": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7598.53",
+      "low": "7562.45"
+    },
+    "2026-06-04": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7551.24",
+      "low": "7516.54"
+    },
+    "2026-06-05": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7539.8",
+      "low": "7498.82"
+    },
+    "2026-06-08": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7458.57",
+      "low": "7421.87"
+    },
+    "2026-06-09": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7483.15",
+      "low": "7438.66"
+    },
+    "2026-06-10": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7382.39",
+      "low": "7328.42"
+    },
+    "2026-06-11": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7327.9",
+      "low": "7276.92"
+    },
+    "2026-06-12": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7405.79",
+      "low": "7363.01"
+    },
+    "2026-06-15": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7552.67",
+      "low": "7516.75"
+    },
+    "2026-06-16": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7564.96",
+      "low": "7548.78"
+    },
+    "2026-06-17": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7529.18",
+      "low": "7509.68"
+    },
+    "2026-06-18": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7509.44",
+      "low": "7468.32"
+    },
+    "2026-06-22": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7528.19",
+      "low": "7508.39"
+    },
+    "2026-06-23": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7399.45",
+      "low": "7347.6"
+    },
+    "2026-06-24": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7405.05",
+      "low": "7370.45"
+    },
+    "2026-06-25": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7419.08",
+      "low": "7323.5"
+    },
+    "2026-06-26": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7339.88",
+      "low": "7303.83"
+    },
+    "2026-06-29": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7427.8",
+      "low": "7384.81"
+    },
+    "2026-06-30": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7467.59",
+      "low": "7440.28"
+    },
+    "2026-07-01": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7480.77",
+      "low": "7449.63"
+    },
+    "2026-07-02": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7540.45",
+      "low": "7495.14"
+    },
+    "2026-07-06": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7522.42",
+      "low": "7500.97"
+    },
+    "2026-07-07": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7536.06",
+      "low": "7508.75"
+    },
+    "2026-07-08": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7476.44",
+      "low": "7457.49"
+    },
+    "2026-07-09": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7519.49",
+      "low": "7499.18"
+    },
+    "2026-07-13": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7563.39",
+      "low": "7544.18"
+    },
+    "2026-07-14": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7544.45",
+      "low": "7520.79"
+    },
+    "2026-07-15": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7580.76",
+      "low": "7557.34"
+    },
+    "2026-07-16": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7560.67",
+      "low": "7531.72"
+    },
+    "2026-07-20": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7513.23",
+      "low": "7481.52"
+    },
+    "2026-07-21": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7492.5",
+      "low": "7467.86"
+    },
+    "2026-07-22": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7513.24",
+      "low": "7485.85"
+    },
+    "2026-07-23": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7450.12",
+      "low": "7418.85"
+    },
+    "2026-07-24": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7423.01",
+      "low": "7397.85"
+    },
+    "2026-07-27": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7480.57",
+      "low": "7441.2"
+    },
+    "2026-07-28": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7413.1",
+      "low": "7382.95"
+    },
+    "2026-07-29": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7426.38",
+      "low": "7389.65"
+    },
+    "2026-07-30": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7411.67",
+      "low": "7371.67"
+    },
+    "2026-08-03": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7561.14",
+      "low": "7531.31"
+    },
+    "2026-08-04": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7658.99",
+      "low": "7629.1"
+    },
+    "2026-08-05": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7793.68",
+      "low": "7768.85"
+    },
+    "2026-08-06": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7738.98",
+      "low": "7713.79"
+    },
+    "2026-08-07": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7747.63",
+      "low": "7728.17"
+    },
+    "2026-08-10": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7759.2",
+      "low": "7748.67"
+    },
+    "2026-08-11": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7767.51",
+      "low": "7748.84"
+    },
+    "2026-08-12": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7759.22",
+      "low": "7744.03"
+    },
+    "2026-08-13": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7800.17",
+      "low": "7776.41"
+    },
+    "2026-08-14": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7808.44",
+      "low": "7797.81"
+    },
+    "2026-08-17": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7781.04",
+      "low": "7772.59"
+    },
+    "2026-08-18": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7713.95",
+      "low": "7698.76"
+    },
+    "2026-08-19": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7726.29",
+      "low": "7700.07"
+    },
+    "2026-08-20": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7697.2",
+      "low": "7679.11"
+    },
+    "2026-08-21": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7672.81",
+      "low": "7660.83"
+    },
+    "2026-08-24": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7656.04",
+      "low": "7638.17"
+    },
+    "2026-08-25": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7686.11",
+      "low": "7673.79"
+    },
+    "2026-08-26": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7686.98",
+      "low": "7662.9"
+    },
+    "2026-08-27": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7715.07",
+      "low": "7689.89"
+    },
+    "2026-08-28": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7747.37",
+      "low": "7733.99"
+    },
+    "2026-08-31": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7684.32",
+      "low": "7673.34"
+    },
+    "2026-09-01": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7640.6",
+      "low": "7629.99"
+    },
+    "2026-09-02": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7647.06",
+      "low": "7633.62"
+    },
+    "2026-09-03": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7716.69",
+      "low": "7702.08"
+    },
+    "2026-09-04": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7744.62",
+      "low": "7733.93"
+    },
+    "2026-09-08": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7717.81",
+      "low": "7683.74"
+    },
+    "2026-09-09": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7656.27",
+      "low": "7648.56"
+    },
+    "2026-09-10": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7603.34",
+      "low": "7580.16"
+    },
+    "2026-09-11": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7676.78",
+      "low": "7660.58"
+    },
+    "2026-09-14": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7619.03",
+      "low": "7596.33"
+    },
+    "2026-09-15": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7617.26",
+      "low": "7600.35"
+    },
+    "2026-09-16": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7614.97",
+      "low": "7597.61"
+    },
+    "2026-09-17": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7646.6",
+      "low": "7619.16"
+    },
+    "2026-09-18": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7645.37",
+      "low": "7626.76"
+    },
+    "2026-09-21": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7708.31",
+      "low": "7691.19"
+    },
+    "2026-09-22": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7782.19",
+      "low": "7766.83"
+    },
+    "2026-09-23": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7755.55",
+      "low": "7735.26"
+    },
+    "2026-09-24": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7684.72",
+      "low": "7665.49"
+    },
+    "2026-09-25": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7733.58",
+      "low": "7708.1"
+    },
+    "2026-09-28": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7712.94",
+      "low": "7697.57"
+    },
+    "2026-09-29": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7699.6",
+      "low": "7675.62"
+    },
+    "2026-09-30": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7709.22",
+      "low": "7688.99"
+    },
+    "2026-10-01": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7683.65",
+      "low": "7654.32"
+    },
+    "2026-10-02": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7750.08",
+      "low": "7720.14"
+    },
+    "2026-10-05": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7738.83",
+      "low": "7731.51"
+    },
+    "2026-10-06": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7828.83",
+      "low": "7808.59"
+    },
+    "2026-10-07": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7792.98",
+      "low": "7767.89"
+    },
+    "2026-10-08": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7784.92",
+      "low": "7772.61"
+    },
+    "2026-10-09": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7794.17",
+      "low": "7779.34"
+    },
+    "2026-10-12": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7821.67",
+      "low": "7810.43"
+    },
+    "2026-10-13": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7814.15",
+      "low": "7795.27"
+    },
+    "2026-10-14": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7789.15",
+      "low": "7757.95"
+    },
+    "2026-10-15": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7699.78",
+      "low": "7669.66"
+    },
+    "2026-10-16": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7756.84",
+      "low": "7736.23"
+    },
+    "2026-10-19": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7704.16",
+      "low": "7688.54"
+    },
+    "2026-10-20": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7704.77",
+      "low": "7668.03"
+    },
+    "2026-10-21": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7738.7",
+      "low": "7722.08"
+    },
+    "2026-10-22": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7699.52",
+      "low": "7678.46"
+    },
+    "2026-10-23": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7637.18",
+      "low": "7615.69"
+    },
+    "2026-10-26": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7668.86",
+      "low": "7648.88"
+    },
+    "2026-10-27": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7708.85",
+      "low": "7683.66"
+    },
+    "2026-10-28": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7740.66",
+      "low": "7718.37"
+    },
+    "2026-10-29": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7718.67",
+      "low": "7695.75"
+    },
+    "2026-10-30": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7637.48",
+      "low": "7617.17"
+    },
+    "2026-11-02": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7629.23",
+      "low": "7610.09"
+    },
+    "2026-11-03": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7570.37",
+      "low": "7554.56"
+    },
+    "2026-11-04": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7704.64",
+      "low": "7635.81"
+    },
+    "2026-11-05": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7680.69",
+      "low": "7550.76"
+    },
+    "2026-11-06": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7444.2",
+      "low": "7372.1"
+    },
+    "2026-11-09": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7504.24",
+      "low": "7422.24"
+    },
+    "2026-11-23": {
+      "status": "SHORT",
+      "reason": null,
+      "has0930": false,
+      "high": "7231.66",
+      "low": "7152.66"
+    },
+    "2026-11-24": {
+      "status": "FULL",
+      "reason": null,
+      "has0930": true,
+      "high": "7217.76",
+      "low": "7138.93"
+    }
+  },
+  "entries": [
+    {
+      "date": "2026-04-09",
+      "entryTime": "10:10:00",
+      "side": "CALL",
+      "status": "SHORT",
+      "reason": null,
+      "position": "LOWER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-04-13",
+      "entryTime": "10:05:00",
+      "side": "PUT",
+      "status": "SHORT",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-04-15",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "status": "SHORT",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": true,
+      "vwapAgree": false
+    },
+    {
+      "date": "2026-04-16",
+      "entryTime": "10:40:00",
+      "side": "CALL",
+      "status": "SHORT",
+      "reason": null,
+      "position": "LOWER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-04-20",
+      "entryTime": "10:20:00",
+      "side": "CALL",
+      "status": "SHORT",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": true,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-04-22",
+      "entryTime": "10:30:00",
+      "side": "PUT",
+      "status": "SHORT",
+      "reason": null,
+      "position": "ABOVE",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-04-23",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "status": "SHORT",
+      "reason": null,
+      "position": "LOWER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-04-27",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "status": "SHORT",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-04-29",
+      "entryTime": "11:15:00",
+      "side": "CALL",
+      "status": "SHORT",
+      "reason": null,
+      "position": "LOWER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-05-01",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "status": "SHORT",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-05-04",
+      "entryTime": "10:20:00",
+      "side": "PUT",
+      "status": "SHORT",
+      "reason": null,
+      "position": "ABOVE",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-05-06",
+      "entryTime": "12:55:00",
+      "side": "CALL",
+      "status": "SHORT",
+      "reason": null,
+      "position": "ABOVE",
+      "blocked": true,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-05-07",
+      "entryTime": "12:20:00",
+      "side": "CALL",
+      "status": "SHORT",
+      "reason": null,
+      "position": "BELOW",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-05-11",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "status": "SHORT",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": true,
+      "vwapAgree": false
+    },
+    {
+      "date": "2026-05-13",
+      "entryTime": "10:05:00",
+      "side": "CALL",
+      "status": "SHORT",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": true,
+      "vwapAgree": false
+    },
+    {
+      "date": "2026-05-14",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "status": "SHORT",
+      "reason": null,
+      "position": "LOWER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-05-18",
+      "entryTime": "12:25:00",
+      "side": "PUT",
+      "status": "FULL",
+      "reason": null,
+      "position": "BELOW",
+      "blocked": true,
+      "vwapAgree": false
+    },
+    {
+      "date": "2026-05-19",
+      "entryTime": "10:20:00",
+      "side": "CALL",
+      "status": "FULL",
+      "reason": null,
+      "position": "BELOW",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-05-20",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "status": "FULL",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-05-21",
+      "entryTime": "10:20:00",
+      "side": "CALL",
+      "status": "FULL",
+      "reason": null,
+      "position": "LOWER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-05-22",
+      "entryTime": "10:05:00",
+      "side": "CALL",
+      "status": "FULL",
+      "reason": null,
+      "position": "LOWER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-05-26",
+      "entryTime": "11:05:00",
+      "side": "CALL",
+      "status": "FULL",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": true,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-05-27",
+      "entryTime": "12:40:00",
+      "side": "PUT",
+      "status": "FULL",
+      "reason": null,
+      "position": "LOWER",
+      "blocked": true,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-05-28",
+      "entryTime": "10:05:00",
+      "side": "PUT",
+      "status": "FULL",
+      "reason": null,
+      "position": "ABOVE",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-06-01",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "status": "FULL",
+      "reason": null,
+      "position": "LOWER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-06-02",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "status": "SHORT",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-06-03",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "status": "SHORT",
+      "reason": null,
+      "position": "LOWER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-06-04",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "status": "FULL",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-06-05",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "status": "SHORT",
+      "reason": null,
+      "position": "LOWER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-06-09",
+      "entryTime": "11:15:00",
+      "side": "PUT",
+      "status": "FULL",
+      "reason": null,
+      "position": "BELOW",
+      "blocked": true,
+      "vwapAgree": false
+    },
+    {
+      "date": "2026-06-10",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "status": "SHORT",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-06-15",
+      "entryTime": "10:05:00",
+      "side": "PUT",
+      "status": "FULL",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-06-16",
+      "entryTime": "10:05:00",
+      "side": "CALL",
+      "status": "FULL",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": true,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-06-17",
+      "entryTime": "14:05:00",
+      "side": "CALL",
+      "status": "FULL",
+      "reason": null,
+      "position": "BELOW",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-06-22",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "status": "SHORT",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-06-23",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "status": "FULL",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-06-26",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "status": "SHORT",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-06-29",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "status": "FULL",
+      "reason": null,
+      "position": "LOWER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-06-30",
+      "entryTime": "10:35:00",
+      "side": "PUT",
+      "status": "SHORT",
+      "reason": null,
+      "position": "ABOVE",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-07-01",
+      "entryTime": "10:05:00",
+      "side": "PUT",
+      "status": "SHORT",
+      "reason": null,
+      "position": "ABOVE",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-07-02",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "status": "FULL",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-07-06",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "status": "FULL",
+      "reason": null,
+      "position": "LOWER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-07-07",
+      "entryTime": "10:05:00",
+      "side": "CALL",
+      "status": "FULL",
+      "reason": null,
+      "position": "LOWER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-07-08",
+      "entryTime": "10:30:00",
+      "side": "CALL",
+      "status": "SHORT",
+      "reason": null,
+      "position": "LOWER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-07-09",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "status": "SHORT",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-07-13",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "status": "SHORT",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-07-15",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "status": "FULL",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": true,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-07-16",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "status": "FULL",
+      "reason": null,
+      "position": "LOWER",
+      "blocked": true,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-07-20",
+      "entryTime": "10:15:00",
+      "side": "CALL",
+      "status": "SHORT",
+      "reason": null,
+      "position": "BELOW",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-07-21",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "status": "FULL",
+      "reason": null,
+      "position": "LOWER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-07-23",
+      "entryTime": "12:30:00",
+      "side": "PUT",
+      "status": "SHORT",
+      "reason": null,
+      "position": "BELOW",
+      "blocked": true,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-07-24",
+      "entryTime": "10:10:00",
+      "side": "PUT",
+      "status": "FULL",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-07-28",
+      "entryTime": "10:30:00",
+      "side": "PUT",
+      "status": "FULL",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-07-29",
+      "entryTime": "13:05:00",
+      "side": "PUT",
+      "status": "FULL",
+      "reason": null,
+      "position": "BELOW",
+      "blocked": true,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-08-03",
+      "entryTime": "10:30:00",
+      "side": "PUT",
+      "status": "SHORT",
+      "reason": null,
+      "position": "ABOVE",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-08-04",
+      "entryTime": "14:10:00",
+      "side": "CALL",
+      "status": "FULL",
+      "reason": null,
+      "position": "ABOVE",
+      "blocked": true,
+      "vwapAgree": false
+    },
+    {
+      "date": "2026-08-05",
+      "entryTime": "10:05:00",
+      "side": "CALL",
+      "status": "FULL",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": true,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-08-06",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "status": "FULL",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-08-07",
+      "entryTime": "10:20:00",
+      "side": "PUT",
+      "status": "SHORT",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-08-11",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "status": "FULL",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-08-12",
+      "entryTime": "10:25:00",
+      "side": "PUT",
+      "status": "SHORT",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-08-13",
+      "entryTime": "10:45:00",
+      "side": "CALL",
+      "status": "SHORT",
+      "reason": null,
+      "position": "ABOVE",
+      "blocked": true,
+      "vwapAgree": false
+    },
+    {
+      "date": "2026-08-17",
+      "entryTime": "12:05:00",
+      "side": "CALL",
+      "status": "SHORT",
+      "reason": null,
+      "position": "LOWER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-08-18",
+      "entryTime": "10:05:00",
+      "side": "PUT",
+      "status": "FULL",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-08-24",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "status": "SHORT",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-08-25",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "status": "FULL",
+      "reason": null,
+      "position": "LOWER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-08-26",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "status": "FULL",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-08-28",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "status": "FULL",
+      "reason": null,
+      "position": "LOWER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-08-31",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "status": "SHORT",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": true,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-09-01",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "status": "SHORT",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-09-02",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "status": "FULL",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-09-03",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "status": "SHORT",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": true,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-09-04",
+      "entryTime": "10:05:00",
+      "side": "CALL",
+      "status": "SHORT",
+      "reason": null,
+      "position": "LOWER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-09-08",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "status": "FULL",
+      "reason": null,
+      "position": "LOWER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-09-09",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "status": "SHORT",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-09-10",
+      "entryTime": "10:40:00",
+      "side": "PUT",
+      "status": "SHORT",
+      "reason": null,
+      "position": "ABOVE",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-09-16",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "status": "SHORT",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-09-17",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "status": "FULL",
+      "reason": null,
+      "position": "LOWER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-09-21",
+      "entryTime": "10:15:00",
+      "side": "PUT",
+      "status": "FULL",
+      "reason": null,
+      "position": "ABOVE",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-09-22",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "status": "FULL",
+      "reason": null,
+      "position": "LOWER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-09-23",
+      "entryTime": "10:05:00",
+      "side": "CALL",
+      "status": "SHORT",
+      "reason": null,
+      "position": "BELOW",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-09-24",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "status": "FULL",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-09-25",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "status": "FULL",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-09-28",
+      "entryTime": "10:55:00",
+      "side": "CALL",
+      "status": "SHORT",
+      "reason": null,
+      "position": "BELOW",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-09-29",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "status": "FULL",
+      "reason": null,
+      "position": "LOWER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-10-01",
+      "entryTime": "12:30:00",
+      "side": "PUT",
+      "status": "SHORT",
+      "reason": null,
+      "position": "BELOW",
+      "blocked": true,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-10-05",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "status": "SHORT",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-10-06",
+      "entryTime": "10:25:00",
+      "side": "CALL",
+      "status": "SHORT",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": true,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-10-07",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "status": "FULL",
+      "reason": null,
+      "position": "LOWER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-10-08",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "status": "SHORT",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-10-09",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "status": "SHORT",
+      "reason": null,
+      "position": "LOWER",
+      "blocked": true,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-10-12",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "status": "SHORT",
+      "reason": null,
+      "position": "LOWER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-10-13",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "status": "FULL",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-10-14",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "status": "SHORT",
+      "reason": null,
+      "position": "LOWER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-10-15",
+      "entryTime": "10:05:00",
+      "side": "PUT",
+      "status": "FULL",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-10-16",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "status": "FULL",
+      "reason": null,
+      "position": "LOWER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-10-19",
+      "entryTime": "10:15:00",
+      "side": "PUT",
+      "status": "SHORT",
+      "reason": null,
+      "position": "ABOVE",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-10-20",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "status": "FULL",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-10-21",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "status": "FULL",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-10-22",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "status": "FULL",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-10-23",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "status": "FULL",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-10-26",
+      "entryTime": "10:05:00",
+      "side": "PUT",
+      "status": "SHORT",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-10-27",
+      "entryTime": "10:40:00",
+      "side": "PUT",
+      "status": "FULL",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-10-28",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "status": "SHORT",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-10-29",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "status": "SHORT",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-11-02",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "status": "SHORT",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-11-03",
+      "entryTime": "10:10:00",
+      "side": "PUT",
+      "status": "SHORT",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-11-05",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "status": "FULL",
+      "reason": null,
+      "position": "LOWER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-11-06",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "status": "SHORT",
+      "reason": null,
+      "position": "UPPER",
+      "blocked": false,
+      "vwapAgree": true
+    },
+    {
+      "date": "2026-11-23",
+      "entryTime": "11:05:00",
+      "side": "CALL",
+      "status": "SHORT",
+      "reason": null,
+      "position": "ABOVE",
+      "blocked": true,
+      "vwapAgree": false
+    },
+    {
+      "date": "2026-11-24",
+      "entryTime": "10:45:00",
+      "side": "PUT",
+      "status": "FULL",
+      "reason": null,
+      "position": "LOWER",
+      "blocked": true,
+      "vwapAgree": false
+    }
+  ],
+  "rawSha256": {
+    "2026-04-01": "87589eab2337132584611b5f428bd9c00c79ea7f633e89474de3b402c266b468",
+    "2026-04-02": "0178150ead80ca7302c86dc416ee912f5cde0e552d74261a928566226fd5d442",
+    "2026-04-06": "72d394ae291e4ec6b2a87f48de8484130e3b98af55c0da50a731edff9e886f1f",
+    "2026-04-07": "bbb30d5a31c16d0fe1c2c2fc437c2e9c4a7fe50d77c15c88a2c04cc93baeaa1e",
+    "2026-04-08": "c67fbc306dd66f7cf3f497bbf181c65fc8f599d31014d0f331646370b1bb373c",
+    "2026-04-09": "4f9101b424cc9b8ec8b33f9a454c53a79948798aff71aa8b8ce4c56a8fd5f9b2",
+    "2026-04-13": "f97dc69e440c9cb8f4dc429e233fab89169a1ac1c6cc787d109bc8bb6e9a7f1d",
+    "2026-04-14": "5f3460a8c9be1159f5536faf75d34932bbcb9f431ed495afb7abd22e9491fedf",
+    "2026-04-15": "a8dadc252534ed4acca8472340ee55fadfc78d3af7f7331a9e2fc684536477d9",
+    "2026-04-16": "b8be9de7cad503dfad5ed74315caa56195878e6256ecba0a1412128ead2b5bfe",
+    "2026-04-17": "c52d5f6b650970bddbc4bb00b45211f6740b12629a945020e6b5c2276b540a1d",
+    "2026-04-20": "e37e2df863cbc30c8efa61edd9ffec4095132a6eeb9b51f48a83c42af4b547f1",
+    "2026-04-22": "180f4d5719c4126aecb96a5f53316e9741195659b8ba2077b61bf2a0fe5d3560",
+    "2026-04-23": "f6ca90dc1b6653f778011f93caa19db160b8ab84823a5cf9818b6241785acade",
+    "2026-04-24": "5bfd4ad9cb5bc6d86bf8ac38a37ca014a1a01282ee77f73304a1a19ece31b919",
+    "2026-04-27": "c92ce3733ed09efc581d4b2e0e36a65c1ec5c2f077b1626c267c4421248ec3e3",
+    "2026-04-28": "62d5caa94c85e7a439fcc4f1b5a163f6c8cf982980f5cb2109f29ded0b1acb51",
+    "2026-04-29": "ce27a61ea03ed9323b9332c100e65b6509a53311c3d8acc0b2f96d67680763b2",
+    "2026-05-01": "da2a5647d06e7eda694bb83382a4fdfbe28aac72e988a1cfdf0fef462adc549b",
+    "2026-05-04": "cdda844be52c505ce4275014f13de75180395c39563866c0c6b5b2979291a56a",
+    "2026-05-05": "dbc8180450c4bbc1c611ea469fab39b527f6328ff7655fc0eb38b504a54a84d6",
+    "2026-05-06": "b9b63909239d31b345d8a0c1ae621f67c886a52b0dfb968b93218dde90548b58",
+    "2026-05-07": "d5a478c1547f1d389e40636de3b55192f21d29ddc9f5c86f665552227233b4b8",
+    "2026-05-11": "e8f2fca1972d88e5d9247b8c0051339f4f1ad79d55fd794fbe1cc2e99169f8f0",
+    "2026-05-13": "65e1160927350da42cbb1e21a014373c4f456c8063bc2b6b4c19942ca0d4c1f8",
+    "2026-05-14": "fb501c26532dbfd28b4b2535361c2a9253e874a3fed597cc208f1ebafa503050",
+    "2026-05-15": "63aad5c84a747f3643f1fa55e99f85bc3b23125f38433ab60e42bbe5d5327921",
+    "2026-05-18": "4aebabeee3e94f707ad69c1191693b720b0d462b55bd5d3ea342187d940a2013",
+    "2026-05-19": "399944d1bb8227f343f86dc01d72f36150bda83197b27287c6b77016651f8aed",
+    "2026-05-20": "675470dd043076d47f05e036023f54324e06c66c1a778c7bf91c2ce30cdde767",
+    "2026-05-21": "9c0fa53ce28102940c542af570a37ef27b6dd1a1c8f994718fef96203b20d790",
+    "2026-05-22": "f458d6472893fc4dace7bbfa6991c7ed40bbe31c1707bdcbbed721f4ebbf7529",
+    "2026-05-26": "0a5192aea79a3e0d795b2e997887c279c3d9cd348eba31a62eb978df71755080",
+    "2026-05-27": "b7ec9a7c39d27edba196c6c0fb5632daa6a127621aee03d372c6c76685a48347",
+    "2026-05-28": "e325633040f04045f9789c2b8c17f33e2d1e526aa5911dd53413382de093f54d",
+    "2026-05-29": "73b313b327ab3d86b80fd7e05258bc294a727ed7df654fcba762680d7aad4ad8",
+    "2026-06-01": "3f0ae28498ebd6a02019d01b23e3df682dd1400dfb60b1d0c7c994a8211fbc45",
+    "2026-06-02": "d86bd1f02be379856d8e61bb62e1f68fe3d8bc366a42e951533bce0c49abfa19",
+    "2026-06-03": "12fd67fac3a13a684f12135abd38738b1d169bd315f2d714a34c88654883edac",
+    "2026-06-04": "4e71daaffc8ea2cefaf4dcf278acca60b922c60573c14881c94ecd63b8fe3d85",
+    "2026-06-05": "51d7b9a1fe70a9cc5cf5b07dec819d09e620ce57123422d1563f3c7612356454",
+    "2026-06-08": "dac750a949cba1a90d3415d99a4e780a5cbec09deb2271a95967300d17f4b8a8",
+    "2026-06-09": "188ddf04e01ebf676e989f7ec43f6f239854a4dc7cdca05877af7425f57bd1e7",
+    "2026-06-10": "dde41622f55f783ddffc4108ea5dfa8296624d1246dc759cca916fbca4cdf4b4",
+    "2026-06-11": "1df5d760da768004cf35550bf8bae845ff756711a38150602d9ba483905651c7",
+    "2026-06-12": "1c89bb73fe6f72c4b6d5e944e45a9c7af58d72e0effda7e1205164de90fea463",
+    "2026-06-15": "785fb8155b43662acc148041b270dfed192368e86ed34dab2fce129f9dd834be",
+    "2026-06-16": "56f1a29b4926739752843059352862b8aaed11b51f130e9f732c88ece62eaaf8",
+    "2026-06-17": "da7ca06d0090cb648d8e3c24b8f03fdcaae3fbdc9b5f1d374e03a025ed114726",
+    "2026-06-18": "fc072573b6b0706153fe13d2895466101c296d0f44e265b58b95babe5ba73b4f",
+    "2026-06-22": "33be6663d5289305ac42537f0768108b97cecc98b3294c83d39d409c6364048d",
+    "2026-06-23": "4f44996501c4be7b47b3b489cd0083e6840f2e75457630e999ac3d7814340220",
+    "2026-06-24": "589cf4285da668f78099a57277c675896374d8d48a82ae519688acc0eee6c501",
+    "2026-06-25": "87dce42fe682792b7f09725fedbd2d8e5f790ce8d4d3593408230abfac21f80b",
+    "2026-06-26": "976dac21ea131935fdf07273a9bc866c0dd942475519dff0f8cacfd40cf42662",
+    "2026-06-29": "65fc0a281ef19f906b9ae1606f6df0ae0cde445dbde72e1ce43fd141f8f6810f",
+    "2026-06-30": "97a2e340427b77c18bcb451ae710f364f76eabc47fb30ddd918c71a57b333df5",
+    "2026-07-01": "b132d0af3c696120d046d84074a5effa11d94b26f7f1d4edf0e3d5a120b06c93",
+    "2026-07-02": "bc7406ce4f0a04b637c18f7fbed483803e10661ce2c544427a55a2f919084df9",
+    "2026-07-06": "7c65817b39f88273091ecdefcc551765e50ca8e0009808b8effe8597405af1f1",
+    "2026-07-07": "24a569f200e8552bccbe24d811f29dfc01b2b06ccf0b0cbcd364d3b3f20bf672",
+    "2026-07-08": "30a93137ac4165d70cef06eaf8d5ac36766873cd11c43c2b29504c63f8aa7095",
+    "2026-07-09": "d6cb413eef960986f90f24d865d62dbaca8de27181065107d5f04851dfe32230",
+    "2026-07-13": "6a359068ac3b529fc55782834e689f2d7239ba771fd9a3341b944c63d2080e8e",
+    "2026-07-14": "f3c8d068a80de64bf4e4f7efeab6c032746e4a6acbaee735776be9eef50b5da9",
+    "2026-07-15": "8479b133f388dfa7ffdbf43a864c7954064641f89256d0713516edb72d830d1e",
+    "2026-07-16": "9135968243103692f8916cf1a2bff54913890b1619e9f9aee9390780a5b85b13",
+    "2026-07-20": "34d0b5ddfa1be46772db06c81735a0e45baaad5e220d4c823485d1ee0b6d0001",
+    "2026-07-21": "c203d8ea91da15a835deb10fc55f768afebdd2adb265bb1c055fe8978595e31a",
+    "2026-07-22": "6e441b2a8c6b2a5661312354b175338c9a6eb221d3481f1c576f29d009b8c9dd",
+    "2026-07-23": "6908e3bf694eedb004b4fa99303420d55fbf7e4412ddde8f94dbf8dd713412f0",
+    "2026-07-24": "a754f7ad28ec7ea81b975279a7234f84cba4897db689f5d8d2bb5dc45cd66dc5",
+    "2026-07-27": "44a73868e03bd31570da34df27a1abcca6df94511471c0b45a8540dcf51b3cd2",
+    "2026-07-28": "1ca4b81f4882d6f3b1b9736af21a825f44aa38530ecbc1998a2de6d4db794da4",
+    "2026-07-29": "4a0e913d714f59cfdbc2b59a06081e7187c56e17119c1b72e3e4f0c5aed33ea0",
+    "2026-07-30": "d857f432fd3ab5c2815e7800a5d672372c41a213aa9fb93dfa73137b8dbf7913",
+    "2026-08-03": "8baa5f676dc9491f7ab164abb26e6c4854f945634995a18d7356512c49af03b4",
+    "2026-08-04": "266d7b3673b2641bdaaf298f83fe5f5a53176f87c96897fb115b5928ee60b152",
+    "2026-08-05": "3f43dba89ae0d8d720a099b25b4872569372b94dd5ba6664c725def35e2bb653",
+    "2026-08-06": "a23a08d262048bd452db59dfbed07d07594eeb584727a6f927ecf48749f62a59",
+    "2026-08-07": "7efb740cd115aa1a49e94983152e3703e62e299df2d856d1af6040420fd572d2",
+    "2026-08-10": "703eed0c9ca28010d6f7c215cbbc95787b2329887c4baa0b0f4f13d5ca62df54",
+    "2026-08-11": "a1442fcb3bd5913032619e662b6dea7bc15bebcec575d25dfacf1899ec2692ed",
+    "2026-08-12": "9ef3ee6f67103e166c9b249d5763aa6f543b26d0675182fc8ae3d9fd843fd2b5",
+    "2026-08-13": "43fd85a791c5897b386da772cc4a16d3e244dad1399388cacfb0e8c65a2439e8",
+    "2026-08-14": "a448f37ac7cd6e395b511cd262d915b4e3241be13f33126933bdfc89d6c4992e",
+    "2026-08-17": "e33193ef9b773d328bda07f9a5da211a15dd063f695dc484427bf591255d1ba3",
+    "2026-08-18": "975d8bbcfa5890349e4fb3681a2182c34b6a56564fb02ea21d826e73d3a2afcd",
+    "2026-08-19": "74bef93d952826b98721b4c0d487bc276fd9555ab6c9be86c5ab0f62db1b4e56",
+    "2026-08-20": "e20b01ac601161bb3c521d685dfadfb7c5f7fb3a805cba0ac1779064bef3f724",
+    "2026-08-21": "48bc55d5de9e2110ed9d4326322a46cf06eeba0f3e067b2b775421e5232bd8f4",
+    "2026-08-24": "e1f9ccb5485e5b082cd3e88aea0885885122b1cdb352cfb2758b2e6b86a758d8",
+    "2026-08-25": "d0275397a7f3125582f19e3e05fc501321042bd5a0a49d6a7c423bf51538fd10",
+    "2026-08-26": "c0f1d6baf8930b40f3db100121feff92b5e5b08bdbe68fe6244afc23ceb67c8f",
+    "2026-08-27": "1409a3f6a902ef73fd762274706039745e89a60117effd6c029f77620f66f702",
+    "2026-08-28": "6a6af2d8f992937673d3d3a1569f938e1a4f448c7934a4acc74a1c084ab23993",
+    "2026-08-31": "353ce52ea0cda15260d3e35422f805df99a2c9b36ae3a3721399b88ed6decc30",
+    "2026-09-01": "1609e5d203511a77607f3f0ddda304e092a69ec42e44f3f807972f554dd34cf5",
+    "2026-09-02": "ac6e994ccc15e34b59e74646ab1c0ff025211727c8d74a1081d7d38ef83c7031",
+    "2026-09-03": "28f5c760af872a943120fc65c47646292e65c08999625d4f43321b558a322bdf",
+    "2026-09-04": "733d40a3df396925e212dbd5930e9dfa932c37fe7823decedbc7ba1f4ee17fd6",
+    "2026-09-08": "4696d0974d96ca467e1d720b73978c720df046b28083de9ba9d9e7a70da856b0",
+    "2026-09-09": "83a4e2794fe57f7ae3accca42e7860b17387cc8971170d60d3d1c37315e5e0a3",
+    "2026-09-10": "c31c30cbfc11eb8bcc5b1bc274e872fd8d9afe473c13794ae4f9f9a67ab56dcc",
+    "2026-09-11": "0594e93c373fd86a2bf3e364d165a0addf3d73ec704f805d973e1a750291785b",
+    "2026-09-14": "abf72f5435dceee095c68e79b91404b9c58749dd7c95abb552c66ca276a1f4a9",
+    "2026-09-15": "89551780931d7b98d308a261d82822ff6b27d514737d5aa3c3d9603eee039963",
+    "2026-09-16": "95e05364c1f2ddc1bf3679fb21948db6f6d668dcb82ad3b4bcda18ce036f2947",
+    "2026-09-17": "fecd9d08ffbec207f97d0ce0c69c4e8a60142cd2c1f97d0c7cb97e87d7ec649c",
+    "2026-09-18": "3e0d1c3eb97621696602c8207cb2a3a34eb8cefe108a481d670cdecfbb234d72",
+    "2026-09-21": "a9dbddffe7dadf64636cfce43794c0c2a6f803a4f3db9df578c573ac3d752ada",
+    "2026-09-22": "104f7faa27bdc32aabdc6ca0e3e80ea2e18159782846b66179594efb90e3cd2f",
+    "2026-09-23": "e35bb59c1d97552e09691c82ca1b908c409c9604fac36ba10ed6dfe643464076",
+    "2026-09-24": "113d295d1d569c878e450b2193125e9b93ddc3b8b4f1e4e3095fc80a3a1047c0",
+    "2026-09-25": "bcd8d0bd1dec283de2440f47e2ae2c078291c5c87b4b35f6443ff67efc86adde",
+    "2026-09-28": "000c1820122f92a1fed60ef959ff820c96fc0afc64c022a6edc1cd373cd54573",
+    "2026-09-29": "75c44913ccd58175cfc4f7a30aa942d6acb18fd8cff1f14bdb6b144a873157e0",
+    "2026-09-30": "e73fed822fc651f497b3018687b4d04b3ca18af4ba78adb2b53ed779aa242c5c",
+    "2026-10-01": "bd3a1c644e97b30190066b1517a1652062dea9bdef841272a78dd09f28f23d5e",
+    "2026-10-02": "14b59f0a56565584f631cabc8663126c5784b2b9e1669b702bc5d94e223bb174",
+    "2026-10-05": "e4b3f39dc7835daf3d7350dd11a8e6b4140ce80a808ca211196851b59e6083bb",
+    "2026-10-06": "2dac61931df4d83b705f9c2346710d2f2e8abfd8a0cd52e42653a0fe7be5fd91",
+    "2026-10-07": "602bd9b8e25cc24f100ec796d7612296fa78a037b6c0e610189aa0ba04df4db5",
+    "2026-10-08": "2e2d07ae3158764df2a9098200d3180e9652c639cac107eda3342ef271824ed6",
+    "2026-10-09": "0237f5c3a50c0a0268c7446bcf04ad0da0362db555a9bd4fb0b5c787162ddd68",
+    "2026-10-12": "dac240f06e81bf64d61bcdee4f4a4ca60947478e0117c63634f3b1cb78fe6dbc",
+    "2026-10-13": "bc0135ee619f71bdd7a97321f2a04189ad4fadd5f6e4352af8548a6b62f0f95c",
+    "2026-10-14": "1900375bade15dd42bc1b6218023fcf4df2ff9f4b2281595caadf2cedfc45e20",
+    "2026-10-15": "6705ef3de22d668166411ece4e617a146f5827d5e338edc04ea9d070ba076a82",
+    "2026-10-16": "5ff15314b3bb792daa8020f10c474ffbfe74ca5b9bb7201fc976e9c09e3d0518",
+    "2026-10-19": "cf8ff08ebb7c73c4b44bb0c50114c5f858d7ce0b34848a3734627dc9890a9c9f",
+    "2026-10-20": "98a5eba9405bf3ec33272a4301daeb90958c742073226365f0f81ef62376aad7",
+    "2026-10-21": "53a8048b0355677ae6f96ef57ddef70e0da746d151311cf2b401a57e90b155e7",
+    "2026-10-22": "0faa28d6eb6730ce89bce8d633fd766c78dbc7b8dbb4a1793d01becb3d697c9d",
+    "2026-10-23": "dd3f6f6ebaf00641898101ac268fcb0776e1cc9c271a177b71b403751ade7d16",
+    "2026-10-26": "7eb082e9e8c04ff549a0450888ed2759ccb4de2bce8fe489a3045f76cd1a52ae",
+    "2026-10-27": "f7e8f9be8eddd02773dbb93396611a7101369e9a755944f6bff9b575ccf6eaa8",
+    "2026-10-28": "421af388389428ff215a0801fe564e929cbd3b88d668032f17f39225b2dffe2d",
+    "2026-10-29": "e9236f7e7f10673f6d86b7e6a23c9089f1d4ac3b548f99d77b05cc15766ec9b1",
+    "2026-10-30": "3825dd04a261d95ba71e04bdba50bf87ecd61de9e19ccf971acb98722fda14f2",
+    "2026-11-02": "53f3c8295868dcf46e65ea8776cb365a12149ebb3ead940e00dd076aba9c2734",
+    "2026-11-03": "744e0ae9e0cf83bfd50e97eb817ace960e1f0420374457512ec878e9c7f1ceca",
+    "2026-11-04": "c494818d79fa1963bb0e70b63e0c2b10fa24986a30a7800eedea4ed2245ecaf7",
+    "2026-11-05": "3491a0aa4865ecc61d17072fb23075be2dea8bc31e66ff3210df36823ffff2ec",
+    "2026-11-06": "c1e447f1c88cab8d919d7068b7a779b1338d60593592cc8c524866aef1bb755f",
+    "2026-11-09": "5ad2d73f58ccf48ac9b691c96f727df27c6ce26264fb9c0408a357f85fbfa450",
+    "2026-11-23": "ddb41de43b39c747e875cf550f0046a8ca6e02d3ad59e2f24215fb10ba175f05",
+    "2026-11-24": "9899abf15d854af18400f6499607eaabf56a0dadc23973f3418f3c3a2ef96085"
+  }
+}

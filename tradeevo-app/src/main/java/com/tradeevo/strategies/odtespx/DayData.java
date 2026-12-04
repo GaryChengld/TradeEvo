@@ -21,9 +21,12 @@ import com.tradeevo.pricing.OptionType;
  * @param positions      the file's real trades
  * @param dataError      why the day cannot be evaluated (duplicate or out-of-order times), or null
  * @param positionsError why {@code positions} could not be read, or null; only real-time mode needs them
+ * @param candleTimes    the time of every 5-minute candle record with a readable {@code t}, in file order, including
+ *                       records left out of {@code candles} (M014 / E021: a present but incomplete 09:30 bar is not
+ *                       the same as a missing one)
  */
 record DayData(LocalDate date, List<Candle> candles, List<Point> history, Gex gex, List<RealPosition> positions,
-        String dataError, String positionsError) {
+        String dataError, String positionsError, List<LocalTime> candleTimes) {
 
     record Candle(LocalTime t, double o, double h, double l, double c, double vwap) {
     }
@@ -120,6 +123,7 @@ record DayData(LocalDate date, List<Candle> candles, List<Point> history, Gex ge
         List<String> errors = new ArrayList<>();
         JsonNode md = content.path("market_data");
         List<Candle> candles = new ArrayList<>();
+        List<LocalTime> candleTimes = new ArrayList<>();
         LocalTime previous = null;
         JsonNode rawCandles = md.path("spx").path("candles_5m");
         for (int i = 0; i < rawCandles.size(); i++) {
@@ -133,6 +137,7 @@ record DayData(LocalDate date, List<Candle> candles, List<Point> history, Gex ge
                 errors.add("candles_5m: duplicate or out-of-order t at index " + i + " (" + t + ")");
             }
             previous = t;
+            candleTimes.add(t);
             Double o = num(c, "o"), h = num(c, "h"), l = num(c, "l"), cl = num(c, "c"), vwap = num(c, "vwap");
             if (o != null && h != null && l != null && cl != null && vwap != null) {
                 candles.add(new Candle(t, o, h, l, cl, vwap));
@@ -163,7 +168,7 @@ record DayData(LocalDate date, List<Candle> candles, List<Point> history, Gex ge
         return new DayData(date, List.copyOf(candles), VixValidation.apply(history, vixLimits),
                 gex(content.get("market_summary")),
                 positions, errors.isEmpty() ? null : errors.get(0),
-                positionErrors.isEmpty() ? null : positionErrors.get(0));
+                positionErrors.isEmpty() ? null : positionErrors.get(0), List.copyOf(candleTimes));
     }
 
     private static LocalDate topLevelDate(JsonNode content) {
