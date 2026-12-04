@@ -117,7 +117,9 @@ the largest single state in the afternoon (often 30–40 % of days).
 - Q-A1 needs at least 10 resolved entries per group per period. WITH and AGAINST have at most 2 entries in development
   and 0 in reference. **Q-A1 will be INSUFFICIENT EVIDENCE** whatever the outcomes, as §9 expected.
 - Q-B can describe at most the 15 stops with a known state.
-- Q-A0 is a market-level question and does not depend on v3's entries. It gets no rows from 10:00 and 4 from 10:30.
+- Q-A0 is a market-level question and does not depend on v3's entries. Its primary UP/DOWN sample has no
+  candidate observation at 10:00. At 10:30, only 3 of the 4 days with a known state are UP or DOWN (corrected; see the
+  erratum below).
 
 ## 6. VIX / ADD anchor coverage
 
@@ -148,3 +150,12 @@ RANGE-EQUAL appears only in the reference period, once per step at 14:05–14:20
 - No change to k, the definitions, the thresholds or the steps.
 - No strategy change. v3 stays official, and M010, M011 and E020 are unchanged.
 - Low early coverage is recorded as it is. Phase 4, if approved, runs the existing definitions unchanged.
+
+## Erratum (2026-12-04, at M012's closure; approved by the user)
+
+- **Original text (§5):** "It gets no rows from 10:00 and 4 from 10:30."
+- **Correction:**
+  - At 10:00 there is no UP/DOWN candidate observation for Q-A0's primary test.
+  - At 10:30, 4 days have a known state (1 UP, 2 DOWN, 1 RANGE-EXPANSION), so only 3 are UP or DOWN candidates.
+  - The final Q-A0 counts follow the approved eligibility rules (see A027 and the scoring output).
+- **Unchanged:** the formal Q0 outputs (`q0-9c0951b.md` / `.json`) and the scoring outputs are byte-identical.

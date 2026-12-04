@@ -1,15 +1,23 @@
 # M012 — Market Structure & Trend-based Risk Diagnosis
 
-- **Status: Phase 3 (Q0 coverage) COMPLETE and accepted by the user; awaiting the user's separate approval of Phase 4**
-  (2026-12-04).
+- **Status: CLOSED — NO SIGNAL** (user, 2026-12-04). A027 is APPROVED.
+  - The structure code (`scripts/m012-structure.py`, `scripts/m012-structure-check.py`) is kept for descriptive
+    analysis only.
+  - v3 stays the official baseline. The closure starts no candidate, parameter search or rerun.
+- Phase 4 (one scoring) was DONE (2026-12-04).
+  - The scoring ran once from a clean clone of `9e07cf3`: `research/M012/score-9e07cf3.md` / `.json`, unedited.
+  - No SIGNAL. Q-A0-C, Q-A0-A, Q-VA-C and Q-VA-A are WEAK; Q-A1 is INSUFFICIENT EVIDENCE.
+  - Momentum: by the pre-specified comparison, structure could not be distinguished from 30-minute momentum.
+  - Analysis: [A027](../analyses/A027-m012-market-structure.md).
+- Phase 3 (Q0 coverage) was COMPLETE and accepted by the user, and Phase 4 was approved separately (2026-12-04).
   - The design (revision 2, `b693389`) was approved by the user on 2026-12-04, together with Phase 2.
   - Phase 2 was accepted by the user, and Phase 3 ran once at `9c0951b` (§13).
   - **Q-A1 is INSUFFICIENT EVIDENCE** at the original thresholds: Q0's coverage leaves at most 2 entries per
     alignment group per period.
   - Q-B keeps all 34 stops in its coverage record. 19 are UNKNOWN at the stop, so only 15 can be described by a known
     structure.
-  - No outcome, P&L or M/L label has been read. There is no scoring, A027, strategy or backtest; each waits for
-    separate approval.
+  - Up to Phase 3, no outcome, P&L or M/L label had been read. Outcomes were read only in the one Phase 4 scoring.
+    There is no strategy change or backtest.
   - Implementation notes and clarifications are in §12, and the Q0 record is in §13.
 - Revision 2 was a DRAFT for review. The direction and main design were approved in principle at revision 1
   (`f68b63b`).
