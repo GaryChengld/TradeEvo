@@ -199,4 +199,22 @@ class OdteSettingsTest {
                 .containsExactly("settings.priceScenario.foo: unknown setting");
         assertThat(errorsWith("priceScenario", "5")).containsExactly("settings.priceScenario: must be an object");
     }
+
+    @Test
+    void stopTriggerDefaultsToMark() {
+        assertThat(OdteSettings.parse(json("{'points':{}}")).stopTrigger()).isEqualTo(StopTrigger.MARK);
+        assertThat(OdteSettings.parse(json("{'points':{},'stopTrigger':'STRIKE_TOUCH'}")).stopTrigger())
+                .isEqualTo(StopTrigger.STRIKE_TOUCH);
+        assertThat(errorsWith("stopTrigger", "'MARK'")).isEmpty();
+        assertThat(errorsWith("stopTrigger", "'STRIKE_TOUCH'")).isEmpty();
+    }
+
+    @Test
+    void unknownStopTriggerRejected() {
+        assertThat(errorsWith("stopTrigger", "'BAR_TOUCH'"))
+                .containsExactly("settings.stopTrigger: must be MARK or STRIKE_TOUCH");
+        assertThat(errorsWith("stopTrigger", "'strike_touch'"))
+                .containsExactly("settings.stopTrigger: must be MARK or STRIKE_TOUCH");
+        assertThat(errorsWith("stopTrigger", "1")).containsExactly("settings.stopTrigger: must be MARK or STRIKE_TOUCH");
+    }
 }

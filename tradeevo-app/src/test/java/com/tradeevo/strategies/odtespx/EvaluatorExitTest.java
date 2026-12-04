@@ -156,4 +156,97 @@ class EvaluatorExitTest {
         assertThat(d.decision()).isEqualTo(Decision.HOLD);
         assertThat(d.reason()).isEqualTo("INVALID_PRICE");
     }
+
+    // ---- X1 (M011 Phase 2): stopTrigger STRIKE_TOUCH -------------------------------------------------------------
+
+    private static final String TOUCH = "{'points':{'c':6,'p':2},'stopTrigger':'STRIKE_TOUCH'}";
+    private static final TradingState HOLDING_PUT = new TradingState(
+            new TradingState.Position(SpreadDirection.BULL_PUT, 5920, 5910, 1.00, t("10:00"), 1), 1);
+
+    /** Sets one existing bar's high and low (the bar keeps its open and close). */
+    static ObjectNode withBar(ObjectNode day, String label, double high, double low) {
+        for (com.fasterxml.jackson.databind.JsonNode c : candles(day)) {
+            if (c.get("t").asText().equals(label)) {
+                ((ObjectNode) c).put("h", high).put("l", low);
+                return day;
+            }
+        }
+        throw new IllegalArgumentException("no bar " + label);
+    }
+
+    private static Decision touchExit(String settings, ObjectNode day, String at, double mark, TradingState state) {
+        return evaluator(rules("", ""), settings, mark)
+                .evaluate(MarketView.at(parse(day), t(at), OdteFixtures.settings(settings), CLOSE), state);
+    }
+
+    @Test
+    void strikeTouchStopsWithoutMarkMultiple() {
+        ObjectNode day = withBar(flatDay(), "11:00", 6080, 6000); // call: high reaches the 6080 short strike
+        Decision d = touchExit(TOUCH, day, "11:05", 1.10, HOLDING); // the bar labelled 11:00 is complete at 11:05
+        assertThat(d.decision()).isEqualTo(Decision.CLOSE);
+        assertThat(d.reason()).isEqualTo("STOP_LOSS");
+        assertThat(d.markPrice()).isEqualTo(1.10); // exits at the model mark, never at the strike
+        assertThat(touchExit(SETTINGS, day, "11:05", 1.10, HOLDING).decision()).isEqualTo(Decision.HOLD); // v3 holds
+    }
+
+    @Test
+    void touchInUncompletedBarDoesNotStop() {
+        ObjectNode day = withBar(flatDay(), "11:00", 6080, 6000);
+        assertThat(touchExit(TOUCH, day, "11:00", 1.10, HOLDING).decision()).isEqualTo(Decision.HOLD);
+        assertThat(touchExit(TOUCH, day, "11:04", 1.10, HOLDING).decision()).isEqualTo(Decision.HOLD);
+    }
+
+    @Test
+    void strikeTouchIgnoresMarkStopWithoutTouch() {
+        ObjectNode day = withBar(flatDay(), "11:00", 6079.99, 6000);
+        Decision d = touchExit(TOUCH, day, "12:00", 2.50, HOLDING); // v3 would stop at 2.50 >= 2 x 1.00
+        assertThat(d.decision()).isEqualTo(Decision.HOLD);
+        assertThat(touchExit(SETTINGS, day, "12:00", 2.50, HOLDING).reason()).isEqualTo("STOP_LOSS");
+    }
+
+    @Test
+    void touchBeforeEntryDoesNotStop() {
+        ObjectNode day = withBar(flatDay(), "09:55", 6080, 6000); // complete at 10:00, the entry step: before entry
+        assertThat(touchExit(TOUCH, day, "12:00", 1.10, HOLDING).decision()).isEqualTo(Decision.HOLD);
+        ObjectNode atEntry = withBar(flatDay(), "10:00", 6080, 6000); // the first bar after the entry
+        assertThat(touchExit(TOUCH, atEntry, "10:05", 1.10, HOLDING).reason()).isEqualTo("STOP_LOSS");
+    }
+
+    @Test
+    void putTouchUsesTheLow() {
+        assertThat(touchExit(TOUCH, withBar(flatDay(), "11:00", 6000, 5920), "11:05", 1.10, HOLDING_PUT).reason())
+                .isEqualTo("STOP_LOSS");
+        assertThat(touchExit(TOUCH, withBar(flatDay(), "11:00", 6000, 5920.01), "11:05", 1.10, HOLDING_PUT)
+                .decision()).isEqualTo(Decision.HOLD);
+        assertThat(touchExit(TOUCH, withBar(flatDay(), "11:00", 6080, 5990), "11:05", 1.10, HOLDING_PUT)
+                .decision()).isEqualTo(Decision.HOLD); // a call-side touch does not stop a put
+    }
+
+    @Test
+    void strikeTouchComesBeforeTakeProfit() {
+        // the rule order is unchanged: a stop condition is checked before take-profit at the same evaluation
+        Decision d = touchExit(TOUCH, withBar(flatDay(), "11:00", 6080, 6000), "11:05", 0.20, HOLDING);
+        assertThat(d.reason()).isEqualTo("STOP_LOSS");
+    }
+
+    @Test
+    void timeLateStillComesFirst() {
+        Decision d = touchExit(TOUCH, withBar(flatDay(), "15:40", 6080, 6000), "15:50", 1.10, HOLDING);
+        assertThat(d.reason()).isEqualTo("TIME");
+    }
+
+    @Test
+    void touchWaitsForTheFirstValidMark() {
+        ObjectNode day = withBar(flatDay(), "11:00", 6080, 6000);
+        Decision unpriced = touchExit(TOUCH, day, "11:05", Double.NaN, HOLDING);
+        assertThat(unpriced.decision()).isEqualTo(Decision.HOLD);
+        assertThat(unpriced.reason()).isEqualTo("INVALID_PRICE");
+        assertThat(touchExit(TOUCH, day, "11:10", 1.10, HOLDING).reason()).isEqualTo("STOP_LOSS"); // still touched
+    }
+
+    @Test
+    void invalidBarDoesNotTouch() {
+        ObjectNode day = withBar(flatDay(), "11:00", 6080, 6100); // low above high: not a valid bar
+        assertThat(touchExit(TOUCH, day, "11:05", 1.10, HOLDING).decision()).isEqualTo(Decision.HOLD);
+    }
 }

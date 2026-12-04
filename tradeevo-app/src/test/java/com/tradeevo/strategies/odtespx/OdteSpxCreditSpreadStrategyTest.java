@@ -370,6 +370,22 @@ class OdteSpxCreditSpreadStrategyTest {
     }
 
     @Test
+    void assumptionsRecordTheStopTriggerOnlyWhenNotMark() {
+        List<DataFile> files = List.of(new DataFile(LocalDate.of(2026, 4, 2), flatDay()));
+        JsonNode plain = ENGINE.run(withScenario(example(null, false), null), files, RunMode.BACKTEST,
+                LocalDate.of(2026, 4, 2), LocalDate.of(2026, 4, 2)).manifest().assumptions();
+        StrategyConfig base = withScenario(example(null, false), null);
+        ObjectNode settings = ((ObjectNode) base.settingsOrEmpty()).deepCopy();
+        settings.put("stopTrigger", "STRIKE_TOUCH");
+        RunRecord r = ENGINE.run(new StrategyConfig(base.id(), null, base.description(), base.strategyClass(),
+                base.dataset(), settings, base.rules()), files, RunMode.BACKTEST, LocalDate.of(2026, 4, 2),
+                LocalDate.of(2026, 4, 2));
+        assertThat(r.status()).as(r.error()).isEqualTo(RunStatus.COMPLETED);
+        assertThat(plain.has("stopTrigger")).isFalse();
+        assertThat(r.manifest().assumptions().get("stopTrigger").asText()).isEqualTo("STRIKE_TOUCH");
+    }
+
+    @Test
     void evaluationRejectsPriceScenario() {
         RunRecord r = ENGINE.run(withScenario(example("11:30", false),
                 "{'entryMultiplier':0.6,'markMultiplier':1.2}"), List.of(new DataFile(null, flatDay())),

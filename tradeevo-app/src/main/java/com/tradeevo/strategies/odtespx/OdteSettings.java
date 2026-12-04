@@ -23,6 +23,7 @@ import com.fasterxml.jackson.databind.JsonNode;
  * @param priceScenario backtest-only pricing sensitivity (E004); null for none
  * @param entryConfirmationSteps consecutive eligible steps needed to open (E009); 1 is no confirmation
  * @param entryConfirmationPreWindow whether the step before entryStart counts as a first confirmation (E009)
+ * @param stopTrigger what triggers the stop-loss (M011 X1); MARK by default
  */
 public record OdteSettings(
         LocalTime entryStart, LocalTime entryEnd, LocalTime exitBy, int stepMinutes, int maxEntriesPerDay,
@@ -31,7 +32,7 @@ public record OdteSettings(
         double commission, int maxSpxAgeMinutes, int maxVixAgeMinutes, int maxAddAgeMinutes, double vixMin,
         double vixMax, double maxVixStepChange, boolean trace, Map<String, Integer> points, JsonNode pricing,
         LocalTime asOf, PriceScenario priceScenario, int entryConfirmationSteps,
-        boolean entryConfirmationPreWindow) {
+        boolean entryConfirmationPreWindow, StopTrigger stopTrigger) {
 
     static final DateTimeFormatter HH_MM = DateTimeFormatter.ofPattern("HH:mm");
     /** One regular session, 09:30 to 16:00; a longer step would skip the whole day. */
@@ -42,7 +43,7 @@ public record OdteSettings(
             "maxEntriesPerDay", "scoreThreshold", "shortDelta", "width", "strikeStep", "minCredit", "enforceMinCredit",
             "takeProfitFraction", "stopLossMultiple", "slippage", "commission", "maxSpxAgeMinutes", "maxVixAgeMinutes",
             "maxAddAgeMinutes", "vixMin", "vixMax", "maxVixStepChange", "trace", "points", "pricing", "asOf",
-            "priceScenario", "entryConfirmationSteps", "entryConfirmationPreWindow");
+            "priceScenario", "entryConfirmationSteps", "entryConfirmationPreWindow", "stopTrigger");
 
     public OdteSettings {
         points = Collections.unmodifiableMap(new LinkedHashMap<>(points));
@@ -70,7 +71,8 @@ public record OdteSettings(
                 s.hasNonNull("asOf") ? LocalTime.parse(s.get("asOf").asText(), HH_MM) : null,
                 s.hasNonNull("priceScenario") ? new PriceScenario(s.get("priceScenario").get("entryMultiplier")
                         .doubleValue(), s.get("priceScenario").get("markMultiplier").doubleValue()) : null,
-                s.path("entryConfirmationSteps").asInt(1), s.path("entryConfirmationPreWindow").asBoolean(false));
+                s.path("entryConfirmationSteps").asInt(1), s.path("entryConfirmationPreWindow").asBoolean(false),
+                s.hasNonNull("stopTrigger") ? StopTrigger.valueOf(s.get("stopTrigger").asText()) : StopTrigger.MARK);
     }
 
     /** The VIX validation limits (E001). */
@@ -175,6 +177,7 @@ public record OdteSettings(
         }
         checkPriceScenario(s.get("priceScenario"), errors);
         checkConfirmation(s, errors);
+        checkStopTrigger(s.get("stopTrigger"), errors);
         return errors;
     }
 
@@ -197,6 +200,15 @@ public record OdteSettings(
             } else if (pre.booleanValue() && n <= 1) {
                 errors.add("settings.entryConfirmationPreWindow: only allowed with entryConfirmationSteps > 1");
             }
+        }
+    }
+
+    private static void checkStopTrigger(JsonNode v, List<String> errors) {
+        if (v == null || v.isNull()) {
+            return;
+        }
+        if (!v.isTextual() || !(v.asText().equals("MARK") || v.asText().equals("STRIKE_TOUCH"))) {
+            errors.add("settings.stopTrigger: must be MARK or STRIKE_TOUCH");
         }
     }
 

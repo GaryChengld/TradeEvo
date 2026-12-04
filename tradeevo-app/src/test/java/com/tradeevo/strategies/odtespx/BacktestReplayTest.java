@@ -683,4 +683,79 @@ class BacktestReplayTest {
         assertThat(pre.coverage().toJson().at("/facts/vixChange15mPct/eligibleEntry/total").asInt()).isEqualTo(1);
         assertThat(pre.coverage().toJson().at("/facts/vixChange15mPct/actualEntry/total").asInt()).isEqualTo(1);
     }
+
+    // ---- X1 (M011 Phase 2): stopTrigger STRIKE_TOUCH in the replay ---------------------------------------------
+
+    private static final String TOUCH = "{'points':{'c':6,'p':2},'stopTrigger':'STRIKE_TOUCH'}";
+
+    private static String touchScenario(double a, double b) {
+        return "{'points':{'c':6,'p':2},'stopTrigger':'STRIKE_TOUCH','priceScenario':{'entryMultiplier':" + a
+                + ",'markMultiplier':" + b + "}}";
+    }
+
+    /** A flat day whose bar labelled {@code label} reaches {@code strike} from below (a call-side touch). */
+    private static com.fasterxml.jackson.databind.node.ObjectNode touchedAt(String label, double strike) {
+        return EvaluatorExitTest.withBar(flatDay(), label, strike, 6000);
+    }
+
+    @Test
+    void strikeTouchStopsAtTheModelMarkPlusSlippage() {
+        Trade base = replay(OPENS, now -> 1.00).replay(parse(flatDay())).trades().get(0);
+        Trade x1 = replay(TOUCH, now -> 1.00).replay(parse(touchedAt("11:00", base.shortStrike()))).trades().get(0);
+        assertThat(x1.entryTime()).isEqualTo(base.entryTime());
+        assertThat(x1.side()).isEqualTo(base.side());
+        assertThat(x1.shortStrike()).isEqualTo(base.shortStrike());
+        assertThat(x1.entryFill()).isEqualTo(base.entryFill());
+        assertThat(x1.exitReason()).isEqualTo("STOP_LOSS");
+        assertThat(x1.exitTime()).isEqualTo(t("11:05")); // the first step at which the 11:00 bar is complete
+        assertThat(x1.exitFill()).isCloseTo(1.05, within(1e-12)); // the mark at 11:05 plus slippage
+        assertThat(x1.netPnl()).isCloseTo(-10.0, within(1e-9));
+    }
+
+    @Test
+    void strikeTouchIgnoresTheMarkStopInTheReplay() {
+        java.util.function.Function<LocalTime, Double> doubles = now -> now.isBefore(t("11:00")) ? 1.00 : 2.50;
+        assertThat(replay(OPENS, doubles).replay(parse(flatDay())).trades().get(0).exitReason()).isEqualTo("STOP_LOSS");
+        Trade x1 = replay(TOUCH, doubles).replay(parse(flatDay())).trades().get(0);
+        assertThat(x1.exitReason()).isEqualTo("TIME");
+    }
+
+    @Test
+    void crossScenarioTakeProfitThenTouch() {
+        // Same day, two cells. The mark falls to 0.35 at 10:30. Cell 1.0-0.6 takes profit there (0.6 x 0.35 = 0.21
+        // <= 0.25 x 0.95); cell 1-1 does not (0.35 > 0.2375), stays open and is stopped by the 11:00 bar's touch.
+        java.util.function.Function<LocalTime, Double> price = now -> now.isBefore(t("10:30")) ? 1.00 : 0.35;
+        Trade base = replay(OPENS, price).replay(parse(flatDay())).trades().get(0);
+        com.fasterxml.jackson.databind.node.ObjectNode day = touchedAt("11:00", base.shortStrike());
+        Trade tp = replay(touchScenario(1.0, 0.6), price).replay(parse(day)).trades().get(0);
+        Trade stopped = replay(touchScenario(1.0, 1.0), price).replay(parse(day)).trades().get(0);
+        assertThat(tp.entryTime()).isEqualTo(stopped.entryTime());
+        assertThat(tp.shortStrike()).isEqualTo(stopped.shortStrike());
+        assertThat(tp.exitReason()).isEqualTo("TAKE_PROFIT");
+        assertThat(tp.exitTime()).isEqualTo(t("10:30"));
+        assertThat(stopped.exitReason()).isEqualTo("STOP_LOSS");
+        assertThat(stopped.exitTime()).isEqualTo(t("11:05"));
+        assertThat(stopped.exitFill()).isCloseTo(0.40, within(1e-12));
+    }
+
+    @Test
+    void explicitMarkTriggerEqualsTheDefault() {
+        java.util.function.Function<LocalTime, Double> price = now -> now.isBefore(t("11:00")) ? 1.00 : 1.90;
+        Trade v3 = replay(OPENS, price).replay(parse(flatDay())).trades().get(0);
+        Trade mark = replay("{'points':{'c':6,'p':2},'stopTrigger':'MARK'}", price).replay(parse(flatDay()))
+                .trades().get(0);
+        assertThat(mark).isEqualTo(v3);
+    }
+
+    @Test
+    void touchHeldForInvalidMarksBecomesTimeLateAfterExitBy() {
+        // The 15:30 bar touches (visible at 15:35); the mark is invalid at 15:35, 15:40 and 15:45, valid at 15:50.
+        // After exitBy the time exit comes first, so the trade leaves as TIME_LATE, not STOP_LOSS.
+        Trade base = replay(OPENS, now -> 1.00).replay(parse(flatDay())).trades().get(0);
+        java.util.function.Function<LocalTime, Double> price = now -> !now.isBefore(t("15:35")) && !now.isAfter(t("15:45"))
+                ? Double.NaN : 1.00;
+        Trade x1 = replay(TOUCH, price).replay(parse(touchedAt("15:30", base.shortStrike()))).trades().get(0);
+        assertThat(x1.exitReason()).isEqualTo("TIME_LATE");
+        assertThat(x1.exitTime()).isEqualTo(t("15:50"));
+    }
 }

@@ -166,7 +166,7 @@ final class Evaluator {
         String reason = null;
         if (view.time().isAfter(s.exitBy())) {
             reason = "TIME";
-        } else if (mark >= p.entryCredit() * s.stopLossMultiple()) {
+        } else if (stopHit(view, p, mark)) {
             reason = "STOP_LOSS";
         } else if (mark <= p.entryCredit() * s.takeProfitFraction()) {
             reason = "TAKE_PROFIT";
@@ -177,6 +177,33 @@ final class Evaluator {
         }
         return ctx.decision(reason != null ? Decision.CLOSE : Decision.HOLD, p.direction(), null, reason, List.of(),
                 mark);
+    }
+
+    /**
+     * The stop condition, in the same place of the exit order for both triggers. {@link StopTrigger#MARK} (v3): the
+     * mark reaches stopLossMultiple times the entry credit. {@link StopTrigger#STRIKE_TOUCH} (M011 X1): a valid bar
+     * completed since entry reached the short strike. Only bars visible at T count (labels at or before T - 5), and
+     * only bars labelled at or after the entry time, so the bar that completed at the entry step is before entry.
+     * The exit is priced at this evaluation's mark like every other exit, never at the strike.
+     */
+    private boolean stopHit(MarketView view, TradingState.Position p, double mark) {
+        if (s.stopTrigger() == StopTrigger.MARK) {
+            return mark >= p.entryCredit() * s.stopLossMultiple();
+        }
+        return strikeTouched(view.usableCandles(), p);
+    }
+
+    static boolean strikeTouched(List<DayData.Candle> visible, TradingState.Position p) {
+        boolean call = p.direction() == SpreadDirection.BEAR_CALL;
+        for (DayData.Candle c : visible) {
+            if (c.t().isBefore(p.entryTime()) || !DiagnosticFacts.validBar(c)) {
+                continue;
+            }
+            if (call ? c.h() >= p.shortStrike() : c.l() <= p.shortStrike()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

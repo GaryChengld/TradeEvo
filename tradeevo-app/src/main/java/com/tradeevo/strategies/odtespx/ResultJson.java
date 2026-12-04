@@ -68,6 +68,12 @@ final class ResultJson {
             scenario.put("entryMultiplier", s.priceScenario().entryMultiplier());
             scenario.put("markMultiplier", s.priceScenario().markMultiplier());
         }
+        if (s.stopTrigger() != StopTrigger.MARK) { // M011 X1; v3 manifests stay as they were
+            a.put("stopTrigger", s.stopTrigger().name());
+            a.put("stopTriggerRule", "a valid bar labelled at or after the entry time and at or before T - 5min "
+                    + "reached the short strike (call: high >= short; put: low <= short); exit at the mark of that "
+                    + "evaluation plus slippage");
+        }
         a.put("prices", "model estimates, not real fills");
         a.put("deltas", "Black-Scholes delta with the pricing model's sigma");
         a.put("slippage", s.slippage());
