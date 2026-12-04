@@ -263,3 +263,17 @@ Short, durable lessons from the research. Each one names where it came from.
   (X2 not run), 8 runs, approved X1 definition, pricing model and criteria unchanged, exploratory only; pricing
   credibility is the first open problem but the model is not changed and E020 is not blocked; M010 is DRAFT /
   DEFERRED; forward data collection, the seal arrangement and the A021/A022 protocol are unchanged. (A025)
+- **A later stop trades many small losses for a few large ones.** E020 waited for the short strike instead of the
+  2 x credit mark: the 22 M stops became take-profits (+2689.55 in the base cell), but the 12 L stops exited at the
+  strike for -365.36 on average instead of -102.50, and the net was -131.88. Judge an exit change by the trades it
+  makes worse, not only by the stops it removes. (A026)
+- **An after-the-fact label is a diagnosis, not a decision input.** M (no strike touch later that day) is known only
+  after the close; it does not show that a stop was unreasonable when taken, and at that moment an M stop and an L
+  stop look alike to the mark rule. (A026)
+- **A favourable pricing cell is not evidence for a rule.** E020 gained only in cell 0.6-1.0, where low entry prices
+  against higher marks make v3's mark stop fire most often; elsewhere it lost. Drawdown also did not move the same
+  way everywhere (lower in 0.6-1.0's reference and whole period). (A026)
+- **Research state after M011 (user, 2026-12-04):** A025 and A026 APPROVED; E020 REJECTED (NO-GO), not frozen, its
+  implementation and original results kept as the record; M011 complete and closed; X1's touch distance, a stop
+  buffer and the stop multiple are not tuned on the opened 146 days; v3 stays official; the pricing model, M010
+  (DEFERRED), the seal and the A021/A022 protocol are unchanged. (A026)

@@ -7,9 +7,26 @@ The full tables are in [experiments/E020/result-8d8d083.md](../experiments/E020/
 - The design is [research/M011-v3-improvement-priorities.md](../research/M011-v3-improvement-priorities.md) (revision
   2, §6.1, §6.3 and §6.4). The registration is [experiments/E020/README.md](../experiments/E020/README.md).
 
-**Status: DRAFT / PENDING REVIEW** (2026-12-04). E020 is recorded as NO ADVANTAGE, pending the user's final
-decision. Nothing here decides whether E020 is adopted. v3 stays the official baseline. M011 stays open, and the
-next research direction is not decided.
+**Human decision: APPROVED — E020 REJECTED (NO-GO), v3 retained** (user, 2026-12-04).
+- The overall diagnosis and the NO ADVANTAGE classification are approved. A025 stays APPROVED.
+- E020 is not adopted and not frozen. Its implementation (`stopTrigger`) and the original result files stay as the
+  research record. The result files are unchanged.
+- M011 is complete and closed.
+- X1's touch distance, a stop buffer and the stop multiple are not tuned on the opened 146 days.
+
+**Revision 1 (2026-12-04), after the user's review.** Three clarifications; the results, the classification and the
+decision are unchanged:
+1. **Drawdown did not worsen everywhere.** In cell 0.6-1.0, E020's max drawdown is lower than v3's in the reference
+   period (601.49 against 890.16) and over the whole period (3481.76 against 3632.35). It is higher only in that
+   cell's development period (3394.14 against 2807.69). Drawdown is higher in every period of the other three cells.
+   §2, §9 and §11 are worded accordingly. The worst trade, the worst-5 sum, the mean loss and the exposure are worse
+   in every cell and period.
+2. **M is an after-the-fact label.** A stop is M when the short strike was not touched later that day, which is
+   known only after the close. The M result does not show that v3's stop was unreasonable when it was taken. With
+   the information available at the time, an M stop and an L stop looked alike to the mark rule.
+3. **"v3's winners were not affected" is an observation of this run, not a general property.** On these data, no
+   winner had a strike touch before its exit. With other data, prices or exits, a strike-touch stop could hit a
+   trade that v3 closes at a profit.
 
 ## 1. Metadata
 
@@ -73,7 +90,9 @@ Answers to the user's three questions:
    - The base cell is negative in development (−295.45) and positive in the reference (+163.57).
    - 0.6-0.6 and 1.0-0.6 are negative in both periods.
    - All eight 95 % intervals include zero.
-3. **Is it paid for with more tail risk, holding time and drawdown? Yes, in every cell.** In the base cell:
+3. **Is it paid for with more tail risk, holding time and drawdown? Tail risk, mean loss and exposure: yes, in every
+   cell and period. Drawdown: in most cells, not all.** It is lower in cell 0.6-1.0's reference period and whole
+   period (Revision 1, item 1). In the base cell:
 
    | | v3 | E020 |
    |---|---|---|
@@ -155,8 +174,8 @@ The 12 L trades are v3 stops whose strike was touched after v3's stop.
 
 **None were affected in any cell.** In the base cell, all 77 winners are unchanged, with the same exit, fill and net.
 - There were no new stops and no earlier stops.
-- No winner had a touch before its exit, which follows from the rule: a touch puts the mark far above 2 × credit, so
-  v3 would already have stopped.
+- No winner had a touch before its exit. On these data, a touch came with a mark far above 2 × credit, so v3 had
+  already stopped. This is an observation of this run, not a general property (Revision 1, item 3).
 
 ### 5.4 The worst five trades (base cell, combined)
 
@@ -205,8 +224,9 @@ The per-trade list is in the result `.md` for the base cell and in the `.json` f
 ## 9. Diagnosis
 
 1. **X1 removes the M losses, as A025 expected.**
-   - It turns 22 unneeded stops into take-profits in the base cell.
-   - It leaves v3's winners untouched.
+   - It turns the 22 M stops into take-profits in the base cell. M is an after-the-fact label. It does not show that
+     these stops were unreasonable when they were taken (Revision 1, item 2).
+   - It left v3's winners untouched in this run.
 2. **X1 turns small L stops into large tail losses. This is what A025 §3.3 warned about.**
    - When the short strike is reached, the spread is close to at-the-money. The loss at that point averages 3.6
      times v3's loss at its 2 × credit stop (−365.36 against −102.50).
@@ -219,6 +239,8 @@ The per-trade list is in the result `.md` for the base cell and in the `.json` f
 4. **The tail cost appears in every cell and both periods.**
    - The worst trade, the worst-5 sum, the mean loss and the exposure are worse everywhere.
    - The base cell's drawdown roughly doubles in both periods.
+   - Max drawdown is not worse everywhere: it is lower in cell 0.6-1.0's reference period and whole period (Revision
+     1, item 1).
 
 ## 10. Known limits
 
@@ -231,8 +253,9 @@ The per-trade list is in the result `.md` for the base cell and in the `.json` f
 
 ## 11. Next step (options, the user decides)
 
-- **Assessment: E020 shows NO ADVANTAGE.** It does not improve profitability consistently, and it adds tail risk,
-  drawdown and exposure in every cell. v3 remains the official baseline.
+- **Assessment: E020 shows NO ADVANTAGE.** It does not improve profitability consistently. It adds tail risk and
+  exposure in every cell, and drawdown in every cell except 0.6-1.0's reference and whole period. v3 remains the
+  official baseline.
 - **Options:**
   1. **Close X1 (E020 not adopted).** Record it in `lessons-learned.md`: on these data, a mark stop that is sometimes
      unnecessary is cheaper than waiting for the strike.

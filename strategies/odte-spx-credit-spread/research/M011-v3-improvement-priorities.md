@@ -7,7 +7,8 @@
   - The §6.1 X1 definition, the pricing model and the §6.4 criteria are used unchanged. The results are exploratory.
   - The extra reporting items are listed in A025 §7.
   - The design text below is unchanged.
-- **Status: revision 2** (2026-12-03). The user approved the two-phase structure with the corrections below, and
+- **Status: COMPLETED and CLOSED** (user, 2026-12-04). Phase 1: A025 APPROVED. Phase 2: E020 / X1, NO ADVANTAGE, REJECTED (NO-GO), A026 APPROVED. X1 is not tuned on the opened 146 days.
+- **Revision 2** (2026-12-03). The user approved the two-phase structure with the corrections below, and
   authorized Phase 1 Tasks 1–7 in this session, followed by one independent final review. Before the opened data
   is scored, the formal run list is sent for review. Phase 2 starts only after A025 and the experiment registration
   are approved. M010 revision 1 is unchanged; its registration order is decided after the Phase 1 result.
