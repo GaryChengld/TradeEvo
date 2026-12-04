@@ -35,3 +35,19 @@ Append meaningful research and development activity chronologically. Include dat
 - Commit and run references — Pipeline 5d6ffbbe457cde2bc5217f927abc0edc5bdd6960, run 20261204T165424Z-0838c836e1.
 - Limitations — Six later files remained outside the batch under the existing Track A seal.
 - Next action — Await separate instructions for holdout scope or Phase 2.
+
+## 2026-12-04 12:49 EST
+
+- Related study — odte-spx-credit-spread/MR002.
+- Activity — Audited existing generated MR001 timestamps and replayed approved sessions under the 13:00 and 14:00 deadlines. Reused the committed production option pricer and original scenario definitions.
+- Validation — Representative replay reproduced the stored uncapped events. All 23 Track B tests passed, and a one-day aggregation and chart smoke test passed.
+- Files — [MR002 work](studies/MR002-morning-opportunity-analysis/README.md), [configuration](config/morning-opportunities.json), [timestamp audit](studies/MR002-morning-opportunity-analysis/timestamp-audit.md), and the new strategy-local code and tests.
+- Replay — 20261204T174926Z-c13838f08a.
+
+## 2026-12-04 — Morning analysis results
+
+- Related study — odte-spx-credit-spread/MR002.
+- Activity — Completed descriptive aggregation, 11 diagnostic charts, and comparisons under the existing pricing scenarios.
+- Validation — All 148 opened profiles reconciled. The full-day favorable and robust counts matched MR001. All 42,420 replayed baseline path prefixes matched the archived source. Selection intervals, deadline clocks and SVG structure passed checks.
+- References — Implementation 06e65691fa5fc0c026dcd7b296fb5b451283058f, replay 20261204T174926Z-c13838f08a, analysis 20261204T175743Z-d9af05a5a6, [report](studies/MR002-morning-opportunity-analysis/report.md).
+- Next action — Await separate research instructions.

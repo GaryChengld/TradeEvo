@@ -2,11 +2,11 @@
 
 | Question | State |
 | --- | --- |
-| What is complete? | [MR001](studies/MR001-opportunity-discovery/README.md) implementation, synthetic and representative-day validation, and the opened-scope batch. The run produced 148 profiles, including 145 analyzable and three unassessable sessions. |
-| What is active? | No active execution. Run `20261204T165424Z-0838c836e1` is preserved outside Git. |
-| What was approved? | Phase 1 opportunity discovery, implementation, exploratory runs on the approved scope, and Track B Git delivery. |
-| What remains open? | Six post-November 24 archive files remain under Track A's seal. The Phase 1 batch did not value those dates. Real quotes, strike listing history, and opening/Gamma coverage remain limitations. |
-| What is the next authorized task? | Await separate instructions on scope or Phase 2. |
-| What restrictions apply? | Keep project writes in Track B. Read permitted inputs only and retain generated outputs externally. Signal design, formal validation, and Track A integration require separate instructions. |
+| What is complete? | MR001 opened-scope discovery and [MR002 morning opportunity analysis](studies/MR002-morning-opportunity-analysis/report.md), including timestamp audit, capped exits, risk comparisons and charts. |
+| Which inputs were used? | The generated opened MR001 outputs through 2026-11-24. The raw archive and sealed sessions were outside MR002's inputs. |
+| What is active? | No active execution. MR002 replay 20261204T174926Z-c13838f08a and analysis 20261204T175743Z-d9af05a5a6 are preserved externally. |
+| What remains open? | Whether morning opportunities can be recognized using entry-time observations and supported with executable option quotes. The Track A seal remains in force. |
+| What is the next authorized task? | Await separate instructions. |
+| What restrictions apply? | Keep project writes in Track B. Keep generated outputs externally. Signal design, formal validation, and Track A integration require separate instructions. |
 
-See the [Phase 1 report](studies/MR001-opportunity-discovery/report.md), [validation](studies/MR001-opportunity-discovery/validation.md), and [strategy instructions](AGENTS.md).
+See the [MR002 report](studies/MR002-morning-opportunity-analysis/report.md), [timestamp audit](studies/MR002-morning-opportunity-analysis/timestamp-audit.md), and [strategy instructions](AGENTS.md).

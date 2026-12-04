@@ -16,3 +16,10 @@ Record durable lessons from authorized work. Link each substantive research less
 - Lesson — Read the study's data-access decisions before schema discovery. Date-filter archives before loading any file. Keep source bar time, completed bar time, and indicator capture separate, and mark partial opening ranges explicitly.
 - Supporting evidence — [Inventory](studies/MR001-opportunity-discovery/data-inventory.md), [design](studies/MR001-opportunity-discovery/design.md), and [validation scope note](studies/MR001-opportunity-discovery/validation.md).
 - Limits — The archived indicator labels establish approximate capture timing. They cannot establish a re-created tick-by-tick order of events.
+
+## 2026-12-04 — Time-of-day coverage and liquidation clocks
+
+- Context — MR002 morning timing, opportunity breadth and risk.
+- Lesson — Count unique dates separately from configuration-specific windows. For capped exits, select an observable mark before the stated deadline and leave a missing mark unassessable. Compare both dollar and credit-normalized risks when entry credit and common holding durations differ by time.
+- Evidence — [MR002 report](studies/MR002-morning-opportunity-analysis/report.md) and [timestamp audit](studies/MR002-morning-opportunity-analysis/timestamp-audit.md).
+- Limits — The historical spread prices and risk shocks are model estimates built on sampled observations.

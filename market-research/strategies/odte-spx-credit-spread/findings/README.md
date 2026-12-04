@@ -3,3 +3,5 @@
 [MR001](../studies/MR001-opportunity-discovery/report.md) reports modeled opportunity windows on the opened SPX archive. Window prevalence was highest in later time bins, and the conservative price-and-cost case sharply reduced favorable candidate counts. The findings are exploratory and carry timing, missing-data, quote, and execution limitations. The [validation record](../studies/MR001-opportunity-discovery/validation.md) and [data inventory](../studies/MR001-opportunity-discovery/data-inventory.md) provide coverage and checks.
 
 The [Track A reference index](track-a-references.md) points to committed source material. Controlled cross-track publications are tracked in the [publication area](../published/README.md).
+
+[MR002](../studies/MR002-morning-opportunity-analysis/report.md) found robust fixed-policy morning opportunities on 143 of 145 analyzable dates, including with a 13:00 exit deadline. Morning pooled dollar MAE was greater, while adverse-shock sensitivity was higher after 14:00. The report separates date coverage, candidate robustness, and retrospective selection. Predictive value and executable pricing remain untested.
