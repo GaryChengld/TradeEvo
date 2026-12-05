@@ -1,0 +1,13 @@
+{
+  "stage": "causal_feature_freeze",
+  "run_id": "20261205T203439Z-bd8fd4237b",
+  "reproduction_run_id": "20261205T203456Z-dc539db8c9",
+  "manifest_sha256": "fa90d704a3d7dea87efa9e89e471b02756bf305a619d026c5c3daebb0e095d45",
+  "outputs_sha256": {
+    "features.jsonl.gz": "a10c724e8dd7cbfeb85d4fea810bdecb0ed249e336083dfa43d6ed3655a3fb4f",
+    "pre-entry-paths.jsonl.gz": "8e6c9dcd69c7f8bba81cf6bec245c3bc0432121f829e074d665c2b626f4b0797",
+    "observed-forward-paths.jsonl.gz": "ac7628da702e438e5f0056bf66363091df8160c41c6f6ac1f7cf34bac773b703",
+    "atlas-observations.jsonl.gz": "2ce30de5225b7234988c509f89d1fb56037406694af1f7954d0f4231f992a05e",
+    "feature-coverage.json": "e4016ea11600d2cf628e4a619e7f28238151d5724e6cab8f7fd3ab2b76a4e6a1"
+  }
+}
