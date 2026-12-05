@@ -1,0 +1,21 @@
+{
+    "stage":  "market_only",
+    "run_id":  "20261205T163844Z-75faf2860b",
+    "manifest_sha256":  "2186675602b0ff5b953178b9f581cb2747ef18fc411346f15f2741c11394c1d8",
+    "reproduction_run_id":  "20261205T163854Z-4c9f96e05b",
+    "outputs_sha256":  {
+                           "market-summary.json":  "039ce8a382977a62f07a92479ef6b54207bf81e5df0327d89e715c494d4dd995",
+                           "opening-coverage.json":  "4015df91f007e886c1e876ac87767e1031bf086e637e872924fa785779387ebe",
+                           "market-primary.json":  "113f3e773f74354e19d3a50b09e8c42d0c80cb83f25af0f8926a9b649855ca22",
+                           "market-comparisons.json":  "f5fe751fd1de8d7c2364adb3cc4c87bb888d61f0e21b6540fa508fb87e4d639f",
+                           "episode-summary.json":  "854d40a146520b1ef0a7526d6a33f798ddd451fda91f2722d21dd15d80b7d066",
+                           "breakout-context.json":  "876a8723a36b7a610253a4534bfa768cf5e6774a3b35cc8d96a33b92a6b076b6",
+                           "retest-subtypes.json":  "0dfcbc131f24f56067adb39ae588fcd6d0f5bb8ff7f927c432365eebe67efc49",
+                           "case-selection.json":  "aec6e4845037f8494f8496c978392fa0a7d83b08800e2bd356c88d4d0d808fbb",
+                           "market-features.jsonl.gz":  "d352d7486110806f17e3cea8cbeb13691b7950204e863813bae9901408df6439",
+                           "market-paths.jsonl.gz":  "ac7628da702e438e5f0056bf66363091df8160c41c6f6ac1f7cf34bac773b703",
+                           "market-observations.jsonl.gz":  "1d7675cbc954a92b5a82374aa1b731b67560c27e546fd41ce88b92603955b4a8",
+                           "event-episodes.jsonl.gz":  "9cee9415c1d152e6ab79cfaaf8658ec0ed5193a6477434bde885f124a5f60a9f",
+                           "market-matches.jsonl.gz":  "23af952de23f7c31f2f8bd653940558224ea9e2a535eb30ebd37d5edf4b2b74d"
+                       }
+}
