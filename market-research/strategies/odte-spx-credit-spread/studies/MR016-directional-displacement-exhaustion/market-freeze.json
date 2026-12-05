@@ -1,0 +1,21 @@
+{
+  "stage": "market_only",
+  "run_id": "20261205T215815Z-0c44bc3e5c",
+  "reproduction_run_id": "20261205T220155Z-adbd5fa816",
+  "manifest_sha256": "517c7115d690c2f23b6523daa44e83313229300269eeaf392196fd38d63f249c",
+  "outputs_sha256": {
+    "market-primary.json": "279ce1ec338ea52d6a8c36bcaa3e99f3c9f57ddd3a84c147a2daa83b06d58e79",
+    "market-secondary.json": "dfcde546aa9a87a0eb8dd73ab5fb7abc34a2b24dd1be8eac2882fec671e7aece",
+    "market-bins.json": "8be4ee23dbcaa6a65c22ac75356fd81f8c04b94e5fc511fc9c58f8ad34489fe9",
+    "market-states.json": "48de870ed3cc77f9760ee5826b268cd7c2189492e86d370eb8bae0ce87aada03",
+    "market-cases.json": "3bf55da401539fac81d3bdd674a19ff20a6bc2c9e4dc69661b0a6a64a1156806",
+    "market-path-coverage.json": "354db8dd0dca61e7b6689aba595dd7f50e375130ae987591c4b0ba46547d7a30",
+    "market-continuous.json": "e817118838a96ea69f7cde0d71fe0474b3ea72073672764aeb7feb11ae3e57ff",
+    "market-risk.jsonl.gz": "ed03a427b43ead085dff3dc11cff0515bc227d2bb37da9519c9c9e338e122478",
+    "market-matches.jsonl.gz": "857178936ea160bd384c026144ef904aa24d04779a6f0b868ae387c445ded8c3",
+    "market-timing.jsonl.gz": "88dae8d3fab46e0b0d91feac31203486474bc3860360a1a5d5cf002856a00b6a"
+  },
+  "documents_sha256": {
+    "market-research/strategies/odte-spx-credit-spread/studies/MR016-directional-displacement-exhaustion/market-findings.md": "c3555c71e1d0a30211c9cb70db43ef103bd5138947890024035c4aa3a1ca8dbe"
+  }
+}
