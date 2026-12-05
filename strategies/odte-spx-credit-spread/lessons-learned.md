@@ -325,3 +325,34 @@ Short, durable lessons from the research. Each one names where it came from.
   normalize it; hash the staged bytes before the commit; verify from a clean clone after it; never change a recorded
   hash to hide a change. Hash the file bytes, not the git object id. A format such as UTF-8 + LF can be set for new
   outputs, but only before they are first written and hashed; bound historical files are never converted. (A030)
+- **A risk rule's value depends on its reach.** M017's late-session exits could act only on positions still open at
+  15:00: 4 of 111 in the base cell, 6 distinct trades across the four cells. However large the per-trade effect, such a
+  rule can change v3 only a little, and the result can be relied on only a little. Count the trades a rule can reach
+  before judging its value. (A031)
+- **The positions that reach late in the session may be selected by the exit rules.** Every position still open at
+  15:00 was near its short strike (D3 <= 1.0). Positions far from the strike may already have reached the take-profit.
+  This is a question for future research, not a verified cause. (A031)
+- **A dynamic rule must add value over a simple fixed rule.** M017's B (remaining-EM distance) and A (fixed 15:00 exit)
+  were identical in trades, times, fills and P&L, because every survivor met B's condition. A complex rule needs
+  variation that separates it from the simple one; when the data has none, it shows no incremental value. Do not
+  change a threshold to create that variation. (A031)
+- **Late-session results are sensitive to the pricing assumptions.** On 2026-04-15 the same market path reached the
+  take-profit in one pricing cell and the stop in another. Do not confirm a risk-management mechanism from a single
+  pricing scenario; read model marks with the raw SPX path, the actual strike distance, the remaining-EM distance and
+  several scenarios. This is not confirmed real-market P&L. (A031)
+- **Less risk exposure is not better performance.** Exiting at 15:00 shortened holding, but in the base cell all 4
+  affected trades went on to take-profits: no loss was reduced and 188.42 was given up. Weigh the loss avoided against
+  the profit sacrificed. (A031, A030)
+- **Validate group membership and required state before accessing group-specific fields.** M017's report-table script
+  read the 15:00 state before checking that a trade was in HELD_PAST_1500, so one invalid input stopped it through an
+  uncontrolled TypeError instead of its own check. It still failed closed, and the formal tables reproduced byte for
+  byte; the defect was recorded and not fixed. In future report and verification code: check the trade's identity and
+  group, then that the required fields exist, then compare values; give a controlled, explicit error for invalid
+  input; keep fail-closed and create-only behaviour; and include a synthetic invalid-input test for each guard. Code
+  that reuses this logic fixes it in the new implementation. (A031)
+- **Research state after M017 (user, 2026-12-05):** A031 APPROVED; M017 CLOSED — NO ADVANTAGE / NO DYNAMIC VALUE (A and
+  B NO ADVANTAGE), main limitation INSUFFICIENT REACH; valid for the current v3, definitions and opened sample only;
+  it does not show that late-session risk, a 15:00 exit, remaining EM or gamma risk management has no value. No
+  candidate; v3 and the 15:45 Mandatory Exit are unchanged; no other start time, threshold or parameter search. The
+  code stays as a diagnostic tool. M018 14:00 Entry Cutoff is next, design only. M019–M021 stay in the backlog; the
+  A021/A022 protocol and the seal are unchanged. (A031)
