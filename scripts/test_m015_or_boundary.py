@@ -684,6 +684,198 @@ def write_raw(raw_dir, date, rng):
         {"market_data": {"spx": {"candles_5m": cs}, "other_indexes_history": hist}}), encoding="utf-8")
 
 
+FRESH = r"""
+import importlib.util, json, sys
+from pathlib import Path
+here = Path(sys.argv[1])
+seen = []
+orig = importlib.util.spec_from_file_location
+def record(name, location=None, *a, **k):
+    seen.append(Path(location).resolve().relative_to(here.parent).as_posix())
+    return orig(name, location, *a, **k)
+importlib.util.spec_from_file_location = record
+spec = orig("m015_fresh", here / "m015-or-boundary.py")
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+binding = mod.code_binding()
+print(json.dumps({"loaded": sorted(set(seen)), "binding": binding}))
+"""
+
+HELPERS = ["scripts/compare-entry-candidate.py", "scripts/d010-realized-volatility.py",
+           "scripts/d012-replacement-diagnostics.py", "scripts/e003-rule-ablation.py",
+           "scripts/e009-entry-persistence.py", "scripts/e015-cross-divergence.py", "scripts/e021-coverage.py",
+           "scripts/m011-exploration.py", "scripts/m011-v3-diagnosis.py", "scripts/m012-structure.py",
+           "scripts/m015-or-boundary-check.py", "scripts/m015-or-boundary.py"]
+
+
+def fresh_binding(scripts_dir):
+    """Load the script in a new Python process (nothing registered in sys.modules, as in a real run) and return
+    the files it loaded through importlib and its code binding."""
+    import json
+    import subprocess
+    with tempfile.TemporaryDirectory() as d:
+        probe = Path(d, "probe.py")
+        probe.write_text(FRESH, encoding="utf-8")
+        r = subprocess.run([sys.executable, str(probe), str(scripts_dir)], capture_output=True, text=True)
+    if r.returncode != 0:
+        raise AssertionError(r.stderr)
+    return json.loads(r.stdout)
+
+
+class ProvenanceRepair(unittest.TestCase):
+    """The script binding lists every project script a run loads, with full SHA-256 in path order, and every
+    provenance check stops a run before any raw file is read."""
+
+    def test_binding_lists_every_loaded_project_module(self):
+        out = fresh_binding(HERE)
+        paths = [x["path"] for x in out["binding"]["scripts"]]
+        self.assertEqual(paths, sorted(paths))
+        self.assertEqual(paths, HELPERS)
+        self.assertTrue(set(out["loaded"]) <= set(paths), set(out["loaded"]) - set(paths))
+        self.assertEqual(set(paths) - set(out["loaded"]), {"scripts/m015-or-boundary.py"})
+        for x in out["binding"]["scripts"]:
+            self.assertEqual(x["sha256"], m.m12.sha256(HERE.parent / x["path"]))
+            self.assertEqual(len(x["sha256"]), 64)
+        self.assertEqual(out["binding"]["design"], {"path": m.DESIGN.relative_to(HERE.parent).as_posix(),
+                                                    "sha256": m.m12.sha256(m.DESIGN)})
+
+    def test_in_process_binding_equals_fresh_process_binding(self):
+        self.assertEqual(m.code_binding(), fresh_binding(HERE)["binding"])
+
+    def test_changed_helper_is_detected(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as d:
+            sd = Path(d, "scripts")
+            sd.mkdir()
+            for f in HERE.glob("*.py"):
+                shutil.copy(f, sd / f.name)
+            before = fresh_binding(sd)["binding"]
+            deep = sd / "d012-replacement-diagnostics.py"            # loaded only through d010 -> m011 -> m012
+            deep.write_bytes(deep.read_bytes() + b"\n# changed\n")
+            after = fresh_binding(sd)["binding"]
+        changed = [a["path"] for a, b in zip(before["scripts"], after["scripts"]) if a != b]
+        self.assertEqual([x["path"] for x in before["scripts"]], [x["path"] for x in after["scripts"]])
+        self.assertEqual(changed, ["scripts/d012-replacement-diagnostics.py"])
+        self.assertNotEqual(before, after)
+
+    def test_require_same_code(self):
+        start = m.code_binding()
+        m.require_same_code(start)
+        for change in ("design", "script", "extra"):
+            other = copy.deepcopy(start)
+            if change == "design":
+                other["design"]["sha256"] = "0" * 64
+            elif change == "script":
+                other["scripts"][3]["sha256"] = "0" * 64
+            else:
+                other["scripts"] = other["scripts"][:-1]
+            with self.assertRaises(ValueError):
+                m.require_same_code(other)
+
+    def _score_inputs(self, d, **cov_changes):
+        import json
+        base = Path(d, "base.json")
+        base.write_text(json.dumps({"runId": m.BASE_RUN, "status": "COMPLETED", "details": {"trades": []}}),
+                        encoding="utf-8")
+        cov = {"provenance": m.m12.provenance(), "code": m.code_binding(),
+               "inputs": {"extractedSource": {"runId": m.BASE_RUN, "sha256": m.m12.sha256(base)}},
+               "rawFiles": {"files": {}}}
+        for k, v in cov_changes.items():
+            cov[k] = v(cov)
+        cp = Path(d, "cov.json")
+        cp.write_text(json.dumps(cov), encoding="utf-8")
+        return str(cp), str(base)
+
+    def _no_data(self, *a, **k):
+        raise AssertionError("raw data was read although a provenance check should have stopped the run")
+
+    def test_score_accepts_the_coverage_code(self):
+        from unittest import mock
+
+        class Reached(Exception):
+            pass
+
+        def reached(*a, **k):
+            raise Reached()
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(m, "load_days", reached):
+            cp, base = self._score_inputs(d)
+            with self.assertRaises(Reached):
+                m.run_score("raw", cp, base, str(Path(d, "out")), require_clean=False)
+
+    def test_score_stops_when_a_script_differs_from_coverage(self):
+        from unittest import mock
+
+        def tamper(cov):
+            code = copy.deepcopy(cov["code"])
+            code["scripts"][0]["sha256"] = "0" * 64
+            return code
+        for change in (tamper, lambda cov: {**cov["code"], "scripts": cov["code"]["scripts"][1:]},
+                       lambda cov: {**cov["code"], "design": {**cov["code"]["design"], "sha256": "0" * 64}}):
+            with tempfile.TemporaryDirectory() as d, mock.patch.object(m, "load_days", self._no_data):
+                cp, base = self._score_inputs(d, code=change)
+                with self.assertRaisesRegex(ValueError, "differs from the coverage run"):
+                    m.run_score("raw", cp, base, str(Path(d, "out")), require_clean=False)
+                self.assertFalse(Path(d, "out.json").exists())
+
+    def test_score_stops_when_the_base_run_differs(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(m, "load_days", self._no_data):
+            cp, base = self._score_inputs(d, inputs=lambda cov: {"extractedSource": {"runId": m.BASE_RUN,
+                                                                                     "sha256": "0" * 64}})
+            with self.assertRaisesRegex(ValueError, "base run differs"):
+                m.run_score("raw", cp, base, str(Path(d, "out")), require_clean=False)
+
+    def test_runs_stop_on_failed_provenance_before_reading_data(self):
+        from unittest import mock
+        bad = {"commit": "a" * 40, "clean": False, "autocrlf": "true", "ok": False}
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(m, "load_days", self._no_data), \
+                mock.patch.object(m.m12, "provenance", lambda: dict(bad)):
+            with self.assertRaisesRegex(ValueError, "provenance not confirmed"):
+                m.run_coverage("raw", "missing.json", str(Path(d, "cov")), require_clean=True)
+            with self.assertRaisesRegex(ValueError, "provenance not confirmed"):
+                m.run_score("raw", "missing.json", "missing.json", str(Path(d, "out")), require_clean=True)
+            self.assertEqual(list(Path(d).iterdir()), [])
+
+    def test_score_stops_when_the_coverage_provenance_was_not_ok(self):
+        from unittest import mock
+        good = {"commit": "a" * 40, "clean": True, "autocrlf": "false", "ok": True}
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(m, "load_days", self._no_data), \
+                mock.patch.object(m.m12, "provenance", lambda: dict(good)):
+            cp, base = self._score_inputs(d, provenance=lambda cov: {**good, "ok": False})
+            with self.assertRaisesRegex(ValueError, "coverage report's provenance"):
+                m.run_score("raw", cp, base, str(Path(d, "out")), require_clean=True)
+
+    def test_coverage_stops_without_output_when_code_changes_during_the_run(self):
+        from unittest import mock
+        import json
+        start = m.code_binding()
+        later = copy.deepcopy(start)
+        later["scripts"][0]["sha256"] = "0" * 64
+        with tempfile.TemporaryDirectory() as d:
+            ex = Path(d, "ex.json")
+            ex.write_text(json.dumps({"entries": [], "stops": [], "dataErrors": [],
+                                      "source": {"runId": m.BASE_RUN}}), encoding="utf-8")
+            m.READ_DATES.clear()
+            m.READ_DATES.append("2026-05-04")
+            with mock.patch.object(m, "code_binding", side_effect=[start, later]), \
+                    mock.patch.object(m, "load_days", lambda *a: {}), \
+                    mock.patch.object(m, "coverage", lambda *a: {}):
+                with self.assertRaisesRegex(ValueError, "during the run"):
+                    m.run_coverage("raw", str(ex), str(Path(d, "cov")), require_clean=False)
+            m.READ_DATES.clear()
+            self.assertFalse(Path(d, "cov.json").exists() or Path(d, "cov.md").exists())
+
+    def test_coverage_stops_on_an_input_from_another_run(self):
+        from unittest import mock
+        import json
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(m, "load_days", self._no_data):
+            ex = Path(d, "ex.json")
+            ex.write_text(json.dumps({"entries": [], "stops": [], "dataErrors": [], "source": {"runId": "other"}}),
+                          encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "does not come from the base run"):
+                m.run_coverage("raw", str(ex), str(Path(d, "cov")), require_clean=False)
+
+
 class EndToEnd(unittest.TestCase):
     def test_coverage_is_outcome_free_and_score_runs(self):
         import json
@@ -721,9 +913,14 @@ class EndToEnd(unittest.TestCase):
                              [{"key": ["development", "FULL"], "n": 25}, {"key": ["development", "closed"], "n": 1},
                               {"key": ["development", "engine data error"], "n": 1},
                               {"key": ["reference", "FULL"], "n": 26}])
-            self.assertIn("m015-or-boundary.py", cov["code"]["scripts"])
-            self.assertIn("m015-or-boundary-check.py", cov["code"]["scripts"])
-            self.assertEqual(list(cov["code"]["design"].values()), [m.m12.sha256(m.DESIGN)])
+            self.assertEqual([x["path"] for x in cov["code"]["scripts"]], HELPERS)
+            self.assertEqual(cov["code"]["design"]["sha256"], m.m12.sha256(m.DESIGN))
+            rec = cov["provenanceRecord"]
+            self.assertEqual((rec["design"], rec["scripts"]), (cov["code"]["design"], cov["code"]["scripts"]))
+            self.assertEqual(rec["coverageInput"], {"name": "ex.json", "sha256": m.m12.sha256(Path(d, "ex.json"))})
+            self.assertEqual(rec["baseRun"], {"runId": m.BASE_RUN})
+            self.assertEqual(rec["rawData"]["overall"], cov["rawFiles"]["overall"])
+            self.assertEqual(set(rec["environment"]), {"python", "numpy"})
             self.assertEqual(set(cov["matching"]), set(m.HYPOTHESES))
             for h in cov["matching"].values():
                 self.assertIn(h["stopRule"], ("INSUFFICIENT EVIDENCE", "NOT ESTIMABLE", "proceed"))

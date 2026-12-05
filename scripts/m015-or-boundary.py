@@ -24,8 +24,10 @@ import argparse
 import importlib.util
 import json
 import math
+import platform
 import statistics
 import sys
+import types
 from collections import Counter, namedtuple
 from decimal import Decimal
 from pathlib import Path
@@ -1493,43 +1495,90 @@ def run_extract(base_run_path, out_path):
 
 
 def run_coverage(raw_dir, extracted_path, prefix, require_clean=True):
+    """Every provenance check runs before any raw file is read; any failure stops the run with no output."""
     prov = m12.provenance()
     m12.check_provenance(prov, require_clean)
+    code = code_binding()
     ex = m12._read_json(extracted_path)
     problems = extracted_problems(ex)
     if problems:
         raise ValueError("; ".join(problems))
+    if (ex.get("source") or {}).get("runId") != BASE_RUN:
+        raise ValueError(f"the extracted input does not come from the base run {BASE_RUN}")
     days = load_days(raw_dir, set(ex["dataErrors"]))
     mismatches = prepare(days, load_second())
     if mismatches:
         raise ValueError(f"second replay mismatches on {len(mismatches)} days: coverage stops")
     check_read_dates()
     checked = sum(1 for d in days.values() if d.get("status") == "ok")
-    rep = {"provenance": prov, "code": code_binding(),
-           "inputs": {Path(extracted_path).name: m12.sha256(extracted_path), "extractedSource": ex.get("source")},
-           "rawFiles": _raw_binding(), "readGuard": {"lastOpen": LAST_OPEN, "maxDateRead": max(READ_DATES)},
+    name = Path(extracted_path).name
+    inputs = {name: m12.sha256(extracted_path), "extractedSource": ex.get("source")}
+    raw = _raw_binding()
+    rep = {"provenance": prov, "code": code, "inputs": inputs, "rawFiles": raw,
+           "provenanceRecord": provenance_record(prov, code, raw, ex.get("source"),
+                                                 {"coverageInput": {"name": name, "sha256": inputs[name]}}),
+           "readGuard": {"lastOpen": LAST_OPEN, "maxDateRead": max(READ_DATES)},
            "readDates": sorted(set(READ_DATES)), "secondReplay": {"daysChecked": checked, "mismatchDays": 0},
            **coverage(days, ex)}
+    require_same_code(code)
     m12.write_outputs(prefix, rep, render_coverage)
     return rep
 
 
-DESIGN = Path(__file__).resolve().parents[1] / "strategies" / "odte-spx-credit-spread" / "research" / \
-    "M015-opening-range-boundary-behaviour.md"
+def provenance_record(prov, code, raw, base_run, extra):
+    """One block with everything a run is bound to: commit, design, scripts (path and full SHA-256, sorted), raw
+    data, base run, the run's own inputs, and the Python / numpy versions (metadata, not checked)."""
+    return {"commit": prov.get("commit"), "clean": prov.get("clean"), "autocrlf": prov.get("autocrlf"),
+            "design": code["design"], "scripts": code["scripts"],
+            "rawData": {"files": len(raw["files"]), "overall": raw["overall"]},
+            "baseRun": base_run, **extra, "environment": environment()}
+
+
+SCRIPTS_DIR = Path(__file__).resolve().parent
+REPO = SCRIPTS_DIR.parent
+DESIGN = REPO / "strategies" / "odte-spx-credit-spread" / "research" / "M015-opening-range-boundary-behaviour.md"
+
+
+def _rel(path):
+    return Path(path).resolve().relative_to(REPO).as_posix()
+
+
+def project_script_files(roots):
+    """Every project script (a .py file in scripts/) reachable from the given modules through module-level module
+    references, followed transitively. Helpers here are loaded with importlib and never registered in sys.modules,
+    so sys.modules cannot be used to find them."""
+    files, seen, stack = set(), set(), list(roots)
+    while stack:
+        mod = stack.pop()
+        if id(mod) in seen:
+            continue
+        seen.add(id(mod))
+        f = getattr(mod, "__file__", None)
+        if not f or Path(f).resolve().parent != SCRIPTS_DIR:
+            continue
+        files.add(Path(f).resolve())
+        stack.extend(v for v in vars(mod).values() if isinstance(v, types.ModuleType))
+    return files
 
 
 def code_binding():
-    """SHA-256 of the design document and of every script file this run loaded (this script, the second replay
-    and their imported helpers)."""
-    load_second()
-    here = Path(__file__).resolve().parent
-    files = {Path(__file__).resolve()}
-    for mod in list(sys.modules.values()):
-        f = getattr(mod, "__file__", None)
-        if f and Path(f).resolve().parent == here:
-            files.add(Path(f).resolve())
-    return {"design": {DESIGN.name: m12.sha256(DESIGN) if DESIGN.exists() else None},
-            "scripts": {p.name: m12.sha256(p) for p in sorted(files)}}
+    """Repo-relative path and SHA-256 of the design document and of every script file the run loads: this script,
+    the second replay and all helpers they load (directly or through other helpers), sorted by path."""
+    roots = [v for v in globals().values() if isinstance(v, types.ModuleType)] + [load_second()]
+    files = project_script_files(roots) | {Path(__file__).resolve()}
+    return {"design": {"path": _rel(DESIGN), "sha256": m12.sha256(DESIGN) if DESIGN.exists() else None},
+            "scripts": [{"path": _rel(f), "sha256": m12.sha256(f)} for f in sorted(files, key=_rel)]}
+
+
+def environment():
+    return {"python": platform.python_version(), "numpy": np.__version__}
+
+
+def require_same_code(start):
+    """The scripts and the design must be unchanged at the end of a run, and no further script may have been
+    loaded during it."""
+    if code_binding() != start:
+        raise ValueError("the design or a script changed, or another script was loaded, during the run: stops")
 
 
 def _raw_binding():
@@ -1539,6 +1588,7 @@ def _raw_binding():
 
 
 def run_score(raw_dir, coverage_path, base_run_path, prefix, require_clean=True):
+    """Every provenance check runs before any raw file is read; any failure stops the run with no output."""
     prov = m12.provenance()
     m12.check_provenance(prov, require_clean)
     cov = m12._read_json(coverage_path)
@@ -1554,6 +1604,10 @@ def run_score(raw_dir, coverage_path, base_run_path, prefix, require_clean=True)
     run = m12._read_json(base_run_path)
     if run.get("runId") != BASE_RUN:
         raise ValueError(f"expected the base run {BASE_RUN}")
+    base_sha = m12.sha256(base_run_path)
+    source = (cov.get("inputs") or {}).get("extractedSource") or {}
+    if source.get("runId") != BASE_RUN or source.get("sha256") != base_sha:
+        raise ValueError("the base run differs from the one the coverage input was extracted from: scoring stops")
     errors = {e.get("date") for e in run["details"].get("dataErrors") or []}
     days = load_days(raw_dir, errors)
     if prepare(days, load_second()):
@@ -1569,10 +1623,15 @@ def run_score(raw_dir, coverage_path, base_run_path, prefix, require_clean=True)
     if rep["stopClasses"] != A025_BASE_CLASSES:
         raise ValueError(f"stop classes {rep['stopClasses']} differ from A025's {A025_BASE_CLASSES}")
     check_read_dates()
-    out = {"provenance": prov, "coverageCommit": cprov.get("commit"),
-           "inputs": {Path(coverage_path).name: m12.sha256(coverage_path),
-                      Path(base_run_path).name: m12.sha256(base_run_path)},
+    cov_sha = m12.sha256(coverage_path)
+    record = provenance_record(prov, code, raw, {"runId": BASE_RUN, "sha256": base_sha},
+                               {"coverage": {"name": Path(coverage_path).name, "sha256": cov_sha,
+                                             "commit": cprov.get("commit")},
+                                "coverageInput": (cov.get("provenanceRecord") or {}).get("coverageInput")})
+    out = {"provenance": prov, "coverageCommit": cprov.get("commit"), "code": code, "provenanceRecord": record,
+           "inputs": {Path(coverage_path).name: cov_sha, Path(base_run_path).name: base_sha},
            "rawFiles": raw, "readDates": sorted(set(READ_DATES) | set(d10.READ_DATES)), **rep}
+    require_same_code(code)
     m12.write_outputs(prefix, out, render_score)
     return out
 
@@ -1593,8 +1652,9 @@ def render_coverage(rep):
          "No outcome, excursion, breakout rate, strike touch, P&L, transition or duration is computed here.", "",
          "## Provenance", "",
          f"- Commit `{prov['commit']}`; clean {prov['clean']}; core.autocrlf `{prov['autocrlf']}`; ok {prov['ok']}.",
-         f"- Design: {code['design']}.", f"- Scripts: {code['scripts']}.",
-         f"- Inputs: {rep['inputs']}.",
+         f"- Design: `{code['design']['path']}` sha256 `{code['design']['sha256']}`.",
+         f"- Scripts ({len(code['scripts'])}):", *[f"  - `{x['path']}` sha256 `{x['sha256']}`" for x in code["scripts"]],
+         f"- Inputs: {rep['inputs']}.", f"- Environment: {rep['provenanceRecord']['environment']}.",
          f"- Raw files: {len(rep['rawFiles']['files'])}, overall SHA-256 `{rep['rawFiles']['overall']}`.",
          f"- Read guard: last open {rep['readGuard']['lastOpen']}, latest date read {rep['readGuard']['maxDateRead']}.",
          f"- Second replay: {rep['secondReplay']}.", "", "## 1. Opening range", ""]
@@ -1650,9 +1710,17 @@ def render_coverage(rep):
 
 
 def render_score(rep):
-    lines = ["# M015 Phase 3 scoring", "", f"Commit `{rep['provenance']['commit']}`.", "",
-             "| Hypothesis | reading | theta dev / ref / combined | 95 % interval (combined) | p raw / Holm | "
-             "event days dev / ref |", "|---|---|---|---|---|---|"]
+    rec = rep.get("provenanceRecord") or {}
+    lines = ["# M015 Phase 3 scoring", "", f"Commit `{rep['provenance']['commit']}`; coverage commit "
+             f"`{rep.get('coverageCommit')}`.", ""]
+    if rec:
+        lines += [f"- Design: `{rec['design']['path']}` sha256 `{rec['design']['sha256']}`.",
+                  f"- Scripts ({len(rec['scripts'])}):", *[f"  - `{x['path']}` sha256 `{x['sha256']}`"
+                                                          for x in rec["scripts"]],
+                  f"- Raw data: {rec['rawData']}; base run: {rec['baseRun']}; coverage: {rec['coverage']}; "
+                  f"coverage input: {rec['coverageInput']}; environment: {rec['environment']}.", ""]
+    lines += ["| Hypothesis | reading | theta dev / ref / combined | 95 % interval (combined) | p raw / Holm | "
+              "event days dev / ref |", "|---|---|---|---|---|---|"]
     for name, r in rep["primaries"].items():
         per = r["periods"]
         ci = per["combined"]["ci"]

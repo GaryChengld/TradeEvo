@@ -23,6 +23,18 @@
     - Committing locally (no push) and one Phase 2 coverage run from a clean clone are authorized.
     - Still not authorized: outcomes, P&L, excursions, breakout rates, strike touches, scoring, backtests, changes to
       v3 or to H1–H4, tuning on coverage, the Track B join, sealed data, and push.
+  - **Phase 2 coverage done once (`e096ea0`, §12). Coverage Review approved (user, 2026-12-04, D9).**
+    - The outcome window stays as approved (§8).
+    - H3 is INSUFFICIENT EVIDENCE.
+    - Shrinking pullbacks are INSUFFICIENT OBSERVABLE EVIDENCE.
+    - Authorized:
+      - the provenance repair of the script binding, with synthetic tests;
+      - a local commit;
+      - one coverage run as Provenance Repair / Reproducibility Verification, compared item by item with
+        `e096ea0`'s;
+      - if it is identical, one Phase 3 scoring and a draft analysis.
+    - Not authorized: changing any M015 definition, parameter search, repeated scoring, changing v3, new strategies,
+      backtests, new entry or exit rules, the Track B join, starting M016–M019, sealed data, and push.
 - **Revision 1 changes** (from the user's review of revision 0):
   1. §4: each state's start, end, transitions and resets; the order of events within one bar; the exact mirror;
      events kept apart from states; Event Age recorded.
@@ -487,6 +499,17 @@ Realized outcomes are never predictors, strata or controls.
   to start at S_T with the bar labelled T included. Coverage reads no outcome, so its numbers do not depend on this
   choice. A revision would change the scripts, and §12 requires that scoring runs from the coverage's scripts, so
   coverage would then have to be rerun from the revised commit. That rerun would produce identical coverage values.
+- **Decided (user, 2026-12-04, D9): §8 stays unchanged.**
+  - The window is T + 5 … T + 60. No other window is added, and no window is chosen by its results.
+  - The limitation is accepted for three reasons:
+    - the window was fixed before any real result;
+    - events and controls use the same window;
+    - M015 studies market behaviour; it is not a trading backtest.
+  - The formal report must state four things:
+    - the results do not represent the full 60-minute risk after entry;
+    - Q5(a) and Q5(b) start their price paths at different points;
+    - Q5(a) and Q5(b) cannot be compared as equivalent;
+    - a future entry or exit experiment must use the full price path that matches the trade's execution time.
 
 ## 9. Statistics, multiplicity and readings
 
@@ -646,9 +669,35 @@ matched:
    were done before the commit.
 3. Phase 2 coverage (outcome-free), from a clean clone of the implementation commit, with full provenance and the
    second replay on every day: **authorized once** (user, 2026-12-04). Then a coverage review.
+   - **Done (2026-12-04)** from a clean clone of `e096ea0`. Results: `research/M015/coverage-e096ea0.md` and
+     `.json`. Summary: `research/M015/coverage-e096ea0-summary.md`.
+   - Second replay: 0 mismatches on 146 days.
+   - Stop rules: H1, H2 and H4 may proceed. H3 is INSUFFICIENT EVIDENCE (9 reference event days).
+   - The report's script binding listed only the main script. The hashes of every loaded script are given in the
+     summary. A fix is pending the user.
    - No definition changes afterwards.
    - The one exception is the outcome-window decision of §8, if the user takes it before Phase 3.
+   - **Coverage Review approved (user, 2026-12-04, D9).** The outcome window stays (§8).
+   - **Provenance note.** `e096ea0`'s coverage is the formal coverage record and is kept unchanged: its input,
+     JSON, Markdown and summary, with the 12 hashes added in the summary. Its provenance record is incomplete, but
+     the clean clone and the commit hash fix the code it ran. This is a gap in the provenance record, not an error
+     in the research results.
+3a. **Provenance Repair / Reproducibility Verification** (authorized once; not a new exploratory coverage).
+   - The script binding records the repo-relative path and full SHA-256 of every project script the run loads,
+     sorted by path (§14).
+   - The repair touches provenance and its tests only.
+   - Steps:
+     1. Commit locally.
+     2. Run coverage once from a new clean clone, with the same input file.
+     3. Compare it with `e096ea0`'s run item by item: day classes and dropped records, every event and its times,
+        every step's states, pullbacks, TWO_SIDED, v3 entry states, observations, matched control sets, tercile
+        cutpoints, eligibility, redundancy, Q5's strike distance and Q6's stop-time states.
+   - Only the commit, the script binding, the provenance metadata and the run's timestamp may differ.
+   - Any other difference stops M015 before Phase 3, with a difference report.
 4. Phase 3: one scoring of H1–H4 and the descriptive questions, from the same scripts. An analysis follows.
+   - **Authorized once** (user, 2026-12-04, D9), if and only if step 3a finds the coverages identical.
+   - H1, H2 and H4 are scored. H3 stays INSUFFICIENT EVIDENCE with p = 1 in Holm, and m = 4.
+   - Every definition stays as fixed, including Q5's distance (k = 0.6975, k_pts = 51.94).
 5. Phase 4: the Track B join, separately registered.
 6. Phase 5: at most one candidate proposal, only with evidence.
 
@@ -664,10 +713,18 @@ matched:
 | D6 | v3's median entry strike distance, standardized (primary) and in points, fixed in Phase 2. |
 | D7 | Implementation Review (2026-12-04): approved in principle. C1 approved as a design revision before any real result (§6.1). The ten implementation details confirmed, with the clarifications in §14. VIX UNKNOWN must not stop behaviour detection. The outcome window checked against §8, with no change made (§8, "Time semantics"). The limits of the checks stay in the record. |
 | D8 | Research aim (used only to read results; no new hypothesis, measure or criterion): for a credit spread the risk is a large move toward the short strike. Trend continuation is not the same as a good trade, and a range market is not unsuitable by default; a steady range can offer CALLs near OR High and PUTs near OR Low. M015 does not repeat M012 (A027, CLOSED, NO SIGNAL): no swing-point parameters, no rerun of M012, no parameter search. |
+| D9 | Coverage Review (2026-12-04): approved. **Outcome window:** §8 unchanged (T + 5 … T + 60), with the limitation stated in the report (§8). **Provenance repair:** approved, with an item-by-item reproducibility check before Phase 3 (§12, 3a). **H1, H2, H4:** proceed to scoring. H2's primary comparison stays PRESSURE against matched controls; PRESSURE against REJECTION is descriptive. **H3:** INSUFFICIENT EVIDENCE (140 of 166 observations lack 3 control days). Nothing is relaxed: minimum days, minimum controls, matching, the HOLD definition, pooling of periods. H3 enters Holm with p = 1, m = 4. This does not mean HOLD has no predictive value; this study cannot evaluate it. **Shrinking pullbacks:** INSUFFICIENT OBSERVABLE EVIDENCE (NOT_APPLICABLE 87, UNKNOWN 36, NOT_SHRINKING 1, SHRINKING 0). The pullback definition, confirmation rule and PRESSURE are unchanged; AMBIGUOUS never replaces CONFIRMED, and no intrabar order is inferred. This does not mean shrinking pullbacks do not exist; the data and definitions cannot identify them reliably. **Low redundancy** (max \|ρ\| 0.22 / 0.08 / 0.13 / 0.15) shows that no event triggered the screen. It does not show predictive power, independent information, better profit or lower risk. **Q6:** 24 of 34 stops (70.6 %) are BROKEN-TOWARD. It stays descriptive: the state at a stop does not predict the stop, it may form before or with the stop, winning trades are not compared, and no exit rule follows. **Phase 3** is authorized once if the reproducibility check is identical. |
 
 **Backlog (Dynamic Position Risk Management).** These were registered in the index as separate research numbers
 after M015. Not started, not designed.
-- M016 Conditional Early Exit;
+- M016 Conditional Early Exit. Questions registered from M015's Q6 (D9); none is computed in M015:
+  1. when BROKEN-TOWARD first appears;
+  2. the time from it to the original stop;
+  3. the current P&L when it appears;
+  4. whether the loss keeps growing after it;
+  5. how often the same state appears in winning trades;
+  6. whether the original market conditions have stopped holding;
+  7. how much loss an early exit would save, and how much profit it would give up.
 - M017 Late-session Risk Exit;
 - M018 14:00 Entry Cutoff.
 
@@ -688,7 +745,44 @@ after M015. Not started, not designed.
 - `scripts/m015-or-boundary-check.py`: the second replay. It shares no code with the main script, and its low side
   is written out without negation. It also recomputes every PRESSURE's pullbacks and the TWO_SIDED record from the
   candles.
-- `scripts/test_m015_or_boundary.py`: 59 synthetic tests (47 at the first review, 12 added after it).
+- `scripts/test_m015_or_boundary.py`: 70 synthetic tests (47 at the first review, 12 added after it, and 11 in the
+  provenance repair).
+
+**Provenance repair (after the Coverage Review, 2026-12-04, D9).**
+- **The defect.** `e096ea0`'s `code_binding()` looked for loaded scripts in `sys.modules`. The helpers are loaded
+  with `importlib` and never registered there, so only the main script was listed. The synthetic test missed this
+  because the test file registers the modules itself.
+- **The fix.** The binding follows module-level module references from the main script and the second replay,
+  transitively. It records every project script reached, by repo-relative path and full SHA-256, sorted by path.
+  The design document is recorded the same way.
+- **Coverage and scoring also record a `provenanceRecord` block** with:
+  - the commit;
+  - the design and every script;
+  - the raw-data hash;
+  - the base run (id and SHA-256);
+  - the coverage input;
+  - for scoring, the coverage report and its commit;
+  - the Python and numpy versions (metadata only).
+- **Checks.** Each one stops the run with no output.
+  - All checks run before any raw file is read, except the end-of-run check.
+  - Coverage stops if the extracted input does not come from the base run.
+  - Scoring stops in any of these cases:
+    - a script or the design differs from the coverage run (a changed hash, a missing script, an extra script);
+    - the base run's SHA-256 differs from the one the coverage input was extracted from;
+    - either provenance is not confirmed.
+  - **End-of-run check:** both runs recompute the binding at the end and stop if anything changed or another script
+    was loaded during the run.
+- **Tests (11):**
+  - a new Python process records every file loaded through `importlib`, and the binding lists exactly those plus the
+    main script (12 files);
+  - the in-process and fresh-process bindings are equal;
+  - a change to a helper loaded only indirectly (`d012`, through `d010` → `m011` → `m012`) is detected;
+  - scoring accepts the coverage's code and stops on every kind of difference;
+  - both runs stop on failed provenance before reading data, and stop with no output if the code changes during the
+    run;
+  - on `e096ea0`'s code, the fresh-process binding check fails (the defect).
+- **Unchanged:** the state machine, event definitions, matching, outcome window, eligibility, bootstrap, Holm,
+  minimum effects and reading rules. Section 3a of §12 verifies this on real data.
 
 **Corrections after the Implementation Review (2026-12-04).**
 - **Missing bars in the replay.** The replay did not pass a missing bar to the per-side machine. No state or event

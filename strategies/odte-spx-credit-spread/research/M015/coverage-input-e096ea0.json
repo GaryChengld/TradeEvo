@@ -1,0 +1,1106 @@
+{
+  "dataErrors": [
+    "2026-04-01",
+    "2026-04-02"
+  ],
+  "entries": [
+    {
+      "date": "2026-04-09",
+      "entryEmPts": 84.93314008609848,
+      "entryTime": "10:10:00",
+      "shortStrike": 6840.0,
+      "side": "CALL",
+      "spx": 6774.07
+    },
+    {
+      "date": "2026-04-13",
+      "entryEmPts": 83.09666960067766,
+      "entryTime": "10:05:00",
+      "shortStrike": 6745.0,
+      "side": "PUT",
+      "spx": 6817.64
+    },
+    {
+      "date": "2026-04-15",
+      "entryEmPts": 75.62668023778828,
+      "entryTime": "10:00:00",
+      "shortStrike": 7030.0,
+      "side": "CALL",
+      "spx": 6980.77
+    },
+    {
+      "date": "2026-04-16",
+      "entryEmPts": 76.25029784141326,
+      "entryTime": "10:40:00",
+      "shortStrike": 7070.0,
+      "side": "CALL",
+      "spx": 7014.62
+    },
+    {
+      "date": "2026-04-20",
+      "entryEmPts": 79.38416112639506,
+      "entryTime": "10:20:00",
+      "shortStrike": 7170.0,
+      "side": "CALL",
+      "spx": 7114.75
+    },
+    {
+      "date": "2026-04-22",
+      "entryEmPts": 78.53035566515226,
+      "entryTime": "10:30:00",
+      "shortStrike": 7065.0,
+      "side": "PUT",
+      "spx": 7129.04
+    },
+    {
+      "date": "2026-04-23",
+      "entryEmPts": 82.71781990902583,
+      "entryTime": "10:00:00",
+      "shortStrike": 7185.0,
+      "side": "CALL",
+      "spx": 7125.77
+    },
+    {
+      "date": "2026-04-27",
+      "entryEmPts": 82.30511694913608,
+      "entryTime": "10:00:00",
+      "shortStrike": 7095.0,
+      "side": "PUT",
+      "spx": 7164.93
+    },
+    {
+      "date": "2026-04-29",
+      "entryEmPts": 69.3372160767999,
+      "entryTime": "11:15:00",
+      "shortStrike": 7170.0,
+      "side": "CALL",
+      "spx": 7125.55
+    },
+    {
+      "date": "2026-05-01",
+      "entryEmPts": 73.43034159879244,
+      "entryTime": "10:00:00",
+      "shortStrike": 7210.0,
+      "side": "PUT",
+      "spx": 7265.08
+    },
+    {
+      "date": "2026-05-04",
+      "entryEmPts": 74.10877409714779,
+      "entryTime": "10:20:00",
+      "shortStrike": 7180.0,
+      "side": "PUT",
+      "spx": 7237.09
+    },
+    {
+      "date": "2026-05-06",
+      "entryEmPts": 54.8137424438748,
+      "entryTime": "12:55:00",
+      "shortStrike": 7365.0,
+      "side": "CALL",
+      "spx": 7332.48
+    },
+    {
+      "date": "2026-05-07",
+      "entryEmPts": 60.43945063224907,
+      "entryTime": "12:20:00",
+      "shortStrike": 7380.0,
+      "side": "CALL",
+      "spx": 7341.63
+    },
+    {
+      "date": "2026-05-11",
+      "entryEmPts": 82.04674567857627,
+      "entryTime": "10:00:00",
+      "shortStrike": 7465.0,
+      "side": "CALL",
+      "spx": 7407.84
+    },
+    {
+      "date": "2026-05-13",
+      "entryEmPts": 81.14544971533235,
+      "entryTime": "10:05:00",
+      "shortStrike": 7450.0,
+      "side": "CALL",
+      "spx": 7394.04
+    },
+    {
+      "date": "2026-05-14",
+      "entryEmPts": 81.00892153858713,
+      "entryTime": "10:00:00",
+      "shortStrike": 7520.0,
+      "side": "CALL",
+      "spx": 7465.07
+    },
+    {
+      "date": "2026-05-18",
+      "entryEmPts": 64.36424519244206,
+      "entryTime": "12:25:00",
+      "shortStrike": 7340.0,
+      "side": "PUT",
+      "spx": 7386.61
+    },
+    {
+      "date": "2026-05-19",
+      "entryEmPts": 78.21722640965811,
+      "entryTime": "10:20:00",
+      "shortStrike": 7395.0,
+      "side": "CALL",
+      "spx": 7343.06
+    },
+    {
+      "date": "2026-05-20",
+      "entryEmPts": 79.54848190113269,
+      "entryTime": "10:00:00",
+      "shortStrike": 7320.0,
+      "side": "PUT",
+      "spx": 7379.88
+    },
+    {
+      "date": "2026-05-21",
+      "entryEmPts": 75.77218152531859,
+      "entryTime": "10:20:00",
+      "shortStrike": 7450.0,
+      "side": "CALL",
+      "spx": 7399.53
+    },
+    {
+      "date": "2026-05-22",
+      "entryEmPts": 75.97557040509874,
+      "entryTime": "10:05:00",
+      "shortStrike": 7530.0,
+      "side": "CALL",
+      "spx": 7480.07
+    },
+    {
+      "date": "2026-05-26",
+      "entryEmPts": 69.51117476576762,
+      "entryTime": "11:05:00",
+      "shortStrike": 7570.0,
+      "side": "CALL",
+      "spx": 7525.21
+    },
+    {
+      "date": "2026-05-27",
+      "entryEmPts": 57.010716928811156,
+      "entryTime": "12:40:00",
+      "shortStrike": 7480.0,
+      "side": "PUT",
+      "spx": 7518.07
+    },
+    {
+      "date": "2026-05-28",
+      "entryEmPts": 73.76850698972854,
+      "entryTime": "10:05:00",
+      "shortStrike": 7470.0,
+      "side": "PUT",
+      "spx": 7520.89
+    },
+    {
+      "date": "2026-06-01",
+      "entryEmPts": 73.96865541754038,
+      "entryTime": "10:00:00",
+      "shortStrike": 7620.0,
+      "side": "CALL",
+      "spx": 7572.26
+    },
+    {
+      "date": "2026-06-02",
+      "entryEmPts": 74.12588227329562,
+      "entryTime": "10:00:00",
+      "shortStrike": 7540.0,
+      "side": "PUT",
+      "spx": 7593.06
+    },
+    {
+      "date": "2026-06-03",
+      "entryEmPts": 75.09007364486447,
+      "entryTime": "10:00:00",
+      "shortStrike": 7620.0,
+      "side": "CALL",
+      "spx": 7574.43
+    },
+    {
+      "date": "2026-06-04",
+      "entryEmPts": 73.98272913649404,
+      "entryTime": "10:00:00",
+      "shortStrike": 7495.0,
+      "side": "PUT",
+      "spx": 7545.65
+    },
+    {
+      "date": "2026-06-05",
+      "entryEmPts": 74.022809845663,
+      "entryTime": "10:00:00",
+      "shortStrike": 7545.0,
+      "side": "CALL",
+      "spx": 7498.82
+    },
+    {
+      "date": "2026-06-09",
+      "entryEmPts": 75.23369403604705,
+      "entryTime": "11:15:00",
+      "shortStrike": 7330.0,
+      "side": "PUT",
+      "spx": 7388.07
+    },
+    {
+      "date": "2026-06-10",
+      "entryEmPts": 90.19785071019884,
+      "entryTime": "10:00:00",
+      "shortStrike": 7290.0,
+      "side": "PUT",
+      "spx": 7370.49
+    },
+    {
+      "date": "2026-06-15",
+      "entryEmPts": 73.85109896778361,
+      "entryTime": "10:05:00",
+      "shortStrike": 7495.0,
+      "side": "PUT",
+      "spx": 7547.81
+    },
+    {
+      "date": "2026-06-16",
+      "entryEmPts": 72.26685126025406,
+      "entryTime": "10:05:00",
+      "shortStrike": 7605.0,
+      "side": "CALL",
+      "spx": 7557.66
+    },
+    {
+      "date": "2026-06-17",
+      "entryEmPts": 42.8617608867044,
+      "entryTime": "14:05:00",
+      "shortStrike": 7485.0,
+      "side": "CALL",
+      "spx": 7462.82
+    },
+    {
+      "date": "2026-06-22",
+      "entryEmPts": 76.63581459547807,
+      "entryTime": "10:00:00",
+      "shortStrike": 7475.0,
+      "side": "PUT",
+      "spx": 7528.13
+    },
+    {
+      "date": "2026-06-23",
+      "entryEmPts": 87.64132645948274,
+      "entryTime": "10:00:00",
+      "shortStrike": 7325.0,
+      "side": "PUT",
+      "spx": 7399.45
+    },
+    {
+      "date": "2026-06-26",
+      "entryEmPts": 89.2340980075457,
+      "entryTime": "10:00:00",
+      "shortStrike": 7255.0,
+      "side": "PUT",
+      "spx": 7335.27
+    },
+    {
+      "date": "2026-06-29",
+      "entryEmPts": 80.67665240994776,
+      "entryTime": "10:00:00",
+      "shortStrike": 7450.0,
+      "side": "CALL",
+      "spx": 7397.32
+    },
+    {
+      "date": "2026-06-30",
+      "entryEmPts": 73.94319178692011,
+      "entryTime": "10:35:00",
+      "shortStrike": 7425.0,
+      "side": "PUT",
+      "spx": 7480.2
+    },
+    {
+      "date": "2026-07-01",
+      "entryEmPts": 75.76577859508443,
+      "entryTime": "10:05:00",
+      "shortStrike": 7425.0,
+      "side": "PUT",
+      "spx": 7481.55
+    },
+    {
+      "date": "2026-07-02",
+      "entryEmPts": 73.10294600433711,
+      "entryTime": "10:00:00",
+      "shortStrike": 7485.0,
+      "side": "PUT",
+      "spx": 7534.99
+    },
+    {
+      "date": "2026-07-06",
+      "entryEmPts": 74.18820412592613,
+      "entryTime": "10:00:00",
+      "shortStrike": 7560.0,
+      "side": "CALL",
+      "spx": 7510.97
+    },
+    {
+      "date": "2026-07-07",
+      "entryEmPts": 71.91671336883583,
+      "entryTime": "10:05:00",
+      "shortStrike": 7555.0,
+      "side": "CALL",
+      "spx": 7511.6
+    },
+    {
+      "date": "2026-07-08",
+      "entryEmPts": 75.20086035009302,
+      "entryTime": "10:30:00",
+      "shortStrike": 7505.0,
+      "side": "CALL",
+      "spx": 7458.46
+    },
+    {
+      "date": "2026-07-09",
+      "entryEmPts": 75.44419856859533,
+      "entryTime": "10:00:00",
+      "shortStrike": 7460.0,
+      "side": "PUT",
+      "spx": 7513.82
+    },
+    {
+      "date": "2026-07-13",
+      "entryEmPts": 74.14068262842503,
+      "entryTime": "10:00:00",
+      "shortStrike": 7510.0,
+      "side": "PUT",
+      "spx": 7561.76
+    },
+    {
+      "date": "2026-07-15",
+      "entryEmPts": 73.94745804948171,
+      "entryTime": "10:00:00",
+      "shortStrike": 7615.0,
+      "side": "CALL",
+      "spx": 7570.09
+    },
+    {
+      "date": "2026-07-16",
+      "entryEmPts": 75.02673712827547,
+      "entryTime": "10:00:00",
+      "shortStrike": 7490.0,
+      "side": "PUT",
+      "spx": 7545.01
+    },
+    {
+      "date": "2026-07-20",
+      "entryEmPts": 80.82696439040512,
+      "entryTime": "10:15:00",
+      "shortStrike": 7530.0,
+      "side": "CALL",
+      "spx": 7475.09
+    },
+    {
+      "date": "2026-07-21",
+      "entryEmPts": 81.33712190409265,
+      "entryTime": "10:00:00",
+      "shortStrike": 7535.0,
+      "side": "CALL",
+      "spx": 7478.63
+    },
+    {
+      "date": "2026-07-23",
+      "entryEmPts": 65.97706217228986,
+      "entryTime": "12:30:00",
+      "shortStrike": 7370.0,
+      "side": "PUT",
+      "spx": 7418.41
+    },
+    {
+      "date": "2026-07-24",
+      "entryEmPts": 83.9699688627086,
+      "entryTime": "10:10:00",
+      "shortStrike": 7350.0,
+      "side": "PUT",
+      "spx": 7417.46
+    },
+    {
+      "date": "2026-07-28",
+      "entryEmPts": 81.72853799240949,
+      "entryTime": "10:30:00",
+      "shortStrike": 7335.0,
+      "side": "PUT",
+      "spx": 7399.91
+    },
+    {
+      "date": "2026-07-29",
+      "entryEmPts": 61.92478630457727,
+      "entryTime": "13:05:00",
+      "shortStrike": 7335.0,
+      "side": "PUT",
+      "spx": 7381.79
+    },
+    {
+      "date": "2026-08-03",
+      "entryEmPts": 69.74348274474423,
+      "entryTime": "10:30:00",
+      "shortStrike": 7520.0,
+      "side": "PUT",
+      "spx": 7569.76
+    },
+    {
+      "date": "2026-08-04",
+      "entryEmPts": 42.818872224045045,
+      "entryTime": "14:10:00",
+      "shortStrike": 7765.0,
+      "side": "CALL",
+      "spx": 7742.81
+    },
+    {
+      "date": "2026-08-05",
+      "entryEmPts": 80.29859826361012,
+      "entryTime": "10:05:00",
+      "shortStrike": 7835.0,
+      "side": "CALL",
+      "spx": 7781.37
+    },
+    {
+      "date": "2026-08-06",
+      "entryEmPts": 73.938080290954,
+      "entryTime": "10:00:00",
+      "shortStrike": 7680.0,
+      "side": "PUT",
+      "spx": 7732.01
+    },
+    {
+      "date": "2026-08-07",
+      "entryEmPts": 68.48297902151516,
+      "entryTime": "10:20:00",
+      "shortStrike": 7695.0,
+      "side": "PUT",
+      "spx": 7741.55
+    },
+    {
+      "date": "2026-08-11",
+      "entryEmPts": 72.98049195176658,
+      "entryTime": "10:00:00",
+      "shortStrike": 7705.0,
+      "side": "PUT",
+      "spx": 7759.56
+    },
+    {
+      "date": "2026-08-12",
+      "entryEmPts": 67.07933851296995,
+      "entryTime": "10:25:00",
+      "shortStrike": 7705.0,
+      "side": "PUT",
+      "spx": 7752.66
+    },
+    {
+      "date": "2026-08-13",
+      "entryEmPts": 65.29714184163379,
+      "entryTime": "10:45:00",
+      "shortStrike": 7850.0,
+      "side": "CALL",
+      "spx": 7808.92
+    },
+    {
+      "date": "2026-08-17",
+      "entryEmPts": 57.20467905297438,
+      "entryTime": "12:05:00",
+      "shortStrike": 7805.0,
+      "side": "CALL",
+      "spx": 7773.09
+    },
+    {
+      "date": "2026-08-18",
+      "entryEmPts": 73.20403924308707,
+      "entryTime": "10:05:00",
+      "shortStrike": 7655.0,
+      "side": "PUT",
+      "spx": 7708.97
+    },
+    {
+      "date": "2026-08-24",
+      "entryEmPts": 74.23582488074258,
+      "entryTime": "10:00:00",
+      "shortStrike": 7600.0,
+      "side": "PUT",
+      "spx": 7651.76
+    },
+    {
+      "date": "2026-08-25",
+      "entryEmPts": 73.54635409368727,
+      "entryTime": "10:00:00",
+      "shortStrike": 7725.0,
+      "side": "CALL",
+      "spx": 7676.47
+    },
+    {
+      "date": "2026-08-26",
+      "entryEmPts": 72.15791329188313,
+      "entryTime": "10:00:00",
+      "shortStrike": 7635.0,
+      "side": "PUT",
+      "spx": 7686.94
+    },
+    {
+      "date": "2026-08-28",
+      "entryEmPts": 68.17870047106281,
+      "entryTime": "10:00:00",
+      "shortStrike": 7780.0,
+      "side": "CALL",
+      "spx": 7736.93
+    },
+    {
+      "date": "2026-08-31",
+      "entryEmPts": 71.66799419292043,
+      "entryTime": "10:00:00",
+      "shortStrike": 7725.0,
+      "side": "CALL",
+      "spx": 7679.31
+    },
+    {
+      "date": "2026-09-01",
+      "entryEmPts": 73.2519147725001,
+      "entryTime": "10:00:00",
+      "shortStrike": 7585.0,
+      "side": "PUT",
+      "spx": 7636.09
+    },
+    {
+      "date": "2026-09-02",
+      "entryEmPts": 73.58711550226222,
+      "entryTime": "10:00:00",
+      "shortStrike": 7595.0,
+      "side": "PUT",
+      "spx": 7646.91
+    },
+    {
+      "date": "2026-09-03",
+      "entryEmPts": 69.77255912881992,
+      "entryTime": "10:00:00",
+      "shortStrike": 7755.0,
+      "side": "CALL",
+      "spx": 7711.25
+    },
+    {
+      "date": "2026-09-04",
+      "entryEmPts": 65.60354729108968,
+      "entryTime": "10:05:00",
+      "shortStrike": 7775.0,
+      "side": "CALL",
+      "spx": 7736.04
+    },
+    {
+      "date": "2026-09-08",
+      "entryEmPts": 73.07958258746176,
+      "entryTime": "10:00:00",
+      "shortStrike": 7735.0,
+      "side": "CALL",
+      "spx": 7690.91
+    },
+    {
+      "date": "2026-09-09",
+      "entryEmPts": 74.78880796233636,
+      "entryTime": "10:00:00",
+      "shortStrike": 7605.0,
+      "side": "PUT",
+      "spx": 7656.22
+    },
+    {
+      "date": "2026-09-10",
+      "entryEmPts": 75.12863718514554,
+      "entryTime": "10:40:00",
+      "shortStrike": 7550.0,
+      "side": "PUT",
+      "spx": 7606.17
+    },
+    {
+      "date": "2026-09-16",
+      "entryEmPts": 78.20160612902141,
+      "entryTime": "10:00:00",
+      "shortStrike": 7555.0,
+      "side": "PUT",
+      "spx": 7614.04
+    },
+    {
+      "date": "2026-09-17",
+      "entryEmPts": 72.76030654401647,
+      "entryTime": "10:00:00",
+      "shortStrike": 7670.0,
+      "side": "CALL",
+      "spx": 7623.32
+    },
+    {
+      "date": "2026-09-21",
+      "entryEmPts": 67.82251142991883,
+      "entryTime": "10:15:00",
+      "shortStrike": 7660.0,
+      "side": "PUT",
+      "spx": 7708.51
+    },
+    {
+      "date": "2026-09-22",
+      "entryEmPts": 69.2098852044958,
+      "entryTime": "10:00:00",
+      "shortStrike": 7810.0,
+      "side": "CALL",
+      "spx": 7768.58
+    },
+    {
+      "date": "2026-09-23",
+      "entryEmPts": 66.4773144288332,
+      "entryTime": "10:05:00",
+      "shortStrike": 7775.0,
+      "side": "CALL",
+      "spx": 7734.92
+    },
+    {
+      "date": "2026-09-24",
+      "entryEmPts": 73.1502986433566,
+      "entryTime": "10:00:00",
+      "shortStrike": 7630.0,
+      "side": "PUT",
+      "spx": 7683.67
+    },
+    {
+      "date": "2026-09-25",
+      "entryEmPts": 71.13530832447601,
+      "entryTime": "10:00:00",
+      "shortStrike": 7675.0,
+      "side": "PUT",
+      "spx": 7727.47
+    },
+    {
+      "date": "2026-09-28",
+      "entryEmPts": 68.69742032392283,
+      "entryTime": "10:55:00",
+      "shortStrike": 7710.0,
+      "side": "CALL",
+      "spx": 7668.97
+    },
+    {
+      "date": "2026-09-29",
+      "entryEmPts": 74.19727890755097,
+      "entryTime": "10:00:00",
+      "shortStrike": 7725.0,
+      "side": "CALL",
+      "spx": 7676.52
+    },
+    {
+      "date": "2026-10-01",
+      "entryEmPts": 60.369983174160325,
+      "entryTime": "12:30:00",
+      "shortStrike": 7600.0,
+      "side": "PUT",
+      "spx": 7641.91
+    },
+    {
+      "date": "2026-10-05",
+      "entryEmPts": 74.30599490035745,
+      "entryTime": "10:00:00",
+      "shortStrike": 7685.0,
+      "side": "PUT",
+      "spx": 7736.21
+    },
+    {
+      "date": "2026-10-06",
+      "entryEmPts": 70.66042319348679,
+      "entryTime": "10:25:00",
+      "shortStrike": 7865.0,
+      "side": "CALL",
+      "spx": 7823.41
+    },
+    {
+      "date": "2026-10-07",
+      "entryEmPts": 74.40159113384728,
+      "entryTime": "10:00:00",
+      "shortStrike": 7820.0,
+      "side": "CALL",
+      "spx": 7775.56
+    },
+    {
+      "date": "2026-10-08",
+      "entryEmPts": 73.04001710849136,
+      "entryTime": "10:00:00",
+      "shortStrike": 7730.0,
+      "side": "PUT",
+      "spx": 7780.91
+    },
+    {
+      "date": "2026-10-09",
+      "entryEmPts": 71.48717562846451,
+      "entryTime": "10:00:00",
+      "shortStrike": 7735.0,
+      "side": "PUT",
+      "spx": 7786.17
+    },
+    {
+      "date": "2026-10-12",
+      "entryEmPts": 72.7295036097868,
+      "entryTime": "10:00:00",
+      "shortStrike": 7860.0,
+      "side": "CALL",
+      "spx": 7813.32
+    },
+    {
+      "date": "2026-10-13",
+      "entryEmPts": 71.74230136638037,
+      "entryTime": "10:00:00",
+      "shortStrike": 7755.0,
+      "side": "PUT",
+      "spx": 7808.81
+    },
+    {
+      "date": "2026-10-14",
+      "entryEmPts": 73.24924057464702,
+      "entryTime": "10:00:00",
+      "shortStrike": 7805.0,
+      "side": "CALL",
+      "spx": 7758.18
+    },
+    {
+      "date": "2026-10-15",
+      "entryEmPts": 81.3945933075528,
+      "entryTime": "10:05:00",
+      "shortStrike": 7635.0,
+      "side": "PUT",
+      "spx": 7694.87
+    },
+    {
+      "date": "2026-10-16",
+      "entryEmPts": 74.6728182845195,
+      "entryTime": "10:00:00",
+      "shortStrike": 7785.0,
+      "side": "CALL",
+      "spx": 7740.26
+    },
+    {
+      "date": "2026-10-19",
+      "entryEmPts": 82.80895998062516,
+      "entryTime": "10:15:00",
+      "shortStrike": 7645.0,
+      "side": "PUT",
+      "spx": 7709.08
+    },
+    {
+      "date": "2026-10-20",
+      "entryEmPts": 87.84863450154302,
+      "entryTime": "10:00:00",
+      "shortStrike": 7635.0,
+      "side": "PUT",
+      "spx": 7704.34
+    },
+    {
+      "date": "2026-10-21",
+      "entryEmPts": 79.93265249840434,
+      "entryTime": "10:00:00",
+      "shortStrike": 7675.0,
+      "side": "PUT",
+      "spx": 7732.46
+    },
+    {
+      "date": "2026-10-22",
+      "entryEmPts": 83.84052388172033,
+      "entryTime": "10:00:00",
+      "shortStrike": 7630.0,
+      "side": "PUT",
+      "spx": 7695.96
+    },
+    {
+      "date": "2026-10-23",
+      "entryEmPts": 92.97080535548412,
+      "entryTime": "10:00:00",
+      "shortStrike": 7555.0,
+      "side": "PUT",
+      "spx": 7634.84
+    },
+    {
+      "date": "2026-10-26",
+      "entryEmPts": 85.74472160251881,
+      "entryTime": "10:05:00",
+      "shortStrike": 7595.0,
+      "side": "PUT",
+      "spx": 7662.07
+    },
+    {
+      "date": "2026-10-27",
+      "entryEmPts": 79.25368657496311,
+      "entryTime": "10:40:00",
+      "shortStrike": 7640.0,
+      "side": "PUT",
+      "spx": 7699.11
+    },
+    {
+      "date": "2026-10-28",
+      "entryEmPts": 81.98014353578924,
+      "entryTime": "10:00:00",
+      "shortStrike": 7670.0,
+      "side": "PUT",
+      "spx": 7731.36
+    },
+    {
+      "date": "2026-10-29",
+      "entryEmPts": 79.22138504698749,
+      "entryTime": "10:00:00",
+      "shortStrike": 7655.0,
+      "side": "PUT",
+      "spx": 7713.33
+    },
+    {
+      "date": "2026-11-02",
+      "entryEmPts": 87.82068170481017,
+      "entryTime": "10:00:00",
+      "shortStrike": 7555.0,
+      "side": "PUT",
+      "spx": 7629.0
+    },
+    {
+      "date": "2026-11-03",
+      "entryEmPts": 94.25307326962604,
+      "entryTime": "10:10:00",
+      "shortStrike": 7480.0,
+      "side": "PUT",
+      "spx": 7564.21
+    },
+    {
+      "date": "2026-11-05",
+      "entryEmPts": 88.9879971199832,
+      "entryTime": "10:00:00",
+      "shortStrike": 7630.0,
+      "side": "CALL",
+      "spx": 7563.39
+    },
+    {
+      "date": "2026-11-06",
+      "entryEmPts": 111.27822961832013,
+      "entryTime": "10:00:00",
+      "shortStrike": 7305.0,
+      "side": "PUT",
+      "spx": 7428.76
+    },
+    {
+      "date": "2026-11-23",
+      "entryEmPts": 109.18426525883879,
+      "entryTime": "11:05:00",
+      "shortStrike": 7350.0,
+      "side": "CALL",
+      "spx": 7244.21
+    },
+    {
+      "date": "2026-11-24",
+      "entryEmPts": 116.04701214313363,
+      "entryTime": "10:45:00",
+      "shortStrike": 7000.0,
+      "side": "PUT",
+      "spx": 7149.63
+    }
+  ],
+  "source": {
+    "runId": "20261204-011356-60461730",
+    "sha256": "55c1a97a4464a612076a897fdfd58d132f2cf7ca4fadd2115aaa4da7515a3b60"
+  },
+  "stops": [
+    {
+      "date": "2026-04-09",
+      "entryTime": "10:10:00",
+      "side": "CALL",
+      "stopTime": "11:55:00"
+    },
+    {
+      "date": "2026-04-16",
+      "entryTime": "10:40:00",
+      "side": "CALL",
+      "stopTime": "11:10:00"
+    },
+    {
+      "date": "2026-05-04",
+      "entryTime": "10:20:00",
+      "side": "PUT",
+      "stopTime": "11:20:00"
+    },
+    {
+      "date": "2026-05-06",
+      "entryTime": "12:55:00",
+      "side": "CALL",
+      "stopTime": "14:20:00"
+    },
+    {
+      "date": "2026-05-07",
+      "entryTime": "12:20:00",
+      "side": "CALL",
+      "stopTime": "12:25:00"
+    },
+    {
+      "date": "2026-05-13",
+      "entryTime": "10:05:00",
+      "side": "CALL",
+      "stopTime": "11:40:00"
+    },
+    {
+      "date": "2026-05-14",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "stopTime": "10:20:00"
+    },
+    {
+      "date": "2026-05-18",
+      "entryTime": "12:25:00",
+      "side": "PUT",
+      "stopTime": "12:30:00"
+    },
+    {
+      "date": "2026-05-19",
+      "entryTime": "10:20:00",
+      "side": "CALL",
+      "stopTime": "12:45:00"
+    },
+    {
+      "date": "2026-05-27",
+      "entryTime": "12:40:00",
+      "side": "PUT",
+      "stopTime": "13:10:00"
+    },
+    {
+      "date": "2026-06-01",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "stopTime": "13:45:00"
+    },
+    {
+      "date": "2026-06-05",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "stopTime": "10:10:00"
+    },
+    {
+      "date": "2026-06-09",
+      "entryTime": "11:15:00",
+      "side": "PUT",
+      "stopTime": "11:25:00"
+    },
+    {
+      "date": "2026-06-10",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "stopTime": "11:00:00"
+    },
+    {
+      "date": "2026-06-17",
+      "entryTime": "14:05:00",
+      "side": "CALL",
+      "stopTime": "14:10:00"
+    },
+    {
+      "date": "2026-06-22",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "stopTime": "10:25:00"
+    },
+    {
+      "date": "2026-06-30",
+      "entryTime": "10:35:00",
+      "side": "PUT",
+      "stopTime": "10:55:00"
+    },
+    {
+      "date": "2026-07-02",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "stopTime": "10:30:00"
+    },
+    {
+      "date": "2026-07-06",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "stopTime": "10:30:00"
+    },
+    {
+      "date": "2026-07-09",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "stopTime": "10:20:00"
+    },
+    {
+      "date": "2026-07-13",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "stopTime": "10:20:00"
+    },
+    {
+      "date": "2026-07-21",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "stopTime": "11:30:00"
+    },
+    {
+      "date": "2026-08-06",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "stopTime": "11:45:00"
+    },
+    {
+      "date": "2026-08-11",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "stopTime": "13:15:00"
+    },
+    {
+      "date": "2026-08-26",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "stopTime": "10:30:00"
+    },
+    {
+      "date": "2026-08-28",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "stopTime": "10:45:00"
+    },
+    {
+      "date": "2026-09-03",
+      "entryTime": "10:00:00",
+      "side": "CALL",
+      "stopTime": "11:15:00"
+    },
+    {
+      "date": "2026-09-09",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "stopTime": "11:15:00"
+    },
+    {
+      "date": "2026-09-25",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "stopTime": "10:05:00"
+    },
+    {
+      "date": "2026-09-28",
+      "entryTime": "10:55:00",
+      "side": "CALL",
+      "stopTime": "11:10:00"
+    },
+    {
+      "date": "2026-10-06",
+      "entryTime": "10:25:00",
+      "side": "CALL",
+      "stopTime": "11:15:00"
+    },
+    {
+      "date": "2026-10-08",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "stopTime": "13:05:00"
+    },
+    {
+      "date": "2026-10-21",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "stopTime": "10:15:00"
+    },
+    {
+      "date": "2026-10-22",
+      "entryTime": "10:00:00",
+      "side": "PUT",
+      "stopTime": "10:25:00"
+    }
+  ]
+}
