@@ -86,3 +86,10 @@ Record durable lessons from authorized work. Link each substantive research less
 - Lesson — Raw favorable precision, observed directional risk and chronological expectancy can disagree. Compare fixed books on the full schedule and examine their common active days. A lower trade count can improve aggregate P&L through date selection even when performance on jointly active dates falls.
 - Evidence — [MR010 results](studies/MR010-market-context-signals/report.md).
 - Limits — Opened exploratory dates, historical indicator convention and model-estimated option pricing.
+
+## 2026-12-05 — Date selection and within-day timing
+
+- Context — MR011 diagnosis of fixed Consolidation and E04.
+- Lesson — Reconcile the full scheduled difference to mutually exclusive admission cohorts before interpreting expectancy. Random count matching and same-date reuse ask different questions, especially when clock-stratum support is thin. Record actual observation cutoffs and unresolved date bounds.
+- Evidence — [MR011 results](studies/MR011-day-selection-entry-timing/report.md).
+- Limits — Opened sessions, assumed archived indicator availability and modeled option outcomes.

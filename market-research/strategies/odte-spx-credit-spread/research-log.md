@@ -128,3 +128,9 @@ Append meaningful research and development activity chronologically. Include dat
 - Reconciled the actual MR009 scope, including the unexecuted joint ADD/TICK proposal and separate-market-freeze gap. Registered MR010 in `6973940033ce253c4859df7c0ecab7a475164692` and committed the market-stage receipt in `140408736be81a610d090d05261662dd623f717e` before accessing the archived option replay.
 - Authenticated 148 opened sessions. Reproduced 3,552 MR006-S01 A/B book-days and 3,820 MR007 ledger positions. Ran 96 independent books and 86 tests. Verified two market outputs and 28 chronological artifacts byte for byte across separate runs.
 - MR010's E02 and E03 were not supported as chronological signals. E01 and E04 require further exploration. E05 was not supported. Prior verdicts stand. [Report and run references](studies/MR010-market-context-signals/report.md)
+
+## 2026-12-05 — MR011 day selection and entry timing diagnosis
+
+- Committed the diagnostic specification at `51d3e1d603cf906ebae07e1270e5424e9b97a941` before summaries. Used only authenticated MR010 generated replay and market paths, with MR001 generated Gamma metadata. No new pricing or trading simulation.
+- Reconciled 3,552 B/E04 book-days, 216 performance rows and 12 second-trade rows. An initial timing export field mismatch was corrected without changing the design. Primary external run `20261205T052540Z-5cb0892bcf` and reproduction `20261205T052615Z-9c25d84495` matched on 37 artifacts. All 93 tests passed.
+- The designated day-selection contribution was +$1,850.76 and shared-date timing contribution −$142.56. The exact clock-matched reference lacked support, and the 10:00 and first-B feature contrasts did not justify a causal day-selection study. [Final report](studies/MR011-day-selection-entry-timing/report.md)

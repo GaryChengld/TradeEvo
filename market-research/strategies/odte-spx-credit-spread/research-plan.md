@@ -49,3 +49,7 @@ The [candidate MR004 hypotheses](studies/MR003-post-opening-range-features/hypot
 ## Phase 2 market context signal experiments
 
 [MR010](studies/MR010-market-context-signals/report.md) tested five exact Call signal conditions against time-only, consolidation, agreement or VIX expansion. None cleared the advancement gates. The strongest follow-up question concerns whether E04's apparent gain comes from selecting different dates versus improving timing within comparable dates. That question and any independent test require separate authorization. The VIX contraction result is directional SPX risk evidence. Preserve the holdout, Policy D, market clock assumptions and earlier verdicts.
+
+## Phase 2 day selection and entry timing
+
+[MR011](studies/MR011-day-selection-entry-timing/report.md) decomposed E04's modeled advantage, reproduced the exact MR010 books, and found that the aggregate gain came from omitted B-only days. Count-matched comparisons favored E04 descriptively, with insufficient exact clock support. No early-day feature passed the advancement criteria. Preserve the frozen signal, prior verdicts and the holdout. Additional exploratory study, if separately authorized, should keep B/E04 definitions fixed and address clock support and episode development on untouched observations.
