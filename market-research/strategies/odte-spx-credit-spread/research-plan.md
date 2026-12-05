@@ -33,3 +33,7 @@ The [candidate MR004 hypotheses](studies/MR003-post-opening-range-features/hypot
 ## Phase 2 exit policy evaluation
 
 [MR006-S01](studies/MR006-S01-realistic-exit-policy/report.md) evaluated the user-defined 15:00 policy against the original and intermediate controls. Future separately authorized option-based studies can use the user-defined primary policy with historical comparators and both pricing clocks. The holdout remains sealed and MR007 awaits separate instructions.
+
+## Phase 2 underlying market behavior
+
+[MR007](studies/MR007-underlying-market-behavior/report.md) completed the SPX-only risk analysis before joining policy outcomes. Future separately authorized option studies use `credit70-stop100-deadline1500` under the frozen 70% gross target, strict greater-than-100% gross loss stop, unlimited hold and 15:00 ET liquidation. Keep the original A and 75% legacy comparisons. The holdout remains sealed.

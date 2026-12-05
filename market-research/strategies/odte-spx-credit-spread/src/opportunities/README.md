@@ -15,3 +15,5 @@
 [run_mr006_friction.py](run_mr006_friction.py) decomposes fixed-mark and policy-replay pricing changes. [run_mr006.py](run_mr006.py) analyzes chronological failures, robust opportunity capture, market structure and setup transitions. [MR006 reproduction](../../studies/MR006-opportunity-formation/README.md)
 
 [run_mr006_s01.py](run_mr006_s01.py) reprices authorized generated paths through 15:00 and replays the frozen MR005 entries. [summarize_mr006_s01.py](summarize_mr006_s01.py) builds policy contrasts, turnover, chronological results, afternoon risk and charts. [MR006-S01 reproduction](../../studies/MR006-S01-realistic-exit-policy/README.md)
+
+[run_mr007_market.py](run_mr007_market.py) computes the observed SPX stage. [run_mr007_options.py](run_mr007_options.py) verifies the committed market freeze before joining archived A, D and legacy labels and chronological ledgers. [MR007 methodology and reproduction](../../studies/MR007-underlying-market-behavior/README.md)

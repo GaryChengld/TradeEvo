@@ -99,3 +99,12 @@ Append meaningful research and development activity chronologically. Include dat
 - Reconciled both legacy policies, rebuilt paired-price zones, and compared fixed-entry and chronological books. The strict stop comparator produced no historical change.
 - All 64 tests passed. Independently verified 148 replay hashes, three exact rerun dates, quote bounds, positions, deadlines and separate book counts.
 - Replay `20261205T011816Z-99d81cf6b6` and analysis `20261205T012230Z-737b231465`. [Results and limitations](studies/MR006-S01-realistic-exit-policy/report.md).
+
+## 2026-12-04 - MR007 underlying market behavior and directional risk
+
+- Committed the [specification](studies/MR007-underlying-market-behavior/specification.md) in `0ffc263fbc8c9a71a39026c6f0b0e7e2e92b0936` before execution.
+- Froze the market-only results in `99f39bffd254a876268534f76086493cf5772449` before opening the MR006-S01 option artifacts. Repeated tests showed mixed downside evidence. Consolidation breaks underperformed the direction-matched reference.
+- Joined 21,312 exact spread cells and reconciled all 112,356 A, D and legacy admissions across 148 parent day fingerprints. Preserved known survivors, unresolved position blocks and actual second positions separately.
+- Reproduced three SPX-only dates byte for byte. Market run `20261205T014442Z-eddee71c78` and option run `20261205T014844Z-3e4409a56b`. [Results and limitations](studies/MR007-underlying-market-behavior/report.md).
+
+- All 73 Track B tests passed, including nine MR007 tests.

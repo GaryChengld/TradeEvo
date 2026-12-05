@@ -58,3 +58,10 @@ Record durable lessons from authorized work. Link each substantive research less
 - Lesson - Report opportunity prevalence separately from non-overlapping capacity. A longer deadline can add robust labels and reduce same-day admission. Use fixed-entry comparisons for payoff changes and chronological books for changed admissions and drawdown.
 - Evidence - [MR006-S01 report](studies/MR006-S01-realistic-exit-policy/report.md).
 - Limits - Model-estimated fills and unresolved receipt times.
+
+## 2026-12-04 - Underlying risk and option-policy labels
+
+- Context - MR007 market-only analysis and frozen option stage.
+- Lesson - Freeze observed-price endpoints and comparisons before joining modeled outcomes. Fixed adverse excursion and the probability of crossing a nearby boundary can move in opposite directions. Use actual second positions to measure second-trade outcomes, and keep selected afternoon survival separate from unconditional morning risk.
+- Evidence - [MR007 findings](studies/MR007-underlying-market-behavior/report.md).
+- Limits - Opened historical sessions, modeled option quotes and unresolved feed receipt times.
