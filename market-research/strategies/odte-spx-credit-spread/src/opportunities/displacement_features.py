@@ -296,7 +296,7 @@ def build_day(day, source, grid, history, mr015_paths):
         context = {k: row[k] for k in ("opening","or_state","or_age_seconds","or_episode","or_transition","or_events",
                                        "vwap","vwap_distance_bp","vwap_slope_bp","indicators","gamma","pattern","swings")}
         yield {"schema_version": "1.0.0", "day": day, "entry": now, "nominal": t, "spot": spot, "segment": row["segment"],
-               "core": row["core"], "spx": p, "directions": directions, "momentum": m, "participation": history[t] | v,
+               "core": row["core"], "spx": p, "directions": directions, "momentum": m, "participation": history[t] | {"trends": v, "decline": v["decline"]},
                "context": context, "range_15m_bp": row["range_15m_bp"], "range_ratio_15m": row["range_ratio_15m"],
                "structural_closes_max": 1 + (t-FIRST)//BAR, "contiguous_closes": history[t]["contiguous_closes"],
                "expected_move_points": em, "expected_move_opening_vix": value if em else None,
