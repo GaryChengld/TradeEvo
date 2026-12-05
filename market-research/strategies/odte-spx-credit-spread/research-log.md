@@ -108,3 +108,10 @@ Append meaningful research and development activity chronologically. Include dat
 - Reproduced three SPX-only dates byte for byte. Market run `20261205T014442Z-eddee71c78` and option run `20261205T014844Z-3e4409a56b`. [Results and limitations](studies/MR007-underlying-market-behavior/report.md).
 
 - All 73 Track B tests passed, including nine MR007 tests.
+
+## 2026-12-04 - MR008 research consolidation and market context data readiness
+
+- Reviewed all MR001–MR007 and supplemental reports at `4de2eaeead2083de1736febd94ded63df0506739`. Preserved MR005 experiment verdicts and recorded contrary evidence.
+- Audited the committed collector snapshot `ff86295fa13c0049af3e475b6a4a9f4cf887d190` and verified 148 previously opened daily metadata fingerprints. Historical per-symbol receipt and Gamma units remain unresolved.
+- Produced the prospective data contract, quote validation design, five future proposals and a sealed-outcome prospective protocol. The prior archive and sealed holdout remain unchanged.
+- Reproduced external audit `20261205T035611Z-1ae2dedbd2` without creating a second artifact. [Deliverables and verification](studies/MR008-context-data-readiness/README.md).

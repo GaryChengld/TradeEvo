@@ -37,3 +37,7 @@ The [candidate MR004 hypotheses](studies/MR003-post-opening-range-features/hypot
 ## Phase 2 underlying market behavior
 
 [MR007](studies/MR007-underlying-market-behavior/report.md) completed the SPX-only risk analysis before joining policy outcomes. Future separately authorized option studies use `credit70-stop100-deadline1500` under the frozen 70% gross target, strict greater-than-100% gross loss stop, unlimited hold and 15:00 ET liquidation. Keep the original A and 75% legacy comparisons. The holdout remains sealed.
+
+## Research consolidation and market-context readiness
+
+[MR008](studies/MR008-context-data-readiness/README.md) pauses further price-pattern mining on the opened archive. The highest-priority readiness work is verifiable per-symbol clocks and quote capture, subject to separate authorization. Preserve [Policy D, the one-trade primary evaluation and two-trade secondary evaluation](studies/MR008-context-data-readiness/parameters.md). The proposed validation cohort is future untouched data. Keep the existing holdout sealed.

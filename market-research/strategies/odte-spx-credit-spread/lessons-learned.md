@@ -65,3 +65,10 @@ Record durable lessons from authorized work. Link each substantive research less
 - Lesson - Freeze observed-price endpoints and comparisons before joining modeled outcomes. Fixed adverse excursion and the probability of crossing a nearby boundary can move in opposite directions. Use actual second positions to measure second-trade outcomes, and keep selected afternoon survival separate from unconditional morning risk.
 - Evidence - [MR007 findings](studies/MR007-underlying-market-behavior/report.md).
 - Limits - Opened historical sessions, modeled option quotes and unresolved feed receipt times.
+
+## 2026-12-04 - Archive provenance and prospective evidence
+
+- Context - MR008 audit of generated profiles and committed 0DTE-Copilot source.
+- Lesson - A provider label, poll schedule and per-symbol receipt timestamp answer different questions. Capture and retain all applicable clocks and versions, and use separate data for quote qualification and validation.
+- Evidence - [Historical indicator audit](studies/MR008-context-data-readiness/indicator-audit.md).
+- Limits - Historical per-session deployment and original goal-specific calibration remain unresolved.
