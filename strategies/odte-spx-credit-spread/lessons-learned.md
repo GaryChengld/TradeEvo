@@ -319,3 +319,9 @@ Short, durable lessons from the research. Each one names where it came from.
   the mark thresholds and the combinations are not retested; the code stays as a descriptive tool. M020 and M021 are
   registered as backlog. M017 Late-session Risk Management is next, design only. v3, the A021/A022 protocol and the
   seal are unchanged; M018 and M019 stay in the backlog. (A030)
+- **Keep hash-bound research records byte-for-byte; check what git stores.** The M016 probe results were written
+  with CRLF, and core.autocrlf normalized the committed copy to LF, so the commit no longer matched the recorded
+  SHA-256 (fixed in af3f542 with a narrow .gitattributes -text rule). For any file bound by SHA-256: let no tool
+  normalize it; hash the staged bytes before the commit; verify from a clean clone after it; never change a recorded
+  hash to hide a change. Hash the file bytes, not the git object id. A format such as UTF-8 + LF can be set for new
+  outputs, but only before they are first written and hashed; bound historical files are never converted. (A030)
