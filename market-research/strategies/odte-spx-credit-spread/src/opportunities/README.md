@@ -11,3 +11,5 @@
 [run_mr004_clock.py](run_mr004_clock.py) replays the approved VIX timing assumptions. [summarize_mr004_clock.py](summarize_mr004_clock.py) verifies the parent labels and reports sensitivity before [analyze_mr004_patterns.py](analyze_mr004_patterns.py). [summarize_mr004_controls.py](summarize_mr004_controls.py) adds the full-population trend and pricing controls. [MR004 reproduction](../../studies/MR004-price-action-pattern-discovery/README.md)
 
 [run_mr005.py](run_mr005.py) reuses the generated MR004 valuation tape and reconstructs its causal entry patterns for preregistered independent books. [MR005 reproduction](../../studies/MR005-market-pattern-signals/README.md)
+
+[run_mr006_friction.py](run_mr006_friction.py) decomposes fixed-mark and policy-replay pricing changes. [run_mr006.py](run_mr006.py) analyzes chronological failures, robust opportunity capture, market structure and setup transitions. [MR006 reproduction](../../studies/MR006-opportunity-formation/README.md)

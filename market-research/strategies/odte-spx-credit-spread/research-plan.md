@@ -25,3 +25,7 @@ The [candidate MR004 hypotheses](studies/MR003-post-opening-range-features/hypot
 ## Phase 2 chronological signal experiments
 
 [MR005](studies/MR005-market-pattern-signals/report.md) evaluated call consolidation, put symmetry, put continuation and delayed call entries under a frozen design. Only the put-continuation low-prevalence hypothesis met its preregistered evidence gates. Further study and independent validation require separate instructions. The holdout remains sealed.
+
+## Phase 2 signal failure diagnosis
+
+[MR006](studies/MR006-opportunity-formation/report.md) reconciled the MR005 opportunity funnel, examined causal market structure and setup-to-confirmation transitions, and decomposed hypothetical pricing stress. It proposes precise market-only and setup-context comparisons for separate preregistration. The existing holdout remains sealed.

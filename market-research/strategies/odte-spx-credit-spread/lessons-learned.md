@@ -44,3 +44,10 @@ Record durable lessons from authorized work. Link each substantive research less
 - Lesson - Measure raw opportunity coverage separately from realized variant coverage. Retained aggregate recall after delay can conceal turnover within the same original signal cohort. Relative P&L improvement over a losing control does not establish positive modeled expectancy.
 - Evidence - [MR005 results](studies/MR005-market-pattern-signals/report.md).
 - Limits - Opened historical data and model-based pricing, with the holdout seal preserved.
+
+## 2026-12-04 - Exact capture and model stress
+
+- Context - MR006 chronological failure diagnosis.
+- Lesson - Trace raw alerts, exact-config entry, timestamp union and overlapping alternative configurations on their declared support. Use fixed marks to attribute model valuation effects and chronological replay to measure changed operational outcomes.
+- Evidence - [MR006 findings](studies/MR006-opportunity-formation/report.md).
+- Limits - Synthetic prices, observational labels and opened research data.

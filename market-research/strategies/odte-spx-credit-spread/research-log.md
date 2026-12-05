@@ -83,3 +83,11 @@ Append meaningful research and development activity chronologically. Include dat
 - Call consolidation had a positive conditioned identification difference. Its designated book lost modeled money under all four pricing books. Put continuation passed the negative-prevalence comparison. Delay and put-consolidation comparisons remained exploratory.
 - All 52 tests passed. Verified 75,552 modeled entries across all separate books, 88 rate tables, exact three-date reproducibility and 11 charts.
 - Run `20261204T225937Z-4c5f8463c2`. [Results and limitations](studies/MR005-market-pattern-signals/report.md).
+
+## 2026-12-04 - MR006 opportunity formation and signal failure diagnosis
+
+- Recorded sequence, control, confirmation and case definitions before running the diagnostics. Reused the opened generated MR005 candidates and ledgers and rebuilt only the required model paths.
+- Classified exact robust cells and independent directional-timestamp support. Pattern absence dominated, and re-arming was the largest operational block in focal consolidation books.
+- Separated fixed-mark price changes from chronological component replay. Entry and exit factors dominated conservative losses and shifted stop frequency and allowable subsequent admissions.
+- Verified all 148 pricing hashes, 672 exact book/scope summaries and 224 raw recall summaries, exact three-date reproduction, causal clock boundaries, and eight charts. All 58 Track B tests passed.
+- Pricing run `20261205T005425Z-3fa050534f`. [MR006 findings](studies/MR006-opportunity-formation/report.md).
