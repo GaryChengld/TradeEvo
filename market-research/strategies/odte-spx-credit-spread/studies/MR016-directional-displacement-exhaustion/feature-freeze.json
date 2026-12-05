@@ -1,0 +1,15 @@
+{
+  "stage": "features",
+  "run_id": "20261205T215213Z-25c7089dd1",
+  "reproduction_run_id": "20261205T215235Z-86588fd18d",
+  "manifest_sha256": "1b48e9f877cb69d7bf7970663f4faeb8055ddf24486b7a1248096fe7013c87ae",
+  "outputs_sha256": {
+    "feature-coverage.json": "b1b6ce6bff647a011d7cfca52fcf0e3a120b488763b143ff73a7fc611fd8a603",
+    "volume-audit.json": "79a1e849f3baf12e48fdd8b041b0b70634bb8f05841b51ba112f92efc36ce6bf",
+    "causal-features.jsonl.gz": "83b37cf7ac0b46e6df4c0b258a6bfd76052c714e1ffa2c452e4d89c453bba305",
+    "rsi-volume-history.jsonl.gz": "d30d860b3537f77902e9b6a4a522538ed0746985304b28145fd8a33078eff3fe"
+  },
+  "documents_sha256": {
+    "market-research/strategies/odte-spx-credit-spread/studies/MR016-directional-displacement-exhaustion/feature-dictionary.md": "db9476c886077ae13fa32e7428da0ba70720751df33780b2f7d603c5d8de8c8b"
+  }
+}
