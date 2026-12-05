@@ -2,13 +2,13 @@
 
 | Question | State |
 | --- | --- |
-| What is complete? | MR001 through MR013 and [MR014 Opening Range market states and transitions](studies/MR014-opening-range-market-states/README.md). |
-| What did MR014 establish? | The apparent lower outside-state directional risk reversed in primary same-session matching. H01's hypothesized reduction was unsupported, H02 was contradictory, and both age contrasts lacked support. Below-OR Calls were positive per candidate and negative after equal-date weighting in all three Baseline spreads. [Report](studies/MR014-opening-range-market-states/report.md) |
-| What is frozen? | C01 Call Consolidation and C02 Call Consolidation plus ADD Divergence keep their original definitions, exploratory verdicts, Time-only comparator, Policy D, fixed spreads, pricing and daily caps. [MR012 candidates](studies/MR012-candidate-freeze-readiness/candidates.md) |
-| What protocol is ready? | The 500-scheduled-session MR012 observation requires separate authorization and is underpowered at the $15 practical target. [Protocol](studies/MR012-candidate-freeze-readiness/observation-protocol.md) |
-| What is active? | No independent validation, candidate enrollment, repricing, strategy book, or research run. |
-| What limitations remain? | Missing first opening candle on 77 dates, limited common support for established state age and retests, non-equivalent cross-session references, unverified indicator receipt and modeled options without executable quotes. |
-| What is authorized next? | Await separate instructions. Replication of the raw-versus-matched state-risk reversal with sufficient complete OR coverage is a separate research question. |
-| What restrictions apply? | Keep the holdout sealed. Preserve Track A, frozen candidates, raw data, production collector and pricing, earlier outputs and verdicts. |
+| What is complete? | MR001 through MR014 and [MR015 Daily Opportunity Structure Discovery](studies/MR015-daily-opportunity-structure-discovery/README.md). |
+| What did MR015 establish? | Favorable d10w10 windows were observed on 119 Put and 122 Call dates. Same-date favorable starts followed more spread-adverse 30-minute returns and less post-move stabilization. ADD and VIX lacked a practical planned effect. One hypothesis merits separate definition and replication. [Report](studies/MR015-daily-opportunity-structure-discovery/report.md) |
+| What is frozen? | C01 Call Consolidation and C02 Call Consolidation plus ADD Divergence retain the archived definitions, exploratory verdicts, Time-only comparator, Policy D, spreads, pricing and daily caps. [MR012 candidates](studies/MR012-candidate-freeze-readiness/candidates.md) |
+| What protocol is ready? | The 500-scheduled-session MR012 observation requires separate authorization and is underpowered at the $15 practical benchmark. [Protocol](studies/MR012-candidate-freeze-readiness/observation-protocol.md) |
+| What is active? | No new research execution, repricing, chronological book, new date access, independent validation or candidate enrollment. |
+| What limitations remain? | Outcome-dependent window selection, weighting reversals, same-date support, ranking sensitivity, unverified receipts, modeled option estimates and 77 incomplete Opening Ranges. |
+| What is authorized next? | Await separate instructions. [H15-01](studies/MR015-daily-opportunity-structure-discovery/hypotheses.md) is a proposed research hypothesis. MR016 and any chronological experiment require subsequent authorization. |
+| What restrictions apply? | Preserve frozen candidates, Track A, raw data, production collector and pricing, historical runs, the sealed holdout and all prior verdicts. |
 
 See the [research index](research-index.md) and [strategy instructions](AGENTS.md).

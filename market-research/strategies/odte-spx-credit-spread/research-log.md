@@ -152,3 +152,9 @@ Append meaningful research and development activity chronologically. Include dat
 - Committed the specification as `e060ce2cdc4d777c93131493a54db07ca924bb70` before outcomes and the market findings and 26 artifact hashes in `43089b6d9a67e98e81a666c3ecda1b8e05eb2919` before opening Policy D. The frozen market run was `20261205T171422Z-9f0e039896`.
 - Verified 148 reused dates, 71 full Opening Ranges, 200 observed transitions, and 21,312 Policy D joins. Primary same-session risk results reversed the raw comparison. H01 was unsupported at the practical target, H02 was contradictory, and both age questions lacked support.
 - The archived-label run `20261205T171916Z-85d73db362` reproduced all six outputs. All 117 Track B tests passed and ten charts were independently checked. Below-OR Call economics reversed under equal-date weights. No chronological experiment, validation, repricing or holdout access. [Final report](studies/MR014-opening-range-market-states/report.md)
+
+## 2026-12-05 — MR015 daily opportunity structure discovery
+
+- Preregistered at `6c4e490de101d9ab43abfb99b12bc4d158c204ce`. Committed feature definitions and all five stage fingerprints at `ac28bedf6f8d6ded74a558a5180324fe836f9d1e` before the archived outcome join.
+- Reconciled 148 dates, 3,552 decision marks, 21,312 exact Policy D cells, 4,251 windows and 567 original zones. Verified 187 byte-reproduced discovery artifacts, the 148-date atlas with 20 additional SVG views and 130 passing Track B tests. Kept the initial chart export correction in its separate run directory.
+- Frozen feature run `20261205T203439Z-bd8fd4237b`. Final discovery run `20261205T204450Z-2e165dea87`. More spread-adverse prior return supported a limited MR016 research question, while stabilization prevalence was lower at favorable starts. No new experiment, raw/unopened data, or validation. [Report](studies/MR015-daily-opportunity-structure-discovery/report.md)
