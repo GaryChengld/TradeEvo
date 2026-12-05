@@ -111,3 +111,8 @@ Record durable lessons from authorized work. Link each substantive research less
 
 - Distinguish reduced additional directional risk from a predicted reversal. The registered Put displacement effect weakened on tighter comparisons, and directionally decelerating observations produced no incremental reduction. [Observed-market findings](studies/MR016-directional-displacement-exhaustion/market-findings.md)
 - Match the feature support with the trading clock. Neither trailing 30-minute return nor the 15-minute RSI6 change is supported on the first decision, while the 15-minute price comparison preserves every decision. RVOL requires an independent prior-date warm-up. [Feature definitions](studies/MR016-directional-displacement-exhaustion/feature-dictionary.md)
+
+## 2026-12-05 — MR017 candidate-level evidence and chronological admission
+
+- Separate relative improvement from positive absolute payoff. E01 improved later admissions on dates shared with A, while unresolved schedule bounds, weaker results against the clock/range reference and unfavorable payoff asymmetry limited progression. [MR017 report](studies/MR017-put-displacement-chronological/report.md)
+- Use the exact spread-specific candidate ID for matched comparisons across pricing scenarios and a common available-at timestamp to compare admissions across spreads. Authenticate the entry quote projection separately from the payoff evaluation. [Reproduction record](studies/MR017-put-displacement-chronological/verification.md)
