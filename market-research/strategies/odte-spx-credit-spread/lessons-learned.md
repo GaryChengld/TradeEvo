@@ -51,3 +51,10 @@ Record durable lessons from authorized work. Link each substantive research less
 - Lesson - Trace raw alerts, exact-config entry, timestamp union and overlapping alternative configurations on their declared support. Use fixed marks to attribute model valuation effects and chronological replay to measure changed operational outcomes.
 - Evidence - [MR006 findings](studies/MR006-opportunity-formation/report.md).
 - Limits - Synthetic prices, observational labels and opened research data.
+
+## 2026-12-04 - Exit capacity and exposure
+
+- Context - MR006-S01 controlled exit-policy evaluation.
+- Lesson - Report opportunity prevalence separately from non-overlapping capacity. A longer deadline can add robust labels and reduce same-day admission. Use fixed-entry comparisons for payoff changes and chronological books for changed admissions and drawdown.
+- Evidence - [MR006-S01 report](studies/MR006-S01-realistic-exit-policy/report.md).
+- Limits - Model-estimated fills and unresolved receipt times.

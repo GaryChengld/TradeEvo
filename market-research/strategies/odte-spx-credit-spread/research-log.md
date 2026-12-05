@@ -91,3 +91,11 @@ Append meaningful research and development activity chronologically. Include dat
 - Separated fixed-mark price changes from chronological component replay. Entry and exit factors dominated conservative losses and shifted stop frequency and allowable subsequent admissions.
 - Verified all 148 pricing hashes, 672 exact book/scope summaries and 224 raw recall summaries, exact three-date reproduction, causal clock boundaries, and eight charts. All 58 Track B tests passed.
 - Pricing run `20261205T005425Z-3fa050534f`. [MR006 findings](studies/MR006-opportunity-formation/report.md).
+
+## 2026-12-04 - MR006-S01 realistic exit policy evaluation
+
+- Committed the [frozen experiment specification](studies/MR006-S01-realistic-exit-policy/specification.md) before execution in `ee1658be4937a0b27f1b09f2f7bab586a905056e`.
+- Rebuilt both directions through the deadline on all 148 previously opened generated dates using the unchanged production pricing adapter.
+- Reconciled both legacy policies, rebuilt paired-price zones, and compared fixed-entry and chronological books. The strict stop comparator produced no historical change.
+- All 64 tests passed. Independently verified 148 replay hashes, three exact rerun dates, quote bounds, positions, deadlines and separate book counts.
+- Replay `20261205T011816Z-99d81cf6b6` and analysis `20261205T012230Z-737b231465`. [Results and limitations](studies/MR006-S01-realistic-exit-policy/report.md).

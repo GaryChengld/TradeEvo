@@ -29,3 +29,7 @@ The [candidate MR004 hypotheses](studies/MR003-post-opening-range-features/hypot
 ## Phase 2 signal failure diagnosis
 
 [MR006](studies/MR006-opportunity-formation/report.md) reconciled the MR005 opportunity funnel, examined causal market structure and setup-to-confirmation transitions, and decomposed hypothetical pricing stress. It proposes precise market-only and setup-context comparisons for separate preregistration. The existing holdout remains sealed.
+
+## Phase 2 exit policy evaluation
+
+[MR006-S01](studies/MR006-S01-realistic-exit-policy/report.md) evaluated the user-defined 15:00 policy against the original and intermediate controls. Future separately authorized option-based studies can use the user-defined primary policy with historical comparators and both pricing clocks. The holdout remains sealed and MR007 awaits separate instructions.

@@ -13,3 +13,5 @@
 [run_mr005.py](run_mr005.py) reuses the generated MR004 valuation tape and reconstructs its causal entry patterns for preregistered independent books. [MR005 reproduction](../../studies/MR005-market-pattern-signals/README.md)
 
 [run_mr006_friction.py](run_mr006_friction.py) decomposes fixed-mark and policy-replay pricing changes. [run_mr006.py](run_mr006.py) analyzes chronological failures, robust opportunity capture, market structure and setup transitions. [MR006 reproduction](../../studies/MR006-opportunity-formation/README.md)
+
+[run_mr006_s01.py](run_mr006_s01.py) reprices authorized generated paths through 15:00 and replays the frozen MR005 entries. [summarize_mr006_s01.py](summarize_mr006_s01.py) builds policy contrasts, turnover, chronological results, afternoon risk and charts. [MR006-S01 reproduction](../../studies/MR006-S01-realistic-exit-policy/README.md)
