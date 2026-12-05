@@ -100,3 +100,5 @@ Record durable lessons from authorized work. Link each substantive research less
 - Lesson — Use paired day-to-day variance and calendar denominators in power planning. Hundreds of scheduled sessions can yield useful coverage while leaving a practically important paired effect underpowered. Keep the distinction explicit before any enrollment.
 - Evidence — [MR012 sample-size assessment](studies/MR012-candidate-freeze-readiness/sample-size.md).
 - Limits — The planning estimate uses one opened archive and assumes future variability from that archive. No observation or validation cohort has started.
+
+[MR013](studies/MR013-opening-range-breakout/report.md) showed why OR event clocks need their own reference populations. By the second outside close, only zero upper and one lower acceptance observation had an aligned caliper reference. Lower-side crude close-state associations also differed from first-break contrasts using exact candidate cells. Keep completeness, observation clocks, sustained states and transitions separate.

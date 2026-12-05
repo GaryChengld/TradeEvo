@@ -140,3 +140,9 @@ Append meaningful research and development activity chronologically. Include dat
 - Verified exact C01 and C02 source, boundary behavior, 3,552 archived decision marks, original verdicts and designated economics against pinned MR010/MR011 artifacts. No new session data, pricing or strategy search.
 - Locked a future 500-session model-based observation protocol subject to separate authorization. Approximate sample-size estimates for the practical $15 effect span 1,556–3,830 scheduled dates at historical block scale and 2,906–6,299 with variance/attrition allowance. The 500-session design is underpowered for formal validation.
 - Consolidated MR001–MR011 results, updated the negative findings and preserved later-episode and OR research questions as separate backlog items. [MR012 registry and deliverables](studies/MR012-candidate-freeze-readiness/README.md)
+
+## 2026-12-05 — MR013 Opening Range breakout and acceptance
+
+- Preregistered in `b9a2b450d71fe5b361d50fbe27bfe00fa8a6e9b7` before outcomes. Committed market-only findings and 13 artifact hashes in `0f53e2c6a68f1f5db038a06928cb3ebe0ef6b6e1` before reading the Policy D replay.
+- Reconciled 148 already-opened dates, 71 complete Opening Ranges, 1,704 complete-OR marks and 21,312 spread cells across the full 148-date join. All matched hypothesis comparisons were support-limited. The four final/reproduction runs under the external MR013 root produced 13 and 18 identical artifacts per stage, including 14 case charts in the option stage.
+- Original market run `20261205T163844Z-75faf2860b`, archived-label run `20261205T164344Z-9076e81e1f`. All 104 Track B tests passed. No repricing, chronological books, new sessions or validation. [MR013 report](studies/MR013-opening-range-breakout/report.md)
