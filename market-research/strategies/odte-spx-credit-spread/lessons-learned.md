@@ -79,3 +79,10 @@ Record durable lessons from authorized work. Link each substantive research less
 - Lesson — An indicator can separate observed underlying risk without separating modeled option outcomes. Check Put and Call independently, preserve shared-path dependence, and compare pricing scenarios on the same assessable sample.
 - Evidence — [MR009 findings and uncertainty](studies/MR009-market-context/report.md).
 - Limits — Archived availability is an accepted exploratory assumption. Broad and tightly matched references have different common support. Gamma sign and levels lack verified collection provenance.
+
+## 2026-12-05 — From raw opportunity labels to chronological admission
+
+- Context — MR010 fixed Call signal experiments.
+- Lesson — Raw favorable precision, observed directional risk and chronological expectancy can disagree. Compare fixed books on the full schedule and examine their common active days. A lower trade count can improve aggregate P&L through date selection even when performance on jointly active dates falls.
+- Evidence — [MR010 results](studies/MR010-market-context-signals/report.md).
+- Limits — Opened exploratory dates, historical indicator convention and model-estimated option pricing.

@@ -122,3 +122,9 @@ Append meaningful research and development activity chronologically. Include dat
 - Verified all 148 opened parent dates through 2026-11-24. Completed 3,552 observed SPX snapshots and 21,312 archived Policy D cell joins. The seven MR009 tests and the 80-test Track B suite passed.
 - External runs `20261205T042325Z-6a53a44026` and `20261205T042943Z-5756c695ce`. Observed Call adverse excursion fell in the VIX contraction contrast. ADD agreement was associated with a lower favorable modeled Call rate than divergence. Combined context and Gamma proximity did not reliably separate outcomes. [Final report](studies/MR009-market-context/report.md)
 - Production engineering and quote calibration are deferred. The existing research outputs and sealed holdout were preserved. Await separate authorization for further studies.
+
+## 2026-12-05 — MR010 market context signal experiments
+
+- Reconciled the actual MR009 scope, including the unexecuted joint ADD/TICK proposal and separate-market-freeze gap. Registered MR010 in `6973940033ce253c4859df7c0ecab7a475164692` and committed the market-stage receipt in `140408736be81a610d090d05261662dd623f717e` before accessing the archived option replay.
+- Authenticated 148 opened sessions. Reproduced 3,552 MR006-S01 A/B book-days and 3,820 MR007 ledger positions. Ran 96 independent books and 86 tests. Verified two market outputs and 28 chronological artifacts byte for byte across separate runs.
+- MR010's E02 and E03 were not supported as chronological signals. E01 and E04 require further exploration. E05 was not supported. Prior verdicts stand. [Report and run references](studies/MR010-market-context-signals/report.md)

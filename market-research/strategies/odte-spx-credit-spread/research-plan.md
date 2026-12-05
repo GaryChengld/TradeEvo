@@ -45,3 +45,7 @@ The [candidate MR004 hypotheses](studies/MR003-post-opening-range-features/hypot
 ## Phase 2 market context
 
 [MR009](studies/MR009-market-context/README.md) applies the user-approved recorded-label availability assumption to ADD, TICK and VIX on the 148 opened sessions. It uses completed SPX bars, reports Gamma marker context separately, and compares observed price paths with frozen Policy D labels. Baseline pricing is primary and Conservative is the secondary stress. The 09:30 to 10:00 Opening Range, 10:00 to noon entry window, 10:00 to 11:00 core and one-trade primary cap stay in force. Defer MR008's proposed collection and calibration work. Further experiments require separate authorization.
+
+## Phase 2 market context signal experiments
+
+[MR010](studies/MR010-market-context-signals/report.md) tested five exact Call signal conditions against time-only, consolidation, agreement or VIX expansion. None cleared the advancement gates. The strongest follow-up question concerns whether E04's apparent gain comes from selecting different dates versus improving timing within comparable dates. That question and any independent test require separate authorization. The VIX contraction result is directional SPX risk evidence. Preserve the holdout, Policy D, market clock assumptions and earlier verdicts.
