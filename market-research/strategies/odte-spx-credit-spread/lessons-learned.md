@@ -102,3 +102,5 @@ Record durable lessons from authorized work. Link each substantive research less
 - Limits — The planning estimate uses one opened archive and assumes future variability from that archive. No observation or validation cohort has started.
 
 [MR013](studies/MR013-opening-range-breakout/report.md) showed why OR event clocks need their own reference populations. By the second outside close, only zero upper and one lower acceptance observation had an aligned caliper reference. Lower-side crude close-state associations also differed from first-break contrasts using exact candidate cells. Keep completeness, observation clocks, sustained states and transitions separate.
+
+[MR014](studies/MR014-opening-range-market-states/report.md) showed that an outside-state advantage can reverse when same-session context is held comparable or when numerous overlapping candidates stop giving a session extra weight. Cross-date matches increased the number of pairs without equivalent control. Maintain date weighting, paired support and partial-range population boundaries in state studies.
