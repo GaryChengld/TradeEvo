@@ -1,0 +1,318 @@
+{
+  "archived_pricer_sha256": {
+    "config/pricing-models.json": "932458277ec0ab178bdc57680235cbc46d5dcce2e34372d643bf443cfe3815ce",
+    "tradeevo-app/src/main/java/com/tradeevo/pricing/BlackScholes.java": "c1a80c38d883817aaaa2d04f7979db0d46ea6268707f9512a5e4772f2f75f02e",
+    "tradeevo-app/src/main/java/com/tradeevo/pricing/BlackScholesParams.java": "36488ce5c0b1a1f51d36a624b6017b2093a1872de802dddb6c2b0d312c8c6b40",
+    "tradeevo-app/src/main/java/com/tradeevo/pricing/Inputs.java": "4fcb4a3811f3062e534e94a206b3b27e0b3baec23e211842d0e28ecc338f8896",
+    "tradeevo-app/src/main/java/com/tradeevo/pricing/NormalDistribution.java": "be797ab6e5e6c781c185bfcbe22e2479ac0128fbb141da9d6d34b2dfc0fe79df",
+    "tradeevo-app/src/main/java/com/tradeevo/pricing/OptionType.java": "1e8638606d8b85f349df88342231d45dabfc3aa5a7ab149abe3bc8aa0eba0592",
+    "tradeevo-app/src/main/java/com/tradeevo/pricing/ParamKind.java": "acca2c0c1eee5d8e768e371375a285ae462c39584d506a223c8d40d3467bf4b7",
+    "tradeevo-app/src/main/java/com/tradeevo/pricing/SpreadDirection.java": "1041ab65e1c148a3af4c5fbf995f51633683534b8bb35bc596d6c5a383228aa9",
+    "tradeevo-app/src/main/java/com/tradeevo/pricing/TimeParams.java": "dc6a6ced40050edfedc2727d3943c1986f4761e3e67b1ed43efb38f9f756937d",
+    "tradeevo-app/src/main/java/com/tradeevo/pricing/ZeroDteOptionPricer.java": "475974dbd9ac64a3c98251777c476751e9574844e9560d32954bc124cd717fd3",
+    "tradeevo-app/src/main/java/com/tradeevo/pricing/ZeroDteTime.java": "e3540510b96d49cb69eef58684a184d133fe01daed78fd3373fc656fdbbc0e0b"
+  },
+  "archives": {
+    "chronological": {
+      "manifest_sha256": "9f5f78d19fc772875a33008f872909f42a183f3ae9384cd1efd00dde8a7e6be0",
+      "run": "20261205T045558Z-7e21838d24"
+    },
+    "diagnostic": {
+      "manifest_sha256": "e85fd9a076d79d53dccc7f8170a70cb193e9503a07d523baf85c103905322381",
+      "run": "20261205T052540Z-5cb0892bcf"
+    },
+    "market": {
+      "manifest_sha256": "bc16bd2dce7964887f5ad19bcc3ba2b2db15519b5358734747cf1575def81fda",
+      "run": "20261205T044913Z-d82a2eec7b"
+    }
+  },
+  "dates": 148,
+  "first": "2026-04-01",
+  "historical_designated_books": [
+    {
+      "assessed_pnl": -1308.4551587420249,
+      "assessed_trades": 143,
+      "expectancy": -9.150036075119056,
+      "maximum_drawdown": 4244.195564996328,
+      "pricing": "baseline",
+      "profit_factor": 0.9355791652979676,
+      "scope": "primary",
+      "trades": 144,
+      "unresolved_trades": 1,
+      "variant": "A",
+      "win_rate": 0.5944055944055944,
+      "zero_trade_days": 4
+    },
+    {
+      "assessed_pnl": 0,
+      "assessed_trades": 0,
+      "expectancy": null,
+      "maximum_drawdown": 0,
+      "pricing": "baseline",
+      "profit_factor": null,
+      "scope": "41400",
+      "trades": 0,
+      "unresolved_trades": 0,
+      "variant": "A",
+      "win_rate": null,
+      "zero_trade_days": 148
+    },
+    {
+      "assessed_pnl": -22017.701225284753,
+      "assessed_trades": 143,
+      "expectancy": -153.9699386383549,
+      "maximum_drawdown": 22288.079933599252,
+      "pricing": "conservative",
+      "profit_factor": 0.26992843428300334,
+      "scope": "primary",
+      "trades": 144,
+      "unresolved_trades": 1,
+      "variant": "A",
+      "win_rate": 0.32167832167832167,
+      "zero_trade_days": 4
+    },
+    {
+      "assessed_pnl": 0,
+      "assessed_trades": 0,
+      "expectancy": null,
+      "maximum_drawdown": 0,
+      "pricing": "conservative",
+      "profit_factor": null,
+      "scope": "41400",
+      "trades": 0,
+      "unresolved_trades": 0,
+      "variant": "A",
+      "win_rate": null,
+      "zero_trade_days": 148
+    },
+    {
+      "assessed_pnl": 3276.7707939521442,
+      "assessed_trades": 114,
+      "expectancy": 28.743603455720564,
+      "maximum_drawdown": 2442.707362773326,
+      "pricing": "baseline",
+      "profit_factor": 1.269638938222745,
+      "scope": "primary",
+      "trades": 115,
+      "unresolved_trades": 1,
+      "variant": "B",
+      "win_rate": 0.6666666666666666,
+      "zero_trade_days": 33
+    },
+    {
+      "assessed_pnl": 1031.123558380758,
+      "assessed_trades": 14,
+      "expectancy": 73.6516827414827,
+      "maximum_drawdown": 868.1006454145772,
+      "pricing": "baseline",
+      "profit_factor": 1.9618197420225576,
+      "scope": "41400",
+      "trades": 14,
+      "unresolved_trades": 0,
+      "variant": "B",
+      "win_rate": 0.7857142857142857,
+      "zero_trade_days": 134
+    },
+    {
+      "assessed_pnl": -13802.526751021165,
+      "assessed_trades": 113,
+      "expectancy": -122.14625443381563,
+      "maximum_drawdown": 13802.526751021165,
+      "pricing": "conservative",
+      "profit_factor": 0.3075204966414304,
+      "scope": "primary",
+      "trades": 115,
+      "unresolved_trades": 2,
+      "variant": "B",
+      "win_rate": 0.336283185840708,
+      "zero_trade_days": 33
+    },
+    {
+      "assessed_pnl": -1068.2253713098814,
+      "assessed_trades": 14,
+      "expectancy": -76.3018122364201,
+      "maximum_drawdown": 1408.0107438279497,
+      "pricing": "conservative",
+      "profit_factor": 0.47926143860999737,
+      "scope": "41400",
+      "trades": 14,
+      "unresolved_trades": 0,
+      "variant": "B",
+      "win_rate": 0.42857142857142855,
+      "zero_trade_days": 134
+    },
+    {
+      "assessed_pnl": 4984.9717994552975,
+      "assessed_trades": 60,
+      "expectancy": 83.08286332425496,
+      "maximum_drawdown": 676.9039758425349,
+      "pricing": "baseline",
+      "profit_factor": 2.2456202599482955,
+      "scope": "primary",
+      "trades": 60,
+      "unresolved_trades": 0,
+      "variant": "E04",
+      "win_rate": 0.7666666666666667,
+      "zero_trade_days": 88
+    },
+    {
+      "assessed_pnl": 2877.0421821663454,
+      "assessed_trades": 23,
+      "expectancy": 125.08879052897154,
+      "maximum_drawdown": 310.92984988811804,
+      "pricing": "baseline",
+      "profit_factor": 4.57901688491701,
+      "scope": "41400",
+      "trades": 23,
+      "unresolved_trades": 0,
+      "variant": "E04",
+      "win_rate": 0.8695652173913043,
+      "zero_trade_days": 125
+    },
+    {
+      "assessed_pnl": -3081.603995361281,
+      "assessed_trades": 59,
+      "expectancy": -52.23057619256408,
+      "maximum_drawdown": 3468.5466399852985,
+      "pricing": "conservative",
+      "profit_factor": 0.5958939703033176,
+      "scope": "primary",
+      "trades": 60,
+      "unresolved_trades": 1,
+      "variant": "E04",
+      "win_rate": 0.4915254237288136,
+      "zero_trade_days": 88
+    },
+    {
+      "assessed_pnl": -616.8121464710778,
+      "assessed_trades": 23,
+      "expectancy": -26.81791941178599,
+      "maximum_drawdown": 1010.2636294003146,
+      "pricing": "conservative",
+      "profit_factor": 0.7557072139561308,
+      "scope": "41400",
+      "trades": 23,
+      "unresolved_trades": 0,
+      "variant": "E04",
+      "win_rate": 0.5652173913043478,
+      "zero_trade_days": 125
+    }
+  ],
+  "historical_verdicts": {
+    "C01_original_E01": "Further exploratory research required",
+    "C02_MR010_E04": "Further exploratory research required"
+  },
+  "last": "2026-11-24",
+  "market_signal_counts": {
+    "A": 3552,
+    "B": 727,
+    "E04": 107
+  },
+  "mr011_day_groups": {
+    "all": 148,
+    "b_only": 54,
+    "e04_only": 0,
+    "neither": 33,
+    "shared": 60,
+    "unresolved": 1
+  },
+  "mr011_early_tests_passed": 0,
+  "pricer_revision": "e3d817e652adf6fd55bff1ca8b357188e6ae7c1c",
+  "reference": "ca650318f54828ce3a382a0040f5631e0a8ae84c",
+  "sample_size_planning": {
+    "block": 5,
+    "draws": 2000,
+    "effect": 15,
+    "family_size": 3,
+    "method": "paired_scheduled_circular_block_normal_planning",
+    "power": 0.8,
+    "rows": [
+      {
+        "block_interval": [
+          -14.087492840722994,
+          73.73940484756586
+        ],
+        "block_scale": 279.86217458835534,
+        "candidate": "B",
+        "control": "A",
+        "iid_sd": 262.8199324739619,
+        "joint_active_assessed": 114,
+        "known_paired_subtotal_per_scheduled": 28.62052637810585,
+        "mde_block": {
+          "120": 82.66250210962993,
+          "250": 57.27026141385942,
+          "500": 40.49619020606627
+        },
+        "mde_observation_stress": 51.93526811668353,
+        "mean_paired_resolved": 29.012588383285383,
+        "paired_dates": 146,
+        "sessions_for_15_block": 3645,
+        "sessions_for_15_stress": 5994
+      },
+      {
+        "block_interval": [
+          -4.627934359907661,
+          90.0709177309509
+        ],
+        "block_scale": 286.88052704330767,
+        "candidate": "E04",
+        "control": "A",
+        "iid_sd": 281.5134157822565,
+        "joint_active_assessed": 60,
+        "known_paired_subtotal_per_scheduled": 42.52315512295488,
+        "mde_block": {
+          "120": 84.73550313403403,
+          "250": 58.70647865322351,
+          "500": 41.51174915527764
+        },
+        "mde_observation_stress": 53.23769498813005,
+        "mean_paired_resolved": 42.81242828705661,
+        "paired_dates": 147,
+        "sessions_for_15_block": 3830,
+        "sessions_for_15_stress": 6299
+      },
+      {
+        "block_interval": [
+          -16.74072935251953,
+          41.28791252930863
+        ],
+        "block_scale": 182.81719273673866,
+        "candidate": "E04",
+        "control": "B",
+        "iid_sd": 194.8515540592869,
+        "joint_active_assessed": 60,
+        "known_paired_subtotal_per_scheduled": 11.541898685832093,
+        "mde_block": {
+          "120": 53.998460501157254,
+          "250": 37.41123084740222,
+          "500": 26.453735024733458
+        },
+        "mde_observation_stress": 36.159469274139575,
+        "mean_paired_resolved": 11.620415003422787,
+        "paired_dates": 147,
+        "sessions_for_15_block": 1556,
+        "sessions_for_15_stress": 2906
+      }
+    ],
+    "seed": 20261204,
+    "two_sided_family_alpha": 0.05
+  },
+  "source_sha256": {
+    "market-research/strategies/odte-spx-credit-spread/config/mr005.json": "e93343c8bb288267f8bbb2dacb231942e8646b5b07a21983eae1b194c4ee1185",
+    "market-research/strategies/odte-spx-credit-spread/config/mr006-s01.json": "886855f0304ac81ade69a9210e3242ecaf0293ddae7b0f9e26d6ba9cfc408976",
+    "market-research/strategies/odte-spx-credit-spread/config/phase-01.json": "ec9d2a66171ff116d775cde2da476636ccfa1acdd0080f89f03a5669fe442211",
+    "market-research/strategies/odte-spx-credit-spread/src/opportunities/context_signals/market.py": "bc54ea6891247cd37b9573115a78c5b8be6401171f38a76eb0be491bdea7fa69",
+    "market-research/strategies/odte-spx-credit-spread/src/opportunities/context_signals/replay.py": "bb0db57308f7ee0de0f668788d3fb5a9bf495c82a78cdf9c3ca3b379c8278b30",
+    "market-research/strategies/odte-spx-credit-spread/src/opportunities/feature_analysis/features.py": "99fd1c9bf10f1502fc717e515e9d4349c9973a721920d0fcc4e9221397107307",
+    "market-research/strategies/odte-spx-credit-spread/src/opportunities/market_context/features.py": "cba9bf19b906509d1d9f3a743862cefef4e421627be9cc3cb199ffcb04480ec1",
+    "market-research/strategies/odte-spx-credit-spread/src/opportunities/morning/replay.py": "a367c3cbf043144d778c48aea128328fe218839385d5dad3b66fad7a4a807019",
+    "market-research/strategies/odte-spx-credit-spread/src/opportunities/pattern_discovery/market.py": "9c823c8b7a22f91af58444ac2992c88d4104af20312a8b20f04b9e6d6076b4c1",
+    "market-research/strategies/odte-spx-credit-spread/src/opportunities/phase1/PricingBridge.java": "65b2ac26e3dae0ff18d359015e69a9350a229014df4a0a344fd46fc57ae59169",
+    "market-research/strategies/odte-spx-credit-spread/src/opportunities/phase1/data.py": "5ab3aca1cd2efb48f73d0e3fab32e4ebe6cac24197228717b8b5ec96f27da147",
+    "market-research/strategies/odte-spx-credit-spread/src/opportunities/phase1/pricing.py": "824df3524454dcd3b413343e6505e7a1ce241b15d4042d970958d778ebf1d0a7",
+    "market-research/strategies/odte-spx-credit-spread/src/opportunities/phase1/scan.py": "68bb7cbe472b7972c023d846d1b7874fd8011215fd927816622e0e5fa7d86f27",
+    "market-research/strategies/odte-spx-credit-spread/src/opportunities/realistic_exit/policy.py": "3e8160b0326706d451661ebe275af972b94cfcf4a7bff91f1bb57d576f000ea4",
+    "market-research/strategies/odte-spx-credit-spread/src/opportunities/signal_experiments/engine.py": "291e655a8b5ca672a934658688ed622520cb39df0031f567861238dfc3637b33"
+  },
+  "study": "MR012"
+}

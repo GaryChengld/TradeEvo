@@ -53,3 +53,7 @@ The [candidate MR004 hypotheses](studies/MR003-post-opening-range-features/hypot
 ## Phase 2 day selection and entry timing
 
 [MR011](studies/MR011-day-selection-entry-timing/report.md) decomposed E04's modeled advantage, reproduced the exact MR010 books, and found that the aggregate gain came from omitted B-only days. Count-matched comparisons favored E04 descriptively, with insufficient exact clock support. No early-day feature passed the advancement criteria. Preserve the frozen signal, prior verdicts and the holdout. Additional exploratory study, if separately authorized, should keep B/E04 definitions fixed and address clock support and episode development on untouched observations.
+
+## Candidate freeze and validation readiness
+
+[MR012](studies/MR012-candidate-freeze-readiness/README.md) freezes C01 Call Consolidation and C02 Call Consolidation plus ADD Divergence with unchanged Policy D. The fixed future protocol covers 500 scheduled full sessions for model-based observation only, with no interim performance decisions. [Historical power planning](studies/MR012-candidate-freeze-readiness/sample-size.md) shows that confirmatory power for the $15 per-scheduled-session effect requires substantially more data under historical variability. The [late-morning diagnostic](studies/MR012-candidate-freeze-readiness/late-morning.md) has separate support gates. Await separate authorization for any enrollment or outcome access.

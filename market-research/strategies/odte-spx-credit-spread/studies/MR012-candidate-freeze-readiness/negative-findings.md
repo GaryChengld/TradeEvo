@@ -1,0 +1,22 @@
+# Updated negative and inconclusive findings register
+
+This consolidated supplement carries prior results forward. MR008's evidence and earlier negative register remain as written. Its quote qualification design applies to executable-quote questions, and MR012's separate model-based observation protocol uses the existing approximation. Prior research verdicts are unchanged. [Prior negative register](../MR008-context-data-readiness/negative-findings.md)
+
+| Claim | Preserved status and contradiction |
+| --- | --- |
+| Many retrospective opportunities prove executable profit | MR001–MR002-S01 label counts are retrospective across overlapping candidates and differing exits. The claim remains unestablished. |
+| Strong matched price/VWAP or static OR comparisons generalize | MR003/MR004 broad-population differences were smaller than matched estimates, static OR evidence was weak, and generic range-risk H03 was not supported. Sparse dynamic OR support and unverified indicator/Gamma data remain limiting. |
+| Later or delayed entries generally help | MR005 E04 delay variants retained some aggregate recall while losing many same-origin robust cells. MR006 confirmation families did not pass Holm. C02's later shared-date trades in MR011 earned $142.56 less in aggregate, with wide variability. |
+| Original MR005 E01 is profitable or independently validated | Earlier fixed-policy books lost modeled money. Original E01 verdict **Further exploratory research required**. C01 now freezes the same signal with inherited Policy D, without changing that verdict. |
+| Directional symmetry or continuation is settled | MR005 E02 stayed **Further exploratory research required**. MR005 E03's **Advance to independent validation** applies solely to the lower-prevalence contrast. Its designated strategy books lost. |
+| Policy D inherently solves performance | MR006-S01 improved selected Baseline ledgers, altered risk and the trading-day capacity, and left Conservative losses. The phase fixed exit semantics and did not calibrate quotes. |
+| Repeated tests protect all setups, or Consolidation breaks improve follow-through | MR007 H01 stayed inconclusive and had a reversed core estimate. H02 was contradicted on the opened dates. |
+| ADD/VIX/Gamma context alone yields an executable filter | MR009 documented descriptive ADD/VIX associations. Gamma, TICK persistence and combinations lacked dependable separation. Historical receipt remains unresolved. No MR009 signal books followed from that study. |
+| MR010 ADD divergence, VIX contraction or Consolidation/VIX achieved useful chronological improvement | MR010 E02, E03 and E05 were **Not supported**. VIX contraction still reduced matched observed adverse movement. E01 and E04 remained **Further exploratory research required**. |
+| C02's positive full-period point estimate established an edge over C01 | MR010 fell below the practical benchmark with broad uncertainty. MR011 found skipped B-only dates accounted for the known gain, with a negative shared-day timing subtotal. Full-period paired interval crossed zero. C02's original verdict remains **Further exploratory research required**. |
+| Random reference percentile confirms a late-morning mechanism | MR011 R1/R2 were descriptive, and period-by-exact-time R3 lacked common support. Random subsets do not model serial dependence or a real-time choice. No 11:30 or second-episode threshold advances. |
+| Early OR, VWAP or indicator context identifies which B-only trades to avoid | None of the 16 registered MR011 tests passed. The early-day suitability progression gate failed. Keep Stage A/B hypotheses unresolved. |
+| A profitable model book implies executable calibration | All MR010 designated Conservative books lost. Approximately 20% tolerance is engineering judgment, with different semantics from joint adverse stress and no empirical option quote or fill error bound. |
+| A short prospective cohort validates the practical $15 effect | The paired planning estimate is 1,556–3,830 scheduled sessions before the additional variance/attrition allowance. A blinded 500-session observation remains descriptive and requires separate authorization. |
+
+[MR004](../MR004-price-action-pattern-discovery/report.md) · [MR005](../MR005-market-pattern-signals/report.md) · [MR007](../MR007-underlying-market-behavior/report.md) · [MR010](../MR010-market-context-signals/report.md) · [MR011](../MR011-day-selection-entry-timing/report.md) · [MR012 planning](sample-size.md)

@@ -1,0 +1,164 @@
+{
+  "study": "MR012",
+  "version": 1,
+  "strategy": "odte-spx-credit-spread",
+  "reference": "ca650318f54828ce3a382a0040f5631e0a8ae84c",
+  "state": "frozen_exploratory_future_observation_requires_separate_authorization",
+  "candidates": [
+    {
+      "id": "C01",
+      "name": "Call Consolidation",
+      "archive_variant": "B",
+      "mr005_variant": "E01",
+      "side": "CALL",
+      "historical_verdict": "Further exploratory research required",
+      "signal": {
+        "absolute_return_30m_bp": {
+          "lte": 10
+        },
+        "absolute_return_5m_bp": {
+          "lt": 5
+        },
+        "range_15m_bp": {
+          "lte": 15
+        },
+        "prior_25m_return_required": true
+      }
+    },
+    {
+      "id": "C02",
+      "name": "Call Consolidation + ADD Divergence",
+      "archive_variant": "E04",
+      "side": "CALL",
+      "historical_verdict": "Further exploratory research required",
+      "signal": {
+        "parent": "C01",
+        "spx_return_15m_bp": {
+          "lt": 0
+        },
+        "add_change_15m_native": {
+          "gt": 0
+        },
+        "missing_constituent_is_unknown": true
+      }
+    }
+  ],
+  "reference_book": {
+    "id": "Time-only",
+    "archive_variant": "A",
+    "mr005_variant": "T-CALL-0",
+    "side": "CALL",
+    "rearm_required": false
+  },
+  "trading": {
+    "zone": "America/New_York",
+    "opening_range": [
+      "09:30",
+      "10:00"
+    ],
+    "entry": [
+      "10:00",
+      "12:00"
+    ],
+    "core": [
+      "10:00",
+      "11:00"
+    ],
+    "end_exclusive": true,
+    "decision_grid_minutes": 5,
+    "capture_offset_seconds": 10,
+    "caps": [
+      1,
+      2
+    ],
+    "primary_cap": 1,
+    "overlap": false,
+    "primary_spread": "d10w10",
+    "spreads": [
+      {
+        "id": "d10w5",
+        "distance": 10,
+        "width": 5
+      },
+      {
+        "id": "d10w10",
+        "distance": 10,
+        "width": 10
+      },
+      {
+        "id": "d20w10",
+        "distance": 20,
+        "width": 10
+      }
+    ],
+    "strike_step": 5,
+    "multiplier": 100,
+    "clock": "0",
+    "exit": {
+      "id": "credit70-stop100-deadline1500",
+      "target": 0.7,
+      "stop_loss_exceeds": 1,
+      "max_hold_minutes": null,
+      "deadline": "15:00"
+    },
+    "primary_pricing": "baseline",
+    "pricing": [
+      {
+        "id": "baseline",
+        "entry_factor": 1,
+        "exit_factor": 1,
+        "iv_factor": 1,
+        "slippage_points": 0.025,
+        "round_trip_cost": 2
+      },
+      {
+        "id": "conservative",
+        "entry_factor": 0.8,
+        "exit_factor": 1.2,
+        "iv_factor": 1,
+        "slippage_points": 0.05,
+        "round_trip_cost": 4
+      }
+    ]
+  },
+  "implementation": {
+    "config": [
+      "config/mr005.json",
+      "config/mr006-s01.json",
+      "config/phase-01.json"
+    ],
+    "source": [
+      "pattern_discovery/market.py",
+      "feature_analysis/features.py",
+      "market_context/features.py",
+      "context_signals/market.py",
+      "context_signals/replay.py",
+      "signal_experiments/engine.py",
+      "realistic_exit/policy.py",
+      "morning/replay.py",
+      "phase1/pricing.py",
+      "phase1/data.py",
+      "phase1/scan.py",
+      "phase1/PricingBridge.java"
+    ]
+  },
+  "observation": {
+    "scheduled_full_sessions": 500,
+    "min_resolved_pairs": 475,
+    "min_assessed_trade_count": {
+      "A": 350,
+      "B": 300,
+      "E04": 150
+    },
+    "min_joint_active": {
+      "B_vs_A": 275,
+      "E04_vs_A": 130,
+      "E04_vs_B": 130
+    },
+    "design_effect_dollars_per_scheduled_session": 15,
+    "absolute_expectancy_benchmark_dollars": 10,
+    "observation_only": true,
+    "validation_authorized": false,
+    "holdout_authorized": false
+  }
+}

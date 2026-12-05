@@ -134,3 +134,9 @@ Append meaningful research and development activity chronologically. Include dat
 - Committed the diagnostic specification at `51d3e1d603cf906ebae07e1270e5424e9b97a941` before summaries. Used only authenticated MR010 generated replay and market paths, with MR001 generated Gamma metadata. No new pricing or trading simulation.
 - Reconciled 3,552 B/E04 book-days, 216 performance rows and 12 second-trade rows. An initial timing export field mismatch was corrected without changing the design. Primary external run `20261205T052540Z-5cb0892bcf` and reproduction `20261205T052615Z-9c25d84495` matched on 37 artifacts. All 93 tests passed.
 - The designated day-selection contribution was +$1,850.76 and shared-date timing contribution −$142.56. The exact clock-matched reference lacked support, and the 10:00 and first-B feature contrasts did not justify a causal day-selection study. [Final report](studies/MR011-day-selection-entry-timing/report.md)
+
+## 2026-12-05 — MR012 candidate strategy freeze and validation readiness
+
+- Verified exact C01 and C02 source, boundary behavior, 3,552 archived decision marks, original verdicts and designated economics against pinned MR010/MR011 artifacts. No new session data, pricing or strategy search.
+- Locked a future 500-session model-based observation protocol subject to separate authorization. Approximate sample-size estimates for the practical $15 effect span 1,556–3,830 scheduled dates at historical block scale and 2,906–6,299 with variance/attrition allowance. The 500-session design is underpowered for formal validation.
+- Consolidated MR001–MR011 results, updated the negative findings and preserved later-episode and OR research questions as separate backlog items. [MR012 registry and deliverables](studies/MR012-candidate-freeze-readiness/README.md)

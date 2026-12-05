@@ -2,13 +2,13 @@
 
 | Question | State |
 | --- | --- |
-| What is complete? | MR001 through MR010 and [MR011 trading day selection and entry timing diagnosis](studies/MR011-day-selection-entry-timing/README.md). |
-| What did MR011 evaluate? | All 148 previously opened MR010 dates through 2026-11-24, 3,552 decision marks, 10,656 Call cells and the existing B/E04 books. |
-| What did MR011 find? | The Baseline difference came from skipped B-only days. E04 entered later on 42 shared days and reduced observed adverse excursion without a shared-date P&L gain. Random count matching favored E04, exact clock matching lacked support, and no early characteristic advanced. [Results and limitations](studies/MR011-day-selection-entry-timing/report.md). |
-| What is active? | No research run, data collection, pricing change, production integration or validation. |
-| Which scope stays fixed? | Policy D `credit70-stop100-deadline1500`, the existing B/E04 definitions, one-trade primary and up-to-two secondary caps, morning entry scope, archived indicator clock assumption, and Baseline with Conservative stress. Preserve historical verdicts. |
-| What assumptions carry forward? | Archived TradingView availability remains an accepted research assumption with unresolved historical receipt. Pricing is model-estimated. Observed risk and execution outcomes remain separate. |
-| What is the next authorized task? | Await separate instructions. Questions about later episode development and time-of-day support remain exploratory. A causal early-day suitability experiment did not meet the MR011 evidence gate. |
-| What restrictions apply? | Keep the holdout sealed and preserve prior runs, raw data, Track A, the production collector and pricing code. |
+| What is complete? | MR001 through MR011 and [MR012 candidate freeze and validation readiness](studies/MR012-candidate-freeze-readiness/README.md). |
+| What is frozen? | C01 Call Consolidation and C02 Call Consolidation plus ADD Divergence. Existing Time-only comparator, original-clock Baseline with Conservative stress, d10w10 primary and both alternate spreads, Policy D, and one-trade primary cap with up to two secondary. [Specifications](studies/MR012-candidate-freeze-readiness/candidates.md). |
+| What do the prior studies show? | MR011 attributed C02's marked improvement to omitted other dates. It found lower selected-path risk with no shared-date payout gain. Exact late-clock comparison support was thin and early suitability tests failed. Both candidates keep their exploratory verdicts. [Evidence and negatives](studies/MR012-candidate-freeze-readiness/evidence.md). |
+| What protocol is ready? | A separately authorized, fixed 500-scheduled-session model-based observation, with a minimum of 475 resolved pairs and explicit trade/missingness gates. The cohort is underpowered for independent validation at the $15 practical benchmark. [Design](studies/MR012-candidate-freeze-readiness/observation-protocol.md) · [Sample-size assessment](studies/MR012-candidate-freeze-readiness/sample-size.md). |
+| What is active? | No enrollment, independent validation, strategy search, pricing run, new data access or production integration. |
+| What limitations remain? | Historical receipt and provenance, executable option quotes, future variance, and time-of-day support. MR012 uses the approved archived clock and approximate pricing assumptions. |
+| What is authorized next? | Await separate instructions. The [independent questions](studies/MR012-candidate-freeze-readiness/backlog.md) remain in the backlog and do not change the candidates. |
+| What restrictions apply? | Keep the holdout sealed. Preserve raw data, Track A, production code, pricing, collection, historical outputs and all prior verdicts. |
 
 See the [research index](research-index.md) and [strategy instructions](AGENTS.md).

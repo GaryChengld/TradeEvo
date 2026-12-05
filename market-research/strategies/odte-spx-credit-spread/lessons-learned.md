@@ -93,3 +93,10 @@ Record durable lessons from authorized work. Link each substantive research less
 - Lesson — Reconcile the full scheduled difference to mutually exclusive admission cohorts before interpreting expectancy. Random count matching and same-date reuse ask different questions, especially when clock-stratum support is thin. Record actual observation cutoffs and unresolved date bounds.
 - Evidence — [MR011 results](studies/MR011-day-selection-entry-timing/report.md).
 - Limits — Opened sessions, assumed archived indicator availability and modeled option outcomes.
+
+## 2026-12-05 — Observation scope and validation power
+
+- Context — MR012 froze two archived research candidates and their proposed future observation protocol.
+- Lesson — Use paired day-to-day variance and calendar denominators in power planning. Hundreds of scheduled sessions can yield useful coverage while leaving a practically important paired effect underpowered. Keep the distinction explicit before any enrollment.
+- Evidence — [MR012 sample-size assessment](studies/MR012-candidate-freeze-readiness/sample-size.md).
+- Limits — The planning estimate uses one opened archive and assumes future variability from that archive. No observation or validation cohort has started.
