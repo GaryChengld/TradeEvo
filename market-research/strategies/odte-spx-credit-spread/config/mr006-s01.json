@@ -1,0 +1,64 @@
+{
+  "study": "MR006-S01",
+  "reference": "19583660459986cae2a545777ecc957337812061",
+  "entry_start": "10:00",
+  "core_end": "11:00",
+  "entry_end": "12:00",
+  "policies": [
+    [
+      "A",
+      "half-credit-60m",
+      0.5,
+      1,
+      60,
+      "13:00",
+      false
+    ],
+    [
+      "B",
+      "credit70-stop100-hold60-deadline1300",
+      0.7,
+      1,
+      60,
+      "13:00",
+      false
+    ],
+    [
+      "C",
+      "credit70-stop100-deadline1300",
+      0.7,
+      1,
+      null,
+      "13:00",
+      false
+    ],
+    [
+      "D",
+      "credit70-stop100-deadline1500",
+      0.7,
+      1,
+      null,
+      "15:00",
+      true
+    ],
+    [
+      "D-inclusive",
+      "credit70-stop100-inclusive-deadline1500",
+      0.7,
+      1,
+      null,
+      "15:00",
+      false
+    ],
+    [
+      "Legacy",
+      "three-quarter-credit-120m",
+      0.75,
+      1.5,
+      120,
+      "13:00",
+      false
+    ]
+  ],
+  "gamma_bump_points": 1
+}
