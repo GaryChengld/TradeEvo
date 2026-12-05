@@ -158,3 +158,9 @@ Append meaningful research and development activity chronologically. Include dat
 - Preregistered at `6c4e490de101d9ab43abfb99b12bc4d158c204ce`. Committed feature definitions and all five stage fingerprints at `ac28bedf6f8d6ded74a558a5180324fe836f9d1e` before the archived outcome join.
 - Reconciled 148 dates, 3,552 decision marks, 21,312 exact Policy D cells, 4,251 windows and 567 original zones. Verified 187 byte-reproduced discovery artifacts, the 148-date atlas with 20 additional SVG views and 130 passing Track B tests. Kept the initial chart export correction in its separate run directory.
 - Frozen feature run `20261205T203439Z-bd8fd4237b`. Final discovery run `20261205T204450Z-2e165dea87`. More spread-adverse prior return supported a limited MR016 research question, while stabilization prevalence was lower at favorable starts. No new experiment, raw/unopened data, or validation. [Report](studies/MR015-daily-opportunity-structure-discovery/report.md)
+
+## 2026-12-05 — MR016 directional displacement and trend exhaustion dynamics
+
+- Preregistered at `9fd7b2b0bcddca9a43334c84148dbeb958f1e5d9`. Corrected feature freeze `f0a66bf3bfe80540f1e16d12dc460ea0168a1c48` and market-only freeze `8fc5e182f6862fd6d04e48864490b05eff2883f9` precede archived option access.
+- Reconciled 148 opened dates, 3,552 market marks, 21,312 archived Policy D cells, 4,251 windows and 567 inherited zones. Reproduced 204 byte-identical artifacts across stages, verified the dated SVG atlas and case links and passed 142 Track B tests.
+- Observed-market run `20261205T215815Z-0c44bc3e5c`. Archived option run `20261205T220844Z-54edc5e8cb`. Carry forward one conditional Put displacement hypothesis for possible separate authorization. Preserve negative findings on exhaustion filters and both technical corrections. [Report](studies/MR016-directional-displacement-exhaustion/report.md) · [Verification](studies/MR016-directional-displacement-exhaustion/verification.md)

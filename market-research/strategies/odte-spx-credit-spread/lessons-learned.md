@@ -106,3 +106,8 @@ Record durable lessons from authorized work. Link each substantive research less
 [MR014](studies/MR014-opening-range-market-states/report.md) showed that an outside-state advantage can reverse when same-session context is held comparable or when numerous overlapping candidates stop giving a session extra weight. Cross-date matches increased the number of pairs without equivalent control. Maintain date weighting, paired support and partial-range population boundaries in state studies.
 
 [MR015](studies/MR015-daily-opportunity-structure-discovery/report.md) separated exact at-entry paths from hindsight windows and found that earliest, longest-window and oracle-P&L representatives summarize materially different preceding price paths. Preserve all ranks and session denominators. A 5-minute neighbor inside a retrospectively defined window measures historical persistence and cannot certify a causal timing rule.
+
+## 2026-12-05 — MR016 displacement, confirmation and usable history
+
+- Distinguish reduced additional directional risk from a predicted reversal. The registered Put displacement effect weakened on tighter comparisons, and directionally decelerating observations produced no incremental reduction. [Observed-market findings](studies/MR016-directional-displacement-exhaustion/market-findings.md)
+- Match the feature support with the trading clock. Neither trailing 30-minute return nor the 15-minute RSI6 change is supported on the first decision, while the 15-minute price comparison preserves every decision. RVOL requires an independent prior-date warm-up. [Feature definitions](studies/MR016-directional-displacement-exhaustion/feature-dictionary.md)
