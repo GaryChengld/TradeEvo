@@ -72,3 +72,10 @@ Record durable lessons from authorized work. Link each substantive research less
 - Lesson - A provider label, poll schedule and per-symbol receipt timestamp answer different questions. Capture and retain all applicable clocks and versions, and use separate data for quote qualification and validation.
 - Evidence - [Historical indicator audit](studies/MR008-context-data-readiness/indicator-audit.md).
 - Limits - Historical per-session deployment and original goal-specific calibration remain unresolved.
+
+## 2026-12-04 — Market context and directional risk
+
+- Context — MR009 recorded-label market context and original-clock Policy D comparison.
+- Lesson — An indicator can separate observed underlying risk without separating modeled option outcomes. Check Put and Call independently, preserve shared-path dependence, and compare pricing scenarios on the same assessable sample.
+- Evidence — [MR009 findings and uncertainty](studies/MR009-market-context/report.md).
+- Limits — Archived availability is an accepted exploratory assumption. Broad and tightly matched references have different common support. Gamma sign and levels lack verified collection provenance.

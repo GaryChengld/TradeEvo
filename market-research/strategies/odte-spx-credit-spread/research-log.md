@@ -115,3 +115,10 @@ Append meaningful research and development activity chronologically. Include dat
 - Audited the committed collector snapshot `ff86295fa13c0049af3e475b6a4a9f4cf887d190` and verified 148 previously opened daily metadata fingerprints. Historical per-symbol receipt and Gamma units remain unresolved.
 - Produced the prospective data contract, quote validation design, five future proposals and a sealed-outcome prospective protocol. The prior archive and sealed holdout remain unchanged.
 - Reproduced external audit `20261205T035611Z-1ae2dedbd2` without creating a second artifact. [Deliverables and verification](studies/MR008-context-data-readiness/README.md).
+
+## 2026-12-04 — MR009 market context
+
+- User amendment approved the archived TradingView label convention and Baseline-first evaluation. The specification was frozen at `8302701f94ac3e27202decd6e47efd9dfff8c26c` before analysis.
+- Verified all 148 opened parent dates through 2026-11-24. Completed 3,552 observed SPX snapshots and 21,312 archived Policy D cell joins. The seven MR009 tests and the 80-test Track B suite passed.
+- External runs `20261205T042325Z-6a53a44026` and `20261205T042943Z-5756c695ce`. Observed Call adverse excursion fell in the VIX contraction contrast. ADD agreement was associated with a lower favorable modeled Call rate than divergence. Combined context and Gamma proximity did not reliably separate outcomes. [Final report](studies/MR009-market-context/report.md)
+- Production engineering and quote calibration are deferred. The existing research outputs and sealed holdout were preserved. Await separate authorization for further studies.

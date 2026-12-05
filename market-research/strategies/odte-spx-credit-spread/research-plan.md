@@ -40,4 +40,8 @@ The [candidate MR004 hypotheses](studies/MR003-post-opening-range-features/hypot
 
 ## Research consolidation and market-context readiness
 
-[MR008](studies/MR008-context-data-readiness/README.md) pauses further price-pattern mining on the opened archive. The highest-priority readiness work is verifiable per-symbol clocks and quote capture, subject to separate authorization. Preserve [Policy D, the one-trade primary evaluation and two-trade secondary evaluation](studies/MR008-context-data-readiness/parameters.md). The proposed validation cohort is future untouched data. Keep the existing holdout sealed.
+[MR008](studies/MR008-context-data-readiness/README.md) pauses further price-pattern mining on the opened archive. That study identified verifiable per-symbol clocks and quote capture as prospective readiness work, subject to separate authorization. Preserve [Policy D, the one-trade primary evaluation and two-trade secondary evaluation](studies/MR008-context-data-readiness/parameters.md). The proposed validation cohort is future untouched data. Keep the existing holdout sealed.
+
+## Phase 2 market context
+
+[MR009](studies/MR009-market-context/README.md) applies the user-approved recorded-label availability assumption to ADD, TICK and VIX on the 148 opened sessions. It uses completed SPX bars, reports Gamma marker context separately, and compares observed price paths with frozen Policy D labels. Baseline pricing is primary and Conservative is the secondary stress. The 09:30 to 10:00 Opening Range, 10:00 to noon entry window, 10:00 to 11:00 core and one-trade primary cap stay in force. Defer MR008's proposed collection and calibration work. Further experiments require separate authorization.
