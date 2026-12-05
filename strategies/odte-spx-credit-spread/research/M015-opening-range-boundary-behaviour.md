@@ -1,6 +1,15 @@
 # M015 — Opening Range Boundary Behaviour: research design
 
-- **Status: revision 1 — direction APPROVED in principle; D1–D6 confirmed with clarifications (user,
+- **Final status: CLOSED — NO SIGNAL** (user, 2026-12-04, D10; A029 approved in principle).
+  - **Readings:**
+    - H1 NO SIGNAL;
+    - H2 NO SIGNAL;
+    - H3 INSUFFICIENT EVIDENCE;
+    - H4 NO SIGNAL;
+    - shrinking pullbacks INSUFFICIENT OBSERVABLE EVIDENCE.
+  - **Phase 4** (Track B join) NOT EXECUTED / DEFERRED; Q3 not evaluated. **Phase 5:** NO CANDIDATE.
+  - The code and records are kept as a descriptive market-analysis tool. No E022 or other experiment follows.
+- **Status history: revision 1 — direction APPROVED in principle; D1–D6 confirmed with clarifications (user,
   2026-12-04); implementation and synthetic tests AUTHORIZED.**
   - Authorized:
     - the boundary state machine;
@@ -698,8 +707,18 @@ matched:
    - **Authorized once** (user, 2026-12-04, D9), if and only if step 3a finds the coverages identical.
    - H1, H2 and H4 are scored. H3 stays INSUFFICIENT EVIDENCE with p = 1 in Holm, and m = 4.
    - Every definition stays as fixed, including Q5's distance (k = 0.6975, k_pts = 51.94).
-5. Phase 4: the Track B join, separately registered.
-6. Phase 5: at most one candidate proposal, only with evidence.
+   - **Done (2026-12-04).**
+     - **Step 3a:** the provenance repair was committed as `761807a`. The reproducibility run was IDENTICAL to
+       `e096ea0`'s coverage on every compared item (`research/M015/coverage-repro-761807a-compare.md`).
+     - **Phase 3:** scored once from a clean clone of `761807a` (`research/M015/score-761807a.md` / `.json`).
+     - **Results:** H1, H2 and H4 NO SIGNAL (H1 and H2 "direction consistent, not established"); H3 INSUFFICIENT
+       EVIDENCE.
+     - **Analysis:** A029, approved in principle (D10).
+     - **Scoring-rule check** (A029 §3a, user's request): one-sided p; Holm-adjusted p compared once with the
+       family α = 0.025 (equivalent to raw p against 0.025 / (m − i + 1)). It agrees with §9.1, with no conflict.
+       H2: 0.0388 > 0.025.
+5. Phase 4: the Track B join, separately registered. **NOT EXECUTED / DEFERRED** (user, D10). Q3 was not evaluated.
+6. Phase 5: at most one candidate proposal, only with evidence. **NO CANDIDATE** (D10).
 
 ## 13. Decisions recorded (user, 2026-12-04) and backlog
 
@@ -714,6 +733,7 @@ matched:
 | D7 | Implementation Review (2026-12-04): approved in principle. C1 approved as a design revision before any real result (§6.1). The ten implementation details confirmed, with the clarifications in §14. VIX UNKNOWN must not stop behaviour detection. The outcome window checked against §8, with no change made (§8, "Time semantics"). The limits of the checks stay in the record. |
 | D8 | Research aim (used only to read results; no new hypothesis, measure or criterion): for a credit spread the risk is a large move toward the short strike. Trend continuation is not the same as a good trade, and a range market is not unsuitable by default; a steady range can offer CALLs near OR High and PUTs near OR Low. M015 does not repeat M012 (A027, CLOSED, NO SIGNAL): no swing-point parameters, no rerun of M012, no parameter search. |
 | D9 | Coverage Review (2026-12-04): approved. **Outcome window:** §8 unchanged (T + 5 … T + 60), with the limitation stated in the report (§8). **Provenance repair:** approved, with an item-by-item reproducibility check before Phase 3 (§12, 3a). **H1, H2, H4:** proceed to scoring. H2's primary comparison stays PRESSURE against matched controls; PRESSURE against REJECTION is descriptive. **H3:** INSUFFICIENT EVIDENCE (140 of 166 observations lack 3 control days). Nothing is relaxed: minimum days, minimum controls, matching, the HOLD definition, pooling of periods. H3 enters Holm with p = 1, m = 4. This does not mean HOLD has no predictive value; this study cannot evaluate it. **Shrinking pullbacks:** INSUFFICIENT OBSERVABLE EVIDENCE (NOT_APPLICABLE 87, UNKNOWN 36, NOT_SHRINKING 1, SHRINKING 0). The pullback definition, confirmation rule and PRESSURE are unchanged; AMBIGUOUS never replaces CONFIRMED, and no intrabar order is inferred. This does not mean shrinking pullbacks do not exist; the data and definitions cannot identify them reliably. **Low redundancy** (max \|ρ\| 0.22 / 0.08 / 0.13 / 0.15) shows that no event triggered the screen. It does not show predictive power, independent information, better profit or lower risk. **Q6:** 24 of 34 stops (70.6 %) are BROKEN-TOWARD. It stays descriptive: the state at a stop does not predict the stop, it may form before or with the stop, winning trades are not compared, and no exit rule follows. **Phase 3** is authorized once if the reproducibility check is identical. |
+| D10 | A029 / Phase 3 (2026-12-04): approved in principle. **M015 CLOSED — NO SIGNAL**, with each reading kept (H1 NO SIGNAL, H2 NO SIGNAL, H3 INSUFFICIENT EVIDENCE, H4 NO SIGNAL, shrinking pullbacks INSUFFICIENT OBSERVABLE EVIDENCE). No formal rule or candidate. The provenance repair and the IDENTICAL reproducibility result accepted; all records kept, no rerun or rescoring. The scoring-rule check passed (A029 §3a). **H1:** no Boundary Rejection Rule; OR Low not selected alone; the definition unchanged. **H2:** recorded as the future candidate hypothesis *Boundary Pressure Beyond Proximity*, not opened. On the current 146 days there is no change to strata, matching, PRESSURE, test-count thresholds or horizon, and no recomputation; a future study needs an independent design and new non-sealed research data. **H3:** not shown ineffective. **H4:** no rule from the share of favourable days. **Q6:** 11 of 24 BROKEN-TOWARD stops entered the state at the stop step and 13 before it; BROKEN-TOWARD is candidate diagnostic information for M016, not an exit condition; M016 studies all 111 trades. **Phase 4** NOT EXECUTED / DEFERRED (Q3 not evaluated); **Phase 5** NO CANDIDATE; no E022; v3 and the VWAP rule unchanged. |
 
 **Backlog (Dynamic Position Risk Management).** These were registered in the index as separate research numbers
 after M015. Not started, not designed.
@@ -725,6 +745,10 @@ after M015. Not started, not designed.
   5. how often the same state appears in winning trades;
   6. whether the original market conditions have stopped holding;
   7. how much loss an early exit would save, and how much profit it would give up.
+  - **D10 update:** M016 is the next research focus, "Conditional Early Exit & Loss Progression".
+    - It covers all 111 v3 trades, not only the stops.
+    - It adds the real early-warning time, whether the state persists or recovers, and the profit given up.
+    - Design only for now: see its own design document.
 - M017 Late-session Risk Exit;
 - M018 14:00 Entry Cutoff.
 
@@ -733,6 +757,9 @@ after M015. Not started, not designed.
   and the relation to the opening range.
 - It first needs the reliability of the previous close and the real open to be confirmed (see D013's findings).
 - No rule is designed, no data is read and nothing is run.
+- **Future candidate hypothesis (D10): Boundary Pressure Beyond Proximity.**
+  - Does a fresh PRESSURE carry breakout information that distance to the boundary does not?
+  - Not opened. It needs an independent design and new research data that is not reserved for sealed validation.
 - None of M016–M019 is part of M015. v3 stays the official baseline, and the A021/A022 validation protocol is
   unchanged.
 

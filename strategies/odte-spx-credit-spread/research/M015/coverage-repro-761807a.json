@@ -1,0 +1,3474 @@
+{
+  "atStops": {
+    "groups": {
+      "BROKEN-TOWARD": 24,
+      "RESOLVED-AWAY": 3,
+      "UNTESTED": 7
+    },
+    "identified": 34,
+    "stops": 34
+  },
+  "code": {
+    "design": {
+      "path": "strategies/odte-spx-credit-spread/research/M015-opening-range-boundary-behaviour.md",
+      "sha256": "4464229d9c8364bc717ca69cbe467861f584bd532eea3bbddd1e5c40ebee1bef"
+    },
+    "scripts": [
+      {
+        "path": "scripts/compare-entry-candidate.py",
+        "sha256": "beedd6f57198be550ecd2bd8c399a3298dc32e1d6ffdb9ec93cccd39cdb7ef0c"
+      },
+      {
+        "path": "scripts/d010-realized-volatility.py",
+        "sha256": "c58982bc9509c54c346d8668cc2d6bb4b8fb76b01bd6554a92c9bc1124a4e448"
+      },
+      {
+        "path": "scripts/d012-replacement-diagnostics.py",
+        "sha256": "67e0532c4733cbf88f73c7bfa0d1668686c40eb848ddf58ef15cb0a07b67d70a"
+      },
+      {
+        "path": "scripts/e003-rule-ablation.py",
+        "sha256": "9d8cb53a9271378bb3585d1d2bd436eaa2c77dcc6d0f4c8ae918b11db74e5e29"
+      },
+      {
+        "path": "scripts/e009-entry-persistence.py",
+        "sha256": "8149a29407eeb9e0555c321495a4544fcaa4606913249a3d449ca5b3a1403497"
+      },
+      {
+        "path": "scripts/e015-cross-divergence.py",
+        "sha256": "f2ed7de26b4136bf36edb62f2082e8f9171bd1854f97921d14c241239c498229"
+      },
+      {
+        "path": "scripts/e021-coverage.py",
+        "sha256": "de0d1ad667d172bf577da146a4bb947293e14bf1363febbd926032cd7b874d56"
+      },
+      {
+        "path": "scripts/m011-exploration.py",
+        "sha256": "ec3abfd78984a3f5d7a5508ac4a16e4e81efaa58a1800e20ac13d55d604bd1f8"
+      },
+      {
+        "path": "scripts/m011-v3-diagnosis.py",
+        "sha256": "d32bb3a03ab6e9c69c174fb1b475e8d670b31d84eef64cc470e2dddaca8a0955"
+      },
+      {
+        "path": "scripts/m012-structure.py",
+        "sha256": "c88571c41d017c77692c9a74625d75283aa1a347495e2d639545cde398c4ecf3"
+      },
+      {
+        "path": "scripts/m015-or-boundary-check.py",
+        "sha256": "1b59ecad3ded78601df3d71707424851677ae38e07a3600b01dd7ce5b699b43c"
+      },
+      {
+        "path": "scripts/m015-or-boundary.py",
+        "sha256": "c4e1c64edbca7a177c234658ec574124ed164d65f28fbfcbe668d6e4473fcd31"
+      }
+    ]
+  },
+  "entryCoverage": {
+    "entries": [
+      {
+        "key": [
+          "10:00",
+          "CALL"
+        ],
+        "n": 24
+      },
+      {
+        "key": [
+          "10:00",
+          "PUT"
+        ],
+        "n": 35
+      },
+      {
+        "key": [
+          "after 10:00",
+          "CALL"
+        ],
+        "n": 25
+      },
+      {
+        "key": [
+          "after 10:00",
+          "PUT"
+        ],
+        "n": 27
+      }
+    ],
+    "eventsUsableAtEntry": [
+      {
+        "key": [
+          "after 10:00",
+          "CALL",
+          "other",
+          "BREAK"
+        ],
+        "n": 7
+      },
+      {
+        "key": [
+          "after 10:00",
+          "CALL",
+          "other",
+          "BREAKOUT_REVERSAL"
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "after 10:00",
+          "CALL",
+          "other",
+          "FAILED_BREAKOUT"
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "after 10:00",
+          "CALL",
+          "other",
+          "HOLD"
+        ],
+        "n": 6
+      },
+      {
+        "key": [
+          "after 10:00",
+          "CALL",
+          "other",
+          "PRESSURE"
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "after 10:00",
+          "CALL",
+          "other",
+          "REJECTION"
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "after 10:00",
+          "CALL",
+          "other",
+          "RETEST_HELD"
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "after 10:00",
+          "CALL",
+          "other",
+          "TEST"
+        ],
+        "n": 5
+      },
+      {
+        "key": [
+          "after 10:00",
+          "CALL",
+          "own",
+          "BREAK"
+        ],
+        "n": 10
+      },
+      {
+        "key": [
+          "after 10:00",
+          "CALL",
+          "own",
+          "BREAKOUT_REVERSAL"
+        ],
+        "n": 4
+      },
+      {
+        "key": [
+          "after 10:00",
+          "CALL",
+          "own",
+          "FAILED_BREAKOUT"
+        ],
+        "n": 5
+      },
+      {
+        "key": [
+          "after 10:00",
+          "CALL",
+          "own",
+          "HOLD"
+        ],
+        "n": 8
+      },
+      {
+        "key": [
+          "after 10:00",
+          "CALL",
+          "own",
+          "PRESSURE"
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "after 10:00",
+          "CALL",
+          "own",
+          "REJECTION"
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "after 10:00",
+          "CALL",
+          "own",
+          "RETEST_HELD"
+        ],
+        "n": 3
+      },
+      {
+        "key": [
+          "after 10:00",
+          "CALL",
+          "own",
+          "TEST"
+        ],
+        "n": 5
+      },
+      {
+        "key": [
+          "after 10:00",
+          "PUT",
+          "other",
+          "BREAK"
+        ],
+        "n": 10
+      },
+      {
+        "key": [
+          "after 10:00",
+          "PUT",
+          "other",
+          "FAILED_BREAKOUT"
+        ],
+        "n": 3
+      },
+      {
+        "key": [
+          "after 10:00",
+          "PUT",
+          "other",
+          "HOLD"
+        ],
+        "n": 4
+      },
+      {
+        "key": [
+          "after 10:00",
+          "PUT",
+          "other",
+          "PRESSURE"
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "after 10:00",
+          "PUT",
+          "other",
+          "REJECTION"
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "after 10:00",
+          "PUT",
+          "other",
+          "TEST"
+        ],
+        "n": 6
+      },
+      {
+        "key": [
+          "after 10:00",
+          "PUT",
+          "own",
+          "BREAK"
+        ],
+        "n": 9
+      },
+      {
+        "key": [
+          "after 10:00",
+          "PUT",
+          "own",
+          "BREAKOUT_REVERSAL"
+        ],
+        "n": 4
+      },
+      {
+        "key": [
+          "after 10:00",
+          "PUT",
+          "own",
+          "FAILED_BREAKOUT"
+        ],
+        "n": 3
+      },
+      {
+        "key": [
+          "after 10:00",
+          "PUT",
+          "own",
+          "HOLD"
+        ],
+        "n": 8
+      },
+      {
+        "key": [
+          "after 10:00",
+          "PUT",
+          "own",
+          "PRESSURE"
+        ],
+        "n": 3
+      },
+      {
+        "key": [
+          "after 10:00",
+          "PUT",
+          "own",
+          "REJECTION"
+        ],
+        "n": 6
+      },
+      {
+        "key": [
+          "after 10:00",
+          "PUT",
+          "own",
+          "RETEST_HELD"
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "after 10:00",
+          "PUT",
+          "own",
+          "TEST"
+        ],
+        "n": 9
+      }
+    ],
+    "latestOwnSideEvent": [
+      {
+        "key": [
+          "10:00",
+          "CALL",
+          "none",
+          "-"
+        ],
+        "n": 24
+      },
+      {
+        "key": [
+          "10:00",
+          "PUT",
+          "none",
+          "-"
+        ],
+        "n": 35
+      },
+      {
+        "key": [
+          "after 10:00",
+          "CALL",
+          "BREAKOUT_REVERSAL",
+          "0-25"
+        ],
+        "n": 4
+      },
+      {
+        "key": [
+          "after 10:00",
+          "CALL",
+          "FAILED_BREAKOUT",
+          "0-25"
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "after 10:00",
+          "CALL",
+          "FAILED_BREAKOUT",
+          ">=90"
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "after 10:00",
+          "CALL",
+          "HOLD",
+          "30-85"
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "after 10:00",
+          "CALL",
+          "HOLD",
+          ">=90"
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "after 10:00",
+          "CALL",
+          "REJECTION",
+          "30-85"
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "after 10:00",
+          "CALL",
+          "none",
+          "-"
+        ],
+        "n": 14
+      },
+      {
+        "key": [
+          "after 10:00",
+          "PUT",
+          "BREAK",
+          "0-25"
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "after 10:00",
+          "PUT",
+          "BREAKOUT_REVERSAL",
+          "0-25"
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "after 10:00",
+          "PUT",
+          "BREAKOUT_REVERSAL",
+          "30-85"
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "after 10:00",
+          "PUT",
+          "FAILED_BREAKOUT",
+          "0-25"
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "after 10:00",
+          "PUT",
+          "HOLD",
+          "30-85"
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "after 10:00",
+          "PUT",
+          "HOLD",
+          ">=90"
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "after 10:00",
+          "PUT",
+          "REJECTION",
+          "0-25"
+        ],
+        "n": 5
+      },
+      {
+        "key": [
+          "after 10:00",
+          "PUT",
+          "RETEST_HELD",
+          "0-25"
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "after 10:00",
+          "PUT",
+          "none",
+          "-"
+        ],
+        "n": 14
+      }
+    ],
+    "states": [
+      {
+        "key": [
+          "10:00",
+          "CALL",
+          "UNTESTED",
+          "UNTESTED"
+        ],
+        "n": 24
+      },
+      {
+        "key": [
+          "10:00",
+          "PUT",
+          "UNTESTED",
+          "UNTESTED"
+        ],
+        "n": 35
+      },
+      {
+        "key": [
+          "after 10:00",
+          "CALL",
+          "FAILED",
+          "BREAK_PENDING"
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "after 10:00",
+          "CALL",
+          "FAILED",
+          "UNTESTED"
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "after 10:00",
+          "CALL",
+          "HELD",
+          "UNTESTED"
+        ],
+        "n": 4
+      },
+      {
+        "key": [
+          "after 10:00",
+          "CALL",
+          "REJECTED",
+          "HELD"
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "after 10:00",
+          "CALL",
+          "REVERSED",
+          "HELD"
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "after 10:00",
+          "CALL",
+          "REVERSED",
+          "UNTESTED"
+        ],
+        "n": 3
+      },
+      {
+        "key": [
+          "after 10:00",
+          "CALL",
+          "UNTESTED",
+          "BREAK_PENDING"
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "after 10:00",
+          "CALL",
+          "UNTESTED",
+          "HELD"
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "after 10:00",
+          "CALL",
+          "UNTESTED",
+          "PRESSURE"
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "after 10:00",
+          "CALL",
+          "UNTESTED",
+          "TESTED"
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "after 10:00",
+          "CALL",
+          "UNTESTED",
+          "UNTESTED"
+        ],
+        "n": 9
+      },
+      {
+        "key": [
+          "after 10:00",
+          "PUT",
+          "BREAK_PENDING",
+          "UNTESTED"
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "after 10:00",
+          "PUT",
+          "FAILED",
+          "UNTESTED"
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "after 10:00",
+          "PUT",
+          "HELD",
+          "UNTESTED"
+        ],
+        "n": 4
+      },
+      {
+        "key": [
+          "after 10:00",
+          "PUT",
+          "REJECTED",
+          "BREAK_PENDING"
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "after 10:00",
+          "PUT",
+          "REJECTED",
+          "UNTESTED"
+        ],
+        "n": 3
+      },
+      {
+        "key": [
+          "after 10:00",
+          "PUT",
+          "REVERSED",
+          "REJECTED"
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "after 10:00",
+          "PUT",
+          "REVERSED",
+          "UNTESTED"
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "after 10:00",
+          "PUT",
+          "UNTESTED",
+          "BREAK_PENDING"
+        ],
+        "n": 3
+      },
+      {
+        "key": [
+          "after 10:00",
+          "PUT",
+          "UNTESTED",
+          "FAILED"
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "after 10:00",
+          "PUT",
+          "UNTESTED",
+          "HELD"
+        ],
+        "n": 4
+      },
+      {
+        "key": [
+          "after 10:00",
+          "PUT",
+          "UNTESTED",
+          "TESTED"
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "after 10:00",
+          "PUT",
+          "UNTESTED",
+          "UNTESTED"
+        ],
+        "n": 5
+      }
+    ]
+  },
+  "eventCoverage": {
+    "byBucket": [
+      {
+        "key": [
+          "BREAK",
+          "10:05-10:55"
+        ],
+        "n": 186
+      },
+      {
+        "key": [
+          "BREAK",
+          "11:00-12:55"
+        ],
+        "n": 162
+      },
+      {
+        "key": [
+          "BREAK",
+          "13:00-14:40"
+        ],
+        "n": 89
+      },
+      {
+        "key": [
+          "BREAK",
+          "after 14:40"
+        ],
+        "n": 67
+      },
+      {
+        "key": [
+          "BREAKOUT_REVERSAL",
+          "10:05-10:55"
+        ],
+        "n": 46
+      },
+      {
+        "key": [
+          "BREAKOUT_REVERSAL",
+          "11:00-12:55"
+        ],
+        "n": 109
+      },
+      {
+        "key": [
+          "BREAKOUT_REVERSAL",
+          "13:00-14:40"
+        ],
+        "n": 55
+      },
+      {
+        "key": [
+          "BREAKOUT_REVERSAL",
+          "after 14:40"
+        ],
+        "n": 47
+      },
+      {
+        "key": [
+          "FAILED_BREAKOUT",
+          "10:05-10:55"
+        ],
+        "n": 50
+      },
+      {
+        "key": [
+          "FAILED_BREAKOUT",
+          "11:00-12:55"
+        ],
+        "n": 45
+      },
+      {
+        "key": [
+          "FAILED_BREAKOUT",
+          "13:00-14:40"
+        ],
+        "n": 29
+      },
+      {
+        "key": [
+          "FAILED_BREAKOUT",
+          "after 14:40"
+        ],
+        "n": 17
+      },
+      {
+        "key": [
+          "HOLD",
+          "10:05-10:55"
+        ],
+        "n": 114
+      },
+      {
+        "key": [
+          "HOLD",
+          "11:00-12:55"
+        ],
+        "n": 131
+      },
+      {
+        "key": [
+          "HOLD",
+          "13:00-14:40"
+        ],
+        "n": 59
+      },
+      {
+        "key": [
+          "HOLD",
+          "after 14:40"
+        ],
+        "n": 54
+      },
+      {
+        "key": [
+          "PRESSURE",
+          "10:05-10:55"
+        ],
+        "n": 57
+      },
+      {
+        "key": [
+          "PRESSURE",
+          "11:00-12:55"
+        ],
+        "n": 23
+      },
+      {
+        "key": [
+          "PRESSURE",
+          "13:00-14:40"
+        ],
+        "n": 28
+      },
+      {
+        "key": [
+          "PRESSURE",
+          "after 14:40"
+        ],
+        "n": 16
+      },
+      {
+        "key": [
+          "REJECTION",
+          "10:05-10:55"
+        ],
+        "n": 45
+      },
+      {
+        "key": [
+          "REJECTION",
+          "11:00-12:55"
+        ],
+        "n": 38
+      },
+      {
+        "key": [
+          "REJECTION",
+          "13:00-14:40"
+        ],
+        "n": 23
+      },
+      {
+        "key": [
+          "REJECTION",
+          "after 14:40"
+        ],
+        "n": 20
+      },
+      {
+        "key": [
+          "RETEST_HELD",
+          "10:05-10:55"
+        ],
+        "n": 44
+      },
+      {
+        "key": [
+          "RETEST_HELD",
+          "11:00-12:55"
+        ],
+        "n": 106
+      },
+      {
+        "key": [
+          "RETEST_HELD",
+          "13:00-14:40"
+        ],
+        "n": 42
+      },
+      {
+        "key": [
+          "RETEST_HELD",
+          "after 14:40"
+        ],
+        "n": 54
+      },
+      {
+        "key": [
+          "TEST",
+          "10:05-10:55"
+        ],
+        "n": 105
+      },
+      {
+        "key": [
+          "TEST",
+          "11:00-12:55"
+        ],
+        "n": 74
+      },
+      {
+        "key": [
+          "TEST",
+          "13:00-14:40"
+        ],
+        "n": 55
+      },
+      {
+        "key": [
+          "TEST",
+          "after 14:40"
+        ],
+        "n": 42
+      }
+    ],
+    "byHour": [
+      {
+        "key": [
+          "BREAK",
+          "10h"
+        ],
+        "n": 186
+      },
+      {
+        "key": [
+          "BREAK",
+          "11h"
+        ],
+        "n": 96
+      },
+      {
+        "key": [
+          "BREAK",
+          "12h"
+        ],
+        "n": 66
+      },
+      {
+        "key": [
+          "BREAK",
+          "13h"
+        ],
+        "n": 52
+      },
+      {
+        "key": [
+          "BREAK",
+          "14h"
+        ],
+        "n": 49
+      },
+      {
+        "key": [
+          "BREAK",
+          "15h"
+        ],
+        "n": 50
+      },
+      {
+        "key": [
+          "BREAK",
+          "16h"
+        ],
+        "n": 5
+      },
+      {
+        "key": [
+          "BREAKOUT_REVERSAL",
+          "10h"
+        ],
+        "n": 46
+      },
+      {
+        "key": [
+          "BREAKOUT_REVERSAL",
+          "11h"
+        ],
+        "n": 54
+      },
+      {
+        "key": [
+          "BREAKOUT_REVERSAL",
+          "12h"
+        ],
+        "n": 55
+      },
+      {
+        "key": [
+          "BREAKOUT_REVERSAL",
+          "13h"
+        ],
+        "n": 33
+      },
+      {
+        "key": [
+          "BREAKOUT_REVERSAL",
+          "14h"
+        ],
+        "n": 34
+      },
+      {
+        "key": [
+          "BREAKOUT_REVERSAL",
+          "15h"
+        ],
+        "n": 30
+      },
+      {
+        "key": [
+          "BREAKOUT_REVERSAL",
+          "16h"
+        ],
+        "n": 5
+      },
+      {
+        "key": [
+          "FAILED_BREAKOUT",
+          "10h"
+        ],
+        "n": 50
+      },
+      {
+        "key": [
+          "FAILED_BREAKOUT",
+          "11h"
+        ],
+        "n": 28
+      },
+      {
+        "key": [
+          "FAILED_BREAKOUT",
+          "12h"
+        ],
+        "n": 17
+      },
+      {
+        "key": [
+          "FAILED_BREAKOUT",
+          "13h"
+        ],
+        "n": 17
+      },
+      {
+        "key": [
+          "FAILED_BREAKOUT",
+          "14h"
+        ],
+        "n": 14
+      },
+      {
+        "key": [
+          "FAILED_BREAKOUT",
+          "15h"
+        ],
+        "n": 13
+      },
+      {
+        "key": [
+          "FAILED_BREAKOUT",
+          "16h"
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "HOLD",
+          "10h"
+        ],
+        "n": 114
+      },
+      {
+        "key": [
+          "HOLD",
+          "11h"
+        ],
+        "n": 83
+      },
+      {
+        "key": [
+          "HOLD",
+          "12h"
+        ],
+        "n": 48
+      },
+      {
+        "key": [
+          "HOLD",
+          "13h"
+        ],
+        "n": 39
+      },
+      {
+        "key": [
+          "HOLD",
+          "14h"
+        ],
+        "n": 36
+      },
+      {
+        "key": [
+          "HOLD",
+          "15h"
+        ],
+        "n": 32
+      },
+      {
+        "key": [
+          "HOLD",
+          "16h"
+        ],
+        "n": 6
+      },
+      {
+        "key": [
+          "PRESSURE",
+          "10h"
+        ],
+        "n": 57
+      },
+      {
+        "key": [
+          "PRESSURE",
+          "11h"
+        ],
+        "n": 15
+      },
+      {
+        "key": [
+          "PRESSURE",
+          "12h"
+        ],
+        "n": 8
+      },
+      {
+        "key": [
+          "PRESSURE",
+          "13h"
+        ],
+        "n": 13
+      },
+      {
+        "key": [
+          "PRESSURE",
+          "14h"
+        ],
+        "n": 18
+      },
+      {
+        "key": [
+          "PRESSURE",
+          "15h"
+        ],
+        "n": 11
+      },
+      {
+        "key": [
+          "PRESSURE",
+          "16h"
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "REJECTION",
+          "10h"
+        ],
+        "n": 45
+      },
+      {
+        "key": [
+          "REJECTION",
+          "11h"
+        ],
+        "n": 23
+      },
+      {
+        "key": [
+          "REJECTION",
+          "12h"
+        ],
+        "n": 15
+      },
+      {
+        "key": [
+          "REJECTION",
+          "13h"
+        ],
+        "n": 11
+      },
+      {
+        "key": [
+          "REJECTION",
+          "14h"
+        ],
+        "n": 18
+      },
+      {
+        "key": [
+          "REJECTION",
+          "15h"
+        ],
+        "n": 12
+      },
+      {
+        "key": [
+          "REJECTION",
+          "16h"
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "RETEST_HELD",
+          "10h"
+        ],
+        "n": 44
+      },
+      {
+        "key": [
+          "RETEST_HELD",
+          "11h"
+        ],
+        "n": 61
+      },
+      {
+        "key": [
+          "RETEST_HELD",
+          "12h"
+        ],
+        "n": 45
+      },
+      {
+        "key": [
+          "RETEST_HELD",
+          "13h"
+        ],
+        "n": 27
+      },
+      {
+        "key": [
+          "RETEST_HELD",
+          "14h"
+        ],
+        "n": 24
+      },
+      {
+        "key": [
+          "RETEST_HELD",
+          "15h"
+        ],
+        "n": 40
+      },
+      {
+        "key": [
+          "RETEST_HELD",
+          "16h"
+        ],
+        "n": 5
+      },
+      {
+        "key": [
+          "TEST",
+          "10h"
+        ],
+        "n": 105
+      },
+      {
+        "key": [
+          "TEST",
+          "11h"
+        ],
+        "n": 45
+      },
+      {
+        "key": [
+          "TEST",
+          "12h"
+        ],
+        "n": 29
+      },
+      {
+        "key": [
+          "TEST",
+          "13h"
+        ],
+        "n": 27
+      },
+      {
+        "key": [
+          "TEST",
+          "14h"
+        ],
+        "n": 38
+      },
+      {
+        "key": [
+          "TEST",
+          "15h"
+        ],
+        "n": 28
+      },
+      {
+        "key": [
+          "TEST",
+          "16h"
+        ],
+        "n": 4
+      }
+    ],
+    "firstUsable": [
+      {
+        "key": [
+          "BREAK",
+          "HIGH",
+          "development"
+        ],
+        "time": "10:05"
+      },
+      {
+        "key": [
+          "BREAK",
+          "HIGH",
+          "reference"
+        ],
+        "time": "10:05"
+      },
+      {
+        "key": [
+          "BREAK",
+          "LOW",
+          "development"
+        ],
+        "time": "10:05"
+      },
+      {
+        "key": [
+          "BREAK",
+          "LOW",
+          "reference"
+        ],
+        "time": "10:05"
+      },
+      {
+        "key": [
+          "BREAKOUT_REVERSAL",
+          "HIGH",
+          "development"
+        ],
+        "time": "10:25"
+      },
+      {
+        "key": [
+          "BREAKOUT_REVERSAL",
+          "HIGH",
+          "reference"
+        ],
+        "time": "10:20"
+      },
+      {
+        "key": [
+          "BREAKOUT_REVERSAL",
+          "LOW",
+          "development"
+        ],
+        "time": "10:20"
+      },
+      {
+        "key": [
+          "BREAKOUT_REVERSAL",
+          "LOW",
+          "reference"
+        ],
+        "time": "10:15"
+      },
+      {
+        "key": [
+          "FAILED_BREAKOUT",
+          "HIGH",
+          "development"
+        ],
+        "time": "10:10"
+      },
+      {
+        "key": [
+          "FAILED_BREAKOUT",
+          "HIGH",
+          "reference"
+        ],
+        "time": "10:10"
+      },
+      {
+        "key": [
+          "FAILED_BREAKOUT",
+          "LOW",
+          "development"
+        ],
+        "time": "10:10"
+      },
+      {
+        "key": [
+          "FAILED_BREAKOUT",
+          "LOW",
+          "reference"
+        ],
+        "time": "10:35"
+      },
+      {
+        "key": [
+          "HOLD",
+          "HIGH",
+          "development"
+        ],
+        "time": "10:10"
+      },
+      {
+        "key": [
+          "HOLD",
+          "HIGH",
+          "reference"
+        ],
+        "time": "10:10"
+      },
+      {
+        "key": [
+          "HOLD",
+          "LOW",
+          "development"
+        ],
+        "time": "10:10"
+      },
+      {
+        "key": [
+          "HOLD",
+          "LOW",
+          "reference"
+        ],
+        "time": "10:10"
+      },
+      {
+        "key": [
+          "PRESSURE",
+          "HIGH",
+          "development"
+        ],
+        "time": "10:10"
+      },
+      {
+        "key": [
+          "PRESSURE",
+          "HIGH",
+          "reference"
+        ],
+        "time": "10:15"
+      },
+      {
+        "key": [
+          "PRESSURE",
+          "LOW",
+          "development"
+        ],
+        "time": "10:10"
+      },
+      {
+        "key": [
+          "PRESSURE",
+          "LOW",
+          "reference"
+        ],
+        "time": "10:10"
+      },
+      {
+        "key": [
+          "REJECTION",
+          "HIGH",
+          "development"
+        ],
+        "time": "10:10"
+      },
+      {
+        "key": [
+          "REJECTION",
+          "HIGH",
+          "reference"
+        ],
+        "time": "10:10"
+      },
+      {
+        "key": [
+          "REJECTION",
+          "LOW",
+          "development"
+        ],
+        "time": "10:10"
+      },
+      {
+        "key": [
+          "REJECTION",
+          "LOW",
+          "reference"
+        ],
+        "time": "10:10"
+      },
+      {
+        "key": [
+          "RETEST_HELD",
+          "HIGH",
+          "development"
+        ],
+        "time": "10:15"
+      },
+      {
+        "key": [
+          "RETEST_HELD",
+          "HIGH",
+          "reference"
+        ],
+        "time": "10:15"
+      },
+      {
+        "key": [
+          "RETEST_HELD",
+          "LOW",
+          "development"
+        ],
+        "time": "10:15"
+      },
+      {
+        "key": [
+          "RETEST_HELD",
+          "LOW",
+          "reference"
+        ],
+        "time": "10:15"
+      },
+      {
+        "key": [
+          "TEST",
+          "HIGH",
+          "development"
+        ],
+        "time": "10:05"
+      },
+      {
+        "key": [
+          "TEST",
+          "HIGH",
+          "reference"
+        ],
+        "time": "10:05"
+      },
+      {
+        "key": [
+          "TEST",
+          "LOW",
+          "development"
+        ],
+        "time": "10:05"
+      },
+      {
+        "key": [
+          "TEST",
+          "LOW",
+          "reference"
+        ],
+        "time": "10:05"
+      }
+    ],
+    "originToUsableMinutes": {
+      "BREAK": {
+        "max": 5,
+        "median": 5.0,
+        "n": 504
+      },
+      "BREAKOUT_REVERSAL": {
+        "max": 355,
+        "median": 25,
+        "n": 257
+      },
+      "FAILED_BREAKOUT": {
+        "max": 10,
+        "median": 10,
+        "n": 141
+      },
+      "HOLD": {
+        "max": 10,
+        "median": 10.0,
+        "n": 358
+      },
+      "PRESSURE": {
+        "max": 45,
+        "median": 10.0,
+        "n": 124
+      },
+      "REJECTION": {
+        "max": 50,
+        "median": 12.5,
+        "n": 126
+      },
+      "RETEST_HELD": {
+        "max": 355,
+        "median": 25.0,
+        "n": 246
+      },
+      "TEST": {
+        "max": 5,
+        "median": 5.0,
+        "n": 276
+      }
+    },
+    "pullbackStatus": {
+      "AMBIGUOUS": 108,
+      "CONFIRMED": 16
+    },
+    "rows": [
+      {
+        "days": 32,
+        "events": 62,
+        "key": [
+          "BREAK",
+          "HIGH",
+          "development",
+          "FULL"
+        ]
+      },
+      {
+        "days": 39,
+        "events": 105,
+        "key": [
+          "BREAK",
+          "HIGH",
+          "development",
+          "SHORT"
+        ]
+      },
+      {
+        "days": 16,
+        "events": 32,
+        "key": [
+          "BREAK",
+          "HIGH",
+          "reference",
+          "FULL"
+        ]
+      },
+      {
+        "days": 18,
+        "events": 56,
+        "key": [
+          "BREAK",
+          "HIGH",
+          "reference",
+          "SHORT"
+        ]
+      },
+      {
+        "days": 28,
+        "events": 78,
+        "key": [
+          "BREAK",
+          "LOW",
+          "development",
+          "FULL"
+        ]
+      },
+      {
+        "days": 25,
+        "events": 86,
+        "key": [
+          "BREAK",
+          "LOW",
+          "development",
+          "SHORT"
+        ]
+      },
+      {
+        "days": 17,
+        "events": 45,
+        "key": [
+          "BREAK",
+          "LOW",
+          "reference",
+          "FULL"
+        ]
+      },
+      {
+        "days": 16,
+        "events": 40,
+        "key": [
+          "BREAK",
+          "LOW",
+          "reference",
+          "SHORT"
+        ]
+      },
+      {
+        "days": 21,
+        "events": 32,
+        "key": [
+          "BREAKOUT_REVERSAL",
+          "HIGH",
+          "development",
+          "FULL"
+        ]
+      },
+      {
+        "days": 25,
+        "events": 57,
+        "key": [
+          "BREAKOUT_REVERSAL",
+          "HIGH",
+          "development",
+          "SHORT"
+        ]
+      },
+      {
+        "days": 8,
+        "events": 14,
+        "key": [
+          "BREAKOUT_REVERSAL",
+          "HIGH",
+          "reference",
+          "FULL"
+        ]
+      },
+      {
+        "days": 12,
+        "events": 27,
+        "key": [
+          "BREAKOUT_REVERSAL",
+          "HIGH",
+          "reference",
+          "SHORT"
+        ]
+      },
+      {
+        "days": 20,
+        "events": 37,
+        "key": [
+          "BREAKOUT_REVERSAL",
+          "LOW",
+          "development",
+          "FULL"
+        ]
+      },
+      {
+        "days": 19,
+        "events": 46,
+        "key": [
+          "BREAKOUT_REVERSAL",
+          "LOW",
+          "development",
+          "SHORT"
+        ]
+      },
+      {
+        "days": 13,
+        "events": 23,
+        "key": [
+          "BREAKOUT_REVERSAL",
+          "LOW",
+          "reference",
+          "FULL"
+        ]
+      },
+      {
+        "days": 13,
+        "events": 21,
+        "key": [
+          "BREAKOUT_REVERSAL",
+          "LOW",
+          "reference",
+          "SHORT"
+        ]
+      },
+      {
+        "days": 13,
+        "events": 16,
+        "key": [
+          "FAILED_BREAKOUT",
+          "HIGH",
+          "development",
+          "FULL"
+        ]
+      },
+      {
+        "days": 17,
+        "events": 22,
+        "key": [
+          "FAILED_BREAKOUT",
+          "HIGH",
+          "development",
+          "SHORT"
+        ]
+      },
+      {
+        "days": 6,
+        "events": 8,
+        "key": [
+          "FAILED_BREAKOUT",
+          "HIGH",
+          "reference",
+          "FULL"
+        ]
+      },
+      {
+        "days": 13,
+        "events": 20,
+        "key": [
+          "FAILED_BREAKOUT",
+          "HIGH",
+          "reference",
+          "SHORT"
+        ]
+      },
+      {
+        "days": 14,
+        "events": 25,
+        "key": [
+          "FAILED_BREAKOUT",
+          "LOW",
+          "development",
+          "FULL"
+        ]
+      },
+      {
+        "days": 13,
+        "events": 28,
+        "key": [
+          "FAILED_BREAKOUT",
+          "LOW",
+          "development",
+          "SHORT"
+        ]
+      },
+      {
+        "days": 10,
+        "events": 13,
+        "key": [
+          "FAILED_BREAKOUT",
+          "LOW",
+          "reference",
+          "FULL"
+        ]
+      },
+      {
+        "days": 6,
+        "events": 9,
+        "key": [
+          "FAILED_BREAKOUT",
+          "LOW",
+          "reference",
+          "SHORT"
+        ]
+      },
+      {
+        "days": 28,
+        "events": 45,
+        "key": [
+          "HOLD",
+          "HIGH",
+          "development",
+          "FULL"
+        ]
+      },
+      {
+        "days": 36,
+        "events": 82,
+        "key": [
+          "HOLD",
+          "HIGH",
+          "development",
+          "SHORT"
+        ]
+      },
+      {
+        "days": 13,
+        "events": 24,
+        "key": [
+          "HOLD",
+          "HIGH",
+          "reference",
+          "FULL"
+        ]
+      },
+      {
+        "days": 16,
+        "events": 34,
+        "key": [
+          "HOLD",
+          "HIGH",
+          "reference",
+          "SHORT"
+        ]
+      },
+      {
+        "days": 26,
+        "events": 53,
+        "key": [
+          "HOLD",
+          "LOW",
+          "development",
+          "FULL"
+        ]
+      },
+      {
+        "days": 25,
+        "events": 58,
+        "key": [
+          "HOLD",
+          "LOW",
+          "development",
+          "SHORT"
+        ]
+      },
+      {
+        "days": 16,
+        "events": 31,
+        "key": [
+          "HOLD",
+          "LOW",
+          "reference",
+          "FULL"
+        ]
+      },
+      {
+        "days": 15,
+        "events": 31,
+        "key": [
+          "HOLD",
+          "LOW",
+          "reference",
+          "SHORT"
+        ]
+      },
+      {
+        "days": 7,
+        "events": 9,
+        "key": [
+          "PRESSURE",
+          "HIGH",
+          "development",
+          "FULL"
+        ]
+      },
+      {
+        "days": 12,
+        "events": 29,
+        "key": [
+          "PRESSURE",
+          "HIGH",
+          "development",
+          "SHORT"
+        ]
+      },
+      {
+        "days": 7,
+        "events": 8,
+        "key": [
+          "PRESSURE",
+          "HIGH",
+          "reference",
+          "FULL"
+        ]
+      },
+      {
+        "days": 4,
+        "events": 7,
+        "key": [
+          "PRESSURE",
+          "HIGH",
+          "reference",
+          "SHORT"
+        ]
+      },
+      {
+        "days": 11,
+        "events": 18,
+        "key": [
+          "PRESSURE",
+          "LOW",
+          "development",
+          "FULL"
+        ]
+      },
+      {
+        "days": 12,
+        "events": 20,
+        "key": [
+          "PRESSURE",
+          "LOW",
+          "development",
+          "SHORT"
+        ]
+      },
+      {
+        "days": 12,
+        "events": 22,
+        "key": [
+          "PRESSURE",
+          "LOW",
+          "reference",
+          "FULL"
+        ]
+      },
+      {
+        "days": 8,
+        "events": 11,
+        "key": [
+          "PRESSURE",
+          "LOW",
+          "reference",
+          "SHORT"
+        ]
+      },
+      {
+        "days": 11,
+        "events": 11,
+        "key": [
+          "REJECTION",
+          "HIGH",
+          "development",
+          "FULL"
+        ]
+      },
+      {
+        "days": 16,
+        "events": 20,
+        "key": [
+          "REJECTION",
+          "HIGH",
+          "development",
+          "SHORT"
+        ]
+      },
+      {
+        "days": 7,
+        "events": 9,
+        "key": [
+          "REJECTION",
+          "HIGH",
+          "reference",
+          "FULL"
+        ]
+      },
+      {
+        "days": 15,
+        "events": 19,
+        "key": [
+          "REJECTION",
+          "HIGH",
+          "reference",
+          "SHORT"
+        ]
+      },
+      {
+        "days": 14,
+        "events": 18,
+        "key": [
+          "REJECTION",
+          "LOW",
+          "development",
+          "FULL"
+        ]
+      },
+      {
+        "days": 19,
+        "events": 26,
+        "key": [
+          "REJECTION",
+          "LOW",
+          "development",
+          "SHORT"
+        ]
+      },
+      {
+        "days": 10,
+        "events": 14,
+        "key": [
+          "REJECTION",
+          "LOW",
+          "reference",
+          "FULL"
+        ]
+      },
+      {
+        "days": 9,
+        "events": 9,
+        "key": [
+          "REJECTION",
+          "LOW",
+          "reference",
+          "SHORT"
+        ]
+      },
+      {
+        "days": 15,
+        "events": 40,
+        "key": [
+          "RETEST_HELD",
+          "HIGH",
+          "development",
+          "FULL"
+        ]
+      },
+      {
+        "days": 17,
+        "events": 49,
+        "key": [
+          "RETEST_HELD",
+          "HIGH",
+          "development",
+          "SHORT"
+        ]
+      },
+      {
+        "days": 6,
+        "events": 20,
+        "key": [
+          "RETEST_HELD",
+          "HIGH",
+          "reference",
+          "FULL"
+        ]
+      },
+      {
+        "days": 12,
+        "events": 26,
+        "key": [
+          "RETEST_HELD",
+          "HIGH",
+          "reference",
+          "SHORT"
+        ]
+      },
+      {
+        "days": 14,
+        "events": 44,
+        "key": [
+          "RETEST_HELD",
+          "LOW",
+          "development",
+          "FULL"
+        ]
+      },
+      {
+        "days": 16,
+        "events": 27,
+        "key": [
+          "RETEST_HELD",
+          "LOW",
+          "development",
+          "SHORT"
+        ]
+      },
+      {
+        "days": 7,
+        "events": 21,
+        "key": [
+          "RETEST_HELD",
+          "LOW",
+          "reference",
+          "FULL"
+        ]
+      },
+      {
+        "days": 10,
+        "events": 19,
+        "key": [
+          "RETEST_HELD",
+          "LOW",
+          "reference",
+          "SHORT"
+        ]
+      },
+      {
+        "days": 20,
+        "events": 23,
+        "key": [
+          "TEST",
+          "HIGH",
+          "development",
+          "FULL"
+        ]
+      },
+      {
+        "days": 29,
+        "events": 51,
+        "key": [
+          "TEST",
+          "HIGH",
+          "development",
+          "SHORT"
+        ]
+      },
+      {
+        "days": 12,
+        "events": 20,
+        "key": [
+          "TEST",
+          "HIGH",
+          "reference",
+          "FULL"
+        ]
+      },
+      {
+        "days": 18,
+        "events": 39,
+        "key": [
+          "TEST",
+          "HIGH",
+          "reference",
+          "SHORT"
+        ]
+      },
+      {
+        "days": 23,
+        "events": 46,
+        "key": [
+          "TEST",
+          "LOW",
+          "development",
+          "FULL"
+        ]
+      },
+      {
+        "days": 24,
+        "events": 46,
+        "key": [
+          "TEST",
+          "LOW",
+          "development",
+          "SHORT"
+        ]
+      },
+      {
+        "days": 14,
+        "events": 29,
+        "key": [
+          "TEST",
+          "LOW",
+          "reference",
+          "FULL"
+        ]
+      },
+      {
+        "days": 15,
+        "events": 22,
+        "key": [
+          "TEST",
+          "LOW",
+          "reference",
+          "SHORT"
+        ]
+      }
+    ],
+    "shrinkingFlags": {
+      "NOT_APPLICABLE": 87,
+      "NOT_SHRINKING": 1,
+      "UNKNOWN": 36
+    },
+    "twoSidedDays": [
+      {
+        "key": [
+          "development",
+          "FULL",
+          "10:05-10:55"
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "development",
+          "FULL",
+          "11:00-12:55"
+        ],
+        "n": 4
+      },
+      {
+        "key": [
+          "development",
+          "FULL",
+          "13:00-14:40"
+        ],
+        "n": 7
+      },
+      {
+        "key": [
+          "development",
+          "FULL",
+          "after 14:40"
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "development",
+          "FULL",
+          "no"
+        ],
+        "n": 31
+      },
+      {
+        "key": [
+          "development",
+          "SHORT",
+          "10:05-10:55"
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "development",
+          "SHORT",
+          "11:00-12:55"
+        ],
+        "n": 9
+      },
+      {
+        "key": [
+          "development",
+          "SHORT",
+          "13:00-14:40"
+        ],
+        "n": 4
+      },
+      {
+        "key": [
+          "development",
+          "SHORT",
+          "no"
+        ],
+        "n": 34
+      },
+      {
+        "key": [
+          "reference",
+          "FULL",
+          "10:05-10:55"
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "reference",
+          "FULL",
+          "11:00-12:55"
+        ],
+        "n": 6
+      },
+      {
+        "key": [
+          "reference",
+          "FULL",
+          "after 14:40"
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "reference",
+          "FULL",
+          "no"
+        ],
+        "n": 17
+      },
+      {
+        "key": [
+          "reference",
+          "SHORT",
+          "10:05-10:55"
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "reference",
+          "SHORT",
+          "11:00-12:55"
+        ],
+        "n": 4
+      },
+      {
+        "key": [
+          "reference",
+          "SHORT",
+          "13:00-14:40"
+        ],
+        "n": 3
+      },
+      {
+        "key": [
+          "reference",
+          "SHORT",
+          "after 14:40"
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "reference",
+          "SHORT",
+          "no"
+        ],
+        "n": 17
+      }
+    ],
+    "vixAddAtUsable": [
+      {
+        "key": [
+          "BREAK",
+          false,
+          false
+        ],
+        "n": 17
+      },
+      {
+        "key": [
+          "BREAK",
+          true,
+          true
+        ],
+        "n": 487
+      },
+      {
+        "key": [
+          "BREAKOUT_REVERSAL",
+          false,
+          false
+        ],
+        "n": 10
+      },
+      {
+        "key": [
+          "BREAKOUT_REVERSAL",
+          true,
+          true
+        ],
+        "n": 247
+      },
+      {
+        "key": [
+          "FAILED_BREAKOUT",
+          false,
+          false
+        ],
+        "n": 4
+      },
+      {
+        "key": [
+          "FAILED_BREAKOUT",
+          true,
+          true
+        ],
+        "n": 137
+      },
+      {
+        "key": [
+          "HOLD",
+          false,
+          false
+        ],
+        "n": 13
+      },
+      {
+        "key": [
+          "HOLD",
+          true,
+          false
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "HOLD",
+          true,
+          true
+        ],
+        "n": 344
+      },
+      {
+        "key": [
+          "PRESSURE",
+          false,
+          false
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "PRESSURE",
+          true,
+          true
+        ],
+        "n": 122
+      },
+      {
+        "key": [
+          "REJECTION",
+          false,
+          false
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "REJECTION",
+          true,
+          true
+        ],
+        "n": 124
+      },
+      {
+        "key": [
+          "RETEST_HELD",
+          false,
+          false
+        ],
+        "n": 7
+      },
+      {
+        "key": [
+          "RETEST_HELD",
+          true,
+          true
+        ],
+        "n": 239
+      },
+      {
+        "key": [
+          "TEST",
+          false,
+          false
+        ],
+        "n": 5
+      },
+      {
+        "key": [
+          "TEST",
+          true,
+          true
+        ],
+        "n": 271
+      }
+    ]
+  },
+  "inputs": {
+    "coverage-input-e096ea0.json": "7596a84bf692aa1b145f171d85169d65af656684d62a85e239f616752aa3c210",
+    "extractedSource": {
+      "runId": "20261204-011356-60461730",
+      "sha256": "55c1a97a4464a612076a897fdfd58d132f2cf7ca4fadd2115aaa4da7515a3b60"
+    }
+  },
+  "matching": {
+    "H1": {
+      "controls": {
+        "byPeriodSide": [
+          {
+            "controlObservations": 282,
+            "distinctControlDays": 77,
+            "eventDays": 23,
+            "events": 23,
+            "period": "development",
+            "side": "HIGH"
+          },
+          {
+            "controlObservations": 295,
+            "distinctControlDays": 80,
+            "eventDays": 27,
+            "events": 27,
+            "period": "development",
+            "side": "LOW"
+          },
+          {
+            "controlObservations": 58,
+            "distinctControlDays": 34,
+            "eventDays": 11,
+            "events": 11,
+            "period": "reference",
+            "side": "HIGH"
+          },
+          {
+            "controlObservations": 69,
+            "distinctControlDays": 32,
+            "eventDays": 11,
+            "events": 11,
+            "period": "reference",
+            "side": "LOW"
+          }
+        ],
+        "controlDayReuse": {
+          "days": 127,
+          "max": 22,
+          "median": 4
+        },
+        "controlStates": {
+          "FAILED": 88,
+          "PRESSURE": 32,
+          "REVERSED": 82,
+          "TESTED": 66,
+          "UNTESTED": 436
+        },
+        "controlsPerEvent": {
+          "median": 8.0,
+          "min": 3
+        }
+      },
+      "counts": {
+        "event location differs": 6,
+        "events": 85,
+        "fewer than 3 controls": 7
+      },
+      "eligibleForScoring": true,
+      "event": "REJECTION",
+      "eventDays": {
+        "development": 40,
+        "reference": 19
+      },
+      "funnel": {
+        "VIX unknown at T": 1,
+        "observation": 85,
+        "outside 10:05-14:40": 15
+      },
+      "location": "INSIDE",
+      "periodsBelowMinimum": [],
+      "redundancy": {
+        "development": {
+          "mom30": -0.21646595196855453,
+          "n": 560,
+          "vwapDev": -0.20759503160334355
+        },
+        "reference": {
+          "mom30": -0.16028558991105288,
+          "n": 145,
+          "vwapDev": -0.18876039384940613
+        }
+      },
+      "redundancyTriggered": false,
+      "stopRule": "proceed"
+    },
+    "H2": {
+      "controls": {
+        "byPeriodSide": [
+          {
+            "controlObservations": 284,
+            "distinctControlDays": 68,
+            "eventDays": 17,
+            "events": 17,
+            "period": "development",
+            "side": "HIGH"
+          },
+          {
+            "controlObservations": 183,
+            "distinctControlDays": 59,
+            "eventDays": 19,
+            "events": 19,
+            "period": "development",
+            "side": "LOW"
+          },
+          {
+            "controlObservations": 57,
+            "distinctControlDays": 26,
+            "eventDays": 9,
+            "events": 9,
+            "period": "reference",
+            "side": "HIGH"
+          },
+          {
+            "controlObservations": 72,
+            "distinctControlDays": 19,
+            "eventDays": 11,
+            "events": 11,
+            "period": "reference",
+            "side": "LOW"
+          }
+        ],
+        "controlDayReuse": {
+          "days": 112,
+          "max": 17,
+          "median": 5.0
+        },
+        "controlStates": {
+          "FAILED": 72,
+          "REJECTED": 67,
+          "REVERSED": 73,
+          "TESTED": 105,
+          "UNTESTED": 279
+        },
+        "controlsPerEvent": {
+          "median": 8.5,
+          "min": 3
+        }
+      },
+      "counts": {
+        "events": 65,
+        "fewer than 3 controls": 9
+      },
+      "eligibleForScoring": true,
+      "event": "PRESSURE",
+      "eventDays": {
+        "development": 31,
+        "reference": 18
+      },
+      "funnel": {
+        "VIX unknown at T": 2,
+        "observation": 65,
+        "outside 10:05-14:40": 6
+      },
+      "location": "INSIDE",
+      "periodsBelowMinimum": [],
+      "redundancy": {
+        "development": {
+          "mom30": -0.003065284226439678,
+          "n": 364,
+          "vwapDev": 0.058503138950334425
+        },
+        "reference": {
+          "mom30": -0.03364200165058369,
+          "n": 108,
+          "vwapDev": 0.07722368560702164
+        }
+      },
+      "redundancyTriggered": false,
+      "stopRule": "proceed"
+    },
+    "H3": {
+      "controls": {
+        "byPeriodSide": [
+          {
+            "controlObservations": 61,
+            "distinctControlDays": 30,
+            "eventDays": 13,
+            "events": 13,
+            "period": "development",
+            "side": "HIGH"
+          },
+          {
+            "controlObservations": 16,
+            "distinctControlDays": 12,
+            "eventDays": 4,
+            "events": 4,
+            "period": "development",
+            "side": "LOW"
+          },
+          {
+            "controlObservations": 21,
+            "distinctControlDays": 9,
+            "eventDays": 7,
+            "events": 7,
+            "period": "reference",
+            "side": "HIGH"
+          },
+          {
+            "controlObservations": 8,
+            "distinctControlDays": 4,
+            "eventDays": 2,
+            "events": 2,
+            "period": "reference",
+            "side": "LOW"
+          }
+        ],
+        "controlDayReuse": {
+          "days": 52,
+          "max": 5,
+          "median": 2.0
+        },
+        "controlStates": {
+          "BREAK_PENDING": 106
+        },
+        "controlsPerEvent": {
+          "median": 4.0,
+          "min": 3
+        }
+      },
+      "counts": {
+        "events": 166,
+        "fewer than 3 controls": 140
+      },
+      "eligibleForScoring": false,
+      "event": "HOLD",
+      "eventDays": {
+        "development": 17,
+        "reference": 9
+      },
+      "funnel": {
+        "VIX unknown at T": 5,
+        "observation": 166,
+        "outside 10:05-14:40": 4
+      },
+      "location": "BEYOND",
+      "periodsBelowMinimum": [
+        "reference"
+      ],
+      "redundancy": {
+        "development": {
+          "mom30": 0.05555938209105313,
+          "n": 62,
+          "vwapDev": -0.1343526876020012
+        },
+        "reference": {
+          "mom30": 0.12386341581325935,
+          "n": 22,
+          "vwapDev": 0.09471908268072773
+        }
+      },
+      "redundancyTriggered": false,
+      "stopRule": "INSUFFICIENT EVIDENCE"
+    },
+    "H4": {
+      "controls": {
+        "byPeriodSide": [
+          {
+            "controlObservations": 401,
+            "distinctControlDays": 60,
+            "eventDays": 29,
+            "events": 29,
+            "period": "development",
+            "side": "HIGH"
+          },
+          {
+            "controlObservations": 193,
+            "distinctControlDays": 54,
+            "eventDays": 24,
+            "events": 24,
+            "period": "development",
+            "side": "LOW"
+          },
+          {
+            "controlObservations": 64,
+            "distinctControlDays": 25,
+            "eventDays": 11,
+            "events": 11,
+            "period": "reference",
+            "side": "HIGH"
+          },
+          {
+            "controlObservations": 58,
+            "distinctControlDays": 19,
+            "eventDays": 7,
+            "events": 7,
+            "period": "reference",
+            "side": "LOW"
+          }
+        ],
+        "controlDayReuse": {
+          "days": 113,
+          "max": 26,
+          "median": 5
+        },
+        "controlStates": {
+          "PRESSURE": 62,
+          "REJECTED": 96,
+          "REVERSED": 114,
+          "TESTED": 101,
+          "UNTESTED": 343
+        },
+        "controlsPerEvent": {
+          "median": 7,
+          "min": 3
+        }
+      },
+      "counts": {
+        "event location differs": 1,
+        "events": 85,
+        "fewer than 3 controls": 13
+      },
+      "eligibleForScoring": true,
+      "event": "FAILED_BREAKOUT",
+      "eventDays": {
+        "development": 50,
+        "reference": 17
+      },
+      "funnel": {
+        "VIX unknown at T": 3,
+        "observation": 85,
+        "outside 10:05-14:40": 4
+      },
+      "location": "INSIDE",
+      "periodsBelowMinimum": [],
+      "redundancy": {
+        "development": {
+          "mom30": 0.06979748219756482,
+          "n": 385,
+          "vwapDev": 0.12650369708304993
+        },
+        "reference": {
+          "mom30": 0.06562725921964008,
+          "n": 95,
+          "vwapDev": 0.14692669974546285
+        }
+      },
+      "redundancyTriggered": false,
+      "stopRule": "proceed"
+    }
+  },
+  "medians": {
+    "vix": 17.01,
+    "widthEm": {
+      "FULL": 0.8882173615710002,
+      "SHORT": 0.6693109244482838
+    }
+  },
+  "observations": 15940,
+  "positionMonitoring": "not in the approved coverage scope (section 7.1); not computed",
+  "provenance": {
+    "autocrlf": "false",
+    "clean": true,
+    "commit": "761807acf87e3cb0c6c8a2afb11d94a2c76c38c6",
+    "ok": true
+  },
+  "provenanceRecord": {
+    "autocrlf": "false",
+    "baseRun": {
+      "runId": "20261204-011356-60461730",
+      "sha256": "55c1a97a4464a612076a897fdfd58d132f2cf7ca4fadd2115aaa4da7515a3b60"
+    },
+    "clean": true,
+    "commit": "761807acf87e3cb0c6c8a2afb11d94a2c76c38c6",
+    "coverageInput": {
+      "name": "coverage-input-e096ea0.json",
+      "sha256": "7596a84bf692aa1b145f171d85169d65af656684d62a85e239f616752aa3c210"
+    },
+    "design": {
+      "path": "strategies/odte-spx-credit-spread/research/M015-opening-range-boundary-behaviour.md",
+      "sha256": "4464229d9c8364bc717ca69cbe467861f584bd532eea3bbddd1e5c40ebee1bef"
+    },
+    "environment": {
+      "numpy": "1.26.4",
+      "python": "3.12.10"
+    },
+    "rawData": {
+      "files": 148,
+      "overall": "90076494fa782c314d26a226cb68443f344929e21af3e08f13fa78422fefdbb2"
+    },
+    "scripts": [
+      {
+        "path": "scripts/compare-entry-candidate.py",
+        "sha256": "beedd6f57198be550ecd2bd8c399a3298dc32e1d6ffdb9ec93cccd39cdb7ef0c"
+      },
+      {
+        "path": "scripts/d010-realized-volatility.py",
+        "sha256": "c58982bc9509c54c346d8668cc2d6bb4b8fb76b01bd6554a92c9bc1124a4e448"
+      },
+      {
+        "path": "scripts/d012-replacement-diagnostics.py",
+        "sha256": "67e0532c4733cbf88f73c7bfa0d1668686c40eb848ddf58ef15cb0a07b67d70a"
+      },
+      {
+        "path": "scripts/e003-rule-ablation.py",
+        "sha256": "9d8cb53a9271378bb3585d1d2bd436eaa2c77dcc6d0f4c8ae918b11db74e5e29"
+      },
+      {
+        "path": "scripts/e009-entry-persistence.py",
+        "sha256": "8149a29407eeb9e0555c321495a4544fcaa4606913249a3d449ca5b3a1403497"
+      },
+      {
+        "path": "scripts/e015-cross-divergence.py",
+        "sha256": "f2ed7de26b4136bf36edb62f2082e8f9171bd1854f97921d14c241239c498229"
+      },
+      {
+        "path": "scripts/e021-coverage.py",
+        "sha256": "de0d1ad667d172bf577da146a4bb947293e14bf1363febbd926032cd7b874d56"
+      },
+      {
+        "path": "scripts/m011-exploration.py",
+        "sha256": "ec3abfd78984a3f5d7a5508ac4a16e4e81efaa58a1800e20ac13d55d604bd1f8"
+      },
+      {
+        "path": "scripts/m011-v3-diagnosis.py",
+        "sha256": "d32bb3a03ab6e9c69c174fb1b475e8d670b31d84eef64cc470e2dddaca8a0955"
+      },
+      {
+        "path": "scripts/m012-structure.py",
+        "sha256": "c88571c41d017c77692c9a74625d75283aa1a347495e2d639545cde398c4ecf3"
+      },
+      {
+        "path": "scripts/m015-or-boundary-check.py",
+        "sha256": "1b59ecad3ded78601df3d71707424851677ae38e07a3600b01dd7ce5b699b43c"
+      },
+      {
+        "path": "scripts/m015-or-boundary.py",
+        "sha256": "c4e1c64edbca7a177c234658ec574124ed164d65f28fbfcbe668d6e4473fcd31"
+      }
+    ]
+  },
+  "rangeCoverage": {
+    "ambiguousBars": {
+      "development": 4,
+      "reference": 5
+    },
+    "days": [
+      {
+        "key": [
+          "development",
+          "FULL"
+        ],
+        "n": 46
+      },
+      {
+        "key": [
+          "development",
+          "SHORT"
+        ],
+        "n": 49
+      },
+      {
+        "key": [
+          "development",
+          "engine data error"
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "reference",
+          "FULL"
+        ],
+        "n": 25
+      },
+      {
+        "key": [
+          "reference",
+          "SHORT"
+        ],
+        "n": 26
+      }
+    ],
+    "droppedBarRecords": [],
+    "historyErrors": [],
+    "missingEventBars": {
+      "development": 1,
+      "reference": 0
+    }
+  },
+  "rawFiles": {
+    "files": {
+      "2026-04-01": "87589eab2337132584611b5f428bd9c00c79ea7f633e89474de3b402c266b468",
+      "2026-04-02": "0178150ead80ca7302c86dc416ee912f5cde0e552d74261a928566226fd5d442",
+      "2026-04-06": "72d394ae291e4ec6b2a87f48de8484130e3b98af55c0da50a731edff9e886f1f",
+      "2026-04-07": "bbb30d5a31c16d0fe1c2c2fc437c2e9c4a7fe50d77c15c88a2c04cc93baeaa1e",
+      "2026-04-08": "c67fbc306dd66f7cf3f497bbf181c65fc8f599d31014d0f331646370b1bb373c",
+      "2026-04-09": "4f9101b424cc9b8ec8b33f9a454c53a79948798aff71aa8b8ce4c56a8fd5f9b2",
+      "2026-04-13": "f97dc69e440c9cb8f4dc429e233fab89169a1ac1c6cc787d109bc8bb6e9a7f1d",
+      "2026-04-14": "5f3460a8c9be1159f5536faf75d34932bbcb9f431ed495afb7abd22e9491fedf",
+      "2026-04-15": "a8dadc252534ed4acca8472340ee55fadfc78d3af7f7331a9e2fc684536477d9",
+      "2026-04-16": "b8be9de7cad503dfad5ed74315caa56195878e6256ecba0a1412128ead2b5bfe",
+      "2026-04-17": "c52d5f6b650970bddbc4bb00b45211f6740b12629a945020e6b5c2276b540a1d",
+      "2026-04-20": "e37e2df863cbc30c8efa61edd9ffec4095132a6eeb9b51f48a83c42af4b547f1",
+      "2026-04-22": "180f4d5719c4126aecb96a5f53316e9741195659b8ba2077b61bf2a0fe5d3560",
+      "2026-04-23": "f6ca90dc1b6653f778011f93caa19db160b8ab84823a5cf9818b6241785acade",
+      "2026-04-24": "5bfd4ad9cb5bc6d86bf8ac38a37ca014a1a01282ee77f73304a1a19ece31b919",
+      "2026-04-27": "c92ce3733ed09efc581d4b2e0e36a65c1ec5c2f077b1626c267c4421248ec3e3",
+      "2026-04-28": "62d5caa94c85e7a439fcc4f1b5a163f6c8cf982980f5cb2109f29ded0b1acb51",
+      "2026-04-29": "ce27a61ea03ed9323b9332c100e65b6509a53311c3d8acc0b2f96d67680763b2",
+      "2026-05-01": "da2a5647d06e7eda694bb83382a4fdfbe28aac72e988a1cfdf0fef462adc549b",
+      "2026-05-04": "cdda844be52c505ce4275014f13de75180395c39563866c0c6b5b2979291a56a",
+      "2026-05-05": "dbc8180450c4bbc1c611ea469fab39b527f6328ff7655fc0eb38b504a54a84d6",
+      "2026-05-06": "b9b63909239d31b345d8a0c1ae621f67c886a52b0dfb968b93218dde90548b58",
+      "2026-05-07": "d5a478c1547f1d389e40636de3b55192f21d29ddc9f5c86f665552227233b4b8",
+      "2026-05-11": "e8f2fca1972d88e5d9247b8c0051339f4f1ad79d55fd794fbe1cc2e99169f8f0",
+      "2026-05-13": "65e1160927350da42cbb1e21a014373c4f456c8063bc2b6b4c19942ca0d4c1f8",
+      "2026-05-14": "fb501c26532dbfd28b4b2535361c2a9253e874a3fed597cc208f1ebafa503050",
+      "2026-05-15": "63aad5c84a747f3643f1fa55e99f85bc3b23125f38433ab60e42bbe5d5327921",
+      "2026-05-18": "4aebabeee3e94f707ad69c1191693b720b0d462b55bd5d3ea342187d940a2013",
+      "2026-05-19": "399944d1bb8227f343f86dc01d72f36150bda83197b27287c6b77016651f8aed",
+      "2026-05-20": "675470dd043076d47f05e036023f54324e06c66c1a778c7bf91c2ce30cdde767",
+      "2026-05-21": "9c0fa53ce28102940c542af570a37ef27b6dd1a1c8f994718fef96203b20d790",
+      "2026-05-22": "f458d6472893fc4dace7bbfa6991c7ed40bbe31c1707bdcbbed721f4ebbf7529",
+      "2026-05-26": "0a5192aea79a3e0d795b2e997887c279c3d9cd348eba31a62eb978df71755080",
+      "2026-05-27": "b7ec9a7c39d27edba196c6c0fb5632daa6a127621aee03d372c6c76685a48347",
+      "2026-05-28": "e325633040f04045f9789c2b8c17f33e2d1e526aa5911dd53413382de093f54d",
+      "2026-05-29": "73b313b327ab3d86b80fd7e05258bc294a727ed7df654fcba762680d7aad4ad8",
+      "2026-06-01": "3f0ae28498ebd6a02019d01b23e3df682dd1400dfb60b1d0c7c994a8211fbc45",
+      "2026-06-02": "d86bd1f02be379856d8e61bb62e1f68fe3d8bc366a42e951533bce0c49abfa19",
+      "2026-06-03": "12fd67fac3a13a684f12135abd38738b1d169bd315f2d714a34c88654883edac",
+      "2026-06-04": "4e71daaffc8ea2cefaf4dcf278acca60b922c60573c14881c94ecd63b8fe3d85",
+      "2026-06-05": "51d7b9a1fe70a9cc5cf5b07dec819d09e620ce57123422d1563f3c7612356454",
+      "2026-06-08": "dac750a949cba1a90d3415d99a4e780a5cbec09deb2271a95967300d17f4b8a8",
+      "2026-06-09": "188ddf04e01ebf676e989f7ec43f6f239854a4dc7cdca05877af7425f57bd1e7",
+      "2026-06-10": "dde41622f55f783ddffc4108ea5dfa8296624d1246dc759cca916fbca4cdf4b4",
+      "2026-06-11": "1df5d760da768004cf35550bf8bae845ff756711a38150602d9ba483905651c7",
+      "2026-06-12": "1c89bb73fe6f72c4b6d5e944e45a9c7af58d72e0effda7e1205164de90fea463",
+      "2026-06-15": "785fb8155b43662acc148041b270dfed192368e86ed34dab2fce129f9dd834be",
+      "2026-06-16": "56f1a29b4926739752843059352862b8aaed11b51f130e9f732c88ece62eaaf8",
+      "2026-06-17": "da7ca06d0090cb648d8e3c24b8f03fdcaae3fbdc9b5f1d374e03a025ed114726",
+      "2026-06-18": "fc072573b6b0706153fe13d2895466101c296d0f44e265b58b95babe5ba73b4f",
+      "2026-06-22": "33be6663d5289305ac42537f0768108b97cecc98b3294c83d39d409c6364048d",
+      "2026-06-23": "4f44996501c4be7b47b3b489cd0083e6840f2e75457630e999ac3d7814340220",
+      "2026-06-24": "589cf4285da668f78099a57277c675896374d8d48a82ae519688acc0eee6c501",
+      "2026-06-25": "87dce42fe682792b7f09725fedbd2d8e5f790ce8d4d3593408230abfac21f80b",
+      "2026-06-26": "976dac21ea131935fdf07273a9bc866c0dd942475519dff0f8cacfd40cf42662",
+      "2026-06-29": "65fc0a281ef19f906b9ae1606f6df0ae0cde445dbde72e1ce43fd141f8f6810f",
+      "2026-06-30": "97a2e340427b77c18bcb451ae710f364f76eabc47fb30ddd918c71a57b333df5",
+      "2026-07-01": "b132d0af3c696120d046d84074a5effa11d94b26f7f1d4edf0e3d5a120b06c93",
+      "2026-07-02": "bc7406ce4f0a04b637c18f7fbed483803e10661ce2c544427a55a2f919084df9",
+      "2026-07-06": "7c65817b39f88273091ecdefcc551765e50ca8e0009808b8effe8597405af1f1",
+      "2026-07-07": "24a569f200e8552bccbe24d811f29dfc01b2b06ccf0b0cbcd364d3b3f20bf672",
+      "2026-07-08": "30a93137ac4165d70cef06eaf8d5ac36766873cd11c43c2b29504c63f8aa7095",
+      "2026-07-09": "d6cb413eef960986f90f24d865d62dbaca8de27181065107d5f04851dfe32230",
+      "2026-07-13": "6a359068ac3b529fc55782834e689f2d7239ba771fd9a3341b944c63d2080e8e",
+      "2026-07-14": "f3c8d068a80de64bf4e4f7efeab6c032746e4a6acbaee735776be9eef50b5da9",
+      "2026-07-15": "8479b133f388dfa7ffdbf43a864c7954064641f89256d0713516edb72d830d1e",
+      "2026-07-16": "9135968243103692f8916cf1a2bff54913890b1619e9f9aee9390780a5b85b13",
+      "2026-07-20": "34d0b5ddfa1be46772db06c81735a0e45baaad5e220d4c823485d1ee0b6d0001",
+      "2026-07-21": "c203d8ea91da15a835deb10fc55f768afebdd2adb265bb1c055fe8978595e31a",
+      "2026-07-22": "6e441b2a8c6b2a5661312354b175338c9a6eb221d3481f1c576f29d009b8c9dd",
+      "2026-07-23": "6908e3bf694eedb004b4fa99303420d55fbf7e4412ddde8f94dbf8dd713412f0",
+      "2026-07-24": "a754f7ad28ec7ea81b975279a7234f84cba4897db689f5d8d2bb5dc45cd66dc5",
+      "2026-07-27": "44a73868e03bd31570da34df27a1abcca6df94511471c0b45a8540dcf51b3cd2",
+      "2026-07-28": "1ca4b81f4882d6f3b1b9736af21a825f44aa38530ecbc1998a2de6d4db794da4",
+      "2026-07-29": "4a0e913d714f59cfdbc2b59a06081e7187c56e17119c1b72e3e4f0c5aed33ea0",
+      "2026-07-30": "d857f432fd3ab5c2815e7800a5d672372c41a213aa9fb93dfa73137b8dbf7913",
+      "2026-08-03": "8baa5f676dc9491f7ab164abb26e6c4854f945634995a18d7356512c49af03b4",
+      "2026-08-04": "266d7b3673b2641bdaaf298f83fe5f5a53176f87c96897fb115b5928ee60b152",
+      "2026-08-05": "3f43dba89ae0d8d720a099b25b4872569372b94dd5ba6664c725def35e2bb653",
+      "2026-08-06": "a23a08d262048bd452db59dfbed07d07594eeb584727a6f927ecf48749f62a59",
+      "2026-08-07": "7efb740cd115aa1a49e94983152e3703e62e299df2d856d1af6040420fd572d2",
+      "2026-08-10": "703eed0c9ca28010d6f7c215cbbc95787b2329887c4baa0b0f4f13d5ca62df54",
+      "2026-08-11": "a1442fcb3bd5913032619e662b6dea7bc15bebcec575d25dfacf1899ec2692ed",
+      "2026-08-12": "9ef3ee6f67103e166c9b249d5763aa6f543b26d0675182fc8ae3d9fd843fd2b5",
+      "2026-08-13": "43fd85a791c5897b386da772cc4a16d3e244dad1399388cacfb0e8c65a2439e8",
+      "2026-08-14": "a448f37ac7cd6e395b511cd262d915b4e3241be13f33126933bdfc89d6c4992e",
+      "2026-08-17": "e33193ef9b773d328bda07f9a5da211a15dd063f695dc484427bf591255d1ba3",
+      "2026-08-18": "975d8bbcfa5890349e4fb3681a2182c34b6a56564fb02ea21d826e73d3a2afcd",
+      "2026-08-19": "74bef93d952826b98721b4c0d487bc276fd9555ab6c9be86c5ab0f62db1b4e56",
+      "2026-08-20": "e20b01ac601161bb3c521d685dfadfb7c5f7fb3a805cba0ac1779064bef3f724",
+      "2026-08-21": "48bc55d5de9e2110ed9d4326322a46cf06eeba0f3e067b2b775421e5232bd8f4",
+      "2026-08-24": "e1f9ccb5485e5b082cd3e88aea0885885122b1cdb352cfb2758b2e6b86a758d8",
+      "2026-08-25": "d0275397a7f3125582f19e3e05fc501321042bd5a0a49d6a7c423bf51538fd10",
+      "2026-08-26": "c0f1d6baf8930b40f3db100121feff92b5e5b08bdbe68fe6244afc23ceb67c8f",
+      "2026-08-27": "1409a3f6a902ef73fd762274706039745e89a60117effd6c029f77620f66f702",
+      "2026-08-28": "6a6af2d8f992937673d3d3a1569f938e1a4f448c7934a4acc74a1c084ab23993",
+      "2026-08-31": "353ce52ea0cda15260d3e35422f805df99a2c9b36ae3a3721399b88ed6decc30",
+      "2026-09-01": "1609e5d203511a77607f3f0ddda304e092a69ec42e44f3f807972f554dd34cf5",
+      "2026-09-02": "ac6e994ccc15e34b59e74646ab1c0ff025211727c8d74a1081d7d38ef83c7031",
+      "2026-09-03": "28f5c760af872a943120fc65c47646292e65c08999625d4f43321b558a322bdf",
+      "2026-09-04": "733d40a3df396925e212dbd5930e9dfa932c37fe7823decedbc7ba1f4ee17fd6",
+      "2026-09-08": "4696d0974d96ca467e1d720b73978c720df046b28083de9ba9d9e7a70da856b0",
+      "2026-09-09": "83a4e2794fe57f7ae3accca42e7860b17387cc8971170d60d3d1c37315e5e0a3",
+      "2026-09-10": "c31c30cbfc11eb8bcc5b1bc274e872fd8d9afe473c13794ae4f9f9a67ab56dcc",
+      "2026-09-11": "0594e93c373fd86a2bf3e364d165a0addf3d73ec704f805d973e1a750291785b",
+      "2026-09-14": "abf72f5435dceee095c68e79b91404b9c58749dd7c95abb552c66ca276a1f4a9",
+      "2026-09-15": "89551780931d7b98d308a261d82822ff6b27d514737d5aa3c3d9603eee039963",
+      "2026-09-16": "95e05364c1f2ddc1bf3679fb21948db6f6d668dcb82ad3b4bcda18ce036f2947",
+      "2026-09-17": "fecd9d08ffbec207f97d0ce0c69c4e8a60142cd2c1f97d0c7cb97e87d7ec649c",
+      "2026-09-18": "3e0d1c3eb97621696602c8207cb2a3a34eb8cefe108a481d670cdecfbb234d72",
+      "2026-09-21": "a9dbddffe7dadf64636cfce43794c0c2a6f803a4f3db9df578c573ac3d752ada",
+      "2026-09-22": "104f7faa27bdc32aabdc6ca0e3e80ea2e18159782846b66179594efb90e3cd2f",
+      "2026-09-23": "e35bb59c1d97552e09691c82ca1b908c409c9604fac36ba10ed6dfe643464076",
+      "2026-09-24": "113d295d1d569c878e450b2193125e9b93ddc3b8b4f1e4e3095fc80a3a1047c0",
+      "2026-09-25": "bcd8d0bd1dec283de2440f47e2ae2c078291c5c87b4b35f6443ff67efc86adde",
+      "2026-09-28": "000c1820122f92a1fed60ef959ff820c96fc0afc64c022a6edc1cd373cd54573",
+      "2026-09-29": "75c44913ccd58175cfc4f7a30aa942d6acb18fd8cff1f14bdb6b144a873157e0",
+      "2026-09-30": "e73fed822fc651f497b3018687b4d04b3ca18af4ba78adb2b53ed779aa242c5c",
+      "2026-10-01": "bd3a1c644e97b30190066b1517a1652062dea9bdef841272a78dd09f28f23d5e",
+      "2026-10-02": "14b59f0a56565584f631cabc8663126c5784b2b9e1669b702bc5d94e223bb174",
+      "2026-10-05": "e4b3f39dc7835daf3d7350dd11a8e6b4140ce80a808ca211196851b59e6083bb",
+      "2026-10-06": "2dac61931df4d83b705f9c2346710d2f2e8abfd8a0cd52e42653a0fe7be5fd91",
+      "2026-10-07": "602bd9b8e25cc24f100ec796d7612296fa78a037b6c0e610189aa0ba04df4db5",
+      "2026-10-08": "2e2d07ae3158764df2a9098200d3180e9652c639cac107eda3342ef271824ed6",
+      "2026-10-09": "0237f5c3a50c0a0268c7446bcf04ad0da0362db555a9bd4fb0b5c787162ddd68",
+      "2026-10-12": "dac240f06e81bf64d61bcdee4f4a4ca60947478e0117c63634f3b1cb78fe6dbc",
+      "2026-10-13": "bc0135ee619f71bdd7a97321f2a04189ad4fadd5f6e4352af8548a6b62f0f95c",
+      "2026-10-14": "1900375bade15dd42bc1b6218023fcf4df2ff9f4b2281595caadf2cedfc45e20",
+      "2026-10-15": "6705ef3de22d668166411ece4e617a146f5827d5e338edc04ea9d070ba076a82",
+      "2026-10-16": "5ff15314b3bb792daa8020f10c474ffbfe74ca5b9bb7201fc976e9c09e3d0518",
+      "2026-10-19": "cf8ff08ebb7c73c4b44bb0c50114c5f858d7ce0b34848a3734627dc9890a9c9f",
+      "2026-10-20": "98a5eba9405bf3ec33272a4301daeb90958c742073226365f0f81ef62376aad7",
+      "2026-10-21": "53a8048b0355677ae6f96ef57ddef70e0da746d151311cf2b401a57e90b155e7",
+      "2026-10-22": "0faa28d6eb6730ce89bce8d633fd766c78dbc7b8dbb4a1793d01becb3d697c9d",
+      "2026-10-23": "dd3f6f6ebaf00641898101ac268fcb0776e1cc9c271a177b71b403751ade7d16",
+      "2026-10-26": "7eb082e9e8c04ff549a0450888ed2759ccb4de2bce8fe489a3045f76cd1a52ae",
+      "2026-10-27": "f7e8f9be8eddd02773dbb93396611a7101369e9a755944f6bff9b575ccf6eaa8",
+      "2026-10-28": "421af388389428ff215a0801fe564e929cbd3b88d668032f17f39225b2dffe2d",
+      "2026-10-29": "e9236f7e7f10673f6d86b7e6a23c9089f1d4ac3b548f99d77b05cc15766ec9b1",
+      "2026-10-30": "3825dd04a261d95ba71e04bdba50bf87ecd61de9e19ccf971acb98722fda14f2",
+      "2026-11-02": "53f3c8295868dcf46e65ea8776cb365a12149ebb3ead940e00dd076aba9c2734",
+      "2026-11-03": "744e0ae9e0cf83bfd50e97eb817ace960e1f0420374457512ec878e9c7f1ceca",
+      "2026-11-04": "c494818d79fa1963bb0e70b63e0c2b10fa24986a30a7800eedea4ed2245ecaf7",
+      "2026-11-05": "3491a0aa4865ecc61d17072fb23075be2dea8bc31e66ff3210df36823ffff2ec",
+      "2026-11-06": "c1e447f1c88cab8d919d7068b7a779b1338d60593592cc8c524866aef1bb755f",
+      "2026-11-09": "5ad2d73f58ccf48ac9b691c96f727df27c6ce26264fb9c0408a357f85fbfa450",
+      "2026-11-23": "ddb41de43b39c747e875cf550f0046a8ca6e02d3ad59e2f24215fb10ba175f05",
+      "2026-11-24": "9899abf15d854af18400f6499607eaabf56a0dadc23973f3418f3c3a2ef96085"
+    },
+    "overall": "90076494fa782c314d26a226cb68443f344929e21af3e08f13fa78422fefdbb2"
+  },
+  "readDates": [
+    "2026-04-01",
+    "2026-04-02",
+    "2026-04-06",
+    "2026-04-07",
+    "2026-04-08",
+    "2026-04-09",
+    "2026-04-13",
+    "2026-04-14",
+    "2026-04-15",
+    "2026-04-16",
+    "2026-04-17",
+    "2026-04-20",
+    "2026-04-22",
+    "2026-04-23",
+    "2026-04-24",
+    "2026-04-27",
+    "2026-04-28",
+    "2026-04-29",
+    "2026-05-01",
+    "2026-05-04",
+    "2026-05-05",
+    "2026-05-06",
+    "2026-05-07",
+    "2026-05-11",
+    "2026-05-13",
+    "2026-05-14",
+    "2026-05-15",
+    "2026-05-18",
+    "2026-05-19",
+    "2026-05-20",
+    "2026-05-21",
+    "2026-05-22",
+    "2026-05-26",
+    "2026-05-27",
+    "2026-05-28",
+    "2026-05-29",
+    "2026-06-01",
+    "2026-06-02",
+    "2026-06-03",
+    "2026-06-04",
+    "2026-06-05",
+    "2026-06-08",
+    "2026-06-09",
+    "2026-06-10",
+    "2026-06-11",
+    "2026-06-12",
+    "2026-06-15",
+    "2026-06-16",
+    "2026-06-17",
+    "2026-06-18",
+    "2026-06-22",
+    "2026-06-23",
+    "2026-06-24",
+    "2026-06-25",
+    "2026-06-26",
+    "2026-06-29",
+    "2026-06-30",
+    "2026-07-01",
+    "2026-07-02",
+    "2026-07-06",
+    "2026-07-07",
+    "2026-07-08",
+    "2026-07-09",
+    "2026-07-13",
+    "2026-07-14",
+    "2026-07-15",
+    "2026-07-16",
+    "2026-07-20",
+    "2026-07-21",
+    "2026-07-22",
+    "2026-07-23",
+    "2026-07-24",
+    "2026-07-27",
+    "2026-07-28",
+    "2026-07-29",
+    "2026-07-30",
+    "2026-08-03",
+    "2026-08-04",
+    "2026-08-05",
+    "2026-08-06",
+    "2026-08-07",
+    "2026-08-10",
+    "2026-08-11",
+    "2026-08-12",
+    "2026-08-13",
+    "2026-08-14",
+    "2026-08-17",
+    "2026-08-18",
+    "2026-08-19",
+    "2026-08-20",
+    "2026-08-21",
+    "2026-08-24",
+    "2026-08-25",
+    "2026-08-26",
+    "2026-08-27",
+    "2026-08-28",
+    "2026-08-31",
+    "2026-09-01",
+    "2026-09-02",
+    "2026-09-03",
+    "2026-09-04",
+    "2026-09-08",
+    "2026-09-09",
+    "2026-09-10",
+    "2026-09-11",
+    "2026-09-14",
+    "2026-09-15",
+    "2026-09-16",
+    "2026-09-17",
+    "2026-09-18",
+    "2026-09-21",
+    "2026-09-22",
+    "2026-09-23",
+    "2026-09-24",
+    "2026-09-25",
+    "2026-09-28",
+    "2026-09-29",
+    "2026-09-30",
+    "2026-10-01",
+    "2026-10-02",
+    "2026-10-05",
+    "2026-10-06",
+    "2026-10-07",
+    "2026-10-08",
+    "2026-10-09",
+    "2026-10-12",
+    "2026-10-13",
+    "2026-10-14",
+    "2026-10-15",
+    "2026-10-16",
+    "2026-10-19",
+    "2026-10-20",
+    "2026-10-21",
+    "2026-10-22",
+    "2026-10-23",
+    "2026-10-26",
+    "2026-10-27",
+    "2026-10-28",
+    "2026-10-29",
+    "2026-10-30",
+    "2026-11-02",
+    "2026-11-03",
+    "2026-11-04",
+    "2026-11-05",
+    "2026-11-06",
+    "2026-11-09",
+    "2026-11-23",
+    "2026-11-24"
+  ],
+  "readGuard": {
+    "lastOpen": "2026-11-24",
+    "maxDateRead": "2026-11-24"
+  },
+  "secondReplay": {
+    "daysChecked": 146,
+    "mismatchDays": 0
+  },
+  "skippedSteps": {
+    "VIX unknown": 410,
+    "no current bar": 2
+  },
+  "strikeDistance": {
+    "k": 0.6974561710594372,
+    "kPts": 51.9399999999996,
+    "terciles": [
+      0.6672046513034909,
+      0.7343440836295828
+    ]
+  },
+  "terciles": {
+    "BEYOND": {
+      "10:05-10:55": [
+        -0.2967678405110319,
+        -0.13346073691284543
+      ],
+      "11:00-12:55": [
+        -0.6463680971677738,
+        -0.25259771038852336
+      ],
+      "13:00-14:40": [
+        -0.8003962824340306,
+        -0.3727119091165179
+      ]
+    },
+    "INSIDE": {
+      "10:05-10:55": [
+        0.2676412785780545,
+        0.4768376372477453
+      ],
+      "11:00-12:55": [
+        0.261097436332709,
+        0.5193381807903903
+      ],
+      "13:00-14:40": [
+        0.2639631579429268,
+        0.49570188618777195
+      ]
+    },
+    "OPPOSITE": {
+      "10:05-10:55": [
+        0.7966577580675296,
+        1.2049951464464916
+      ],
+      "11:00-12:55": [
+        0.981882246051425,
+        1.4995728754102207
+      ],
+      "13:00-14:40": [
+        1.1293766636919123,
+        1.637028484175275
+      ]
+    }
+  }
+}

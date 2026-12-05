@@ -277,3 +277,23 @@ Short, durable lessons from the research. Each one names where it came from.
   implementation and original results kept as the record; M011 complete and closed; X1's touch distance, a stop
   buffer and the stop multiple are not tuned on the opened 146 days; v3 stays official; the pricing model, M010
   (DEFERRED), the seal and the A021/A022 protocol are unchanged. (A026)
+- **Find a script's dependencies by following them, not from `sys.modules`.** Helpers loaded with importlib are not
+  registered there. M015's first coverage bound only the main script, and a test that registered the modules itself
+  hid it. Check the binding in a fresh process, and verify a provenance repair with an item-by-item rerun. (A029)
+- **Matching on a tercile leaves distance inside the tercile.** PRESSURE events sat at 0.105 EM60 from the boundary
+  and their controls at 0.182, so part of a "behaviour" effect can still be proximity. Report the matched
+  covariates' event and control means next to every effect. (A029)
+- **A point estimate at the minimum effect is not a result.** H2's +0.151 met the 0.15 minimum, but its Holm p was
+  0.039 > 0.025. Without its 5 most favourable days it fell to 0.092, and it was NOT ROBUST across strata. Compare
+  the Holm-adjusted p with α once; do not compare it again with a step-down threshold. (A029)
+- **A majority of favourable days can still average to zero.** FAILED_BREAKOUT was favourable on 61 % of event
+  days, but a few large adverse moves cancelled them. For a credit spread the tail decides, so no rule follows from
+  a share of days. (A029)
+- **A state seen at a stop is not an early warning.** 24 of 34 stops were BROKEN-TOWARD, but 11 of them entered the
+  state at the stop step itself. Any exit study needs the warning time, the P&L when the state appears and its
+  frequency in winning trades: all trades, not only the stops. (A029, M016)
+- **Research state after M015 (user, 2026-12-04):** A029 approved in principle; M015 CLOSED — NO SIGNAL (H1, H2, H4
+  NO SIGNAL; H3 INSUFFICIENT EVIDENCE; shrinking pullbacks INSUFFICIENT OBSERVABLE EVIDENCE). Phase 4 NOT EXECUTED
+  / DEFERRED (Q3 not evaluated) and Phase 5 NO CANDIDATE. "Boundary Pressure Beyond Proximity" is recorded as a
+  future hypothesis, not opened. No E022; v3 and the VWAP rule are unchanged. M016 Conditional Early Exit & Loss
+  Progression is next, design only. M017–M019 stay in the backlog. (A029)

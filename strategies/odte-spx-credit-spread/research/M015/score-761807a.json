@@ -1,0 +1,6886 @@
+{
+  "code": {
+    "design": {
+      "path": "strategies/odte-spx-credit-spread/research/M015-opening-range-boundary-behaviour.md",
+      "sha256": "4464229d9c8364bc717ca69cbe467861f584bd532eea3bbddd1e5c40ebee1bef"
+    },
+    "scripts": [
+      {
+        "path": "scripts/compare-entry-candidate.py",
+        "sha256": "beedd6f57198be550ecd2bd8c399a3298dc32e1d6ffdb9ec93cccd39cdb7ef0c"
+      },
+      {
+        "path": "scripts/d010-realized-volatility.py",
+        "sha256": "c58982bc9509c54c346d8668cc2d6bb4b8fb76b01bd6554a92c9bc1124a4e448"
+      },
+      {
+        "path": "scripts/d012-replacement-diagnostics.py",
+        "sha256": "67e0532c4733cbf88f73c7bfa0d1668686c40eb848ddf58ef15cb0a07b67d70a"
+      },
+      {
+        "path": "scripts/e003-rule-ablation.py",
+        "sha256": "9d8cb53a9271378bb3585d1d2bd436eaa2c77dcc6d0f4c8ae918b11db74e5e29"
+      },
+      {
+        "path": "scripts/e009-entry-persistence.py",
+        "sha256": "8149a29407eeb9e0555c321495a4544fcaa4606913249a3d449ca5b3a1403497"
+      },
+      {
+        "path": "scripts/e015-cross-divergence.py",
+        "sha256": "f2ed7de26b4136bf36edb62f2082e8f9171bd1854f97921d14c241239c498229"
+      },
+      {
+        "path": "scripts/e021-coverage.py",
+        "sha256": "de0d1ad667d172bf577da146a4bb947293e14bf1363febbd926032cd7b874d56"
+      },
+      {
+        "path": "scripts/m011-exploration.py",
+        "sha256": "ec3abfd78984a3f5d7a5508ac4a16e4e81efaa58a1800e20ac13d55d604bd1f8"
+      },
+      {
+        "path": "scripts/m011-v3-diagnosis.py",
+        "sha256": "d32bb3a03ab6e9c69c174fb1b475e8d670b31d84eef64cc470e2dddaca8a0955"
+      },
+      {
+        "path": "scripts/m012-structure.py",
+        "sha256": "c88571c41d017c77692c9a74625d75283aa1a347495e2d639545cde398c4ecf3"
+      },
+      {
+        "path": "scripts/m015-or-boundary-check.py",
+        "sha256": "1b59ecad3ded78601df3d71707424851677ae38e07a3600b01dd7ce5b699b43c"
+      },
+      {
+        "path": "scripts/m015-or-boundary.py",
+        "sha256": "c4e1c64edbca7a177c234658ec574124ed164d65f28fbfcbe668d6e4473fcd31"
+      }
+    ]
+  },
+  "companions": {
+    "pullbackShrinkage": [
+      {
+        "days": 57,
+        "events": 74,
+        "mean": 0.7309941520467835,
+        "outcome": "B60",
+        "shrinking": "NOT_APPLICABLE"
+      },
+      {
+        "days": 57,
+        "events": 74,
+        "mean": 0.39231598741823764,
+        "outcome": "U60",
+        "shrinking": "NOT_APPLICABLE"
+      },
+      {
+        "days": 1,
+        "events": 1,
+        "mean": 1.0,
+        "outcome": "B60",
+        "shrinking": "NOT_SHRINKING"
+      },
+      {
+        "days": 1,
+        "events": 1,
+        "mean": 0.6330778915054086,
+        "outcome": "U60",
+        "shrinking": "NOT_SHRINKING"
+      },
+      {
+        "days": 20,
+        "events": 31,
+        "mean": 0.6,
+        "outcome": "B60",
+        "shrinking": "UNKNOWN"
+      },
+      {
+        "days": 20,
+        "events": 31,
+        "mean": 0.4466763874888331,
+        "outcome": "U60",
+        "shrinking": "UNKNOWN"
+      }
+    ],
+    "pullbacks": [
+      {
+        "medianBarsBetween": 0.0,
+        "medianDepthEm60": 0.18504720044025255,
+        "medianDepthPts": 6.05,
+        "medianDepthWidth": 0.21525600835945663,
+        "medianMinutes": 0.0,
+        "n": 64,
+        "status": "AMBIGUOUS",
+        "tests": 2
+      },
+      {
+        "medianBarsBetween": 0,
+        "medianDepthEm60": null,
+        "medianDepthPts": null,
+        "medianDepthWidth": null,
+        "medianMinutes": 0,
+        "n": 19,
+        "status": "AMBIGUOUS",
+        "tests": 3
+      },
+      {
+        "medianBarsBetween": 0.0,
+        "medianDepthEm60": null,
+        "medianDepthPts": null,
+        "medianDepthWidth": null,
+        "medianMinutes": 0.0,
+        "n": 8,
+        "status": "AMBIGUOUS",
+        "tests": "4+"
+      },
+      {
+        "medianBarsBetween": 1.5,
+        "medianDepthEm60": 0.2634483895015828,
+        "medianDepthPts": 7.869999999999999,
+        "medianDepthWidth": 0.30630927783724576,
+        "medianMinutes": 7.5,
+        "n": 10,
+        "status": "CONFIRMED",
+        "tests": 2
+      },
+      {
+        "medianBarsBetween": 2.0,
+        "medianDepthEm60": 0.37510692298042,
+        "medianDepthPts": 12.055,
+        "medianDepthWidth": 0.32668956043956043,
+        "medianMinutes": 10.0,
+        "n": 4,
+        "status": "CONFIRMED",
+        "tests": 3
+      },
+      {
+        "medianBarsBetween": 1,
+        "medianDepthEm60": 0.14670595706276213,
+        "medianDepthPts": 4.47,
+        "medianDepthWidth": 0.29082628497072216,
+        "medianMinutes": 5,
+        "n": 1,
+        "status": "CONFIRMED",
+        "tests": "4+"
+      }
+    ],
+    "twoSided": [
+      {
+        "key": [
+          "development",
+          "FULL",
+          "10:05-10:55"
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "development",
+          "FULL",
+          "11:00-12:55"
+        ],
+        "n": 4
+      },
+      {
+        "key": [
+          "development",
+          "FULL",
+          "13:00-14:40"
+        ],
+        "n": 7
+      },
+      {
+        "key": [
+          "development",
+          "FULL",
+          "after 14:40"
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "development",
+          "FULL",
+          "no"
+        ],
+        "n": 31
+      },
+      {
+        "key": [
+          "development",
+          "SHORT",
+          "10:05-10:55"
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "development",
+          "SHORT",
+          "11:00-12:55"
+        ],
+        "n": 9
+      },
+      {
+        "key": [
+          "development",
+          "SHORT",
+          "13:00-14:40"
+        ],
+        "n": 4
+      },
+      {
+        "key": [
+          "development",
+          "SHORT",
+          "no"
+        ],
+        "n": 34
+      },
+      {
+        "key": [
+          "reference",
+          "FULL",
+          "10:05-10:55"
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "reference",
+          "FULL",
+          "11:00-12:55"
+        ],
+        "n": 6
+      },
+      {
+        "key": [
+          "reference",
+          "FULL",
+          "after 14:40"
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "reference",
+          "FULL",
+          "no"
+        ],
+        "n": 17
+      },
+      {
+        "key": [
+          "reference",
+          "SHORT",
+          "10:05-10:55"
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "reference",
+          "SHORT",
+          "11:00-12:55"
+        ],
+        "n": 4
+      },
+      {
+        "key": [
+          "reference",
+          "SHORT",
+          "13:00-14:40"
+        ],
+        "n": 3
+      },
+      {
+        "key": [
+          "reference",
+          "SHORT",
+          "after 14:40"
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "reference",
+          "SHORT",
+          "no"
+        ],
+        "n": 17
+      }
+    ]
+  },
+  "coverageCommit": "761807acf87e3cb0c6c8a2afb11d94a2c76c38c6",
+  "directH2": {
+    "PRESSURE": {
+      "days": 57,
+      "rate": 0.7368421052631579
+    },
+    "REJECTION": {
+      "days": 64,
+      "rate": 0.421875
+    },
+    "difference": 0.31496710526315785
+  },
+  "eventAge": [
+    {
+      "age": "0-25",
+      "days": 140,
+      "meanU60": 0.47068442924010423,
+      "state": "BREAK_PENDING"
+    },
+    {
+      "age": "0-25",
+      "days": 77,
+      "meanU60": 0.35729029017265557,
+      "state": "FAILED"
+    },
+    {
+      "age": "30-85",
+      "days": 25,
+      "meanU60": 0.37974069966814605,
+      "state": "FAILED"
+    },
+    {
+      "age": ">=90",
+      "days": 17,
+      "meanU60": 0.349624380617837,
+      "state": "FAILED"
+    },
+    {
+      "age": "0-25",
+      "days": 136,
+      "meanU60": 0.40426344846731005,
+      "state": "HELD"
+    },
+    {
+      "age": "30-85",
+      "days": 122,
+      "meanU60": 0.3284399094971624,
+      "state": "HELD"
+    },
+    {
+      "age": ">=90",
+      "days": 96,
+      "meanU60": 0.26277076210015815,
+      "state": "HELD"
+    },
+    {
+      "age": "0-25",
+      "days": 57,
+      "meanU60": 0.39826430862104706,
+      "state": "PRESSURE"
+    },
+    {
+      "age": "30-85",
+      "days": 2,
+      "meanU60": 0.2839420891026323,
+      "state": "PRESSURE"
+    },
+    {
+      "age": "0-25",
+      "days": 69,
+      "meanU60": 0.310176180882121,
+      "state": "REJECTED"
+    },
+    {
+      "age": "30-85",
+      "days": 55,
+      "meanU60": 0.3584740735939191,
+      "state": "REJECTED"
+    },
+    {
+      "age": ">=90",
+      "days": 41,
+      "meanU60": 0.32364388758388335,
+      "state": "REJECTED"
+    },
+    {
+      "age": "0-25",
+      "days": 100,
+      "meanU60": 0.36526836926730966,
+      "state": "REVERSED"
+    },
+    {
+      "age": "30-85",
+      "days": 38,
+      "meanU60": 0.3269622200845187,
+      "state": "REVERSED"
+    },
+    {
+      "age": ">=90",
+      "days": 18,
+      "meanU60": 0.29210149305152716,
+      "state": "REVERSED"
+    },
+    {
+      "age": "0-25",
+      "days": 104,
+      "meanU60": 0.3650723331073523,
+      "state": "TESTED"
+    },
+    {
+      "age": "30-85",
+      "days": 1,
+      "meanU60": 0.14256820934845377,
+      "state": "TESTED"
+    },
+    {
+      "age": "0-25",
+      "days": 142,
+      "meanU60": 0.5043277447186896,
+      "state": "UNTESTED"
+    },
+    {
+      "age": "30-85",
+      "days": 127,
+      "meanU60": 0.43568494737692937,
+      "state": "UNTESTED"
+    },
+    {
+      "age": ">=90",
+      "days": 103,
+      "meanU60": 0.33361996165752056,
+      "state": "UNTESTED"
+    }
+  ],
+  "h2Primary": "matched",
+  "inputs": {
+    "20261204-011356-60461730.json": "55c1a97a4464a612076a897fdfd58d132f2cf7ca4fadd2115aaa4da7515a3b60",
+    "coverage-repro-761807a.json": "44c3c11e44eb0267c32a6bc2b2fa741c5aade3cbc2ac54bd9404ab376d175c32"
+  },
+  "observations": 15940,
+  "primaries": {
+    "H1": {
+      "benchmarks": {
+        "buckets": {
+          "10:05-10:55": 39,
+          "11:00-12:55": 22,
+          "13:00-14:40": 11
+        },
+        "controlMean": 0.37333562565830664,
+        "eventMean": 0.3034428158386036,
+        "facts": {
+          "add": {
+            "controls": 96.94466034755135,
+            "events": -50.43055555555556
+          },
+          "addChange15m": {
+            "controls": -25.36181674565561,
+            "events": -1.8888888888888888
+          },
+          "dist": {
+            "controls": 0.2972340974441249,
+            "events": 0.3005430219837342
+          },
+          "mom30": {
+            "controls": 0.06896204435466123,
+            "events": -0.12822077738765258
+          },
+          "rv30Em": {
+            "controls": 0.3805381264118037,
+            "events": 0.36170204755593466
+          },
+          "vix": {
+            "controls": 17.153570300157977,
+            "events": 17.33375
+          },
+          "vixChange30mPct": {
+            "controls": -0.19403453709572233,
+            "events": -0.16629069766412874
+          },
+          "vwapDev": {
+            "controls": 0.07298622926798694,
+            "events": -0.057975806976327426
+          },
+          "widthEm": {
+            "controls": 0.7705430875741675,
+            "events": 0.7393463394747203
+          }
+        },
+        "types": {
+          "FULL": 31,
+          "SHORT": 41
+        }
+      },
+      "controlsPerEvent": 8.0,
+      "counts": {
+        "event location differs": 6,
+        "events": 85,
+        "fewer than 3 controls": 7
+      },
+      "items": 72,
+      "notEstimable": false,
+      "note": "direction consistent, not established",
+      "pHolm": 0.12029398530073497,
+      "pRaw": 0.04009799510024499,
+      "periods": {
+        "combined": {
+          "ci": [
+            -0.182487559600078,
+            0.010752932633398993
+          ],
+          "days": 59,
+          "p": 0.04009799510024499,
+          "theta": -0.06989280981970307,
+          "valid": 20000
+        },
+        "development": {
+          "ci": [
+            -0.16502188511259694,
+            0.05930241065513747
+          ],
+          "days": 40,
+          "p": 0.20998950052497375,
+          "theta": -0.04642844812256389,
+          "valid": 20000
+        },
+        "reference": {
+          "ci": [
+            -0.33977865879390867,
+            0.05413120783223216
+          ],
+          "days": 19,
+          "p": 0.061703085154257716,
+          "theta": -0.11929146602420658,
+          "valid": 19998
+        }
+      },
+      "reading": "NO SIGNAL",
+      "redundancy": {
+        "development": {
+          "mom30": -0.21646595196855453,
+          "n": 560,
+          "vwapDev": -0.20759503160334355
+        },
+        "reference": {
+          "mom30": -0.16028558991105288,
+          "n": 145,
+          "vwapDev": -0.18876039384940613
+        }
+      },
+      "sideConflict": false,
+      "sides": {
+        "HIGH": {
+          "days": 34,
+          "theta": -0.004674200328107118
+        },
+        "LOW": {
+          "days": 38,
+          "theta": -0.1342586646393703
+        }
+      }
+    },
+    "H2": {
+      "benchmarks": {
+        "buckets": {
+          "10:05-10:55": 36,
+          "11:00-12:55": 9,
+          "13:00-14:40": 11
+        },
+        "controlMean": 0.5838199588333852,
+        "eventMean": 0.7346938775510204,
+        "facts": {
+          "add": {
+            "controls": 47.16346153846154,
+            "events": -94.03571428571429
+          },
+          "addChange15m": {
+            "controls": -22.564903846153847,
+            "events": -7.625
+          },
+          "dist": {
+            "controls": 0.18226085202363812,
+            "events": 0.1050396576936514
+          },
+          "mom30": {
+            "controls": 0.12082976418994565,
+            "events": 0.1298936393515338
+          },
+          "rv30Em": {
+            "controls": 0.3755700284444436,
+            "events": 0.3569450328336091
+          },
+          "vix": {
+            "controls": 17.23064903846154,
+            "events": 17.2875
+          },
+          "vixChange30mPct": {
+            "controls": -0.2519178647068964,
+            "events": -0.1264941647632382
+          },
+          "vwapDev": {
+            "controls": 0.12304133109679448,
+            "events": 0.15957872184316818
+          },
+          "widthEm": {
+            "controls": 0.7192175293062693,
+            "events": 0.7041319134547039
+          }
+        },
+        "types": {
+          "FULL": 28,
+          "SHORT": 28
+        }
+      },
+      "controlsPerEvent": 8.5,
+      "counts": {
+        "events": 65,
+        "fewer than 3 controls": 9
+      },
+      "items": 56,
+      "notEstimable": false,
+      "note": "direction consistent, not established",
+      "pHolm": 0.03879806009699515,
+      "pRaw": 0.009699515024248788,
+      "periods": {
+        "combined": {
+          "ci": [
+            0.02473425001543228,
+            0.2668060465138451
+          ],
+          "days": 49,
+          "p": 0.009699515024248788,
+          "theta": 0.15087391871763514,
+          "valid": 20000
+        },
+        "development": {
+          "ci": [
+            0.0024348756381698533,
+            0.28617469205716656
+          ],
+          "days": 31,
+          "p": 0.02304884755762212,
+          "theta": 0.15915494381114073,
+          "valid": 20000
+        },
+        "reference": {
+          "ci": [
+            -0.08233545067858816,
+            0.4010020843354177
+          ],
+          "days": 18,
+          "p": 0.0865259577873362,
+          "theta": 0.13661215327881995,
+          "valid": 19993
+        }
+      },
+      "reading": "NO SIGNAL",
+      "redundancy": {
+        "development": {
+          "mom30": -0.003065284226439678,
+          "n": 364,
+          "vwapDev": 0.058503138950334425
+        },
+        "reference": {
+          "mom30": -0.03364200165058369,
+          "n": 108,
+          "vwapDev": 0.07722368560702164
+        }
+      },
+      "sideConflict": false,
+      "sides": {
+        "HIGH": {
+          "days": 26,
+          "theta": 0.08543123543123543
+        },
+        "LOW": {
+          "days": 30,
+          "theta": 0.12848127262600947
+        }
+      }
+    },
+    "H3": {
+      "benchmarks": {
+        "buckets": {
+          "10:05-10:55": 23,
+          "11:00-12:55": 2,
+          "13:00-14:40": 1
+        },
+        "controlMean": 0.47353137569682135,
+        "eventMean": 0.3412727002308226,
+        "facts": {
+          "add": {
+            "controls": 188.31034482758622,
+            "events": 63.96153846153846
+          },
+          "addChange15m": {
+            "controls": 38.224137931034484,
+            "events": 36.11538461538461
+          },
+          "dist": {
+            "controls": -0.07627236991379174,
+            "events": -0.09396324534588812
+          },
+          "mom30": {
+            "controls": 0.4573304708239066,
+            "events": 0.4808346634793833
+          },
+          "rv30Em": {
+            "controls": 0.46041901466811275,
+            "events": 0.3867071901420178
+          },
+          "vix": {
+            "controls": 17.279655172413793,
+            "events": 16.799230769230768
+          },
+          "vixChange30mPct": {
+            "controls": -0.42393405446646537,
+            "events": -1.0221712667539706
+          },
+          "vwapDev": {
+            "controls": 0.39623071138825194,
+            "events": 0.3682867747523781
+          },
+          "widthEm": {
+            "controls": 0.767753419729717,
+            "events": 0.6724917516637359
+          }
+        },
+        "types": {
+          "FULL": 12,
+          "SHORT": 14
+        }
+      },
+      "controlsPerEvent": 4.0,
+      "counts": {
+        "events": 166,
+        "fewer than 3 controls": 140
+      },
+      "items": 26,
+      "notEstimable": false,
+      "note": null,
+      "pHolm": 1.0,
+      "pRaw": null,
+      "periods": {
+        "combined": {
+          "ci": [
+            -0.48020716651374074,
+            0.10544894276799566
+          ],
+          "days": 26,
+          "p": 0.9097330060612132,
+          "theta": -0.13225867546599884,
+          "valid": 19962
+        },
+        "development": {
+          "ci": [
+            -0.5696416955933088,
+            0.14451925164361656
+          ],
+          "days": 17,
+          "p": 0.9062358447833309,
+          "theta": -0.13066405897452377,
+          "valid": 19868
+        },
+        "reference": {
+          "ci": [
+            -0.7206516570782697,
+            0.2388055959994546
+          ],
+          "days": 9,
+          "p": 0.5401663893510815,
+          "theta": -0.13527072883878505,
+          "valid": 15024
+        }
+      },
+      "reading": "INSUFFICIENT EVIDENCE",
+      "redundancy": {
+        "development": {
+          "mom30": 0.05555938209105313,
+          "n": 62,
+          "vwapDev": -0.1343526876020012
+        },
+        "reference": {
+          "mom30": 0.12386341581325935,
+          "n": 22,
+          "vwapDev": 0.09471908268072773
+        }
+      },
+      "sideConflict": null,
+      "sides": {
+        "HIGH": {
+          "days": 20,
+          "theta": -0.06866911481633868
+        },
+        "LOW": {
+          "days": 6,
+          "theta": -0.34422387763153267
+        }
+      }
+    },
+    "H4": {
+      "benchmarks": {
+        "buckets": {
+          "10:05-10:55": 39,
+          "11:00-12:55": 20,
+          "13:00-14:40": 12
+        },
+        "controlMean": 0.32737400859518273,
+        "eventMean": 0.345069194080148,
+        "facts": {
+          "add": {
+            "controls": 39.49144254278728,
+            "events": 105.85915492957747
+          },
+          "addChange15m": {
+            "controls": -2.0619117647058824,
+            "events": 15.211267605633802
+          },
+          "dist": {
+            "controls": 0.17444474874356597,
+            "events": 0.09976373404177119
+          },
+          "mom30": {
+            "controls": 0.1116589825231664,
+            "events": 0.17068689223705122
+          },
+          "rv30Em": {
+            "controls": 0.3482522011294865,
+            "events": 0.4056385979647851
+          },
+          "vix": {
+            "controls": 17.218875305623474,
+            "events": 17.436760563380282
+          },
+          "vixChange30mPct": {
+            "controls": -0.1598937744021367,
+            "events": -0.4374448339779335
+          },
+          "vwapDev": {
+            "controls": 0.1345549738486849,
+            "events": 0.18685519361547565
+          },
+          "widthEm": {
+            "controls": 0.7038347875018779,
+            "events": 0.804267628968539
+          }
+        },
+        "types": {
+          "FULL": 35,
+          "SHORT": 36
+        }
+      },
+      "controlsPerEvent": 7,
+      "counts": {
+        "event location differs": 1,
+        "events": 85,
+        "fewer than 3 controls": 13
+      },
+      "items": 71,
+      "notEstimable": false,
+      "note": null,
+      "pHolm": 1.0,
+      "pRaw": 0.5889705514724264,
+      "periods": {
+        "combined": {
+          "ci": [
+            -0.0887529227206031,
+            0.10163122943657292
+          ],
+          "days": 67,
+          "p": 0.5889705514724264,
+          "theta": 0.01769518548496536,
+          "valid": 20000
+        },
+        "development": {
+          "ci": [
+            -0.10866070817593554,
+            0.10948745204684454
+          ],
+          "days": 50,
+          "p": 0.5566221688915555,
+          "theta": 0.023758511058683682,
+          "valid": 20000
+        },
+        "reference": {
+          "ci": [
+            -0.19569713032794098,
+            0.24064385023735352
+          ],
+          "days": 17,
+          "p": 0.6266813340667033,
+          "theta": -0.00013812502597088596,
+          "valid": 19998
+        }
+      },
+      "reading": "NO SIGNAL",
+      "redundancy": {
+        "development": {
+          "mom30": 0.06979748219756482,
+          "n": 385,
+          "vwapDev": 0.12650369708304993
+        },
+        "reference": {
+          "mom30": 0.06562725921964008,
+          "n": 95,
+          "vwapDev": 0.14692669974546285
+        }
+      },
+      "sideConflict": false,
+      "sides": {
+        "HIGH": {
+          "days": 40,
+          "theta": -0.009784212586692773
+        },
+        "LOW": {
+          "days": 31,
+          "theta": 0.019716124372025686
+        }
+      }
+    }
+  },
+  "provenance": {
+    "autocrlf": "false",
+    "clean": true,
+    "commit": "761807acf87e3cb0c6c8a2afb11d94a2c76c38c6",
+    "ok": true
+  },
+  "provenanceRecord": {
+    "autocrlf": "false",
+    "baseRun": {
+      "runId": "20261204-011356-60461730",
+      "sha256": "55c1a97a4464a612076a897fdfd58d132f2cf7ca4fadd2115aaa4da7515a3b60"
+    },
+    "clean": true,
+    "commit": "761807acf87e3cb0c6c8a2afb11d94a2c76c38c6",
+    "coverage": {
+      "commit": "761807acf87e3cb0c6c8a2afb11d94a2c76c38c6",
+      "name": "coverage-repro-761807a.json",
+      "sha256": "44c3c11e44eb0267c32a6bc2b2fa741c5aade3cbc2ac54bd9404ab376d175c32"
+    },
+    "coverageInput": {
+      "name": "coverage-input-e096ea0.json",
+      "sha256": "7596a84bf692aa1b145f171d85169d65af656684d62a85e239f616752aa3c210"
+    },
+    "design": {
+      "path": "strategies/odte-spx-credit-spread/research/M015-opening-range-boundary-behaviour.md",
+      "sha256": "4464229d9c8364bc717ca69cbe467861f584bd532eea3bbddd1e5c40ebee1bef"
+    },
+    "environment": {
+      "numpy": "1.26.4",
+      "python": "3.12.10"
+    },
+    "rawData": {
+      "files": 148,
+      "overall": "90076494fa782c314d26a226cb68443f344929e21af3e08f13fa78422fefdbb2"
+    },
+    "scripts": [
+      {
+        "path": "scripts/compare-entry-candidate.py",
+        "sha256": "beedd6f57198be550ecd2bd8c399a3298dc32e1d6ffdb9ec93cccd39cdb7ef0c"
+      },
+      {
+        "path": "scripts/d010-realized-volatility.py",
+        "sha256": "c58982bc9509c54c346d8668cc2d6bb4b8fb76b01bd6554a92c9bc1124a4e448"
+      },
+      {
+        "path": "scripts/d012-replacement-diagnostics.py",
+        "sha256": "67e0532c4733cbf88f73c7bfa0d1668686c40eb848ddf58ef15cb0a07b67d70a"
+      },
+      {
+        "path": "scripts/e003-rule-ablation.py",
+        "sha256": "9d8cb53a9271378bb3585d1d2bd436eaa2c77dcc6d0f4c8ae918b11db74e5e29"
+      },
+      {
+        "path": "scripts/e009-entry-persistence.py",
+        "sha256": "8149a29407eeb9e0555c321495a4544fcaa4606913249a3d449ca5b3a1403497"
+      },
+      {
+        "path": "scripts/e015-cross-divergence.py",
+        "sha256": "f2ed7de26b4136bf36edb62f2082e8f9171bd1854f97921d14c241239c498229"
+      },
+      {
+        "path": "scripts/e021-coverage.py",
+        "sha256": "de0d1ad667d172bf577da146a4bb947293e14bf1363febbd926032cd7b874d56"
+      },
+      {
+        "path": "scripts/m011-exploration.py",
+        "sha256": "ec3abfd78984a3f5d7a5508ac4a16e4e81efaa58a1800e20ac13d55d604bd1f8"
+      },
+      {
+        "path": "scripts/m011-v3-diagnosis.py",
+        "sha256": "d32bb3a03ab6e9c69c174fb1b475e8d670b31d84eef64cc470e2dddaca8a0955"
+      },
+      {
+        "path": "scripts/m012-structure.py",
+        "sha256": "c88571c41d017c77692c9a74625d75283aa1a347495e2d639545cde398c4ecf3"
+      },
+      {
+        "path": "scripts/m015-or-boundary-check.py",
+        "sha256": "1b59ecad3ded78601df3d71707424851677ae38e07a3600b01dd7ce5b699b43c"
+      },
+      {
+        "path": "scripts/m015-or-boundary.py",
+        "sha256": "c4e1c64edbca7a177c234658ec574124ed164d65f28fbfcbe668d6e4473fcd31"
+      }
+    ]
+  },
+  "q1": {
+    "breaks": [
+      {
+        "key": [
+          "FULL",
+          "development",
+          "10:05-10:55",
+          "FAILED_BREAKOUT"
+        ],
+        "n": 14
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "10:05-10:55",
+          "HOLD"
+        ],
+        "n": 31
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "11:00-12:55",
+          "FAILED_BREAKOUT"
+        ],
+        "n": 10
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "11:00-12:55",
+          "HOLD"
+        ],
+        "n": 33
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "13:00-14:40",
+          "FAILED_BREAKOUT"
+        ],
+        "n": 10
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "13:00-14:40",
+          "HOLD"
+        ],
+        "n": 22
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "other",
+          "FAILED_BREAKOUT"
+        ],
+        "n": 7
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "other",
+          "HOLD"
+        ],
+        "n": 12
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "other",
+          "unresolved"
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "10:05-10:55",
+          "FAILED_BREAKOUT"
+        ],
+        "n": 11
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "10:05-10:55",
+          "HOLD"
+        ],
+        "n": 23
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "11:00-12:55",
+          "FAILED_BREAKOUT"
+        ],
+        "n": 6
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "11:00-12:55",
+          "HOLD"
+        ],
+        "n": 19
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "13:00-14:40",
+          "FAILED_BREAKOUT"
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "13:00-14:40",
+          "HOLD"
+        ],
+        "n": 5
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "other",
+          "FAILED_BREAKOUT"
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "other",
+          "HOLD"
+        ],
+        "n": 8
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "other",
+          "unresolved"
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "10:05-10:55",
+          "FAILED_BREAKOUT"
+        ],
+        "n": 25
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "10:05-10:55",
+          "HOLD"
+        ],
+        "n": 48
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "11:00-12:55",
+          "FAILED_BREAKOUT"
+        ],
+        "n": 16
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "11:00-12:55",
+          "HOLD"
+        ],
+        "n": 48
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "13:00-14:40",
+          "FAILED_BREAKOUT"
+        ],
+        "n": 7
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "13:00-14:40",
+          "HOLD"
+        ],
+        "n": 26
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "other",
+          "FAILED_BREAKOUT"
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "other",
+          "HOLD"
+        ],
+        "n": 18
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "other",
+          "unresolved"
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "10:05-10:55",
+          "FAILED_BREAKOUT"
+        ],
+        "n": 7
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "10:05-10:55",
+          "HOLD"
+        ],
+        "n": 27
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "11:00-12:55",
+          "FAILED_BREAKOUT"
+        ],
+        "n": 8
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "11:00-12:55",
+          "HOLD"
+        ],
+        "n": 22
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "13:00-14:40",
+          "FAILED_BREAKOUT"
+        ],
+        "n": 9
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "13:00-14:40",
+          "HOLD"
+        ],
+        "n": 8
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "other",
+          "FAILED_BREAKOUT"
+        ],
+        "n": 5
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "other",
+          "HOLD"
+        ],
+        "n": 8
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "other",
+          "unresolved"
+        ],
+        "n": 2
+      }
+    ],
+    "cycles": [
+      {
+        "key": [
+          "FULL",
+          "development",
+          "10:05-10:55",
+          "BREAK",
+          1
+        ],
+        "n": 8
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "10:05-10:55",
+          "BREAK",
+          2
+        ],
+        "n": 5
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "10:05-10:55",
+          "BREAK",
+          3
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "10:05-10:55",
+          "REJECTION",
+          1
+        ],
+        "n": 12
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "10:05-10:55",
+          "REJECTION",
+          2
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "10:05-10:55",
+          "REJECTION",
+          3
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "11:00-12:55",
+          "BREAK",
+          1
+        ],
+        "n": 8
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "11:00-12:55",
+          "BREAK",
+          2
+        ],
+        "n": 3
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "11:00-12:55",
+          "REJECTION",
+          1
+        ],
+        "n": 9
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "11:00-12:55",
+          "REJECTION",
+          2
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "13:00-14:40",
+          "BREAK",
+          1
+        ],
+        "n": 7
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "13:00-14:40",
+          "BREAK",
+          2
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "13:00-14:40",
+          "BREAK",
+          3
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "13:00-14:40",
+          "REJECTION",
+          2
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "13:00-14:40",
+          "REJECTION",
+          3
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "other",
+          "BREAK",
+          1
+        ],
+        "n": 3
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "other",
+          "BREAK",
+          2
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "other",
+          "REJECTION",
+          1
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "other",
+          "REJECTION",
+          3
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "other",
+          "unresolved",
+          1
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "other",
+          "unresolved",
+          2
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "10:05-10:55",
+          "BREAK",
+          1
+        ],
+        "n": 5
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "10:05-10:55",
+          "BREAK",
+          2
+        ],
+        "n": 5
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "10:05-10:55",
+          "BREAK",
+          3
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "10:05-10:55",
+          "REJECTION",
+          1
+        ],
+        "n": 4
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "10:05-10:55",
+          "REJECTION",
+          2
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "10:05-10:55",
+          "REJECTION",
+          3
+        ],
+        "n": 3
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "11:00-12:55",
+          "BREAK",
+          1
+        ],
+        "n": 4
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "11:00-12:55",
+          "BREAK",
+          2
+        ],
+        "n": 3
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "11:00-12:55",
+          "REJECTION",
+          1
+        ],
+        "n": 3
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "11:00-12:55",
+          "REJECTION",
+          2
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "11:00-12:55",
+          "REJECTION",
+          3
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "13:00-14:40",
+          "BREAK",
+          1
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "13:00-14:40",
+          "BREAK",
+          2
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "13:00-14:40",
+          "REJECTION",
+          1
+        ],
+        "n": 3
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "13:00-14:40",
+          "REJECTION",
+          2
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "other",
+          "BREAK",
+          1
+        ],
+        "n": 4
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "other",
+          "BREAK",
+          2
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "other",
+          "BREAK",
+          3
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "other",
+          "REJECTION",
+          1
+        ],
+        "n": 3
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "other",
+          "REJECTION",
+          3
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "10:05-10:55",
+          "BREAK",
+          1
+        ],
+        "n": 13
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "10:05-10:55",
+          "BREAK",
+          2
+        ],
+        "n": 3
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "10:05-10:55",
+          "BREAK",
+          3
+        ],
+        "n": 3
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "10:05-10:55",
+          "REJECTION",
+          1
+        ],
+        "n": 7
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "10:05-10:55",
+          "REJECTION",
+          2
+        ],
+        "n": 6
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "10:05-10:55",
+          "REJECTION",
+          3
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "11:00-12:55",
+          "BREAK",
+          1
+        ],
+        "n": 10
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "11:00-12:55",
+          "BREAK",
+          2
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "11:00-12:55",
+          "REJECTION",
+          1
+        ],
+        "n": 9
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "11:00-12:55",
+          "REJECTION",
+          2
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "11:00-12:55",
+          "REJECTION",
+          3
+        ],
+        "n": 3
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "13:00-14:40",
+          "BREAK",
+          1
+        ],
+        "n": 7
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "13:00-14:40",
+          "BREAK",
+          2
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "13:00-14:40",
+          "BREAK",
+          3
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "13:00-14:40",
+          "REJECTION",
+          1
+        ],
+        "n": 10
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "13:00-14:40",
+          "REJECTION",
+          2
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "13:00-14:40",
+          "REJECTION",
+          3
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "other",
+          "BREAK",
+          1
+        ],
+        "n": 7
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "other",
+          "BREAK",
+          2
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "other",
+          "REJECTION",
+          1
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "other",
+          "REJECTION",
+          2
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "other",
+          "unresolved",
+          1
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "other",
+          "unresolved",
+          2
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "other",
+          "unresolved",
+          3
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "10:05-10:55",
+          "BREAK",
+          1
+        ],
+        "n": 7
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "10:05-10:55",
+          "BREAK",
+          2
+        ],
+        "n": 3
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "10:05-10:55",
+          "BREAK",
+          3
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "10:05-10:55",
+          "REJECTION",
+          1
+        ],
+        "n": 9
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "10:05-10:55",
+          "REJECTION",
+          2
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "11:00-12:55",
+          "BREAK",
+          1
+        ],
+        "n": 8
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "11:00-12:55",
+          "BREAK",
+          3
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "11:00-12:55",
+          "REJECTION",
+          1
+        ],
+        "n": 5
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "11:00-12:55",
+          "REJECTION",
+          2
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "13:00-14:40",
+          "BREAK",
+          1
+        ],
+        "n": 5
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "13:00-14:40",
+          "BREAK",
+          2
+        ],
+        "n": 3
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "13:00-14:40",
+          "REJECTION",
+          1
+        ],
+        "n": 3
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "13:00-14:40",
+          "REJECTION",
+          2
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "other",
+          "BREAK",
+          1
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "other",
+          "REJECTION",
+          1
+        ],
+        "n": 6
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "other",
+          "unresolved",
+          1
+        ],
+        "n": 2
+      }
+    ],
+    "durations": {
+      "BREAK_PENDING": {
+        "mean": 4.950396825396825,
+        "median": 5.0,
+        "n": 504
+      },
+      "FAILED": {
+        "mean": 44.255319148936174,
+        "median": 5,
+        "n": 141
+      },
+      "HELD": {
+        "mean": 88.07262569832402,
+        "median": 35.0,
+        "n": 358
+      },
+      "PRESSURE": {
+        "mean": 7.5,
+        "median": 5.0,
+        "n": 124
+      },
+      "REJECTED": {
+        "mean": 115.07936507936508,
+        "median": 60.0,
+        "n": 126
+      },
+      "REVERSED": {
+        "mean": 33.48249027237354,
+        "median": 5,
+        "n": 257
+      },
+      "TESTED": {
+        "mean": 6.557971014492754,
+        "median": 5.0,
+        "n": 276
+      },
+      "UNTESTED": {
+        "mean": 133.5958904109589,
+        "median": 40.0,
+        "n": 292
+      }
+    },
+    "holds": [
+      {
+        "key": [
+          "FULL",
+          "development",
+          "10:05-10:55",
+          false,
+          false
+        ],
+        "n": 5
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "10:05-10:55",
+          false,
+          true
+        ],
+        "n": 14
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "10:05-10:55",
+          true,
+          false
+        ],
+        "n": 4
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "10:05-10:55",
+          true,
+          true
+        ],
+        "n": 6
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "11:00-12:55",
+          false,
+          false
+        ],
+        "n": 5
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "11:00-12:55",
+          false,
+          true
+        ],
+        "n": 12
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "11:00-12:55",
+          true,
+          false
+        ],
+        "n": 3
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "11:00-12:55",
+          true,
+          true
+        ],
+        "n": 15
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "13:00-14:40",
+          false,
+          false
+        ],
+        "n": 5
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "13:00-14:40",
+          false,
+          true
+        ],
+        "n": 9
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "13:00-14:40",
+          true,
+          true
+        ],
+        "n": 5
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "other",
+          false,
+          false
+        ],
+        "n": 7
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "other",
+          false,
+          true
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "FULL",
+          "development",
+          "other",
+          true,
+          true
+        ],
+        "n": 6
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "10:05-10:55",
+          false,
+          false
+        ],
+        "n": 5
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "10:05-10:55",
+          false,
+          true
+        ],
+        "n": 10
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "10:05-10:55",
+          true,
+          false
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "10:05-10:55",
+          true,
+          true
+        ],
+        "n": 5
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "11:00-12:55",
+          false,
+          false
+        ],
+        "n": 4
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "11:00-12:55",
+          false,
+          true
+        ],
+        "n": 9
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "11:00-12:55",
+          true,
+          false
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "11:00-12:55",
+          true,
+          true
+        ],
+        "n": 6
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "13:00-14:40",
+          false,
+          false
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "13:00-14:40",
+          false,
+          true
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "13:00-14:40",
+          true,
+          true
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "other",
+          false,
+          false
+        ],
+        "n": 4
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "other",
+          false,
+          true
+        ],
+        "n": 3
+      },
+      {
+        "key": [
+          "FULL",
+          "reference",
+          "other",
+          true,
+          false
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "10:05-10:55",
+          false,
+          false
+        ],
+        "n": 9
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "10:05-10:55",
+          false,
+          true
+        ],
+        "n": 19
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "10:05-10:55",
+          true,
+          false
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "10:05-10:55",
+          true,
+          true
+        ],
+        "n": 12
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "11:00-12:55",
+          false,
+          false
+        ],
+        "n": 8
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "11:00-12:55",
+          false,
+          true
+        ],
+        "n": 30
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "11:00-12:55",
+          true,
+          false
+        ],
+        "n": 3
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "11:00-12:55",
+          true,
+          true
+        ],
+        "n": 12
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "13:00-14:40",
+          false,
+          false
+        ],
+        "n": 5
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "13:00-14:40",
+          false,
+          true
+        ],
+        "n": 9
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "13:00-14:40",
+          true,
+          false
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "13:00-14:40",
+          true,
+          true
+        ],
+        "n": 8
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "other",
+          false,
+          false
+        ],
+        "n": 7
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "other",
+          false,
+          true
+        ],
+        "n": 4
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "other",
+          true,
+          false
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "SHORT",
+          "development",
+          "other",
+          true,
+          true
+        ],
+        "n": 9
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "10:05-10:55",
+          false,
+          false
+        ],
+        "n": 4
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "10:05-10:55",
+          false,
+          true
+        ],
+        "n": 10
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "10:05-10:55",
+          true,
+          true
+        ],
+        "n": 8
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "11:00-12:55",
+          false,
+          false
+        ],
+        "n": 3
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "11:00-12:55",
+          false,
+          true
+        ],
+        "n": 9
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "11:00-12:55",
+          true,
+          false
+        ],
+        "n": 3
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "11:00-12:55",
+          true,
+          true
+        ],
+        "n": 8
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "13:00-14:40",
+          false,
+          false
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "13:00-14:40",
+          false,
+          true
+        ],
+        "n": 6
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "13:00-14:40",
+          true,
+          true
+        ],
+        "n": 3
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "other",
+          false,
+          false
+        ],
+        "n": 3
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "other",
+          false,
+          true
+        ],
+        "n": 1
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "other",
+          true,
+          false
+        ],
+        "n": 2
+      },
+      {
+        "key": [
+          "SHORT",
+          "reference",
+          "other",
+          true,
+          true
+        ],
+        "n": 3
+      }
+    ]
+  },
+  "q2": {
+    "BREAK/HIGH": {
+      "B15": {
+        "days": 100,
+        "mean": 0.77,
+        "median": 1.0
+      },
+      "B30": {
+        "days": 100,
+        "mean": 0.83,
+        "median": 1.0
+      },
+      "B60": {
+        "days": 100,
+        "mean": 0.86,
+        "median": 1.0
+      },
+      "Bclose": {
+        "days": 100,
+        "mean": 0.91,
+        "median": 1.0
+      },
+      "D15": {
+        "days": 100,
+        "mean": 0.20032562628339023,
+        "median": 0.14686537516833903
+      },
+      "D30": {
+        "days": 100,
+        "mean": 0.27376450549366177,
+        "median": 0.17719824922215774
+      },
+      "D60": {
+        "days": 100,
+        "mean": 0.3957821901834238,
+        "median": 0.2974387933100894
+      },
+      "Dclose": {
+        "days": 100,
+        "mean": 0.7991788250475779,
+        "median": 0.549868460719978
+      },
+      "R15": {
+        "days": 100,
+        "mean": 0.02938321670417619,
+        "median": 0.039211260053034186
+      },
+      "R30": {
+        "days": 100,
+        "mean": 0.01649149486364134,
+        "median": 0.07713008264048002
+      },
+      "R60": {
+        "days": 100,
+        "mean": 0.05600967260510303,
+        "median": 0.09625623018920312
+      },
+      "Rclose": {
+        "days": 100,
+        "mean": -0.05364397437663741,
+        "median": -0.022255046494267308
+      },
+      "U15": {
+        "days": 100,
+        "mean": 0.22909414343400897,
+        "median": 0.16802406415457716
+      },
+      "U30": {
+        "days": 100,
+        "mean": 0.2962432853254525,
+        "median": 0.23975837831446015
+      },
+      "U60": {
+        "days": 100,
+        "mean": 0.4243028272540591,
+        "median": 0.34890659387865486
+      },
+      "Uclose": {
+        "days": 100,
+        "mean": 0.7106387417515074,
+        "median": 0.5499623584327473
+      },
+      "days": 100
+    },
+    "BREAK/LOW": {
+      "B15": {
+        "days": 82,
+        "mean": 0.8414634146341463,
+        "median": 1.0
+      },
+      "B30": {
+        "days": 82,
+        "mean": 0.8780487804878049,
+        "median": 1.0
+      },
+      "B60": {
+        "days": 82,
+        "mean": 0.9146341463414634,
+        "median": 1.0
+      },
+      "Bclose": {
+        "days": 81,
+        "mean": 0.9506172839506173,
+        "median": 1.0
+      },
+      "D15": {
+        "days": 82,
+        "mean": 0.22578112331683156,
+        "median": 0.1670870380457821
+      },
+      "D30": {
+        "days": 82,
+        "mean": 0.30293405693926884,
+        "median": 0.21387851910217848
+      },
+      "D60": {
+        "days": 82,
+        "mean": 0.4388214617994652,
+        "median": 0.3059033185937077
+      },
+      "Dclose": {
+        "days": 81,
+        "mean": 0.7418378930500038,
+        "median": 0.5072448804521834
+      },
+      "R15": {
+        "days": 82,
+        "mean": 0.03454839213290546,
+        "median": 0.04625394773787114
+      },
+      "R30": {
+        "days": 82,
+        "mean": 0.039099325658745854,
+        "median": -0.0015285327522153486
+      },
+      "R60": {
+        "days": 82,
+        "mean": 9.089271688622486e-05,
+        "median": -0.006548830313097522
+      },
+      "Rclose": {
+        "days": 81,
+        "mean": 0.13523850274109925,
+        "median": -0.04260651202528586
+      },
+      "U15": {
+        "days": 82,
+        "mean": 0.26829357389508335,
+        "median": 0.19800041140301217
+      },
+      "U30": {
+        "days": 82,
+        "mean": 0.37286323384473063,
+        "median": 0.2765166545456136
+      },
+      "U60": {
+        "days": 82,
+        "mean": 0.5087292192239053,
+        "median": 0.37469374532446165
+      },
+      "Uclose": {
+        "days": 81,
+        "mean": 0.9220818006635803,
+        "median": 0.5982826758550993
+      },
+      "days": 82
+    },
+    "BREAK/both": {
+      "B15": {
+        "days": 140,
+        "mean": 0.8107142857142857,
+        "median": 1.0
+      },
+      "B30": {
+        "days": 140,
+        "mean": 0.8678571428571429,
+        "median": 1.0
+      },
+      "B60": {
+        "days": 140,
+        "mean": 0.9035714285714286,
+        "median": 1.0
+      },
+      "Bclose": {
+        "days": 139,
+        "mean": 0.9424460431654677,
+        "median": 1.0
+      },
+      "D15": {
+        "days": 140,
+        "mean": 0.20211719280885002,
+        "median": 0.1675282753129539
+      },
+      "D30": {
+        "days": 140,
+        "mean": 0.2674249315664978,
+        "median": 0.21263098898086147
+      },
+      "D60": {
+        "days": 140,
+        "mean": 0.3708413554938467,
+        "median": 0.305947044848663
+      },
+      "Dclose": {
+        "days": 139,
+        "mean": 0.6670546863391643,
+        "median": 0.5729072816301695
+      },
+      "R15": {
+        "days": 140,
+        "mean": 0.046523830586232356,
+        "median": 0.022354757662790926
+      },
+      "R30": {
+        "days": 140,
+        "mean": 0.06716693841383284,
+        "median": 0.04500148791772584
+      },
+      "R60": {
+        "days": 140,
+        "mean": 0.11699826274197613,
+        "median": 0.06426514943333121
+      },
+      "Rclose": {
+        "days": 139,
+        "mean": 0.1817548926767806,
+        "median": -0.12895984191130797
+      },
+      "U15": {
+        "days": 140,
+        "mean": 0.25298676980324625,
+        "median": 0.19727288165022633
+      },
+      "U30": {
+        "days": 140,
+        "mean": 0.34752417930578283,
+        "median": 0.27547466403170695
+      },
+      "U60": {
+        "days": 140,
+        "mean": 0.4942587097315156,
+        "median": 0.3607454614447507
+      },
+      "Uclose": {
+        "days": 139,
+        "mean": 0.8870199884820319,
+        "median": 0.6030301825878874
+      },
+      "days": 140
+    },
+    "BREAKOUT_REVERSAL/HIGH": {
+      "B15": {
+        "days": 58,
+        "mean": 0.5344827586206896,
+        "median": 1.0
+      },
+      "B30": {
+        "days": 58,
+        "mean": 0.6206896551724138,
+        "median": 1.0
+      },
+      "B60": {
+        "days": 58,
+        "mean": 0.6379310344827587,
+        "median": 1.0
+      },
+      "Bclose": {
+        "days": 58,
+        "mean": 0.7586206896551724,
+        "median": 1.0
+      },
+      "D15": {
+        "days": 58,
+        "mean": 0.18127339721054342,
+        "median": 0.12956856723207064
+      },
+      "D30": {
+        "days": 58,
+        "mean": 0.24208056307703776,
+        "median": 0.14627959901778573
+      },
+      "D60": {
+        "days": 58,
+        "mean": 0.3415741488343902,
+        "median": 0.22273093610981812
+      },
+      "Dclose": {
+        "days": 58,
+        "mean": 0.7019908960489457,
+        "median": 0.4896850288924776
+      },
+      "R15": {
+        "days": 58,
+        "mean": 0.030641934962036772,
+        "median": 0.03984315816357585
+      },
+      "R30": {
+        "days": 58,
+        "mean": 0.07368643008529764,
+        "median": 0.07803474741909361
+      },
+      "R60": {
+        "days": 58,
+        "mean": 0.07260501452491075,
+        "median": 0.08028857037122876
+      },
+      "Rclose": {
+        "days": 58,
+        "mean": -0.1423128773841871,
+        "median": -0.06461773444240693
+      },
+      "U15": {
+        "days": 58,
+        "mean": 0.21337492982053916,
+        "median": 0.1578905383845878
+      },
+      "U30": {
+        "days": 58,
+        "mean": 0.2925848118615614,
+        "median": 0.22343700023903582
+      },
+      "U60": {
+        "days": 58,
+        "mean": 0.40611969720485985,
+        "median": 0.3391116013771976
+      },
+      "Uclose": {
+        "days": 58,
+        "mean": 0.5666508847614835,
+        "median": 0.5140012687836288
+      },
+      "days": 58
+    },
+    "BREAKOUT_REVERSAL/LOW": {
+      "B15": {
+        "days": 59,
+        "mean": 0.4067796610169492,
+        "median": 0.0
+      },
+      "B30": {
+        "days": 59,
+        "mean": 0.4915254237288136,
+        "median": 0.0
+      },
+      "B60": {
+        "days": 59,
+        "mean": 0.5932203389830508,
+        "median": 1.0
+      },
+      "Bclose": {
+        "days": 59,
+        "mean": 0.8135593220338984,
+        "median": 1.0
+      },
+      "D15": {
+        "days": 59,
+        "mean": 0.19854860426798715,
+        "median": 0.162332993829908
+      },
+      "D30": {
+        "days": 59,
+        "mean": 0.272641503702693,
+        "median": 0.25141513995065373
+      },
+      "D60": {
+        "days": 59,
+        "mean": 0.40060927578106326,
+        "median": 0.29153552313580305
+      },
+      "Dclose": {
+        "days": 59,
+        "mean": 0.6414037791360746,
+        "median": 0.5135100732256038
+      },
+      "R15": {
+        "days": 59,
+        "mean": -0.04403858720999691,
+        "median": -0.06137075042200251
+      },
+      "R30": {
+        "days": 59,
+        "mean": -0.07804148999162916,
+        "median": -0.06577691246343743
+      },
+      "R60": {
+        "days": 59,
+        "mean": -0.08377433715317141,
+        "median": -0.11372473425592723
+      },
+      "Rclose": {
+        "days": 59,
+        "mean": 0.0639982666608911,
+        "median": -0.13816588606748742
+      },
+      "U15": {
+        "days": 59,
+        "mean": 0.14372104277384629,
+        "median": 0.11191531092022323
+      },
+      "U30": {
+        "days": 59,
+        "mean": 0.2046560366932908,
+        "median": 0.1393871742797835
+      },
+      "U60": {
+        "days": 59,
+        "mean": 0.28516826126204814,
+        "median": 0.20516122860228583
+      },
+      "Uclose": {
+        "days": 59,
+        "mean": 0.6858106720702818,
+        "median": 0.4143170153911283
+      },
+      "days": 59
+    },
+    "BREAKOUT_REVERSAL/both": {
+      "B15": {
+        "days": 100,
+        "mean": 0.485,
+        "median": 0.5
+      },
+      "B30": {
+        "days": 100,
+        "mean": 0.575,
+        "median": 0.75
+      },
+      "B60": {
+        "days": 100,
+        "mean": 0.645,
+        "median": 1.0
+      },
+      "Bclose": {
+        "days": 100,
+        "mean": 0.81,
+        "median": 1.0
+      },
+      "D15": {
+        "days": 100,
+        "mean": 0.18428363737493314,
+        "median": 0.14444337205410934
+      },
+      "D30": {
+        "days": 100,
+        "mean": 0.24773657206556837,
+        "median": 0.1991682888790755
+      },
+      "D60": {
+        "days": 100,
+        "mean": 0.3555260641787646,
+        "median": 0.26808124604818084
+      },
+      "Dclose": {
+        "days": 100,
+        "mean": 0.6492064301538336,
+        "median": 0.5135781588620434
+      },
+      "R15": {
+        "days": 100,
+        "mean": 0.001820739516399968,
+        "median": 0.0033121938140100887
+      },
+      "R30": {
+        "days": 100,
+        "mean": 0.01719167338957369,
+        "median": 0.0032753079389909456
+      },
+      "R60": {
+        "days": 100,
+        "mean": 0.018041902317100223,
+        "median": -0.012017659959018077
+      },
+      "Rclose": {
+        "days": 100,
+        "mean": -0.004275059130068367,
+        "median": -0.11053497202964492
+      },
+      "U15": {
+        "days": 100,
+        "mean": 0.1784982266426739,
+        "median": 0.12966611105562004
+      },
+      "U30": {
+        "days": 100,
+        "mean": 0.252280948442338,
+        "median": 0.18436007943169924
+      },
+      "U60": {
+        "days": 100,
+        "mean": 0.35869843611767704,
+        "median": 0.2923589774860079
+      },
+      "Uclose": {
+        "days": 100,
+        "mean": 0.6508576790735576,
+        "median": 0.5006290318757487
+      },
+      "days": 100
+    },
+    "FAILED_BREAKOUT/HIGH": {
+      "B15": {
+        "days": 46,
+        "mean": 0.5,
+        "median": 0.5
+      },
+      "B30": {
+        "days": 46,
+        "mean": 0.5434782608695652,
+        "median": 1.0
+      },
+      "B60": {
+        "days": 46,
+        "mean": 0.6521739130434783,
+        "median": 1.0
+      },
+      "Bclose": {
+        "days": 46,
+        "mean": 0.7608695652173914,
+        "median": 1.0
+      },
+      "D15": {
+        "days": 46,
+        "mean": 0.24338975702204863,
+        "median": 0.14011402946744977
+      },
+      "D30": {
+        "days": 46,
+        "mean": 0.35701789005632595,
+        "median": 0.2292780358734468
+      },
+      "D60": {
+        "days": 46,
+        "mean": 0.4885861991582113,
+        "median": 0.3244855080378158
+      },
+      "Dclose": {
+        "days": 46,
+        "mean": 0.8728105783876682,
+        "median": 0.6251766047152034
+      },
+      "R15": {
+        "days": 46,
+        "mean": -0.03788734407665572,
+        "median": 0.05137263332402836
+      },
+      "R30": {
+        "days": 46,
+        "mean": -0.13198271518538504,
+        "median": -0.06324739832784079
+      },
+      "R60": {
+        "days": 46,
+        "mean": -0.12681024589549394,
+        "median": -0.07919693609926812
+      },
+      "Rclose": {
+        "days": 46,
+        "mean": -0.2450994046796937,
+        "median": -0.0686464293617416
+      },
+      "U15": {
+        "days": 46,
+        "mean": 0.18156575180278658,
+        "median": 0.15080337526467658
+      },
+      "U30": {
+        "days": 46,
+        "mean": 0.2301596293949428,
+        "median": 0.15734931824838477
+      },
+      "U60": {
+        "days": 46,
+        "mean": 0.31129051484383874,
+        "median": 0.266190495989965
+      },
+      "Uclose": {
+        "days": 46,
+        "mean": 0.559767149174201,
+        "median": 0.453291926174227
+      },
+      "days": 46
+    },
+    "FAILED_BREAKOUT/LOW": {
+      "B15": {
+        "days": 39,
+        "mean": 0.5384615384615384,
+        "median": 1.0
+      },
+      "B30": {
+        "days": 39,
+        "mean": 0.6666666666666666,
+        "median": 1.0
+      },
+      "B60": {
+        "days": 39,
+        "mean": 0.717948717948718,
+        "median": 1.0
+      },
+      "Bclose": {
+        "days": 39,
+        "mean": 0.8205128205128205,
+        "median": 1.0
+      },
+      "D15": {
+        "days": 39,
+        "mean": 0.23237676711487382,
+        "median": 0.1496736529455376
+      },
+      "D30": {
+        "days": 39,
+        "mean": 0.3131797484929453,
+        "median": 0.1753056938661216
+      },
+      "D60": {
+        "days": 39,
+        "mean": 0.43266163124146406,
+        "median": 0.2682635203546288
+      },
+      "Dclose": {
+        "days": 39,
+        "mean": 0.596440542050319,
+        "median": 0.4463902452490277
+      },
+      "R15": {
+        "days": 39,
+        "mean": -0.04791235835786244,
+        "median": -0.057881573860622
+      },
+      "R30": {
+        "days": 39,
+        "mean": -0.057046904116195694,
+        "median": 0.010623091008543122
+      },
+      "R60": {
+        "days": 39,
+        "mean": -0.11269543703759997,
+        "median": -0.013880402300126543
+      },
+      "Rclose": {
+        "days": 39,
+        "mean": 0.036535008562359715,
+        "median": -0.1439829229249243
+      },
+      "U15": {
+        "days": 39,
+        "mean": 0.19832036954746882,
+        "median": 0.12001412109080328
+      },
+      "U30": {
+        "days": 39,
+        "mean": 0.2689562135705426,
+        "median": 0.1639427400223819
+      },
+      "U60": {
+        "days": 39,
+        "mean": 0.3239469811203725,
+        "median": 0.2168096334210272
+      },
+      "Uclose": {
+        "days": 39,
+        "mean": 0.6600771903638301,
+        "median": 0.37883341887433714
+      },
+      "days": 39
+    },
+    "FAILED_BREAKOUT/both": {
+      "B15": {
+        "days": 77,
+        "mean": 0.5324675324675324,
+        "median": 1.0
+      },
+      "B30": {
+        "days": 77,
+        "mean": 0.6103896103896104,
+        "median": 1.0
+      },
+      "B60": {
+        "days": 77,
+        "mean": 0.6948051948051948,
+        "median": 1.0
+      },
+      "Bclose": {
+        "days": 77,
+        "mean": 0.7987012987012987,
+        "median": 1.0
+      },
+      "D15": {
+        "days": 77,
+        "mean": 0.2397523796807264,
+        "median": 0.14479043929990837
+      },
+      "D30": {
+        "days": 77,
+        "mean": 0.3376179878499595,
+        "median": 0.1882961615421323
+      },
+      "D60": {
+        "days": 77,
+        "mean": 0.45640262946664795,
+        "median": 0.3155839964517275
+      },
+      "Dclose": {
+        "days": 77,
+        "mean": 0.7278662715217332,
+        "median": 0.49793621076725925
+      },
+      "R15": {
+        "days": 77,
+        "mean": -0.042975186901835556,
+        "median": 0.010838748203822935
+      },
+      "R30": {
+        "days": 77,
+        "mean": -0.08895862560453974,
+        "median": -0.014497365766000178
+      },
+      "R60": {
+        "days": 77,
+        "mean": -0.10724216209893038,
+        "median": -0.004752421421211152
+      },
+      "Rclose": {
+        "days": 77,
+        "mean": -0.10399501485443018,
+        "median": -0.09203142326040802
+      },
+      "U15": {
+        "days": 77,
+        "mean": 0.19474745207152672,
+        "median": 0.154492042834443
+      },
+      "U30": {
+        "days": 77,
+        "mean": 0.2574989975465215,
+        "median": 0.19973592552113523
+      },
+      "U60": {
+        "days": 77,
+        "mean": 0.3305158342025775,
+        "median": 0.2592690042125465
+      },
+      "Uclose": {
+        "days": 77,
+        "mean": 0.6117378296541354,
+        "median": 0.39570691984220663
+      },
+      "days": 77
+    },
+    "HOLD/HIGH": {
+      "B15": {
+        "days": 88,
+        "mean": 0.8977272727272727,
+        "median": 1.0
+      },
+      "B30": {
+        "days": 88,
+        "mean": 0.9545454545454546,
+        "median": 1.0
+      },
+      "B60": {
+        "days": 88,
+        "mean": 0.9545454545454546,
+        "median": 1.0
+      },
+      "Bclose": {
+        "days": 88,
+        "mean": 0.9772727272727273,
+        "median": 1.0
+      },
+      "D15": {
+        "days": 88,
+        "mean": 0.17691066960637425,
+        "median": 0.13940096629412838
+      },
+      "D30": {
+        "days": 88,
+        "mean": 0.23905666833147093,
+        "median": 0.18185840735946274
+      },
+      "D60": {
+        "days": 88,
+        "mean": 0.34406677801380214,
+        "median": 0.2532727067587827
+      },
+      "Dclose": {
+        "days": 88,
+        "mean": 0.748072094544905,
+        "median": 0.46227198433286754
+      },
+      "R15": {
+        "days": 88,
+        "mean": 0.03528798244783205,
+        "median": 0.05928568069469477
+      },
+      "R30": {
+        "days": 88,
+        "mean": 0.07729396518921369,
+        "median": 0.09242316712460474
+      },
+      "R60": {
+        "days": 88,
+        "mean": 0.0824280754436121,
+        "median": 0.08623272365356274
+      },
+      "Rclose": {
+        "days": 88,
+        "mean": -0.022652957319473487,
+        "median": 0.03831740297899955
+      },
+      "U15": {
+        "days": 88,
+        "mean": 0.1998718850932397,
+        "median": 0.16352890754845079
+      },
+      "U30": {
+        "days": 88,
+        "mean": 0.2810530376716241,
+        "median": 0.23741644712560747
+      },
+      "U60": {
+        "days": 88,
+        "mean": 0.4134299075808478,
+        "median": 0.3317230727147371
+      },
+      "Uclose": {
+        "days": 88,
+        "mean": 0.6848823649607735,
+        "median": 0.6571295313129277
+      },
+      "days": 88
+    },
+    "HOLD/LOW": {
+      "B15": {
+        "days": 78,
+        "mean": 0.8461538461538461,
+        "median": 1.0
+      },
+      "B30": {
+        "days": 78,
+        "mean": 0.8717948717948718,
+        "median": 1.0
+      },
+      "B60": {
+        "days": 78,
+        "mean": 0.8974358974358975,
+        "median": 1.0
+      },
+      "Bclose": {
+        "days": 77,
+        "mean": 0.935064935064935,
+        "median": 1.0
+      },
+      "D15": {
+        "days": 78,
+        "mean": 0.2056752421779774,
+        "median": 0.1484726830625321
+      },
+      "D30": {
+        "days": 78,
+        "mean": 0.2945566576762719,
+        "median": 0.23040606779325531
+      },
+      "D60": {
+        "days": 78,
+        "mean": 0.4082119261061216,
+        "median": 0.3598223553820541
+      },
+      "Dclose": {
+        "days": 77,
+        "mean": 0.7249887275773303,
+        "median": 0.531159137861929
+      },
+      "R15": {
+        "days": 78,
+        "mean": 0.007411126876612102,
+        "median": -0.029599843921505872
+      },
+      "R30": {
+        "days": 78,
+        "mean": 0.027280530349392932,
+        "median": -0.006471750006983363
+      },
+      "R60": {
+        "days": 78,
+        "mean": 0.01188425277773333,
+        "median": -0.032979346761638995
+      },
+      "Rclose": {
+        "days": 77,
+        "mean": 0.12665584278286898,
+        "median": 0.0046119158251017025
+      },
+      "U15": {
+        "days": 78,
+        "mean": 0.2544481115085881,
+        "median": 0.1902623906407469
+      },
+      "U30": {
+        "days": 78,
+        "mean": 0.3594093393483264,
+        "median": 0.2169695637822983
+      },
+      "U60": {
+        "days": 78,
+        "mean": 0.4815914530757408,
+        "median": 0.29726405061319006
+      },
+      "Uclose": {
+        "days": 77,
+        "mean": 0.8980759998543058,
+        "median": 0.5026021569709308
+      },
+      "days": 78
+    },
+    "HOLD/both": {
+      "B15": {
+        "days": 136,
+        "mean": 0.8933823529411765,
+        "median": 1.0
+      },
+      "B30": {
+        "days": 136,
+        "mean": 0.9338235294117647,
+        "median": 1.0
+      },
+      "B60": {
+        "days": 136,
+        "mean": 0.9485294117647058,
+        "median": 1.0
+      },
+      "Bclose": {
+        "days": 135,
+        "mean": 0.9740740740740741,
+        "median": 1.0
+      },
+      "D15": {
+        "days": 136,
+        "mean": 0.18029576634587527,
+        "median": 0.1477005384711283
+      },
+      "D30": {
+        "days": 136,
+        "mean": 0.25201450506720174,
+        "median": 0.20593970319163912
+      },
+      "D60": {
+        "days": 136,
+        "mean": 0.34142938056083205,
+        "median": 0.2807428480415209
+      },
+      "Dclose": {
+        "days": 135,
+        "mean": 0.6547434944652099,
+        "median": 0.542116823274667
+      },
+      "R15": {
+        "days": 136,
+        "mean": 0.031648956611221336,
+        "median": 0.022550366876283146
+      },
+      "R30": {
+        "days": 136,
+        "mean": 0.07060204083851226,
+        "median": 0.04438278064549211
+      },
+      "R60": {
+        "days": 136,
+        "mean": 0.10347265661269621,
+        "median": 0.06493003776973248
+      },
+      "Rclose": {
+        "days": 135,
+        "mean": 0.16915707329870108,
+        "median": -0.06778344013084675
+      },
+      "U15": {
+        "days": 136,
+        "mean": 0.22672674440590088,
+        "median": 0.17983128623781042
+      },
+      "U30": {
+        "days": 136,
+        "mean": 0.3258352003715656,
+        "median": 0.24402484799609195
+      },
+      "U60": {
+        "days": 136,
+        "mean": 0.46639114651421565,
+        "median": 0.3510159995367442
+      },
+      "Uclose": {
+        "days": 135,
+        "mean": 0.8455715023923404,
+        "median": 0.6814175875356409
+      },
+      "days": 136
+    },
+    "PRESSURE/HIGH": {
+      "B15": {
+        "days": 27,
+        "mean": 0.5555555555555556,
+        "median": 1.0
+      },
+      "B30": {
+        "days": 27,
+        "mean": 0.5925925925925926,
+        "median": 1.0
+      },
+      "B60": {
+        "days": 27,
+        "mean": 0.6296296296296297,
+        "median": 1.0
+      },
+      "Bclose": {
+        "days": 26,
+        "mean": 0.8076923076923077,
+        "median": 1.0
+      },
+      "D15": {
+        "days": 27,
+        "mean": 0.16866456202481808,
+        "median": 0.17165180912033562
+      },
+      "D30": {
+        "days": 27,
+        "mean": 0.20873895783563187,
+        "median": 0.18234078035794218
+      },
+      "D60": {
+        "days": 27,
+        "mean": 0.2755842220615315,
+        "median": 0.27364022442997504
+      },
+      "Dclose": {
+        "days": 26,
+        "mean": 0.4928903762684766,
+        "median": 0.38484156216304516
+      },
+      "R15": {
+        "days": 27,
+        "mean": 0.013409520069500592,
+        "median": 0.054654341100020015
+      },
+      "R30": {
+        "days": 27,
+        "mean": 0.0832389581144713,
+        "median": 0.03303321925214203
+      },
+      "R60": {
+        "days": 27,
+        "mean": 0.07574223970223161,
+        "median": 0.14689052288670584
+      },
+      "Rclose": {
+        "days": 26,
+        "mean": 0.192890813669504,
+        "median": 0.12053994541362686
+      },
+      "U15": {
+        "days": 27,
+        "mean": 0.20033312587414953,
+        "median": 0.18414757858771158
+      },
+      "U30": {
+        "days": 27,
+        "mean": 0.2668985712840082,
+        "median": 0.2366773138608275
+      },
+      "U60": {
+        "days": 27,
+        "mean": 0.3649389648562668,
+        "median": 0.29492771975079407
+      },
+      "Uclose": {
+        "days": 26,
+        "mean": 0.7138951278702574,
+        "median": 0.5134991410364956
+      },
+      "days": 27
+    },
+    "PRESSURE/LOW": {
+      "B15": {
+        "days": 38,
+        "mean": 0.5526315789473685,
+        "median": 1.0
+      },
+      "B30": {
+        "days": 38,
+        "mean": 0.631578947368421,
+        "median": 1.0
+      },
+      "B60": {
+        "days": 38,
+        "mean": 0.7368421052631579,
+        "median": 1.0
+      },
+      "Bclose": {
+        "days": 38,
+        "mean": 0.7631578947368421,
+        "median": 1.0
+      },
+      "D15": {
+        "days": 38,
+        "mean": 0.22114675747169937,
+        "median": 0.15327240483671117
+      },
+      "D30": {
+        "days": 38,
+        "mean": 0.3636833921634024,
+        "median": 0.2286028142942555
+      },
+      "D60": {
+        "days": 38,
+        "mean": 0.4827180629787755,
+        "median": 0.3608778252578298
+      },
+      "Dclose": {
+        "days": 38,
+        "mean": 0.688242688785756,
+        "median": 0.5190806378089448
+      },
+      "R15": {
+        "days": 38,
+        "mean": -0.025308394328927848,
+        "median": 0.036100646967298505
+      },
+      "R30": {
+        "days": 38,
+        "mean": -0.07310690374851701,
+        "median": -0.04242758944263442
+      },
+      "R60": {
+        "days": 38,
+        "mean": -0.06709936457862233,
+        "median": 0.013316636420313664
+      },
+      "Rclose": {
+        "days": 38,
+        "mean": 0.007707668923038145,
+        "median": -0.15891868115013036
+      },
+      "U15": {
+        "days": 38,
+        "mean": 0.18339448790357565,
+        "median": 0.14965798956598322
+      },
+      "U30": {
+        "days": 38,
+        "mean": 0.2523815715760398,
+        "median": 0.20796241684022748
+      },
+      "U60": {
+        "days": 38,
+        "mean": 0.3647701069051884,
+        "median": 0.24428242731106203
+      },
+      "Uclose": {
+        "days": 38,
+        "mean": 0.6700798295375879,
+        "median": 0.299342448341787
+      },
+      "days": 38
+    },
+    "PRESSURE/both": {
+      "B15": {
+        "days": 57,
+        "mean": 0.5964912280701754,
+        "median": 1.0
+      },
+      "B30": {
+        "days": 57,
+        "mean": 0.6666666666666666,
+        "median": 1.0
+      },
+      "B60": {
+        "days": 57,
+        "mean": 0.7368421052631579,
+        "median": 1.0
+      },
+      "Bclose": {
+        "days": 56,
+        "mean": 0.8125,
+        "median": 1.0
+      },
+      "D15": {
+        "days": 57,
+        "mean": 0.19811279390563474,
+        "median": 0.17004951853260444
+      },
+      "D30": {
+        "days": 57,
+        "mean": 0.29169290806907167,
+        "median": 0.22611125180894118
+      },
+      "D60": {
+        "days": 57,
+        "mean": 0.3829399850576434,
+        "median": 0.2820529470546341
+      },
+      "Dclose": {
+        "days": 56,
+        "mean": 0.5882134146269223,
+        "median": 0.49061028226358155
+      },
+      "R15": {
+        "days": 57,
+        "mean": 0.0011513119378822045,
+        "median": 0.04752421768752418
+      },
+      "R30": {
+        "days": 57,
+        "mean": 0.009312745327730606,
+        "median": 0.01962689021138389
+      },
+      "R60": {
+        "days": 57,
+        "mean": 0.027139553359065254,
+        "median": 0.08679414595990058
+      },
+      "Rclose": {
+        "days": 56,
+        "mean": 0.11639374780898633,
+        "median": -0.02860035961771928
+      },
+      "U15": {
+        "days": 57,
+        "mean": 0.19663903787417436,
+        "median": 0.1563750485421471
+      },
+      "U30": {
+        "days": 57,
+        "mean": 0.26793292493225473,
+        "median": 0.2366773138608275
+      },
+      "U60": {
+        "days": 57,
+        "mean": 0.3822267176564081,
+        "median": 0.2671042671053345
+      },
+      "Uclose": {
+        "days": 56,
+        "mean": 0.7186466250108688,
+        "median": 0.4961049546093968
+      },
+      "days": 57
+    },
+    "REJECTION/HIGH": {
+      "B15": {
+        "days": 41,
+        "mean": 0.21951219512195122,
+        "median": 0.0
+      },
+      "B30": {
+        "days": 41,
+        "mean": 0.2926829268292683,
+        "median": 0.0
+      },
+      "B60": {
+        "days": 41,
+        "mean": 0.43902439024390244,
+        "median": 0.0
+      },
+      "Bclose": {
+        "days": 40,
+        "mean": 0.65,
+        "median": 1.0
+      },
+      "D15": {
+        "days": 41,
+        "mean": 0.20494184596915968,
+        "median": 0.14734878266627444
+      },
+      "D30": {
+        "days": 41,
+        "mean": 0.32809697634938245,
+        "median": 0.24733286697170348
+      },
+      "D60": {
+        "days": 41,
+        "mean": 0.4549222963665806,
+        "median": 0.3213394948912401
+      },
+      "Dclose": {
+        "days": 40,
+        "mean": 0.8213868241096314,
+        "median": 0.5240865735590371
+      },
+      "R15": {
+        "days": 41,
+        "mean": -0.010021309476604501,
+        "median": -0.010407885328016057
+      },
+      "R30": {
+        "days": 41,
+        "mean": -0.0978416209219576,
+        "median": -0.06998618286541979
+      },
+      "R60": {
+        "days": 41,
+        "mean": -0.031821632381473175,
+        "median": -0.0747834681919111
+      },
+      "Rclose": {
+        "days": 40,
+        "mean": -0.1012446079379606,
+        "median": -0.008669440761542531
+      },
+      "U15": {
+        "days": 41,
+        "mean": 0.1756133484100602,
+        "median": 0.11879894835005951
+      },
+      "U30": {
+        "days": 41,
+        "mean": 0.22256636472480654,
+        "median": 0.16167885920214625
+      },
+      "U60": {
+        "days": 41,
+        "mean": 0.3321577900233943,
+        "median": 0.23572036518831352
+      },
+      "Uclose": {
+        "days": 40,
+        "mean": 0.6297810991693247,
+        "median": 0.460939341496637
+      },
+      "days": 41
+    },
+    "REJECTION/LOW": {
+      "B15": {
+        "days": 44,
+        "mean": 0.11363636363636363,
+        "median": 0.0
+      },
+      "B30": {
+        "days": 44,
+        "mean": 0.20454545454545456,
+        "median": 0.0
+      },
+      "B60": {
+        "days": 44,
+        "mean": 0.3409090909090909,
+        "median": 0.0
+      },
+      "Bclose": {
+        "days": 44,
+        "mean": 0.5,
+        "median": 0.5
+      },
+      "D15": {
+        "days": 44,
+        "mean": 0.21190174479510315,
+        "median": 0.1875979387384029
+      },
+      "D30": {
+        "days": 44,
+        "mean": 0.3012731812676951,
+        "median": 0.25567197788317475
+      },
+      "D60": {
+        "days": 44,
+        "mean": 0.4642714902173603,
+        "median": 0.3390857650135798
+      },
+      "Dclose": {
+        "days": 44,
+        "mean": 0.6806557102238604,
+        "median": 0.5201286263829636
+      },
+      "R15": {
+        "days": 44,
+        "mean": -0.0520913530796531,
+        "median": -0.05198196726198741
+      },
+      "R30": {
+        "days": 44,
+        "mean": -0.0879398523170269,
+        "median": -0.09317538332886778
+      },
+      "R60": {
+        "days": 44,
+        "mean": -0.229730778414305,
+        "median": -0.1464940692169578
+      },
+      "Rclose": {
+        "days": 44,
+        "mean": 0.0145795500413486,
+        "median": -0.14497965564202697
+      },
+      "U15": {
+        "days": 44,
+        "mean": 0.16893233027408286,
+        "median": 0.12785255380491667
+      },
+      "U30": {
+        "days": 44,
+        "mean": 0.21861543697953126,
+        "median": 0.1917618262735891
+      },
+      "U60": {
+        "days": 44,
+        "mean": 0.2716442928235747,
+        "median": 0.20712720793519646
+      },
+      "Uclose": {
+        "days": 44,
+        "mean": 0.6375690448085826,
+        "median": 0.3852745749059313
+      },
+      "days": 44
+    },
+    "REJECTION/both": {
+      "B15": {
+        "days": 69,
+        "mean": 0.16666666666666666,
+        "median": 0.0
+      },
+      "B30": {
+        "days": 69,
+        "mean": 0.2391304347826087,
+        "median": 0.0
+      },
+      "B60": {
+        "days": 69,
+        "mean": 0.391304347826087,
+        "median": 0.0
+      },
+      "Bclose": {
+        "days": 68,
+        "mean": 0.5661764705882353,
+        "median": 0.5
+      },
+      "D15": {
+        "days": 69,
+        "mean": 0.2063187251619377,
+        "median": 0.14996734834322858
+      },
+      "D30": {
+        "days": 69,
+        "mean": 0.3124669496524119,
+        "median": 0.252149107707075
+      },
+      "D60": {
+        "days": 69,
+        "mean": 0.46149462838123045,
+        "median": 0.3259796909758429
+      },
+      "Dclose": {
+        "days": 68,
+        "mean": 0.7700656756267847,
+        "median": 0.5650286659054526
+      },
+      "R15": {
+        "days": 69,
+        "mean": -0.03101502500408178,
+        "median": -0.020677448747962276
+      },
+      "R30": {
+        "days": 69,
+        "mean": -0.09105908734403007,
+        "median": -0.06061822064200486
+      },
+      "R60": {
+        "days": 69,
+        "mean": -0.14145616248878218,
+        "median": -0.10192075929169467
+      },
+      "Rclose": {
+        "days": 68,
+        "mean": -0.05583183617047857,
+        "median": -0.06469100939572545
+      },
+      "U15": {
+        "days": 69,
+        "mean": 0.17621689265252152,
+        "median": 0.12796885543007858
+      },
+      "U30": {
+        "days": 69,
+        "mean": 0.22087812230606277,
+        "median": 0.17495236787484364
+      },
+      "U60": {
+        "days": 69,
+        "mean": 0.3073932286132826,
+        "median": 0.23368587235694394
+      },
+      "Uclose": {
+        "days": 68,
+        "mean": 0.6370300452532064,
+        "median": 0.4444366026203794
+      },
+      "days": 69
+    },
+    "RETEST_HELD/HIGH": {
+      "B15": {
+        "days": 40,
+        "mean": 0.775,
+        "median": 1.0
+      },
+      "B30": {
+        "days": 40,
+        "mean": 0.8,
+        "median": 1.0
+      },
+      "B60": {
+        "days": 40,
+        "mean": 0.8,
+        "median": 1.0
+      },
+      "Bclose": {
+        "days": 40,
+        "mean": 0.85,
+        "median": 1.0
+      },
+      "D15": {
+        "days": 40,
+        "mean": 0.21091437527411486,
+        "median": 0.14794830733697117
+      },
+      "D30": {
+        "days": 40,
+        "mean": 0.3238222076902444,
+        "median": 0.27065246815716226
+      },
+      "D60": {
+        "days": 40,
+        "mean": 0.5107528635529941,
+        "median": 0.3666209323656171
+      },
+      "Dclose": {
+        "days": 40,
+        "mean": 0.8506615812134338,
+        "median": 0.5375170833077715
+      },
+      "R15": {
+        "days": 40,
+        "mean": -0.045251213096686074,
+        "median": -0.03293430589954252
+      },
+      "R30": {
+        "days": 40,
+        "mean": -0.08225631758335894,
+        "median": -0.08264196628390527
+      },
+      "R60": {
+        "days": 40,
+        "mean": -0.04105281022559675,
+        "median": -0.03701091405693081
+      },
+      "Rclose": {
+        "days": 40,
+        "mean": -0.2668691471524914,
+        "median": -0.24300029315569943
+      },
+      "U15": {
+        "days": 40,
+        "mean": 0.1589829596188338,
+        "median": 0.09152593010730098
+      },
+      "U30": {
+        "days": 40,
+        "mean": 0.21627130359948996,
+        "median": 0.10706815475863449
+      },
+      "U60": {
+        "days": 40,
+        "mean": 0.30445831464864437,
+        "median": 0.2211706874717089
+      },
+      "Uclose": {
+        "days": 40,
+        "mean": 0.44466879872087495,
+        "median": 0.25031167497275675
+      },
+      "days": 40
+    },
+    "RETEST_HELD/LOW": {
+      "B15": {
+        "days": 39,
+        "mean": 0.717948717948718,
+        "median": 1.0
+      },
+      "B30": {
+        "days": 39,
+        "mean": 0.7948717948717948,
+        "median": 1.0
+      },
+      "B60": {
+        "days": 39,
+        "mean": 0.8205128205128205,
+        "median": 1.0
+      },
+      "Bclose": {
+        "days": 39,
+        "mean": 0.9230769230769231,
+        "median": 1.0
+      },
+      "D15": {
+        "days": 39,
+        "mean": 0.1992570741630287,
+        "median": 0.1526443186147312
+      },
+      "D30": {
+        "days": 39,
+        "mean": 0.2820649099978615,
+        "median": 0.19792556386929225
+      },
+      "D60": {
+        "days": 39,
+        "mean": 0.41232141168770753,
+        "median": 0.27791509463007835
+      },
+      "Dclose": {
+        "days": 39,
+        "mean": 0.5751150288158585,
+        "median": 0.5032460604615349
+      },
+      "R15": {
+        "days": 39,
+        "mean": -0.02191480441281949,
+        "median": -0.04181762736925491
+      },
+      "R30": {
+        "days": 39,
+        "mean": -0.07708291704018976,
+        "median": -0.04843895028119309
+      },
+      "R60": {
+        "days": 39,
+        "mean": -0.10372483602695788,
+        "median": -0.12046145630592588
+      },
+      "Rclose": {
+        "days": 39,
+        "mean": 0.18789054813713735,
+        "median": -0.0003327012543093503
+      },
+      "U15": {
+        "days": 39,
+        "mean": 0.2097940633580509,
+        "median": 0.13357781124859144
+      },
+      "U30": {
+        "days": 39,
+        "mean": 0.25536762984914557,
+        "median": 0.19299392085566638
+      },
+      "U60": {
+        "days": 39,
+        "mean": 0.3488125193340185,
+        "median": 0.27684518710737455
+      },
+      "Uclose": {
+        "days": 39,
+        "mean": 0.8125578177932098,
+        "median": 0.4420792889841768
+      },
+      "days": 39
+    },
+    "RETEST_HELD/both": {
+      "B15": {
+        "days": 71,
+        "mean": 0.7323943661971831,
+        "median": 1.0
+      },
+      "B30": {
+        "days": 71,
+        "mean": 0.7887323943661971,
+        "median": 1.0
+      },
+      "B60": {
+        "days": 71,
+        "mean": 0.8028169014084507,
+        "median": 1.0
+      },
+      "Bclose": {
+        "days": 71,
+        "mean": 0.8873239436619719,
+        "median": 1.0
+      },
+      "D15": {
+        "days": 71,
+        "mean": 0.2055206525102346,
+        "median": 0.1526443186147312
+      },
+      "D30": {
+        "days": 71,
+        "mean": 0.29918598843763555,
+        "median": 0.2204596931530448
+      },
+      "D60": {
+        "days": 71,
+        "mean": 0.4463733266925006,
+        "median": 0.3390950952059827
+      },
+      "Dclose": {
+        "days": 71,
+        "mean": 0.6849286893483536,
+        "median": 0.5300339949370465
+      },
+      "R15": {
+        "days": 71,
+        "mean": -0.036387938137236266,
+        "median": -0.041995620201039086
+      },
+      "R30": {
+        "days": 71,
+        "mean": -0.07249347433314587,
+        "median": -0.06887306845402133
+      },
+      "R60": {
+        "days": 71,
+        "mean": -0.047419073582802625,
+        "median": -0.07021813878293572
+      },
+      "Rclose": {
+        "days": 71,
+        "mean": 0.004746523455790208,
+        "median": -0.1839086429561838
+      },
+      "U15": {
+        "days": 71,
+        "mean": 0.17918095594262926,
+        "median": 0.11096673932506332
+      },
+      "U30": {
+        "days": 71,
+        "mean": 0.22942779833555493,
+        "median": 0.14734542305482948
+      },
+      "U60": {
+        "days": 71,
+        "mean": 0.32654918906079405,
+        "median": 0.2424516428084748
+      },
+      "Uclose": {
+        "days": 71,
+        "mean": 0.6533087473597681,
+        "median": 0.391450614942111
+      },
+      "days": 71
+    },
+    "TEST/HIGH": {
+      "B15": {
+        "days": 70,
+        "mean": 0.5428571428571428,
+        "median": 1.0
+      },
+      "B30": {
+        "days": 70,
+        "mean": 0.6,
+        "median": 1.0
+      },
+      "B60": {
+        "days": 70,
+        "mean": 0.6857142857142857,
+        "median": 1.0
+      },
+      "Bclose": {
+        "days": 69,
+        "mean": 0.8115942028985508,
+        "median": 1.0
+      },
+      "D15": {
+        "days": 70,
+        "mean": 0.23194988841300637,
+        "median": 0.16496955549946557
+      },
+      "D30": {
+        "days": 70,
+        "mean": 0.3350355961832449,
+        "median": 0.20304893171492616
+      },
+      "D60": {
+        "days": 70,
+        "mean": 0.462591247552789,
+        "median": 0.259519561582246
+      },
+      "Dclose": {
+        "days": 69,
+        "mean": 0.8208203335389781,
+        "median": 0.6076318970037448
+      },
+      "R15": {
+        "days": 70,
+        "mean": 0.003768116159661322,
+        "median": -0.0015064152648947093
+      },
+      "R30": {
+        "days": 70,
+        "mean": -0.02711273572443346,
+        "median": -0.0182349175930236
+      },
+      "R60": {
+        "days": 70,
+        "mean": -0.053313786840255645,
+        "median": 0.051090389027535224
+      },
+      "Rclose": {
+        "days": 69,
+        "mean": -0.09323504452537108,
+        "median": -0.04883473563466997
+      },
+      "U15": {
+        "days": 70,
+        "mean": 0.22184475455027639,
+        "median": 0.18329025518621284
+      },
+      "U30": {
+        "days": 70,
+        "mean": 0.2860714869642751,
+        "median": 0.2198015924598598
+      },
+      "U60": {
+        "days": 70,
+        "mean": 0.38190446666808436,
+        "median": 0.30821931195566976
+      },
+      "Uclose": {
+        "days": 69,
+        "mean": 0.6847380974058781,
+        "median": 0.5746372504524476
+      },
+      "days": 70
+    },
+    "TEST/LOW": {
+      "B15": {
+        "days": 70,
+        "mean": 0.4857142857142857,
+        "median": 0.0
+      },
+      "B30": {
+        "days": 70,
+        "mean": 0.5857142857142857,
+        "median": 1.0
+      },
+      "B60": {
+        "days": 70,
+        "mean": 0.6571428571428571,
+        "median": 1.0
+      },
+      "Bclose": {
+        "days": 70,
+        "mean": 0.7571428571428571,
+        "median": 1.0
+      },
+      "D15": {
+        "days": 70,
+        "mean": 0.2177890561750837,
+        "median": 0.14545227316916526
+      },
+      "D30": {
+        "days": 70,
+        "mean": 0.35067565230006786,
+        "median": 0.22662015749732933
+      },
+      "D60": {
+        "days": 70,
+        "mean": 0.48527105608227217,
+        "median": 0.345394590536669
+      },
+      "Dclose": {
+        "days": 70,
+        "mean": 0.706025015406223,
+        "median": 0.5785602056773278
+      },
+      "R15": {
+        "days": 70,
+        "mean": -0.04095310125675662,
+        "median": 0.005769569031882502
+      },
+      "R30": {
+        "days": 70,
+        "mean": -0.06995121004178563,
+        "median": -0.05892482707450192
+      },
+      "R60": {
+        "days": 70,
+        "mean": -0.12350626806237204,
+        "median": -0.11644208816930487
+      },
+      "Rclose": {
+        "days": 70,
+        "mean": 0.10716463603784716,
+        "median": -0.10540229833154693
+      },
+      "U15": {
+        "days": 70,
+        "mean": 0.18972377759736453,
+        "median": 0.1549300760658745
+      },
+      "U30": {
+        "days": 70,
+        "mean": 0.2617491008743901,
+        "median": 0.21862808500546993
+      },
+      "U60": {
+        "days": 70,
+        "mean": 0.35216852649505725,
+        "median": 0.3069289263780698
+      },
+      "Uclose": {
+        "days": 70,
+        "mean": 0.7870587091415688,
+        "median": 0.3997271728677635
+      },
+      "days": 70
+    },
+    "TEST/both": {
+      "B15": {
+        "days": 104,
+        "mean": 0.5528846153846154,
+        "median": 0.5
+      },
+      "B30": {
+        "days": 104,
+        "mean": 0.625,
+        "median": 1.0
+      },
+      "B60": {
+        "days": 104,
+        "mean": 0.7115384615384616,
+        "median": 1.0
+      },
+      "Bclose": {
+        "days": 103,
+        "mean": 0.8106796116504854,
+        "median": 1.0
+      },
+      "D15": {
+        "days": 104,
+        "mean": 0.21531242085398392,
+        "median": 0.1889001477970751
+      },
+      "D30": {
+        "days": 104,
+        "mean": 0.3199716338857905,
+        "median": 0.23291331151658468
+      },
+      "D60": {
+        "days": 104,
+        "mean": 0.4521323345476107,
+        "median": 0.3308298325156081
+      },
+      "Dclose": {
+        "days": 103,
+        "mean": 0.718392214852427,
+        "median": 0.6213630376866477
+      },
+      "R15": {
+        "days": 104,
+        "mean": 0.0005211036972997504,
+        "median": 0.006322988618960426
+      },
+      "R30": {
+        "days": 104,
+        "mean": -0.022873026170103287,
+        "median": -0.0348764909104509
+      },
+      "R60": {
+        "days": 104,
+        "mean": -0.0419090198381903,
+        "median": -0.04424542920117752
+      },
+      "Rclose": {
+        "days": 103,
+        "mean": 0.09193420511511602,
+        "median": -0.13660695220606398
+      },
+      "U15": {
+        "days": 104,
+        "mean": 0.2191504836442342,
+        "median": 0.1667715233694953
+      },
+      "U30": {
+        "days": 104,
+        "mean": 0.28770625967139707,
+        "median": 0.23621840156818327
+      },
+      "U60": {
+        "days": 104,
+        "mean": 0.3915711614555887,
+        "median": 0.3306391682579304
+      },
+      "Uclose": {
+        "days": 103,
+        "mean": 0.8024915725975378,
+        "median": 0.573473253997032
+      },
+      "days": 104
+    }
+  },
+  "q5a": [
+    {
+      "meanD60": 0.7216632706611328,
+      "meanMaxMove": 0.12649674411389644,
+      "n": 2,
+      "protected": false,
+      "side": "CALL",
+      "stopRate": 0.5,
+      "tercile": 0,
+      "throughRate": null,
+      "time": "10:05-10:55"
+    },
+    {
+      "meanD60": 0.3904130432603037,
+      "meanMaxMove": 0.4093863874187646,
+      "n": 1,
+      "protected": false,
+      "side": "CALL",
+      "stopRate": 1.0,
+      "tercile": 0,
+      "throughRate": null,
+      "time": "11:00-12:55"
+    },
+    {
+      "meanD60": 0.27320852472974344,
+      "meanMaxMove": 0.37134231215272817,
+      "n": 2,
+      "protected": false,
+      "side": "CALL",
+      "stopRate": 0.5,
+      "tercile": 0,
+      "throughRate": null,
+      "time": "13:00-14:40"
+    },
+    {
+      "meanD60": 0.6001951536395342,
+      "meanMaxMove": 0.20798342552084287,
+      "n": 19,
+      "protected": true,
+      "side": "CALL",
+      "stopRate": 0.2631578947368421,
+      "tercile": 0,
+      "throughRate": 0.42105263157894735,
+      "time": "10:00"
+    },
+    {
+      "meanD60": 0.7272656248080626,
+      "meanMaxMove": 0.1370071777113638,
+      "n": 9,
+      "protected": true,
+      "side": "CALL",
+      "stopRate": 0.2222222222222222,
+      "tercile": 0,
+      "throughRate": 0.5555555555555556,
+      "time": "10:05-10:55"
+    },
+    {
+      "meanD60": 0.7190608220592466,
+      "meanMaxMove": 0.12064210347399208,
+      "n": 4,
+      "protected": true,
+      "side": "CALL",
+      "stopRate": 0.25,
+      "tercile": 0,
+      "throughRate": 0.25,
+      "time": "11:00-12:55"
+    },
+    {
+      "meanD60": 0.8266736624982892,
+      "meanMaxMove": 0.3301970305018044,
+      "n": 3,
+      "protected": false,
+      "side": "PUT",
+      "stopRate": 0.3333333333333333,
+      "tercile": 1,
+      "throughRate": null,
+      "time": "11:00-12:55"
+    },
+    {
+      "meanD60": 0.48512686554712947,
+      "meanMaxMove": 0.2695849767490201,
+      "n": 4,
+      "protected": true,
+      "side": "CALL",
+      "stopRate": 0.5,
+      "tercile": 1,
+      "throughRate": 1.0,
+      "time": "10:00"
+    },
+    {
+      "meanD60": 0.6862630840678298,
+      "meanMaxMove": 0.22205592912111932,
+      "n": 5,
+      "protected": true,
+      "side": "CALL",
+      "stopRate": 0.4,
+      "tercile": 1,
+      "throughRate": 0.4,
+      "time": "10:05-10:55"
+    },
+    {
+      "meanD60": 0.7216055665405161,
+      "meanMaxMove": 0.22914456803044145,
+      "n": 18,
+      "protected": true,
+      "side": "PUT",
+      "stopRate": 0.5,
+      "tercile": 1,
+      "throughRate": 0.6666666666666666,
+      "time": "10:00"
+    },
+    {
+      "meanD60": 0.8641874107585507,
+      "meanMaxMove": 0.07128629753889033,
+      "n": 6,
+      "protected": true,
+      "side": "PUT",
+      "stopRate": 0.0,
+      "tercile": 1,
+      "throughRate": 0.16666666666666666,
+      "time": "10:05-10:55"
+    },
+    {
+      "meanD60": 0.5912923361776603,
+      "meanMaxMove": 0.32186930788667256,
+      "n": 1,
+      "protected": true,
+      "side": "PUT",
+      "stopRate": 1.0,
+      "tercile": 1,
+      "throughRate": 1.0,
+      "time": "11:00-12:55"
+    },
+    {
+      "meanD60": 2.125904685155768,
+      "meanMaxMove": 0.0,
+      "n": 1,
+      "protected": false,
+      "side": "CALL",
+      "stopRate": 0.0,
+      "tercile": 2,
+      "throughRate": null,
+      "time": "10:00"
+    },
+    {
+      "meanD60": 0.9788956288401442,
+      "meanMaxMove": 0.24197625855124116,
+      "n": 1,
+      "protected": false,
+      "side": "CALL",
+      "stopRate": 0.0,
+      "tercile": 2,
+      "throughRate": null,
+      "time": "11:00-12:55"
+    },
+    {
+      "meanD60": -0.4543177154590266,
+      "meanMaxMove": 0.9049136942203111,
+      "n": 1,
+      "protected": false,
+      "side": "PUT",
+      "stopRate": 1.0,
+      "tercile": 2,
+      "throughRate": null,
+      "time": "11:00-12:55"
+    },
+    {
+      "meanD60": 1.1307265503607364,
+      "meanMaxMove": 0.09188566226152668,
+      "n": 1,
+      "protected": false,
+      "side": "PUT",
+      "stopRate": 0.0,
+      "tercile": 2,
+      "throughRate": null,
+      "time": "13:00-14:40"
+    },
+    {
+      "meanD60": 0.7742560787619291,
+      "meanMaxMove": 0.4614217719993962,
+      "n": 1,
+      "protected": true,
+      "side": "CALL",
+      "stopRate": 1.0,
+      "tercile": 2,
+      "throughRate": 1.0,
+      "time": "10:05-10:55"
+    },
+    {
+      "meanD60": 0.802403868494447,
+      "meanMaxMove": 0.26752079001223594,
+      "n": 17,
+      "protected": true,
+      "side": "PUT",
+      "stopRate": 0.23529411764705882,
+      "tercile": 2,
+      "throughRate": 0.5294117647058824,
+      "time": "10:00"
+    },
+    {
+      "meanD60": 0.9453497007305643,
+      "meanMaxMove": 0.14855826901199806,
+      "n": 15,
+      "protected": true,
+      "side": "PUT",
+      "stopRate": 0.13333333333333333,
+      "tercile": 2,
+      "throughRate": 0.2,
+      "time": "10:05-10:55"
+    }
+  ],
+  "q5b": [
+    {
+      "days": 1,
+      "protected": false,
+      "reach60": {
+        "hits": 0,
+        "missing": 0,
+        "n": 1,
+        "rate": 0.0
+      },
+      "reachclose": {
+        "hits": 1,
+        "missing": 0,
+        "n": 1,
+        "rate": 1.0
+      },
+      "side": "HIGH",
+      "step": "10:30",
+      "version": "points"
+    },
+    {
+      "days": 75,
+      "fisher60": 1.0,
+      "fisherclose": 0.07894736842105263,
+      "protected": true,
+      "reach60": {
+        "hits": 0,
+        "missing": 0,
+        "n": 75,
+        "rate": 0.0
+      },
+      "reachclose": {
+        "hits": 5,
+        "missing": 0,
+        "n": 75,
+        "rate": 0.06666666666666667
+      },
+      "side": "HIGH",
+      "step": "10:30",
+      "version": "points"
+    },
+    {
+      "days": 1,
+      "protected": false,
+      "reach60": {
+        "hits": 0,
+        "missing": 0,
+        "n": 1,
+        "rate": 0.0
+      },
+      "reachclose": {
+        "hits": 0,
+        "missing": 0,
+        "n": 1,
+        "rate": 0.0
+      },
+      "side": "LOW",
+      "step": "10:30",
+      "version": "points"
+    },
+    {
+      "days": 75,
+      "fisher60": 1.0,
+      "fisherclose": 1.0,
+      "protected": true,
+      "reach60": {
+        "hits": 0,
+        "missing": 0,
+        "n": 75,
+        "rate": 0.0
+      },
+      "reachclose": {
+        "hits": 6,
+        "missing": 0,
+        "n": 75,
+        "rate": 0.08
+      },
+      "side": "LOW",
+      "step": "10:30",
+      "version": "points"
+    },
+    {
+      "days": 1,
+      "protected": false,
+      "reach60": {
+        "hits": 1,
+        "missing": 0,
+        "n": 1,
+        "rate": 1.0
+      },
+      "reachclose": {
+        "hits": 1,
+        "missing": 0,
+        "n": 1,
+        "rate": 1.0
+      },
+      "side": "HIGH",
+      "step": "11:30",
+      "version": "points"
+    },
+    {
+      "days": 47,
+      "fisher60": 0.020833333333333332,
+      "fisherclose": 0.10416666666666667,
+      "protected": true,
+      "reach60": {
+        "hits": 0,
+        "missing": 0,
+        "n": 47,
+        "rate": 0.0
+      },
+      "reachclose": {
+        "hits": 4,
+        "missing": 0,
+        "n": 47,
+        "rate": 0.0851063829787234
+      },
+      "side": "HIGH",
+      "step": "11:30",
+      "version": "points"
+    },
+    {
+      "days": 48,
+      "protected": true,
+      "reach60": {
+        "hits": 0,
+        "missing": 0,
+        "n": 48,
+        "rate": 0.0
+      },
+      "reachclose": {
+        "hits": 2,
+        "missing": 0,
+        "n": 48,
+        "rate": 0.041666666666666664
+      },
+      "side": "LOW",
+      "step": "11:30",
+      "version": "points"
+    },
+    {
+      "days": 47,
+      "protected": true,
+      "reach60": {
+        "hits": 1,
+        "missing": 0,
+        "n": 47,
+        "rate": 0.02127659574468085
+      },
+      "reachclose": {
+        "hits": 2,
+        "missing": 0,
+        "n": 47,
+        "rate": 0.0425531914893617
+      },
+      "side": "HIGH",
+      "step": "12:30",
+      "version": "points"
+    },
+    {
+      "days": 2,
+      "protected": false,
+      "reach60": {
+        "hits": 0,
+        "missing": 0,
+        "n": 2,
+        "rate": 0.0
+      },
+      "reachclose": {
+        "hits": 0,
+        "missing": 0,
+        "n": 2,
+        "rate": 0.0
+      },
+      "side": "LOW",
+      "step": "12:30",
+      "version": "points"
+    },
+    {
+      "days": 45,
+      "fisher60": 1.0,
+      "fisherclose": 1.0,
+      "protected": true,
+      "reach60": {
+        "hits": 0,
+        "missing": 0,
+        "n": 45,
+        "rate": 0.0
+      },
+      "reachclose": {
+        "hits": 4,
+        "missing": 0,
+        "n": 45,
+        "rate": 0.08888888888888889
+      },
+      "side": "LOW",
+      "step": "12:30",
+      "version": "points"
+    },
+    {
+      "days": 1,
+      "protected": false,
+      "reach60": {
+        "hits": 0,
+        "missing": 0,
+        "n": 1,
+        "rate": 0.0
+      },
+      "reachclose": {
+        "hits": 0,
+        "missing": 0,
+        "n": 1,
+        "rate": 0.0
+      },
+      "side": "HIGH",
+      "step": "13:30",
+      "version": "points"
+    },
+    {
+      "days": 36,
+      "fisher60": 1.0,
+      "fisherclose": 1.0,
+      "protected": true,
+      "reach60": {
+        "hits": 0,
+        "missing": 0,
+        "n": 36,
+        "rate": 0.0
+      },
+      "reachclose": {
+        "hits": 0,
+        "missing": 0,
+        "n": 36,
+        "rate": 0.0
+      },
+      "side": "HIGH",
+      "step": "13:30",
+      "version": "points"
+    },
+    {
+      "days": 1,
+      "protected": false,
+      "reach60": {
+        "hits": 0,
+        "missing": 0,
+        "n": 1,
+        "rate": 0.0
+      },
+      "reachclose": {
+        "hits": 0,
+        "missing": 0,
+        "n": 1,
+        "rate": 0.0
+      },
+      "side": "LOW",
+      "step": "13:30",
+      "version": "points"
+    },
+    {
+      "days": 36,
+      "fisher60": 1.0,
+      "fisherclose": 1.0,
+      "protected": true,
+      "reach60": {
+        "hits": 0,
+        "missing": 0,
+        "n": 36,
+        "rate": 0.0
+      },
+      "reachclose": {
+        "hits": 1,
+        "missing": 0,
+        "n": 36,
+        "rate": 0.027777777777777776
+      },
+      "side": "LOW",
+      "step": "13:30",
+      "version": "points"
+    },
+    {
+      "days": 76,
+      "protected": true,
+      "reach60": {
+        "hits": 0,
+        "missing": 0,
+        "n": 76,
+        "rate": 0.0
+      },
+      "reachclose": {
+        "hits": 4,
+        "missing": 0,
+        "n": 76,
+        "rate": 0.05263157894736842
+      },
+      "side": "HIGH",
+      "step": "10:30",
+      "version": "standardized"
+    },
+    {
+      "days": 1,
+      "protected": false,
+      "reach60": {
+        "hits": 0,
+        "missing": 0,
+        "n": 1,
+        "rate": 0.0
+      },
+      "reachclose": {
+        "hits": 0,
+        "missing": 0,
+        "n": 1,
+        "rate": 0.0
+      },
+      "side": "LOW",
+      "step": "10:30",
+      "version": "standardized"
+    },
+    {
+      "days": 75,
+      "fisher60": 1.0,
+      "fisherclose": 1.0,
+      "protected": true,
+      "reach60": {
+        "hits": 1,
+        "missing": 0,
+        "n": 75,
+        "rate": 0.013333333333333334
+      },
+      "reachclose": {
+        "hits": 7,
+        "missing": 0,
+        "n": 75,
+        "rate": 0.09333333333333334
+      },
+      "side": "LOW",
+      "step": "10:30",
+      "version": "standardized"
+    },
+    {
+      "days": 48,
+      "protected": true,
+      "reach60": {
+        "hits": 1,
+        "missing": 0,
+        "n": 48,
+        "rate": 0.020833333333333332
+      },
+      "reachclose": {
+        "hits": 5,
+        "missing": 0,
+        "n": 48,
+        "rate": 0.10416666666666667
+      },
+      "side": "HIGH",
+      "step": "11:30",
+      "version": "standardized"
+    },
+    {
+      "days": 48,
+      "protected": true,
+      "reach60": {
+        "hits": 0,
+        "missing": 0,
+        "n": 48,
+        "rate": 0.0
+      },
+      "reachclose": {
+        "hits": 3,
+        "missing": 0,
+        "n": 48,
+        "rate": 0.0625
+      },
+      "side": "LOW",
+      "step": "11:30",
+      "version": "standardized"
+    },
+    {
+      "days": 1,
+      "protected": false,
+      "reach60": {
+        "hits": 0,
+        "missing": 0,
+        "n": 1,
+        "rate": 0.0
+      },
+      "reachclose": {
+        "hits": 0,
+        "missing": 0,
+        "n": 1,
+        "rate": 0.0
+      },
+      "side": "HIGH",
+      "step": "12:30",
+      "version": "standardized"
+    },
+    {
+      "days": 46,
+      "fisher60": 1.0,
+      "fisherclose": 1.0,
+      "protected": true,
+      "reach60": {
+        "hits": 2,
+        "missing": 0,
+        "n": 46,
+        "rate": 0.043478260869565216
+      },
+      "reachclose": {
+        "hits": 2,
+        "missing": 0,
+        "n": 46,
+        "rate": 0.043478260869565216
+      },
+      "side": "HIGH",
+      "step": "12:30",
+      "version": "standardized"
+    },
+    {
+      "days": 3,
+      "protected": false,
+      "reach60": {
+        "hits": 0,
+        "missing": 0,
+        "n": 3,
+        "rate": 0.0
+      },
+      "reachclose": {
+        "hits": 0,
+        "missing": 0,
+        "n": 3,
+        "rate": 0.0
+      },
+      "side": "LOW",
+      "step": "12:30",
+      "version": "standardized"
+    },
+    {
+      "days": 44,
+      "fisher60": 1.0,
+      "fisherclose": 1.0,
+      "protected": true,
+      "reach60": {
+        "hits": 2,
+        "missing": 0,
+        "n": 44,
+        "rate": 0.045454545454545456
+      },
+      "reachclose": {
+        "hits": 6,
+        "missing": 0,
+        "n": 44,
+        "rate": 0.13636363636363635
+      },
+      "side": "LOW",
+      "step": "12:30",
+      "version": "standardized"
+    },
+    {
+      "days": 1,
+      "protected": false,
+      "reach60": {
+        "hits": 0,
+        "missing": 0,
+        "n": 1,
+        "rate": 0.0
+      },
+      "reachclose": {
+        "hits": 0,
+        "missing": 0,
+        "n": 1,
+        "rate": 0.0
+      },
+      "side": "HIGH",
+      "step": "13:30",
+      "version": "standardized"
+    },
+    {
+      "days": 36,
+      "fisher60": 1.0,
+      "fisherclose": 1.0,
+      "protected": true,
+      "reach60": {
+        "hits": 0,
+        "missing": 0,
+        "n": 36,
+        "rate": 0.0
+      },
+      "reachclose": {
+        "hits": 0,
+        "missing": 0,
+        "n": 36,
+        "rate": 0.0
+      },
+      "side": "HIGH",
+      "step": "13:30",
+      "version": "standardized"
+    },
+    {
+      "days": 2,
+      "protected": false,
+      "reach60": {
+        "hits": 0,
+        "missing": 0,
+        "n": 2,
+        "rate": 0.0
+      },
+      "reachclose": {
+        "hits": 0,
+        "missing": 0,
+        "n": 2,
+        "rate": 0.0
+      },
+      "side": "LOW",
+      "step": "13:30",
+      "version": "standardized"
+    },
+    {
+      "days": 35,
+      "fisher60": 1.0,
+      "fisherclose": 0.9999999999999999,
+      "protected": true,
+      "reach60": {
+        "hits": 0,
+        "missing": 0,
+        "n": 35,
+        "rate": 0.0
+      },
+      "reachclose": {
+        "hits": 3,
+        "missing": 0,
+        "n": 35,
+        "rate": 0.08571428571428572
+      },
+      "side": "LOW",
+      "step": "13:30",
+      "version": "standardized"
+    }
+  ],
+  "q6": {
+    "brokenTowardFisherP": 0.2712629417301275,
+    "fisherTable": {
+      "brokenTowardL": 7,
+      "brokenTowardM": 17,
+      "otherL": 5,
+      "otherM": 5
+    },
+    "identified": 34,
+    "stops": 34,
+    "table": [
+      {
+        "cls": "L",
+        "group": "BROKEN-TOWARD",
+        "n": 7
+      },
+      {
+        "cls": "M",
+        "group": "BROKEN-TOWARD",
+        "n": 17
+      },
+      {
+        "cls": "L",
+        "group": "RESOLVED-AWAY",
+        "n": 2
+      },
+      {
+        "cls": "M",
+        "group": "RESOLVED-AWAY",
+        "n": 1
+      },
+      {
+        "cls": "L",
+        "group": "UNTESTED",
+        "n": 3
+      },
+      {
+        "cls": "M",
+        "group": "UNTESTED",
+        "n": 4
+      }
+    ],
+    "unidentified": 0
+  },
+  "q6Stops": [
+    {
+      "cls": "M",
+      "date": "2026-04-09",
+      "entryTime": "10:10:00",
+      "eventAge": 20,
+      "group": "BROKEN-TOWARD",
+      "last": [
+        "RETEST_HELD",
+        695
+      ],
+      "location": "BEYOND",
+      "side": "CALL",
+      "state": "HELD",
+      "stateAge": 30,
+      "stopTime": "11:55:00",
+      "twoSided": true
+    },
+    {
+      "cls": "M",
+      "date": "2026-04-16",
+      "entryTime": "10:40:00",
+      "eventAge": null,
+      "group": "UNTESTED",
+      "last": null,
+      "location": "INSIDE",
+      "side": "CALL",
+      "state": "UNTESTED",
+      "stateAge": 70,
+      "stopTime": "11:10:00",
+      "twoSided": false
+    },
+    {
+      "cls": "L",
+      "date": "2026-05-04",
+      "entryTime": "10:20:00",
+      "eventAge": 0,
+      "group": "BROKEN-TOWARD",
+      "last": [
+        "BREAK",
+        680
+      ],
+      "location": "BEYOND",
+      "side": "PUT",
+      "state": "BREAK_PENDING",
+      "stateAge": 0,
+      "stopTime": "11:20:00",
+      "twoSided": true
+    },
+    {
+      "cls": "L",
+      "date": "2026-05-06",
+      "entryTime": "12:55:00",
+      "eventAge": 230,
+      "group": "BROKEN-TOWARD",
+      "last": [
+        "HOLD",
+        630
+      ],
+      "location": "BEYOND",
+      "side": "CALL",
+      "state": "HELD",
+      "stateAge": 230,
+      "stopTime": "14:20:00",
+      "twoSided": false
+    },
+    {
+      "cls": "M",
+      "date": "2026-05-07",
+      "entryTime": "12:20:00",
+      "eventAge": 25,
+      "group": "RESOLVED-AWAY",
+      "last": [
+        "BREAKOUT_REVERSAL",
+        720
+      ],
+      "location": "OPPOSITE",
+      "side": "CALL",
+      "state": "REVERSED",
+      "stateAge": 25,
+      "stopTime": "12:25:00",
+      "twoSided": true
+    },
+    {
+      "cls": "L",
+      "date": "2026-05-13",
+      "entryTime": "10:05:00",
+      "eventAge": 70,
+      "group": "BROKEN-TOWARD",
+      "last": [
+        "HOLD",
+        630
+      ],
+      "location": "BEYOND",
+      "side": "CALL",
+      "state": "HELD",
+      "stateAge": 70,
+      "stopTime": "11:40:00",
+      "twoSided": false
+    },
+    {
+      "cls": "M",
+      "date": "2026-05-14",
+      "entryTime": "10:00:00",
+      "eventAge": 0,
+      "group": "BROKEN-TOWARD",
+      "last": [
+        "BREAK",
+        620
+      ],
+      "location": "BEYOND",
+      "side": "CALL",
+      "state": "BREAK_PENDING",
+      "stateAge": 0,
+      "stopTime": "10:20:00",
+      "twoSided": false
+    },
+    {
+      "cls": "M",
+      "date": "2026-05-18",
+      "entryTime": "12:25:00",
+      "eventAge": 5,
+      "group": "BROKEN-TOWARD",
+      "last": [
+        "RETEST_HELD",
+        745
+      ],
+      "location": "BEYOND",
+      "side": "PUT",
+      "state": "HELD",
+      "stateAge": 80,
+      "stopTime": "12:30:00",
+      "twoSided": false
+    },
+    {
+      "cls": "L",
+      "date": "2026-05-19",
+      "entryTime": "10:20:00",
+      "eventAge": null,
+      "group": "UNTESTED",
+      "last": null,
+      "location": "INSIDE",
+      "side": "CALL",
+      "state": "UNTESTED",
+      "stateAge": 165,
+      "stopTime": "12:45:00",
+      "twoSided": false
+    },
+    {
+      "cls": "M",
+      "date": "2026-05-27",
+      "entryTime": "12:40:00",
+      "eventAge": 0,
+      "group": "BROKEN-TOWARD",
+      "last": [
+        "BREAK",
+        790
+      ],
+      "location": "BEYOND",
+      "side": "PUT",
+      "state": "BREAK_PENDING",
+      "stateAge": 0,
+      "stopTime": "13:10:00",
+      "twoSided": false
+    },
+    {
+      "cls": "M",
+      "date": "2026-06-01",
+      "entryTime": "10:00:00",
+      "eventAge": 55,
+      "group": "BROKEN-TOWARD",
+      "last": [
+        "RETEST_HELD",
+        770
+      ],
+      "location": "BEYOND",
+      "side": "CALL",
+      "state": "HELD",
+      "stateAge": 65,
+      "stopTime": "13:45:00",
+      "twoSided": false
+    },
+    {
+      "cls": "M",
+      "date": "2026-06-05",
+      "entryTime": "10:00:00",
+      "eventAge": null,
+      "group": "UNTESTED",
+      "last": null,
+      "location": "INSIDE",
+      "side": "CALL",
+      "state": "UNTESTED",
+      "stateAge": 10,
+      "stopTime": "10:10:00",
+      "twoSided": false
+    },
+    {
+      "cls": "L",
+      "date": "2026-06-09",
+      "entryTime": "11:15:00",
+      "eventAge": 65,
+      "group": "BROKEN-TOWARD",
+      "last": [
+        "HOLD",
+        620
+      ],
+      "location": "BEYOND",
+      "side": "PUT",
+      "state": "HELD",
+      "stateAge": 65,
+      "stopTime": "11:25:00",
+      "twoSided": false
+    },
+    {
+      "cls": "L",
+      "date": "2026-06-10",
+      "entryTime": "10:00:00",
+      "eventAge": null,
+      "group": "UNTESTED",
+      "last": null,
+      "location": "INSIDE",
+      "side": "PUT",
+      "state": "UNTESTED",
+      "stateAge": 60,
+      "stopTime": "11:00:00",
+      "twoSided": false
+    },
+    {
+      "cls": "L",
+      "date": "2026-06-17",
+      "entryTime": "14:05:00",
+      "eventAge": 220,
+      "group": "RESOLVED-AWAY",
+      "last": [
+        "FAILED_BREAKOUT",
+        630
+      ],
+      "location": "OPPOSITE",
+      "side": "CALL",
+      "state": "FAILED",
+      "stateAge": 220,
+      "stopTime": "14:10:00",
+      "twoSided": true
+    },
+    {
+      "cls": "L",
+      "date": "2026-06-22",
+      "entryTime": "10:00:00",
+      "eventAge": 0,
+      "group": "BROKEN-TOWARD",
+      "last": [
+        "BREAK",
+        625
+      ],
+      "location": "BEYOND",
+      "side": "PUT",
+      "state": "BREAK_PENDING",
+      "stateAge": 0,
+      "stopTime": "10:25:00",
+      "twoSided": true
+    },
+    {
+      "cls": "M",
+      "date": "2026-06-30",
+      "entryTime": "10:35:00",
+      "eventAge": null,
+      "group": "UNTESTED",
+      "last": null,
+      "location": "INSIDE",
+      "side": "PUT",
+      "state": "UNTESTED",
+      "stateAge": 55,
+      "stopTime": "10:55:00",
+      "twoSided": false
+    },
+    {
+      "cls": "L",
+      "date": "2026-07-02",
+      "entryTime": "10:00:00",
+      "eventAge": null,
+      "group": "UNTESTED",
+      "last": null,
+      "location": "INSIDE",
+      "side": "PUT",
+      "state": "UNTESTED",
+      "stateAge": 30,
+      "stopTime": "10:30:00",
+      "twoSided": false
+    },
+    {
+      "cls": "M",
+      "date": "2026-07-06",
+      "entryTime": "10:00:00",
+      "eventAge": 0,
+      "group": "BROKEN-TOWARD",
+      "last": [
+        "HOLD",
+        630
+      ],
+      "location": "BEYOND",
+      "side": "CALL",
+      "state": "HELD",
+      "stateAge": 0,
+      "stopTime": "10:30:00",
+      "twoSided": false
+    },
+    {
+      "cls": "M",
+      "date": "2026-07-09",
+      "entryTime": "10:00:00",
+      "eventAge": 0,
+      "group": "BROKEN-TOWARD",
+      "last": [
+        "BREAK",
+        620
+      ],
+      "location": "BEYOND",
+      "side": "PUT",
+      "state": "BREAK_PENDING",
+      "stateAge": 0,
+      "stopTime": "10:20:00",
+      "twoSided": false
+    },
+    {
+      "cls": "L",
+      "date": "2026-07-13",
+      "entryTime": "10:00:00",
+      "eventAge": 0,
+      "group": "BROKEN-TOWARD",
+      "last": [
+        "BREAK",
+        620
+      ],
+      "location": "BEYOND",
+      "side": "PUT",
+      "state": "BREAK_PENDING",
+      "stateAge": 0,
+      "stopTime": "10:20:00",
+      "twoSided": false
+    },
+    {
+      "cls": "M",
+      "date": "2026-07-21",
+      "entryTime": "10:00:00",
+      "eventAge": 15,
+      "group": "BROKEN-TOWARD",
+      "last": [
+        "HOLD",
+        675
+      ],
+      "location": "BEYOND",
+      "side": "CALL",
+      "state": "HELD",
+      "stateAge": 15,
+      "stopTime": "11:30:00",
+      "twoSided": false
+    },
+    {
+      "cls": "M",
+      "date": "2026-08-06",
+      "entryTime": "10:00:00",
+      "eventAge": 5,
+      "group": "BROKEN-TOWARD",
+      "last": [
+        "HOLD",
+        700
+      ],
+      "location": "BEYOND",
+      "side": "PUT",
+      "state": "HELD",
+      "stateAge": 5,
+      "stopTime": "11:45:00",
+      "twoSided": true
+    },
+    {
+      "cls": "M",
+      "date": "2026-08-11",
+      "entryTime": "10:00:00",
+      "eventAge": 100,
+      "group": "BROKEN-TOWARD",
+      "last": [
+        "RETEST_HELD",
+        695
+      ],
+      "location": "BEYOND",
+      "side": "PUT",
+      "state": "HELD",
+      "stateAge": 110,
+      "stopTime": "13:15:00",
+      "twoSided": false
+    },
+    {
+      "cls": "M",
+      "date": "2026-08-26",
+      "entryTime": "10:00:00",
+      "eventAge": null,
+      "group": "UNTESTED",
+      "last": null,
+      "location": "INSIDE",
+      "side": "PUT",
+      "state": "UNTESTED",
+      "stateAge": 30,
+      "stopTime": "10:30:00",
+      "twoSided": false
+    },
+    {
+      "cls": "M",
+      "date": "2026-08-28",
+      "entryTime": "10:00:00",
+      "eventAge": 0,
+      "group": "BROKEN-TOWARD",
+      "last": [
+        "BREAK",
+        645
+      ],
+      "location": "BEYOND",
+      "side": "CALL",
+      "state": "BREAK_PENDING",
+      "stateAge": 0,
+      "stopTime": "10:45:00",
+      "twoSided": true
+    },
+    {
+      "cls": "L",
+      "date": "2026-09-03",
+      "entryTime": "10:00:00",
+      "eventAge": 5,
+      "group": "BROKEN-TOWARD",
+      "last": [
+        "HOLD",
+        670
+      ],
+      "location": "BEYOND",
+      "side": "CALL",
+      "state": "HELD",
+      "stateAge": 5,
+      "stopTime": "11:15:00",
+      "twoSided": true
+    },
+    {
+      "cls": "M",
+      "date": "2026-09-09",
+      "entryTime": "10:00:00",
+      "eventAge": 5,
+      "group": "BROKEN-TOWARD",
+      "last": [
+        "HOLD",
+        670
+      ],
+      "location": "BEYOND",
+      "side": "PUT",
+      "state": "HELD",
+      "stateAge": 5,
+      "stopTime": "11:15:00",
+      "twoSided": false
+    },
+    {
+      "cls": "M",
+      "date": "2026-09-25",
+      "entryTime": "10:00:00",
+      "eventAge": 0,
+      "group": "BROKEN-TOWARD",
+      "last": [
+        "BREAK",
+        605
+      ],
+      "location": "BEYOND",
+      "side": "PUT",
+      "state": "BREAK_PENDING",
+      "stateAge": 0,
+      "stopTime": "10:05:00",
+      "twoSided": false
+    },
+    {
+      "cls": "L",
+      "date": "2026-09-28",
+      "entryTime": "10:55:00",
+      "eventAge": 55,
+      "group": "RESOLVED-AWAY",
+      "last": [
+        "REJECTION",
+        615
+      ],
+      "location": "OPPOSITE",
+      "side": "CALL",
+      "state": "REJECTED",
+      "stateAge": 55,
+      "stopTime": "11:10:00",
+      "twoSided": false
+    },
+    {
+      "cls": "M",
+      "date": "2026-10-06",
+      "entryTime": "10:25:00",
+      "eventAge": 15,
+      "group": "BROKEN-TOWARD",
+      "last": [
+        "HOLD",
+        660
+      ],
+      "location": "BEYOND",
+      "side": "CALL",
+      "state": "HELD",
+      "stateAge": 15,
+      "stopTime": "11:15:00",
+      "twoSided": false
+    },
+    {
+      "cls": "M",
+      "date": "2026-10-08",
+      "entryTime": "10:00:00",
+      "eventAge": 10,
+      "group": "BROKEN-TOWARD",
+      "last": [
+        "HOLD",
+        775
+      ],
+      "location": "BEYOND",
+      "side": "PUT",
+      "state": "HELD",
+      "stateAge": 10,
+      "stopTime": "13:05:00",
+      "twoSided": true
+    },
+    {
+      "cls": "M",
+      "date": "2026-10-21",
+      "entryTime": "10:00:00",
+      "eventAge": 0,
+      "group": "BROKEN-TOWARD",
+      "last": [
+        "HOLD",
+        615
+      ],
+      "location": "BEYOND",
+      "side": "PUT",
+      "state": "HELD",
+      "stateAge": 0,
+      "stopTime": "10:15:00",
+      "twoSided": false
+    },
+    {
+      "cls": "M",
+      "date": "2026-10-22",
+      "entryTime": "10:00:00",
+      "eventAge": 0,
+      "group": "BROKEN-TOWARD",
+      "last": [
+        "BREAK",
+        625
+      ],
+      "location": "BEYOND",
+      "side": "PUT",
+      "state": "BREAK_PENDING",
+      "stateAge": 0,
+      "stopTime": "10:25:00",
+      "twoSided": true
+    }
+  ],
+  "rawFiles": {
+    "files": {
+      "2026-04-01": "87589eab2337132584611b5f428bd9c00c79ea7f633e89474de3b402c266b468",
+      "2026-04-02": "0178150ead80ca7302c86dc416ee912f5cde0e552d74261a928566226fd5d442",
+      "2026-04-06": "72d394ae291e4ec6b2a87f48de8484130e3b98af55c0da50a731edff9e886f1f",
+      "2026-04-07": "bbb30d5a31c16d0fe1c2c2fc437c2e9c4a7fe50d77c15c88a2c04cc93baeaa1e",
+      "2026-04-08": "c67fbc306dd66f7cf3f497bbf181c65fc8f599d31014d0f331646370b1bb373c",
+      "2026-04-09": "4f9101b424cc9b8ec8b33f9a454c53a79948798aff71aa8b8ce4c56a8fd5f9b2",
+      "2026-04-13": "f97dc69e440c9cb8f4dc429e233fab89169a1ac1c6cc787d109bc8bb6e9a7f1d",
+      "2026-04-14": "5f3460a8c9be1159f5536faf75d34932bbcb9f431ed495afb7abd22e9491fedf",
+      "2026-04-15": "a8dadc252534ed4acca8472340ee55fadfc78d3af7f7331a9e2fc684536477d9",
+      "2026-04-16": "b8be9de7cad503dfad5ed74315caa56195878e6256ecba0a1412128ead2b5bfe",
+      "2026-04-17": "c52d5f6b650970bddbc4bb00b45211f6740b12629a945020e6b5c2276b540a1d",
+      "2026-04-20": "e37e2df863cbc30c8efa61edd9ffec4095132a6eeb9b51f48a83c42af4b547f1",
+      "2026-04-22": "180f4d5719c4126aecb96a5f53316e9741195659b8ba2077b61bf2a0fe5d3560",
+      "2026-04-23": "f6ca90dc1b6653f778011f93caa19db160b8ab84823a5cf9818b6241785acade",
+      "2026-04-24": "5bfd4ad9cb5bc6d86bf8ac38a37ca014a1a01282ee77f73304a1a19ece31b919",
+      "2026-04-27": "c92ce3733ed09efc581d4b2e0e36a65c1ec5c2f077b1626c267c4421248ec3e3",
+      "2026-04-28": "62d5caa94c85e7a439fcc4f1b5a163f6c8cf982980f5cb2109f29ded0b1acb51",
+      "2026-04-29": "ce27a61ea03ed9323b9332c100e65b6509a53311c3d8acc0b2f96d67680763b2",
+      "2026-05-01": "da2a5647d06e7eda694bb83382a4fdfbe28aac72e988a1cfdf0fef462adc549b",
+      "2026-05-04": "cdda844be52c505ce4275014f13de75180395c39563866c0c6b5b2979291a56a",
+      "2026-05-05": "dbc8180450c4bbc1c611ea469fab39b527f6328ff7655fc0eb38b504a54a84d6",
+      "2026-05-06": "b9b63909239d31b345d8a0c1ae621f67c886a52b0dfb968b93218dde90548b58",
+      "2026-05-07": "d5a478c1547f1d389e40636de3b55192f21d29ddc9f5c86f665552227233b4b8",
+      "2026-05-11": "e8f2fca1972d88e5d9247b8c0051339f4f1ad79d55fd794fbe1cc2e99169f8f0",
+      "2026-05-13": "65e1160927350da42cbb1e21a014373c4f456c8063bc2b6b4c19942ca0d4c1f8",
+      "2026-05-14": "fb501c26532dbfd28b4b2535361c2a9253e874a3fed597cc208f1ebafa503050",
+      "2026-05-15": "63aad5c84a747f3643f1fa55e99f85bc3b23125f38433ab60e42bbe5d5327921",
+      "2026-05-18": "4aebabeee3e94f707ad69c1191693b720b0d462b55bd5d3ea342187d940a2013",
+      "2026-05-19": "399944d1bb8227f343f86dc01d72f36150bda83197b27287c6b77016651f8aed",
+      "2026-05-20": "675470dd043076d47f05e036023f54324e06c66c1a778c7bf91c2ce30cdde767",
+      "2026-05-21": "9c0fa53ce28102940c542af570a37ef27b6dd1a1c8f994718fef96203b20d790",
+      "2026-05-22": "f458d6472893fc4dace7bbfa6991c7ed40bbe31c1707bdcbbed721f4ebbf7529",
+      "2026-05-26": "0a5192aea79a3e0d795b2e997887c279c3d9cd348eba31a62eb978df71755080",
+      "2026-05-27": "b7ec9a7c39d27edba196c6c0fb5632daa6a127621aee03d372c6c76685a48347",
+      "2026-05-28": "e325633040f04045f9789c2b8c17f33e2d1e526aa5911dd53413382de093f54d",
+      "2026-05-29": "73b313b327ab3d86b80fd7e05258bc294a727ed7df654fcba762680d7aad4ad8",
+      "2026-06-01": "3f0ae28498ebd6a02019d01b23e3df682dd1400dfb60b1d0c7c994a8211fbc45",
+      "2026-06-02": "d86bd1f02be379856d8e61bb62e1f68fe3d8bc366a42e951533bce0c49abfa19",
+      "2026-06-03": "12fd67fac3a13a684f12135abd38738b1d169bd315f2d714a34c88654883edac",
+      "2026-06-04": "4e71daaffc8ea2cefaf4dcf278acca60b922c60573c14881c94ecd63b8fe3d85",
+      "2026-06-05": "51d7b9a1fe70a9cc5cf5b07dec819d09e620ce57123422d1563f3c7612356454",
+      "2026-06-08": "dac750a949cba1a90d3415d99a4e780a5cbec09deb2271a95967300d17f4b8a8",
+      "2026-06-09": "188ddf04e01ebf676e989f7ec43f6f239854a4dc7cdca05877af7425f57bd1e7",
+      "2026-06-10": "dde41622f55f783ddffc4108ea5dfa8296624d1246dc759cca916fbca4cdf4b4",
+      "2026-06-11": "1df5d760da768004cf35550bf8bae845ff756711a38150602d9ba483905651c7",
+      "2026-06-12": "1c89bb73fe6f72c4b6d5e944e45a9c7af58d72e0effda7e1205164de90fea463",
+      "2026-06-15": "785fb8155b43662acc148041b270dfed192368e86ed34dab2fce129f9dd834be",
+      "2026-06-16": "56f1a29b4926739752843059352862b8aaed11b51f130e9f732c88ece62eaaf8",
+      "2026-06-17": "da7ca06d0090cb648d8e3c24b8f03fdcaae3fbdc9b5f1d374e03a025ed114726",
+      "2026-06-18": "fc072573b6b0706153fe13d2895466101c296d0f44e265b58b95babe5ba73b4f",
+      "2026-06-22": "33be6663d5289305ac42537f0768108b97cecc98b3294c83d39d409c6364048d",
+      "2026-06-23": "4f44996501c4be7b47b3b489cd0083e6840f2e75457630e999ac3d7814340220",
+      "2026-06-24": "589cf4285da668f78099a57277c675896374d8d48a82ae519688acc0eee6c501",
+      "2026-06-25": "87dce42fe682792b7f09725fedbd2d8e5f790ce8d4d3593408230abfac21f80b",
+      "2026-06-26": "976dac21ea131935fdf07273a9bc866c0dd942475519dff0f8cacfd40cf42662",
+      "2026-06-29": "65fc0a281ef19f906b9ae1606f6df0ae0cde445dbde72e1ce43fd141f8f6810f",
+      "2026-06-30": "97a2e340427b77c18bcb451ae710f364f76eabc47fb30ddd918c71a57b333df5",
+      "2026-07-01": "b132d0af3c696120d046d84074a5effa11d94b26f7f1d4edf0e3d5a120b06c93",
+      "2026-07-02": "bc7406ce4f0a04b637c18f7fbed483803e10661ce2c544427a55a2f919084df9",
+      "2026-07-06": "7c65817b39f88273091ecdefcc551765e50ca8e0009808b8effe8597405af1f1",
+      "2026-07-07": "24a569f200e8552bccbe24d811f29dfc01b2b06ccf0b0cbcd364d3b3f20bf672",
+      "2026-07-08": "30a93137ac4165d70cef06eaf8d5ac36766873cd11c43c2b29504c63f8aa7095",
+      "2026-07-09": "d6cb413eef960986f90f24d865d62dbaca8de27181065107d5f04851dfe32230",
+      "2026-07-13": "6a359068ac3b529fc55782834e689f2d7239ba771fd9a3341b944c63d2080e8e",
+      "2026-07-14": "f3c8d068a80de64bf4e4f7efeab6c032746e4a6acbaee735776be9eef50b5da9",
+      "2026-07-15": "8479b133f388dfa7ffdbf43a864c7954064641f89256d0713516edb72d830d1e",
+      "2026-07-16": "9135968243103692f8916cf1a2bff54913890b1619e9f9aee9390780a5b85b13",
+      "2026-07-20": "34d0b5ddfa1be46772db06c81735a0e45baaad5e220d4c823485d1ee0b6d0001",
+      "2026-07-21": "c203d8ea91da15a835deb10fc55f768afebdd2adb265bb1c055fe8978595e31a",
+      "2026-07-22": "6e441b2a8c6b2a5661312354b175338c9a6eb221d3481f1c576f29d009b8c9dd",
+      "2026-07-23": "6908e3bf694eedb004b4fa99303420d55fbf7e4412ddde8f94dbf8dd713412f0",
+      "2026-07-24": "a754f7ad28ec7ea81b975279a7234f84cba4897db689f5d8d2bb5dc45cd66dc5",
+      "2026-07-27": "44a73868e03bd31570da34df27a1abcca6df94511471c0b45a8540dcf51b3cd2",
+      "2026-07-28": "1ca4b81f4882d6f3b1b9736af21a825f44aa38530ecbc1998a2de6d4db794da4",
+      "2026-07-29": "4a0e913d714f59cfdbc2b59a06081e7187c56e17119c1b72e3e4f0c5aed33ea0",
+      "2026-07-30": "d857f432fd3ab5c2815e7800a5d672372c41a213aa9fb93dfa73137b8dbf7913",
+      "2026-08-03": "8baa5f676dc9491f7ab164abb26e6c4854f945634995a18d7356512c49af03b4",
+      "2026-08-04": "266d7b3673b2641bdaaf298f83fe5f5a53176f87c96897fb115b5928ee60b152",
+      "2026-08-05": "3f43dba89ae0d8d720a099b25b4872569372b94dd5ba6664c725def35e2bb653",
+      "2026-08-06": "a23a08d262048bd452db59dfbed07d07594eeb584727a6f927ecf48749f62a59",
+      "2026-08-07": "7efb740cd115aa1a49e94983152e3703e62e299df2d856d1af6040420fd572d2",
+      "2026-08-10": "703eed0c9ca28010d6f7c215cbbc95787b2329887c4baa0b0f4f13d5ca62df54",
+      "2026-08-11": "a1442fcb3bd5913032619e662b6dea7bc15bebcec575d25dfacf1899ec2692ed",
+      "2026-08-12": "9ef3ee6f67103e166c9b249d5763aa6f543b26d0675182fc8ae3d9fd843fd2b5",
+      "2026-08-13": "43fd85a791c5897b386da772cc4a16d3e244dad1399388cacfb0e8c65a2439e8",
+      "2026-08-14": "a448f37ac7cd6e395b511cd262d915b4e3241be13f33126933bdfc89d6c4992e",
+      "2026-08-17": "e33193ef9b773d328bda07f9a5da211a15dd063f695dc484427bf591255d1ba3",
+      "2026-08-18": "975d8bbcfa5890349e4fb3681a2182c34b6a56564fb02ea21d826e73d3a2afcd",
+      "2026-08-19": "74bef93d952826b98721b4c0d487bc276fd9555ab6c9be86c5ab0f62db1b4e56",
+      "2026-08-20": "e20b01ac601161bb3c521d685dfadfb7c5f7fb3a805cba0ac1779064bef3f724",
+      "2026-08-21": "48bc55d5de9e2110ed9d4326322a46cf06eeba0f3e067b2b775421e5232bd8f4",
+      "2026-08-24": "e1f9ccb5485e5b082cd3e88aea0885885122b1cdb352cfb2758b2e6b86a758d8",
+      "2026-08-25": "d0275397a7f3125582f19e3e05fc501321042bd5a0a49d6a7c423bf51538fd10",
+      "2026-08-26": "c0f1d6baf8930b40f3db100121feff92b5e5b08bdbe68fe6244afc23ceb67c8f",
+      "2026-08-27": "1409a3f6a902ef73fd762274706039745e89a60117effd6c029f77620f66f702",
+      "2026-08-28": "6a6af2d8f992937673d3d3a1569f938e1a4f448c7934a4acc74a1c084ab23993",
+      "2026-08-31": "353ce52ea0cda15260d3e35422f805df99a2c9b36ae3a3721399b88ed6decc30",
+      "2026-09-01": "1609e5d203511a77607f3f0ddda304e092a69ec42e44f3f807972f554dd34cf5",
+      "2026-09-02": "ac6e994ccc15e34b59e74646ab1c0ff025211727c8d74a1081d7d38ef83c7031",
+      "2026-09-03": "28f5c760af872a943120fc65c47646292e65c08999625d4f43321b558a322bdf",
+      "2026-09-04": "733d40a3df396925e212dbd5930e9dfa932c37fe7823decedbc7ba1f4ee17fd6",
+      "2026-09-08": "4696d0974d96ca467e1d720b73978c720df046b28083de9ba9d9e7a70da856b0",
+      "2026-09-09": "83a4e2794fe57f7ae3accca42e7860b17387cc8971170d60d3d1c37315e5e0a3",
+      "2026-09-10": "c31c30cbfc11eb8bcc5b1bc274e872fd8d9afe473c13794ae4f9f9a67ab56dcc",
+      "2026-09-11": "0594e93c373fd86a2bf3e364d165a0addf3d73ec704f805d973e1a750291785b",
+      "2026-09-14": "abf72f5435dceee095c68e79b91404b9c58749dd7c95abb552c66ca276a1f4a9",
+      "2026-09-15": "89551780931d7b98d308a261d82822ff6b27d514737d5aa3c3d9603eee039963",
+      "2026-09-16": "95e05364c1f2ddc1bf3679fb21948db6f6d668dcb82ad3b4bcda18ce036f2947",
+      "2026-09-17": "fecd9d08ffbec207f97d0ce0c69c4e8a60142cd2c1f97d0c7cb97e87d7ec649c",
+      "2026-09-18": "3e0d1c3eb97621696602c8207cb2a3a34eb8cefe108a481d670cdecfbb234d72",
+      "2026-09-21": "a9dbddffe7dadf64636cfce43794c0c2a6f803a4f3db9df578c573ac3d752ada",
+      "2026-09-22": "104f7faa27bdc32aabdc6ca0e3e80ea2e18159782846b66179594efb90e3cd2f",
+      "2026-09-23": "e35bb59c1d97552e09691c82ca1b908c409c9604fac36ba10ed6dfe643464076",
+      "2026-09-24": "113d295d1d569c878e450b2193125e9b93ddc3b8b4f1e4e3095fc80a3a1047c0",
+      "2026-09-25": "bcd8d0bd1dec283de2440f47e2ae2c078291c5c87b4b35f6443ff67efc86adde",
+      "2026-09-28": "000c1820122f92a1fed60ef959ff820c96fc0afc64c022a6edc1cd373cd54573",
+      "2026-09-29": "75c44913ccd58175cfc4f7a30aa942d6acb18fd8cff1f14bdb6b144a873157e0",
+      "2026-09-30": "e73fed822fc651f497b3018687b4d04b3ca18af4ba78adb2b53ed779aa242c5c",
+      "2026-10-01": "bd3a1c644e97b30190066b1517a1652062dea9bdef841272a78dd09f28f23d5e",
+      "2026-10-02": "14b59f0a56565584f631cabc8663126c5784b2b9e1669b702bc5d94e223bb174",
+      "2026-10-05": "e4b3f39dc7835daf3d7350dd11a8e6b4140ce80a808ca211196851b59e6083bb",
+      "2026-10-06": "2dac61931df4d83b705f9c2346710d2f2e8abfd8a0cd52e42653a0fe7be5fd91",
+      "2026-10-07": "602bd9b8e25cc24f100ec796d7612296fa78a037b6c0e610189aa0ba04df4db5",
+      "2026-10-08": "2e2d07ae3158764df2a9098200d3180e9652c639cac107eda3342ef271824ed6",
+      "2026-10-09": "0237f5c3a50c0a0268c7446bcf04ad0da0362db555a9bd4fb0b5c787162ddd68",
+      "2026-10-12": "dac240f06e81bf64d61bcdee4f4a4ca60947478e0117c63634f3b1cb78fe6dbc",
+      "2026-10-13": "bc0135ee619f71bdd7a97321f2a04189ad4fadd5f6e4352af8548a6b62f0f95c",
+      "2026-10-14": "1900375bade15dd42bc1b6218023fcf4df2ff9f4b2281595caadf2cedfc45e20",
+      "2026-10-15": "6705ef3de22d668166411ece4e617a146f5827d5e338edc04ea9d070ba076a82",
+      "2026-10-16": "5ff15314b3bb792daa8020f10c474ffbfe74ca5b9bb7201fc976e9c09e3d0518",
+      "2026-10-19": "cf8ff08ebb7c73c4b44bb0c50114c5f858d7ce0b34848a3734627dc9890a9c9f",
+      "2026-10-20": "98a5eba9405bf3ec33272a4301daeb90958c742073226365f0f81ef62376aad7",
+      "2026-10-21": "53a8048b0355677ae6f96ef57ddef70e0da746d151311cf2b401a57e90b155e7",
+      "2026-10-22": "0faa28d6eb6730ce89bce8d633fd766c78dbc7b8dbb4a1793d01becb3d697c9d",
+      "2026-10-23": "dd3f6f6ebaf00641898101ac268fcb0776e1cc9c271a177b71b403751ade7d16",
+      "2026-10-26": "7eb082e9e8c04ff549a0450888ed2759ccb4de2bce8fe489a3045f76cd1a52ae",
+      "2026-10-27": "f7e8f9be8eddd02773dbb93396611a7101369e9a755944f6bff9b575ccf6eaa8",
+      "2026-10-28": "421af388389428ff215a0801fe564e929cbd3b88d668032f17f39225b2dffe2d",
+      "2026-10-29": "e9236f7e7f10673f6d86b7e6a23c9089f1d4ac3b548f99d77b05cc15766ec9b1",
+      "2026-10-30": "3825dd04a261d95ba71e04bdba50bf87ecd61de9e19ccf971acb98722fda14f2",
+      "2026-11-02": "53f3c8295868dcf46e65ea8776cb365a12149ebb3ead940e00dd076aba9c2734",
+      "2026-11-03": "744e0ae9e0cf83bfd50e97eb817ace960e1f0420374457512ec878e9c7f1ceca",
+      "2026-11-04": "c494818d79fa1963bb0e70b63e0c2b10fa24986a30a7800eedea4ed2245ecaf7",
+      "2026-11-05": "3491a0aa4865ecc61d17072fb23075be2dea8bc31e66ff3210df36823ffff2ec",
+      "2026-11-06": "c1e447f1c88cab8d919d7068b7a779b1338d60593592cc8c524866aef1bb755f",
+      "2026-11-09": "5ad2d73f58ccf48ac9b691c96f727df27c6ce26264fb9c0408a357f85fbfa450",
+      "2026-11-23": "ddb41de43b39c747e875cf550f0046a8ca6e02d3ad59e2f24215fb10ba175f05",
+      "2026-11-24": "9899abf15d854af18400f6499607eaabf56a0dadc23973f3418f3c3a2ef96085"
+    },
+    "overall": "90076494fa782c314d26a226cb68443f344929e21af3e08f13fa78422fefdbb2"
+  },
+  "readDates": [
+    "2026-04-01",
+    "2026-04-02",
+    "2026-04-06",
+    "2026-04-07",
+    "2026-04-08",
+    "2026-04-09",
+    "2026-04-13",
+    "2026-04-14",
+    "2026-04-15",
+    "2026-04-16",
+    "2026-04-17",
+    "2026-04-20",
+    "2026-04-22",
+    "2026-04-23",
+    "2026-04-24",
+    "2026-04-27",
+    "2026-04-28",
+    "2026-04-29",
+    "2026-05-01",
+    "2026-05-04",
+    "2026-05-05",
+    "2026-05-06",
+    "2026-05-07",
+    "2026-05-11",
+    "2026-05-13",
+    "2026-05-14",
+    "2026-05-15",
+    "2026-05-18",
+    "2026-05-19",
+    "2026-05-20",
+    "2026-05-21",
+    "2026-05-22",
+    "2026-05-26",
+    "2026-05-27",
+    "2026-05-28",
+    "2026-05-29",
+    "2026-06-01",
+    "2026-06-02",
+    "2026-06-03",
+    "2026-06-04",
+    "2026-06-05",
+    "2026-06-08",
+    "2026-06-09",
+    "2026-06-10",
+    "2026-06-11",
+    "2026-06-12",
+    "2026-06-15",
+    "2026-06-16",
+    "2026-06-17",
+    "2026-06-18",
+    "2026-06-22",
+    "2026-06-23",
+    "2026-06-24",
+    "2026-06-25",
+    "2026-06-26",
+    "2026-06-29",
+    "2026-06-30",
+    "2026-07-01",
+    "2026-07-02",
+    "2026-07-06",
+    "2026-07-07",
+    "2026-07-08",
+    "2026-07-09",
+    "2026-07-13",
+    "2026-07-14",
+    "2026-07-15",
+    "2026-07-16",
+    "2026-07-20",
+    "2026-07-21",
+    "2026-07-22",
+    "2026-07-23",
+    "2026-07-24",
+    "2026-07-27",
+    "2026-07-28",
+    "2026-07-29",
+    "2026-07-30",
+    "2026-08-03",
+    "2026-08-04",
+    "2026-08-05",
+    "2026-08-06",
+    "2026-08-07",
+    "2026-08-10",
+    "2026-08-11",
+    "2026-08-12",
+    "2026-08-13",
+    "2026-08-14",
+    "2026-08-17",
+    "2026-08-18",
+    "2026-08-19",
+    "2026-08-20",
+    "2026-08-21",
+    "2026-08-24",
+    "2026-08-25",
+    "2026-08-26",
+    "2026-08-27",
+    "2026-08-28",
+    "2026-08-31",
+    "2026-09-01",
+    "2026-09-02",
+    "2026-09-03",
+    "2026-09-04",
+    "2026-09-08",
+    "2026-09-09",
+    "2026-09-10",
+    "2026-09-11",
+    "2026-09-14",
+    "2026-09-15",
+    "2026-09-16",
+    "2026-09-17",
+    "2026-09-18",
+    "2026-09-21",
+    "2026-09-22",
+    "2026-09-23",
+    "2026-09-24",
+    "2026-09-25",
+    "2026-09-28",
+    "2026-09-29",
+    "2026-09-30",
+    "2026-10-01",
+    "2026-10-02",
+    "2026-10-05",
+    "2026-10-06",
+    "2026-10-07",
+    "2026-10-08",
+    "2026-10-09",
+    "2026-10-12",
+    "2026-10-13",
+    "2026-10-14",
+    "2026-10-15",
+    "2026-10-16",
+    "2026-10-19",
+    "2026-10-20",
+    "2026-10-21",
+    "2026-10-22",
+    "2026-10-23",
+    "2026-10-26",
+    "2026-10-27",
+    "2026-10-28",
+    "2026-10-29",
+    "2026-10-30",
+    "2026-11-02",
+    "2026-11-03",
+    "2026-11-04",
+    "2026-11-05",
+    "2026-11-06",
+    "2026-11-09",
+    "2026-11-23",
+    "2026-11-24"
+  ],
+  "robustness": {
+    "H1": {
+      "reading": "NOT ROBUST",
+      "strata": {
+        "bucket": {
+          "10:05-10:55": {
+            "days": 35,
+            "theta": -0.07692326947434094
+          },
+          "11:00-12:55": {
+            "days": 22,
+            "theta": -0.016775473269309917
+          },
+          "13:00-14:40": {
+            "days": 11,
+            "theta": -0.18294629071990415
+          }
+        },
+        "mom30": {
+          "away or flat": {
+            "days": 49,
+            "theta": -0.060795291393536864
+          },
+          "toward": {
+            "days": 17,
+            "theta": -0.08105830269642245
+          }
+        },
+        "type": {
+          "FULL": {
+            "days": 26,
+            "theta": 0.011488181957918517
+          },
+          "SHORT": {
+            "days": 33,
+            "theta": -0.13401116697782914
+          }
+        },
+        "vix": {
+          "high": {
+            "days": 25,
+            "theta": -0.11363089657760855
+          },
+          "low": {
+            "days": 35,
+            "theta": -0.039487169266122994
+          }
+        },
+        "vwapSide": {
+          "close at or away": {
+            "days": 44,
+            "theta": -0.11078984472684383
+          },
+          "close toward boundary": {
+            "days": 21,
+            "theta": -0.004124050739471782
+          }
+        },
+        "width": {
+          "narrow": {
+            "days": 38,
+            "theta": -0.03799443756983667
+          },
+          "wide": {
+            "days": 21,
+            "theta": -0.12761367389088984
+          }
+        }
+      }
+    },
+    "H2": {
+      "reading": "NOT ROBUST",
+      "strata": {
+        "bucket": {
+          "10:05-10:55": {
+            "days": 34,
+            "theta": 0.16848636184936497
+          },
+          "11:00-12:55": {
+            "days": 9,
+            "theta": -0.14074074074074072
+          },
+          "13:00-14:40": {
+            "days": 11,
+            "theta": 0.1649350649350649
+          }
+        },
+        "mom30": {
+          "away or flat": {
+            "days": 20,
+            "theta": 0.021090367965367975
+          },
+          "toward": {
+            "days": 32,
+            "theta": 0.20897425856307433
+          }
+        },
+        "type": {
+          "FULL": {
+            "days": 26,
+            "theta": 0.10779914529914529
+          },
+          "SHORT": {
+            "days": 23,
+            "theta": 0.19956714084288454
+          }
+        },
+        "vix": {
+          "high": {
+            "days": 22,
+            "theta": 0.07346521434440094
+          },
+          "low": {
+            "days": 27,
+            "theta": 0.21394767783656674
+          }
+        },
+        "vwapSide": {
+          "close at or away": {
+            "days": 12,
+            "theta": -0.028075396825396823
+          },
+          "close toward boundary": {
+            "days": 40,
+            "theta": 0.177132058365611
+          }
+        },
+        "width": {
+          "narrow": {
+            "days": 31,
+            "theta": 0.17725821151118265
+          },
+          "wide": {
+            "days": 18,
+            "theta": 0.10543430335097001
+          }
+        }
+      }
+    },
+    "H3": {
+      "reading": "NOT ROBUST",
+      "strata": {
+        "bucket": {
+          "10:05-10:55": {
+            "days": 23,
+            "theta": -0.08813053936590438
+          },
+          "11:00-12:55": {
+            "days": 2,
+            "theta": -0.5903275410758607
+          },
+          "13:00-14:40": {
+            "days": 1,
+            "theta": -0.2310680745484473
+          }
+        },
+        "mom30": {
+          "toward": {
+            "days": 26,
+            "theta": -0.13225867546599884
+          }
+        },
+        "type": {
+          "FULL": {
+            "days": 12,
+            "theta": -0.16237940055834701
+          },
+          "SHORT": {
+            "days": 14,
+            "theta": -0.10644091110112895
+          }
+        },
+        "vix": {
+          "high": {
+            "days": 7,
+            "theta": 0.025449495848769075
+          },
+          "low": {
+            "days": 19,
+            "theta": -0.19036168595038702
+          }
+        },
+        "vwapSide": {
+          "close toward boundary": {
+            "days": 26,
+            "theta": -0.13225867546599884
+          }
+        },
+        "width": {
+          "narrow": {
+            "days": 20,
+            "theta": -0.20164927135080637
+          },
+          "wide": {
+            "days": 6,
+            "theta": 0.09904331081669304
+          }
+        }
+      }
+    },
+    "H4": {
+      "reading": "NOT ROBUST",
+      "strata": {
+        "bucket": {
+          "10:05-10:55": {
+            "days": 38,
+            "theta": 0.05244367783192495
+          },
+          "11:00-12:55": {
+            "days": 20,
+            "theta": 0.011835512838379197
+          },
+          "13:00-14:40": {
+            "days": 12,
+            "theta": -0.14266325113214684
+          }
+        },
+        "mom30": {
+          "away or flat": {
+            "days": 22,
+            "theta": -0.04787438109845121
+          },
+          "toward": {
+            "days": 46,
+            "theta": 0.04809145711274465
+          }
+        },
+        "type": {
+          "FULL": {
+            "days": 33,
+            "theta": 0.010528379083682237
+          },
+          "SHORT": {
+            "days": 34,
+            "theta": 0.024651203462681327
+          }
+        },
+        "vix": {
+          "high": {
+            "days": 33,
+            "theta": 0.04749707985811086
+          },
+          "low": {
+            "days": 34,
+            "theta": -0.011230182583087625
+          }
+        },
+        "vwapSide": {
+          "close at or away": {
+            "days": 13,
+            "theta": -0.01650079972207187
+          },
+          "close toward boundary": {
+            "days": 54,
+            "theta": 0.025927552294066913
+          }
+        },
+        "width": {
+          "narrow": {
+            "days": 35,
+            "theta": 0.027924038786191135
+          },
+          "wide": {
+            "days": 32,
+            "theta": 0.006507377186749667
+          }
+        }
+      }
+    }
+  },
+  "skippedSteps": {
+    "VIX unknown": 410,
+    "no current bar": 2
+  },
+  "stopClasses": {
+    "L": 12,
+    "M": 22
+  },
+  "vixAdd": {
+    "H1": [
+      {
+        "class": "CONFIRMED",
+        "kind": "anchored",
+        "meanDiff": -0.07132618526429456,
+        "meanY": 0.28114634669774247,
+        "n": 11
+      },
+      {
+        "class": "CONFLICT",
+        "kind": "anchored",
+        "meanDiff": -0.0646133162973036,
+        "meanY": 0.3179849503412364,
+        "n": 41
+      },
+      {
+        "class": "NONE",
+        "kind": "anchored",
+        "meanDiff": -0.09135090306775133,
+        "meanY": 0.2683363132130604,
+        "n": 20
+      },
+      {
+        "class": "CONFIRMED",
+        "kind": "fixed",
+        "meanDiff": -0.021059737724227777,
+        "meanY": 0.3450817560849989,
+        "n": 16
+      },
+      {
+        "class": "CONFLICT",
+        "kind": "fixed",
+        "meanDiff": -0.05556795674334366,
+        "meanY": 0.32929166329805115,
+        "n": 39
+      },
+      {
+        "class": "NONE",
+        "kind": "fixed",
+        "meanDiff": -0.16215564416903921,
+        "meanY": 0.18429623976135825,
+        "n": 17
+      }
+    ],
+    "H2": [
+      {
+        "class": "CONFIRMED",
+        "kind": "anchored",
+        "meanDiff": 0.1261808367071525,
+        "meanY": 0.6923076923076923,
+        "n": 13
+      },
+      {
+        "class": "CONFLICT",
+        "kind": "anchored",
+        "meanDiff": 0.07965934858792001,
+        "meanY": 0.6857142857142857,
+        "n": 35
+      },
+      {
+        "class": "NONE",
+        "kind": "anchored",
+        "meanDiff": 0.20590277777777777,
+        "meanY": 0.75,
+        "n": 8
+      },
+      {
+        "class": "CONFIRMED",
+        "kind": "fixed",
+        "meanDiff": 0.2947916666666666,
+        "meanY": 0.9166666666666666,
+        "n": 12
+      },
+      {
+        "class": "CONFLICT",
+        "kind": "fixed",
+        "meanDiff": 0.0805338323527178,
+        "meanY": 0.6470588235294118,
+        "n": 34
+      },
+      {
+        "class": "NONE",
+        "kind": "fixed",
+        "meanDiff": -0.019999999999999997,
+        "meanY": 0.6,
+        "n": 10
+      }
+    ],
+    "H3": [
+      {
+        "class": "CONFIRMED",
+        "kind": "anchored",
+        "meanDiff": -0.21766248254635193,
+        "meanY": 0.32470359752358885,
+        "n": 6
+      },
+      {
+        "class": "CONFLICT",
+        "kind": "anchored",
+        "meanDiff": -0.14792094695911648,
+        "meanY": 0.32901237994624205,
+        "n": 16
+      },
+      {
+        "class": "NONE",
+        "kind": "anchored",
+        "meanDiff": 0.05849612112700144,
+        "meanY": 0.4151676354299954,
+        "n": 4
+      },
+      {
+        "class": "CONFIRMED",
+        "kind": "fixed",
+        "meanDiff": -0.17466687211374765,
+        "meanY": 0.35087261923742563,
+        "n": 11
+      },
+      {
+        "class": "CONFLICT",
+        "kind": "fixed",
+        "meanDiff": -0.09221264365610705,
+        "meanY": 0.3381024005871445,
+        "n": 14
+      },
+      {
+        "class": "NONE",
+        "kind": "fixed",
+        "meanDiff": -0.22641295767924657,
+        "meanY": 0.28005778616968185,
+        "n": 1
+      }
+    ],
+    "H4": [
+      {
+        "class": "CONFIRMED",
+        "kind": "anchored",
+        "meanDiff": -0.043782685880275084,
+        "meanY": 0.3158706770949356,
+        "n": 12
+      },
+      {
+        "class": "CONFLICT",
+        "kind": "anchored",
+        "meanDiff": 0.051202064522932876,
+        "meanY": 0.37106329745659034,
+        "n": 44
+      },
+      {
+        "class": "NONE",
+        "kind": "anchored",
+        "meanDiff": -0.10051115042537735,
+        "meanY": 0.2237675564966451,
+        "n": 15
+      },
+      {
+        "class": "CONFIRMED",
+        "kind": "fixed",
+        "meanDiff": 0.027176378908894287,
+        "meanY": 0.34842628804663817,
+        "n": 23
+      },
+      {
+        "class": "CONFLICT",
+        "kind": "fixed",
+        "meanDiff": -0.03062922796998719,
+        "meanY": 0.2960428897430795,
+        "n": 39
+      },
+      {
+        "class": "NONE",
+        "kind": "fixed",
+        "meanDiff": 0.08770161422111303,
+        "meanY": 0.43491880395845534,
+        "n": 9
+      }
+    ]
+  }
+}

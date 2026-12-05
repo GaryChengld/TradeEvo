@@ -1,0 +1,364 @@
+{
+  "allowedToDiffer": [
+    "code",
+    "provenance",
+    "provenanceRecord"
+  ],
+  "clones": {
+    "new": {
+      "autocrlf": "false",
+      "clean": true,
+      "commit": "761807acf87e3cb0c6c8a2afb11d94a2c76c38c6",
+      "repo": "C:/Users/Gary/AppData/Local/Temp/claude/d95134acef11d317/3725793c-cf47-4af4-bcaf-ed79a19697e2/scratchpad/m015-clone2"
+    },
+    "old": {
+      "autocrlf": "false",
+      "clean": true,
+      "commit": "e096ea027939af9fd9617be73d8e97eddac4dd86",
+      "repo": "C:/Users/Gary/AppData/Local/Temp/claude/d95134acef11d317/3725793c-cf47-4af4-bcaf-ed79a19697e2/scratchpad/m015-clone"
+    }
+  },
+  "content": [
+    {
+      "bytes": 22226,
+      "equal": true,
+      "item": "coverageAggregates",
+      "sha256New": "82380af3b987e780c22e24c1fdec722790a19b697a869b3430bb523052f38190",
+      "sha256Old": "82380af3b987e780c22e24c1fdec722790a19b697a869b3430bb523052f38190"
+    },
+    {
+      "bytes": 3062,
+      "equal": true,
+      "item": "dayClasses",
+      "sha256New": "72b36aac6eecf0846c47fee122268ce217851a4767091a0a5dc8822f30456311",
+      "sha256Old": "72b36aac6eecf0846c47fee122268ce217851a4767091a0a5dc8822f30456311"
+    },
+    {
+      "bytes": 2,
+      "equal": true,
+      "item": "droppedBarRecords",
+      "sha256New": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sha256Old": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "bytes": 57733,
+      "equal": true,
+      "item": "entryStates",
+      "sha256New": "de6b08cf59ea92de9f218cfa7bbab32bddb4a9378b8494fd764ee9e34a498fbf",
+      "sha256Old": "de6b08cf59ea92de9f218cfa7bbab32bddb4a9378b8494fd764ee9e34a498fbf"
+    },
+    {
+      "bytes": 228247,
+      "equal": true,
+      "item": "events",
+      "sha256New": "3a079efb4d1b29dd28056830783e78cfdbdf368711602d3a2f013760ea3a9515",
+      "sha256Old": "3a079efb4d1b29dd28056830783e78cfdbdf368711602d3a2f013760ea3a9515"
+    },
+    {
+      "bytes": 491815,
+      "equal": true,
+      "item": "matchedSetsH1",
+      "sha256New": "e6edcae82b2ed0ae035fcd84a76d851744476dc504db3eed52df32e75d8f3460",
+      "sha256Old": "e6edcae82b2ed0ae035fcd84a76d851744476dc504db3eed52df32e75d8f3460"
+    },
+    {
+      "bytes": 426118,
+      "equal": true,
+      "item": "matchedSetsH2",
+      "sha256New": "d0b865c50a34610889974989f75491bd7278f053dd3ec4b9d4c2f10484f1498b",
+      "sha256Old": "d0b865c50a34610889974989f75491bd7278f053dd3ec4b9d4c2f10484f1498b"
+    },
+    {
+      "bytes": 96791,
+      "equal": true,
+      "item": "matchedSetsH3",
+      "sha256New": "47b68d584a743a215f353a1b3ec05244c2a2ed95d5594cf402dfc92a266c1011",
+      "sha256Old": "47b68d584a743a215f353a1b3ec05244c2a2ed95d5594cf402dfc92a266c1011"
+    },
+    {
+      "bytes": 513151,
+      "equal": true,
+      "item": "matchedSetsH4",
+      "sha256New": "0a961216731128c2adffb754e68b3c3ca00966e3a6c1e3545deeb401a92576c3",
+      "sha256Old": "0a961216731128c2adffb754e68b3c3ca00966e3a6c1e3545deeb401a92576c3"
+    },
+    {
+      "bytes": 78,
+      "equal": true,
+      "item": "medians",
+      "sha256New": "be89bef7fa19c569020725c391f8867822fcb1cce3ae54f7b1456e39f49c2823",
+      "sha256Old": "be89bef7fa19c569020725c391f8867822fcb1cce3ae54f7b1456e39f49c2823"
+    },
+    {
+      "bytes": 2340,
+      "equal": true,
+      "item": "missingBars",
+      "sha256New": "3a700c4f9590f53faa921290114255e3482d06521fe28e07dae471c41725041f",
+      "sha256Old": "3a700c4f9590f53faa921290114255e3482d06521fe28e07dae471c41725041f"
+    },
+    {
+      "bytes": 9600283,
+      "equal": true,
+      "item": "observations",
+      "sha256New": "2af4c3be57660bfa4c316d844409b6b5cbd6e71acf782ded3357ed6a5bb4c05a",
+      "sha256Old": "2af4c3be57660bfa4c316d844409b6b5cbd6e71acf782ded3357ed6a5bb4c05a"
+    },
+    {
+      "bytes": 21802,
+      "equal": true,
+      "item": "pullbacks",
+      "sha256New": "e7a978ae5353e2a48854d281a6daac2f702fb08487dd142705170c1d6459fa96",
+      "sha256Old": "e7a978ae5353e2a48854d281a6daac2f702fb08487dd142705170c1d6459fa96"
+    },
+    {
+      "bytes": 35877,
+      "equal": true,
+      "item": "ranges",
+      "sha256New": "24a7d84b536494244dc5ac0a062c343bba943e4cd3e6a63c90873c759d9974de",
+      "sha256Old": "24a7d84b536494244dc5ac0a062c343bba943e4cd3e6a63c90873c759d9974de"
+    },
+    {
+      "bytes": 11928,
+      "equal": true,
+      "item": "rawFiles",
+      "sha256New": "0b8254250a37df1ce5b34ac123b85110cddd296bfbd968bbd148d30fd69330b2",
+      "sha256Old": "0b8254250a37df1ce5b34ac123b85110cddd296bfbd968bbd148d30fd69330b2"
+    },
+    {
+      "bytes": 1925,
+      "equal": true,
+      "item": "readDates",
+      "sha256New": "6331f5dacfd4357779adfb2a86f6d58d87aad7e61ff77ba4aee22423bacb6069",
+      "sha256Old": "6331f5dacfd4357779adfb2a86f6d58d87aad7e61ff77ba4aee22423bacb6069"
+    },
+    {
+      "bytes": 167,
+      "equal": true,
+      "item": "redundancyH1",
+      "sha256New": "70801d7222a6f488366d03aac6686aaf142057f02936431bc224fd9190c16ec9",
+      "sha256Old": "70801d7222a6f488366d03aac6686aaf142057f02936431bc224fd9190c16ec9"
+    },
+    {
+      "bytes": 167,
+      "equal": true,
+      "item": "redundancyH2",
+      "sha256New": "86a48882405407ed30bd323749fd5afb880493073bfc31e999697d9a9adb0599",
+      "sha256Old": "86a48882405407ed30bd323749fd5afb880493073bfc31e999697d9a9adb0599"
+    },
+    {
+      "bytes": 161,
+      "equal": true,
+      "item": "redundancyH3",
+      "sha256New": "cc2087a3f66d9b7e429fb93b8456f1af0f431ba275cac85dc9c0607c9bf2eb7a",
+      "sha256Old": "cc2087a3f66d9b7e429fb93b8456f1af0f431ba275cac85dc9c0607c9bf2eb7a"
+    },
+    {
+      "bytes": 162,
+      "equal": true,
+      "item": "redundancyH4",
+      "sha256New": "67a6e539c673bb1d9e31021b8847de7880aca4cd331075163374808b89a90384",
+      "sha256Old": "67a6e539c673bb1d9e31021b8847de7880aca4cd331075163374808b89a90384"
+    },
+    {
+      "bytes": 38,
+      "equal": true,
+      "item": "skippedSteps",
+      "sha256New": "b5d73b59f594bd62a721876b71892f92c9e978b2d3642b268bd7ad2333d5ccbb",
+      "sha256Old": "b5d73b59f594bd62a721876b71892f92c9e978b2d3642b268bd7ad2333d5ccbb"
+    },
+    {
+      "bytes": 4919697,
+      "equal": true,
+      "item": "stepRecords",
+      "sha256New": "a83060fdefcc315158add0641ce92608bb28a2e89a977f420df3117af44c3be4",
+      "sha256Old": "a83060fdefcc315158add0641ce92608bb28a2e89a977f420df3117af44c3be4"
+    },
+    {
+      "bytes": 7035,
+      "equal": true,
+      "item": "stopStateRows",
+      "sha256New": "9554fb2e103273844bd8f1ef3a7f84cdd12b5726c12b53d457750fcaebe90431",
+      "sha256Old": "9554fb2e103273844bd8f1ef3a7f84cdd12b5726c12b53d457750fcaebe90431"
+    },
+    {
+      "bytes": 99,
+      "equal": true,
+      "item": "strikeDistance",
+      "sha256New": "664a6a132b441cdfc3b0bdd6b5670d1b728bbc2f04fd89bc2f8b874061d3bf56",
+      "sha256Old": "664a6a132b441cdfc3b0bdd6b5670d1b728bbc2f04fd89bc2f8b874061d3bf56"
+    },
+    {
+      "bytes": 528,
+      "equal": true,
+      "item": "terciles",
+      "sha256New": "e38b8ba62d86e97e6d95d82b372b53549fcb015fa488000061025157622cd500",
+      "sha256Old": "e38b8ba62d86e97e6d95d82b372b53549fcb015fa488000061025157622cd500"
+    },
+    {
+      "bytes": 7658,
+      "equal": true,
+      "item": "twoSided",
+      "sha256New": "c9babd82a647ca320318ec7069303e5dd6b36b4ffb51e5cd94ce918e18ee6586",
+      "sha256Old": "c9babd82a647ca320318ec7069303e5dd6b36b4ffb51e5cd94ce918e18ee6586"
+    }
+  ],
+  "input": {
+    "name": "coverage-input-e096ea0.json",
+    "sha256": "7596a84bf692aa1b145f171d85169d65af656684d62a85e239f616752aa3c210"
+  },
+  "latestDateRead": "2026-11-24",
+  "markdown": {
+    "equal": true,
+    "from": "## 1. Opening range",
+    "sha256New": "2a2e91dddc9e36ec646f8ab080aa03563fba77fdac233a668c4800d167313931",
+    "sha256Old": "2a2e91dddc9e36ec646f8ab080aa03563fba77fdac233a668c4800d167313931"
+  },
+  "negativeControls": [
+    {
+      "detected": true,
+      "planted": "events 2026-04-06[0].usable + 5"
+    },
+    {
+      "detected": true,
+      "planted": "matchedSetsH1 items[0] one control removed"
+    }
+  ],
+  "rawFiles": {
+    "files": 148,
+    "overall": "90076494fa782c314d26a226cb68443f344929e21af3e08f13fa78422fefdbb2"
+  },
+  "reports": [
+    {
+      "allowed": false,
+      "equal": true,
+      "key": "atStops"
+    },
+    {
+      "allowed": true,
+      "equal": false,
+      "key": "code"
+    },
+    {
+      "allowed": false,
+      "equal": true,
+      "key": "entryCoverage"
+    },
+    {
+      "allowed": false,
+      "equal": true,
+      "key": "eventCoverage"
+    },
+    {
+      "allowed": false,
+      "equal": true,
+      "key": "inputs"
+    },
+    {
+      "allowed": false,
+      "equal": true,
+      "key": "matching"
+    },
+    {
+      "allowed": false,
+      "equal": true,
+      "key": "medians"
+    },
+    {
+      "allowed": false,
+      "equal": true,
+      "key": "observations"
+    },
+    {
+      "allowed": false,
+      "equal": true,
+      "key": "positionMonitoring"
+    },
+    {
+      "allowed": true,
+      "equal": false,
+      "key": "provenance"
+    },
+    {
+      "allowed": true,
+      "equal": false,
+      "key": "provenanceRecord"
+    },
+    {
+      "allowed": false,
+      "equal": true,
+      "key": "rangeCoverage"
+    },
+    {
+      "allowed": false,
+      "equal": true,
+      "key": "rawFiles"
+    },
+    {
+      "allowed": false,
+      "equal": true,
+      "key": "readDates"
+    },
+    {
+      "allowed": false,
+      "equal": true,
+      "key": "readGuard"
+    },
+    {
+      "allowed": false,
+      "equal": true,
+      "key": "secondReplay"
+    },
+    {
+      "allowed": false,
+      "equal": true,
+      "key": "skippedSteps"
+    },
+    {
+      "allowed": false,
+      "equal": true,
+      "key": "strikeDistance"
+    },
+    {
+      "allowed": false,
+      "equal": true,
+      "key": "terciles"
+    }
+  ],
+  "sizes": {
+    "new": {
+      "controlsH1": 704,
+      "controlsH2": 596,
+      "controlsH3": 106,
+      "controlsH4": 716,
+      "days": 148,
+      "entries": 111,
+      "events": 2032,
+      "matchedSetsH1": 72,
+      "matchedSetsH2": 56,
+      "matchedSetsH3": 26,
+      "matchedSetsH4": 71,
+      "observations": 15940,
+      "stepRecords": 10658,
+      "stops": 34,
+      "usableDays": 146
+    },
+    "old": {
+      "controlsH1": 704,
+      "controlsH2": 596,
+      "controlsH3": 106,
+      "controlsH4": 716,
+      "days": 148,
+      "entries": 111,
+      "events": 2032,
+      "matchedSetsH1": 72,
+      "matchedSetsH2": 56,
+      "matchedSetsH3": 26,
+      "matchedSetsH4": 71,
+      "observations": 15940,
+      "stepRecords": 10658,
+      "stops": 34,
+      "usableDays": 146
+    }
+  },
+  "verdict": "IDENTICAL"
+}
