@@ -1,0 +1,7 @@
+# MR017 entry-only archive boundary
+
+The MR016 feature and MR015 ordered-history inputs were authenticated against their frozen manifests. The selector reconciles each timestamp with the last seven nominal five-minute candles and checks that all observations are available at the decision timestamp. The exact MR016 Put adverse sign, complete-history flag and entry spot are reproduced. The full schedule contains 148 dates, 3,552 decisions and 21,312 original Policy D candidate identities. Histories are available on 3,327 decisions.
+
+The MR006-S01 files are mixed compressed JSON. The entry reader authenticates the compressed blobs and projects narrowly selected original-clock quote scalars. It structurally skips outcome, exit, assessment, path and opportunity values without loading them into the selector. The causal tapes carry market signals, projections, chronological attempts, selected candidate identities and known no-admission dates. Exit-event decoding and opportunity-label access occur in a separate entry point guarded by committed file and artifact fingerprints.
+
+The [admission receipt](admission-freeze.json) attests the original `20261205T231805Z-a50ec8acab` and independent reproduction `20261205T232136Z-07cf5b648b`. All five files reproduced byte for byte. Stage A/B code and archive lineage hashes are in the run manifest. Execution remains within the registered 148 dates and uses the frozen signal, no-retry-inside-episode rule and one-admission cap. The stage-freeze commit precedes payoff computation.

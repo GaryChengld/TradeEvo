@@ -1,0 +1,14 @@
+{
+  "stage": "causal_admissions",
+  "run_id": "20261205T231805Z-a50ec8acab",
+  "reproduction_run_id": "20261205T232136Z-07cf5b648b",
+  "manifest_sha256": "fa80e34a3d0f46ecfcceda3e09fddde83f9aa2bd90459a84c8437e059c702934",
+  "outputs_sha256": {
+    "daily-entry-counts.json": "2dad47448b03285122dd8c793a61ab309a6e8566213d997243bc49f877ccf78d",
+    "feature-clock-support.json": "75341a933fc03922eccbd4c3ad852e19b9f742c97f06c07b777cb8d5c511a068",
+    "market-signals.jsonl.gz": "dea98a942c11c93237e2b69d6e016686287d0522a2136d7586fbd8ed78f6739e",
+    "entry-quotes.jsonl.gz": "793879e3ae9c1e8da14b6e8aebb403e3b3d9e4c82133414df18fbbda113d8b32",
+    "book-admissions.jsonl.gz": "f14439f155610e605c4e05de84ff4a9b455c4120d35943b0759a3448038fb885"
+  },
+  "documents_sha256": {}
+}
