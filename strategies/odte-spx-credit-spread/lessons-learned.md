@@ -297,3 +297,25 @@ Short, durable lessons from the research. Each one names where it came from.
   / DEFERRED (Q3 not evaluated) and Phase 5 NO CANDIDATE. "Boundary Pressure Beyond Proximity" is recorded as a
   future hypothesis, not opened. No E022; v3 and the VWAP rule are unchanged. M016 Conditional Early Exit & Loss
   Progression is next, design only. M017–M019 stay in the backlog. (A029)
+- **Cutting losses is not enough; the cost on winners decides.** M016's C cut 1188.63 from the 22 stops it reached
+  and lowered the drawdown and the loss tail. It also exited 25 winners, which gave up 1782.62, so the net was −593.99.
+  Every exit at a loss turns a recovering winner into a loss. Measure loss reduction and profit sacrifice together,
+  per trade. This rejects the current exit definitions, not active risk management. (A030)
+- **An entry score is not automatically a holding monitor.** Held-side score < 5 held on 51 % of held steps. 54 of
+  the 74 trades that reached it recovered, and 39 of the 56 items lost at C's triggers were VWAP-side. The score may
+  track short-term price moves rather than a loss of the entry case. It both ended trades that would have won and
+  blocked useful exits: in two of v3's worst five, B fired but the score stayed at 5. This is not proof that every
+  entry condition is unfit for holding. (A030, M020)
+- **Two lenses on one price move are not two signals.** Every C trigger came with SPX moving toward the short strike,
+  and the lost items were mostly VWAP-side. The score's drop and the mark's rise may reflect the same move, and no
+  incremental value of using them together was shown. This is an association, not a cause. Check the overlap before
+  combining conditions. (A030)
+- **A 5-minute rule cannot reach a 5-minute loss.** The largest stops grew within one step, or within 10 minutes of
+  entry, before a two-rise confirmation could exist. In cell 0.6-1.0, 43 of 81 stops came at +5 minutes from the
+  pricing scale alone. State the reach of a rule before testing it, and read scale effects as pricing, not market.
+  (A030, M021)
+- **Research state after M016 (user, 2026-12-05):** A030 APPROVED; M016 CLOSED — NO ADVANTAGE / NO JOINT VALUE (A, B,
+  C NO ADVANTAGE); no candidate; the score and CLR thresholds, the worsening count, the historical-maximum condition,
+  the mark thresholds and the combinations are not retested; the code stays as a descriptive tool. M020 and M021 are
+  registered as backlog. M017 Late-session Risk Management is next, design only. v3, the A021/A022 protocol and the
+  seal are unchanged; M018 and M019 stay in the backlog. (A030)

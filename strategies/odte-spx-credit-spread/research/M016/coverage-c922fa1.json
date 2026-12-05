@@ -1,0 +1,1072 @@
+{
+  "code": {
+    "design": {
+      "path": "strategies/odte-spx-credit-spread/research/M016-conditional-early-exit.md",
+      "sha256": "707c4d82f0003c92cca12a3c5cd2104b2c9725a7c8f1e8863a8e6a87d4303cec"
+    },
+    "scripts": [
+      {
+        "path": "scripts/compare-entry-candidate.py",
+        "sha256": "beedd6f57198be550ecd2bd8c399a3298dc32e1d6ffdb9ec93cccd39cdb7ef0c"
+      },
+      {
+        "path": "scripts/d010-realized-volatility.py",
+        "sha256": "c58982bc9509c54c346d8668cc2d6bb4b8fb76b01bd6554a92c9bc1124a4e448"
+      },
+      {
+        "path": "scripts/d012-replacement-diagnostics.py",
+        "sha256": "67e0532c4733cbf88f73c7bfa0d1668686c40eb848ddf58ef15cb0a07b67d70a"
+      },
+      {
+        "path": "scripts/e003-rule-ablation.py",
+        "sha256": "9d8cb53a9271378bb3585d1d2bd436eaa2c77dcc6d0f4c8ae918b11db74e5e29"
+      },
+      {
+        "path": "scripts/e009-entry-persistence.py",
+        "sha256": "8149a29407eeb9e0555c321495a4544fcaa4606913249a3d449ca5b3a1403497"
+      },
+      {
+        "path": "scripts/e015-cross-divergence.py",
+        "sha256": "f2ed7de26b4136bf36edb62f2082e8f9171bd1854f97921d14c241239c498229"
+      },
+      {
+        "path": "scripts/e021-coverage.py",
+        "sha256": "de0d1ad667d172bf577da146a4bb947293e14bf1363febbd926032cd7b874d56"
+      },
+      {
+        "path": "scripts/m011-exploration.py",
+        "sha256": "ec3abfd78984a3f5d7a5508ac4a16e4e81efaa58a1800e20ac13d55d604bd1f8"
+      },
+      {
+        "path": "scripts/m011-v3-diagnosis.py",
+        "sha256": "d32bb3a03ab6e9c69c174fb1b475e8d670b31d84eef64cc470e2dddaca8a0955"
+      },
+      {
+        "path": "scripts/m012-structure.py",
+        "sha256": "c88571c41d017c77692c9a74625d75283aa1a347495e2d639545cde398c4ecf3"
+      },
+      {
+        "path": "scripts/m015-or-boundary.py",
+        "sha256": "c4e1c64edbca7a177c234658ec574124ed164d65f28fbfcbe668d6e4473fcd31"
+      },
+      {
+        "path": "scripts/m016-conditional-early-exit.py",
+        "sha256": "1581a903a6000490a7ed77b7e6c433aa9b4bb7086b1fa85d769d45587bb18986"
+      }
+    ]
+  },
+  "coverage": {
+    "0.6-0.6": {
+      "brokenToward": {
+        "firstStateAvailable": {
+          "0-9": 111
+        },
+        "heldStepsWithState": 1888,
+        "tradesWithBrokenToward": 29,
+        "vsFirstThesisInvalidated": {
+          "after": 17,
+          "before": 5,
+          "no firstThesisInvalidated": 2,
+          "same": 5
+        },
+        "vsFirstWorseningLoss": {
+          "after": 10,
+          "before": 8,
+          "no firstWorseningLoss": 4,
+          "same": 7
+        }
+      },
+      "consistency": [],
+      "data": {
+        "heldSteps": 1888,
+        "heldStepsBefore1545": 1888,
+        "invalidatedSteps": 935,
+        "invalidatedTrades": 76,
+        "markSources": {
+          "probe": 72,
+          "trace": 1816
+        },
+        "noMarkReasons": {},
+        "orStateAvailable": 1888,
+        "pathDirection": {
+          "AWAY": 853,
+          "TOWARD": 925,
+          "UNCHANGED": 3,
+          "UNKNOWN": 107
+        },
+        "spxAvailable": 1888,
+        "thesis": {
+          "HOLDS": 952,
+          "INVALIDATED": 935,
+          "UNKNOWN": 1
+        },
+        "thesisUnknownBlocked": 0,
+        "traceFactsBefore1545": {
+          "add": 1887,
+          "callWall": 1888,
+          "vix": 1888
+        },
+        "traceStepsBefore1545": 1888,
+        "unknownSources": {
+          "call-add-weak: RULE_UNKNOWN_IN_TRACE (add not VALID)": 1
+        },
+        "validMarks": 1888,
+        "worseningSteps": 108,
+        "worseningTrades": 55
+      },
+      "signals": {
+        "A": {
+          "byPeriod": {
+            "development": 48,
+            "reference": 25
+          },
+          "bySide": {
+            "CALL": 34,
+            "PUT": 39
+          },
+          "byV3Exit": {
+            "STOP_LOSS": 29,
+            "TAKE_PROFIT": 44
+          },
+          "conditionNeverBeforeExit": 33,
+          "earliestTrigger": "10:05",
+          "minutesAfterEntry": {
+            "0-9": 28,
+            "10-14": 11,
+            "120-239": 1,
+            "15-29": 15,
+            "30-59": 12,
+            "60-119": 6
+          },
+          "minutesBeforeV3Exit": {
+            "0-9": 2,
+            "10-14": 4,
+            "120-239": 20,
+            "15-29": 11,
+            "30-59": 13,
+            "60-119": 21,
+            ">=240": 2
+          },
+          "sameStepAsV3ExitOnly": 5,
+          "trades": 73,
+          "triggerClockHour": {
+            "10": 55,
+            "11": 9,
+            "12": 5,
+            "13": 3,
+            "15": 1
+          },
+          "triggerSteps": 622
+        },
+        "B": {
+          "byPeriod": {
+            "development": 37,
+            "reference": 18
+          },
+          "bySide": {
+            "CALL": 27,
+            "PUT": 28
+          },
+          "byV3Exit": {
+            "STOP_LOSS": 28,
+            "TAKE_PROFIT": 27
+          },
+          "conditionNeverBeforeExit": 51,
+          "earliestTrigger": "10:10",
+          "minutesAfterEntry": {
+            "10-14": 16,
+            "120-239": 2,
+            "15-29": 20,
+            "30-59": 10,
+            "60-119": 7
+          },
+          "minutesBeforeV3Exit": {
+            "0-9": 6,
+            "10-14": 3,
+            "120-239": 15,
+            "15-29": 7,
+            "30-59": 8,
+            "60-119": 15,
+            ">=240": 1
+          },
+          "sameStepAsV3ExitOnly": 5,
+          "trades": 55,
+          "triggerClockHour": {
+            "10": 38,
+            "11": 10,
+            "12": 4,
+            "13": 2,
+            "15": 1
+          },
+          "triggerSteps": 108
+        },
+        "C": {
+          "byPeriod": {
+            "development": 30,
+            "reference": 17
+          },
+          "bySide": {
+            "CALL": 24,
+            "PUT": 23
+          },
+          "byV3Exit": {
+            "STOP_LOSS": 24,
+            "TAKE_PROFIT": 23
+          },
+          "conditionNeverBeforeExit": 57,
+          "earliestTrigger": "10:10",
+          "minutesAfterEntry": {
+            "10-14": 13,
+            "120-239": 3,
+            "15-29": 15,
+            "30-59": 9,
+            "60-119": 7
+          },
+          "minutesBeforeV3Exit": {
+            "0-9": 5,
+            "10-14": 3,
+            "120-239": 11,
+            "15-29": 7,
+            "30-59": 8,
+            "60-119": 12,
+            ">=240": 1
+          },
+          "sameStepAsV3ExitOnly": 7,
+          "trades": 47,
+          "triggerClockHour": {
+            "10": 31,
+            "11": 8,
+            "12": 5,
+            "13": 2,
+            "15": 1
+          },
+          "triggerSteps": 89
+        }
+      },
+      "stopTiming": {
+        "at10": 3,
+        "at5": 4,
+        "cStrictlyBeforeStop": 24,
+        "firstWorseningAtStop": 5,
+        "noWorseningBeforeOrAtStop": 5,
+        "stops": 38,
+        "worseningBeforeStop": 28
+      },
+      "trades": 111
+    },
+    "0.6-1.0": {
+      "brokenToward": {
+        "firstStateAvailable": {
+          "0-9": 111
+        },
+        "heldStepsWithState": 760,
+        "tradesWithBrokenToward": 4,
+        "vsFirstThesisInvalidated": {
+          "after": 2,
+          "no firstThesisInvalidated": 1,
+          "same": 1
+        },
+        "vsFirstWorseningLoss": {
+          "no firstWorseningLoss": 4
+        }
+      },
+      "consistency": [],
+      "data": {
+        "heldSteps": 760,
+        "heldStepsBefore1545": 760,
+        "invalidatedSteps": 185,
+        "invalidatedTrades": 34,
+        "markSources": {
+          "probe": 137,
+          "trace": 623
+        },
+        "noMarkReasons": {},
+        "orStateAvailable": 760,
+        "pathDirection": {
+          "AWAY": 369,
+          "TOWARD": 323,
+          "UNKNOWN": 68
+        },
+        "spxAvailable": 760,
+        "thesis": {
+          "HOLDS": 574,
+          "INVALIDATED": 185,
+          "UNKNOWN": 1
+        },
+        "thesisUnknownBlocked": 1,
+        "traceFactsBefore1545": {
+          "add": 759,
+          "callWall": 760,
+          "vix": 760
+        },
+        "traceStepsBefore1545": 760,
+        "unknownSources": {
+          "call-add-weak: RULE_UNKNOWN_IN_TRACE (add not VALID)": 1
+        },
+        "validMarks": 760,
+        "worseningSteps": 6,
+        "worseningTrades": 6
+      },
+      "signals": {
+        "A": {
+          "byPeriod": {
+            "development": 17,
+            "reference": 13
+          },
+          "bySide": {
+            "CALL": 16,
+            "PUT": 14
+          },
+          "byV3Exit": {
+            "STOP_LOSS": 23,
+            "TAKE_PROFIT": 7
+          },
+          "conditionNeverBeforeExit": 53,
+          "earliestTrigger": "10:05",
+          "minutesAfterEntry": {
+            "0-9": 11,
+            "10-14": 4,
+            "15-29": 3,
+            "30-59": 7,
+            "60-119": 5
+          },
+          "minutesBeforeV3Exit": {
+            "0-9": 6,
+            "10-14": 8,
+            "120-239": 3,
+            "15-29": 4,
+            "30-59": 3,
+            "60-119": 6
+          },
+          "sameStepAsV3ExitOnly": 28,
+          "trades": 30,
+          "triggerClockHour": {
+            "10": 22,
+            "11": 5,
+            "12": 2,
+            "13": 1
+          },
+          "triggerSteps": 133
+        },
+        "B": {
+          "byPeriod": {
+            "development": 3,
+            "reference": 3
+          },
+          "bySide": {
+            "CALL": 3,
+            "PUT": 3
+          },
+          "byV3Exit": {
+            "STOP_LOSS": 6
+          },
+          "conditionNeverBeforeExit": 88,
+          "earliestTrigger": "10:15",
+          "minutesAfterEntry": {
+            "15-29": 2,
+            "30-59": 3,
+            "60-119": 1
+          },
+          "minutesBeforeV3Exit": {
+            "0-9": 4,
+            "10-14": 1,
+            "30-59": 1
+          },
+          "sameStepAsV3ExitOnly": 17,
+          "trades": 6,
+          "triggerClockHour": {
+            "10": 5,
+            "11": 1
+          },
+          "triggerSteps": 6
+        },
+        "C": {
+          "byPeriod": {
+            "development": 3,
+            "reference": 1
+          },
+          "bySide": {
+            "CALL": 2,
+            "PUT": 2
+          },
+          "byV3Exit": {
+            "STOP_LOSS": 4
+          },
+          "conditionNeverBeforeExit": 90,
+          "earliestTrigger": "10:30",
+          "minutesAfterEntry": {
+            "30-59": 3,
+            "60-119": 1
+          },
+          "minutesBeforeV3Exit": {
+            "0-9": 3,
+            "10-14": 1
+          },
+          "sameStepAsV3ExitOnly": 17,
+          "trades": 4,
+          "triggerClockHour": {
+            "10": 3,
+            "11": 1
+          },
+          "triggerSteps": 4
+        }
+      },
+      "stopTiming": {
+        "at10": 9,
+        "at5": 43,
+        "cStrictlyBeforeStop": 4,
+        "firstWorseningAtStop": 17,
+        "noWorseningBeforeOrAtStop": 58,
+        "stops": 81,
+        "worseningBeforeStop": 6
+      },
+      "trades": 111
+    },
+    "1-1": {
+      "brokenToward": {
+        "firstStateAvailable": {
+          "0-9": 111
+        },
+        "heldStepsWithState": 1843,
+        "tradesWithBrokenToward": 29,
+        "vsFirstThesisInvalidated": {
+          "after": 17,
+          "before": 5,
+          "no firstThesisInvalidated": 2,
+          "same": 5
+        },
+        "vsFirstWorseningLoss": {
+          "after": 10,
+          "before": 7,
+          "no firstWorseningLoss": 4,
+          "same": 8
+        }
+      },
+      "consistency": [],
+      "data": {
+        "heldSteps": 1843,
+        "heldStepsBefore1545": 1843,
+        "invalidatedSteps": 940,
+        "invalidatedTrades": 74,
+        "markSources": {
+          "trace": 1843
+        },
+        "noMarkReasons": {},
+        "orStateAvailable": 1843,
+        "pathDirection": {
+          "AWAY": 841,
+          "TOWARD": 892,
+          "UNCHANGED": 3,
+          "UNKNOWN": 107
+        },
+        "spxAvailable": 1843,
+        "thesis": {
+          "HOLDS": 902,
+          "INVALIDATED": 940,
+          "UNKNOWN": 1
+        },
+        "thesisUnknownBlocked": 0,
+        "traceFactsBefore1545": {
+          "add": 1842,
+          "callWall": 1843,
+          "vix": 1843
+        },
+        "traceStepsBefore1545": 1843,
+        "unknownSources": {
+          "call-add-weak: RULE_UNKNOWN_IN_TRACE (add not VALID)": 1
+        },
+        "validMarks": 1843,
+        "worseningSteps": 109,
+        "worseningTrades": 55
+      },
+      "signals": {
+        "A": {
+          "byPeriod": {
+            "development": 47,
+            "reference": 23
+          },
+          "bySide": {
+            "CALL": 32,
+            "PUT": 38
+          },
+          "byV3Exit": {
+            "STOP_LOSS": 25,
+            "TAKE_PROFIT": 45
+          },
+          "conditionNeverBeforeExit": 36,
+          "earliestTrigger": "10:05",
+          "minutesAfterEntry": {
+            "0-9": 28,
+            "10-14": 10,
+            "15-29": 14,
+            "30-59": 10,
+            "60-119": 8
+          },
+          "minutesBeforeV3Exit": {
+            "0-9": 2,
+            "10-14": 5,
+            "120-239": 20,
+            "15-29": 9,
+            "30-59": 13,
+            "60-119": 20,
+            ">=240": 1
+          },
+          "sameStepAsV3ExitOnly": 5,
+          "trades": 70,
+          "triggerClockHour": {
+            "10": 51,
+            "11": 11,
+            "12": 4,
+            "13": 3,
+            "15": 1
+          },
+          "triggerSteps": 563
+        },
+        "B": {
+          "byPeriod": {
+            "development": 37,
+            "reference": 18
+          },
+          "bySide": {
+            "CALL": 27,
+            "PUT": 28
+          },
+          "byV3Exit": {
+            "STOP_LOSS": 25,
+            "TAKE_PROFIT": 30
+          },
+          "conditionNeverBeforeExit": 52,
+          "earliestTrigger": "10:10",
+          "minutesAfterEntry": {
+            "10-14": 17,
+            "120-239": 1,
+            "15-29": 20,
+            "30-59": 10,
+            "60-119": 7
+          },
+          "minutesBeforeV3Exit": {
+            "0-9": 7,
+            "10-14": 3,
+            "120-239": 16,
+            "15-29": 6,
+            "30-59": 8,
+            "60-119": 14,
+            ">=240": 1
+          },
+          "sameStepAsV3ExitOnly": 4,
+          "trades": 55,
+          "triggerClockHour": {
+            "10": 39,
+            "11": 10,
+            "12": 3,
+            "13": 2,
+            "15": 1
+          },
+          "triggerSteps": 109
+        },
+        "C": {
+          "byPeriod": {
+            "development": 30,
+            "reference": 17
+          },
+          "bySide": {
+            "CALL": 24,
+            "PUT": 23
+          },
+          "byV3Exit": {
+            "STOP_LOSS": 22,
+            "TAKE_PROFIT": 25
+          },
+          "conditionNeverBeforeExit": 59,
+          "earliestTrigger": "10:10",
+          "minutesAfterEntry": {
+            "10-14": 14,
+            "120-239": 2,
+            "15-29": 15,
+            "30-59": 9,
+            "60-119": 7
+          },
+          "minutesBeforeV3Exit": {
+            "0-9": 6,
+            "10-14": 3,
+            "120-239": 12,
+            "15-29": 6,
+            "30-59": 8,
+            "60-119": 11,
+            ">=240": 1
+          },
+          "sameStepAsV3ExitOnly": 5,
+          "trades": 47,
+          "triggerClockHour": {
+            "10": 32,
+            "11": 8,
+            "12": 4,
+            "13": 2,
+            "15": 1
+          },
+          "triggerSteps": 90
+        }
+      },
+      "stopTiming": {
+        "at10": 2,
+        "at5": 4,
+        "cStrictlyBeforeStop": 22,
+        "firstWorseningAtStop": 4,
+        "noWorseningBeforeOrAtStop": 5,
+        "stops": 34,
+        "worseningBeforeStop": 25
+      },
+      "trades": 111
+    },
+    "1.0-0.6": {
+      "brokenToward": {
+        "firstStateAvailable": {
+          "0-9": 111
+        },
+        "heldStepsWithState": 1724,
+        "tradesWithBrokenToward": 38,
+        "vsFirstThesisInvalidated": {
+          "after": 24,
+          "before": 4,
+          "no firstThesisInvalidated": 3,
+          "same": 7
+        },
+        "vsFirstWorseningLoss": {
+          "after": 10,
+          "before": 9,
+          "no firstWorseningLoss": 12,
+          "same": 7
+        }
+      },
+      "consistency": [],
+      "data": {
+        "heldSteps": 1724,
+        "heldStepsBefore1545": 1724,
+        "invalidatedSteps": 1027,
+        "invalidatedTrades": 74,
+        "markSources": {
+          "probe": 347,
+          "trace": 1377
+        },
+        "noMarkReasons": {},
+        "orStateAvailable": 1724,
+        "pathDirection": {
+          "AWAY": 745,
+          "TOWARD": 866,
+          "UNCHANGED": 3,
+          "UNKNOWN": 110
+        },
+        "spxAvailable": 1724,
+        "thesis": {
+          "HOLDS": 696,
+          "INVALIDATED": 1027,
+          "UNKNOWN": 1
+        },
+        "thesisUnknownBlocked": 0,
+        "traceFactsBefore1545": {
+          "add": 1723,
+          "callWall": 1724,
+          "vix": 1724
+        },
+        "traceStepsBefore1545": 1724,
+        "unknownSources": {
+          "call-add-weak: RULE_UNKNOWN_IN_TRACE (add not VALID)": 1
+        },
+        "validMarks": 1724,
+        "worseningSteps": 147,
+        "worseningTrades": 55
+      },
+      "signals": {
+        "A": {
+          "byPeriod": {
+            "development": 28,
+            "reference": 9
+          },
+          "bySide": {
+            "CALL": 15,
+            "PUT": 22
+          },
+          "byV3Exit": {
+            "STOP_LOSS": 15,
+            "TAKE_PROFIT": 22
+          },
+          "conditionNeverBeforeExit": 72,
+          "earliestTrigger": "10:05",
+          "minutesAfterEntry": {
+            "0-9": 3,
+            "10-14": 7,
+            "120-239": 2,
+            "15-29": 12,
+            "30-59": 8,
+            "60-119": 5
+          },
+          "minutesBeforeV3Exit": {
+            "0-9": 2,
+            "10-14": 2,
+            "120-239": 13,
+            "15-29": 4,
+            "30-59": 2,
+            "60-119": 14
+          },
+          "sameStepAsV3ExitOnly": 2,
+          "trades": 37,
+          "triggerClockHour": {
+            "10": 23,
+            "11": 7,
+            "12": 4,
+            "13": 3
+          },
+          "triggerSteps": 258
+        },
+        "B": {
+          "byPeriod": {
+            "development": 30,
+            "reference": 8
+          },
+          "bySide": {
+            "CALL": 16,
+            "PUT": 22
+          },
+          "byV3Exit": {
+            "STOP_LOSS": 16,
+            "TAKE_PROFIT": 22
+          },
+          "conditionNeverBeforeExit": 72,
+          "earliestTrigger": "10:10",
+          "minutesAfterEntry": {
+            "10-14": 9,
+            "120-239": 2,
+            "15-29": 14,
+            "30-59": 6,
+            "60-119": 7
+          },
+          "minutesBeforeV3Exit": {
+            "0-9": 2,
+            "10-14": 1,
+            "120-239": 13,
+            "15-29": 6,
+            "30-59": 3,
+            "60-119": 13
+          },
+          "sameStepAsV3ExitOnly": 1,
+          "trades": 38,
+          "triggerClockHour": {
+            "10": 22,
+            "11": 10,
+            "12": 3,
+            "13": 3
+          },
+          "triggerSteps": 100
+        },
+        "C": {
+          "byPeriod": {
+            "development": 25,
+            "reference": 7
+          },
+          "bySide": {
+            "CALL": 13,
+            "PUT": 19
+          },
+          "byV3Exit": {
+            "STOP_LOSS": 13,
+            "TAKE_PROFIT": 19
+          },
+          "conditionNeverBeforeExit": 77,
+          "earliestTrigger": "10:10",
+          "minutesAfterEntry": {
+            "10-14": 7,
+            "120-239": 2,
+            "15-29": 11,
+            "30-59": 6,
+            "60-119": 6
+          },
+          "minutesBeforeV3Exit": {
+            "0-9": 1,
+            "10-14": 1,
+            "120-239": 11,
+            "15-29": 5,
+            "30-59": 3,
+            "60-119": 11
+          },
+          "sameStepAsV3ExitOnly": 2,
+          "trades": 32,
+          "triggerClockHour": {
+            "10": 19,
+            "11": 8,
+            "12": 2,
+            "13": 3
+          },
+          "triggerSteps": 88
+        }
+      },
+      "stopTiming": {
+        "at10": 1,
+        "at5": 1,
+        "cStrictlyBeforeStop": 13,
+        "firstWorseningAtStop": 1,
+        "noWorseningBeforeOrAtStop": 2,
+        "stops": 19,
+        "worseningBeforeStop": 16
+      },
+      "trades": 111
+    },
+    "overlap": {
+      "A": {
+        "allCells": 9,
+        "anyCell": 80
+      },
+      "B": {
+        "allCells": 2,
+        "anyCell": 61
+      },
+      "C": {
+        "allCells": 1,
+        "anyCell": 53
+      }
+    }
+  },
+  "provenance": {
+    "autocrlf": "false",
+    "clean": true,
+    "commit": "c922fa121c91252735901bf1742008054543e4fa",
+    "ok": true
+  },
+  "provenanceRecord": {
+    "autocrlf": "false",
+    "clean": true,
+    "commit": "c922fa121c91252735901bf1742008054543e4fa",
+    "design": {
+      "path": "strategies/odte-spx-credit-spread/research/M016-conditional-early-exit.md",
+      "sha256": "707c4d82f0003c92cca12a3c5cd2104b2c9725a7c8f1e8863a8e6a87d4303cec"
+    },
+    "environment": {
+      "numpy": "1.26.4",
+      "python": "3.12.10"
+    },
+    "inputs": {
+      "configs": {
+        "0.6-0.6": {
+          "path": "strategies/odte-spx-credit-spread/experiments/E004/a0.6-b0.6.json",
+          "sha256": "3acfa61f636d8350021bdc6883af2576de03c9198c39f7a04681647878631dc9"
+        },
+        "0.6-1.0": {
+          "path": "strategies/odte-spx-credit-spread/experiments/E004/a0.6-b1.0.json",
+          "sha256": "18827cdba4abddd13d4a2ae5613ff53def09d227279130c37f7551b26dc379f9"
+        },
+        "1-1": {
+          "path": "strategies/odte-spx-credit-spread/odte-spx-credit-spread.json",
+          "sha256": "7051c9138fa8a87f53f978f3d652955119a27beb86c06ea6c5792362a40e6913"
+        },
+        "1.0-0.6": {
+          "path": "strategies/odte-spx-credit-spread/experiments/E004/a1.0-b0.6.json",
+          "sha256": "e3696ee9ed3590ad731968d268dcca401c594476b8967a8e93e8b8335b386518"
+        }
+      },
+      "pricingConfig": {
+        "path": "config/pricing-models.json",
+        "sha256": "932458277ec0ab178bdc57680235cbc46d5dcce2e34372d643bf443cfe3815ce"
+      },
+      "runs": {
+        "0.6-0.6": {
+          "runId": "20261204-011406-c748fa3a",
+          "sha256": "e8da665d9fd8610f838971e25f3a4f974123783d10d4eb1b6d97ce3f0ce4b131"
+        },
+        "0.6-1.0": {
+          "runId": "20261204-011415-c2146c24",
+          "sha256": "6c394e385560a21c078b3e2f6f3c300d2709c0b0e9e36c5b5a430e1c7600965a"
+        },
+        "1-1": {
+          "runId": "20261204-011356-60461730",
+          "sha256": "55c1a97a4464a612076a897fdfd58d132f2cf7ca4fadd2115aaa4da7515a3b60"
+        },
+        "1.0-0.6": {
+          "runId": "20261204-011423-543ac7b8",
+          "sha256": "a06591edb34b7e68c2cfe8e9a461ade189de9603c944df33639ec5f1a5970916"
+        }
+      }
+    },
+    "jar": {
+      "sha256": "45e6d830beb785552f51a7fcde774c42ac396919aeab4ef58704afbdac065751"
+    },
+    "parity": {
+      "sha256": "b8db7c107aca95647011bff4c85ce5a9da87ac1fa8b102b8835b5b058f520e0e"
+    },
+    "pricingHash": "c702a02074f5fe34c8935260227460c766e2c596f58542fb9423517c3463fed8",
+    "probe": {
+      "requests": {
+        "path": "C:\\Users\\Gary\\AppData\\Local\\Temp\\claude\\d95134acef11d317\\3725793c-cf47-4af4-bcaf-ed79a19697e2\\scratchpad\\m016-out\\m016-probe-requests.json",
+        "sha256": "97b1e5f4322266356f19b30e7e96720dc0a4cb97f9b7f18271a9a82b48a17bab"
+      },
+      "results": {
+        "path": "C:\\Users\\Gary\\AppData\\Local\\Temp\\claude\\d95134acef11d317\\3725793c-cf47-4af4-bcaf-ed79a19697e2\\scratchpad\\m016-out\\m016-probe-results.json",
+        "sha256": "05c34ffcf249f20ba40711d6674ef16f4799dc99db901f5f1073904bf301d40a"
+      }
+    },
+    "rawData": {
+      "files": {
+        "2026-04-09": "4f9101b424cc9b8ec8b33f9a454c53a79948798aff71aa8b8ce4c56a8fd5f9b2",
+        "2026-04-13": "f97dc69e440c9cb8f4dc429e233fab89169a1ac1c6cc787d109bc8bb6e9a7f1d",
+        "2026-04-15": "a8dadc252534ed4acca8472340ee55fadfc78d3af7f7331a9e2fc684536477d9",
+        "2026-04-16": "b8be9de7cad503dfad5ed74315caa56195878e6256ecba0a1412128ead2b5bfe",
+        "2026-04-20": "e37e2df863cbc30c8efa61edd9ffec4095132a6eeb9b51f48a83c42af4b547f1",
+        "2026-04-22": "180f4d5719c4126aecb96a5f53316e9741195659b8ba2077b61bf2a0fe5d3560",
+        "2026-04-23": "f6ca90dc1b6653f778011f93caa19db160b8ab84823a5cf9818b6241785acade",
+        "2026-04-27": "c92ce3733ed09efc581d4b2e0e36a65c1ec5c2f077b1626c267c4421248ec3e3",
+        "2026-04-29": "ce27a61ea03ed9323b9332c100e65b6509a53311c3d8acc0b2f96d67680763b2",
+        "2026-05-01": "da2a5647d06e7eda694bb83382a4fdfbe28aac72e988a1cfdf0fef462adc549b",
+        "2026-05-04": "cdda844be52c505ce4275014f13de75180395c39563866c0c6b5b2979291a56a",
+        "2026-05-06": "b9b63909239d31b345d8a0c1ae621f67c886a52b0dfb968b93218dde90548b58",
+        "2026-05-07": "d5a478c1547f1d389e40636de3b55192f21d29ddc9f5c86f665552227233b4b8",
+        "2026-05-11": "e8f2fca1972d88e5d9247b8c0051339f4f1ad79d55fd794fbe1cc2e99169f8f0",
+        "2026-05-13": "65e1160927350da42cbb1e21a014373c4f456c8063bc2b6b4c19942ca0d4c1f8",
+        "2026-05-14": "fb501c26532dbfd28b4b2535361c2a9253e874a3fed597cc208f1ebafa503050",
+        "2026-05-18": "4aebabeee3e94f707ad69c1191693b720b0d462b55bd5d3ea342187d940a2013",
+        "2026-05-19": "399944d1bb8227f343f86dc01d72f36150bda83197b27287c6b77016651f8aed",
+        "2026-05-20": "675470dd043076d47f05e036023f54324e06c66c1a778c7bf91c2ce30cdde767",
+        "2026-05-21": "9c0fa53ce28102940c542af570a37ef27b6dd1a1c8f994718fef96203b20d790",
+        "2026-05-22": "f458d6472893fc4dace7bbfa6991c7ed40bbe31c1707bdcbbed721f4ebbf7529",
+        "2026-05-26": "0a5192aea79a3e0d795b2e997887c279c3d9cd348eba31a62eb978df71755080",
+        "2026-05-27": "b7ec9a7c39d27edba196c6c0fb5632daa6a127621aee03d372c6c76685a48347",
+        "2026-05-28": "e325633040f04045f9789c2b8c17f33e2d1e526aa5911dd53413382de093f54d",
+        "2026-06-01": "3f0ae28498ebd6a02019d01b23e3df682dd1400dfb60b1d0c7c994a8211fbc45",
+        "2026-06-02": "d86bd1f02be379856d8e61bb62e1f68fe3d8bc366a42e951533bce0c49abfa19",
+        "2026-06-03": "12fd67fac3a13a684f12135abd38738b1d169bd315f2d714a34c88654883edac",
+        "2026-06-04": "4e71daaffc8ea2cefaf4dcf278acca60b922c60573c14881c94ecd63b8fe3d85",
+        "2026-06-05": "51d7b9a1fe70a9cc5cf5b07dec819d09e620ce57123422d1563f3c7612356454",
+        "2026-06-09": "188ddf04e01ebf676e989f7ec43f6f239854a4dc7cdca05877af7425f57bd1e7",
+        "2026-06-10": "dde41622f55f783ddffc4108ea5dfa8296624d1246dc759cca916fbca4cdf4b4",
+        "2026-06-15": "785fb8155b43662acc148041b270dfed192368e86ed34dab2fce129f9dd834be",
+        "2026-06-16": "56f1a29b4926739752843059352862b8aaed11b51f130e9f732c88ece62eaaf8",
+        "2026-06-17": "da7ca06d0090cb648d8e3c24b8f03fdcaae3fbdc9b5f1d374e03a025ed114726",
+        "2026-06-22": "33be6663d5289305ac42537f0768108b97cecc98b3294c83d39d409c6364048d",
+        "2026-06-23": "4f44996501c4be7b47b3b489cd0083e6840f2e75457630e999ac3d7814340220",
+        "2026-06-26": "976dac21ea131935fdf07273a9bc866c0dd942475519dff0f8cacfd40cf42662",
+        "2026-06-29": "65fc0a281ef19f906b9ae1606f6df0ae0cde445dbde72e1ce43fd141f8f6810f",
+        "2026-06-30": "97a2e340427b77c18bcb451ae710f364f76eabc47fb30ddd918c71a57b333df5",
+        "2026-07-01": "b132d0af3c696120d046d84074a5effa11d94b26f7f1d4edf0e3d5a120b06c93",
+        "2026-07-02": "bc7406ce4f0a04b637c18f7fbed483803e10661ce2c544427a55a2f919084df9",
+        "2026-07-06": "7c65817b39f88273091ecdefcc551765e50ca8e0009808b8effe8597405af1f1",
+        "2026-07-07": "24a569f200e8552bccbe24d811f29dfc01b2b06ccf0b0cbcd364d3b3f20bf672",
+        "2026-07-08": "30a93137ac4165d70cef06eaf8d5ac36766873cd11c43c2b29504c63f8aa7095",
+        "2026-07-09": "d6cb413eef960986f90f24d865d62dbaca8de27181065107d5f04851dfe32230",
+        "2026-07-13": "6a359068ac3b529fc55782834e689f2d7239ba771fd9a3341b944c63d2080e8e",
+        "2026-07-15": "8479b133f388dfa7ffdbf43a864c7954064641f89256d0713516edb72d830d1e",
+        "2026-07-16": "9135968243103692f8916cf1a2bff54913890b1619e9f9aee9390780a5b85b13",
+        "2026-07-20": "34d0b5ddfa1be46772db06c81735a0e45baaad5e220d4c823485d1ee0b6d0001",
+        "2026-07-21": "c203d8ea91da15a835deb10fc55f768afebdd2adb265bb1c055fe8978595e31a",
+        "2026-07-23": "6908e3bf694eedb004b4fa99303420d55fbf7e4412ddde8f94dbf8dd713412f0",
+        "2026-07-24": "a754f7ad28ec7ea81b975279a7234f84cba4897db689f5d8d2bb5dc45cd66dc5",
+        "2026-07-28": "1ca4b81f4882d6f3b1b9736af21a825f44aa38530ecbc1998a2de6d4db794da4",
+        "2026-07-29": "4a0e913d714f59cfdbc2b59a06081e7187c56e17119c1b72e3e4f0c5aed33ea0",
+        "2026-08-03": "8baa5f676dc9491f7ab164abb26e6c4854f945634995a18d7356512c49af03b4",
+        "2026-08-04": "266d7b3673b2641bdaaf298f83fe5f5a53176f87c96897fb115b5928ee60b152",
+        "2026-08-05": "3f43dba89ae0d8d720a099b25b4872569372b94dd5ba6664c725def35e2bb653",
+        "2026-08-06": "a23a08d262048bd452db59dfbed07d07594eeb584727a6f927ecf48749f62a59",
+        "2026-08-07": "7efb740cd115aa1a49e94983152e3703e62e299df2d856d1af6040420fd572d2",
+        "2026-08-11": "a1442fcb3bd5913032619e662b6dea7bc15bebcec575d25dfacf1899ec2692ed",
+        "2026-08-12": "9ef3ee6f67103e166c9b249d5763aa6f543b26d0675182fc8ae3d9fd843fd2b5",
+        "2026-08-13": "43fd85a791c5897b386da772cc4a16d3e244dad1399388cacfb0e8c65a2439e8",
+        "2026-08-17": "e33193ef9b773d328bda07f9a5da211a15dd063f695dc484427bf591255d1ba3",
+        "2026-08-18": "975d8bbcfa5890349e4fb3681a2182c34b6a56564fb02ea21d826e73d3a2afcd",
+        "2026-08-24": "e1f9ccb5485e5b082cd3e88aea0885885122b1cdb352cfb2758b2e6b86a758d8",
+        "2026-08-25": "d0275397a7f3125582f19e3e05fc501321042bd5a0a49d6a7c423bf51538fd10",
+        "2026-08-26": "c0f1d6baf8930b40f3db100121feff92b5e5b08bdbe68fe6244afc23ceb67c8f",
+        "2026-08-28": "6a6af2d8f992937673d3d3a1569f938e1a4f448c7934a4acc74a1c084ab23993",
+        "2026-08-31": "353ce52ea0cda15260d3e35422f805df99a2c9b36ae3a3721399b88ed6decc30",
+        "2026-09-01": "1609e5d203511a77607f3f0ddda304e092a69ec42e44f3f807972f554dd34cf5",
+        "2026-09-02": "ac6e994ccc15e34b59e74646ab1c0ff025211727c8d74a1081d7d38ef83c7031",
+        "2026-09-03": "28f5c760af872a943120fc65c47646292e65c08999625d4f43321b558a322bdf",
+        "2026-09-04": "733d40a3df396925e212dbd5930e9dfa932c37fe7823decedbc7ba1f4ee17fd6",
+        "2026-09-08": "4696d0974d96ca467e1d720b73978c720df046b28083de9ba9d9e7a70da856b0",
+        "2026-09-09": "83a4e2794fe57f7ae3accca42e7860b17387cc8971170d60d3d1c37315e5e0a3",
+        "2026-09-10": "c31c30cbfc11eb8bcc5b1bc274e872fd8d9afe473c13794ae4f9f9a67ab56dcc",
+        "2026-09-16": "95e05364c1f2ddc1bf3679fb21948db6f6d668dcb82ad3b4bcda18ce036f2947",
+        "2026-09-17": "fecd9d08ffbec207f97d0ce0c69c4e8a60142cd2c1f97d0c7cb97e87d7ec649c",
+        "2026-09-21": "a9dbddffe7dadf64636cfce43794c0c2a6f803a4f3db9df578c573ac3d752ada",
+        "2026-09-22": "104f7faa27bdc32aabdc6ca0e3e80ea2e18159782846b66179594efb90e3cd2f",
+        "2026-09-23": "e35bb59c1d97552e09691c82ca1b908c409c9604fac36ba10ed6dfe643464076",
+        "2026-09-24": "113d295d1d569c878e450b2193125e9b93ddc3b8b4f1e4e3095fc80a3a1047c0",
+        "2026-09-25": "bcd8d0bd1dec283de2440f47e2ae2c078291c5c87b4b35f6443ff67efc86adde",
+        "2026-09-28": "000c1820122f92a1fed60ef959ff820c96fc0afc64c022a6edc1cd373cd54573",
+        "2026-09-29": "75c44913ccd58175cfc4f7a30aa942d6acb18fd8cff1f14bdb6b144a873157e0",
+        "2026-10-01": "bd3a1c644e97b30190066b1517a1652062dea9bdef841272a78dd09f28f23d5e",
+        "2026-10-05": "e4b3f39dc7835daf3d7350dd11a8e6b4140ce80a808ca211196851b59e6083bb",
+        "2026-10-06": "2dac61931df4d83b705f9c2346710d2f2e8abfd8a0cd52e42653a0fe7be5fd91",
+        "2026-10-07": "602bd9b8e25cc24f100ec796d7612296fa78a037b6c0e610189aa0ba04df4db5",
+        "2026-10-08": "2e2d07ae3158764df2a9098200d3180e9652c639cac107eda3342ef271824ed6",
+        "2026-10-09": "0237f5c3a50c0a0268c7446bcf04ad0da0362db555a9bd4fb0b5c787162ddd68",
+        "2026-10-12": "dac240f06e81bf64d61bcdee4f4a4ca60947478e0117c63634f3b1cb78fe6dbc",
+        "2026-10-13": "bc0135ee619f71bdd7a97321f2a04189ad4fadd5f6e4352af8548a6b62f0f95c",
+        "2026-10-14": "1900375bade15dd42bc1b6218023fcf4df2ff9f4b2281595caadf2cedfc45e20",
+        "2026-10-15": "6705ef3de22d668166411ece4e617a146f5827d5e338edc04ea9d070ba076a82",
+        "2026-10-16": "5ff15314b3bb792daa8020f10c474ffbfe74ca5b9bb7201fc976e9c09e3d0518",
+        "2026-10-19": "cf8ff08ebb7c73c4b44bb0c50114c5f858d7ce0b34848a3734627dc9890a9c9f",
+        "2026-10-20": "98a5eba9405bf3ec33272a4301daeb90958c742073226365f0f81ef62376aad7",
+        "2026-10-21": "53a8048b0355677ae6f96ef57ddef70e0da746d151311cf2b401a57e90b155e7",
+        "2026-10-22": "0faa28d6eb6730ce89bce8d633fd766c78dbc7b8dbb4a1793d01becb3d697c9d",
+        "2026-10-23": "dd3f6f6ebaf00641898101ac268fcb0776e1cc9c271a177b71b403751ade7d16",
+        "2026-10-26": "7eb082e9e8c04ff549a0450888ed2759ccb4de2bce8fe489a3045f76cd1a52ae",
+        "2026-10-27": "f7e8f9be8eddd02773dbb93396611a7101369e9a755944f6bff9b575ccf6eaa8",
+        "2026-10-28": "421af388389428ff215a0801fe564e929cbd3b88d668032f17f39225b2dffe2d",
+        "2026-10-29": "e9236f7e7f10673f6d86b7e6a23c9089f1d4ac3b548f99d77b05cc15766ec9b1",
+        "2026-11-02": "53f3c8295868dcf46e65ea8776cb365a12149ebb3ead940e00dd076aba9c2734",
+        "2026-11-03": "744e0ae9e0cf83bfd50e97eb817ace960e1f0420374457512ec878e9c7f1ceca",
+        "2026-11-05": "3491a0aa4865ecc61d17072fb23075be2dea8bc31e66ff3210df36823ffff2ec",
+        "2026-11-06": "c1e447f1c88cab8d919d7068b7a779b1338d60593592cc8c524866aef1bb755f",
+        "2026-11-23": "ddb41de43b39c747e875cf550f0046a8ca6e02d3ad59e2f24215fb10ba175f05",
+        "2026-11-24": "9899abf15d854af18400f6499607eaabf56a0dadc23973f3418f3c3a2ef96085"
+      },
+      "overall": "9b105566e58a9a96bd34a46b34db2f4e4c25a90bfd0ee39b36db96ec895e4fbe"
+    },
+    "scripts": [
+      {
+        "path": "scripts/compare-entry-candidate.py",
+        "sha256": "beedd6f57198be550ecd2bd8c399a3298dc32e1d6ffdb9ec93cccd39cdb7ef0c"
+      },
+      {
+        "path": "scripts/d010-realized-volatility.py",
+        "sha256": "c58982bc9509c54c346d8668cc2d6bb4b8fb76b01bd6554a92c9bc1124a4e448"
+      },
+      {
+        "path": "scripts/d012-replacement-diagnostics.py",
+        "sha256": "67e0532c4733cbf88f73c7bfa0d1668686c40eb848ddf58ef15cb0a07b67d70a"
+      },
+      {
+        "path": "scripts/e003-rule-ablation.py",
+        "sha256": "9d8cb53a9271378bb3585d1d2bd436eaa2c77dcc6d0f4c8ae918b11db74e5e29"
+      },
+      {
+        "path": "scripts/e009-entry-persistence.py",
+        "sha256": "8149a29407eeb9e0555c321495a4544fcaa4606913249a3d449ca5b3a1403497"
+      },
+      {
+        "path": "scripts/e015-cross-divergence.py",
+        "sha256": "f2ed7de26b4136bf36edb62f2082e8f9171bd1854f97921d14c241239c498229"
+      },
+      {
+        "path": "scripts/e021-coverage.py",
+        "sha256": "de0d1ad667d172bf577da146a4bb947293e14bf1363febbd926032cd7b874d56"
+      },
+      {
+        "path": "scripts/m011-exploration.py",
+        "sha256": "ec3abfd78984a3f5d7a5508ac4a16e4e81efaa58a1800e20ac13d55d604bd1f8"
+      },
+      {
+        "path": "scripts/m011-v3-diagnosis.py",
+        "sha256": "d32bb3a03ab6e9c69c174fb1b475e8d670b31d84eef64cc470e2dddaca8a0955"
+      },
+      {
+        "path": "scripts/m012-structure.py",
+        "sha256": "c88571c41d017c77692c9a74625d75283aa1a347495e2d639545cde398c4ecf3"
+      },
+      {
+        "path": "scripts/m015-or-boundary.py",
+        "sha256": "c4e1c64edbca7a177c234658ec574124ed164d65f28fbfcbe668d6e4473fcd31"
+      },
+      {
+        "path": "scripts/m016-conditional-early-exit.py",
+        "sha256": "1581a903a6000490a7ed77b7e6c433aa9b4bb7086b1fa85d769d45587bb18986"
+      }
+    ]
+  }
+}
