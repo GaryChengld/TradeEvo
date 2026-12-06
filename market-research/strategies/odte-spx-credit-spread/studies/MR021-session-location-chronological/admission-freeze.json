@@ -1,0 +1,24 @@
+{
+    "stage":  "admission",
+    "run_id":  "20261206T175712Z-38e0812b3d",
+    "manifest_sha256":  "f046b30d709023cbbf8935cdb69eeb364cfdceef58a88c9311323a49a93d8f2d",
+    "outputs_sha256":  {
+                           "admission-summary.json":  "30c53fe92f137275d9dc7c6b938eb42c0df010c3946ca81f996b03e20fd4499e",
+                           "schedule.jsonl.gz":  "26028886556effcc832dbeb580f4a0814f87ce61ba2f243d6c1bb341e5a02238",
+                           "decisions.jsonl.gz":  "d126a7df7e42ef3e1738873063048059348963132e58989f979afdb2bf6a6df4",
+                           "episodes.jsonl.gz":  "0d40d01090471f0b3835e74f56579e27e261d5eb0c5b17d56d085c966a357c17",
+                           "templates.jsonl.gz":  "60dd127bbc56920331b6f2ee9db50d5a537a98e94c4a52e1f029d173114a12e9"
+                       },
+    "reproduction":  {
+                         "stage":  "admission",
+                         "run_id":  "20261206T175712Z-026d22eafd",
+                         "manifest_sha256":  "fa09712fd92b6b747cad653291f5cc1f5879149192ba03822a75d3fe3cc12404",
+                         "outputs_sha256":  {
+                                                "admission-summary.json":  "30c53fe92f137275d9dc7c6b938eb42c0df010c3946ca81f996b03e20fd4499e",
+                                                "schedule.jsonl.gz":  "26028886556effcc832dbeb580f4a0814f87ce61ba2f243d6c1bb341e5a02238",
+                                                "decisions.jsonl.gz":  "d126a7df7e42ef3e1738873063048059348963132e58989f979afdb2bf6a6df4",
+                                                "episodes.jsonl.gz":  "0d40d01090471f0b3835e74f56579e27e261d5eb0c5b17d56d085c966a357c17",
+                                                "templates.jsonl.gz":  "60dd127bbc56920331b6f2ee9db50d5a537a98e94c4a52e1f029d173114a12e9"
+                                            }
+                     }
+}
