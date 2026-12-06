@@ -1,0 +1,23 @@
+{
+  "study": "MR023",
+  "base": "a12ba4aa2c1f715f9289d2bd34a19a878fafec2d",
+  "location": {
+    "PUT": 0.25,
+    "CALL": 0.75
+  },
+  "elapsed": [
+    5,
+    10,
+    15
+  ],
+  "range_caliper": 5,
+  "location_caliper": 0.1,
+  "primary": "PUT O1 minus O2 equal-date no-new-minus-new 15m EntryRisk",
+  "support": {
+    "pairs": 30,
+    "dates": 20,
+    "points": 2
+  },
+  "resamples": 2000,
+  "block": 5
+}
