@@ -1,0 +1,43 @@
+{
+  "study": "MR024",
+  "base": "e223943d2e2147def39c9d1da64990a11caa51ea",
+  "books": [
+    "E01",
+    "A",
+    "B"
+  ],
+  "side": "CALL",
+  "sessions": 148,
+  "marks": 3552,
+  "construction": 7104,
+  "selected": 5195,
+  "logical_days": 444,
+  "scenario_days": 888,
+  "signal": {
+    "lookback_minutes": 30,
+    "minimum_bp": 10,
+    "inclusive": true
+  },
+  "window": [
+    36000,
+    43200
+  ],
+  "core_end": 39600,
+  "donors": {
+    "lookback": 20,
+    "minimum": 5,
+    "range_breaks": [
+      10,
+      20
+    ]
+  },
+  "policy": "D",
+  "configuration": "PCV2",
+  "scenarios": [
+    "baseline",
+    "conservative"
+  ],
+  "draws": 2000,
+  "frequency_draws": 20000,
+  "bootstrap_block_sessions": 5
+}
