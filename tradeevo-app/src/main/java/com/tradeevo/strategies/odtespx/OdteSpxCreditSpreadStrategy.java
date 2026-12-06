@@ -112,6 +112,19 @@ public class OdteSpxCreditSpreadStrategy implements Strategy {
         return new ScoreEntryPolicy(rules, settings);
     }
 
+    /**
+     * The entry decision for one run (E008 seam): v3 and the earlier research classes use
+     * {@link #entryPolicy(RuleSet, OdteSettings)}; a research class may build a per-run policy from the run's context.
+     */
+    EntryPolicy entryPolicy(StrategyRunContext context, OdteSettings settings, LocalTime close) {
+        return entryPolicy(context.rules(), settings);
+    }
+
+    /** The run's result (E008 seam): v3 returns it unchanged; a research class may add its own output. */
+    StrategyResult finish(EntryPolicy policy, StrategyResult result) {
+        return result;
+    }
+
     /** A new per-day filter on the final entry decision (M009 seam); v3 has none. */
     OpenFilter openFilter(RuleSet rules) {
         return null;
@@ -127,13 +140,14 @@ public class OdteSpxCreditSpreadStrategy implements Strategy {
         ResolvedPricer resolved = pricers.create(s.pricing());
         LocalTime close = expiration(resolved);
         SpreadPricer pricer = resolved.pricer();
+        EntryPolicy policy = entryPolicy(context, s, close);
         Evaluator evaluator = new Evaluator(context.rules(), s,
-                new StrikeSelector(s, pricer, (OptionDeltas) pricer), pricer, entryPolicy(context.rules(), s));
+                new StrikeSelector(s, pricer, (OptionDeltas) pricer), pricer, policy);
         ObjectNode assumptions = ResultJson.assumptions(s, resolved);
         if (context.mode() == RunMode.EVALUATION) {
-            return evaluation(context, s, evaluator, close, assumptions);
+            return finish(policy, evaluation(context, s, evaluator, close, assumptions));
         }
-        return backtest(context, s, evaluator, close, assumptions);
+        return finish(policy, backtest(context, s, evaluator, close, assumptions));
     }
 
     private StrategyResult evaluation(StrategyRunContext context, OdteSettings s, Evaluator evaluator, LocalTime close,

@@ -1,0 +1,598 @@
+{
+  "format": "e008-mutation/1",
+  "mutants": 59,
+  "killed": 59,
+  "survived": [],
+  "results": [
+    {
+      "id": "R1",
+      "area": "seed reproducibility",
+      "file": "e008-randomization.py",
+      "killed": true,
+      "seconds": 3.8,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "id": "R2",
+      "area": "mapping",
+      "file": "e008-randomization.py",
+      "killed": true,
+      "seconds": 4.4,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "id": "R3",
+      "area": "seed reproducibility",
+      "file": "e008-randomization.py",
+      "killed": true,
+      "seconds": 3.2,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "id": "R4",
+      "area": "derangement",
+      "file": "e008-randomization.py",
+      "killed": true,
+      "seconds": 3.0,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "id": "R5",
+      "area": "derangement",
+      "file": "e008-randomization.py",
+      "killed": true,
+      "seconds": 2.9,
+      "detail": [
+        "FAILED (failures=3, errors=8)"
+      ]
+    },
+    {
+      "id": "R6",
+      "area": "mapping",
+      "file": "e008-randomization.py",
+      "killed": true,
+      "seconds": 3.2,
+      "detail": [
+        "FAILED (failures=3)"
+      ]
+    },
+    {
+      "id": "R7",
+      "area": "mapping",
+      "file": "e008-randomization.py",
+      "killed": true,
+      "seconds": 3.1,
+      "detail": [
+        "FAILED (failures=2)"
+      ]
+    },
+    {
+      "id": "R8",
+      "area": "derangement",
+      "file": "e008-randomization.py",
+      "killed": true,
+      "seconds": 3.2,
+      "detail": [
+        "FAILED (failures=2)"
+      ]
+    },
+    {
+      "id": "R9",
+      "area": "seed reproducibility",
+      "file": "e008-randomization.py",
+      "killed": true,
+      "seconds": 3.2,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "id": "R10",
+      "area": "seed reproducibility",
+      "file": "e008-randomization.py",
+      "killed": true,
+      "seconds": 3.6,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "id": "X1",
+      "area": "ADD weight",
+      "file": "e008-replay.py",
+      "killed": true,
+      "seconds": 3.2,
+      "detail": [
+        "FAILED (failures=3, errors=1)"
+      ]
+    },
+    {
+      "id": "X2",
+      "area": "threshold",
+      "file": "e008-replay.py",
+      "killed": true,
+      "seconds": 3.2,
+      "detail": [
+        "FAILED (failures=2, errors=2)"
+      ]
+    },
+    {
+      "id": "X3",
+      "area": "threshold",
+      "file": "e008-replay.py",
+      "killed": true,
+      "seconds": 3.2,
+      "detail": [
+        "FAILED (failures=4, errors=2)"
+      ]
+    },
+    {
+      "id": "X4",
+      "area": "gate",
+      "file": "e008-replay.py",
+      "killed": true,
+      "seconds": 3.9,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "id": "X5",
+      "area": "gate",
+      "file": "e008-replay.py",
+      "killed": true,
+      "seconds": 3.2,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "id": "X6",
+      "area": "ADD weight",
+      "file": "e008-replay.py",
+      "killed": true,
+      "seconds": 3.3,
+      "detail": [
+        "FAILED (failures=4)"
+      ]
+    },
+    {
+      "id": "X7",
+      "area": "replay",
+      "file": "e008-replay.py",
+      "killed": true,
+      "seconds": 3.3,
+      "detail": [
+        "FAILED (failures=4, errors=1)"
+      ]
+    },
+    {
+      "id": "X8",
+      "area": "mapping",
+      "file": "e008-replay.py",
+      "killed": true,
+      "seconds": 3.2,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "id": "X9",
+      "area": "derangement",
+      "file": "e008-replay.py",
+      "killed": true,
+      "seconds": 3.2,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "id": "X10",
+      "area": "threshold",
+      "file": "e008-replay.py",
+      "killed": true,
+      "seconds": 3.3,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "id": "X11",
+      "area": "gate",
+      "file": "e008-replay.py",
+      "killed": true,
+      "seconds": 3.2,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "id": "X12",
+      "area": "replay",
+      "file": "e008-replay.py",
+      "killed": true,
+      "seconds": 4.3,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "id": "X13",
+      "area": "properties",
+      "file": "e008-replay.py",
+      "killed": true,
+      "seconds": 3.8,
+      "detail": [
+        "FAILED (failures=2)"
+      ]
+    },
+    {
+      "id": "X14",
+      "area": "replay",
+      "file": "e008-replay.py",
+      "killed": true,
+      "seconds": 3.2,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "id": "X15",
+      "area": "properties",
+      "file": "e008-replay.py",
+      "killed": true,
+      "seconds": 3.2,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "id": "X16",
+      "area": "reach",
+      "file": "e008-replay.py",
+      "killed": true,
+      "seconds": 3.4,
+      "detail": [
+        "FAILED (failures=2)"
+      ]
+    },
+    {
+      "id": "S1",
+      "area": "ranking",
+      "file": "e008-score.py",
+      "killed": true,
+      "seconds": 3.1,
+      "detail": [
+        "FAILED (failures=9)"
+      ]
+    },
+    {
+      "id": "S2",
+      "area": "ranking",
+      "file": "e008-score.py",
+      "killed": true,
+      "seconds": 3.2,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "id": "S3",
+      "area": "ranking",
+      "file": "e008-score.py",
+      "killed": true,
+      "seconds": 3.4,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "id": "S4",
+      "area": "classification",
+      "file": "e008-score.py",
+      "killed": true,
+      "seconds": 3.1,
+      "detail": [
+        "FAILED (failures=2)"
+      ]
+    },
+    {
+      "id": "S5",
+      "area": "classification",
+      "file": "e008-score.py",
+      "killed": true,
+      "seconds": 3.2,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "id": "S6",
+      "area": "classification",
+      "file": "e008-score.py",
+      "killed": true,
+      "seconds": 3.2,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "id": "S7",
+      "area": "classification",
+      "file": "e008-score.py",
+      "killed": true,
+      "seconds": 3.4,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "id": "S8",
+      "area": "classification",
+      "file": "e008-score.py",
+      "killed": true,
+      "seconds": 3.6,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "id": "S9",
+      "area": "classification",
+      "file": "e008-score.py",
+      "killed": true,
+      "seconds": 4.4,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "id": "S10",
+      "area": "classification",
+      "file": "e008-score.py",
+      "killed": true,
+      "seconds": 3.2,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "id": "S11",
+      "area": "classification",
+      "file": "e008-score.py",
+      "killed": true,
+      "seconds": 3.2,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "id": "S12",
+      "area": "classification",
+      "file": "e008-score.py",
+      "killed": true,
+      "seconds": 3.3,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "id": "S13",
+      "area": "cache identity",
+      "file": "e008-score.py",
+      "killed": true,
+      "seconds": 3.2,
+      "detail": [
+        "FAILED (failures=2)"
+      ]
+    },
+    {
+      "id": "S14",
+      "area": "cache identity",
+      "file": "e008-score.py",
+      "killed": true,
+      "seconds": 3.1,
+      "detail": [
+        "FAILED (errors=1)"
+      ]
+    },
+    {
+      "id": "S15",
+      "area": "cache identity",
+      "file": "e008-score.py",
+      "killed": true,
+      "seconds": 3.2,
+      "detail": [
+        "FAILED (failures=2)"
+      ]
+    },
+    {
+      "id": "S16",
+      "area": "decomposition",
+      "file": "e008-score.py",
+      "killed": true,
+      "seconds": 3.2,
+      "detail": [
+        "FAILED (failures=3, errors=3)"
+      ]
+    },
+    {
+      "id": "S17",
+      "area": "risk",
+      "file": "e008-score.py",
+      "killed": true,
+      "seconds": 3.3,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "id": "S18",
+      "area": "risk",
+      "file": "e008-score.py",
+      "killed": true,
+      "seconds": 3.7,
+      "detail": [
+        "FAILED (failures=3)"
+      ]
+    },
+    {
+      "id": "S19",
+      "area": "ranking",
+      "file": "e008-replay.py",
+      "killed": true,
+      "seconds": 5.3,
+      "detail": [
+        "FAILED (failures=3)"
+      ]
+    },
+    {
+      "id": "S20",
+      "area": "completeness",
+      "file": "e008-score.py",
+      "killed": true,
+      "seconds": 5.1,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "id": "K1",
+      "area": "directions (P7)",
+      "file": "e008-add-information-value.py",
+      "killed": true,
+      "seconds": 3.1,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "id": "K2",
+      "area": "completeness",
+      "file": "e008-add-information-value.py",
+      "killed": true,
+      "seconds": 3.1,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "id": "K3",
+      "area": "provenance",
+      "file": "e008-add-information-value.py",
+      "killed": true,
+      "seconds": 3.1,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "id": "V1",
+      "area": "scenario fill",
+      "file": "e008-replay.py",
+      "killed": true,
+      "seconds": 3.2,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "id": "V2",
+      "area": "scenario fill",
+      "file": "e008-replay.py",
+      "killed": true,
+      "seconds": 3.2,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "id": "V3",
+      "area": "scenario fill",
+      "file": "e008-replay.py",
+      "killed": true,
+      "seconds": 3.1,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "id": "V4",
+      "area": "scenario fill",
+      "file": "e008-replay.py",
+      "killed": true,
+      "seconds": 3.4,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "id": "V5",
+      "area": "decomposition",
+      "file": "e008-score.py",
+      "killed": true,
+      "seconds": 3.8,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "id": "V6",
+      "area": "decomposition",
+      "file": "e008-score.py",
+      "killed": true,
+      "seconds": 3.8,
+      "detail": [
+        "FAILED (failures=2)"
+      ]
+    },
+    {
+      "id": "V7",
+      "area": "required metrics",
+      "file": "e008-score.py",
+      "killed": true,
+      "seconds": 3.3,
+      "detail": [
+        "FAILED (errors=1)"
+      ]
+    },
+    {
+      "id": "V8",
+      "area": "parity",
+      "file": "e008-add-information-value.py",
+      "killed": true,
+      "seconds": 3.2,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "id": "V9",
+      "area": "storage",
+      "file": "e008-add-information-value.py",
+      "killed": true,
+      "seconds": 3.1,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "id": "V10",
+      "area": "frequency band",
+      "file": "e008-replay.py",
+      "killed": true,
+      "seconds": 3.2,
+      "detail": [
+        "FAILED (failures=1)"
+      ]
+    }
+  ]
+}

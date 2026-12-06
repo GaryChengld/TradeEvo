@@ -1,0 +1,162 @@
+{
+  "format": "e008-mutation/1",
+  "mutants": 14,
+  "killed": 14,
+  "survived": [],
+  "results": [
+    {
+      "id": "J1",
+      "area": "mapping",
+      "file": "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/AddOverridePolicy.java",
+      "killed": true,
+      "seconds": 38.3,
+      "detail": [
+        "[ERROR] Tests run: 21, Failures: 5, Errors: 3, Skipped: 0, Time elapsed: 2.052 s <<< FAILURE! -- in com.tradeevo.strategies.odtespx.AddOverridePolicyTest",
+        "[ERROR] com.tradeevo.strategies.odtespx.AddOverridePolicyTest.atMostOneTradePerDayAndTheTieRuleIsV3s -- Time elapsed: 0.092 s <<< FAILURE!"
+      ]
+    },
+    {
+      "id": "J2",
+      "area": "ADD weight",
+      "file": "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/AddOverridePolicy.java",
+      "killed": true,
+      "seconds": 37.6,
+      "detail": [
+        "[ERROR] Tests run: 21, Failures: 4, Errors: 0, Skipped: 0, Time elapsed: 2.363 s <<< FAILURE! -- in com.tradeevo.strategies.odtespx.AddOverridePolicyTest",
+        "[ERROR] com.tradeevo.strategies.odtespx.AddOverridePolicyTest.armCKeepsTheRealResultsOnlyAsUnscoredDiagnostics -- Time elapsed: 0.043 s <<< FAILURE!"
+      ]
+    },
+    {
+      "id": "J3",
+      "area": "gate",
+      "file": "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/AddOverridePolicy.java",
+      "killed": true,
+      "seconds": 46.6,
+      "detail": [
+        "[ERROR] Tests run: 21, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 3.709 s <<< FAILURE! -- in com.tradeevo.strategies.odtespx.AddOverridePolicyTest",
+        "[ERROR] com.tradeevo.strategies.odtespx.AddOverridePolicyTest.armDKeepsTheTargetsOwnValidityGate -- Time elapsed: 0.103 s <<< FAILURE!"
+      ]
+    },
+    {
+      "id": "J4",
+      "area": "mapping",
+      "file": "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/AddOverridePolicy.java",
+      "killed": true,
+      "seconds": 53.8,
+      "detail": [
+        "[ERROR] Tests run: 21, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 4.160 s <<< FAILURE! -- in com.tradeevo.strategies.odtespx.AddOverridePolicyTest",
+        "[ERROR] com.tradeevo.strategies.odtespx.AddOverridePolicyTest.atMostOneTradePerDayAndTheTieRuleIsV3s -- Time elapsed: 0.250 s <<< FAILURE!"
+      ]
+    },
+    {
+      "id": "J5",
+      "area": "mapping",
+      "file": "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/AddOverridePolicy.java",
+      "killed": true,
+      "seconds": 38.9,
+      "detail": [
+        "[ERROR] Tests run: 13, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 2.801 s <<< FAILURE! -- in com.tradeevo.strategies.odtespx.AddOverrideStrategyTest",
+        "[ERROR] com.tradeevo.strategies.odtespx.AddOverrideStrategyTest.armDTakesEachDonorsAddFromTheRunsOwnData -- Time elapsed: 0.161 s <<< FAILURE!"
+      ]
+    },
+    {
+      "id": "J6",
+      "area": "ADD weight",
+      "file": "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/AddOverridePolicy.java",
+      "killed": true,
+      "seconds": 30.7,
+      "detail": [
+        "[ERROR] Tests run: 13, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 2.319 s <<< FAILURE! -- in com.tradeevo.strategies.odtespx.AddOverrideStrategyTest",
+        "[ERROR] com.tradeevo.strategies.odtespx.AddOverrideStrategyTest.noneModeReproducesTheZeroWeightConfig -- Time elapsed: 0.299 s <<< FAILURE!"
+      ]
+    },
+    {
+      "id": "J7",
+      "area": ":real not scored",
+      "file": "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/AddOverridePolicy.java",
+      "killed": true,
+      "seconds": 43.8,
+      "detail": [
+        "[ERROR] Tests run: 21, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 2.452 s <<< FAILURE! -- in com.tradeevo.strategies.odtespx.AddOverridePolicyTest",
+        "[ERROR] com.tradeevo.strategies.odtespx.AddOverridePolicyTest.armCKeepsTheRealResultsOnlyAsUnscoredDiagnostics -- Time elapsed: 0.030 s <<< FAILURE!"
+      ]
+    },
+    {
+      "id": "J8",
+      "area": "step index",
+      "file": "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/AddOverrideLog.java",
+      "killed": true,
+      "seconds": 43.2,
+      "detail": [
+        "[ERROR] Tests run: 21, Failures: 5, Errors: 0, Skipped: 0, Time elapsed: 2.380 s <<< FAILURE! -- in com.tradeevo.strategies.odtespx.AddOverridePolicyTest",
+        "[ERROR] com.tradeevo.strategies.odtespx.AddOverridePolicyTest.removingTheOwnPointDelaysRemovesOrSwitchesTheEntry -- Time elapsed: 0.079 s <<< FAILURE!"
+      ]
+    },
+    {
+      "id": "J9",
+      "area": "state isolation",
+      "file": "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/AddOverrideOdteStrategy.java",
+      "killed": true,
+      "seconds": 44.8,
+      "detail": [
+        "[ERROR] Tests run: 13, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 4.125 s <<< FAILURE! -- in com.tradeevo.strategies.odtespx.AddOverrideStrategyTest",
+        "[ERROR] com.tradeevo.strategies.odtespx.AddOverrideStrategyTest.aLaterRunOnFewerDaysLogsOnlyItsOwnDays -- Time elapsed: 0.257 s <<< FAILURE!"
+      ]
+    },
+    {
+      "id": "J10",
+      "area": "resume",
+      "file": "tradeevo-app/src/main/java/com/tradeevo/cli/E008BatchCommand.java",
+      "killed": true,
+      "seconds": 40.3,
+      "detail": [
+        "[ERROR] Tests run: 10, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 2.624 s <<< FAILURE! -- in com.tradeevo.strategies.odtespx.E008BatchCommandTest",
+        "[ERROR] com.tradeevo.strategies.odtespx.E008BatchCommandTest.aSecondSessionResumesOnlyUnfinishedSeedsAndNeverReplacesOne -- Time elapsed: 0.180 s <<< FAILURE!"
+      ]
+    },
+    {
+      "id": "J11",
+      "area": "rule results",
+      "file": "tradeevo-app/src/main/java/com/tradeevo/strategies/odtespx/AddOverridePolicy.java",
+      "killed": true,
+      "seconds": 36.7,
+      "detail": [
+        "[ERROR] Tests run: 21, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 1.701 s <<< FAILURE! -- in com.tradeevo.strategies.odtespx.AddOverridePolicyTest",
+        "[ERROR] com.tradeevo.strategies.odtespx.AddOverridePolicyTest.armDTakesTheDonorsDirectionAtTheSameStep -- Time elapsed: 0.025 s <<< FAILURE!"
+      ]
+    },
+    {
+      "id": "J12",
+      "area": "resume",
+      "file": "tradeevo-app/src/main/java/com/tradeevo/cli/E008BatchCommand.java",
+      "killed": true,
+      "seconds": 27.8,
+      "detail": [
+        "[ERROR] Tests run: 10, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 1.933 s <<< FAILURE! -- in com.tradeevo.strategies.odtespx.E008BatchCommandTest",
+        "[ERROR] com.tradeevo.strategies.odtespx.E008BatchCommandTest.aTempFileOfACrashedWriteStopsTheSessionAndIsKept -- Time elapsed: 0.157 s <<< FAILURE!"
+      ]
+    },
+    {
+      "id": "J13",
+      "area": "resume",
+      "file": "tradeevo-app/src/main/java/com/tradeevo/cli/E008BatchCommand.java",
+      "killed": true,
+      "seconds": 27.9,
+      "detail": [
+        "[ERROR] Tests run: 10, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 2.709 s <<< FAILURE! -- in com.tradeevo.strategies.odtespx.E008BatchCommandTest",
+        "[ERROR] com.tradeevo.strategies.odtespx.E008BatchCommandTest.aTruncatedOrOtherRangeSeedFileIsNeverSkippedOrReplaced -- Time elapsed: 0.802 s <<< FAILURE!"
+      ]
+    },
+    {
+      "id": "J14",
+      "area": "content digest",
+      "file": "tradeevo-app/src/main/java/com/tradeevo/cli/E008BatchCommand.java",
+      "killed": true,
+      "seconds": 34.7,
+      "detail": [
+        "[ERROR] Tests run: 10, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 1.901 s <<< FAILURE! -- in com.tradeevo.strategies.odtespx.E008BatchCommandTest",
+        "[ERROR] com.tradeevo.strategies.odtespx.E008BatchCommandTest.theSessionRecordsTheFileAndContentDigestOfEverySeed -- Time elapsed: 0.121 s <<< FAILURE!"
+      ]
+    }
+  ]
+}
