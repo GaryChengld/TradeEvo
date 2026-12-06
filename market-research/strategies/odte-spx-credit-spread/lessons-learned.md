@@ -157,3 +157,8 @@ Record durable lessons from authorized work. Link each substantive research less
 
 - Relative same-date timing can improve while absolute expectancy is negative and omitted reference-only dates reduce the schedule advantage.
 - Lower observed directional excursion can coexist with weak modeled option economics. Separate fixed-horizon risk from actual holding paths, stop behavior and the effect of pricing stress. [MR024 report](studies/MR024-call-displacement-chronological/report.md)
+
+## 2026-12-06 — MR025 competing stops and modeled threshold sensitivity
+
+- Keep the available-at SPX path, actual holding interval, archival price model and scenario credit-linked stop threshold distinct. A stop can occur with much of its geometric buffer intact.
+- Estimate stop incidence only among positions at risk and retain competing target and deadline exits. Post-stop recovery and an earlier modeled stop can both be true on a price path. [MR025 report](studies/MR025-post-entry-risk-evolution/report.md)

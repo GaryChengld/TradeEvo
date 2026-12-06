@@ -216,3 +216,9 @@ Append meaningful research and development activity chronologically. Include dat
 - Froze E01/A/B at 123/144/75 admissions and reproduced all scenario results and atlas pages.
 - E01 Baseline expectancy was −$4.51. Neither reference comparison reached the practical risk or payoff threshold. Conservative reversed relative to B.
 - Recorded V03 and closed Location + Momentum as authorized. [MR024 report](studies/MR024-call-displacement-chronological/report.md)
+
+## 2026-12-06 — MR025 post-entry risk evolution and stop mechanism discovery
+
+- Authenticated all 5,195 PCV2 selections, independently reproduced the observed market freeze and diagnosed all 4,577 archived stops.
+- Found most modeled stops without observed short-strike touch. Conservative caused many Baseline target-to-stop transitions on identical geometry.
+- Registered half-buffer warning positives were too sparse for confirmation. No new entry, pricing or exit policy was executed. [MR025 report](studies/MR025-post-entry-risk-evolution/report.md)
