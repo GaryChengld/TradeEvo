@@ -1,0 +1,34 @@
+{
+  "stage": "market",
+  "run_id": "20261206T201231Z-8debf7e1b9",
+  "manifest_sha256": "c70cd9e0591ce0def369c52a48904c2f8e477f4390c3b0710ddc22c84e6a5bff",
+  "outputs_sha256": {
+    "source.json": "22353bdee80cb6624be6a97edfd0e6580f58d7aba50636b3d2a3ee88b26595e0",
+    "ordering.json": "22a23c1814dcc20bbf4025c882c8967261e2f30f2ae035f78eea18d3b7acad9b",
+    "episode-populations.json": "042cef1ddf7f3e9b4ba1618285f6e9bbbab930fbeda0c48dd72175026d42d09a",
+    "movement.json": "3899df9ccc52846f213eee2c486379dc14eba9bd6a888e49870eb5965c38efa0",
+    "movement-matches.json": "662e982f454e0114841228e89edca9a9a7cb17dcefa176cd4821167131d3bb22",
+    "movement-features.jsonl.gz": "e4db9fb78288b6445e25aeb2f229eb27c9374d1610afba648b0357ec3aa90529",
+    "risk.jsonl.gz": "647eac9c110da0836a3fbd91cef654230ab63468d2ff4363a4fe7811f8c512ce",
+    "risk-decomposition-pairs.jsonl.gz": "76e034fcfa4a6f79cd5f80b896afcf4e506d6ed3e1c9611f43283c84031f069f",
+    "movement-matches.jsonl.gz": "1bf44b7c34cd37c63d9221dd1f8fa38ae115387d0729c393a6e733bce0cb2307",
+    "mr021-admissions.jsonl.gz": "2458a5c3133d69718a62ce4173c91c59d696dd2cecf18ba42cb49404ac4b3673"
+  },
+  "reproduction": {
+    "stage": "market",
+    "run_id": "20261206T201232Z-1dc61e9feb",
+    "manifest_sha256": "9f160a0bf9db7ccda1848ed937f4f99125e268d7dc5149fb91ef3417c772390c",
+    "outputs_sha256": {
+      "source.json": "22353bdee80cb6624be6a97edfd0e6580f58d7aba50636b3d2a3ee88b26595e0",
+      "ordering.json": "22a23c1814dcc20bbf4025c882c8967261e2f30f2ae035f78eea18d3b7acad9b",
+      "episode-populations.json": "042cef1ddf7f3e9b4ba1618285f6e9bbbab930fbeda0c48dd72175026d42d09a",
+      "movement.json": "3899df9ccc52846f213eee2c486379dc14eba9bd6a888e49870eb5965c38efa0",
+      "movement-matches.json": "662e982f454e0114841228e89edca9a9a7cb17dcefa176cd4821167131d3bb22",
+      "movement-features.jsonl.gz": "e4db9fb78288b6445e25aeb2f229eb27c9374d1610afba648b0357ec3aa90529",
+      "risk.jsonl.gz": "647eac9c110da0836a3fbd91cef654230ab63468d2ff4363a4fe7811f8c512ce",
+      "risk-decomposition-pairs.jsonl.gz": "76e034fcfa4a6f79cd5f80b896afcf4e506d6ed3e1c9611f43283c84031f069f",
+      "movement-matches.jsonl.gz": "1bf44b7c34cd37c63d9221dd1f8fa38ae115387d0729c393a6e733bce0cb2307",
+      "mr021-admissions.jsonl.gz": "2458a5c3133d69718a62ce4173c91c59d696dd2cecf18ba42cb49404ac4b3673"
+    }
+  }
+}
