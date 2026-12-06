@@ -1,0 +1,49 @@
+{
+  "study": "MR026",
+  "base": "c1fdf285a8288671946ff96ca58dd7cb22bf9d89",
+  "scenarios": {
+    "S00": [
+      "baseline",
+      "baseline"
+    ],
+    "S01": [
+      "conservative",
+      "baseline"
+    ],
+    "S02": [
+      "baseline",
+      "conservative"
+    ],
+    "S03": [
+      "conservative",
+      "conservative"
+    ]
+  },
+  "common_cadence_seconds": 300,
+  "fee": "baseline",
+  "target": 0.7,
+  "stop_multiple": 1,
+  "stop_strict": true,
+  "primary_horizons": {
+    "crossing": 15,
+    "lifecycle": 30
+  },
+  "horizons": [
+    5,
+    10,
+    15,
+    30,
+    60,
+    90,
+    120
+  ],
+  "bootstrap": {
+    "draws": 2000,
+    "block": 5
+  },
+  "dominance": {
+    "minimum_positions": 100,
+    "minimum_dates": 30,
+    "incidence_difference": 0.1
+  }
+}
