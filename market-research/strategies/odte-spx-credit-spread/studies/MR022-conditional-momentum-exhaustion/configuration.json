@@ -1,0 +1,17 @@
+{
+  "study": "MR022",
+  "base": "6e7950c9e821cc7fb16baa58f724e1d907483be7",
+  "quarter": {
+    "PUT": 0.25,
+    "CALL": 0.75
+  },
+  "range_caliper": 5,
+  "location_caliper": 0.1,
+  "displacement_caliper_bp": 10,
+  "primary": "PUT H01 no-new minus new",
+  "holm_secondary_size": 11,
+  "alpha": 0.05,
+  "resamples": 2000,
+  "block": 5,
+  "pcv2_width": 10
+}
