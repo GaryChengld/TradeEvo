@@ -1,0 +1,22 @@
+{
+  "stage": "support",
+  "run_id": "20261206T234713Z-d42b34dab0",
+  "manifest_sha256": "f2718b435de3443aef3fee67f3f235cffdf943a1bf6c70e9295b5f3a60f9b6ac",
+  "outputs_sha256": {
+    "support-summary.json": "1f4b0a8baa6fe1b3f0e28f6b9496448f931280f5f7aac8b02c5956c029c3e738",
+    "positions.jsonl.gz": "82eed3336bddd896e96f01f67e2ef6ce27e71bdc8ac0c5628b4ccdf56fe6ab9d",
+    "support-windows.jsonl.gz": "220cc8b7d67e8d0942feffb0c1ee0680af24de6b6492c6f811a78b082507c5b5",
+    "exact-common-marks.jsonl.gz": "f7418823a6fd4e28ea44c208d2eaa68156acfe48e83ea96b9ad927f21a775d49"
+  },
+  "reproduction": {
+    "stage": "support",
+    "run_id": "20261206T234713Z-c1a95671d7",
+    "manifest_sha256": "939277bf98478efadba87e4e2980a1aca4f98d1fb454f8c656a94be46a23eb90",
+    "outputs_sha256": {
+      "support-summary.json": "1f4b0a8baa6fe1b3f0e28f6b9496448f931280f5f7aac8b02c5956c029c3e738",
+      "positions.jsonl.gz": "82eed3336bddd896e96f01f67e2ef6ce27e71bdc8ac0c5628b4ccdf56fe6ab9d",
+      "support-windows.jsonl.gz": "220cc8b7d67e8d0942feffb0c1ee0680af24de6b6492c6f811a78b082507c5b5",
+      "exact-common-marks.jsonl.gz": "f7418823a6fd4e28ea44c208d2eaa68156acfe48e83ea96b9ad927f21a775d49"
+    }
+  }
+}
