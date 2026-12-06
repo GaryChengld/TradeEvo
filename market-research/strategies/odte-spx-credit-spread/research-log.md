@@ -204,3 +204,9 @@ Append meaningful research and development activity chronologically. Include dat
 
 - Preregistered a sole primary Put within-quarter extreme contrast and an exploratory mirrored Call analysis. Reproduced and committed market-only results before option joins. [Market findings](studies/MR022-conditional-momentum-exhaustion/market-findings.md)
 - Put H01 and mirrored Call ran in the adverse direction. Secondary mechanisms did not meet supported practical gates. Authenticated original PCV2 outcomes and MR021 admissions and reproduced the atlas. [Report](studies/MR022-conditional-momentum-exhaustion/report.md) · [Verification](studies/MR022-conditional-momentum-exhaustion/verification.md)
+
+## 2026-12-06 ? MR023 Price Movement Development and Remaining Directional Risk
+
+- Reproduced original H01 and all 60 later MR021 links. Put event-order interaction was ?0.09 points [?2.27, +2.08].
+- Identical future bars preserved the Put difference. Initial admissions sampled earlier episode development.
+- Closed the Location + Momentum research branch. The single follow-up question remains unrun. [MR023 report](studies/MR023-price-movement-development/report.md)

@@ -76,4 +76,4 @@ The [candidate MR004 hypotheses](studies/MR003-post-opening-range-features/hypot
 
 [MR021](studies/MR021-session-location-chronological/report.md) completed the separately authorized location experiment. The next proposed research question concerns new-low continuation within Put lower-quarter episodes. It requires separate authorization.
 
-[MR022](studies/MR022-conditional-momentum-exhaustion/report.md) completed the conditional momentum discovery stage. No condition advances to a chronological book. A proposed within-episode ordering diagnostic requires separate authorization.
+[MR022](studies/MR022-conditional-momentum-exhaustion/report.md) completed the conditional momentum discovery stage. No condition advances to a chronological book. [MR023 report](studies/MR023-price-movement-development/report.md) completed the authorized ordering diagnostic and closes Location + Momentum. A prospective study design for chronological PCV2 admission of the unchanged MR020 mirrored Call displacement condition would require separate authorization.

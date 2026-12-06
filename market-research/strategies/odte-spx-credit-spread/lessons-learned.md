@@ -147,3 +147,8 @@ Record durable lessons from authorized work. Link each substantive research less
 
 - Pooled market marks and equal-date comparisons can differ in direction. Preserve both alongside support and reference reuse. [MR022 report](studies/MR022-conditional-momentum-exhaustion/report.md)
 - First-feasible admitted trades and within-quarter conditional market marks are different populations. Hindsight-selected later favorable marks showed larger recent extreme expansion even when their later risk was lower. [MR022 evidence](studies/MR022-conditional-momentum-exhaustion/evidence-register.md)
+
+## 2026-12-06 ? MR023 risk decomposition and observation alignment
+
+- Separate the future extension beyond an observable extreme from the amount of adverse travel back toward that extreme. The second component can be smaller than the anchor distance.
+- Reusing identical future bars leaves the effect of entry and extreme anchors in the comparison. Matched later favorable marks remain hindsight-conditioned. [MR023 report](studies/MR023-price-movement-development/report.md)
