@@ -1,0 +1,26 @@
+{
+  "stage": "admission",
+  "run_id": "20261206T212009Z-7e6a6010ff",
+  "manifest_sha256": "f9e02eaf4eaa90da9731df2d5f363c5b6e1f1333b234e0326510f0b4716200bd",
+  "outputs_sha256": {
+    "source-and-admissions.json": "4c69d59e90b7d17b777b71575503d5911751a5de64eeeacaac9eac30edbf5ce1",
+    "causal.jsonl.gz": "a4146f4624437f635e965d5d8e2978974c7ca40456c54adcb08ca51406331988",
+    "schedule.jsonl.gz": "847409fa750dadfc77f67055b3885ad00e37a794fc169675a5dcc5c869e85af3",
+    "decisions.jsonl.gz": "fc86e96f87f0e2635d73a6db9d4926e182700964d07a1b9e33973f45a5b190a9",
+    "episodes.jsonl.gz": "5c374b13456c13b5e249bd12b0596ab769d0456590dcb1c48c85151d82c40e90",
+    "templates.jsonl.gz": "0a09deb21f6917d5f44e9e0d041a7c50818e221edc73c903b032be0e8daf1706"
+  },
+  "reproduction": {
+    "stage": "admission",
+    "run_id": "20261206T212009Z-2b2de9742a",
+    "manifest_sha256": "9078c41ee27fc9c3281eb91c4d0db85a1cb7e666083a5c51b3a9d47311314262",
+    "outputs_sha256": {
+      "source-and-admissions.json": "4c69d59e90b7d17b777b71575503d5911751a5de64eeeacaac9eac30edbf5ce1",
+      "causal.jsonl.gz": "a4146f4624437f635e965d5d8e2978974c7ca40456c54adcb08ca51406331988",
+      "schedule.jsonl.gz": "847409fa750dadfc77f67055b3885ad00e37a794fc169675a5dcc5c869e85af3",
+      "decisions.jsonl.gz": "fc86e96f87f0e2635d73a6db9d4926e182700964d07a1b9e33973f45a5b190a9",
+      "episodes.jsonl.gz": "5c374b13456c13b5e249bd12b0596ab769d0456590dcb1c48c85151d82c40e90",
+      "templates.jsonl.gz": "0a09deb21f6917d5f44e9e0d041a7c50818e221edc73c903b032be0e8daf1706"
+    }
+  }
+}
