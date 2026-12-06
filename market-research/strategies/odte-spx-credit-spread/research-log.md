@@ -176,3 +176,9 @@ Append meaningful research and development activity chronologically. Include dat
 - The reconciled E01 d10w10 Baseline ledger retained 121 resolved outcomes and −$1,070.83 known net. The 43 stops incurred $2,827.09 of gross overshoot, and 26 triggered beyond the first hour. [Accounting and report](studies/MR018-put-timing-payoff-diagnosis/report.md)
 - Same-entry d20w10 improved known Baseline P&L, while unresolved bounds and the risk-normalized interval crossed zero. The Conservative stress substantially changed exit lifecycles. Later favorable opportunities included both existing and new displacement episodes. [Mechanism evidence](studies/MR018-put-timing-payoff-diagnosis/mechanism-register.md)
 - The 18 MR017 books and earlier verdicts remain frozen. The two completed runs reproduced 192 artifacts. [Verification](studies/MR018-put-timing-payoff-diagnosis/verification.md)
+
+## 2026-12-06 — MR019 Practical Credit Spread Construction and Historical Opportunity Revaluation
+
+- In the frozen census, 10-point PCV1 was feasible on 69.2% of Put and 55.5% of Call decision marks. Five-point feasibility was 6.8% and 11.0%. [Report](studies/MR019-practical-credit-construction/report.md)
+- At original E01 admission times, width-10 PCV1 recorded +$930.39 known Baseline and −$4,272.76 Conservative. On jointly resolved Baseline pairs the difference versus original d10w10 was uncertain, and fixed 30-point positioning without a credit gate did better. [Report](studies/MR019-practical-credit-construction/report.md)
+- Two execution runs verified the frozen construction and the revaluation independently. Preserve all historical verdicts. [Verification](studies/MR019-practical-credit-construction/verification.md)

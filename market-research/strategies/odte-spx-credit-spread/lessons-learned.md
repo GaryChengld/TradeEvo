@@ -122,3 +122,8 @@ Record durable lessons from authorized work. Link each substantive research less
 - Verify the original trigger's credit basis before attributing stop losses. Bind the original raw mark digest and separate embedded slippage from explicit fees and threshold excess. [MR018 accounting basis](studies/MR018-put-timing-payoff-diagnosis/accounting-basis.md)
 - Same-entry spread comparisons keep the entry and underlying path fixed while preserving each spread's archived exit and unresolved state. [MR018 report](studies/MR018-put-timing-payoff-diagnosis/report.md)
 - An outcome-selected later opportunity can illustrate a timing problem. Changes to an entry rule need a causal, separately authorized design and a population that includes both missed and captured dates. [MR018 negative findings](studies/MR018-put-timing-payoff-diagnosis/negative-findings.md)
+
+## 2026-12-06 — MR019 practical geometry and observed strike clearance
+
+- Floor Puts and ceil Calls at the required actual buffer before quoting. Freeze the Baseline strike once, then compare the exact same legs under Conservative. [MR019 construction](studies/MR019-practical-credit-construction/specification.md)
+- Practical payoff comparisons depend on feasibility selection and date weights. Keep infeasible, unresolved and assessable outcomes distinct. A smaller credit-based stop reduces the planned loss amount while the width-minus-credit risk can increase. [MR019 report](studies/MR019-practical-credit-construction/report.md)

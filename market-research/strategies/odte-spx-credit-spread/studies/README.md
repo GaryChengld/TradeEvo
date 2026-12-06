@@ -5,3 +5,5 @@
 [MR002](MR002-morning-opportunity-analysis/README.md) studies morning entry and exit timing using the audited MR001 outputs.
 
 [MR018](MR018-put-timing-payoff-diagnosis/README.md) diagnoses the frozen MR017 admission timing, strike and exit accounting through original archived outcomes.
+
+[MR019](MR019-practical-credit-construction/README.md) freezes practical position construction and reevaluates the authorized historical candidate cells and unchanged MR017 entry times.
