@@ -1,0 +1,189 @@
+{
+  "id": "odte-spx-credit-spread",
+  "version": 25,
+  "description": "EXPERIMENTAL CONFIGURATION (E022 arm E, ADD confirmation threshold +-500; not an approved strategy, NOT ADOPTED): v3 with call-add-weak scoring only when ADD < -500 and put-add-strong only when ADD > 500 (strict; |ADD| <= 500 scores no ADD point); weights, threshold 5, the valid-ADD entry gate and everything else unchanged",
+  "strategyClass": "com.tradeevo.strategies.odtespx.OdteSpxCreditSpreadStrategy",
+  "dataset": "rawdata",
+  "settings": {
+    "entryStart": "10:00",
+    "entryEnd": "15:00",
+    "exitBy": "15:45",
+    "stepMinutes": 5,
+    "maxEntriesPerDay": 1,
+    "scoreThreshold": 5,
+    "shortDelta": 0.1,
+    "width": 10,
+    "strikeStep": 5,
+    "minCredit": 0.75,
+    "enforceMinCredit": false,
+    "takeProfitFraction": 0.25,
+    "stopLossMultiple": 2.0,
+    "slippage": 0.05,
+    "commission": 0,
+    "maxSpxAgeMinutes": 10,
+    "maxVixAgeMinutes": 10,
+    "maxAddAgeMinutes": 10,
+    "vixMin": 5,
+    "vixMax": 100,
+    "maxVixStepChange": 0.5,
+    "trace": true,
+    "points": {
+      "call-below-vwap": 2,
+      "call-up-exhaustion": 2,
+      "call-vix-rising": 1,
+      "call-add-weak": 1,
+      "call-short-above-wall": 2,
+      "put-above-vwap": 2,
+      "put-down-exhaustion": 2,
+      "put-vix-falling": 1,
+      "put-add-strong": 1,
+      "put-short-below-wall": 2,
+      "positive-gamma": 1
+    }
+  },
+  "rules": [
+    {
+      "name": "call-below-vwap",
+      "rule": "Compare",
+      "params": {
+        "field": "spxVsVwapPct",
+        "operator": "<",
+        "value": 0
+      },
+      "action": "SCORE_CALL"
+    },
+    {
+      "name": "call-up-exhaustion",
+      "rule": "All",
+      "params": {
+        "rules": [
+          {
+            "rule": "Compare",
+            "params": {
+              "field": "rallyFromLowEm",
+              "operator": ">=",
+              "value": 0.5
+            }
+          },
+          {
+            "rule": "Compare",
+            "params": {
+              "field": "minutesSinceHigh",
+              "operator": ">=",
+              "value": 20
+            }
+          }
+        ]
+      },
+      "action": "SCORE_CALL"
+    },
+    {
+      "name": "call-vix-rising",
+      "rule": "Compare",
+      "params": {
+        "field": "vixChange",
+        "operator": ">",
+        "value": 0
+      },
+      "action": "SCORE_CALL"
+    },
+    {
+      "name": "call-add-weak",
+      "rule": "Compare",
+      "params": {
+        "field": "add",
+        "operator": "<",
+        "value": -500
+      },
+      "action": "SCORE_CALL"
+    },
+    {
+      "name": "call-short-above-wall",
+      "rule": "In",
+      "params": {
+        "field": "callShortAboveWall",
+        "values": [
+          true
+        ]
+      },
+      "action": "SCORE_CALL"
+    },
+    {
+      "name": "put-above-vwap",
+      "rule": "Compare",
+      "params": {
+        "field": "spxVsVwapPct",
+        "operator": ">",
+        "value": 0
+      },
+      "action": "SCORE_PUT"
+    },
+    {
+      "name": "put-down-exhaustion",
+      "rule": "All",
+      "params": {
+        "rules": [
+          {
+            "rule": "Compare",
+            "params": {
+              "field": "dropFromHighEm",
+              "operator": ">=",
+              "value": 0.5
+            }
+          },
+          {
+            "rule": "Compare",
+            "params": {
+              "field": "minutesSinceLow",
+              "operator": ">=",
+              "value": 20
+            }
+          }
+        ]
+      },
+      "action": "SCORE_PUT"
+    },
+    {
+      "name": "put-vix-falling",
+      "rule": "Compare",
+      "params": {
+        "field": "vixChange",
+        "operator": "<",
+        "value": 0
+      },
+      "action": "SCORE_PUT"
+    },
+    {
+      "name": "put-add-strong",
+      "rule": "Compare",
+      "params": {
+        "field": "add",
+        "operator": ">",
+        "value": 500
+      },
+      "action": "SCORE_PUT"
+    },
+    {
+      "name": "put-short-below-wall",
+      "rule": "In",
+      "params": {
+        "field": "putShortBelowWall",
+        "values": [
+          true
+        ]
+      },
+      "action": "SCORE_PUT"
+    },
+    {
+      "name": "positive-gamma",
+      "rule": "In",
+      "params": {
+        "field": "gammaRegime",
+        "values": [
+          "positive"
+        ]
+      },
+      "action": "SCORE_BOTH"
+    }
+  ]
+}
