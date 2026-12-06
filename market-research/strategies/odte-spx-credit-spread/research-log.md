@@ -170,3 +170,9 @@ Append meaningful research and development activity chronologically. Include dat
 - Preregistered at `66906fa4112b925568aa314ae92f759b52276d2a`. Entry identities and code frozen at `706bd7aff25b7d6b7b39ad2a0ab150b428cdd77b` before archived event or label decoding. Final book run `20261205T232715Z-066932252d`.
 - Reconciled 148 dates, 3,552 scheduled marks, 21,312 exact Policy D candidates, 2,664 book-days, 4,251 windows and 567 robust zones. Reproduced all 185 deterministic artifacts and passed 156 tests. The opportunity atlas contains 148 dated SVGs, 15 case pages and an index.
 - The designated Put book was Not Practically Supported. Relative improvement over early Time-only came from shared-date timing, whereas absolute expectancy remained negative, the paired lower bound missed the practical benchmark and the secondary clock/range reference remained competitive. [Report](studies/MR017-put-displacement-chronological/report.md) · [Verification](studies/MR017-put-displacement-chronological/verification.md)
+
+## 2026-12-05 — MR018 Put opportunity timing and payoff mechanism diagnosis
+
+- The reconciled E01 d10w10 Baseline ledger retained 121 resolved outcomes and −$1,070.83 known net. The 43 stops incurred $2,827.09 of gross overshoot, and 26 triggered beyond the first hour. [Accounting and report](studies/MR018-put-timing-payoff-diagnosis/report.md)
+- Same-entry d20w10 improved known Baseline P&L, while unresolved bounds and the risk-normalized interval crossed zero. The Conservative stress substantially changed exit lifecycles. Later favorable opportunities included both existing and new displacement episodes. [Mechanism evidence](studies/MR018-put-timing-payoff-diagnosis/mechanism-register.md)
+- The 18 MR017 books and earlier verdicts remain frozen. The two completed runs reproduced 192 artifacts. [Verification](studies/MR018-put-timing-payoff-diagnosis/verification.md)

@@ -1,0 +1,11 @@
+# MR018 verification and reproduction
+
+The diagnostic specification was committed as `fc0099a5c9757565e5ae7611c250dcce3d673d13` before results were computed. The study used the frozen MR017 ledger at `c80f917c6a2f10524e4ddc6b2d02febd2fa0b1e7`.
+
+- The replay check reconciles 148 dates, 3,552 scheduled marks, 21,312 candidate cells, 4,251 MR015 windows, 567 inherited zones and 2,664 MR017 book-days. It compares all original ledger P&L records, the 1,986 existing admissions and all resolved original exits. Each E01 book retains the exact 124 admissions.
+- Original archive hashes are checked against prior receipts. There are 831 distinct authenticated generated option mark paths. Exact adjusted entry and resolved exit checks used the original archive and frozen adjustment semantics. The three designated E01 unresolved admissions retain missing net payoffs.
+- Main run `20261206T003318Z-02a3d03b7e` and separate reproduction `20261206T003549Z-ed2ab705f0` fingerprint 192 deterministic files, including 148 session SVGs, 22 case pages and the atlas index. The verifier hashes both copies of each artifact, validates source and document hashes, compares against the original ledger and verifies the atlas markup and links. Run IDs and manifest run metadata differ by design. [Receipt](diagnosis-receipt.json)
+- The full Track B suite passes 170 tests, including 14 dedicated MR018 tests. The initial execution stopped because the inherited grouping function required a separately supplied opportunity-label map. The corrected call passes the unchanged map. The aborted attempt produced no completed output and the correction changed no registered definition, frozen inputs, selection or ledger. The two completed runs used the corrected implementation.
+- The study used only previously opened dates and the existing generated marks. The individual TradingView receipt clock, intrabar event sequence and executable prices remain unverified.
+
+Use the commands in the [study README](README.md). On the runner, a process-only `platform.machine` override was used for the Windows host probe and `OPENBLAS_NUM_THREADS=1` was used for the NumPy process. No repository dependency or machine settings were changed.

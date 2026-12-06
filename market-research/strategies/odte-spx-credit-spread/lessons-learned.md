@@ -116,3 +116,9 @@ Record durable lessons from authorized work. Link each substantive research less
 
 - Separate relative improvement from positive absolute payoff. E01 improved later admissions on dates shared with A, while unresolved schedule bounds, weaker results against the clock/range reference and unfavorable payoff asymmetry limited progression. [MR017 report](studies/MR017-put-displacement-chronological/report.md)
 - Use the exact spread-specific candidate ID for matched comparisons across pricing scenarios and a common available-at timestamp to compare admissions across spreads. Authenticate the entry quote projection separately from the payoff evaluation. [Reproduction record](studies/MR017-put-displacement-chronological/verification.md)
+
+## 2026-12-05 — MR018 payoff and exit attribution
+
+- Verify the original trigger's credit basis before attributing stop losses. Bind the original raw mark digest and separate embedded slippage from explicit fees and threshold excess. [MR018 accounting basis](studies/MR018-put-timing-payoff-diagnosis/accounting-basis.md)
+- Same-entry spread comparisons keep the entry and underlying path fixed while preserving each spread's archived exit and unresolved state. [MR018 report](studies/MR018-put-timing-payoff-diagnosis/report.md)
+- An outcome-selected later opportunity can illustrate a timing problem. Changes to an entry rule need a causal, separately authorized design and a population that includes both missed and captured dates. [MR018 negative findings](studies/MR018-put-timing-payoff-diagnosis/negative-findings.md)

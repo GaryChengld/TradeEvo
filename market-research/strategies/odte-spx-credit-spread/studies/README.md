@@ -3,3 +3,5 @@
 [MR001](MR001-opportunity-discovery/README.md) is the Phase 1 retrospective opportunity discovery study. The [research index](../research-index.md) is the source of lifecycle status. Use the [common templates](../../../common/templates/README.md) for future authorized studies.
 
 [MR002](MR002-morning-opportunity-analysis/README.md) studies morning entry and exit timing using the audited MR001 outputs.
+
+[MR018](MR018-put-timing-payoff-diagnosis/README.md) diagnoses the frozen MR017 admission timing, strike and exit accounting through original archived outcomes.
