@@ -1,0 +1,30 @@
+{
+    "stage":  "market",
+    "run_id":  "20261206T074913Z-96e9c999b7",
+    "manifest_sha256":  "0d04eea5a3024e016b43be903ab8ada896a22576e4e4f9196f33aac7ab6d9086",
+    "outputs_sha256":  {
+                           "primary.json":  "1dc819f732dad99784384da33913e7c26691c7bc22ba3d4bc193ca2e4157012c",
+                           "risk-summary.json":  "52504ddefc734741b5e526e62adc03c011565cf0b88de6fd1dbcf92cde5c0218",
+                           "availability.json":  "05a971d33c8765334ba5e50869d971dbc48872018b20f941b794470b30a991bc",
+                           "causal.jsonl.gz":  "7ad9338bf9f4379508dcbe8bc680a2df4132c56d44815ebab08be36b4b866194",
+                           "risk.jsonl.gz":  "4511f88627ea2b0c01ff861651338f3ef3355e309d4f3cbdbd6daf1e7bc4a8fe",
+                           "pairs.jsonl.gz":  "5129e344a91f7ec508175e6471e88c139df312087a905fab5870ceb84edb6bb5"
+                       },
+    "reproduction":  {
+                         "stage":  "market",
+                         "run_id":  "20261206T074913Z-96df814a95",
+                         "manifest_sha256":  "765fb6b706602c69157ae20e308002597a52942f4c83abf9925da2e08fa6aed3",
+                         "outputs_sha256":  {
+                                                "primary.json":  "1dc819f732dad99784384da33913e7c26691c7bc22ba3d4bc193ca2e4157012c",
+                                                "risk-summary.json":  "52504ddefc734741b5e526e62adc03c011565cf0b88de6fd1dbcf92cde5c0218",
+                                                "availability.json":  "05a971d33c8765334ba5e50869d971dbc48872018b20f941b794470b30a991bc",
+                                                "causal.jsonl.gz":  "7ad9338bf9f4379508dcbe8bc680a2df4132c56d44815ebab08be36b4b866194",
+                                                "risk.jsonl.gz":  "4511f88627ea2b0c01ff861651338f3ef3355e309d4f3cbdbd6daf1e7bc4a8fe",
+                                                "pairs.jsonl.gz":  "5129e344a91f7ec508175e6471e88c139df312087a905fab5870ceb84edb6bb5"
+                                            }
+                     },
+    "findings_sha256":  "37cce8e74a60bc500ce7d54dadd110ba50e9a40fcc458c1635641b2c6862bad6",
+    "documents_sha256":  {
+                             "market-research/strategies/odte-spx-credit-spread/studies/MR020-adverse-movement-risk-discovery/market-findings.md":  "37cce8e74a60bc500ce7d54dadd110ba50e9a40fcc458c1635641b2c6862bad6"
+                         }
+}
