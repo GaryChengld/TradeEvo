@@ -73,3 +73,5 @@ The [candidate MR004 hypotheses](studies/MR003-post-opening-range-features/hypot
 [MR019-S01](studies/MR019-S01-unconstrained-target-credit/report.md) proposes dynamic strictly OTM PCV2 at the user's confirmed 10-point width and existing adjusted credit band. The recommended future research question concerns rapid adverse SPX movement relative to the actual selected buffer, with the fixed PCV2 admission record. The quote-backed stop observation remains a separate backlog item.
 
 [MR020](studies/MR020-adverse-movement-risk-discovery/report.md) records PCV2 as the accepted configuration for subsequent Track B studies and proposes a narrow observable session-location comparison subject to separate authorization.
+
+[MR021](studies/MR021-session-location-chronological/report.md) completed the separately authorized location experiment. The next proposed research question concerns new-low continuation within Put lower-quarter episodes. It requires separate authorization.

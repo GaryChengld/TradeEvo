@@ -193,3 +193,9 @@ Append meaningful research and development activity chronologically. Include dat
 
 - Froze reproducible market-only contrasts before joining PCV2. Both location contrasts and mirrored Call displacement passed. [Frozen findings](studies/MR020-adverse-movement-risk-discovery/market-findings.md)
 - Exact pairing, observed paths, stop-buffer accounting and onset diagnostics preserved frozen opportunity and payoff records. [Report](studies/MR020-adverse-movement-risk-discovery/report.md) · [Verification](studies/MR020-adverse-movement-risk-discovery/verification.md)
+
+## 2026-12-06 — MR021 session price location
+
+- Preregistered E01 Put and E02 Call under PCV2. Froze and reproduced the six outcome-blind ledgers before reading payoff results.
+- Independently reproduced archived outcome linkage, favorable-window identity, statistical tables and 148 daily atlas pages. [MR021 verification](studies/MR021-session-location-chronological/verification.md)
+- Put Location is V02 Promising but Inconclusive. Call Location is V03 Not Practically Supported. Preserve all prior research verdicts. [Report](studies/MR021-session-location-chronological/report.md)

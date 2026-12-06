@@ -137,3 +137,8 @@ Record durable lessons from authorized work. Link each substantive research less
 
 - Exact same-timestamp SPX exposures share a path. Keep absolute adverse movement, strike-relative buffers and modeled opportunity outcomes distinct. [Report](studies/MR020-adverse-movement-risk-discovery/report.md)
 - Preserve matched date support and the uncertainty gates when a sparse pattern yields a large point estimate. [Frozen market findings](studies/MR020-adverse-movement-risk-discovery/market-findings.md)
+
+## 2026-12-06 — MR021 first-feasible location
+
+- A location condition can retain a Time-only price-risk advantage while losing practical separation against a causal clock/range reference. Report calendar contribution and within-date timing separately. [MR021](studies/MR021-session-location-chronological/report.md)
+- Retain the gap between location knownness and common trailing-range eligibility. Hindsight opportunity capture can fall sharply after imposing one admission per date. [MR021](studies/MR021-session-location-chronological/report.md)
