@@ -142,3 +142,8 @@ Record durable lessons from authorized work. Link each substantive research less
 
 - A location condition can retain a Time-only price-risk advantage while losing practical separation against a causal clock/range reference. Report calendar contribution and within-date timing separately. [MR021](studies/MR021-session-location-chronological/report.md)
 - Retain the gap between location knownness and common trailing-range eligibility. Hindsight opportunity capture can fall sharply after imposing one admission per date. [MR021](studies/MR021-session-location-chronological/report.md)
+
+## 2026-12-06 — MR022 conditional momentum
+
+- Pooled market marks and equal-date comparisons can differ in direction. Preserve both alongside support and reference reuse. [MR022 report](studies/MR022-conditional-momentum-exhaustion/report.md)
+- First-feasible admitted trades and within-quarter conditional market marks are different populations. Hindsight-selected later favorable marks showed larger recent extreme expansion even when their later risk was lower. [MR022 evidence](studies/MR022-conditional-momentum-exhaustion/evidence-register.md)

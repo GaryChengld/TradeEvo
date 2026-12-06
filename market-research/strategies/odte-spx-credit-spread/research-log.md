@@ -199,3 +199,8 @@ Append meaningful research and development activity chronologically. Include dat
 - Preregistered E01 Put and E02 Call under PCV2. Froze and reproduced the six outcome-blind ledgers before reading payoff results.
 - Independently reproduced archived outcome linkage, favorable-window identity, statistical tables and 148 daily atlas pages. [MR021 verification](studies/MR021-session-location-chronological/verification.md)
 - Put Location is V02 Promising but Inconclusive. Call Location is V03 Not Practically Supported. Preserve all prior research verdicts. [Report](studies/MR021-session-location-chronological/report.md)
+
+## 2026-12-06 — MR022 conditional momentum exhaustion
+
+- Preregistered a sole primary Put within-quarter extreme contrast and an exploratory mirrored Call analysis. Reproduced and committed market-only results before option joins. [Market findings](studies/MR022-conditional-momentum-exhaustion/market-findings.md)
+- Put H01 and mirrored Call ran in the adverse direction. Secondary mechanisms did not meet supported practical gates. Authenticated original PCV2 outcomes and MR021 admissions and reproduced the atlas. [Report](studies/MR022-conditional-momentum-exhaustion/report.md) · [Verification](studies/MR022-conditional-momentum-exhaustion/verification.md)

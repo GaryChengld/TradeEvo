@@ -75,3 +75,5 @@ The [candidate MR004 hypotheses](studies/MR003-post-opening-range-features/hypot
 [MR020](studies/MR020-adverse-movement-risk-discovery/report.md) records PCV2 as the accepted configuration for subsequent Track B studies and proposes a narrow observable session-location comparison subject to separate authorization.
 
 [MR021](studies/MR021-session-location-chronological/report.md) completed the separately authorized location experiment. The next proposed research question concerns new-low continuation within Put lower-quarter episodes. It requires separate authorization.
+
+[MR022](studies/MR022-conditional-momentum-exhaustion/report.md) completed the conditional momentum discovery stage. No condition advances to a chronological book. A proposed within-episode ordering diagnostic requires separate authorization.

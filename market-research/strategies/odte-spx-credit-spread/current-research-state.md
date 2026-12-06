@@ -2,7 +2,7 @@
 
 | Question | State |
 | --- | --- |
-| What is complete? | MR001 through MR020 and [MR021 session price location](studies/MR021-session-location-chronological/README.md). |
+| What is complete? | MR001 through MR021 and [MR022 conditional momentum exhaustion](studies/MR022-conditional-momentum-exhaustion/README.md). |
 | What did MR017 establish? | The first-observable Put displacement book was Not Practically Supported. It improved against availability-matched Time-only on shared-date timing, with negative absolute Baseline expectancy, unresolved schedule uncertainty and mixed risk/reference evidence. [Report](studies/MR017-put-displacement-chronological/report.md) |
 | What did MR018 establish? | Stop overshoot was material in the frozen Policy D accounting. Same-entry strike comparisons and later favorable windows add descriptive evidence about geometry and timing. [Report](studies/MR018-put-timing-payoff-diagnosis/report.md) |
 | What did MR019 establish? | Under PCV1, the 10-point width had substantially greater model feasibility and date coverage than the 5-point width at the same 30-point minimum and Baseline credit band. [Report](studies/MR019-practical-credit-construction/report.md) |
@@ -10,11 +10,12 @@
 | What research configuration is accepted? | PCV2 width 10, dynamic strictly OTM strikes, 1.00–1.20 adjusted credit, and unchanged Policy D. PCV1 remains historical. [Acceptance](studies/MR020-adverse-movement-risk-discovery/pcv2-acceptance.md) |
 | What did MR020 establish? | Adverse-side observable location passed the price-risk gates in both directions and had favorable relative modeled correspondence. [Report](studies/MR020-adverse-movement-risk-discovery/report.md) |
 | What did MR021 establish? | Put Location was Promising but Inconclusive and passed the risk gates against Time-only. Call Location was Not Practically Supported. Neither passed the practical payoff and causal-reference gates. [Report](studies/MR021-session-location-chronological/report.md) |
+| What did MR022 establish? | Within matched Put lower-quarter marks, absence of a newly established session low had greater observed downside risk. Mirrored Call agreed directionally. No momentum contrast advanced to an entry experiment. [Report](studies/MR022-conditional-momentum-exhaustion/report.md) |
 | What is frozen? | C01 Call Consolidation and C02 Call Consolidation plus ADD Divergence retain the archived definitions, exploratory verdicts, Time-only comparator, Policy D, spreads, pricing and daily caps. [MR012 candidates](studies/MR012-candidate-freeze-readiness/candidates.md) |
 | What protocol is ready? | The 500-scheduled-session MR012 observation requires separate authorization and is underpowered at the $15 paired benchmark. [Protocol](studies/MR012-candidate-freeze-readiness/observation-protocol.md) |
 | What is active? | No new experiment, repricing, new date access, independent validation or candidate enrollment. |
 | What limitations remain? | Reused exploratory data, fixed spread sensitivity, unresolved payoffs, early history gaps, unverified receipts and approximate pricing. |
-| What is authorized next? | Await separate instructions. [MR021](studies/MR021-session-location-chronological/report.md) proposes studying downside continuation within observed Put lower-quarter episodes. |
+| What is authorized next? | Await separate instructions. [MR022](studies/MR022-conditional-momentum-exhaustion/report.md) proposes one within-episode diagnostic question about the ordering of new-low and no-new-low marks. |
 | What restrictions apply? | Preserve frozen candidates, Track A, raw data, production collector and pricing, historical runs, the sealed holdout and all prior verdicts. |
 
 See the [research index](research-index.md) and [strategy instructions](AGENTS.md).
