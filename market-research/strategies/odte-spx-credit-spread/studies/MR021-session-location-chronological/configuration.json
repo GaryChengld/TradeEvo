@@ -1,0 +1,28 @@
+{
+  "study": "MR021",
+  "base": "9c544f466c2ca0ef8a344ffb875b5eff275bc0bd",
+  "width": 10,
+  "window": [
+    36000,
+    43200
+  ],
+  "core_end": 39600,
+  "quarter": {
+    "PUT": 0.25,
+    "CALL": 0.75
+  },
+  "daily_cap": 1,
+  "lookback": 20,
+  "minimum_donors": 5,
+  "range_edges": [
+    10,
+    20
+  ],
+  "scenarios": [
+    "baseline",
+    "conservative"
+  ],
+  "policy": "credit70-stop100-deadline1500",
+  "alpha": 0.05,
+  "frequency_draws": 20000
+}
