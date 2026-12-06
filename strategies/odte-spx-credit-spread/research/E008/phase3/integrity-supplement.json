@@ -1,0 +1,244 @@
+{
+  "cells": {
+    "a0.6-b0.6": {
+      "new": 1990,
+      "records": {
+        "A": 1,
+        "B": 1,
+        "C": 1000,
+        "D": 1000
+      },
+      "reused": 12,
+      "seedBytes": 155153326,
+      "sessions": [
+        {
+          "arm": "A",
+          "dataLoadMillis": 380,
+          "finishedAt": "2026-12-06T14:41:56.456284700Z",
+          "path": "batch/a0.6-b0.6/_session-A-20261206T144156Z-0ee88fbb.json",
+          "peakUsedHeapBytes": 107210664,
+          "ran": 0,
+          "seconds": 0.384777,
+          "skipped": 1,
+          "startedAt": "2026-12-06T14:41:56.071507600Z"
+        },
+        {
+          "arm": "B",
+          "dataLoadMillis": 502,
+          "finishedAt": "2026-12-06T14:42:04.010792Z",
+          "path": "batch/a0.6-b0.6/_session-B-20261206T144203Z-004add77.json",
+          "peakUsedHeapBytes": 98508064,
+          "ran": 0,
+          "seconds": 0.50694,
+          "skipped": 1,
+          "startedAt": "2026-12-06T14:42:03.503852300Z"
+        },
+        {
+          "arm": "C",
+          "dataLoadMillis": 405,
+          "finishedAt": "2026-12-06T14:50:00.045508500Z",
+          "path": "batch/a0.6-b0.6/_session-C-20261206T144213Z-33346184.json",
+          "peakUsedHeapBytes": 688160592,
+          "ran": 995,
+          "seconds": 466.43196,
+          "skipped": 5,
+          "startedAt": "2026-12-06T14:42:13.613548Z"
+        },
+        {
+          "arm": "D",
+          "dataLoadMillis": 389,
+          "finishedAt": "2026-12-06T15:00:45.122349700Z",
+          "path": "batch/a0.6-b0.6/_session-D-20261206T145007Z-10e35f34.json",
+          "peakUsedHeapBytes": 677669376,
+          "ran": 995,
+          "seconds": 637.353206,
+          "skipped": 5,
+          "startedAt": "2026-12-06T14:50:07.769143500Z"
+        }
+      ]
+    },
+    "a0.6-b1.0": {
+      "new": 1990,
+      "records": {
+        "A": 1,
+        "B": 1,
+        "C": 1000,
+        "D": 1000
+      },
+      "reused": 12,
+      "seedBytes": 154284229,
+      "sessions": [
+        {
+          "arm": "A",
+          "dataLoadMillis": 342,
+          "finishedAt": "2026-12-06T15:00:51.921335800Z",
+          "path": "batch/a0.6-b1.0/_session-A-20261206T150051Z-6ec38828.json",
+          "peakUsedHeapBytes": 94663576,
+          "ran": 0,
+          "seconds": 0.34705,
+          "skipped": 1,
+          "startedAt": "2026-12-06T15:00:51.574285100Z"
+        },
+        {
+          "arm": "B",
+          "dataLoadMillis": 321,
+          "finishedAt": "2026-12-06T15:00:56.631928100Z",
+          "path": "batch/a0.6-b1.0/_session-B-20261206T150056Z-a9b2b77a.json",
+          "peakUsedHeapBytes": 96279992,
+          "ran": 0,
+          "seconds": 0.324769,
+          "skipped": 1,
+          "startedAt": "2026-12-06T15:00:56.307159800Z"
+        },
+        {
+          "arm": "C",
+          "dataLoadMillis": 252,
+          "finishedAt": "2026-12-06T15:08:12.479857800Z",
+          "path": "batch/a0.6-b1.0/_session-C-20261206T150102Z-85cd371f.json",
+          "peakUsedHeapBytes": 663481384,
+          "ran": 995,
+          "seconds": 430.072733,
+          "skipped": 5,
+          "startedAt": "2026-12-06T15:01:02.407124700Z"
+        },
+        {
+          "arm": "D",
+          "dataLoadMillis": 292,
+          "finishedAt": "2026-12-06T15:18:01.683902800Z",
+          "path": "batch/a0.6-b1.0/_session-D-20261206T150822Z-c5a4c155.json",
+          "peakUsedHeapBytes": 780960256,
+          "ran": 995,
+          "seconds": 579.620326,
+          "skipped": 5,
+          "startedAt": "2026-12-06T15:08:22.063576Z"
+        }
+      ]
+    },
+    "a1.0-b0.6": {
+      "new": 1990,
+      "records": {
+        "A": 1,
+        "B": 1,
+        "C": 1000,
+        "D": 1000
+      },
+      "reused": 12,
+      "seedBytes": 152689424,
+      "sessions": [
+        {
+          "arm": "A",
+          "dataLoadMillis": 475,
+          "finishedAt": "2026-12-06T15:18:09.430919200Z",
+          "path": "batch/a1.0-b0.6/_session-A-20261206T151808Z-80889bf9.json",
+          "peakUsedHeapBytes": 95690720,
+          "ran": 0,
+          "seconds": 0.480676,
+          "skipped": 1,
+          "startedAt": "2026-12-06T15:18:08.950243100Z"
+        },
+        {
+          "arm": "B",
+          "dataLoadMillis": 372,
+          "finishedAt": "2026-12-06T15:18:15.651795400Z",
+          "path": "batch/a1.0-b0.6/_session-B-20261206T151815Z-ccc6536b.json",
+          "peakUsedHeapBytes": 97858864,
+          "ran": 0,
+          "seconds": 0.378332,
+          "skipped": 1,
+          "startedAt": "2026-12-06T15:18:15.273463100Z"
+        },
+        {
+          "arm": "C",
+          "dataLoadMillis": 242,
+          "finishedAt": "2026-12-06T15:26:23.994316200Z",
+          "path": "batch/a1.0-b0.6/_session-C-20261206T151822Z-5cf49a44.json",
+          "peakUsedHeapBytes": 835057120,
+          "ran": 995,
+          "seconds": 481.561109,
+          "skipped": 5,
+          "startedAt": "2026-12-06T15:18:22.433207800Z"
+        },
+        {
+          "arm": "D",
+          "dataLoadMillis": 392,
+          "finishedAt": "2026-12-06T15:36:27.852626700Z",
+          "path": "batch/a1.0-b0.6/_session-D-20261206T152632Z-2a954d5b.json",
+          "peakUsedHeapBytes": 687715296,
+          "ran": 995,
+          "seconds": 595.143708,
+          "skipped": 5,
+          "startedAt": "2026-12-06T15:26:32.708918400Z"
+        }
+      ]
+    },
+    "a1.0-b1.0": {
+      "new": 1990,
+      "records": {
+        "A": 1,
+        "B": 1,
+        "C": 1000,
+        "D": 1000
+      },
+      "reused": 12,
+      "seedBytes": 153861191,
+      "sessions": [
+        {
+          "arm": "A",
+          "dataLoadMillis": 303,
+          "finishedAt": "2026-12-06T14:24:00.886313200Z",
+          "path": "batch/a1.0-b1.0/_session-A-20261206T142400Z-5903cba9.json",
+          "peakUsedHeapBytes": 95220016,
+          "ran": 0,
+          "seconds": 0.307706,
+          "skipped": 1,
+          "startedAt": "2026-12-06T14:24:00.578607900Z"
+        },
+        {
+          "arm": "B",
+          "dataLoadMillis": 413,
+          "finishedAt": "2026-12-06T14:24:06.692458700Z",
+          "path": "batch/a1.0-b1.0/_session-B-20261206T142406Z-cadb6f95.json",
+          "peakUsedHeapBytes": 96102656,
+          "ran": 0,
+          "seconds": 0.418284,
+          "skipped": 1,
+          "startedAt": "2026-12-06T14:24:06.274174700Z"
+        },
+        {
+          "arm": "C",
+          "dataLoadMillis": 226,
+          "finishedAt": "2026-12-06T14:31:55.182125700Z",
+          "path": "batch/a1.0-b1.0/_session-C-20261206T142413Z-39abceca.json",
+          "peakUsedHeapBytes": 663743824,
+          "ran": 995,
+          "seconds": 462.128516,
+          "skipped": 5,
+          "startedAt": "2026-12-06T14:24:13.053609500Z"
+        },
+        {
+          "arm": "D",
+          "dataLoadMillis": 324,
+          "finishedAt": "2026-12-06T14:41:49.302831200Z",
+          "path": "batch/a1.0-b1.0/_session-D-20261206T143203Z-6939ff60.json",
+          "peakUsedHeapBytes": 803753768,
+          "ran": 995,
+          "seconds": 585.385405,
+          "skipped": 5,
+          "startedAt": "2026-12-06T14:32:03.917426100Z"
+        }
+      ]
+    }
+  },
+  "checkSha256": "53fe328a86fb495bf1be0f6c6e9666ca7603a1dceb691bd66b0090c97de39451",
+  "format": "e008-phase3-supplemental-verification/1",
+  "independentReplay": {
+    "checkedRecords": 8008,
+    "rawFileDates": 148,
+    "researchCommit": "044701f119329e01e53ffa192a4980972b69247b",
+    "seedIdentities": 2002,
+    "validDays": 146
+  },
+  "phase2Files": 279,
+  "reachSha256": "8dc96fc3df02df322f8bb74b0f2bee205d7bdb527952d459bfff3ccc159d8b17",
+  "status": "PASS"
+}

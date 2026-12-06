@@ -1,0 +1,120 @@
+{
+  "clone": {
+    "autocrlf": "false",
+    "clean": true,
+    "head": "044701f119329e01e53ffa192a4980972b69247b"
+  },
+  "commit": "044701f119329e01e53ffa192a4980972b69247b",
+  "files": {
+    "E008/README.md": {
+      "path": "strategies/odte-spx-credit-spread/experiments/E008/README.md",
+      "sha256": "78779555931a7bfde9efc7d3a0ab5752e9951374275f9fe301bf42c181a7733b"
+    },
+    "E008/odte-spx-credit-spread-v22.json": {
+      "path": "strategies/odte-spx-credit-spread/experiments/E008/odte-spx-credit-spread-v22.json",
+      "sha256": "15fd82fa5b56a27305f73916461f5c4e32d6ee34116a48957fb9bea4ebbb181b"
+    },
+    "E008/research-a0.6-b0.6.json": {
+      "path": "strategies/odte-spx-credit-spread/experiments/E008/research-a0.6-b0.6.json",
+      "sha256": "94e59fb5392d654f678b491b0af12c0db085ddc49297bd14c44907b0aca919d4"
+    },
+    "E008/research-a0.6-b1.0.json": {
+      "path": "strategies/odte-spx-credit-spread/experiments/E008/research-a0.6-b1.0.json",
+      "sha256": "a68a006929955344b31105c4376e01800fa41ed40ad12ebbdf51fa220c96593b"
+    },
+    "E008/research-a1.0-b0.6.json": {
+      "path": "strategies/odte-spx-credit-spread/experiments/E008/research-a1.0-b0.6.json",
+      "sha256": "f63699b2d71e98c57cd14a1b04f9caa888123f15ae7fdbd8f18908a11f21988d"
+    },
+    "E008/research-a1.0-b1.0.json": {
+      "path": "strategies/odte-spx-credit-spread/experiments/E008/research-a1.0-b1.0.json",
+      "sha256": "015caabdf74210a3ad917cd813a9fc27313298ecc5d8accba20a376d7f616167"
+    },
+    "E008/v22-a0.6-b0.6.json": {
+      "path": "strategies/odte-spx-credit-spread/experiments/E008/v22-a0.6-b0.6.json",
+      "sha256": "2731700f16870c65ad6a3cdb199e3aaaa2e34f3225743d305ce3f2524557cdf8"
+    },
+    "E008/v22-a0.6-b1.0.json": {
+      "path": "strategies/odte-spx-credit-spread/experiments/E008/v22-a0.6-b1.0.json",
+      "sha256": "b1359630b4b53afa805d1aec36764c2dcd22be070892571e218fb3a3e88f332a"
+    },
+    "E008/v22-a1.0-b0.6.json": {
+      "path": "strategies/odte-spx-credit-spread/experiments/E008/v22-a1.0-b0.6.json",
+      "sha256": "80b80785b258f514a5ea343c849f2eeb4082fa1b3801fc10446ad03321655bc2"
+    },
+    "design": {
+      "path": "strategies/odte-spx-credit-spread/experiments/E008-add-information-value.md",
+      "sha256": "fefc25e4d0fa790b6e419eb129974f446437118499eb0bdfc8961ebdd4c6c1d5"
+    },
+    "e008-add-information-value.py": {
+      "path": "scripts/e008-add-information-value.py",
+      "sha256": "8f392e00cc202968da1c82ac6ade04d55d9a1d7edbb2b3694b4d819fe7e05849"
+    },
+    "e008-randomization.py": {
+      "path": "scripts/e008-randomization.py",
+      "sha256": "e268952fa183a08073e208919d6924943e75ca44a24f847b6771ae3037de70cf"
+    },
+    "e008-replay.py": {
+      "path": "scripts/e008-replay.py",
+      "sha256": "b21c6050d6d00318287dc5bba5d7329af69efacd9c3d7f6378d866330ce79fd4"
+    },
+    "e008-score.py": {
+      "path": "scripts/e008-score.py",
+      "sha256": "00c5d866a6b6926831ee9ed3fa6e4c90be4b5ad24d9275471fdc0af7ccbb0712"
+    },
+    "pricingConfig": {
+      "path": "config/pricing-models.json",
+      "sha256": "932458277ec0ab178bdc57680235cbc46d5dcce2e34372d643bf443cfe3815ce"
+    },
+    "v3Config": {
+      "path": "strategies/odte-spx-credit-spread/odte-spx-credit-spread.json",
+      "sha256": "7051c9138fa8a87f53f978f3d652955119a27beb86c06ea6c5792362a40e6913"
+    }
+  },
+  "format": "e008-provenance/1",
+  "jar": {
+    "bytes": 23454577,
+    "path": "C:/Users/Gary/AppData/Local/Temp/claude/d95134acef11d317/3725793c-cf47-4af4-bcaf-ed79a19697e2/scratchpad/e008-clone/tradeevo-app/target/tradeevo.jar",
+    "sha256": "9706f7d2e422a8a0e042cb4504f8c408e17525bc3006a886586a9680f876e056"
+  },
+  "problems": [],
+  "range": [
+    "2026-04-01",
+    "2026-11-24"
+  ],
+  "rawData": {
+    "dir": "C:/Workspaces/sharedData/ODTE-SPX/rawdata",
+    "files": 148,
+    "filesAfterRangeNotOpened": 7,
+    "first": "2026-04-01",
+    "last": "2026-11-24",
+    "overall": "90076494fa782c314d26a226cb68443f344929e21af3e08f13fa78422fefdbb2"
+  },
+  "runs": {
+    "0.6-0.6": {
+      "bytes": 543391,
+      "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/20261204-011406-c748fa3a.json",
+      "runId": "20261204-011406-c748fa3a",
+      "sha256": "e8da665d9fd8610f838971e25f3a4f974123783d10d4eb1b6d97ce3f0ce4b131"
+    },
+    "0.6-1.0": {
+      "bytes": 542702,
+      "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/20261204-011415-c2146c24.json",
+      "runId": "20261204-011415-c2146c24",
+      "sha256": "6c394e385560a21c078b3e2f6f3c300d2709c0b0e9e36c5b5a430e1c7600965a"
+    },
+    "1-1": {
+      "bytes": 36551607,
+      "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/20261204-011356-60461730.json",
+      "runId": "20261204-011356-60461730",
+      "sha256": "55c1a97a4464a612076a897fdfd58d132f2cf7ca4fadd2115aaa4da7515a3b60"
+    },
+    "1.0-0.6": {
+      "bytes": 542585,
+      "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/20261204-011423-543ac7b8.json",
+      "runId": "20261204-011423-543ac7b8",
+      "sha256": "a06591edb34b7e68c2cfe8e9a461ade189de9603c944df33639ec5f1a5970916"
+    }
+  },
+  "status": "PASS"
+}

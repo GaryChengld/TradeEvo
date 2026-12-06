@@ -1,0 +1,321 @@
+{
+ "format": "e008-tolerance-check/1",
+ "inputs": {
+  "score-full.json": "7fa06929af0711b29df1b80b04ca8432ee2bdd96874a86d8911f7a6c5fc2e63e",
+  "descriptive-analysis.json": "bcceaba761a92dfae98db5ba9c14d65adefd0c7ce0c6b8f6aeaed14283342403"
+ },
+ "formalTolerance": "1e-6 (exact fractions)",
+ "descriptiveTolerance": "1e-9 (floats)",
+ "metricRanksCompared": 648,
+ "metricRanksOnlyInFormal": 1152,
+ "metricRankDifferences": [
+  {
+   "cell": "a0.6-b0.6",
+   "arm": "C",
+   "period": "combined",
+   "metric": "path.fixed30.distanceAt30mEm.mean",
+   "formalRank": 0.6945,
+   "formalTies": 1,
+   "descriptiveRank": 0.695,
+   "descriptiveEqual": 0
+  },
+  {
+   "cell": "a0.6-b1.0",
+   "arm": "C",
+   "period": "combined",
+   "metric": "path.fixed30.distanceAt30mEm.mean",
+   "formalRank": 0.6945,
+   "formalTies": 1,
+   "descriptiveRank": 0.695,
+   "descriptiveEqual": 0
+  },
+  {
+   "cell": "a1.0-b0.6",
+   "arm": "C",
+   "period": "combined",
+   "metric": "path.fixed30.distanceAt30mEm.mean",
+   "formalRank": 0.6945,
+   "formalTies": 1,
+   "descriptiveRank": 0.695,
+   "descriptiveEqual": 0
+  },
+  {
+   "cell": "a1.0-b1.0",
+   "arm": "C",
+   "period": "combined",
+   "metric": "path.fixed30.distanceAt30mEm.mean",
+   "formalRank": 0.6945,
+   "formalTies": 1,
+   "descriptiveRank": 0.695,
+   "descriptiveEqual": 0
+  }
+ ],
+ "endpointRanks": [
+  {
+   "cell": "a0.6-b0.6",
+   "arm": "C",
+   "period": "combined",
+   "formalRank": "451/500",
+   "formalBelow": 902,
+   "formalTies": 0,
+   "descriptiveBelow": 902,
+   "descriptiveEqual": 0,
+   "agree": true
+  },
+  {
+   "cell": "a0.6-b0.6",
+   "arm": "C",
+   "period": "development",
+   "formalRank": "699/1000",
+   "formalBelow": 699,
+   "formalTies": 0,
+   "descriptiveBelow": 699,
+   "descriptiveEqual": 0,
+   "agree": true
+  },
+  {
+   "cell": "a0.6-b0.6",
+   "arm": "C",
+   "period": "reference",
+   "formalRank": "907/1000",
+   "formalBelow": 907,
+   "formalTies": 0,
+   "descriptiveBelow": 907,
+   "descriptiveEqual": 0,
+   "agree": true
+  },
+  {
+   "cell": "a0.6-b0.6",
+   "arm": "D",
+   "period": "combined",
+   "formalRank": "11/40",
+   "formalBelow": 275,
+   "formalTies": 0,
+   "descriptiveBelow": 275,
+   "descriptiveEqual": 0,
+   "agree": true
+  },
+  {
+   "cell": "a0.6-b0.6",
+   "arm": "D",
+   "period": "development",
+   "formalRank": "9/100",
+   "formalBelow": 90,
+   "formalTies": 0,
+   "descriptiveBelow": 90,
+   "descriptiveEqual": 0,
+   "agree": true
+  },
+  {
+   "cell": "a0.6-b0.6",
+   "arm": "D",
+   "period": "reference",
+   "formalRank": "7/8",
+   "formalBelow": 875,
+   "formalTies": 0,
+   "descriptiveBelow": 875,
+   "descriptiveEqual": 0,
+   "agree": true
+  },
+  {
+   "cell": "a0.6-b1.0",
+   "arm": "C",
+   "period": "combined",
+   "formalRank": "681/1000",
+   "formalBelow": 681,
+   "formalTies": 0,
+   "descriptiveBelow": 681,
+   "descriptiveEqual": 0,
+   "agree": true
+  },
+  {
+   "cell": "a0.6-b1.0",
+   "arm": "C",
+   "period": "development",
+   "formalRank": "49/500",
+   "formalBelow": 98,
+   "formalTies": 0,
+   "descriptiveBelow": 98,
+   "descriptiveEqual": 0,
+   "agree": true
+  },
+  {
+   "cell": "a0.6-b1.0",
+   "arm": "C",
+   "period": "reference",
+   "formalRank": "497/500",
+   "formalBelow": 994,
+   "formalTies": 0,
+   "descriptiveBelow": 994,
+   "descriptiveEqual": 0,
+   "agree": true
+  },
+  {
+   "cell": "a0.6-b1.0",
+   "arm": "D",
+   "period": "combined",
+   "formalRank": "41/200",
+   "formalBelow": 205,
+   "formalTies": 0,
+   "descriptiveBelow": 205,
+   "descriptiveEqual": 0,
+   "agree": true
+  },
+  {
+   "cell": "a0.6-b1.0",
+   "arm": "D",
+   "period": "development",
+   "formalRank": "0",
+   "formalBelow": 0,
+   "formalTies": 0,
+   "descriptiveBelow": 0,
+   "descriptiveEqual": 0,
+   "agree": true
+  },
+  {
+   "cell": "a0.6-b1.0",
+   "arm": "D",
+   "period": "reference",
+   "formalRank": "989/1000",
+   "formalBelow": 989,
+   "formalTies": 0,
+   "descriptiveBelow": 989,
+   "descriptiveEqual": 0,
+   "agree": true
+  },
+  {
+   "cell": "a1.0-b0.6",
+   "arm": "C",
+   "period": "combined",
+   "formalRank": "21/1000",
+   "formalBelow": 21,
+   "formalTies": 0,
+   "descriptiveBelow": 21,
+   "descriptiveEqual": 0,
+   "agree": true
+  },
+  {
+   "cell": "a1.0-b0.6",
+   "arm": "C",
+   "period": "development",
+   "formalRank": "1/125",
+   "formalBelow": 8,
+   "formalTies": 0,
+   "descriptiveBelow": 8,
+   "descriptiveEqual": 0,
+   "agree": true
+  },
+  {
+   "cell": "a1.0-b0.6",
+   "arm": "C",
+   "period": "reference",
+   "formalRank": "689/1000",
+   "formalBelow": 689,
+   "formalTies": 0,
+   "descriptiveBelow": 689,
+   "descriptiveEqual": 0,
+   "agree": true
+  },
+  {
+   "cell": "a1.0-b0.6",
+   "arm": "D",
+   "period": "combined",
+   "formalRank": "7/200",
+   "formalBelow": 35,
+   "formalTies": 0,
+   "descriptiveBelow": 35,
+   "descriptiveEqual": 0,
+   "agree": true
+  },
+  {
+   "cell": "a1.0-b0.6",
+   "arm": "D",
+   "period": "development",
+   "formalRank": "13/1000",
+   "formalBelow": 13,
+   "formalTies": 0,
+   "descriptiveBelow": 13,
+   "descriptiveEqual": 0,
+   "agree": true
+  },
+  {
+   "cell": "a1.0-b0.6",
+   "arm": "D",
+   "period": "reference",
+   "formalRank": "383/500",
+   "formalBelow": 766,
+   "formalTies": 0,
+   "descriptiveBelow": 766,
+   "descriptiveEqual": 0,
+   "agree": true
+  },
+  {
+   "cell": "a1.0-b1.0",
+   "arm": "C",
+   "period": "combined",
+   "formalRank": "917/1000",
+   "formalBelow": 917,
+   "formalTies": 0,
+   "descriptiveBelow": 917,
+   "descriptiveEqual": 0,
+   "agree": true
+  },
+  {
+   "cell": "a1.0-b1.0",
+   "arm": "C",
+   "period": "development",
+   "formalRank": "203/250",
+   "formalBelow": 812,
+   "formalTies": 0,
+   "descriptiveBelow": 812,
+   "descriptiveEqual": 0,
+   "agree": true
+  },
+  {
+   "cell": "a1.0-b1.0",
+   "arm": "C",
+   "period": "reference",
+   "formalRank": "43/50",
+   "formalBelow": 860,
+   "formalTies": 0,
+   "descriptiveBelow": 860,
+   "descriptiveEqual": 0,
+   "agree": true
+  },
+  {
+   "cell": "a1.0-b1.0",
+   "arm": "D",
+   "period": "combined",
+   "formalRank": "363/1000",
+   "formalBelow": 363,
+   "formalTies": 0,
+   "descriptiveBelow": 363,
+   "descriptiveEqual": 0,
+   "agree": true
+  },
+  {
+   "cell": "a1.0-b1.0",
+   "arm": "D",
+   "period": "development",
+   "formalRank": "17/100",
+   "formalBelow": 170,
+   "formalTies": 0,
+   "descriptiveBelow": 170,
+   "descriptiveEqual": 0,
+   "agree": true
+  },
+  {
+   "cell": "a1.0-b1.0",
+   "arm": "D",
+   "period": "reference",
+   "formalRank": "851/1000",
+   "formalBelow": 851,
+   "formalTies": 0,
+   "descriptiveBelow": 851,
+   "descriptiveEqual": 0,
+   "agree": true
+  }
+ ],
+ "endpointAllAgree": true,
+ "conclusion": "differences listed"
+}

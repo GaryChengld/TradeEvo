@@ -1,0 +1,45 @@
+{
+  "cells": {
+    "a0.6-b0.6": {
+      "configSha256": "94e59fb5392d654f678b491b0af12c0db085ddc49297bd14c44907b0aca919d4",
+      "identities": 846,
+      "seeds": 2002
+    },
+    "a0.6-b1.0": {
+      "configSha256": "a68a006929955344b31105c4376e01800fa41ed40ad12ebbdf51fa220c96593b",
+      "identities": 846,
+      "seeds": 2002
+    },
+    "a1.0-b0.6": {
+      "configSha256": "f63699b2d71e98c57cd14a1b04f9caa888123f15ae7fdbd8f18908a11f21988d",
+      "identities": 846,
+      "seeds": 2002
+    },
+    "a1.0-b1.0": {
+      "configSha256": "015caabdf74210a3ad917cd813a9fc27313298ecc5d8accba20a376d7f616167",
+      "identities": 846,
+      "seeds": 2002
+    }
+  },
+  "code": {
+    "e008-add-information-value.py": "8f392e00cc202968da1c82ac6ade04d55d9a1d7edbb2b3694b4d819fe7e05849",
+    "e008-randomization.py": "e268952fa183a08073e208919d6924943e75ca44a24f847b6771ae3037de70cf",
+    "e008-replay.py": "b21c6050d6d00318287dc5bba5d7329af69efacd9c3d7f6378d866330ce79fd4",
+    "e008-score.py": "00c5d866a6b6926831ee9ed3fa6e4c90be4b5ad24d9275471fdc0af7ccbb0712"
+  },
+  "complete": true,
+  "format": "e008-check/1",
+  "gates": {
+    "P5": "pass",
+    "P6": "pass",
+    "P7": "pass",
+    "engineEqualsReplay": "pass"
+  },
+  "missing": [],
+  "provenance": {
+    "autocrlf": "false",
+    "clean": true,
+    "commit": "044701f119329e01e53ffa192a4980972b69247b"
+  },
+  "status": "PASS"
+}

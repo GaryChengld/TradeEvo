@@ -1,0 +1,49 @@
+[14:23:35] phase 3 run: bindings
+{"problems": []}
+{"status": "PASS", "problems": [], "jar": "9706f7d2e422a8a0e042cb4504f8c408e17525bc3006a886586a9680f876e056", "raw": [148, "90076494fa78"]}
+{"reach": "REACH ADEQUATE"}
+[14:23:45] reuse a1.0-b1.0: 12 Phase 2 records copied byte-identical
+[14:23:48] reuse a0.6-b0.6: 12 Phase 2 records copied byte-identical
+[14:23:51] reuse a0.6-b1.0: 12 Phase 2 records copied byte-identical
+[14:23:54] reuse a1.0-b0.6: 12 Phase 2 records copied byte-identical
+[14:23:54] batch a1.0-b1.0 arm A
+[14:24:01] batch a1.0-b1.0 arm A ms 6665ms: e008-batch arm A: ran 0, skipped 1, data load 303 ms
+[14:24:01] batch a1.0-b1.0 arm B
+[14:24:06] batch a1.0-b1.0 arm B ms 5542ms: e008-batch arm B: ran 0, skipped 1, data load 413 ms
+[14:24:07] batch a1.0-b1.0 arm C
+[14:31:55] batch a1.0-b1.0 arm C ms 468615ms: e008-batch arm C: ran 995, skipped 5, data load 226 ms
+[14:31:55] batch a1.0-b1.0 arm D
+[14:41:49] batch a1.0-b1.0 arm D ms 593794ms: e008-batch arm D: ran 995, skipped 5, data load 324 ms
+[14:41:50] batch a0.6-b0.6 arm A
+[14:41:56] batch a0.6-b0.6 arm A ms 6691ms: e008-batch arm A: ran 0, skipped 1, data load 380 ms
+[14:41:56] batch a0.6-b0.6 arm B
+[14:42:04] batch a0.6-b0.6 arm B ms 7264ms: e008-batch arm B: ran 0, skipped 1, data load 502 ms
+[14:42:04] batch a0.6-b0.6 arm C
+[14:50:00] batch a0.6-b0.6 arm C ms 475705ms: e008-batch arm C: ran 995, skipped 5, data load 405 ms
+[14:50:00] batch a0.6-b0.6 arm D
+[15:00:45] batch a0.6-b0.6 arm D ms 645141ms: e008-batch arm D: ran 995, skipped 5, data load 389 ms
+[15:00:45] batch a0.6-b1.0 arm A
+[15:00:52] batch a0.6-b1.0 arm A ms 6256ms: e008-batch arm A: ran 0, skipped 1, data load 342 ms
+[15:00:52] batch a0.6-b1.0 arm B
+[15:00:56] batch a0.6-b1.0 arm B ms 4378ms: e008-batch arm B: ran 0, skipped 1, data load 321 ms
+[15:00:57] batch a0.6-b1.0 arm C
+[15:08:12] batch a0.6-b1.0 arm C ms 435681ms: e008-batch arm C: ran 995, skipped 5, data load 252 ms
+[15:08:13] batch a0.6-b1.0 arm D
+[15:18:02] batch a0.6-b1.0 arm D ms 589154ms: e008-batch arm D: ran 995, skipped 5, data load 292 ms
+[15:18:02] batch a1.0-b0.6 arm A
+[15:18:09] batch a1.0-b0.6 arm A ms 7149ms: e008-batch arm A: ran 0, skipped 1, data load 475 ms
+[15:18:09] batch a1.0-b0.6 arm B
+[15:18:15] batch a1.0-b0.6 arm B ms 5827ms: e008-batch arm B: ran 0, skipped 1, data load 372 ms
+[15:18:16] batch a1.0-b0.6 arm C
+[15:26:24] batch a1.0-b0.6 arm C ms 488081ms: e008-batch arm C: ran 995, skipped 5, data load 242 ms
+[15:26:24] batch a1.0-b0.6 arm D
+[15:36:28] batch a1.0-b0.6 arm D ms 603758ms: e008-batch arm D: ran 995, skipped 5, data load 392 ms
+[15:36:28] check (full)
+{"path": "C:\\Workspaces\\sharedData\\ODTE-SPX\\backtest-results\\E008\\phase3\\check-full.json", "bytes": 1375, "sha256": "53fe328a86fb495bf1be0f6c6e9666ca7603a1dceb691bd66b0090c97de39451"}
+[15:39:24] check ms 175478ms
+PASS True 0
+[15:39:24] phase 3 run done
+[15:39:37] score (single formal scoring)
+{"path": "C:\\Workspaces\\sharedData\\ODTE-SPX\\backtest-results\\E008\\phase3\\score-full.json", "bytes": 5523464, "sha256": "7fa06929af0711b29df1b80b04ca8432ee2bdd96874a86d8911f7a6c5fc2e63e"}
+{"path": "C:\\Workspaces\\sharedData\\ODTE-SPX\\backtest-results\\E008\\phase3\\score-summary.json", "bytes": 302140, "sha256": "386bd6425e222353ccd125eab365a3e5b319661ca7c4ede15a36da5e3e73dc4f"}
+[15:53:19] score ms 822005ms

@@ -394,3 +394,35 @@ Short, durable lessons from the research. Each one names where it came from.
   the entry window and the 15:45 Mandatory Exit are unchanged; no other cutoff was tested. The 14:00 cutoff stays a
   studied design direction with its full results, and the code stays as a diagnostic tool. M019-M021 stay in the
   backlog; the A021/A022 protocol and the seal are unchanged. (A032)
+- **Verify provenance before parsing anything.** In E008 Phase 2 one pinned run file was parsed for its strategy keys
+  before its SHA-256 was checked. The hash matched afterwards, but the order was wrong, and the user accepted it only
+  as a recorded ACCEPTED PROCESS DEVIATION, never as compliance. Order every study as verify provenance → parse →
+  project → coverage → execute → score, and stop on any new provenance deviation. (A033)
+- **A randomized control answers a different question from an ablation.** Removing ADD (v22) raised the base net by
+  508 USD, yet real ADD ranked only 0.363 against ADD shuffled across days. The ablation changes the whole entry
+  selection (fewer trades, later and opposite-side replacements); the shuffle keeps a point of the same frequency and
+  asks whether its placement carries information. Report both; neither alone measures a rule's value. (A033)
+- **A rank in a randomization distribution is not a p-value, and no difference is not equivalence.** E008's labels
+  describe v3's position among 1000 seeds on the same sessions. They neither prove ADD useless nor make any seed a
+  candidate; no seed is recommended. (A033)
+- **Fix the reach decision before any economic result.** E008 recorded REACH ADEQUATE before Phase 3 economics and
+  never changed it. Adequate reach means enough real decision changes, not adequate power, independent samples or
+  forward-validation power. (A033)
+- **Count the decision-binding trades before judging a scoring rule.** 57 of v3's 111 trades open only because of
+  ADD's point; they lost 531 USD while the other 54 made 817, and held 78 % of the stop overshoot. A point that is only
+  "triggered" is not one that decides the entry. The grouping is observational, and the sign of the binding group's
+  net changed with pricing (+478 in a1.0-b0.6). (A033)
+- **Period reversal limits every conclusion on this sample.** Removing ADD improved development and worsened reference
+  in all four pricing cells; real ADD ranked 0.170 against the shuffle in development and 0.851 in reference. A
+  result that flips between the two opened periods supports further investigation, not a rule change. (A033)
+- **State formal and descriptive tolerances and cross-check them.** E008's formal ranks used 1e-6 on exact fractions,
+  its descriptive counts 1e-9 on floats. A closing check found one tie in one path measure (rank 0.6945 against 0.695)
+  and no endpoint difference. State the tolerance next to every count. (A033)
+- **Large research data need a second verified copy.** E008's 8,063 Phase 3 files (about 722 MB) exist only on drive
+  C:; only the small records are in the repository. Record BACKUP NOT AVAILABLE as a known risk until a verified second
+  location exists, and keep create-only storage manifests so any later change is detectable. (A033)
+- **Research state after E008 (user, 2026-12-06):** A033 APPROVED; E008 CLOSED — MIXED / INCONCLUSIVE (M4), REACH
+  ADEQUATE; v22 EXPERIMENTAL / NOT ADOPTED; v3 unchanged and the official baseline. ADD is PRIORITY FOR FURTHER
+  INVESTIGATION: no early deletion, no weight increase, no random seed. Next: E022 ADD Confirmation Threshold & Neutral
+  Zone (design revision 0 approved; implementation and synthetic tests authorized). M019-M021 stay in the backlog; the
+  A021/A022 protocol and the seal are unchanged. (A033)

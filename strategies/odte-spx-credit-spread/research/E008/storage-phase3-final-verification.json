@@ -1,0 +1,34 @@
+{
+  "bytes": 721833148,
+  "createOnlyStorageSnapshotReconciliation": {
+    "archivedSidecarsAddedDuringSnapshot": [
+      "scripts/e008_descriptive.py",
+      "scripts/e008_phase3.sh",
+      "scripts/e008_provenance.py",
+      "scripts/e008_reach.py",
+      "scripts/e008_tables.py",
+      "scripts/phase3-run.out",
+      "scripts/phase3-score.out"
+    ],
+    "earlierManifest": {
+      "bytes": 4810206,
+      "path": "C:\\Workspaces\\sharedData\\ODTE-SPX\\backtest-results\\E008\\storage-phase3-final.json",
+      "sha256": "22df3d4468e3c1e46dfa8b77eb7fd5d9024187e1a68e724f26aec59937560126"
+    },
+    "originalListedFilesUnchanged": true
+  },
+  "files": 8063,
+  "format": "e008-storage-verification/1",
+  "independentBackup": null,
+  "manifest": {
+    "bytes": 4811314,
+    "path": "C:\\Workspaces\\sharedData\\ODTE-SPX\\backtest-results\\E008\\storage-phase3.json",
+    "sha256": "8d386996dd0f0611afaa9a9ee1fc1543f02be06d065831f10df129b9eeca49ad"
+  },
+  "phase2FilesVerified": 279,
+  "problemCount": 0,
+  "readOnlyFileAttributesSet": true,
+  "records": 8008,
+  "seedBytes": 615988170,
+  "status": "PASS"
+}

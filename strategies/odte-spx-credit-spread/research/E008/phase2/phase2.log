@@ -1,0 +1,55 @@
+[08:25:15] provenance
+[08:25:17] manifest
+[08:25:35] manifest sha256 585206a66138d7181b7554e5993f473702b2460149fede068c1178971490d6a4 ms 17296ms
+[08:25:35] coverage
+[08:27:07] coverage exit 0 ms 91783ms
+[08:27:53] P1 run a1.0-b1.0
+[08:28:02] P1 run a1.0-b1.0 ms 8303ms
+[08:28:07] P1 run a0.6-b0.6
+[08:28:16] P1 run a0.6-b0.6 ms 9007ms
+[08:28:17] P1 run a0.6-b1.0
+[08:28:23] P1 run a0.6-b1.0 ms 5821ms
+[08:28:24] P1 run a1.0-b0.6
+[08:28:30] P1 run a1.0-b0.6 ms 6012ms
+[08:28:31] batch a1.0-b1.0 arm A
+[08:28:37] batch a1.0-b1.0 arm A ms 6355ms
+[08:28:37] batch a1.0-b1.0 arm B
+[08:28:44] batch a1.0-b1.0 arm B ms 6620ms
+[08:28:44] batch a1.0-b1.0 arm C
+[08:28:54] batch a1.0-b1.0 arm C ms 9853ms
+[08:28:54] batch a1.0-b1.0 arm D
+[08:29:05] batch a1.0-b1.0 arm D ms 10908ms
+[08:29:07] P3 v22 run a1.0-b1.0
+[08:30:35] P1-P4 cell a1.0-b1.0 pass
+[08:30:35] batch a0.6-b0.6 arm A
+[08:30:42] batch a0.6-b0.6 arm A ms 6212ms
+[08:30:42] batch a0.6-b0.6 arm B
+[08:30:48] batch a0.6-b0.6 arm B ms 6026ms
+[08:30:48] batch a0.6-b0.6 arm C
+[08:30:58] batch a0.6-b0.6 arm C ms 9366ms
+[08:30:58] batch a0.6-b0.6 arm D
+[08:31:10] batch a0.6-b0.6 arm D ms 12593ms
+[08:31:11] P3 v22 run a0.6-b0.6
+[08:32:50] P1-P4 cell a0.6-b0.6 pass
+[08:32:50] batch a0.6-b1.0 arm A
+[08:32:56] batch a0.6-b1.0 arm A ms 6288ms
+[08:32:56] batch a0.6-b1.0 arm B
+[08:33:03] batch a0.6-b1.0 arm B ms 6721ms
+[08:33:03] batch a0.6-b1.0 arm C
+[08:33:13] batch a0.6-b1.0 arm C ms 9408ms
+[08:33:13] batch a0.6-b1.0 arm D
+[08:33:23] batch a0.6-b1.0 arm D ms 10704ms
+[08:33:24] P3 v22 run a0.6-b1.0
+[08:34:49] P1-P4 cell a0.6-b1.0 pass
+[08:34:49] batch a1.0-b0.6 arm A
+[08:34:55] batch a1.0-b0.6 arm A ms 6244ms
+[08:34:55] batch a1.0-b0.6 arm B
+[08:35:03] batch a1.0-b0.6 arm B ms 7262ms
+[08:35:03] batch a1.0-b0.6 arm C
+[08:35:14] batch a1.0-b0.6 arm C ms 10438ms
+[08:35:14] batch a1.0-b0.6 arm D
+[08:35:24] batch a1.0-b0.6 arm D ms 10607ms
+[08:35:25] P3 v22 run a1.0-b0.6
+[08:36:53] P1-P4 cell a1.0-b0.6 pass
+[08:36:54] check
+[08:36:56] phase 2b done

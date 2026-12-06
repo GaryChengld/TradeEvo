@@ -1,0 +1,23 @@
+{
+  "batchWallSeconds": 4347.274019,
+  "checkWallSeconds": 175.478,
+  "dataLoadMillis": 5630,
+  "executedNewRandom": 7960,
+  "firstSessionStartedAt": "2026-12-06T14:24:00.578607+00:00",
+  "formalScoreInvocations": 1,
+  "formalScoreWallSeconds": 822.005,
+  "format": "e008-phase3-runtime/1",
+  "lastSessionFinishedAt": "2026-12-06T15:36:27.852626+00:00",
+  "maximumObservedHeapBytes": 835057120,
+  "reusedFixedControls": 8,
+  "reusedRandom": 40,
+  "seedPhysicalBytes": 615988170,
+  "sha256": {
+    "check-full.json": "53fe328a86fb495bf1be0f6c6e9666ca7603a1dceb691bd66b0090c97de39451",
+    "integrity-supplement.json": "f204155a497b4bd52977ecfec9bc7ebbd65460d80a8c9a5ea5bdb368b8713fe1",
+    "reach-decision.json": "8dc96fc3df02df322f8bb74b0f2bee205d7bdb527952d459bfff3ccc159d8b17",
+    "score-full.json": "7fa06929af0711b29df1b80b04ca8432ee2bdd96874a86d8911f7a6c5fc2e63e",
+    "score-summary.json": "386bd6425e222353ccd125eab365a3e5b319661ca7c4ede15a36da5e3e73dc4f"
+  },
+  "sumBatchSessionSeconds": 4240.845497
+}
