@@ -1,0 +1,56 @@
+{
+  "study": "MR025",
+  "base": "ee195c4046fc35dade03e92dbbf4da54a9fe548a",
+  "positions": {
+    "PUT": 2827,
+    "CALL": 2368
+  },
+  "policy": "D",
+  "parameter_source": "PCV2",
+  "scenarios": [
+    "baseline",
+    "conservative"
+  ],
+  "fixed_minutes": [
+    5,
+    10,
+    15,
+    30,
+    45,
+    60,
+    90,
+    120,
+    "deadline"
+  ],
+  "landmarks": [
+    5,
+    15,
+    30,
+    60,
+    90
+  ],
+  "post_stop": [
+    5,
+    10,
+    15,
+    30,
+    60,
+    120,
+    "deadline"
+  ],
+  "warning": {
+    "time": 15,
+    "consumption": 0.5,
+    "window": 15,
+    "minimum_per_group": 30,
+    "dates_per_group": 20,
+    "total_events": 30,
+    "distance_caliper": 10,
+    "range_caliper": 5,
+    "credit_caliper": 0.1
+  },
+  "bootstrap": {
+    "block": 5,
+    "draws": 2000
+  }
+}
