@@ -7,3 +7,5 @@
 [MR018](MR018-put-timing-payoff-diagnosis/README.md) diagnoses the frozen MR017 admission timing, strike and exit accounting through original archived outcomes.
 
 [MR019](MR019-practical-credit-construction/README.md) freezes practical position construction and reevaluates the authorized historical candidate cells and unchanged MR017 entry times.
+
+[MR019-S01](MR019-S01-unconstrained-target-credit/README.md) evaluates the confirmed width-10 target-credit construction with strictly OTM strikes and no fixed distance floor.

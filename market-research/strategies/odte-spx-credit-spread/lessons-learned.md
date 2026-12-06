@@ -127,3 +127,8 @@ Record durable lessons from authorized work. Link each substantive research less
 
 - Floor Puts and ceil Calls at the required actual buffer before quoting. Freeze the Baseline strike once, then compare the exact same legs under Conservative. [MR019 construction](studies/MR019-practical-credit-construction/specification.md)
 - Practical payoff comparisons depend on feasibility selection and date weights. Keep infeasible, unresolved and assessable outcomes distinct. A smaller credit-based stop reduces the planned loss amount while the width-minus-credit risk can increase. [MR019 report](studies/MR019-practical-credit-construction/report.md)
+
+## 2026-12-06 — MR019-S01 exact strike and risk support
+
+- Authenticate the original outer strike limit when extending the grid inward. An exact superset keeps existing feasible selections and target proximity. The observed change came entirely from new position availability. [Selection freeze](studies/MR019-S01-unconstrained-target-credit/selection-freeze.json)
+- A shorter absolute buffer can coincide with a larger ratio to trailing range. Keep absolute underlying movement, position-relative risk and modeled stops distinct. [Report](studies/MR019-S01-unconstrained-target-credit/report.md)

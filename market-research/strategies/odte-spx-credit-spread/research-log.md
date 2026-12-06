@@ -182,3 +182,9 @@ Append meaningful research and development activity chronologically. Include dat
 - In the frozen census, 10-point PCV1 was feasible on 69.2% of Put and 55.5% of Call decision marks. Five-point feasibility was 6.8% and 11.0%. [Report](studies/MR019-practical-credit-construction/report.md)
 - At original E01 admission times, width-10 PCV1 recorded +$930.39 known Baseline and −$4,272.76 Conservative. On jointly resolved Baseline pairs the difference versus original d10w10 was uncertain, and fixed 30-point positioning without a credit gate did better. [Report](studies/MR019-practical-credit-construction/report.md)
 - Two execution runs verified the frozen construction and the revaluation independently. Preserve all historical verdicts. [Verification](studies/MR019-practical-credit-construction/verification.md)
+
+## 2026-12-06 — MR019-S01 Unconstrained Target Credit Construction and Revaluation
+
+- The user confirmed 10-point width. Treat the 30-point prior minimum as a historical PCV1 construction choice. [Specification](studies/MR019-S01-unconstrained-target-credit/specification.md)
+- Recovered 368 Put and 396 Call marks with no changed common selections. Positive Baseline candidate payoff among the added marks accompanied negative Conservative outcomes and a lower known E01 replay contribution. [Report](studies/MR019-S01-unconstrained-target-credit/report.md)
+- The research recommendation is a fixed-PCV2 study of early adverse consumption, subject to separate authorization. [Verification](studies/MR019-S01-unconstrained-target-credit/verification.md)
