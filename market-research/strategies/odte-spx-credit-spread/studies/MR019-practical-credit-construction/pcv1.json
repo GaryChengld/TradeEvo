@@ -1,0 +1,53 @@
+{
+  "schema": "PCV1/1",
+  "instrument": "SPXW 0DTE",
+  "sides": [
+    "PUT",
+    "CALL"
+  ],
+  "widths": [
+    10,
+    5
+  ],
+  "strike_grid": 5,
+  "minimum_distance": 30,
+  "target_credit": 1.1,
+  "credit_band": [
+    1,
+    1.2
+  ],
+  "outward_search_points": 500,
+  "entry_window": [
+    36000,
+    43200
+  ],
+  "core_end": 39600,
+  "policy": "credit70-stop100-deadline1500",
+  "pricing_clock": "0",
+  "distance_bands": [
+    30,
+    40,
+    50,
+    60,
+    80,
+    100
+  ],
+  "risk_distances": [
+    10,
+    20,
+    30,
+    40,
+    50,
+    60,
+    80,
+    100
+  ],
+  "terminal_neutral_points": 2,
+  "minimum_foundation": {
+    "feasible_mark_share": 0.4,
+    "session_support": 100,
+    "resolved_share": 0.9,
+    "overlap_materiality_pp": 10
+  },
+  "bootstrap_repetitions": 2000
+}
