@@ -1,0 +1,32 @@
+{
+    "stage":  "market",
+    "run_id":  "20261206T185655Z-21213b7baf",
+    "manifest_sha256":  "801e37bb2239873f2b222fb34b816c92b27820bc310c0a39fb63b6a09b02a9f6",
+    "outputs_sha256":  {
+                           "source-support.json":  "cacfeb623792307e61e91e72c23865f053ab6aefe4c614883b10db0531a59d90",
+                           "market-findings.json":  "2b6d87442587a201df4ca764216e00cf2cafecaecebcf7bbbfd1713c9c298036",
+                           "mechanism-bins.json":  "3996f0c851028530c2e1e8eba5d728c614128e303515411914ab81d4bc5a7947",
+                           "transition-risk.json":  "60293d944eddf4439ec7b4193b0d1fd597475e49c4bd8121772a470c88392b67",
+                           "causal-momentum.jsonl.gz":  "8912eb0f8153dd85021a209e617ff4f56aadd1b3047a85cee2eebf7cd0980dbd",
+                           "risk.jsonl.gz":  "4511f88627ea2b0c01ff861651338f3ef3355e309d4f3cbdbd6daf1e7bc4a8fe",
+                           "matches.jsonl.gz":  "fe644810403c5193618521e650182eed2c84f55e3f16c54a3ad175c04f436c17",
+                           "episode-transitions.jsonl.gz":  "4240a4ae2885901c6443f907da23cf945669f81fa979407f2590b20591bf059a",
+                           "episodes.jsonl.gz":  "0d40d01090471f0b3835e74f56579e27e261d5eb0c5b17d56d085c966a357c17"
+                       },
+    "reproduction":  {
+                         "stage":  "market",
+                         "run_id":  "20261206T185658Z-40470bc998",
+                         "manifest_sha256":  "6069266268f48f9f96f944e1c7c32d199dc6b56dbcac526cb5bc9856c930c226",
+                         "outputs_sha256":  {
+                                                "source-support.json":  "cacfeb623792307e61e91e72c23865f053ab6aefe4c614883b10db0531a59d90",
+                                                "market-findings.json":  "2b6d87442587a201df4ca764216e00cf2cafecaecebcf7bbbfd1713c9c298036",
+                                                "mechanism-bins.json":  "3996f0c851028530c2e1e8eba5d728c614128e303515411914ab81d4bc5a7947",
+                                                "transition-risk.json":  "60293d944eddf4439ec7b4193b0d1fd597475e49c4bd8121772a470c88392b67",
+                                                "causal-momentum.jsonl.gz":  "8912eb0f8153dd85021a209e617ff4f56aadd1b3047a85cee2eebf7cd0980dbd",
+                                                "risk.jsonl.gz":  "4511f88627ea2b0c01ff861651338f3ef3355e309d4f3cbdbd6daf1e7bc4a8fe",
+                                                "matches.jsonl.gz":  "fe644810403c5193618521e650182eed2c84f55e3f16c54a3ad175c04f436c17",
+                                                "episode-transitions.jsonl.gz":  "4240a4ae2885901c6443f907da23cf945669f81fa979407f2590b20591bf059a",
+                                                "episodes.jsonl.gz":  "0d40d01090471f0b3835e74f56579e27e261d5eb0c5b17d56d085c966a357c17"
+                                            }
+                     }
+}
