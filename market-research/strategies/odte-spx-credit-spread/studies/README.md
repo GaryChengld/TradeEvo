@@ -9,3 +9,5 @@
 [MR019](MR019-practical-credit-construction/README.md) freezes practical position construction and reevaluates the authorized historical candidate cells and unchanged MR017 entry times.
 
 [MR019-S01](MR019-S01-unconstrained-target-credit/README.md) evaluates the confirmed width-10 target-credit construction with strictly OTM strikes and no fixed distance floor.
+
+[MR020](MR020-adverse-movement-risk-discovery/README.md) evaluates 15-minute downside and upside risk under the accepted PCV2 research framing.

@@ -1,0 +1,24 @@
+{
+    "stage":  "diagnostics",
+    "run_id":  "20261206T141341Z-8a4e950248",
+    "manifest_sha256":  "e3a06795e9c055bd91a7f3ef756801440eaa124588c4c8e215d0ca688a157adb",
+    "outputs_sha256":  {
+                           "buffer-continuous.json":  "ef91d6d5cdf5ea55521db9d191e4f9c58d5d63cf185f2bb4e91b9d1e88792791",
+                           "discordance.json":  "0de064f667f9a276d61cdb1552a48922c0aad2c69a44a3c24c7e830673283207",
+                           "OR-supported.json":  "5f41c71d084e2ff730a3596c8c3c2bcb1c22974eaaf0c431ffbe47706fe1deec"
+                       },
+    "reproduction":  {
+                         "stage":  "diagnostics",
+                         "run_id":  "20261206T141342Z-52759ada20",
+                         "manifest_sha256":  "7b8c8d9ad086b835d27ff25baad18239ef75a2e9b5b2c3858af354e0445fc28e",
+                         "outputs_sha256":  {
+                                                "buffer-continuous.json":  "ef91d6d5cdf5ea55521db9d191e4f9c58d5d63cf185f2bb4e91b9d1e88792791",
+                                                "discordance.json":  "0de064f667f9a276d61cdb1552a48922c0aad2c69a44a3c24c7e830673283207",
+                                                "OR-supported.json":  "5f41c71d084e2ff730a3596c8c3c2bcb1c22974eaaf0c431ffbe47706fe1deec"
+                                            }
+                     },
+    "findings_sha256":  null,
+    "documents_sha256":  {
+
+                         }
+}

@@ -132,3 +132,8 @@ Record durable lessons from authorized work. Link each substantive research less
 
 - Authenticate the original outer strike limit when extending the grid inward. An exact superset keeps existing feasible selections and target proximity. The observed change came entirely from new position availability. [Selection freeze](studies/MR019-S01-unconstrained-target-credit/selection-freeze.json)
 - A shorter absolute buffer can coincide with a larger ratio to trailing range. Keep absolute underlying movement, position-relative risk and modeled stops distinct. [Report](studies/MR019-S01-unconstrained-target-credit/report.md)
+
+## 2026-12-06 — MR020 matched adverse risk
+
+- Exact same-timestamp SPX exposures share a path. Keep absolute adverse movement, strike-relative buffers and modeled opportunity outcomes distinct. [Report](studies/MR020-adverse-movement-risk-discovery/report.md)
+- Preserve matched date support and the uncertainty gates when a sparse pattern yields a large point estimate. [Frozen market findings](studies/MR020-adverse-movement-risk-discovery/market-findings.md)

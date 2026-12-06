@@ -71,3 +71,5 @@ The [candidate MR004 hypotheses](studies/MR003-post-opening-range-features/hypot
 [MR019](studies/MR019-practical-credit-construction/report.md) assessed the practical 30-point buffer and 1.00–1.20 adjusted credit on the opened archive. The 10-point width meets the historical foundation gates as a proposed configuration, and 5-point feasibility is sparse. The follow-up proposal concerns the price-sensitive stop lifecycle at unchanged practical entries, subject to separate authorization.
 
 [MR019-S01](studies/MR019-S01-unconstrained-target-credit/report.md) proposes dynamic strictly OTM PCV2 at the user's confirmed 10-point width and existing adjusted credit band. The recommended future research question concerns rapid adverse SPX movement relative to the actual selected buffer, with the fixed PCV2 admission record. The quote-backed stop observation remains a separate backlog item.
+
+[MR020](studies/MR020-adverse-movement-risk-discovery/report.md) records PCV2 as the accepted configuration for subsequent Track B studies and proposes a narrow observable session-location comparison subject to separate authorization.

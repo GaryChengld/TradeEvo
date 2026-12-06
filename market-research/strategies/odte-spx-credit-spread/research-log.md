@@ -188,3 +188,8 @@ Append meaningful research and development activity chronologically. Include dat
 - The user confirmed 10-point width. Treat the 30-point prior minimum as a historical PCV1 construction choice. [Specification](studies/MR019-S01-unconstrained-target-credit/specification.md)
 - Recovered 368 Put and 396 Call marks with no changed common selections. Positive Baseline candidate payoff among the added marks accompanied negative Conservative outcomes and a lower known E01 replay contribution. [Report](studies/MR019-S01-unconstrained-target-credit/report.md)
 - The research recommendation is a fixed-PCV2 study of early adverse consumption, subject to separate authorization. [Verification](studies/MR019-S01-unconstrained-target-credit/verification.md)
+
+## 2026-12-06 — MR020 adverse movement risk discovery
+
+- Froze reproducible market-only contrasts before joining PCV2. Both location contrasts and mirrored Call displacement passed. [Frozen findings](studies/MR020-adverse-movement-risk-discovery/market-findings.md)
+- Exact pairing, observed paths, stop-buffer accounting and onset diagnostics preserved frozen opportunity and payoff records. [Report](studies/MR020-adverse-movement-risk-discovery/report.md) · [Verification](studies/MR020-adverse-movement-risk-discovery/verification.md)
