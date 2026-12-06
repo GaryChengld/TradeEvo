@@ -210,3 +210,9 @@ Append meaningful research and development activity chronologically. Include dat
 - Reproduced original H01 and all 60 later MR021 links. Put event-order interaction was ?0.09 points [?2.27, +2.08].
 - Identical future bars preserved the Put difference. Initial admissions sampled earlier episode development.
 - Closed the Location + Momentum research branch. The single follow-up question remains unrun. [MR023 report](studies/MR023-price-movement-development/report.md)
+
+## 2026-12-06 — MR024 Call Displacement Chronological Experiment
+
+- Froze E01/A/B at 123/144/75 admissions and reproduced all scenario results and atlas pages.
+- E01 Baseline expectancy was −$4.51. Neither reference comparison reached the practical risk or payoff threshold. Conservative reversed relative to B.
+- Recorded V03 and closed Location + Momentum as authorized. [MR024 report](studies/MR024-call-displacement-chronological/report.md)

@@ -152,3 +152,8 @@ Record durable lessons from authorized work. Link each substantive research less
 
 - Separate the future extension beyond an observable extreme from the amount of adverse travel back toward that extreme. The second component can be smaller than the anchor distance.
 - Reusing identical future bars leaves the effect of entry and extreme anchors in the comparison. Matched later favorable marks remain hindsight-conditioned. [MR023 report](studies/MR023-price-movement-development/report.md)
+
+## 2026-12-06 — MR024 candidate-to-chronological conversion
+
+- Relative same-date timing can improve while absolute expectancy is negative and omitted reference-only dates reduce the schedule advantage.
+- Lower observed directional excursion can coexist with weak modeled option economics. Separate fixed-horizon risk from actual holding paths, stop behavior and the effect of pricing stress. [MR024 report](studies/MR024-call-displacement-chronological/report.md)

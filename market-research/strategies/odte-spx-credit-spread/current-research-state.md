@@ -2,7 +2,7 @@
 
 | Question | State |
 | --- | --- |
-| What is complete? | MR001 through MR022 and [MR023 price movement development](studies/MR023-price-movement-development/README.md). |
+| What is complete? | MR001 through MR023 and [MR024 Call displacement chronology](studies/MR024-call-displacement-chronological/README.md). |
 | What did MR017 establish? | The first-observable Put displacement book was Not Practically Supported. It improved against availability-matched Time-only on shared-date timing, with negative absolute Baseline expectancy, unresolved schedule uncertainty and mixed risk/reference evidence. [Report](studies/MR017-put-displacement-chronological/report.md) |
 | What did MR018 establish? | Stop overshoot was material in the frozen Policy D accounting. Same-entry strike comparisons and later favorable windows add descriptive evidence about geometry and timing. [Report](studies/MR018-put-timing-payoff-diagnosis/report.md) |
 | What did MR019 establish? | Under PCV1, the 10-point width had substantially greater model feasibility and date coverage than the 5-point width at the same 30-point minimum and Baseline credit band. [Report](studies/MR019-practical-credit-construction/report.md) |
@@ -16,7 +16,8 @@
 | What is active? | No new experiment, repricing, new date access, independent validation or candidate enrollment. |
 | What limitations remain? | Reused exploratory data, fixed spread sensitivity, unresolved payoffs, early history gaps, unverified receipts and approximate pricing. |
 | What did MR023 establish? | The Put ordering interaction was ?0.09 SPX points and shared bars did not erase the risk gap. Completed movement and episode development lacked robust incremental matched support. [MR023 report](studies/MR023-price-movement-development/report.md) |
-| What is authorized next? | Await separate authorization. MR023 recommends closing Location + Momentum and proposes a chronological PCV2 test of the unchanged MR020 mirrored Call displacement condition. |
+| What did MR024 establish? | Call Displacement E01 is V03, Not Practically Supported. Neither paired risk comparison reached the primary 2-point reference, absolute Baseline expectancy was negative, and Conservative reversed relative to causal B. Location + Momentum is closed. [MR024 report](studies/MR024-call-displacement-chronological/report.md) |
+| What is authorized next? | Await separate authorization. MR024 recommends diagnosing archived post-entry risk and modeled stop behavior where directional excursion improves but strategy economics remain weak. |
 | What restrictions apply? | Preserve frozen candidates, Track A, raw data, production collector and pricing, historical runs, the sealed holdout and all prior verdicts. |
 
 See the [research index](research-index.md) and [strategy instructions](AGENTS.md).
