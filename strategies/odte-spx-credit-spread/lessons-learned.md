@@ -356,3 +356,41 @@ Short, durable lessons from the research. Each one names where it came from.
   candidate; v3 and the 15:45 Mandatory Exit are unchanged; no other start time, threshold or parameter search. The
   code stays as a diagnostic tool. M018 14:00 Entry Cutoff is next, design only. M019–M021 stay in the backlog; the
   A021/A022 protocol and the seal are unchanged. (A031)
+- **Rule reach bounds a rule's value.** M018's 14:00 entry cutoff could act only on entries at or after 14:00: 2 of
+  111 v3 trades, both development-period CALLs. A rule that reaches so few trades can change v3 only a little, and its
+  result can be relied on only a little, whatever the per-trade effect. Count the trades a rule can reach before
+  judging its value; M017 (4 of 111) and M018 (2 of 111) both ended with INSUFFICIENT REACH. (A032, A031)
+- **Judge a time-based constraint against the strategy's actual time distribution.** 59 of 111 v3 entries are at
+  10:00, the latest retained entry is at 13:05, there are none at 13:10-13:55 and only 2 at or after 14:00; only 4 of
+  111 positions are still open at 15:00 (M017). For the current v3, late-session entry and holding rules have little
+  to act on. Another strategy version may distribute its trades differently, so this is a property of v3, not of
+  late-session rules. (A032, A031)
+- **No affected trade in the reference period means no cross-period evidence.** M018's reference period had no
+  REMOVED trade, so its REMOVED net was 0, R2 failed by construction and ADVANTAGE was unreachable before any outcome
+  was read. A zero change is not an improvement. Check the per-period coverage counts before scoring and say in
+  advance which labels remain reachable; do not change a criterion or a period to make one reachable. (A032)
+- **A Remove-only counterfactual can replace a full backtest, but only after the mechanism is verified.** v3 runs each
+  day independently with at most one trade per day, so removing a trade (the day becomes NO_TRADE) changes no other
+  trade and the candidate is exactly v3's retained trades. M018 verified this at source level before coverage and
+  per trade record at scoring (entry <= exit <= 16:00, one trade per day, identities equal across cells, retained
+  records unchanged). Without those checks the shortcut is not exact. (A032)
+- **Separate the raw model price, the scenario gross credit and the entry fill, and never deduct costs twice.** In
+  the engine, entryPrice is the unscaled model price in every cell; a scenario cell's gross credit is
+  min(width, a x model price) and its fill is that minus slippage. Gross credit = fill + slippage (checked against
+  the formula, never by applying the multiplier again); net entry credit = fill. The round-trip cost is a uniform
+  assumed burden (10 USD here, slippage only) and is never deducted from the recorded net P&L again. (A032)
+- **A late entry's result may come from the day that produced it, not from the time.** With one entry per day, a
+  trade at or after 14:00 marks a day on which no setup qualified earlier. Its outcome mixes the time of entry with
+  the market conditions and v3's own selection. Do not attribute it to time itself. (A032)
+- **M018's economic finding is one stop loss.** Removing the two late trades raised the base net by 151.48 (286.18 to
+  437.66) and lowered the maximum drawdown by 189.82, but almost all of it is the 2026-06-17 stop, 5 minutes after
+  entry (75.6-86.1 % of the absolute contribution in every cell); without it the removal costs 38.34 in the base
+  cell. Both late entries had a lower credit (54.29 and 52.10 USD against a retained median of 64.26) and a higher
+  cost share (18.4 % and 19.2 % against 15.6 %), inside the retained range, and were closer to the short strike in EM
+  (0.52 against 0.70). Two trades support no general claim about late-session credit or risk. (A032)
+- **Research state after M018 (user, 2026-12-05):** A032 APPROVED; M018 CLOSED — MIXED / INSUFFICIENT REACH (R2 failed
+  by construction, R4 failed, R3, R5 and R6 passed, R7 descriptive); valid for the current v3, definitions and opened
+  sample only; one of the two late outcomes was partly known before scoring. No candidate, no E-series experiment; v3,
+  the entry window and the 15:45 Mandatory Exit are unchanged; no other cutoff was tested. The 14:00 cutoff stays a
+  studied design direction with its full results, and the code stays as a diagnostic tool. M019-M021 stay in the
+  backlog; the A021/A022 protocol and the seal are unchanged. (A032)
