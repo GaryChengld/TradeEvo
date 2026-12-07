@@ -8,7 +8,10 @@ from valuation_archive_reader import ask, broker, policy_worker_session, receive
 def storage_worker(clock, consumer):
     cache = {}
     while True:
-        cmd = receive(clock)
+        try:
+            cmd = receive(clock)
+        except EOFError:
+            return
         if cmd == ["finish"]:
             send(clock, {"closed": True})
             return
@@ -19,7 +22,10 @@ def storage_worker(clock, consumer):
 
 def consumer_worker(reader, control, phase):
     while True:
-        cmd = receive(control)
+        try:
+            cmd = receive(control)
+        except EOFError:
+            return
         if cmd == ["finish"]:
             send(control, {"closed": True})
             return
@@ -41,10 +47,12 @@ def services(phase):
     b.start()
     for link in (archive_side, broker_side, reader, worker_side):
         link.close()
+    clean = False
     try:
         yield clock, control
         if ask(control, ["finish"]) != {"closed": True} or ask(clock, ["finish"]) != {"closed": True}:
             raise ValueError("historical reader did not close cleanly")
+        clean = True
     finally:
         clock.close()
         control.close()
@@ -53,7 +61,7 @@ def services(phase):
             if proc.is_alive():
                 proc.terminate()
                 proc.join()
-        if any(p.exitcode for p in (a,b)):
+        if clean and any(p.exitcode for p in (a,b)):
             raise RuntimeError("historical IPC replay process failed")
 
 
