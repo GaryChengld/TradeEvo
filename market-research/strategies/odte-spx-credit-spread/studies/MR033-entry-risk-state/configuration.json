@@ -1,0 +1,23 @@
+{
+  "study": "MR033",
+  "base": "b29b92771a84a5aa9695773b3a1cff88b7356928",
+  "dates": 148,
+  "books": [
+    "D01",
+    "C",
+    "D02"
+  ],
+  "primary": "D02-D01",
+  "threshold": 1,
+  "strict_warning": true,
+  "locked_direction": "first D01-eligible",
+  "min_admissions": 136,
+  "bootstrap": {
+    "draws": 2000,
+    "block": 5
+  },
+  "economic_family": [
+    "D01",
+    "C"
+  ]
+}
