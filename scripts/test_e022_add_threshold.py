@@ -114,7 +114,7 @@ def make_run(days=None, strategy=V3):
     days = days or DAYS
     trace = [r for d in sorted(days) for r in day(d, days[d])]
     run = {"runId": "synthetic", "status": "COMPLETED", "strategy": copy.deepcopy(strategy),
-           "dataDates": sorted(days), "manifest": {"dataHash": "h", "engineDirty": False, "engineCommit": "abc"},
+           "dataDates": sorted(days), "manifest": {"dataHash": "h", "engineDirty": False, "engineCommit": "3ffa7cc"},
            "details": {"trace": trace, "trades": [], "dataErrors": []}}
     view = rp.outcome_free_view(run)
     a = rp.replay(view, rp.real_codes(view))
@@ -748,6 +748,193 @@ class Provenance(unittest.TestCase):
             e22.coverage_record(run, BLOBS, REFS)
 
 
+class CommitIdentity(unittest.TestCase):
+    """Design 22.12: the engine writes a short commit; the bound identity is the full one."""
+    FULL = "3ffa7ccbc4de50eb62fbc079ae4835210a556f73"
+    FIXTURE = (Path(e22.__file__).resolve().parent.parent / "strategies" / "odte-spx-credit-spread" / "experiments"
+               / "E022" / "fixtures" / "engine-manifest-commit-r2.json")
+
+    @classmethod
+    def resolver(cls, short):
+        return cls.FULL if cls.FULL.startswith(short) else None
+
+    def problems(self, manifest_commit, bound="FULL", resolver=True):
+        return e22.commit_identity_problems(manifest_commit, self.FULL if bound == "FULL" else bound,
+                                            self.resolver if resolver else None)
+
+    def test_accepted_forms(self):
+        for n in (7, 8, 12, 39, 40):
+            self.assertEqual(self.problems(self.FULL[:n]), [], n)
+
+    def test_rejected_forms(self):
+        f = self.FULL
+        cases = {"wrong 7": "1234567", "6 match, 7th differs": f[:6] + ("a" if f[6] != "a" else "b"),
+                 "6 characters": f[:6], "empty": "", "null": None, "non-hex": f[:6] + "g", "upper case": f[:7].upper(),
+                 "longer than 40": f + "0", "middle substring": f[3:12], "spaces": " " + f[:7],
+                 "a non-string": 3855276}
+        for what, c in cases.items():
+            self.assertNotEqual(self.problems(c), [], what)
+            self.assertNotEqual(self.problems(c, resolver=False), [], what)
+
+    def test_missing_field_is_a_problem(self):
+        run = copy.deepcopy(RUN)
+        del run["manifest"]["engineCommit"]
+        self.assertTrue(any("missing" in x for x in e22.verify_run(run, V3, RUN, self.FULL)))
+
+    def test_bound_commit_must_be_a_full_sha(self):
+        for bad in (self.FULL[:7], self.FULL.upper(), None, "", self.FULL + "0", self.FULL[:39] + "g"):
+            for r in (True, False):                    # with and without the resolver: the bound value is checked itself
+                self.assertNotEqual(self.problems(self.FULL[:7], bound=bad, resolver=r), [], repr(bad))
+
+    def test_short_commit_must_resolve_uniquely_to_the_bound_commit(self):
+        self.assertNotEqual(e22.commit_identity_problems(self.FULL[:7], self.FULL, lambda s: None), [])          # ambiguous
+        other = "3ffa7cc" + "0" * 33
+        self.assertNotEqual(e22.commit_identity_problems(self.FULL[:7], self.FULL, lambda s: other), [])          # elsewhere
+        self.assertEqual(e22.commit_identity_problems(self.FULL[:7], self.FULL, lambda s: self.FULL), [])
+
+    def test_dirty_engine_is_a_problem(self):
+        run = copy.deepcopy(RUN)
+        run["manifest"]["engineDirty"] = True
+        self.assertTrue(any("dirty" in x for x in e22.verify_run(run, V3, RUN, self.FULL, resolver=self.resolver)))
+        self.assertFalse(any("dirty" in x for x in
+                             e22.verify_run(run, V3, RUN, self.FULL, require_clean=False, resolver=self.resolver)))
+
+    def test_execution_identity(self):
+        with tempfile.TemporaryDirectory() as t:
+            jar = Path(t) / "x.jar"
+            jar.write_bytes(b"jar")
+            ok = {"implementationCommit": self.FULL, "jar": {"path": str(jar), "sha256": drv.sha256_bytes(b"jar")}}
+            prov = {"commit": self.FULL, "clean": True, "autocrlf": "false"}
+            self.assertEqual(e22.execution_identity_problems(ok, prov), [])
+            self.assertTrue(any("HEAD" in x for x in e22.execution_identity_problems(ok, dict(prov, commit="0" * 40))))
+            self.assertTrue(any("HEAD" in x for x in e22.execution_identity_problems(ok, dict(prov, commit=self.FULL[:7]))))
+            self.assertTrue(any("JAR" in x for x in e22.execution_identity_problems(
+                dict(ok, jar=dict(ok["jar"], sha256="0" * 64)), prov)))
+            self.assertTrue(any("JAR" in x for x in e22.execution_identity_problems(
+                dict(ok, jar={"path": str(Path(t) / "gone.jar"), "sha256": "0" * 64}), prov)))
+            self.assertTrue(any("40-character" in x for x in e22.execution_identity_problems(
+                dict(ok, implementationCommit=self.FULL[:7]), prov)))
+            self.assertTrue(any("clean" in x for x in e22.execution_identity_problems(ok, dict(prov, clean=False))))
+            self.assertTrue(any("clean" in x for x in e22.execution_identity_problems(ok, dict(prov, autocrlf="true"))))
+
+    def test_real_engine_output_format(self):
+        """The 16 real run manifests of the phase2-r2 attempt (non-economic projection) against the full commit
+        that was bound independently of those runs."""
+        fx = json.loads(self.FIXTURE.read_text(encoding="utf-8"))
+        self.assertEqual(fx["engineCommitLengths"], [7])
+        self.assertEqual(len(fx["runs"]), 16)
+        for r in fx["runs"]:
+            self.assertEqual(e22.commit_identity_problems(r["engineCommit"], fx["boundFullCommit"]), [], r["run"])
+            self.assertFalse(r["engineDirty"])
+            flipped = fx["boundFullCommit"][:-1] + ("0" if fx["boundFullCommit"][-1] != "0" else "1")
+            self.assertEqual(e22.commit_identity_problems(r["engineCommit"], flipped), [])      # same 7-char prefix
+            other = ("0" if fx["boundFullCommit"][0] != "0" else "1") + fx["boundFullCommit"][1:]
+            self.assertNotEqual(e22.commit_identity_problems(r["engineCommit"], other), [])
+
+    def test_git_resolver_in_a_temporary_repository(self):
+        """Executed everywhere (never skipped): a one-commit repository made by the test itself."""
+        import subprocess
+        with tempfile.TemporaryDirectory() as t:
+            def git(*a):
+                return subprocess.run(["git", "-C", t, "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+                                       "-c", "commit.gpgsign=false", *a], capture_output=True, text=True, check=True).stdout.strip()
+            git("init", "-q")
+            (Path(t) / "f").write_text("x", encoding="utf-8")
+            git("add", "f")
+            git("commit", "-q", "-m", "one")
+            full = git("rev-parse", "HEAD")
+            resolve = e22.git_resolver(t)
+            self.assertEqual(resolve(full[:7]), full)
+            self.assertEqual(resolve(full), full)
+            self.assertIsNone(resolve("0000000"))
+            self.assertIsNone(resolve("zzzzzzz"))
+            self.assertIsNone(resolve(""))
+
+    def test_git_resolver_on_the_repository(self):
+        if not (e22.REPO / ".git").exists():
+            self.skipTest("not a git checkout (reported as skipped, not passed)")
+        fx = json.loads(self.FIXTURE.read_text(encoding="utf-8"))
+        resolve = e22.git_resolver()
+        if resolve(fx["boundFullCommit"]) != fx["boundFullCommit"]:
+            self.skipTest("the r2 implementation commit is not in this repository")
+        self.assertEqual(resolve(fx["engineCommits"][0]), fx["boundFullCommit"])
+        self.assertIsNone(resolve("0000000"))
+        self.assertIsNone(resolve("not-a-commit"))
+
+
+class ArtifactAudit(unittest.TestCase):
+    """scripts/e022-artifact-audit.py (design 22.12): a run in the real engine's schema passes; each doctored field is
+    reported."""
+    FULL = CommitIdentity.FULL
+
+    @staticmethod
+    def _audit():
+        spec = importlib.util.spec_from_file_location("e022_audit_t", Path(e22.__file__).parent / "e022-artifact-audit.py")
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+
+    def _run(self):
+        h = "a" * 64
+        cfg = {"version": 23, "settings": {"trace": False, "priceScenario": {"entryMultiplier": 0.6, "markMultiplier": 1.0}}}
+        run = {"runId": "r", "status": "COMPLETED", "mode": "BACKTEST", "ruleStats": {}, "startDate": "2026-04-01",
+               "endDate": "2026-11-24", "dataDates": ["2026-04-01", "2026-04-02"],
+               "strategy": copy.deepcopy(cfg),
+               "manifest": {"engineVersion": "v", "engineCommit": "3ffa7cc", "engineDirty": False, "dataHash": h,
+                            "strategyHash": h, "strategyClass": "c", "dataset": "d"},
+               "details": {"trades": [{f: 1 for f in e22.TRADE_FIELDS}], "dataErrors": []}}
+        return run, cfg
+
+    def test_valid_and_doctored(self):
+        au = self._audit()
+        run, cfg = self._run()
+        self.assertEqual(au.audit_run("x", run, cfg, "a0.6-b1.0", self.FULL, False), [])
+        edits = {"status": lambda r: r.update(status="FAILED"),
+                 "engineCommit": lambda r: r["manifest"].update(engineCommit="1234567"),
+                 "engineCommit short": lambda r: r["manifest"].update(engineCommit="3ffa7"),
+                 "engineDirty": lambda r: r["manifest"].update(engineDirty=True),
+                 "version": lambda r: r["strategy"].update(version=3),
+                 "priceScenario": lambda r: r["strategy"]["settings"]["priceScenario"].update(entryMultiplier=1.0),
+                 "trace": lambda r: r["details"].update(trace=[]),
+                 "dates": lambda r: r.update(dataDates=["2026-04-02", "2026-04-01"]),
+                 "range": lambda r: r.update(endDate="2026-12-31"),
+                 "trade field": lambda r: r["details"]["trades"][0].pop("netPnl"),
+                 "hash": lambda r: r["manifest"].update(dataHash="A" * 64)}
+        for what, edit in edits.items():
+            r, c = self._run()
+            edit(r)
+            self.assertNotEqual(au.audit_run("x", r, c, "a0.6-b1.0", self.FULL, False), [], what)
+
+
+class CoverageCompare(unittest.TestCase):
+    @staticmethod
+    def _mod():
+        spec = importlib.util.spec_from_file_location("e022_cmp_t", Path(e22.__file__).parent / "e022-coverage-compare.py")
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+
+    def test_only_registered_provenance_may_differ(self):
+        m = self._mod()
+        a = {"entries": {"C": {"2026-05-04": ["11:00", "PUT", 4700, 4690]}}, "reach": {"decision": "x"},
+             "provenance": {"commit": "1"}, "code": {"f": "1"}, "bindingsSha256": "1"}
+        b = copy.deepcopy(a)
+        b.update(provenance={"commit": "2"}, code={"f": "2"}, bindingsSha256="2")
+        r = m.compare(a, b)
+        self.assertTrue(r["identical"])
+        self.assertEqual(sorted(r["sections"]), ["entries", "reach"])
+        for edit in (lambda x: x["entries"]["C"].update({"2026-05-04": ["11:05", "PUT", 4700, 4690]}),
+                     lambda x: x["entries"]["C"]["2026-05-04"].__setitem__(1, "CALL"),
+                     lambda x: x["entries"]["C"].update({"2026-05-05": None}),
+                     lambda x: x["reach"].update(decision="y"),
+                     lambda x: x.update(extra=1),
+                     lambda x: x.pop("reach"),
+                     lambda x: x["entries"]["C"]["2026-05-04"].__setitem__(2, 4700.0)):
+            c = copy.deepcopy(a)
+            edit(c)
+            self.assertFalse(m.compare(a, c)["identical"])
+
+
 class CreateOnly(unittest.TestCase):
     def test_configs_refuse_existing_output(self):
         with tempfile.TemporaryDirectory() as t:
@@ -834,12 +1021,13 @@ class Parity(unittest.TestCase):
 
     def test_verify_run(self):
         pinned = RUN
-        self.assertEqual(e22.verify_run(self._with_trades(RUN), V3, pinned, "abc"), [])
+        self.assertEqual(e22.verify_run(self._with_trades(RUN), V3, pinned, CommitIdentity.FULL), [])
         bad = self._with_trades(RUN)
         bad["manifest"]["engineDirty"] = True
         self.assertTrue(any("dirty" in p for p in e22.verify_run(bad, V3, pinned)))
         self.assertEqual(e22.verify_run(bad, V3, pinned, require_clean=False), [])     # synthetic bindings only
-        self.assertTrue(any("engineCommit" in p for p in e22.verify_run(self._with_trades(RUN), V3, pinned, "xyz")))
+        self.assertTrue(any("bound commit" in p for p in e22.verify_run(self._with_trades(RUN), V3, pinned, "xyz")))
+        self.assertTrue(any("engineCommit" in p for p in e22.verify_run(self._with_trades(RUN), V3, pinned, "0" * 40)))
         other = copy.deepcopy(V3)
         other["version"] = 99
         self.assertTrue(any("strategy" in p for p in e22.verify_run(self._with_trades(RUN), other, pinned)))

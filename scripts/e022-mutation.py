@@ -28,7 +28,8 @@ NEEDED = [STRAT / "odte-spx-credit-spread.json"] + [STRAT / "experiments" / "E00
     + [STRAT / "experiments" / "E022" / f"v{v}-{c}.json" for v in (23, 24, 25)
        for c in ("a1.0-b1.0", "a0.6-b0.6", "a0.6-b1.0", "a1.0-b0.6")] \
     + [STRAT / "experiments" / "E022-add-confirmation-threshold.md",
-       STRAT / "experiments" / "E022" / "fixtures" / "e008-storage-phase2-entries.json"]
+       STRAT / "experiments" / "E022" / "fixtures" / "e008-storage-phase2-entries.json",
+       STRAT / "experiments" / "E022" / "fixtures" / "engine-manifest-commit-r2.json"]
 TARGET = "e022-add-threshold.py"
 TESTS = "test_e022_add_threshold"
 
@@ -106,6 +107,36 @@ MUTANTS = [
     ("B16", "storage path: absolute path (both defences)",
      [('    if rel.startswith("/") or "\\\\" in rel or ".." in parts or ":" in rel or "" in parts:', '    if False:'),
       ('    if base not in phys.parents:', '    if False:')]),
+    ("K1", "commit identity: strict string equality restored (the defect)",
+     [('        p += commit_identity_problems(m.get("engineCommit"), commit, resolver)',
+       '        if m.get("engineCommit") != commit:\n            p.append("engineCommit differs")')]),
+    ("K2", "commit identity: an empty prefix is accepted",
+     [('    if not isinstance(manifest_commit, str) or not manifest_commit:', '    if not isinstance(manifest_commit, str):'),
+      ('SHORT_COMMIT = re.compile(r"[0-9a-f]{7,40}")', 'SHORT_COMMIT = re.compile(r"[0-9a-f]{0,40}")')]),
+    ("K3", "commit identity: minimum length removed",
+     [('SHORT_COMMIT = re.compile(r"[0-9a-f]{7,40}")', 'SHORT_COMMIT = re.compile(r"[0-9a-f]{1,40}")')]),
+    ("K4", "commit identity: hex format and exact prefix both removed",
+     [('    if not SHORT_COMMIT.fullmatch(manifest_commit):', '    if False:'),
+      ('    if not bound_full.startswith(manifest_commit):', '    if False:')]),
+    ("K5", "commit identity: exact prefix check removed",
+     [('    if not bound_full.startswith(manifest_commit):', '    if False:')]),
+    ("K6", "commit identity: substring instead of prefix",
+     [('    if not bound_full.startswith(manifest_commit):', '    if manifest_commit not in bound_full:')]),
+    ("K7", "commit identity: unique resolution removed",
+     [('    if resolver is not None:\n        got = resolver(manifest_commit)', '    if False:\n        got = resolver(manifest_commit)')]),
+    ("K8", "commit identity: the bound commit may be short",
+     [('    if not isinstance(bound_full, str) or not FULL_COMMIT.fullmatch(bound_full):', '    if not isinstance(bound_full, str):')]),
+    ("K9", "commit identity: engineDirty check removed",
+     [('    if require_clean and m.get("engineDirty") is not False:', '    if False:')]),
+    ("K10", "execution identity: Git HEAD check removed",
+     [('    elif prov.get("commit") != bound:', '    elif False:')]),
+    ("K11", "execution identity: JAR check removed",
+     [('        if drv.sha256_file(Path(jar["path"])) != jar["sha256"]:', '        if False:')]),
+    ("K12", "execution identity: clean checkout check removed",
+     [('    if not prov.get("clean") or prov.get("autocrlf") != "false":\n        p.append("the checkout is not clean',
+       '    if False:\n        p.append("the checkout is not clean')]),
+    ("K13", "git resolver: unknown commit accepted",
+     [('        return out if cp.returncode == 0 and FULL_COMMIT.fullmatch(out) else None', '        return out or short')]),
     ("B17", "storage path: fixture prefix convention (bound manifest SHA)",
      [('E008_STORAGE_SHA = "e178cb2c', 'E008_STORAGE_SHA = "e178cb2d')]),
     ("B8", "bindings frozen days", [("    if {k: spec[k] for k in FROZEN_DAYS} != FROZEN_DAYS or spec", "    if False or spec")]),

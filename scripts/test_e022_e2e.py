@@ -102,7 +102,12 @@ class EndToEnd(unittest.TestCase):
         cls.bfile = t / "bindings.json"
         drv.write_json(cls.bfile, bindings)
         cls.bsha = drv.sha256_file(cls.bfile)
-        cls.commit = json.loads(cls.v3[e22.BASE].read_bytes())["manifest"]["engineCommit"]
+        cls.short_commit = json.loads(cls.v3[e22.BASE].read_bytes())["manifest"]["engineCommit"]
+        # the expected FULL commit comes from the repository's object database, not from the run being verified
+        cp = subprocess.run(["git", "-C", str(e22.REPO), "rev-parse", "--verify", cls.short_commit + "^{commit}"],
+                            capture_output=True, text=True)
+        assert cp.returncode == 0, f"engine commit {cls.short_commit} is not in this repository: {cp.stderr}"
+        cls.commit = cp.stdout.strip()
 
     @classmethod
     def tearDownClass(cls):
@@ -155,6 +160,17 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(set(rec["P8"]), {f"{a}:{c}" for a in "CDE" for c in CELLS})
         # outputs are create-only
         self.assertEqual(e22.main(["coverage", *self.b(), "--out", str(t / "coverage.json")]), 2)
+
+    def test_1b_real_engine_short_commit_against_the_independent_full_commit(self):
+        self.assertRegex(self.short_commit, r"^[0-9a-f]{7,40}$")
+        self.assertEqual(len(self.commit), 40)
+        self.assertTrue(self.commit.startswith(self.short_commit))
+        self.assertEqual(e22.commit_identity_problems(self.short_commit, self.commit, e22.git_resolver()), [])
+        other = ("0" if self.commit[0] != "0" else "1") + self.commit[1:]
+        self.assertNotEqual(e22.commit_identity_problems(self.short_commit, other, e22.git_resolver()), [])
+        for cell, p in self.cand.items():
+            m = json.loads(Path(p).read_bytes())["manifest"]
+            self.assertEqual(e22.commit_identity_problems(m["engineCommit"], self.commit), [])
 
     def test_2_parity_stops_on_a_swapped_candidate_run(self):
         t = self.tmp

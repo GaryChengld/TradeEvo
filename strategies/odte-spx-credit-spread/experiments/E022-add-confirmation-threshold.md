@@ -946,3 +946,63 @@ This is an implementation repair. It changes no part of the research design: ±1
   was opened.
 - **New execution directory:** all formal outputs of the restarted Phase 2 go to `E022/phase2-r2/` (create-only),
   from a new clean clone of the second implementation commit, nothing reused from the failed attempt.
+
+### 22.12 Implementation defect record 2: abbreviated engine commit (user, 2026-12-06; implementation commit 3)
+
+This is an implementation repair. It changes no hypothesis, candidate, threshold, classification rule, data scope,
+reach definition, risk criterion or bootstrap method.
+
+- **Second implementation commit:** `3ffa7ccbc4de50eb62fbc079ae4835210a556f73` (kept). First: `e31eb92…`.
+- **The r2 attempt (`E022/phase2-r2/`, preserved; `E022/phase2-r2-stop-record.json`):** bindings, coverage and
+  scenario fill passed; 4 regression and 12 candidate runs COMPLETED; G0 and P1–P7 PASS; the gate `candidateRuns`
+  FAILED for 12 / 12 runs; overall parity STOP. r2 coverage = DONE, r2 candidate execution = COMPLETED, r2 parity =
+  STOP. It is not reinterpreted as a Phase 2 pass.
+- **Cause:** the engine writes the 7-character abbreviation (`3ffa7cc`) in `manifest.engineCommit`; `verify_run`
+  required equality with the full 40-character bound commit. The synthetic end-to-end test took its expected commit
+  from the very run it verified (`manifest.engineCommit`), so test and code shared the wrong assumption — the second
+  time in this phase (§22.11).
+- **Repair (`scripts/e022-add-threshold.py`):** the full commit stays the research identity; the abbreviation is only
+  the engine's way of printing it.
+  - `commit_identity_problems(manifest_commit, bound_full, resolver)`: the bound value must be 40 lowercase hex
+    characters; the manifest value must be present, 7–40 lowercase hex characters, an exact prefix of the bound value
+    and, when a resolver is given, must resolve uniquely to it (`git_resolver`: `git rev-parse --verify
+    <short>^{commit}` in the clean clone; unknown or ambiguous = problem). No substring, no empty prefix, no
+    truncation, no ignoring of a mismatch.
+  - `engineDirty` must be false (unchanged).
+  - `execution_identity_problems(bindings, prov)` (real bindings, before coverage and before parity): Git HEAD must
+    equal the full bound commit, the checkout must be clean with `core.autocrlf=false`, the JAR on disk must have the
+    bound SHA-256 (the clone script re-hashes it before and after the runs and logs both).
+  - `parity_record` passes the resolver to every candidate run check; synthetic bindings take their full commit from
+    `--engine-commit`, which must be a full SHA.
+- **Independent expected value in the tests:** the expected full commit comes from the Git object database
+  (`git rev-parse <short>^{commit}`) or from the independent bindings, never from the run under test. Real engine
+  output is represented by `experiments/E022/fixtures/engine-manifest-commit-r2.json` (non-economic metadata of the 16
+  r2 runs: all `engineCommit` values have 7 characters, `engineDirty` false, plus the independently bound full commit).
+- **Tests (86 → 98 unit tests in `test_e022_add_threshold` since the second commit, 5 end-to-end tests):** accepted forms (7, 8, 12, 39, 40
+  characters); rejected forms (wrong 7, 6 matching + 7th different, fewer than 7, empty, null, missing field, non-hex,
+  upper case, longer than 40, a middle substring, spaces, a non-string); invalid bound commit; ambiguous or elsewhere
+  resolving short commit; dirty engine; HEAD mismatch; JAR mismatch or unreadable; unclean checkout; the real r2 engine
+  commits against the independently bound commit; the resolver in a temporary one-commit repository (never skipped)
+  and in this repository (reported as skipped when the commit is absent); the real-engine end-to-end check
+  `test_1b_…` in `test_e022_e2e`.
+- **Mutation (77 → 90 mutants, all killed; `E022/mutation-results-r3.json`; the runner checks the unmutated baseline
+  first and reports it with its skipped count):** K1 (strict equality restored — the defect), K2 (empty prefix), K3 (minimum length), K4 (hex and prefix
+  both removed), K5 (prefix removed), K6 (substring instead of prefix), K7 (unique resolution), K8 (short bound
+  commit), K9 (dirty engine), K10 (HEAD), K11 (JAR), K12 (clean checkout), K13 (resolver accepts unknown). The hex
+  format check alone is redundant with the exact-prefix check (a non-hex string cannot be a prefix of a hex SHA), so
+  its removal alone is an equivalent mutant and is not counted; K4 removes both. The wiring in `main` (which calls the
+  functions) is covered by the real run, not by a unit test.
+- **Limited artifact-contract audit (`scripts/e022-artifact-audit.py`, non-economic metadata and schema only):** on
+  the real files — E008's storage manifest (format, entry keys, relative paths, SHA-256 representation), and for the 24
+  runs (4 pinned v3, 4 E008 v22, 4 r2 regression, 12 r2 candidates) the run schema, status, run-manifest fields, engine
+  commit representation, strategy version against the config, pricing-scenario identifier against the cell, trace
+  availability against the config, date-range representation, required trade fields (presence only) and the SHA-256
+  representation of every bound hash. Result on the r2 files: PASS, no further defect
+  (`E022/phase2-r2-artifact-audit.json`). It is run again on the r3 files.
+- **Coverage reproduction (`scripts/e022-coverage-compare.py`):** the r3 coverage must equal the r2 coverage in every
+  research field (entries by day with time, side and strikes, transitions and decision classification, E008 binding
+  verdicts, strength, monthly, contamination and source mapping, scenario fill, reach, the Phase 2A table). Only
+  `provenance`, `code` and `bindingsSha256` (implementation commit, JAR, design hash, code hashes) may differ; there is
+  no wildcard. Any other difference is a STOP.
+- **r3 plan:** new clean clone of the third commit, new JAR, outputs to `E022/phase2-r3/`, nothing reused from r2;
+  provenance → parse → project → coverage → reproduction check → 4 + 12 runs → G0, P1–P7 with `candidateRuns` 12 / 12.

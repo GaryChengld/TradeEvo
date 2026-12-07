@@ -42,6 +42,15 @@ Other files:
 - **First Phase 2A attempt stopped (implementation defect, design §22.11):** the code looked E008's storage manifest
   up under a `phase2/` prefix the manifest does not use. Its files stay in `sharedData/.../E022/phase2/` with
   `E022/phase2-failure-record.json`; no `bindings.json` and no coverage exist from it.
+- `fixtures/engine-manifest-commit-r2.json`: non-economic engine metadata of the 16 runs of the `phase2-r2` attempt
+  (the engine writes a 7-character commit) with the independently bound full commit (design §22.12).
+- `mutation-results-r3.json`: the mutation test of the third implementation commit (§22.12); earlier mutation files are
+  kept unchanged.
+- **Second Phase 2 stop (implementation defect, §22.12):** `phase2-r2` (kept) ended in parity STOP because the
+  engine's 7-character commit was compared with the full bound commit; see `E022/phase2-r2-stop-record.json`. The
+  restart writes to `E022/phase2-r3/`.
+- Scripts of the Phase 2 restart: `scripts/e022-artifact-audit.py` (limited non-economic artifact-contract audit) and
+  `scripts/e022-coverage-compare.py` (r2 / r3 coverage reproduction; only provenance fields may differ).
 - `bindings.json` is written by `e022-add-threshold.py bindings` from the clean clone of the second implementation
   commit into `sharedData/ODTE-SPX/backtest-results/E022/phase2-r2/` (never into the clone, which must stay clean); it
   lists every real input with its full SHA-256 (§21.9, §22.7, §22.11).

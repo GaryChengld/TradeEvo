@@ -1,0 +1,112 @@
+{
+ "boundFullCommit": "3ffa7ccbc4de50eb62fbc079ae4835210a556f73",
+ "engineCommitLengths": [
+  7
+ ],
+ "engineCommits": [
+  "3ffa7cc"
+ ],
+ "engineDirty": [
+  false
+ ],
+ "jarSha256": "4e38dd1b05e52ba9a6b2f948dcf1825122cd00c8bdcb4ae5687ff4e55302dc11",
+ "purpose": "Non-economic engine metadata of the 16 runs of the E022 phase2-r2 attempt, and the full commit bound independently in that attempt's bindings.json (design 22.12). The real engine writes the 7-character abbreviation.",
+ "runs": [
+  {
+   "engineCommit": "3ffa7cc",
+   "engineDirty": false,
+   "engineVersion": "0.1.0-SNAPSHOT",
+   "run": "cand/run-C-a0.6-b0.6"
+  },
+  {
+   "engineCommit": "3ffa7cc",
+   "engineDirty": false,
+   "engineVersion": "0.1.0-SNAPSHOT",
+   "run": "cand/run-C-a0.6-b1.0"
+  },
+  {
+   "engineCommit": "3ffa7cc",
+   "engineDirty": false,
+   "engineVersion": "0.1.0-SNAPSHOT",
+   "run": "cand/run-C-a1.0-b0.6"
+  },
+  {
+   "engineCommit": "3ffa7cc",
+   "engineDirty": false,
+   "engineVersion": "0.1.0-SNAPSHOT",
+   "run": "cand/run-C-a1.0-b1.0"
+  },
+  {
+   "engineCommit": "3ffa7cc",
+   "engineDirty": false,
+   "engineVersion": "0.1.0-SNAPSHOT",
+   "run": "cand/run-D-a0.6-b0.6"
+  },
+  {
+   "engineCommit": "3ffa7cc",
+   "engineDirty": false,
+   "engineVersion": "0.1.0-SNAPSHOT",
+   "run": "cand/run-D-a0.6-b1.0"
+  },
+  {
+   "engineCommit": "3ffa7cc",
+   "engineDirty": false,
+   "engineVersion": "0.1.0-SNAPSHOT",
+   "run": "cand/run-D-a1.0-b0.6"
+  },
+  {
+   "engineCommit": "3ffa7cc",
+   "engineDirty": false,
+   "engineVersion": "0.1.0-SNAPSHOT",
+   "run": "cand/run-D-a1.0-b1.0"
+  },
+  {
+   "engineCommit": "3ffa7cc",
+   "engineDirty": false,
+   "engineVersion": "0.1.0-SNAPSHOT",
+   "run": "cand/run-E-a0.6-b0.6"
+  },
+  {
+   "engineCommit": "3ffa7cc",
+   "engineDirty": false,
+   "engineVersion": "0.1.0-SNAPSHOT",
+   "run": "cand/run-E-a0.6-b1.0"
+  },
+  {
+   "engineCommit": "3ffa7cc",
+   "engineDirty": false,
+   "engineVersion": "0.1.0-SNAPSHOT",
+   "run": "cand/run-E-a1.0-b0.6"
+  },
+  {
+   "engineCommit": "3ffa7cc",
+   "engineDirty": false,
+   "engineVersion": "0.1.0-SNAPSHOT",
+   "run": "cand/run-E-a1.0-b1.0"
+  },
+  {
+   "engineCommit": "3ffa7cc",
+   "engineDirty": false,
+   "engineVersion": "0.1.0-SNAPSHOT",
+   "run": "p1/run-a0.6-b0.6"
+  },
+  {
+   "engineCommit": "3ffa7cc",
+   "engineDirty": false,
+   "engineVersion": "0.1.0-SNAPSHOT",
+   "run": "p1/run-a0.6-b1.0"
+  },
+  {
+   "engineCommit": "3ffa7cc",
+   "engineDirty": false,
+   "engineVersion": "0.1.0-SNAPSHOT",
+   "run": "p1/run-a1.0-b0.6"
+  },
+  {
+   "engineCommit": "3ffa7cc",
+   "engineDirty": false,
+   "engineVersion": "0.1.0-SNAPSHOT",
+   "run": "p1/run-a1.0-b1.0"
+  }
+ ]
+}

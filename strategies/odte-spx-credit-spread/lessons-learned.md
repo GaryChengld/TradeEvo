@@ -433,3 +433,8 @@ Short, durable lessons from the research. Each one names where it came from.
   file, test the reader against the real file's schema, relative-path convention, required fields, version, hash
   representation and storage-root semantics: a small committed non-economic projection of the real record is enough
   (E022 design §22.11).
+- **A test's expected value must not come from the thing under test.** E022's second Phase 2 stop: the engine prints
+  an abbreviated commit, the code demanded the full one, and the end-to-end test took its expected commit from the
+  same run manifest, so it could not fail. Take the expected identity from an independent source (the Git object
+  database or the bindings) and use real engine output, in the same way as the stored-artifact lesson above (E022
+  design 22.12).

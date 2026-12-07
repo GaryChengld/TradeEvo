@@ -25,6 +25,8 @@ import copy
 import importlib.util
 import json
 import math
+import re
+import subprocess
 import sys
 import types
 from collections import Counter
@@ -993,7 +995,70 @@ TRADE_FIELDS = ("date", "entryTime", "side", "shortStrike", "longStrike", "netPn
                 "entryFill", "holdMinutes")
 
 
-def verify_run(run, expected_strategy, pinned, commit=None, run_id=None, require_clean=True):
+# --- identity of the engine that ran (design 22.12): a short commit is only the engine's way of printing the full one --
+
+FULL_COMMIT = re.compile(r"[0-9a-f]{40}")
+SHORT_COMMIT = re.compile(r"[0-9a-f]{7,40}")
+
+
+def git_resolver(repo=None):
+    """short commit -> the one full commit it names in the repository's object database, or None when it is unknown
+    or ambiguous. Used on the clean clone of the implementation commit; never a substring search."""
+    top = str(Path(repo or REPO))
+
+    def resolve(short):
+        try:
+            cp = subprocess.run(["git", "-C", top, "rev-parse", "--verify", "--quiet", short + "^{commit}"],
+                                capture_output=True, text=True, timeout=60)
+        except (OSError, subprocess.SubprocessError):
+            return None
+        out = cp.stdout.strip()
+        return out if cp.returncode == 0 and FULL_COMMIT.fullmatch(out) else None
+
+    return resolve
+
+
+def commit_identity_problems(manifest_commit, bound_full, resolver=None):
+    """The engine manifest's commit against the independently bound full commit. The bound value must be a full
+    40-hex SHA; the manifest value must be 7-40 lowercase hex characters, an exact prefix of it, and (when a resolver
+    is given) must resolve uniquely to it. Anything else is a problem; there is no substring match, no empty prefix
+    and no truncation."""
+    if not isinstance(bound_full, str) or not FULL_COMMIT.fullmatch(bound_full):
+        return [f"the bound commit {bound_full!r} is not a full 40-character lowercase hex SHA"]
+    if not isinstance(manifest_commit, str) or not manifest_commit:
+        return ["engineCommit is missing or empty"]
+    if not SHORT_COMMIT.fullmatch(manifest_commit):
+        return [f"engineCommit {manifest_commit!r} is not 7-40 lowercase hex characters"]
+    if not bound_full.startswith(manifest_commit):
+        return [f"engineCommit {manifest_commit} is not a prefix of the bound commit {bound_full}"]
+    if resolver is not None:
+        got = resolver(manifest_commit)
+        if got != bound_full:
+            return [f"engineCommit {manifest_commit} resolves to {got}, not to the bound commit (unknown or ambiguous)"]
+    return []
+
+
+def execution_identity_problems(bindings, prov):
+    """Real bindings only: the checkout that runs must be the bound commit, clean, core.autocrlf=false, and the JAR on
+    disk must be the bound JAR."""
+    p = []
+    bound = bindings.get("implementationCommit")
+    if not isinstance(bound, str) or not FULL_COMMIT.fullmatch(bound):
+        p.append(f"the bound commit {bound!r} is not a full 40-character lowercase hex SHA")
+    elif prov.get("commit") != bound:
+        p.append(f"Git HEAD {prov.get('commit')} != the bound implementation commit {bound}")
+    if not prov.get("clean") or prov.get("autocrlf") != "false":
+        p.append("the checkout is not clean with core.autocrlf=false")
+    jar = bindings.get("jar") or {}
+    try:
+        if drv.sha256_file(Path(jar["path"])) != jar["sha256"]:
+            p.append("the JAR on disk differs from the bound JAR SHA-256")
+    except (KeyError, OSError):
+        p.append("the bound JAR cannot be read")
+    return p
+
+
+def verify_run(run, expected_strategy, pinned, commit=None, run_id=None, require_clean=True, resolver=None):
     """A run usable for E022: COMPLETED, the exact expected config, the pinned run's data identity, a clean engine
     (and the given commit), complete trades with at most one per valid day. Returns the problems."""
     p = []
@@ -1012,8 +1077,8 @@ def verify_run(run, expected_strategy, pinned, commit=None, run_id=None, require
         p.append("dataErrors differ from the pinned run")
     if require_clean and m.get("engineDirty") is not False:
         p.append("engine dirty")
-    if commit is not None and m.get("engineCommit") != commit:
-        p.append(f"engineCommit {m.get('engineCommit')} != {commit}")
+    if commit is not None:
+        p += commit_identity_problems(m.get("engineCommit"), commit, resolver)
     days = set(rp.valid_days(pinned))
     seen = Counter()
     for t in (run.get("details") or {}).get("trades") or []:
@@ -1102,7 +1167,7 @@ def p5_trace(v3_run, cand_run, days):
             "notCompared": list(P5_NOT_COMPARED)}
 
 
-def parity_record(bound, cov, reruns, cands, engine_commit=None, require_clean=True):
+def parity_record(bound, cov, reruns, cands, engine_commit=None, require_clean=True, resolver=None):
     """G0 and P1-P7; equality only. reruns: cell -> v3 rerun with the E022 JAR; cands: (arm, cell) -> run."""
     days = cov["validDays"]
     gates, stop = {}, []
@@ -1146,7 +1211,7 @@ def parity_record(bound, cov, reruns, cands, engine_commit=None, require_clean=T
                 continue
             run_problems += [f"{arm}:{cell} {x}" for x in verify_run(
                 run, bound["candConfigs"][f"{arm}:{cell}"], bound["v3Runs"][cell], engine_commit,
-                require_clean=require_clean)]
+                require_clean=require_clean, resolver=resolver)]
             ents[cell] = engine_entries(run, days)
             diff = [d for d in days if ents[cell][d] != _entries_of(cov, arm)[d]]
             if diff:
@@ -1412,6 +1477,10 @@ def main(argv=None):
         if bindings.get("synthetic") is not True and not drv.provenance()["clean"]:
             raise Stop("G0: the repository is not a clean checkout (real inputs run only from a clean clone)")
         bound = load_bound(bindings, args.cmd)
+        if args.cmd == "coverage" and bindings.get("synthetic") is not True:
+            bad = execution_identity_problems(bindings, drv.provenance())
+            if bad:
+                raise Stop("G0: " + "; ".join(bad))
         if args.cmd == "coverage":
             try:
                 rec = coverage_record(bound["v3Runs"][BASE], bound["blobs"], bound["refConfigs"],
@@ -1444,8 +1513,12 @@ def main(argv=None):
             commit = bindings.get("implementationCommit")
             if args.engine_commit and commit and args.engine_commit != commit:
                 raise Invalid(f"--engine-commit {args.engine_commit} != bound implementationCommit {commit}")
+            if bindings.get("synthetic") is not True:
+                bad = execution_identity_problems(bindings, drv.provenance())
+                if bad:
+                    raise Stop("G0: " + "; ".join(bad))
             rec = parity_record(bound, cov, reruns, cands, args.engine_commit or commit,
-                                require_clean=bindings.get("synthetic") is not True)
+                                require_clean=bindings.get("synthetic") is not True, resolver=git_resolver())
             rec.update({"bindingsSha256": args.bindings_sha256, "coverageSha256": args.coverage_sha256})
             print(json.dumps(drv.write_json(args.out, {**rec, **meta()})))
             if rec["status"] != "PASS":
