@@ -1,6 +1,7 @@
 # M022 — Positive Gamma Information Value (randomized control): research design revision 0
 
-- **Status: DESIGN revision 0, DRAFT, for review (2026-12-07).** Not frozen. No implementation, no run, no backtest, no data
+- **Status: DRAFT - DEFERRED (user, 2026-12-07; priority 4).** Management update only; the design below is unchanged and kept. M22-Q1..Q7 are **not decided**. No freezing, implementation, backtest or new economic-result read. Reason: Credit-based Strike Selection may change entry identity, eligibility, Gamma Wall score, the positive-gamma and ADD bindings, entry reselection and the stop-loss distribution, so M022 is to be re-reviewed on the new trading foundation first.
+- **Previous status line (kept):** DESIGN revision 0, DRAFT, for review (2026-12-07). Not frozen. No implementation, no run, no backtest, no data
   read. Every number below marked "proposed" is a design proposal for the user to approve, change or reject; nothing is
   pre-registered until revision 1 is approved and frozen.
 - **Character:** exploratory rule-information research on opened data (2026-04-01..2026-11-24; 146 valid days, development 95,
