@@ -1,0 +1,260 @@
+{
+ "cells": {
+  "v25:a0.6-b0.6": {
+   "missingEntryFact": {
+    "add": 0,
+    "minutesToClose": 0
+   },
+   "missingTradeField": {
+    "callScore": 0,
+    "date": 0,
+    "entryEmPts": 0,
+    "entryFacts": 0,
+    "entryTime": 0,
+    "exitReason": 0,
+    "exitTime": 0,
+    "holdMinutes": 0,
+    "longStrike": 0,
+    "putScore": 0,
+    "ruleResults": 0,
+    "shortStrike": 0,
+    "side": 0,
+    "spxAtEntry": 0,
+    "vixAtEntry": 0
+   },
+   "pathStepRows": 0,
+   "traceAvailable": false,
+   "trades": 105,
+   "tradesWithAllResultFields": 105,
+   "tradesWithCompleteStepPath": 0,
+   "unanswerable": [
+    "step model values after entry (no trace in this record)",
+    "step SPX and VIX after entry",
+    "adverse movement and the one-step and path measures"
+   ]
+  },
+  "v25:a0.6-b1.0": {
+   "missingEntryFact": {
+    "add": 0,
+    "minutesToClose": 0
+   },
+   "missingTradeField": {
+    "callScore": 0,
+    "date": 0,
+    "entryEmPts": 0,
+    "entryFacts": 0,
+    "entryTime": 0,
+    "exitReason": 0,
+    "exitTime": 0,
+    "holdMinutes": 0,
+    "longStrike": 0,
+    "putScore": 0,
+    "ruleResults": 0,
+    "shortStrike": 0,
+    "side": 0,
+    "spxAtEntry": 0,
+    "vixAtEntry": 0
+   },
+   "pathStepRows": 0,
+   "traceAvailable": false,
+   "trades": 105,
+   "tradesWithAllResultFields": 105,
+   "tradesWithCompleteStepPath": 0,
+   "unanswerable": [
+    "step model values after entry (no trace in this record)",
+    "step SPX and VIX after entry",
+    "adverse movement and the one-step and path measures"
+   ]
+  },
+  "v25:a1.0-b0.6": {
+   "missingEntryFact": {
+    "add": 0,
+    "minutesToClose": 0
+   },
+   "missingTradeField": {
+    "callScore": 0,
+    "date": 0,
+    "entryEmPts": 0,
+    "entryFacts": 0,
+    "entryTime": 0,
+    "exitReason": 0,
+    "exitTime": 0,
+    "holdMinutes": 0,
+    "longStrike": 0,
+    "putScore": 0,
+    "ruleResults": 0,
+    "shortStrike": 0,
+    "side": 0,
+    "spxAtEntry": 0,
+    "vixAtEntry": 0
+   },
+   "pathStepRows": 0,
+   "traceAvailable": false,
+   "trades": 105,
+   "tradesWithAllResultFields": 105,
+   "tradesWithCompleteStepPath": 0,
+   "unanswerable": [
+    "step model values after entry (no trace in this record)",
+    "step SPX and VIX after entry",
+    "adverse movement and the one-step and path measures"
+   ]
+  },
+  "v25:a1.0-b1.0": {
+   "missingEntryFact": {
+    "add": 0,
+    "minutesToClose": 0
+   },
+   "missingTradeField": {
+    "callScore": 0,
+    "date": 0,
+    "entryEmPts": 0,
+    "entryFacts": 0,
+    "entryTime": 0,
+    "exitReason": 0,
+    "exitTime": 0,
+    "holdMinutes": 0,
+    "longStrike": 0,
+    "putScore": 0,
+    "ruleResults": 0,
+    "shortStrike": 0,
+    "side": 0,
+    "spxAtEntry": 0,
+    "vixAtEntry": 0
+   },
+   "pathStepRows": 1728,
+   "traceAvailable": true,
+   "trades": 105,
+   "tradesWithAllResultFields": 105,
+   "tradesWithCompleteStepPath": 105
+  },
+  "v3:a0.6-b0.6": {
+   "missingEntryFact": {
+    "add": 0,
+    "minutesToClose": 0
+   },
+   "missingTradeField": {
+    "callScore": 0,
+    "date": 0,
+    "entryEmPts": 0,
+    "entryFacts": 0,
+    "entryTime": 0,
+    "exitReason": 0,
+    "exitTime": 0,
+    "holdMinutes": 0,
+    "longStrike": 0,
+    "putScore": 0,
+    "ruleResults": 0,
+    "shortStrike": 0,
+    "side": 0,
+    "spxAtEntry": 0,
+    "vixAtEntry": 0
+   },
+   "pathStepRows": 0,
+   "traceAvailable": false,
+   "trades": 111,
+   "tradesWithAllResultFields": 111,
+   "tradesWithCompleteStepPath": 0,
+   "unanswerable": [
+    "step model values after entry (no trace in this record)",
+    "step SPX and VIX after entry",
+    "adverse movement and the one-step and path measures"
+   ]
+  },
+  "v3:a0.6-b1.0": {
+   "missingEntryFact": {
+    "add": 0,
+    "minutesToClose": 0
+   },
+   "missingTradeField": {
+    "callScore": 0,
+    "date": 0,
+    "entryEmPts": 0,
+    "entryFacts": 0,
+    "entryTime": 0,
+    "exitReason": 0,
+    "exitTime": 0,
+    "holdMinutes": 0,
+    "longStrike": 0,
+    "putScore": 0,
+    "ruleResults": 0,
+    "shortStrike": 0,
+    "side": 0,
+    "spxAtEntry": 0,
+    "vixAtEntry": 0
+   },
+   "pathStepRows": 0,
+   "traceAvailable": false,
+   "trades": 111,
+   "tradesWithAllResultFields": 111,
+   "tradesWithCompleteStepPath": 0,
+   "unanswerable": [
+    "step model values after entry (no trace in this record)",
+    "step SPX and VIX after entry",
+    "adverse movement and the one-step and path measures"
+   ]
+  },
+  "v3:a1.0-b0.6": {
+   "missingEntryFact": {
+    "add": 0,
+    "minutesToClose": 0
+   },
+   "missingTradeField": {
+    "callScore": 0,
+    "date": 0,
+    "entryEmPts": 0,
+    "entryFacts": 0,
+    "entryTime": 0,
+    "exitReason": 0,
+    "exitTime": 0,
+    "holdMinutes": 0,
+    "longStrike": 0,
+    "putScore": 0,
+    "ruleResults": 0,
+    "shortStrike": 0,
+    "side": 0,
+    "spxAtEntry": 0,
+    "vixAtEntry": 0
+   },
+   "pathStepRows": 0,
+   "traceAvailable": false,
+   "trades": 111,
+   "tradesWithAllResultFields": 111,
+   "tradesWithCompleteStepPath": 0,
+   "unanswerable": [
+    "step model values after entry (no trace in this record)",
+    "step SPX and VIX after entry",
+    "adverse movement and the one-step and path measures"
+   ]
+  },
+  "v3:a1.0-b1.0": {
+   "missingEntryFact": {
+    "add": 0,
+    "minutesToClose": 0
+   },
+   "missingTradeField": {
+    "callScore": 0,
+    "date": 0,
+    "entryEmPts": 0,
+    "entryFacts": 0,
+    "entryTime": 0,
+    "exitReason": 0,
+    "exitTime": 0,
+    "holdMinutes": 0,
+    "longStrike": 0,
+    "putScore": 0,
+    "ruleResults": 0,
+    "shortStrike": 0,
+    "side": 0,
+    "spxAtEntry": 0,
+    "vixAtEntry": 0
+   },
+   "pathStepRows": 1954,
+   "traceAvailable": true,
+   "trades": 111,
+   "tradesWithAllResultFields": 111,
+   "tradesWithCompleteStepPath": 111
+  }
+ },
+ "format": "m021-coverage/1",
+ "note": "field presence only; no value of any trade result is read or reported"
+}

@@ -1,0 +1,107 @@
+{
+ "entries": [
+  {
+   "bytes": 5766,
+   "file": "coverage.json",
+   "location": "sharedData ODTE-SPX/backtest-results/M021 + identical copy in repo research/M021/",
+   "sha256": "c0d34d079a705e2f7d91f0cd06af45b124768f4377069b1aee68da62fd121442"
+  },
+  {
+   "bytes": 454247,
+   "file": "diagnostic.json",
+   "location": "sharedData ODTE-SPX/backtest-results/M021 (large; not in repo)",
+   "sha256": "927293fd34cad1b88cef34be62f8dcea8356f13a4cbc9040fc82526579637bf5"
+  },
+  {
+   "bytes": 1930,
+   "file": "provenance.json",
+   "location": "sharedData ODTE-SPX/backtest-results/M021 + identical copy in repo research/M021/",
+   "sha256": "b22cad155258736147e16d4d04a9ffb301aed510ec721afa45ea43f855dc4790"
+  },
+  {
+   "bytes": 1463,
+   "file": "runtime.json",
+   "location": "sharedData ODTE-SPX/backtest-results/M021 + identical copy in repo research/M021/",
+   "sha256": "43870ee3f8278046fde3fe8cbe3235af6ca75bd0916ed877840b6e36859c0ff7"
+  },
+  {
+   "bytes": 3576,
+   "file": "summary.json",
+   "location": "sharedData ODTE-SPX/backtest-results/M021 + identical copy in repo research/M021/",
+   "sha256": "2099ae231ea876f03a8de1565234122547469f6f9b7398d71612d5d76e716fae"
+  },
+  {
+   "bytes": 30,
+   "file": "synthetic-tests.log",
+   "location": "sharedData ODTE-SPX/backtest-results/M021 + identical copy in repo research/M021/",
+   "sha256": "6848db6cc3a84895fdabecaad99be13375fbe912f7452ebfa810b24ecb15017c"
+  },
+  {
+   "bytes": 932,
+   "file": "storage-manifest.json",
+   "location": "sharedData ODTE-SPX/backtest-results/M021 + identical copy in repo research/M021/",
+   "sha256": "893efb04d9724e21ac392a07bef9cde57d79b6a2bf7cc7a26546356784cb7dd4"
+  },
+  {
+   "bytes": 198,
+   "file": "storage-verification.json",
+   "location": "sharedData ODTE-SPX/backtest-results/M021 + identical copy in repo research/M021/",
+   "sha256": "28b029c3dcc2621341752a49d5257d9ee494bfda694867a4e2065eedd2f2bf4f"
+  },
+  {
+   "bytes": 56455,
+   "file": "consistency-check.json",
+   "location": "sharedData ODTE-SPX/backtest-results/M021 + identical copy in repo research/M021/",
+   "sha256": "5439ade1d2542e2a67deca9c12c1c8188fe8497235deb947c98374b51579d99b"
+  },
+  {
+   "bytes": 56463,
+   "file": "consistency-check-r2.json",
+   "location": "sharedData ODTE-SPX/backtest-results/M021 + identical copy in repo research/M021/",
+   "sha256": "653b66b59fabe55b8dee3d494278f1fad75066c2afba166b7b6aa74d3fd8ae6a"
+  },
+  {
+   "bytes": 5955,
+   "file": "strategies/odte-spx-credit-spread/research/M021/final-research-report.md",
+   "location": "repo",
+   "sha256": "a0925d3d0d46ba980a204fff7c89c1dfdece18939c4d456e2135d63028b5119a"
+  },
+  {
+   "bytes": 13727,
+   "file": "strategies/odte-spx-credit-spread/research/M021-rapid-loss-development-stop-overshoot.md",
+   "location": "repo",
+   "sha256": "84bc2f86b3c5e7c249d9cca897a144f65a9bb90b4d8923fd628b8b2c36cb24d3"
+  },
+  {
+   "bytes": 32877,
+   "file": "scripts/m021-rapid-loss.py",
+   "location": "repo",
+   "sha256": "6c63f58768efb2d470f483fd200f32fbccf2725d92a6ab80b9fd4adbb1a91ed1"
+  },
+  {
+   "bytes": 14960,
+   "file": "scripts/test_m021_rapid_loss.py",
+   "location": "repo",
+   "sha256": "60932c5ff3aa0e6ee4826e7c25a6f40bff3781a467a411528d345693be7d58b4"
+  },
+  {
+   "bytes": 14682,
+   "file": "scripts/m021-consistency-check.py",
+   "location": "repo",
+   "sha256": "1295fc8d322680d40b1bd88cf229d9d3cc76d2e016d40952687c9f377377e86c"
+  },
+  {
+   "bytes": 2666,
+   "file": "scripts/test_m021_consistency_check.py",
+   "location": "repo",
+   "sha256": "1ed6e4e95f056827c56453f281d1678ac574595f9fb98c300ff8b24d15b90a2c"
+  }
+ ],
+ "format": "m021-integrity-manifest/1",
+ "notes": [
+  "storage-manifest.json (sha in this list) lists only the first six outputs; this manifest extends it",
+  "consistency-check.json is SUPERSEDED by consistency-check-r2.json: one boolean flag compared the wrong sign; every numeric value is identical",
+  "synthetic-tests.log keeps its original CRLF bytes; the repo copy is protected by .gitattributes -text",
+  "the final research report text is unchanged since the Final Research Review; corrections are recorded in the closing review and A035"
+ ]
+}

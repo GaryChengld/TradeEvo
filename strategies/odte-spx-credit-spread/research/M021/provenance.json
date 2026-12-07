@@ -1,0 +1,31 @@
+{
+ "bindingsSha256": "9e4bb7e2a7838bede19f66ac78bbcb69696a6512a6fa8510c6cd3a062e3c48b3",
+ "codeBinding": "file SHA-256 (no implementation commit is authorized)",
+ "codeSha256": {
+  "scripts/m021-rapid-loss.py": "6c63f58768efb2d470f483fd200f32fbccf2725d92a6ab80b9fd4adbb1a91ed1",
+  "scripts/test_m021_rapid_loss.py": "60932c5ff3aa0e6ee4826e7c25a6f40bff3781a467a411528d345693be7d58b4",
+  "strategies/odte-spx-credit-spread/research/M021-rapid-loss-development-stop-overshoot.md": "84bc2f86b3c5e7c249d9cca897a144f65a9bb90b4d8923fd628b8b2c36cb24d3"
+ },
+ "designSha256": "84bc2f86b3c5e7c249d9cca897a144f65a9bb90b4d8923fd628b8b2c36cb24d3",
+ "format": "m021-provenance/1",
+ "inputFiles": {
+  "v25:a0.6-b0.6": "ee90b10b75cd0517ff0d7e08c20cc9af41f36c9b77e26a56dbd06416caf5620b",
+  "v25:a0.6-b1.0": "02aa282c91f4789b1eddd0681bf094c5fc2bbac40af2f6d767ccfb236e4b0c09",
+  "v25:a1.0-b0.6": "20784272d62a4a3568ebac3d6e8df668b8d2fc9c7b4c43e4a5dea22e3df0f07c",
+  "v25:a1.0-b1.0": "b19b91e18aab24858fe4333ea69891b81afb24c14287ce682d99fefacb71db1d",
+  "v3:a0.6-b0.6": "e8da665d9fd8610f838971e25f3a4f974123783d10d4eb1b6d97ce3f0ce4b131",
+  "v3:a0.6-b1.0": "6c394e385560a21c078b3e2f6f3c300d2709c0b0e9e36c5b5a430e1c7600965a",
+  "v3:a1.0-b0.6": "a06591edb34b7e68c2cfe8e9a461ade189de9603c944df33639ec5f1a5970916",
+  "v3:a1.0-b1.0": "55c1a97a4464a612076a897fdfd58d132f2cf7ca4fadd2115aaa4da7515a3b60"
+ },
+ "order": "verify provenance -> parse -> analyze",
+ "status": "PASS",
+ "steps": [
+  "bindings, r3 storage manifest, score, descriptive: SHA-256 match",
+  "8 run records: SHA-256 match (v3 from bindings, v25 from the r3 storage manifest)",
+  "8 configurations: SHA-256 match against the E022 bindings",
+  "raw data: 148 files 2026-04-01..2026-11-24, overall hash match (verified, not parsed)",
+  "valid days: 146 (development 95, reference 51), list hash match"
+ ],
+ "storageSha256": "6fb9d14a77bce59358bc5b0a54e2545ffd8100f208864114e0bb62efd3b05f59"
+}

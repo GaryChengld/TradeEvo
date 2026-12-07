@@ -1,0 +1,1981 @@
+{
+ "addStrengthGroups": {
+  "base": {
+   "v25": {
+    "(0,150]": {
+     "net": 53.03518794005225,
+     "overshoot": 47.39237606188001,
+     "overshootPerStop": 23.696188030940004,
+     "overshootPerTrade": 6.77033943741143,
+     "stopRate": 0.2857142857142857,
+     "stops": 2,
+     "trades": 7
+    },
+    "(150,300]": {
+     "net": -15.500054292688175,
+     "overshoot": 1.82601365504073,
+     "overshootPerStop": 0.913006827520365,
+     "overshootPerTrade": 0.365202731008146,
+     "stopRate": 0.4,
+     "stops": 2,
+     "trades": 5
+    },
+    "(300,500]": {
+     "net": -9.518375187467434,
+     "overshoot": 22.0474572209105,
+     "overshootPerStop": 22.0474572209105,
+     "overshootPerTrade": 7.349152406970167,
+     "stopRate": 0.3333333333333333,
+     "stops": 1,
+     "trades": 3
+    },
+    "(500,1000]": {
+     "net": -396.05889351188944,
+     "overshoot": 410.212828485702,
+     "overshootPerStop": 31.554832960438617,
+     "overshootPerTrade": 12.430691772294,
+     "stopRate": 0.3939393939393939,
+     "stops": 13,
+     "trades": 33
+    },
+    ">1000": {
+     "net": 351.08550565872974,
+     "overshoot": 96.15623594497269,
+     "overshootPerStop": 48.078117972486346,
+     "overshootPerTrade": 6.410415729664846,
+     "stopRate": 0.13333333333333333,
+     "stops": 2,
+     "trades": 15
+    },
+    "S<=0": {
+     "net": 652.2608755491334,
+     "overshoot": 130.47482380160557,
+     "overshootPerStop": 14.497202644622842,
+     "overshootPerTrade": 3.106543423847752,
+     "stopRate": 0.21428571428571427,
+     "stops": 9,
+     "trades": 42
+    }
+   },
+   "v3": {
+    "(0,150]": {
+     "net": -186.02824520759083,
+     "overshoot": 105.00585923160325,
+     "overshootPerStop": 15.000837033086178,
+     "overshootPerTrade": 7.0003906154402165,
+     "stopRate": 0.4666666666666667,
+     "stops": 7,
+     "trades": 15
+    },
+    "(150,300]": {
+     "net": 27.681119222413855,
+     "overshoot": 23.90460435232856,
+     "overshootPerStop": 11.95230217616428,
+     "overshootPerTrade": 3.9841007253880933,
+     "stopRate": 0.3333333333333333,
+     "stops": 2,
+     "trades": 6
+    },
+    "(300,500]": {
+     "net": -188.44820191031678,
+     "overshoot": 208.13252278170245,
+     "overshootPerStop": 34.68875379695041,
+     "overshootPerTrade": 13.875501518780162,
+     "stopRate": 0.4,
+     "stops": 6,
+     "trades": 15
+    },
+    "(500,1000]": {
+     "net": -276.8470027377721,
+     "overshoot": 283.3383514731816,
+     "overshootPerStop": 31.482039052575733,
+     "overshootPerTrade": 12.319058759703548,
+     "stopRate": 0.391304347826087,
+     "stops": 9,
+     "trades": 23
+    },
+    ">1000": {
+     "net": 351.08550565872974,
+     "overshoot": 96.15623594497269,
+     "overshootPerStop": 48.078117972486346,
+     "overshootPerTrade": 6.410415729664846,
+     "stopRate": 0.13333333333333333,
+     "stops": 2,
+     "trades": 15
+    },
+    "S<=0": {
+     "net": 558.734306690267,
+     "overshoot": 126.50454457139416,
+     "overshootPerStop": 15.81306807142427,
+     "overshootPerTrade": 3.419041745172815,
+     "stopRate": 0.21621621621621623,
+     "stops": 8,
+     "trades": 37
+    }
+   }
+  },
+  "definition": "S = -ADD (CALL) or +ADD (PUT) at entry; each version grouped by its own trades"
+ },
+ "baseCombined": {
+  "overshootChange": {
+   "absolute": -134.9323831850712,
+   "fewerStopsEffect": -123.97678211105628,
+   "identity": "total change = (stops25 - stops3) x perStop3 + stops25 x (perStop25 - perStop3)",
+   "perStopRelative": -0.015235890984870696,
+   "perStopSeverityEffect": -10.9556010740149,
+   "perTradeRelative": -0.11205723615694643,
+   "relative": -0.160054142310625
+  },
+  "v25": {
+   "net": 635.3042461558703,
+   "overshoot": 708.1097351701115,
+   "overshootExact": "177027433792527879/250000000000000",
+   "overshootPerStop": 24.41757707483143,
+   "overshootPerTrade": 6.743902239715347,
+   "overshootPerValidDay": 4.850066679247339,
+   "rapid10": 5,
+   "rapid10OfStops": 0.1724137931034483,
+   "rapid10OfTrades": 0.047619047619047616,
+   "rapid5": 3,
+   "rapid5OfStops": 0.10344827586206896,
+   "rapid5OfTrades": 0.02857142857142857,
+   "rapid6to10Only": 2,
+   "stopRate": 0.2761904761904762,
+   "stops": 29,
+   "trades": 105
+  },
+  "v3": {
+   "net": 286.17748171573083,
+   "overshoot": 843.0421183551827,
+   "overshootExact": "105380264794397837/125000000000000",
+   "overshootPerStop": 24.795356422211256,
+   "overshootPerTrade": 7.59497403923588,
+   "overshootPerValidDay": 5.774261084624539,
+   "rapid10": 6,
+   "rapid10OfStops": 0.17647058823529413,
+   "rapid10OfTrades": 0.05405405405405406,
+   "rapid5": 4,
+   "rapid5OfStops": 0.11764705882352941,
+   "rapid5OfTrades": 0.036036036036036036,
+   "rapid6to10Only": 2,
+   "stopRate": 0.3063063063063063,
+   "stops": 34,
+   "trades": 111
+  }
+ },
+ "codeSha256": {
+  "scripts/m021-rapid-loss.py": "6c63f58768efb2d470f483fd200f32fbccf2725d92a6ab80b9fd4adbb1a91ed1",
+  "scripts/test_m021_rapid_loss.py": "60932c5ff3aa0e6ee4826e7c25a6f40bff3781a467a411528d345693be7d58b4",
+  "strategies/odte-spx-credit-spread/research/M021-rapid-loss-development-stop-overshoot.md": "84bc2f86b3c5e7c249d9cca897a144f65a9bb90b4d8923fd628b8b2c36cb24d3"
+ },
+ "commonButWorse": [
+  {
+   "date": "2026-06-01",
+   "entryDelayMinutes": 30,
+   "identity": "ENTRY_TIME_CHANGE",
+   "pairedNetDifference": -0.44386977030512,
+   "pairedOvershootDifference": 0.88773954061026,
+   "v25": {
+    "addStrength": 553.0,
+    "distanceOverEM": 0.6295770199798023,
+    "entryTime": "10:30:00",
+    "exitReason": "STOP_LOSS",
+    "holdMinutes": 195,
+    "netPnl": -171.7482531646317,
+    "overshoot": 109.34001390569163,
+    "ruleCombination": "call-add-weak+call-below-vwap+call-vix-rising+positive-gamma",
+    "shortDistancePts": 44.44,
+    "shortStrike": 7620.0,
+    "side": "CALL"
+   },
+   "v3": {
+    "addStrength": 450.0,
+    "distanceOverEM": 0.6454085143296966,
+    "entryTime": "10:00:00",
+    "exitReason": "STOP_LOSS",
+    "holdMinutes": 225,
+    "netPnl": -171.30438339432658,
+    "overshoot": 108.45227436508138,
+    "ruleCombination": "call-add-weak+call-below-vwap+call-vix-rising+positive-gamma",
+    "shortDistancePts": 47.74,
+    "shortStrike": 7620.0,
+    "side": "CALL"
+   }
+  },
+  {
+   "date": "2026-06-30",
+   "entryDelayMinutes": 20,
+   "identity": "OPPOSITE_SIDE_REPLACEMENT",
+   "pairedNetDifference": -21.67798528403182,
+   "pairedOvershootDifference": 10.83878313377227,
+   "v25": {
+    "addStrength": 101.0,
+    "distanceOverEM": 0.6158565522378022,
+    "entryTime": "10:55:00",
+    "exitReason": "STOP_LOSS",
+    "holdMinutes": 20,
+    "netPnl": -83.14602693870712,
+    "overshoot": 16.00588550942122,
+    "ruleCombination": "call-below-vwap+call-short-above-wall+positive-gamma",
+    "shortDistancePts": 43.62,
+    "shortStrike": 7505.0,
+    "side": "CALL"
+   },
+   "v3": {
+    "addStrength": 10.0,
+    "distanceOverEM": 0.7465190325982708,
+    "entryTime": "10:35:00",
+    "exitReason": "STOP_LOSS",
+    "holdMinutes": 20,
+    "netPnl": -61.4680416546753,
+    "overshoot": 5.16710237564895,
+    "ruleCombination": "positive-gamma+put-above-vwap+put-add-strong+put-vix-falling",
+    "shortDistancePts": 55.2,
+    "shortStrike": 7425.0,
+    "side": "PUT"
+   }
+  }
+ ],
+ "distanceBands": {
+  "tradesInLargestBand": {
+   "v25": "103 of 105",
+   "v3": "109 of 111"
+  },
+  "v25": {
+   "[0.5,1.0)": 103,
+   "[1.0,1.5)": 2
+  },
+  "v3": {
+   "[0.5,1.0)": 109,
+   "[1.0,1.5)": 2
+  }
+ },
+ "entryReselection": {
+  "byIdentityClass": {
+   "ENTRY_TIME_CHANGE": {
+    "days": 3,
+    "v25Net": -92.93903392517971,
+    "v25Over": 109.34001390569163,
+    "v25Stops": 1,
+    "v3Net": -183.49558846153855,
+    "v3Over": 108.49620473445157,
+    "v3Stops": 2
+   },
+   "NO_TRADE_AFTER_REMOVAL": {
+    "days": 6,
+    "v25Net": 0.0,
+    "v25Over": 0.0,
+    "v25Stops": 0,
+    "v3Net": -355.5340325619631,
+    "v3Over": 74.00940097913924,
+    "v3Stops": 5
+   },
+   "OPPOSITE_SIDE_REPLACEMENT": {
+    "days": 6,
+    "v25Net": 33.56438778525129,
+    "v25Over": 19.97616473963264,
+    "v25Stops": 2,
+    "v3Net": -248.10861390346366,
+    "v3Over": 98.64918582323077,
+    "v3Stops": 4
+   },
+   "SAME_SIDE_REPLACEMENT": {
+    "days": 12,
+    "v25Net": 38.09207495380797,
+    "v25Over": 18.49929412526539,
+    "v25Stops": 4,
+    "v3Net": 416.72889930070545,
+    "v3Over": 1.59306441883928,
+    "v3Stops": 1
+   }
+  },
+  "rows": [
+   {
+    "date": "2026-04-09",
+    "identity": "NO_TRADE_AFTER_REMOVAL",
+    "pairedNetDifference": 100.87779702481386,
+    "pairedOvershootDifference": -25.10668150375525,
+    "v25": null,
+    "v3": {
+     "addStrength": 21.0,
+     "distanceOverEM": 0.7762576531747842,
+     "entryTime": "10:10:00",
+     "exitReason": "STOP_LOSS",
+     "holdMinutes": 105,
+     "netPnl": -100.87779702481386,
+     "overshoot": 25.10668150375525,
+     "ruleCombination": "call-add-weak+call-below-vwap+call-short-above-wall",
+     "shortDistancePts": 65.93,
+     "shortStrike": 6840.0,
+     "side": "CALL"
+    }
+   },
+   {
+    "date": "2026-04-15",
+    "entryDelayMinutes": 5,
+    "identity": "SAME_SIDE_REPLACEMENT",
+    "pairedNetDifference": -133.1947962150732,
+    "pairedOvershootDifference": 0.96483101843662,
+    "v25": {
+     "addStrength": 273.0,
+     "distanceOverEM": 0.6497149366110142,
+     "entryTime": "10:05:00",
+     "exitReason": "STOP_LOSS",
+     "holdMinutes": 25,
+     "netPnl": -74.57459911671323,
+     "overshoot": 0.96483101843662,
+     "ruleCombination": "call-below-vwap+call-short-above-wall+call-vix-rising+positive-gamma",
+     "shortDistancePts": 48.41,
+     "shortStrike": 7025.0,
+     "side": "CALL"
+    },
+    "v3": {
+     "addStrength": 273.0,
+     "distanceOverEM": 0.6509607435525289,
+     "entryTime": "10:00:00",
+     "exitReason": "TAKE_PROFIT",
+     "holdMinutes": 345,
+     "netPnl": 58.620197098359974,
+     "overshoot": 0.0,
+     "ruleCombination": "call-add-weak+call-short-above-wall+call-vix-rising+positive-gamma",
+     "shortDistancePts": 49.23,
+     "shortStrike": 7030.0,
+     "side": "CALL"
+    }
+   },
+   {
+    "date": "2026-04-16",
+    "identity": "NO_TRADE_AFTER_REMOVAL",
+    "pairedNetDifference": 75.08493139209578,
+    "pairedOvershootDifference": -12.0686995950655,
+    "v25": null,
+    "v3": {
+     "addStrength": 110.0,
+     "distanceOverEM": 0.7262922449848042,
+     "entryTime": "10:40:00",
+     "exitReason": "STOP_LOSS",
+     "holdMinutes": 30,
+     "netPnl": -75.08493139209578,
+     "overshoot": 12.0686995950655,
+     "ruleCombination": "call-add-weak+call-below-vwap+call-vix-rising+positive-gamma",
+     "shortDistancePts": 55.38,
+     "shortStrike": 7070.0,
+     "side": "CALL"
+    }
+   },
+   {
+    "date": "2026-04-23",
+    "entryDelayMinutes": 245,
+    "identity": "SAME_SIDE_REPLACEMENT",
+    "pairedNetDifference": -121.39143594315557,
+    "pairedOvershootDifference": 10.94951745129493,
+    "v25": {
+     "addStrength": 526.0,
+     "distanceOverEM": 0.656255954489043,
+     "entryTime": "14:05:00",
+     "exitReason": "STOP_LOSS",
+     "holdMinutes": 30,
+     "netPnl": -74.78327294513521,
+     "overshoot": 10.94951745129493,
+     "ruleCombination": "call-add-weak+call-below-vwap+call-up-exhaustion+call-vix-rising",
+     "shortDistancePts": 33.74,
+     "shortStrike": 7130.0,
+     "side": "CALL"
+    },
+    "v3": {
+     "addStrength": 46.0,
+     "distanceOverEM": 0.7160488521716596,
+     "entryTime": "10:00:00",
+     "exitReason": "TAKE_PROFIT",
+     "holdMinutes": 180,
+     "netPnl": 46.60816299802036,
+     "overshoot": 0.0,
+     "ruleCombination": "call-add-weak+call-below-vwap+call-short-above-wall",
+     "shortDistancePts": 59.23,
+     "shortStrike": 7185.0,
+     "side": "CALL"
+    }
+   },
+   {
+    "date": "2026-05-01",
+    "entryDelayMinutes": 20,
+    "identity": "SAME_SIDE_REPLACEMENT",
+    "pairedNetDifference": -100.01397018452566,
+    "pairedOvershootDifference": 2.0297119061047,
+    "v25": {
+     "addStrength": 554.0,
+     "distanceOverEM": 0.6782204984543041,
+     "entryTime": "10:20:00",
+     "exitReason": "STOP_LOSS",
+     "holdMinutes": 20,
+     "netPnl": -67.52920298336336,
+     "overshoot": 2.0297119061047,
+     "ruleCombination": "positive-gamma+put-above-vwap+put-add-strong+put-vix-falling",
+     "shortDistancePts": 48.1,
+     "shortStrike": 7220.0,
+     "side": "PUT"
+    },
+    "v3": {
+     "addStrength": 403.0,
+     "distanceOverEM": 0.7500986486069375,
+     "entryTime": "10:00:00",
+     "exitReason": "TAKE_PROFIT",
+     "holdMinutes": 225,
+     "netPnl": 32.4847672011623,
+     "overshoot": 0.0,
+     "ruleCombination": "positive-gamma+put-above-vwap+put-add-strong+put-vix-falling",
+     "shortDistancePts": 55.08,
+     "shortStrike": 7210.0,
+     "side": "PUT"
+    }
+   },
+   {
+    "date": "2026-05-04",
+    "entryDelayMinutes": 75,
+    "identity": "OPPOSITE_SIDE_REPLACEMENT",
+    "pairedNetDifference": 134.17022079640546,
+    "pairedOvershootDifference": -28.82782259250462,
+    "v25": {
+     "addStrength": 664.0,
+     "distanceOverEM": 0.6118220541626098,
+     "entryTime": "11:35:00",
+     "exitReason": "TAKE_PROFIT",
+     "holdMinutes": 35,
+     "netPnl": 49.58769088992639,
+     "overshoot": 0.0,
+     "ruleCombination": "call-add-weak+call-below-vwap+call-vix-rising+positive-gamma",
+     "shortDistancePts": 41.15,
+     "shortStrike": 7245.0,
+     "side": "CALL"
+    },
+    "v3": {
+     "addStrength": 36.0,
+     "distanceOverEM": 0.7703541273690724,
+     "entryTime": "10:20:00",
+     "exitReason": "STOP_LOSS",
+     "holdMinutes": 60,
+     "netPnl": -84.58252990647908,
+     "overshoot": 28.82782259250462,
+     "ruleCombination": "positive-gamma+put-above-vwap+put-add-strong+put-vix-falling",
+     "shortDistancePts": 57.09,
+     "shortStrike": 7180.0,
+     "side": "PUT"
+    }
+   },
+   {
+    "date": "2026-05-07",
+    "entryDelayMinutes": 35,
+    "identity": "ENTRY_TIME_CHANGE",
+    "pairedNetDifference": 93.04624771182849,
+    "pairedOvershootDifference": -0.04393036937018,
+    "v25": {
+     "addStrength": 545.0,
+     "distanceOverEM": 0.5950991291892341,
+     "entryTime": "12:55:00",
+     "exitReason": "TAKE_PROFIT",
+     "holdMinutes": 35,
+     "netPnl": 41.177518825218904,
+     "overshoot": 0.0,
+     "ruleCombination": "call-add-weak+call-below-vwap+call-vix-rising+positive-gamma",
+     "shortDistancePts": 32.95,
+     "shortStrike": 7380.0,
+     "side": "CALL"
+    },
+    "v3": {
+     "addStrength": 433.0,
+     "distanceOverEM": 0.6348502443125562,
+     "entryTime": "12:20:00",
+     "exitReason": "STOP_LOSS",
+     "holdMinutes": 5,
+     "netPnl": -51.86872888660958,
+     "overshoot": 0.04393036937018,
+     "ruleCombination": "call-add-weak+call-below-vwap+call-vix-rising+positive-gamma",
+     "shortDistancePts": 38.37,
+     "shortStrike": 7380.0,
+     "side": "CALL"
+    }
+   },
+   {
+    "date": "2026-05-11",
+    "entryDelayMinutes": 30,
+    "identity": "SAME_SIDE_REPLACEMENT",
+    "pairedNetDifference": -4.617429956345375,
+    "pairedOvershootDifference": 0.0,
+    "v25": {
+     "addStrength": 54.0,
+     "distanceOverEM": 0.6934512543173931,
+     "entryTime": "10:30:00",
+     "exitReason": "TAKE_PROFIT",
+     "holdMinutes": 165,
+     "netPnl": 39.71864430672568,
+     "overshoot": 0.0,
+     "ruleCombination": "call-below-vwap+call-short-above-wall+positive-gamma",
+     "shortDistancePts": 54.22,
+     "shortStrike": 7460.0,
+     "side": "CALL"
+    },
+    "v3": {
+     "addStrength": 30.0,
+     "distanceOverEM": 0.696676017156466,
+     "entryTime": "10:00:00",
+     "exitReason": "TAKE_PROFIT",
+     "holdMinutes": 180,
+     "netPnl": 44.336074263071055,
+     "overshoot": 0.0,
+     "ruleCombination": "call-add-weak+call-short-above-wall+call-vix-rising+positive-gamma",
+     "shortDistancePts": 57.16,
+     "shortStrike": 7465.0,
+     "side": "CALL"
+    }
+   },
+   {
+    "date": "2026-05-27",
+    "identity": "NO_TRADE_AFTER_REMOVAL",
+    "pairedNetDifference": 84.45301212629262,
+    "pairedOvershootDifference": -34.38495726814836,
+    "v25": null,
+    "v3": {
+     "addStrength": 338.0,
+     "distanceOverEM": 0.6677691853540049,
+     "entryTime": "12:40:00",
+     "exitReason": "STOP_LOSS",
+     "holdMinutes": 30,
+     "netPnl": -84.45301212629262,
+     "overshoot": 34.38495726814836,
+     "ruleCombination": "positive-gamma+put-above-vwap+put-add-strong+put-vix-falling",
+     "shortDistancePts": 38.07,
+     "shortStrike": 7480.0,
+     "side": "PUT"
+    }
+   },
+   {
+    "date": "2026-06-01",
+    "entryDelayMinutes": 30,
+    "identity": "ENTRY_TIME_CHANGE",
+    "pairedNetDifference": -0.44386977030512,
+    "pairedOvershootDifference": 0.88773954061026,
+    "v25": {
+     "addStrength": 553.0,
+     "distanceOverEM": 0.6295770199798023,
+     "entryTime": "10:30:00",
+     "exitReason": "STOP_LOSS",
+     "holdMinutes": 195,
+     "netPnl": -171.7482531646317,
+     "overshoot": 109.34001390569163,
+     "ruleCombination": "call-add-weak+call-below-vwap+call-vix-rising+positive-gamma",
+     "shortDistancePts": 44.44,
+     "shortStrike": 7620.0,
+     "side": "CALL"
+    },
+    "v3": {
+     "addStrength": 450.0,
+     "distanceOverEM": 0.6454085143296966,
+     "entryTime": "10:00:00",
+     "exitReason": "STOP_LOSS",
+     "holdMinutes": 225,
+     "netPnl": -171.30438339432658,
+     "overshoot": 108.45227436508138,
+     "ruleCombination": "call-add-weak+call-below-vwap+call-vix-rising+positive-gamma",
+     "shortDistancePts": 47.74,
+     "shortStrike": 7620.0,
+     "side": "CALL"
+    }
+   },
+   {
+    "date": "2026-06-22",
+    "entryDelayMinutes": 20,
+    "identity": "OPPOSITE_SIDE_REPLACEMENT",
+    "pairedNetDifference": 136.70113809149882,
+    "pairedOvershootDifference": -23.04342171572445,
+    "v25": {
+     "addStrength": 122.0,
+     "distanceOverEM": 0.6305935271822329,
+     "entryTime": "10:20:00",
+     "exitReason": "TAKE_PROFIT",
+     "holdMinutes": 15,
+     "netPnl": 46.50521300487128,
+     "overshoot": 0.0,
+     "ruleCombination": "call-below-vwap+call-short-above-wall+positive-gamma",
+     "shortDistancePts": 46.04,
+     "shortStrike": 7560.0,
+     "side": "CALL"
+    },
+    "v3": {
+     "addStrength": 197.0,
+     "distanceOverEM": 0.6932789881656057,
+     "entryTime": "10:00:00",
+     "exitReason": "STOP_LOSS",
+     "holdMinutes": 25,
+     "netPnl": -90.19592508662755,
+     "overshoot": 23.04342171572445,
+     "ruleCombination": "positive-gamma+put-above-vwap+put-add-strong+put-vix-falling",
+     "shortDistancePts": 53.13,
+     "shortStrike": 7475.0,
+     "side": "PUT"
+    }
+   },
+   {
+    "date": "2026-06-30",
+    "entryDelayMinutes": 20,
+    "identity": "OPPOSITE_SIDE_REPLACEMENT",
+    "pairedNetDifference": -21.67798528403182,
+    "pairedOvershootDifference": 10.83878313377227,
+    "v25": {
+     "addStrength": 101.0,
+     "distanceOverEM": 0.6158565522378022,
+     "entryTime": "10:55:00",
+     "exitReason": "STOP_LOSS",
+     "holdMinutes": 20,
+     "netPnl": -83.14602693870712,
+     "overshoot": 16.00588550942122,
+     "ruleCombination": "call-below-vwap+call-short-above-wall+positive-gamma",
+     "shortDistancePts": 43.62,
+     "shortStrike": 7505.0,
+     "side": "CALL"
+    },
+    "v3": {
+     "addStrength": 10.0,
+     "distanceOverEM": 0.7465190325982708,
+     "entryTime": "10:35:00",
+     "exitReason": "STOP_LOSS",
+     "holdMinutes": 20,
+     "netPnl": -61.4680416546753,
+     "overshoot": 5.16710237564895,
+     "ruleCombination": "positive-gamma+put-above-vwap+put-add-strong+put-vix-falling",
+     "shortDistancePts": 55.2,
+     "shortStrike": 7425.0,
+     "side": "PUT"
+    }
+   },
+   {
+    "date": "2026-07-07",
+    "entryDelayMinutes": 60,
+    "identity": "OPPOSITE_SIDE_REPLACEMENT",
+    "pairedNetDifference": -5.77552639676213,
+    "pairedOvershootDifference": 0.0,
+    "v25": {
+     "addStrength": -170.0,
+     "distanceOverEM": 0.6554663597702591,
+     "entryTime": "11:05:00",
+     "exitReason": "TAKE_PROFIT",
+     "holdMinutes": 70,
+     "netPnl": 43.82375378685538,
+     "overshoot": 0.0,
+     "ruleCombination": "positive-gamma+put-down-exhaustion+put-short-below-wall",
+     "shortDistancePts": 44.35,
+     "shortStrike": 7445.0,
+     "side": "PUT"
+    },
+    "v3": {
+     "addStrength": 49.0,
+     "distanceOverEM": 0.603475853761788,
+     "entryTime": "10:05:00",
+     "exitReason": "TAKE_PROFIT",
+     "holdMinutes": 30,
+     "netPnl": 49.59928018361751,
+     "overshoot": 0.0,
+     "ruleCombination": "call-add-weak+call-below-vwap+call-vix-rising+positive-gamma",
+     "shortDistancePts": 43.4,
+     "shortStrike": 7555.0,
+     "side": "CALL"
+    }
+   },
+   {
+    "date": "2026-07-09",
+    "entryDelayMinutes": 10,
+    "identity": "OPPOSITE_SIDE_REPLACEMENT",
+    "pairedNetDifference": 37.99065885418145,
+    "pairedOvershootDifference": -37.64055990914132,
+    "v25": {
+     "addStrength": -373.0,
+     "distanceOverEM": 0.6468496221436685,
+     "entryTime": "10:10:00",
+     "exitReason": "STOP_LOSS",
+     "holdMinutes": 75,
+     "netPnl": -65.12960273054547,
+     "overshoot": 3.97027923021142,
+     "ruleCombination": "call-below-vwap+call-short-above-wall+positive-gamma",
+     "shortDistancePts": 47.7,
+     "shortStrike": 7555.0,
+     "side": "CALL"
+    },
+    "v3": {
+     "addStrength": 346.0,
+     "distanceOverEM": 0.7133749316863087,
+     "entryTime": "10:00:00",
+     "exitReason": "STOP_LOSS",
+     "holdMinutes": 20,
+     "netPnl": -103.12026158472692,
+     "overshoot": 41.61083913935274,
+     "ruleCombination": "positive-gamma+put-above-vwap+put-add-strong+put-vix-falling",
+     "shortDistancePts": 53.82,
+     "shortStrike": 7460.0,
+     "side": "PUT"
+    }
+   },
+   {
+    "date": "2026-07-20",
+    "entryDelayMinutes": 45,
+    "identity": "SAME_SIDE_REPLACEMENT",
+    "pairedNetDifference": -121.67271767422535,
+    "pairedOvershootDifference": 4.55523374942914,
+    "v25": {
+     "addStrength": 565.0,
+     "distanceOverEM": 0.6506369291914877,
+     "entryTime": "11:00:00",
+     "exitReason": "STOP_LOSS",
+     "holdMinutes": 25,
+     "netPnl": -75.77638650843484,
+     "overshoot": 4.55523374942914,
+     "ruleCombination": "call-add-weak+call-below-vwap+call-vix-rising+positive-gamma",
+     "shortDistancePts": 48.98,
+     "shortStrike": 7515.0,
+     "side": "CALL"
+    },
+    "v3": {
+     "addStrength": 445.0,
+     "distanceOverEM": 0.679352495966288,
+     "entryTime": "10:15:00",
+     "exitReason": "TAKE_PROFIT",
+     "holdMinutes": 150,
+     "netPnl": 45.896331165790514,
+     "overshoot": 0.0,
+     "ruleCombination": "call-add-weak+call-below-vwap+call-vix-rising+positive-gamma",
+     "shortDistancePts": 54.91,
+     "shortStrike": 7530.0,
+     "side": "CALL"
+    }
+   },
+   {
+    "date": "2026-07-21",
+    "identity": "NO_TRADE_AFTER_REMOVAL",
+    "pairedNetDifference": 68.32080904046963,
+    "pairedOvershootDifference": -2.02696444956474,
+    "v25": null,
+    "v3": {
+     "addStrength": 20.0,
+     "distanceOverEM": 0.6930414880731552,
+     "entryTime": "10:00:00",
+     "exitReason": "STOP_LOSS",
+     "holdMinutes": 90,
+     "netPnl": -68.32080904046963,
+     "overshoot": 2.02696444956474,
+     "ruleCombination": "call-add-weak+call-below-vwap+call-vix-rising+positive-gamma",
+     "shortDistancePts": 56.37,
+     "shortStrike": 7535.0,
+     "side": "CALL"
+    }
+   },
+   {
+    "date": "2026-08-06",
+    "identity": "NO_TRADE_AFTER_REMOVAL",
+    "pairedNetDifference": 63.622321893738,
+    "pairedOvershootDifference": -0.4220981626054,
+    "v25": null,
+    "v3": {
+     "addStrength": 19.0,
+     "distanceOverEM": 0.703426431891865,
+     "entryTime": "10:00:00",
+     "exitReason": "STOP_LOSS",
+     "holdMinutes": 105,
+     "netPnl": -63.622321893738,
+     "overshoot": 0.4220981626054,
+     "ruleCombination": "positive-gamma+put-above-vwap+put-add-strong+put-vix-falling",
+     "shortDistancePts": 52.01,
+     "shortStrike": 7680.0,
+     "side": "PUT"
+    }
+   },
+   {
+    "date": "2026-08-12",
+    "identity": "NO_TRADE_AFTER_REMOVAL",
+    "pairedNetDifference": -36.824838915446776,
+    "pairedOvershootDifference": 0.0,
+    "v25": null,
+    "v3": {
+     "addStrength": 209.0,
+     "distanceOverEM": 0.7105019378028724,
+     "entryTime": "10:25:00",
+     "exitReason": "TAKE_PROFIT",
+     "holdMinutes": 160,
+     "netPnl": 36.824838915446776,
+     "overshoot": 0.0,
+     "ruleCombination": "positive-gamma+put-above-vwap+put-add-strong+put-vix-falling",
+     "shortDistancePts": 47.66,
+     "shortStrike": 7705.0,
+     "side": "PUT"
+    }
+   },
+   {
+    "date": "2026-08-13",
+    "entryDelayMinutes": 5,
+    "identity": "SAME_SIDE_REPLACEMENT",
+    "pairedNetDifference": 2.301876108487026,
+    "pairedOvershootDifference": 0.0,
+    "v25": {
+     "addStrength": 47.0,
+     "distanceOverEM": 0.6258515326520571,
+     "entryTime": "10:50:00",
+     "exitReason": "TAKE_PROFIT",
+     "holdMinutes": 40,
+     "netPnl": 39.2569829441635,
+     "overshoot": 0.0,
+     "ruleCombination": "call-below-vwap+call-short-above-wall+call-vix-rising+positive-gamma",
+     "shortDistancePts": 40.41,
+     "shortStrike": 7840.0,
+     "side": "CALL"
+    },
+    "v3": {
+     "addStrength": 47.0,
+     "distanceOverEM": 0.6291240143348386,
+     "entryTime": "10:45:00",
+     "exitReason": "TAKE_PROFIT",
+     "holdMinutes": 30,
+     "netPnl": 36.955106835676474,
+     "overshoot": 0.0,
+     "ruleCombination": "call-add-weak+call-short-above-wall+call-vix-rising+positive-gamma",
+     "shortDistancePts": 41.08,
+     "shortStrike": 7850.0,
+     "side": "CALL"
+    }
+   },
+   {
+    "date": "2026-08-24",
+    "entryDelayMinutes": 5,
+    "identity": "OPPOSITE_SIDE_REPLACEMENT",
+    "pairedNetDifference": 0.264495627423145,
+    "pairedOvershootDifference": 0.0,
+    "v25": {
+     "addStrength": -412.0,
+     "distanceOverEM": 0.6531607526587603,
+     "entryTime": "10:05:00",
+     "exitReason": "TAKE_PROFIT",
+     "holdMinutes": 200,
+     "netPnl": 41.92335977285083,
+     "overshoot": 0.0,
+     "ruleCombination": "call-below-vwap+call-short-above-wall+call-vix-rising",
+     "shortDistancePts": 48.0,
+     "shortStrike": 7695.0,
+     "side": "CALL"
+    },
+    "v3": {
+     "addStrength": 439.0,
+     "distanceOverEM": 0.6972374871990814,
+     "entryTime": "10:00:00",
+     "exitReason": "TAKE_PROFIT",
+     "holdMinutes": 120,
+     "netPnl": 41.658864145427685,
+     "overshoot": 0.0,
+     "ruleCombination": "put-above-vwap+put-add-strong+put-short-below-wall",
+     "shortDistancePts": 51.76,
+     "shortStrike": 7600.0,
+     "side": "PUT"
+    }
+   },
+   {
+    "date": "2026-09-08",
+    "entryDelayMinutes": 10,
+    "identity": "SAME_SIDE_REPLACEMENT",
+    "pairedNetDifference": -8.63717343038743,
+    "pairedOvershootDifference": 0.0,
+    "v25": {
+     "addStrength": 569.0,
+     "distanceOverEM": 0.6285728517003678,
+     "entryTime": "10:10:00",
+     "exitReason": "TAKE_PROFIT",
+     "holdMinutes": 170,
+     "netPnl": 41.71217589600374,
+     "overshoot": 0.0,
+     "ruleCombination": "call-add-weak+call-below-vwap+call-vix-rising+positive-gamma",
+     "shortDistancePts": 44.97,
+     "shortStrike": 7725.0,
+     "side": "CALL"
+    },
+    "v3": {
+     "addStrength": 398.0,
+     "distanceOverEM": 0.6033148854843693,
+     "entryTime": "10:00:00",
+     "exitReason": "TAKE_PROFIT",
+     "holdMinutes": 135,
+     "netPnl": 50.34934932639117,
+     "overshoot": 0.0,
+     "ruleCombination": "call-add-weak+call-below-vwap+call-vix-rising+positive-gamma",
+     "shortDistancePts": 44.09,
+     "shortStrike": 7735.0,
+     "side": "CALL"
+    }
+   },
+   {
+    "date": "2026-09-21",
+    "entryDelayMinutes": 10,
+    "identity": "SAME_SIDE_REPLACEMENT",
+    "pairedNetDifference": 3.20181479549291,
+    "pairedOvershootDifference": 0.0,
+    "v25": {
+     "addStrength": 544.0,
+     "distanceOverEM": 0.6863197190643515,
+     "entryTime": "10:25:00",
+     "exitReason": "TAKE_PROFIT",
+     "holdMinutes": 80,
+     "netPnl": 39.49938732493706,
+     "overshoot": 0.0,
+     "ruleCombination": "positive-gamma+put-above-vwap+put-add-strong+put-vix-falling",
+     "shortDistancePts": 45.6,
+     "shortStrike": 7675.0,
+     "side": "PUT"
+    },
+    "v3": {
+     "addStrength": 388.0,
+     "distanceOverEM": 0.7152492436102945,
+     "entryTime": "10:15:00",
+     "exitReason": "TAKE_PROFIT",
+     "holdMinutes": 60,
+     "netPnl": 36.29757252944415,
+     "overshoot": 0.0,
+     "ruleCombination": "positive-gamma+put-above-vwap+put-add-strong+put-vix-falling",
+     "shortDistancePts": 48.51,
+     "shortStrike": 7660.0,
+     "side": "PUT"
+    }
+   },
+   {
+    "date": "2026-09-29",
+    "entryDelayMinutes": 50,
+    "identity": "SAME_SIDE_REPLACEMENT",
+    "pairedNetDifference": 7.62993917166241,
+    "pairedOvershootDifference": 0.0,
+    "v25": {
+     "addStrength": 526.0,
+     "distanceOverEM": 0.5799577765176482,
+     "entryTime": "10:50:00",
+     "exitReason": "TAKE_PROFIT",
+     "holdMinutes": 35,
+     "netPnl": 48.08311739532712,
+     "overshoot": 0.0,
+     "ruleCombination": "call-add-weak+call-below-vwap+call-vix-rising+positive-gamma",
+     "shortDistancePts": 39.7,
+     "shortStrike": 7715.0,
+     "side": "CALL"
+    },
+    "v3": {
+     "addStrength": 332.0,
+     "distanceOverEM": 0.6533932337384714,
+     "entryTime": "10:00:00",
+     "exitReason": "TAKE_PROFIT",
+     "holdMinutes": 80,
+     "netPnl": 40.45317822366471,
+     "overshoot": 0.0,
+     "ruleCombination": "call-add-weak+call-below-vwap+call-vix-rising+positive-gamma",
+     "shortDistancePts": 48.48,
+     "shortStrike": 7725.0,
+     "side": "CALL"
+    }
+   },
+   {
+    "date": "2026-10-21",
+    "entryDelayMinutes": 60,
+    "identity": "SAME_SIDE_REPLACEMENT",
+    "pairedNetDifference": 103.29141616690266,
+    "pairedOvershootDifference": -1.59306441883928,
+    "v25": {
+     "addStrength": 155.0,
+     "distanceOverEM": 0.6986255808035502,
+     "entryTime": "11:00:00",
+     "exitReason": "TAKE_PROFIT",
+     "holdMinutes": 50,
+     "netPnl": 36.6425365287904,
+     "overshoot": 0.0,
+     "ruleCombination": "put-above-vwap+put-short-below-wall+put-vix-falling",
+     "shortDistancePts": 50.58,
+     "shortStrike": 7685.0,
+     "side": "PUT"
+    },
+    "v3": {
+     "addStrength": 483.0,
+     "distanceOverEM": 0.7188551637410888,
+     "entryTime": "10:00:00",
+     "exitReason": "STOP_LOSS",
+     "holdMinutes": 15,
+     "netPnl": -66.64887963811226,
+     "overshoot": 1.59306441883928,
+     "ruleCombination": "put-above-vwap+put-add-strong+put-short-below-wall",
+     "shortDistancePts": 57.46,
+     "shortStrike": 7675.0,
+     "side": "PUT"
+    }
+   },
+   {
+    "date": "2026-10-27",
+    "entryDelayMinutes": 5,
+    "identity": "ENTRY_TIME_CHANGE",
+    "pairedNetDifference": -2.04582340516453,
+    "pairedOvershootDifference": 0.0,
+    "v25": {
+     "addStrength": -30.0,
+     "distanceOverEM": 0.7464643076879015,
+     "entryTime": "10:45:00",
+     "exitReason": "TAKE_PROFIT",
+     "holdMinutes": 45,
+     "netPnl": 37.63170041423308,
+     "overshoot": 0.0,
+     "ruleCombination": "put-above-vwap+put-short-below-wall+put-vix-falling",
+     "shortDistancePts": 58.07,
+     "shortStrike": 7640.0,
+     "side": "PUT"
+    },
+    "v3": {
+     "addStrength": 11.0,
+     "distanceOverEM": 0.745832813014825,
+     "entryTime": "10:40:00",
+     "exitReason": "TAKE_PROFIT",
+     "holdMinutes": 45,
+     "netPnl": 39.67752381939761,
+     "overshoot": 0.0,
+     "ruleCombination": "put-above-vwap+put-add-strong+put-short-below-wall",
+     "shortDistancePts": 59.11,
+     "shortStrike": 7640.0,
+     "side": "PUT"
+    }
+   },
+   {
+    "date": "2026-10-28",
+    "entryDelayMinutes": 30,
+    "identity": "SAME_SIDE_REPLACEMENT",
+    "pairedNetDifference": -4.77430536642629,
+    "pairedOvershootDifference": 0.0,
+    "v25": {
+     "addStrength": -322.0,
+     "distanceOverEM": 0.7558977325758433,
+     "entryTime": "10:30:00",
+     "exitReason": "TAKE_PROFIT",
+     "holdMinutes": 140,
+     "netPnl": 35.277357615472624,
+     "overshoot": 0.0,
+     "ruleCombination": "put-above-vwap+put-short-below-wall+put-vix-falling",
+     "shortDistancePts": 58.5,
+     "shortStrike": 7675.0,
+     "side": "PUT"
+    },
+    "v3": {
+     "addStrength": 11.0,
+     "distanceOverEM": 0.7484739273872177,
+     "entryTime": "10:00:00",
+     "exitReason": "TAKE_PROFIT",
+     "holdMinutes": 125,
+     "netPnl": 40.051662981898914,
+     "overshoot": 0.0,
+     "ruleCombination": "put-above-vwap+put-add-strong+put-short-below-wall",
+     "shortDistancePts": 61.36,
+     "shortStrike": 7670.0,
+     "side": "PUT"
+    }
+   },
+   {
+    "date": "2026-11-05",
+    "entryDelayMinutes": 10,
+    "identity": "SAME_SIDE_REPLACEMENT",
+    "pairedNetDifference": -0.76004181930358,
+    "pairedOvershootDifference": 0.0,
+    "v25": {
+     "addStrength": 523.0,
+     "distanceOverEM": 0.7216529684408427,
+     "entryTime": "10:10:00",
+     "exitReason": "TAKE_PROFIT",
+     "holdMinutes": 15,
+     "netPnl": 50.56533449603449,
+     "overshoot": 0.0,
+     "ruleCombination": "call-add-weak+call-below-vwap+call-vix-rising+positive-gamma",
+     "shortDistancePts": 63.14,
+     "shortStrike": 7605.0,
+     "side": "CALL"
+    },
+    "v3": {
+     "addStrength": 303.0,
+     "distanceOverEM": 0.7485279156265223,
+     "entryTime": "10:00:00",
+     "exitReason": "TAKE_PROFIT",
+     "holdMinutes": 20,
+     "netPnl": 51.32537631533807,
+     "overshoot": 0.0,
+     "ruleCombination": "call-add-weak+call-below-vwap+call-vix-rising+positive-gamma",
+     "shortDistancePts": 66.61,
+     "shortStrike": 7630.0,
+     "side": "CALL"
+    }
+   }
+  ],
+  "status": "ENTRY RESELECTION RISK (observational; no wait time, cooldown or threshold searched)"
+ },
+ "format": "m021-consistency-check/2",
+ "identicalIdentityConsistency": {
+  "cells": {
+   "a0.6-b0.6": {
+    "allFieldsEqual": true,
+    "commonIdentityDays": 84
+   },
+   "a0.6-b1.0": {
+    "allFieldsEqual": true,
+    "commonIdentityDays": 84
+   },
+   "a1.0-b0.6": {
+    "allFieldsEqual": true,
+    "commonIdentityDays": 84
+   },
+   "a1.0-b1.0": {
+    "allFieldsEqual": true,
+    "commonIdentityDays": 84
+   }
+  },
+  "fields": [
+   "entryFill",
+   "exitFill",
+   "exitTime",
+   "exitReason",
+   "netPnl"
+  ]
+ },
+ "lossDecomposition": {
+  "cells": {
+   "a0.6-b0.6": {
+    "v25": {
+     "combined": {
+      "commission": 0,
+      "maxAbsResidual": 1e-14,
+      "observedLossTotal": 1774.7277179046666,
+      "overshoot": 506.43540195228417,
+      "shares": {
+       "overshoot": 0.28535949308900604,
+       "slippage": 0.09297200823279379,
+       "threshold": 0.6216684986782002
+      },
+      "slippage": 165.0,
+      "stopTrades": 33,
+      "threshold": 1103.2923159523823
+     },
+     "development": {
+      "commission": 0,
+      "maxAbsResidual": 1e-14,
+      "observedLossTotal": 1224.5539902282287,
+      "overshoot": 341.8157029819656,
+      "shares": {
+       "overshoot": 0.2791348570251762,
+       "slippage": 0.09391174331036777,
+       "threshold": 0.626953399664456
+      },
+      "slippage": 115.0,
+      "stopTrades": 23,
+      "threshold": 767.738287246263
+     },
+     "reference": {
+      "commission": 0,
+      "maxAbsResidual": 6e-15,
+      "observedLossTotal": 550.1737276764379,
+      "overshoot": 164.6196989703185,
+      "shares": {
+       "overshoot": 0.29921403129437113,
+       "slippage": 0.09088038465807194,
+       "threshold": 0.609905584047557
+      },
+      "slippage": 50.0,
+      "stopTrades": 10,
+      "threshold": 335.5540287061194
+     }
+    },
+    "v3": {
+     "combined": {
+      "commission": 0,
+      "maxAbsResidual": 1e-14,
+      "observedLossTotal": 2041.0137250287937,
+      "overshoot": 602.2644110340002,
+      "shares": {
+       "overshoot": 0.29508101961710415,
+       "slippage": 0.09309099574885003,
+       "threshold": 0.6118279846340459
+      },
+      "slippage": 190.0,
+      "stopTrades": 38,
+      "threshold": 1248.7493139947935
+     },
+     "development": {
+      "commission": 0,
+      "maxAbsResidual": 1e-14,
+      "observedLossTotal": 1490.1727555512525,
+      "overshoot": 436.70430103622726,
+      "shares": {
+       "overshoot": 0.29305615701897547,
+       "slippage": 0.09394883880306244,
+       "threshold": 0.612995004177962
+      },
+      "slippage": 140.0,
+      "stopTrades": 28,
+      "threshold": 913.4684545150253
+     },
+     "reference": {
+      "commission": 0,
+      "maxAbsResidual": 6e-15,
+      "observedLossTotal": 550.8409694775412,
+      "overshoot": 165.560109997773,
+      "shares": {
+       "overshoot": 0.300558816739435,
+       "slippage": 0.09077029990602141,
+       "threshold": 0.6086708833545437
+      },
+      "slippage": 50.0,
+      "stopTrades": 10,
+      "threshold": 335.2808594797682
+     }
+    }
+   },
+   "a0.6-b1.0": {
+    "v25": {
+     "combined": {
+      "commission": 0,
+      "maxAbsResidual": 1e-14,
+      "observedLossTotal": 4104.514562792689,
+      "overshoot": 1166.1124450435059,
+      "shares": {
+       "overshoot": 0.28410483802744496,
+       "slippage": 0.09258098471490138,
+       "threshold": 0.6233141772576536
+      },
+      "slippage": 380.0,
+      "stopTrades": 76,
+      "threshold": 2558.4021177491827
+     },
+     "development": {
+      "commission": 0,
+      "maxAbsResidual": 1e-14,
+      "observedLossTotal": 2789.9112152903713,
+      "overshoot": 831.2994343700861,
+      "shares": {
+       "overshoot": 0.29796626853717467,
+       "slippage": 0.09140075806084741,
+       "threshold": 0.610632973401978
+      },
+      "slippage": 255.0,
+      "stopTrades": 51,
+      "threshold": 1703.6117809202851
+     },
+     "reference": {
+      "commission": 0,
+      "maxAbsResidual": 1e-14,
+      "observedLossTotal": 1314.6033475023173,
+      "overshoot": 334.81301067341985,
+      "shares": {
+       "overshoot": 0.2546874776407259,
+       "slippage": 0.09508571557914709,
+       "threshold": 0.650226806780127
+      },
+      "slippage": 125.0,
+      "stopTrades": 25,
+      "threshold": 854.7903368288974
+     }
+    },
+    "v3": {
+     "combined": {
+      "commission": 0,
+      "maxAbsResidual": 1.7e-14,
+      "observedLossTotal": 4259.148912314275,
+      "overshoot": 1149.5177019038842,
+      "shares": {
+       "overshoot": 0.2698937570791053,
+       "slippage": 0.0950894200550356,
+       "threshold": 0.6350168228658591
+      },
+      "slippage": 405.0,
+      "stopTrades": 81,
+      "threshold": 2704.6312104103904
+     },
+     "development": {
+      "commission": 0,
+      "maxAbsResidual": 1.7e-14,
+      "observedLossTotal": 3042.867946016703,
+      "overshoot": 871.3714126234732,
+      "shares": {
+       "overshoot": 0.2863651752499318,
+       "slippage": 0.09366163930087144,
+       "threshold": 0.6199731854491967
+      },
+      "slippage": 285.0,
+      "stopTrades": 57,
+      "threshold": 1886.4965333932298
+     },
+     "reference": {
+      "commission": 0,
+      "maxAbsResidual": 1e-14,
+      "observedLossTotal": 1216.2809662975712,
+      "overshoot": 278.146289280411,
+      "shares": {
+       "overshoot": 0.22868588507728124,
+       "slippage": 0.09866141403600752,
+       "threshold": 0.6726527008867113
+      },
+      "slippage": 120.0,
+      "stopTrades": 24,
+      "threshold": 818.1346770171604
+     }
+    }
+   },
+   "a1.0-b0.6": {
+    "v25": {
+     "combined": {
+      "commission": 0,
+      "maxAbsResidual": 1.7e-14,
+      "observedLossTotal": 1374.6486979699825,
+      "overshoot": 340.6476593322567,
+      "shares": {
+       "overshoot": 0.24780706505982902,
+       "slippage": 0.058196686992204115,
+       "threshold": 0.6939962479479669
+      },
+      "slippage": 80.0,
+      "stopTrades": 16,
+      "threshold": 954.0010386377257
+     },
+     "development": {
+      "commission": 0,
+      "maxAbsResidual": 1.7e-14,
+      "observedLossTotal": 1089.1192778361751,
+      "overshoot": 240.57098977376324,
+      "shares": {
+       "overshoot": 0.22088580623760645,
+       "slippage": 0.05968125009148656,
+       "threshold": 0.7194329436709069
+      },
+      "slippage": 65.0,
+      "stopTrades": 13,
+      "threshold": 783.5482880624119
+     },
+     "reference": {
+      "commission": 0,
+      "maxAbsResidual": 1e-14,
+      "observedLossTotal": 285.52942013380743,
+      "overshoot": 100.07666955849346,
+      "shares": {
+       "overshoot": 0.35049512415076045,
+       "slippage": 0.05253399104362192,
+       "threshold": 0.5969708848056177
+      },
+      "slippage": 15.0,
+      "stopTrades": 3,
+      "threshold": 170.45275057531396
+     }
+    },
+    "v3": {
+     "combined": {
+      "commission": 0,
+      "maxAbsResidual": 1.7e-14,
+      "observedLossTotal": 1640.5831882108055,
+      "overshoot": 433.36883281013127,
+      "shares": {
+       "overshoot": 0.26415535397675055,
+       "slippage": 0.05790623766150226,
+       "threshold": 0.6779384083617472
+      },
+      "slippage": 95.0,
+      "stopTrades": 19,
+      "threshold": 1112.2143554006743
+     },
+     "development": {
+      "commission": 0,
+      "maxAbsResidual": 1.7e-14,
+      "observedLossTotal": 1355.053768076998,
+      "overshoot": 333.29216325163776,
+      "shares": {
+       "overshoot": 0.24596231611135533,
+       "slippage": 0.0590382476951676,
+       "threshold": 0.694999436193477
+      },
+      "slippage": 80.0,
+      "stopTrades": 16,
+      "threshold": 941.7616048253602
+     },
+     "reference": {
+      "commission": 0,
+      "maxAbsResidual": 1e-14,
+      "observedLossTotal": 285.52942013380743,
+      "overshoot": 100.07666955849346,
+      "shares": {
+       "overshoot": 0.35049512415076045,
+       "slippage": 0.05253399104362192,
+       "threshold": 0.5969708848056177
+      },
+      "slippage": 15.0,
+      "stopTrades": 3,
+      "threshold": 170.45275057531396
+     }
+    }
+   },
+   "a1.0-b1.0": {
+    "v25": {
+     "combined": {
+      "commission": 0,
+      "maxAbsResidual": 3e-14,
+      "observedLossTotal": 2574.339199591651,
+      "overshoot": 708.1097351701115,
+      "shares": {
+       "overshoot": 0.27506465942111824,
+       "slippage": 0.056325133852990435,
+       "threshold": 0.6686102067258913
+      },
+      "slippage": 145.0,
+      "stopTrades": 29,
+      "threshold": 1721.2294644215392
+     },
+     "development": {
+      "commission": 0,
+      "maxAbsResidual": 3e-14,
+      "observedLossTotal": 1948.655599901393,
+      "overshoot": 540.917328674881,
+      "shares": {
+       "overshoot": 0.2775848788786755,
+       "slippage": 0.05644917450039211,
+       "threshold": 0.6659659466209323
+      },
+      "slippage": 110.0,
+      "stopTrades": 22,
+      "threshold": 1297.7382712265119
+     },
+     "reference": {
+      "commission": 0,
+      "maxAbsResidual": 2e-14,
+      "observedLossTotal": 625.6835996902579,
+      "overshoot": 167.19240649523056,
+      "shares": {
+       "overshoot": 0.2672155808111296,
+       "slippage": 0.05593881638791013,
+       "threshold": 0.6768456028009603
+      },
+      "slippage": 35.0,
+      "stopTrades": 7,
+      "threshold": 423.4911931950273
+     }
+    },
+    "v3": {
+     "combined": {
+      "commission": 0,
+      "maxAbsResidual": 3e-14,
+      "observedLossTotal": 2983.199476833087,
+      "overshoot": 843.0421183551827,
+      "shares": {
+       "overshoot": 0.28259662986068285,
+       "slippage": 0.05698579706794165,
+       "threshold": 0.6604175730713754
+      },
+      "slippage": 170.0,
+      "stopTrades": 34,
+      "threshold": 1970.1573584779042
+     },
+     "development": {
+      "commission": 0,
+      "maxAbsResidual": 3e-14,
+      "observedLossTotal": 2290.866997504717,
+      "overshoot": 674.2566474411128,
+      "shares": {
+       "overshoot": 0.29432378578744817,
+       "slippage": 0.05674707442274039,
+       "threshold": 0.6489291397898114
+      },
+      "slippage": 130.0,
+      "stopTrades": 26,
+      "threshold": 1486.610350063604
+     },
+     "reference": {
+      "commission": 0,
+      "maxAbsResidual": 2e-14,
+      "observedLossTotal": 692.3324793283701,
+      "overshoot": 168.78547091406986,
+      "shares": {
+       "overshoot": 0.2437925071460004,
+       "slippage": 0.05777570920665732,
+       "threshold": 0.6984317836473423
+      },
+      "slippage": 40.0,
+      "stopTrades": 8,
+      "threshold": 483.54700841430025
+     }
+    }
+   }
+  },
+  "note": "shares are of the observed model-based loss summed over the stop trades of that version/period/cell; threshold loss is not a guaranteed fill price"
+ },
+ "months": {
+  "juneShareOfOvershoot": {
+   "v25": 0.4990650577524406,
+   "v3": 0.43261151130935893
+  },
+  "v25": {
+   "2026-04": {
+    "net": 61.333660579747374,
+    "overshoot": 11.91434846973155,
+    "overshootPerStop": 5.957174234865775,
+    "overshootPerTrade": 1.7020497813902213,
+    "stopRate": 0.2857142857142857,
+    "stops": 2,
+    "trades": 7
+   },
+   "2026-05": {
+    "net": -153.75302605279165,
+    "overshoot": 90.75132262180212,
+    "overshootPerStop": 15.12522043696702,
+    "overshootPerTrade": 6.482237330128723,
+    "stopRate": 0.42857142857142855,
+    "stops": 6,
+    "trades": 14
+   },
+   "2026-06": {
+    "net": -334.435913307933,
+    "overshoot": 353.3928258777371,
+    "overshootPerStop": 58.89880431295618,
+    "overshootPerTrade": 23.559521725182474,
+    "stopRate": 0.4,
+    "stops": 6,
+    "trades": 15
+   },
+   "2026-07": {
+    "net": -0.052096826110876,
+    "overshoot": 75.14910316375568,
+    "overshootPerStop": 15.029820632751138,
+    "overshootPerTrade": 5.367793083125407,
+    "stopRate": 0.35714285714285715,
+    "stops": 5,
+    "trades": 14
+   },
+   "2026-08": {
+    "net": 202.98672142459495,
+    "overshoot": 9.70972854185449,
+    "overshootPerStop": 3.2365761806181634,
+    "overshootPerTrade": 0.7469021955272684,
+    "stopRate": 0.23076923076923078,
+    "stops": 3,
+    "trades": 13
+   },
+   "2026-09": {
+    "net": 139.99561868121054,
+    "overshoot": 111.85769084140937,
+    "overshootPerStop": 27.96442271035234,
+    "overshootPerTrade": 6.991105677588085,
+    "stopRate": 0.25,
+    "stops": 4,
+    "trades": 16
+   },
+   "2026-10": {
+    "net": 452.4322180073381,
+    "overshoot": 55.3347156538212,
+    "overshootPerStop": 18.4449052179404,
+    "overshootPerTrade": 2.76673578269106,
+    "stopRate": 0.15,
+    "stops": 3,
+    "trades": 20
+   },
+   "2026-11": {
+    "net": 266.79706364981485,
+    "overshoot": 0.0,
+    "overshootPerStop": null,
+    "overshootPerTrade": 0.0,
+    "stopRate": 0.0,
+    "stops": 0,
+    "trades": 6
+   }
+  },
+  "v3": {
+   "2026-04": {
+    "net": 139.9571643210665,
+    "overshoot": 37.17538109882075,
+    "overshootPerStop": 18.587690549410375,
+    "overshootPerTrade": 4.130597899868972,
+    "stopRate": 0.2222222222222222,
+    "stops": 2,
+    "trades": 9
+   },
+   "2026-05": {
+    "net": -360.79110654644717,
+    "overshoot": 151.97832094572058,
+    "overshootPerStop": 18.997290118215073,
+    "overshootPerTrade": 10.131888063048038,
+    "stopRate": 0.5333333333333333,
+    "stops": 8,
+    "trades": 15
+   },
+   "2026-06": {
+    "net": -449.0151963450949,
+    "overshoot": 364.709724919079,
+    "overshootPerStop": 52.101389274154144,
+    "overshootPerTrade": 24.313981661271935,
+    "stopRate": 0.4666666666666667,
+    "stops": 7,
+    "trades": 15
+   },
+   "2026-07": {
+    "net": 21.084679350225528,
+    "overshoot": 110.26139377303261,
+    "overshootPerStop": 22.052278754606522,
+    "overshootPerTrade": 7.3507595848688405,
+    "stopRate": 0.3333333333333333,
+    "stops": 5,
+    "trades": 15
+   },
+   "2026-08": {
+    "net": 173.62286671039354,
+    "overshoot": 10.13182670445989,
+    "overshootPerStop": 2.5329566761149724,
+    "overshootPerTrade": 0.6754551136306594,
+    "stopRate": 0.26666666666666666,
+    "stops": 4,
+    "trades": 15
+   },
+   "2026-09": {
+    "net": 137.80103814444266,
+    "overshoot": 111.85769084140937,
+    "overshootPerStop": 27.96442271035234,
+    "overshootPerTrade": 6.991105677588085,
+    "stopRate": 0.25,
+    "stops": 4,
+    "trades": 16
+   },
+   "2026-10": {
+    "net": 355.9609306120263,
+    "overshoot": 56.92778007266048,
+    "overshootPerStop": 14.23194501816512,
+    "overshootPerTrade": 2.846389003633024,
+    "stopRate": 0.2,
+    "stops": 4,
+    "trades": 20
+   },
+   "2026-11": {
+    "net": 267.5571054691184,
+    "overshoot": 0.0,
+    "overshootPerStop": null,
+    "overshootPerTrade": 0.0,
+    "stopRate": 0.0,
+    "stops": 0,
+    "trades": 6
+   }
+  }
+ },
+ "newStopDays": {
+  "allSameSideReplacement": true,
+  "dailyPairedNetDifference": -476.2729200169798,
+  "dailyPairedOvershootIncrement": 18.49929412526539,
+  "days": [
+   {
+    "date": "2026-04-15",
+    "entryDelayMinutes": 5,
+    "identity": "SAME_SIDE_REPLACEMENT",
+    "pairedNetDifference": -133.1947962150732,
+    "pairedOvershootDifference": 0.96483101843662,
+    "v25": {
+     "addStrength": 273.0,
+     "distanceOverEM": 0.6497149366110142,
+     "entryTime": "10:05:00",
+     "exitReason": "STOP_LOSS",
+     "holdMinutes": 25,
+     "netPnl": -74.57459911671323,
+     "overshoot": 0.96483101843662,
+     "ruleCombination": "call-below-vwap+call-short-above-wall+call-vix-rising+positive-gamma",
+     "shortDistancePts": 48.41,
+     "shortStrike": 7025.0,
+     "side": "CALL"
+    },
+    "v3": {
+     "addStrength": 273.0,
+     "distanceOverEM": 0.6509607435525289,
+     "entryTime": "10:00:00",
+     "exitReason": "TAKE_PROFIT",
+     "holdMinutes": 345,
+     "netPnl": 58.620197098359974,
+     "overshoot": 0.0,
+     "ruleCombination": "call-add-weak+call-short-above-wall+call-vix-rising+positive-gamma",
+     "shortDistancePts": 49.23,
+     "shortStrike": 7030.0,
+     "side": "CALL"
+    }
+   },
+   {
+    "date": "2026-04-23",
+    "entryDelayMinutes": 245,
+    "identity": "SAME_SIDE_REPLACEMENT",
+    "pairedNetDifference": -121.39143594315557,
+    "pairedOvershootDifference": 10.94951745129493,
+    "v25": {
+     "addStrength": 526.0,
+     "distanceOverEM": 0.656255954489043,
+     "entryTime": "14:05:00",
+     "exitReason": "STOP_LOSS",
+     "holdMinutes": 30,
+     "netPnl": -74.78327294513521,
+     "overshoot": 10.94951745129493,
+     "ruleCombination": "call-add-weak+call-below-vwap+call-up-exhaustion+call-vix-rising",
+     "shortDistancePts": 33.74,
+     "shortStrike": 7130.0,
+     "side": "CALL"
+    },
+    "v3": {
+     "addStrength": 46.0,
+     "distanceOverEM": 0.7160488521716596,
+     "entryTime": "10:00:00",
+     "exitReason": "TAKE_PROFIT",
+     "holdMinutes": 180,
+     "netPnl": 46.60816299802036,
+     "overshoot": 0.0,
+     "ruleCombination": "call-add-weak+call-below-vwap+call-short-above-wall",
+     "shortDistancePts": 59.23,
+     "shortStrike": 7185.0,
+     "side": "CALL"
+    }
+   },
+   {
+    "date": "2026-05-01",
+    "entryDelayMinutes": 20,
+    "identity": "SAME_SIDE_REPLACEMENT",
+    "pairedNetDifference": -100.01397018452566,
+    "pairedOvershootDifference": 2.0297119061047,
+    "v25": {
+     "addStrength": 554.0,
+     "distanceOverEM": 0.6782204984543041,
+     "entryTime": "10:20:00",
+     "exitReason": "STOP_LOSS",
+     "holdMinutes": 20,
+     "netPnl": -67.52920298336336,
+     "overshoot": 2.0297119061047,
+     "ruleCombination": "positive-gamma+put-above-vwap+put-add-strong+put-vix-falling",
+     "shortDistancePts": 48.1,
+     "shortStrike": 7220.0,
+     "side": "PUT"
+    },
+    "v3": {
+     "addStrength": 403.0,
+     "distanceOverEM": 0.7500986486069375,
+     "entryTime": "10:00:00",
+     "exitReason": "TAKE_PROFIT",
+     "holdMinutes": 225,
+     "netPnl": 32.4847672011623,
+     "overshoot": 0.0,
+     "ruleCombination": "positive-gamma+put-above-vwap+put-add-strong+put-vix-falling",
+     "shortDistancePts": 55.08,
+     "shortStrike": 7210.0,
+     "side": "PUT"
+    }
+   },
+   {
+    "date": "2026-07-20",
+    "entryDelayMinutes": 45,
+    "identity": "SAME_SIDE_REPLACEMENT",
+    "pairedNetDifference": -121.67271767422535,
+    "pairedOvershootDifference": 4.55523374942914,
+    "v25": {
+     "addStrength": 565.0,
+     "distanceOverEM": 0.6506369291914877,
+     "entryTime": "11:00:00",
+     "exitReason": "STOP_LOSS",
+     "holdMinutes": 25,
+     "netPnl": -75.77638650843484,
+     "overshoot": 4.55523374942914,
+     "ruleCombination": "call-add-weak+call-below-vwap+call-vix-rising+positive-gamma",
+     "shortDistancePts": 48.98,
+     "shortStrike": 7515.0,
+     "side": "CALL"
+    },
+    "v3": {
+     "addStrength": 445.0,
+     "distanceOverEM": 0.679352495966288,
+     "entryTime": "10:15:00",
+     "exitReason": "TAKE_PROFIT",
+     "holdMinutes": 150,
+     "netPnl": 45.896331165790514,
+     "overshoot": 0.0,
+     "ruleCombination": "call-add-weak+call-below-vwap+call-vix-rising+positive-gamma",
+     "shortDistancePts": 54.91,
+     "shortStrike": 7530.0,
+     "side": "CALL"
+    }
+   }
+  ],
+  "note": "the new stop trades' own net is not the paired difference: the original v3 trades on those days were take-profits",
+  "v25NewTradesGrossOvershoot": 18.49929412526539,
+  "v25NewTradesOwnNet": -292.66346155364664,
+  "v3OriginalTradesNetSameDays": 183.60945846333314,
+  "v3OvershootSameDays": 0.0
+ },
+ "note": "descriptive recomputation from the frozen records; no rerun of the diagnostic",
+ "periods": {
+  "all": 146,
+  "development": 95,
+  "reference": 51
+ },
+ "pricingCells": {
+  "a0.6-b0.6": {
+   "overshootDelta": -95.82900908171604,
+   "v25": {
+    "net": -201.20489762964266,
+    "overshoot": 506.43540195228417,
+    "overshootPerStop": 15.346527331887398,
+    "rapid10": 6,
+    "stops": 33,
+    "trades": 105
+   },
+   "v3": {
+    "net": -437.13268642947315,
+    "overshoot": 602.2644110340002,
+    "overshootPerStop": 15.849063448263164,
+    "rapid10": 7,
+    "stops": 38,
+    "trades": 111
+   }
+  },
+  "a0.6-b1.0": {
+   "overshootDelta": 16.59474313962164,
+   "v25": {
+    "net": -3483.638913295641,
+    "overshoot": 1166.1124450435059,
+    "overshootPerStop": 15.343584803204026,
+    "rapid10": 50,
+    "stops": 76,
+    "trades": 105
+   },
+   "v3": {
+    "net": -3611.8627947644545,
+    "overshoot": 1149.5177019038842,
+    "overshootPerStop": 14.191576566714621,
+    "rapid10": 52,
+    "stops": 81,
+    "trades": 111
+   }
+  },
+  "a1.0-b0.6": {
+   "overshootDelta": -92.72117347787457,
+   "v25": {
+    "net": 2389.9634505551403,
+    "overshoot": 340.6476593322567,
+    "overshootPerStop": 21.290478708266043,
+    "rapid10": 2,
+    "stops": 16,
+    "trades": 105
+   },
+   "v3": {
+    "net": 2201.8349995870344,
+    "overshoot": 433.36883281013127,
+    "overshootPerStop": 22.80888593737533,
+    "rapid10": 2,
+    "stops": 19,
+    "trades": 111
+   }
+  },
+  "a1.0-b1.0": {
+   "overshootDelta": -134.9323831850711,
+   "v25": {
+    "net": 635.3042461558703,
+    "overshoot": 708.1097351701115,
+    "overshootPerStop": 24.41757707483143,
+    "rapid10": 5,
+    "stops": 29,
+    "trades": 105
+   },
+   "v3": {
+    "net": 286.17748171573083,
+    "overshoot": 843.0421183551827,
+    "overshootPerStop": 24.795356422211256,
+    "rapid10": 6,
+    "stops": 34,
+    "trades": 111
+   }
+  }
+ },
+ "provenanceSteps": [
+  "bindings, r3 storage manifest, score, descriptive: SHA-256 match",
+  "8 run records: SHA-256 match (v3 from bindings, v25 from the r3 storage manifest)",
+  "8 configurations: SHA-256 match against the E022 bindings",
+  "raw data: 148 files 2026-04-01..2026-11-24, overall hash match (verified, not parsed)",
+  "valid days: 146 (development 95, reference 51), list hash match"
+ ],
+ "rapidWindows": {
+  "commonRapid10Days": [
+   {
+    "date": "2026-05-18",
+    "identity": "COMMON_IDENTITY",
+    "v25Hold": 5,
+    "v3Hold": 5,
+    "within5InBoth": true
+   },
+   {
+    "date": "2026-06-05",
+    "identity": "COMMON_IDENTITY",
+    "v25Hold": 10,
+    "v3Hold": 10,
+    "within5InBoth": false
+   },
+   {
+    "date": "2026-06-09",
+    "identity": "COMMON_IDENTITY",
+    "v25Hold": 10,
+    "v3Hold": 10,
+    "within5InBoth": false
+   },
+   {
+    "date": "2026-06-17",
+    "identity": "COMMON_IDENTITY",
+    "v25Hold": 5,
+    "v3Hold": 5,
+    "within5InBoth": true
+   },
+   {
+    "date": "2026-09-25",
+    "identity": "COMMON_IDENTITY",
+    "v25Hold": 5,
+    "v3Hold": 5,
+    "within5InBoth": true
+   }
+  ],
+  "rapid5SubsetOfRapid10": true,
+  "v25": {
+   "in10": 5,
+   "in5": 3,
+   "in6to10": 2
+  },
+  "v25OnlyRapid10Days": [],
+  "v3": {
+   "in10": 6,
+   "in5": 4,
+   "in6to10": 2
+  },
+  "v3OnlyRapid10Days": [
+   "2026-05-07"
+  ]
+ },
+ "stopEventReconciliation": {
+  "common": 25,
+  "identity1": "25+9=34",
+  "identity2": "25+4=29",
+  "new": 4,
+  "newByIdentityClass": {
+   "SAME_SIDE_REPLACEMENT": 4
+  },
+  "observedLossDelta": {
+   "bySplit": {
+    "commonStopDays": -15.86880379984451,
+    "newStopDays": 292.66346155364664,
+    "otherDays": 0.0,
+    "removedStopDays": -685.6549349952384
+   },
+   "daysWithNonzeroDelta": 16,
+   "definition": "sum over all 146 valid days of (v25 observed loss - v3 observed loss); observed loss of a day = max(0, -netPnl) of that day's trade, 0 on a no-trade day; negative = v25 lower",
+   "denominatorDays": 146,
+   "equalsDifferenceOfStopLossTotals": true,
+   "nonStopLosingTrades": 0,
+   "stopLossTotalDelta_v25_minus_v3": -408.8602772414362,
+   "value": -408.8602772414362
+  },
+  "reconciles": true,
+  "removed": 9,
+  "removedAreNoTradeDays": 5,
+  "removedAreReplacementDays": 4,
+  "removedByIdentityClass": {
+   "ENTRY_TIME_CHANGE": 1,
+   "NO_TRADE_AFTER_REMOVAL": 5,
+   "OPPOSITE_SIDE_REPLACEMENT": 2,
+   "SAME_SIDE_REPLACEMENT": 1
+  },
+  "v25Stops": 29,
+  "v3Stops": 34
+ }
+}

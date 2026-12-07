@@ -1,0 +1,30 @@
+{
+ "codeSha256": {
+  "scripts/m021-rapid-loss.py": "6c63f58768efb2d470f483fd200f32fbccf2725d92a6ab80b9fd4adbb1a91ed1",
+  "scripts/test_m021_rapid_loss.py": "60932c5ff3aa0e6ee4826e7c25a6f40bff3781a467a411528d345693be7d58b4",
+  "strategies/odte-spx-credit-spread/research/M021-rapid-loss-development-stop-overshoot.md": "84bc2f86b3c5e7c249d9cca897a144f65a9bb90b4d8923fd628b8b2c36cb24d3"
+ },
+ "dataAccess": "run records and frozen-range raw names/hashes only; no sealed or later file opened",
+ "engineRun": false,
+ "format": "m021-runtime/1",
+ "git": {
+  "head": "d7dec580399915af70f36dbe8376fccd6cffd381",
+  "note": "code is uncommitted (no implementation commit authorized); bound by file SHA-256"
+ },
+ "newBacktest": false,
+ "outputSha256BeforeRuntime": {
+  "coverage.json": "c0d34d079a705e2f7d91f0cd06af45b124768f4377069b1aee68da62fd121442",
+  "diagnostic.json": "927293fd34cad1b88cef34be62f8dcea8356f13a4cbc9040fc82526579637bf5",
+  "provenance.json": "b22cad155258736147e16d4d04a9ffb301aed510ec721afa45ea43f855dc4790",
+  "summary.json": "2099ae231ea876f03a8de1565234122547469f6f9b7398d71612d5d76e716fae",
+  "synthetic-tests.log": "6848db6cc3a84895fdabecaad99be13375fbe912f7452ebfa810b24ecb15017c"
+ },
+ "phases": [
+  "synthetic tests 28/28 OK",
+  "provenance PASS",
+  "coverage written (field presence only)",
+  "analysis written (cross-checks vs E022 descriptive.json PASS, decomposition residual 0, v3 binding 57)"
+ ],
+ "python": "3.12.10",
+ "stopEvents": 0
+}

@@ -1,0 +1,36 @@
+{
+ "dir": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/M021",
+ "files": [
+  {
+   "bytes": 5766,
+   "path": "coverage.json",
+   "sha256": "c0d34d079a705e2f7d91f0cd06af45b124768f4377069b1aee68da62fd121442"
+  },
+  {
+   "bytes": 454247,
+   "path": "diagnostic.json",
+   "sha256": "927293fd34cad1b88cef34be62f8dcea8356f13a4cbc9040fc82526579637bf5"
+  },
+  {
+   "bytes": 1930,
+   "path": "provenance.json",
+   "sha256": "b22cad155258736147e16d4d04a9ffb301aed510ec721afa45ea43f855dc4790"
+  },
+  {
+   "bytes": 1463,
+   "path": "runtime.json",
+   "sha256": "43870ee3f8278046fde3fe8cbe3235af6ca75bd0916ed877840b6e36859c0ff7"
+  },
+  {
+   "bytes": 3576,
+   "path": "summary.json",
+   "sha256": "2099ae231ea876f03a8de1565234122547469f6f9b7398d71612d5d76e716fae"
+  },
+  {
+   "bytes": 30,
+   "path": "synthetic-tests.log",
+   "sha256": "6848db6cc3a84895fdabecaad99be13375fbe912f7452ebfa810b24ecb15017c"
+  }
+ ],
+ "format": "m021-storage/1"
+}

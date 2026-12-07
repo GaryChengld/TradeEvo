@@ -470,3 +470,23 @@ Short, durable lessons from the research. Each one names where it came from.
   v25 EXPERIMENTAL / NOT ADOPTED; v3 unchanged and the official baseline; E008 CLOSED; A021 / A022 and Track B
   unchanged. Backlog: M021 priority 1, M022 (positive gamma randomized control) priority 2, M023 (+-500 independent
   validation); M019, M020 stay in the backlog. (A034)
+- **Event frequency is not event severity (M021).** v25 cut total gross overshoot 16.0% but per stop only 1.5% (24.80 -> 24.42):
+  the gain is almost entirely fewer stops (-123.98 of -134.93). Report count and per-event severity separately before reading a
+  total as milder losses. (A035)
+- **Entry reselection risk (M021).** Blocking an original entry can produce a replacement entry with a different outcome: the four
+  new v25 stop days were same-side replacements of v3 take-profits (paired net -476.27, own net -292.66). Identity removal is not
+  risk mitigation. Observed on small groups; no wait time or cooldown was searched. (A035)
+- **Persistent risk (M021).** After the Development Baseline upgrade 25 of v3's 34 stop days and 5 rapid-10 days remain, identical
+  trade and result. An upgrade can leave most of the original risk in place. (A035)
+- **Concentration of a total is not higher unit risk (M021).** ADD (500,1000]: v25 has 410.21 overshoot vs 283.34 in v3 because 10 more
+  trades sit in the group; stop rate (39.1% vs 39.4%) and overshoot per stop (31.48 vs 31.55) are unchanged. Report trades, stops,
+  rate, per stop and per trade together. (A035)
+- **Limited feature variation (M021).** 109 of 111 v3 and 103 of 105 v25 trades share one distance / expected-move band, so the
+  distance question is UNANSWERABLE; it does not mean there is no relationship. (A035)
+- **Pricing sensitivity can change a risk conclusion (M021).** In a0.6-b1.0 v25 overshoot is 16.59 higher although it is lower in the other
+  three cells; keep the unfavourable cell in every summary. (A035)
+- **File-based provenance (M021).** M021 ran from the working tree and is bound by file SHA-256, not by an implementation commit. Say
+  so, never describe it as a clean-clone run, and do not edit an executed script and keep its execution identity. (A035)
+- **A reported figure needs its definition (M021).** "-408.86" is a sum over 146 days of (v25 - v3 observed loss); "-476.27" is a
+  paired daily difference, not the new trades' own net (-292.66); "66/28/6" is v3 stop trades' loss shares. Closing recomputes them
+  from the frozen records in a separate create-only output. (A035)

@@ -4,3 +4,4 @@ mvnw text eol=lf
 strategies/**/probe-results-*.json -text
 strategies/odte-spx-credit-spread/research/E008/** -text
 strategies/odte-spx-credit-spread/research/E022/** -text
+strategies/odte-spx-credit-spread/research/M021/** -text

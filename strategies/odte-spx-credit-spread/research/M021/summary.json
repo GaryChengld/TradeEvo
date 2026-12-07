@@ -1,0 +1,162 @@
+{
+ "base": {
+  "v25": {
+   "combined": {
+    "net": 635.3042461558703,
+    "overshootPerStop": 24.41757707483143,
+    "overshootTotal": 708.1097351701115,
+    "rapid10": 5,
+    "rapid5": 3,
+    "stops": 29,
+    "trades": 105,
+    "worst1": -189.8210398363409,
+    "worst10": -1188.8050029413507,
+    "worst5": -742.576783010017
+   },
+   "development": {
+    "net": -223.92065418249322,
+    "overshootPerStop": 24.58715130340368,
+    "overshootTotal": 540.917328674881,
+    "rapid10": 4,
+    "rapid5": 2,
+    "stops": 22,
+    "trades": 63,
+    "worst1": -189.8210398363409,
+    "worst10": -1135.6483246363412,
+    "worst5": -726.2883095281865
+   },
+   "reference": {
+    "net": 859.2249003383635,
+    "overshootPerStop": 23.884629499318653,
+    "overshootTotal": 167.19240649523056,
+    "rapid10": 1,
+    "rapid5": 1,
+    "stops": 7,
+    "trades": 42,
+    "worst1": -106.87663198969291,
+    "worst10": -527.4644266629147,
+    "worst5": -460.46574995547763
+   }
+  },
+  "v3": {
+   "combined": {
+    "net": 286.17748171573083,
+    "overshootPerStop": 24.795356422211256,
+    "overshootTotal": 843.0421183551827,
+    "rapid10": 6,
+    "rapid5": 4,
+    "stops": 34,
+    "trades": 111,
+    "worst1": -189.8210398363409,
+    "worst10": -1217.689127982189,
+    "worst5": -742.1329132397119
+   },
+   "development": {
+    "net": -475.1415925098565,
+    "overshootPerStop": 25.93294797850434,
+    "overshootTotal": 674.2566474411128,
+    "rapid10": 5,
+    "rapid5": 3,
+    "stops": 26,
+    "trades": 69,
+    "worst1": -189.8210398363409,
+    "worst10": -1195.6927521699272,
+    "worst5": -738.3765428347459
+   },
+   "reference": {
+    "net": 761.3190742255873,
+    "overshootPerStop": 21.098183864258733,
+    "overshootTotal": 168.78547091406986,
+    "rapid10": 1,
+    "rapid5": 1,
+    "stops": 8,
+    "trades": 42,
+    "worst1": -106.87663198969291,
+    "worst10": -628.2558525808221,
+    "worst5": -460.46574995547763
+   }
+  }
+ },
+ "bindingTrades": {
+  "v25": 39,
+  "v3": 57
+ },
+ "format": "m021-summary/1",
+ "identityCountsBase": {
+  "COMMON_IDENTITY": 84,
+  "ENTRY_TIME_CHANGE": 3,
+  "NO_TRADE_AFTER_REMOVAL": 6,
+  "NO_TRADE_BOTH": 35,
+  "OPPOSITE_SIDE_REPLACEMENT": 6,
+  "SAME_SIDE_REPLACEMENT": 12
+ },
+ "magnitudeBase": {
+  "loss": {
+   "ALLEVIATED": 9,
+   "COMMON_EQUAL": 22,
+   "COMMON_INCREASED": 2,
+   "COMMON_REDUCED": 1,
+   "NEW": 4,
+   "NONE": 108
+  },
+  "overshoot": {
+   "ALLEVIATED": 9,
+   "COMMON_EQUAL": 22,
+   "COMMON_INCREASED": 2,
+   "COMMON_REDUCED": 1,
+   "NEW": 4,
+   "NONE": 108
+  }
+ },
+ "note": "descriptive and observational; no rule, threshold or adoption is derived",
+ "presenceBase": {
+  "r10": {
+   "ALLEVIATED": 1,
+   "COMMON": 5,
+   "NONE": 140
+  },
+  "r5": {
+   "ALLEVIATED": 1,
+   "COMMON": 3,
+   "NONE": 142
+  },
+  "stop": {
+   "ALLEVIATED": 9,
+   "COMMON": 25,
+   "NEW": 4,
+   "NONE": 108
+  }
+ },
+ "pricingConsistency": {
+  "rapid10Delta": {
+   "a0.6-b0.6": -1,
+   "a0.6-b1.0": -2,
+   "a1.0-b0.6": 0,
+   "a1.0-b1.0": -1
+  },
+  "stopCountDelta": {
+   "a0.6-b0.6": -5,
+   "a0.6-b1.0": -5,
+   "a1.0-b0.6": -3,
+   "a1.0-b1.0": -5
+  },
+  "sumDeltaNet": {
+   "a0.6-b0.6": 235.92778879983052,
+   "a0.6-b1.0": 128.22388146881374,
+   "a1.0-b0.6": 188.1284509681059,
+   "a1.0-b1.0": 349.1267644401394
+  },
+  "sumDeltaObservedLoss": {
+   "a0.6-b0.6": -266.2860071241272,
+   "a0.6-b1.0": -154.63434952158596,
+   "a1.0-b0.6": -265.93449024082304,
+   "a1.0-b1.0": -408.8602772414362
+  },
+  "sumDeltaOvershoot": {
+   "a0.6-b0.6": -95.82900908171611,
+   "a0.6-b1.0": 16.594743139621663,
+   "a1.0-b0.6": -92.72117347787454,
+   "a1.0-b1.0": -134.9323831850712
+  }
+ }
+}
