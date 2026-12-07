@@ -1,0 +1,26 @@
+{
+  "decision": "PASS",
+  "frames": 286,
+  "primary": {
+    "run_id": "20261207T225921Z-eeb9101008",
+    "manifest_sha256": "a4a3996c51366654fd00a4cce41858295086c592c87359885d177158081f4ffe",
+    "outputs_sha256": {
+      "summary.json": "87c19946d640ad74ee0e4c06049d59ef7db0db2185e97b3e7e59deffd07b6871",
+      "calendar.json": "7f9a82eab20d83816b839e3b7c6f07f12d664584f434defd9602d7eb396fb741",
+      "frozen-decisions.jsonl.gz": "ac9111a7c18e3b56fe4d861f7fffb3deaa9c9711e77876ca7ee2587905e4fe35",
+      "causal-observations.jsonl.gz": "69017e1815ba0dd7154130f8da10d4307f2714682c4a3b92e7373d0570288b3b"
+    },
+    "stage": "decisions"
+  },
+  "reproduction": {
+    "run_id": "20261207T225934Z-ebcbc26744",
+    "manifest_sha256": "24e16eefbfca87221cb065ba0aabbf5bd71fce47d90a6dae25e2dd50d124e678",
+    "outputs_sha256": {
+      "summary.json": "87c19946d640ad74ee0e4c06049d59ef7db0db2185e97b3e7e59deffd07b6871",
+      "calendar.json": "7f9a82eab20d83816b839e3b7c6f07f12d664584f434defd9602d7eb396fb741",
+      "frozen-decisions.jsonl.gz": "ac9111a7c18e3b56fe4d861f7fffb3deaa9c9711e77876ca7ee2587905e4fe35",
+      "causal-observations.jsonl.gz": "69017e1815ba0dd7154130f8da10d4307f2714682c4a3b92e7373d0570288b3b"
+    },
+    "stage": "decisions"
+  }
+}
