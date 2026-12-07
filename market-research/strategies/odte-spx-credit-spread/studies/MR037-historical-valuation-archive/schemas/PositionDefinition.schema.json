@@ -1,0 +1,242 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PositionDefinition 1.2.0 legacy spread archive",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "positionId",
+    "pricingModelVersion",
+    "pricingModelConfigurationHash",
+    "sourceDataVersion",
+    "sessionDate",
+    "instrument",
+    "expirationDate",
+    "side",
+    "entryObservationTime",
+    "entryAvailableAt",
+    "entrySpot",
+    "shortStrike",
+    "longStrike",
+    "spreadWidth",
+    "quantity",
+    "contractMultiplier",
+    "initialShortStrikeDistance",
+    "constructionPolicyId",
+    "constructionConfigurationHash",
+    "rawEntryCredit",
+    "entryScenarioRecords",
+    "definitionSourceReferences",
+    "archiveIdentity",
+    "legacySource"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.2.0"
+    },
+    "positionId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pricingModelVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pricingModelConfigurationHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "sourceDataVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sessionDate": {
+      "type": "string",
+      "format": "date"
+    },
+    "instrument": {
+      "const": "SPX"
+    },
+    "expirationDate": {
+      "type": "string",
+      "format": "date"
+    },
+    "side": {
+      "enum": [
+        "PUT",
+        "CALL"
+      ]
+    },
+    "entryObservationTime": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 86400
+    },
+    "entryAvailableAt": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 86400
+    },
+    "entrySpot": {
+      "type": "string",
+      "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+    },
+    "shortStrike": {
+      "type": "string",
+      "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+    },
+    "longStrike": {
+      "type": "string",
+      "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+    },
+    "spreadWidth": {
+      "type": "string",
+      "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+    },
+    "quantity": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "contractMultiplier": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "initialShortStrikeDistance": {
+      "type": "string",
+      "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+    },
+    "constructionPolicyId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "constructionConfigurationHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "rawEntryCredit": {
+      "type": "string",
+      "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+    },
+    "entryScenarioRecords": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scenarioId",
+          "adjustedEntryCredit",
+          "entryPriceFactor",
+          "entryExecutionSlippage",
+          "transactionCostConfiguration",
+          "numericPrecision"
+        ],
+        "properties": {
+          "scenarioId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "adjustedEntryCredit": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+          },
+          "entryPriceFactor": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+          },
+          "entryExecutionSlippage": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+          },
+          "transactionCostConfiguration": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "roundTripCost",
+              "currency",
+              "costBasis"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "roundTripCost": {
+                "type": "string",
+                "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+              },
+              "currency": {
+                "const": "USD"
+              },
+              "costBasis": {
+                "const": "per_spread_round_trip"
+              }
+            }
+          },
+          "numericPrecision": {
+            "enum": [
+              "legacy_binary64_roundtrip",
+              "decimal_exact"
+            ]
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "definitionSourceReferences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sourceId",
+          "sha256",
+          "key"
+        ],
+        "properties": {
+          "sourceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "archiveIdentity": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "legacySource": {
+      "type": "object",
+      "required": [
+        "study",
+        "recordId",
+        "rawArtifactSha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "study": {
+          "enum": [
+            "MR019",
+            "MR019-S01"
+          ]
+        },
+        "recordId": {
+          "type": "string"
+        },
+        "rawArtifactSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ArchiveCompletenessManifest 1.2.0 legacy spread archive",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "positionId",
+    "pricingModelVersion",
+    "pricingModelConfigurationHash",
+    "sourceDataVersion",
+    "scenarioId",
+    "expectedObservationSchedule",
+    "originalEntryClock",
+    "researchCutoff",
+    "expectedObservationCount",
+    "presentObservationCount",
+    "supportedObservationCount",
+    "firstMissingObservation",
+    "longestUnsupportedGap",
+    "completePrefixDuration",
+    "completeIntervalSupportDuration",
+    "missingnessReasonCounts",
+    "sourceLineage",
+    "classification",
+    "artifactHashes",
+    "archiveIdentity",
+    "constructionConfigurationHash",
+    "supportedRawCloseCount",
+    "supportedAdjustedCloseCount",
+    "supportedIntervalCount"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.2.0"
+    },
+    "positionId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pricingModelVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pricingModelConfigurationHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "sourceDataVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scenarioId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "expectedObservationSchedule": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 86400
+      },
+      "minItems": 1
+    },
+    "originalEntryClock": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 86400
+    },
+    "researchCutoff": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 86400
+    },
+    "expectedObservationCount": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "presentObservationCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "supportedObservationCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "firstMissingObservation": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "longestUnsupportedGap": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 86400
+    },
+    "completePrefixDuration": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "completeIntervalSupportDuration": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "missingnessReasonCounts": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "SOURCE_IDENTITY_MISMATCH",
+          "TIMESTAMP_ALIGNMENT_FAILURE",
+          "SPX_ABSENT",
+          "SPX_INVALID",
+          "VIX_ABSENT",
+          "VIX_NON_NUMERIC",
+          "VIX_REJECTED",
+          "VIX_NOT_AVAILABLE_AT_CLOCK",
+          "PREVIOUS_PRICING_CLOCK_UNAVAILABLE",
+          "REQUIRED_INTERVAL_INPUT_MISSING",
+          "CALCULATOR_REQUEST_FAILURE",
+          "CALCULATOR_RESPONSE_FAILURE",
+          "RAW_VALUATION_UNSUPPORTED",
+          "SCENARIO_ADJUSTMENT_UNSUPPORTED",
+          "SERIALIZATION_FAILURE",
+          "INCOMPLETE_PARTITION_WRITE",
+          "OTHER_VERIFIED_REASON",
+          "UNKNOWN"
+        ]
+      },
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "sourceLineage": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sourceId",
+          "sha256",
+          "key"
+        ],
+        "properties": {
+          "sourceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "classification": {
+      "enum": [
+        "COMPLETE",
+        "PARTIAL_CONTIGUOUS",
+        "DISCONTINUOUS",
+        "UNSUPPORTED"
+      ]
+    },
+    "artifactHashes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "positionDefinition",
+        "valuationSequence"
+      ],
+      "properties": {
+        "positionDefinition": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "valuationSequence": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "archiveIdentity": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "constructionConfigurationHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "supportedRawCloseCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "supportedAdjustedCloseCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "supportedIntervalCount": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

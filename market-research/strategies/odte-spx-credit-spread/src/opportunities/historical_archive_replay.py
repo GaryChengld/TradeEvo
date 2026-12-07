@@ -1,0 +1,74 @@
+"""Batch supervisor for the MR036 trusted clock and independent policy worker."""
+from contextlib import contextmanager
+from multiprocessing import get_context
+
+from valuation_archive_reader import ask, broker, policy_worker_session, receive, send
+
+
+def storage_worker(clock, consumer):
+    cache = {}
+    while True:
+        cmd = receive(clock)
+        if cmd == ["finish"]:
+            send(clock, {"closed": True})
+            return
+        if len(cmd) != 4 or cmd[0] != "open":
+            raise ValueError("trusted supervisor must open exactly one historical reader")
+        broker(*cmd[1:], clock, consumer, cache)
+
+
+def consumer_worker(reader, control, phase):
+    while True:
+        cmd = receive(control)
+        if cmd == ["finish"]:
+            send(control, {"closed": True})
+            return
+        if len(cmd) != 2 or cmd[0] != "open":
+            raise ValueError("historical policy expects one scenario session")
+        send(control, {"ready": True})
+        policy_worker_session(reader, control, phase, cmd[1])
+
+
+@contextmanager
+def services(phase):
+    ctx = get_context("spawn")
+    clock, archive_side = ctx.Pipe()
+    reader, broker_side = ctx.Pipe()
+    control, worker_side = ctx.Pipe()
+    a = ctx.Process(target=storage_worker, args=(archive_side, broker_side))
+    b = ctx.Process(target=consumer_worker, args=(reader, worker_side, phase))
+    a.start()
+    b.start()
+    for link in (archive_side, broker_side, reader, worker_side):
+        link.close()
+    try:
+        yield clock, control
+        if ask(control, ["finish"]) != {"closed": True} or ask(clock, ["finish"]) != {"closed": True}:
+            raise ValueError("historical reader did not close cleanly")
+    finally:
+        clock.close()
+        control.close()
+        for proc in (a,b):
+            proc.join(3)
+            if proc.is_alive():
+                proc.terminate()
+                proc.join()
+        if any(p.exitcode for p in (a,b)):
+            raise RuntimeError("historical IPC replay process failed")
+
+
+def run_one(path, ident, scenario, clocks, close, service):
+    clock, control = service
+    if ask(clock, ["open", str(path), ident, scenario]) != {"ready": True, "sessionClose": close}:
+        raise ValueError("wrong authenticated session clock")
+    if ask(control, ["open",close]) != {"ready": True}:
+        raise ValueError("consumer did not start an isolated scenario session")
+    for at in clocks:
+        if ask(clock, ["release",at]) != {"released":at}:
+            raise ValueError("invalid chronological clock")
+        result = ask(control, ["step"])
+        if result["event"]:
+            break
+    if ask(clock, ["reset"]) != {"reset": True}:
+        raise ValueError("reader did not clear the prior capability")
+    return result

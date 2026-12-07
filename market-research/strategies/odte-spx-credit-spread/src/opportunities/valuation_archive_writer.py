@@ -1,10 +1,12 @@
 """Exit-independent, validated publication of immutable valuation partitions."""
 from collections import Counter
+from dataclasses import dataclass
 from decimal import Decimal
 import json
 import os
 from pathlib import Path
 import tempfile
+from time import perf_counter
 
 from phase1.pricing import bounded
 from run_mr013_market import digest
@@ -30,7 +32,7 @@ def read_partition(path):
 
 def verify_files(path):
     marker = json.loads((path / "partition.json").read_bytes())
-    if marker["schemaVersion"] != VERSION or set(marker["artifactHashes"]) != {
+    if marker["schemaVersion"] not in (VERSION, "1.2.0") or set(marker["artifactHashes"]) != {
             "positions.json", "slots.jsonl", "completeness.json", "provenance.json"}:
         raise ValueError("invalid partition index")
     for name, expected in marker["artifactHashes"].items():
@@ -124,10 +126,20 @@ def validate_bundle(p, records, provenance, close, capture_delay):
     return clocks
 
 
-def publish(root, bundles, *, close, capture_delay, before_publish=None):
+@dataclass(frozen=True)
+class PublicationContract:
+    version: str
+    validate_bundle: object
+    validate_record: object
+
+
+def publish(root, bundles, *, close, capture_delay, before_publish=None, contract=None, benchmark=None):
     """Publish a validated partition. A fault leaves a quarantine directory and receipt."""
+    contract = contract or PublicationContract(VERSION, validate_bundle, validate)
     positions = [p for p, _, _ in bundles]
     indexed(positions, "positionId")
+    if any(p["schemaVersion"] != contract.version for p in positions):
+        raise ValueError("partition schema differs from publication contract")
     if not positions:
         raise ValueError("empty valuation partition")
     fields = ("sourceDataVersion", "pricingModelConfigurationHash", "sessionDate")
@@ -140,7 +152,7 @@ def publish(root, bundles, *, close, capture_delay, before_publish=None):
         raise ValueError("invalid partition source or configuration key")
     if date.fromisoformat(day).isoformat() != day:
         raise ValueError("invalid partition date")
-    target = root / "archive" / VERSION / source / config / day
+    target = root / "archive" / contract.version / source / config / day
     target.parent.mkdir(parents=True, exist_ok=True)
     lock = target.with_name(day + ".publishing")
     flush(lock, encode({"status": "IN_PROGRESS", "ifInterrupted": "INCOMPLETE_PARTITION_WRITE"}))
@@ -151,8 +163,14 @@ def publish(root, bundles, *, close, capture_delay, before_publish=None):
         staging = Path(tempfile.mkdtemp(prefix=day + ".quarantine-", dir=target.parent))
         manifests, lines, proofs = [], [], {}
         for p, records, provenance in sorted(bundles, key=lambda b: b[0]["positionId"]):
-            clocks = validate_bundle(p, records, provenance, close, capture_delay)
+            start = perf_counter()
+            clocks = contract.validate_bundle(p, records, provenance, close, capture_delay)
+            if benchmark is not None:
+                benchmark["validationSeconds"] += perf_counter() - start
+            start = perf_counter()
             encoded = [encode(row) for row in records]
+            if benchmark is not None:
+                benchmark["serializationSeconds"] += perf_counter() - start
             lines.extend(encoded)
             archive = SyntheticArchive(encode(p), tuple(encoded), clocks, close, capture_delay)
             reasons = Counter(flag for row in records for flag in row["missingReasonCodes"])
@@ -163,15 +181,18 @@ def publish(root, bundles, *, close, capture_delay, before_publish=None):
                       "supportedAdjustedCloseCount": m["supportedObservationCount"],
                       "supportedIntervalCount": sum(row["intervalValuationSupport"]["status"] == "SUPPORTED"
                                                     for row in records), "missingnessReasonCounts": dict(reasons)}
-                validate("ArchiveCompletenessManifest", m)
+                contract.validate_record("ArchiveCompletenessManifest", m)
                 manifests.append(m)
             proofs[p["positionId"]] = provenance
+        start = perf_counter()
         files = {"positions.json": encode(sorted(positions, key=lambda p: p["positionId"])),
                  "slots.jsonl": b"\n".join(lines) + b"\n",
                  "completeness.json": encode(manifests), "provenance.json": encode(proofs)}
+        if benchmark is not None:
+            benchmark["serializationSeconds"] += perf_counter() - start
         for name, data in files.items():
             flush(staging / name, data)
-        marker = {"schemaVersion": VERSION, "sessionClose": close, "captureDelay": capture_delay,
+        marker = {"schemaVersion": contract.version, "sessionClose": close, "captureDelay": capture_delay,
                   "positionCount": len(positions), "slotCount": len(lines),
                   "artifactHashes": {name: digest(data) for name, data in files.items()}}
         flush(staging / "partition.json", encode(marker))

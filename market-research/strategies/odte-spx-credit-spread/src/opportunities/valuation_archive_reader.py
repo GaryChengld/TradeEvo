@@ -14,65 +14,77 @@ def receive(connection):
     return json.loads(connection.recv_bytes(maxlength=2**20))
 
 
-def broker(path, position, scenario, clock_channel, consumer_channel):
+def broker(path, position, scenario, clock_channel, consumer_channel, storage=None):
     # Spawned broker owns the read capability. Consumer commands are decoded as JSON, never pickle.
     from valuation_archive_writer import read_partition
     path = Path(path)
-    marker = read_partition(path)
-    entries = json.loads((path / "positions.json").read_bytes())
+    storage = {} if storage is None else storage
+    if storage.get("path") != path:
+        marker = read_partition(path)
+        entries = json.loads((path / "positions.json").read_bytes())
+        manifests = json.loads((path / "completeness.json").read_bytes())
+        from collections import defaultdict
+        positions = defaultdict(list)
+        with (path / "slots.jsonl").open("rb") as file:
+            for line in file:
+                row = json.loads(line)
+                positions[row["positionId"]].append(row)
+        storage.update(path=path, marker=marker, entries=entries, manifests=manifests, positions=positions)
+    marker, entries, manifests = (storage[k] for k in ("marker", "entries", "manifests"))
     p = next(row for row in entries if row["positionId"] == position)
     entry = next(row for row in p["entryScenarioRecords"] if row["scenarioId"] == scenario)
     definition = {"entry": entry, "start": p["entryAvailableAt"], "width": float(p["spreadWidth"]),
                   "quantity": p["quantity"], "multiplier": p["contractMultiplier"]}
-    manifests = json.loads((path / "completeness.json").read_bytes())
     grid = iter(next(m["expectedObservationSchedule"] for m in manifests
                      if m["positionId"] == position and m["scenarioId"] == scenario))
     expected, authorized = next(grid, None), None
     channels = (clock_channel, consumer_channel)
     send(clock_channel, {"ready": True, "sessionClose": marker["sessionClose"]})
-    with (path / "slots.jsonl").open("rb") as file:
-        rows = (json.loads(line) for line in file)
-        rows = (r for r in rows if r["positionId"] == position)
-        while True:
-            for channel in wait(channels):
-                try:
-                    cmd = receive(channel)
-                except (EOFError, OSError):
-                    return
-                except (ValueError, UnicodeError):
-                    send(channel, {"error": "INVALID_MESSAGE"})
-                    continue
-                if cmd == ["close"]:
-                    send(channel, {"closed": True})
-                    return
-                if channel is clock_channel:
-                    valid = (isinstance(cmd, list) and len(cmd) == 2 and cmd[0] == "release"
-                             and type(cmd[1]) is int and authorized is None and cmd[1] == expected)
-                    if valid:
-                        authorized = expected
-                    send(channel, {"released": authorized} if valid else {"error": "INVALID_CLOCK_ADVANCE"})
-                elif cmd == ["entry"]:
-                    send(channel, definition)
-                elif cmd != ["next"]:
-                    send(channel, {"error": "UNSUPPORTED_CONSUMER_COMMAND"})
-                elif expected is None:
-                    send(channel, {"status": "END"})
-                elif authorized != expected:
-                    send(channel, {"error": "CLOCK_NOT_RELEASED"})
-                else:
-                    row = next(rows)
-                    if row["availableAt"] != authorized:
-                        raise ValueError("partition observation order differs")
-                    current = next(v for v in row["scenarioValuations"] if v["scenarioId"] == scenario)
-                    interval = row["intervalValuationSupport"]
-                    bounds = next((v for v in interval["scenarioBounds"] if v["scenarioId"] == scenario), None)
-                    send(channel, {"status": "OBSERVATION" if current["valuationSupportStatus"] == "SUPPORTED" else "GAP",
-                                   "availableAt": authorized, "observationTime": row["observationTime"],
-                                   "debit": current["adjustedLiquidationDebit"],
-                                   "intervalStatus": interval["status"], "bounds": bounds,
-                                   "missingReasonCodes": row["missingReasonCodes"]})
-                    expected, authorized = next(grid, None), None
-
+    rows = iter(storage["positions"][position])
+    while True:
+        for channel in wait(channels):
+            try:
+                cmd = receive(channel)
+            except (EOFError, OSError):
+                return
+            except (ValueError, UnicodeError):
+                send(channel, {"error": "INVALID_MESSAGE"})
+                continue
+            if cmd == ["reset"] and channel is clock_channel:
+                send(channel, {"reset": True})
+                return
+            if cmd == ["close"]:
+                send(channel, {"closed": True})
+                return
+            if channel is clock_channel:
+                valid = (isinstance(cmd, list) and len(cmd) == 2 and cmd[0] == "release"
+                         and type(cmd[1]) is int and authorized is None and cmd[1] == expected)
+                if valid:
+                    authorized = expected
+                send(channel, {"released": authorized} if valid else {"error": "INVALID_CLOCK_ADVANCE"})
+            elif cmd == ["entry"]:
+                send(channel, definition)
+            elif cmd != ["next"]:
+                send(channel, {"error": "UNSUPPORTED_CONSUMER_COMMAND"})
+            elif expected is None:
+                send(channel, {"status": "END"})
+            elif authorized != expected:
+                send(channel, {"error": "CLOCK_NOT_RELEASED"})
+            else:
+                row = next(rows)
+                if row["availableAt"] != authorized:
+                    raise ValueError("partition observation order differs")
+                current = next(v for v in row["scenarioValuations"] if v["scenarioId"] == scenario)
+                interval = row["intervalValuationSupport"]
+                bounds = next((v for v in interval["scenarioBounds"] if v["scenarioId"] == scenario), None)
+                if marker["schemaVersion"] == "1.2.0":
+                    bounds = next((v for v in interval["legacyScenarioBounds"] if v["scenarioId"] == scenario), None)
+                send(channel, {"status": "OBSERVATION" if current["valuationSupportStatus"] == "SUPPORTED" else "GAP",
+                               "availableAt": authorized, "observationTime": row["observationTime"],
+                               "debit": current["adjustedLiquidationDebit"],
+                               "intervalStatus": interval["status"], "bounds": bounds,
+                               "missingReasonCodes": row["missingReasonCodes"]})
+                expected, authorized = next(grid, None), None
 
 def ask(channel, command):
     send(channel, command)
@@ -105,7 +117,7 @@ def open_channels(path, position, scenario):
             raise RuntimeError("archive broker failed")
 
 
-def policy_worker(reader, control, phase, session_close):
+def policy_worker_session(reader, control, phase, session_close):
     """Isolated consumer process. The only valuation capability is the scenario reader."""
     from realistic_exit.policy import path_result
     from valuation_archive_prototype import D
@@ -124,15 +136,27 @@ def policy_worker(reader, control, phase, session_close):
             gap = max(gap, clock - previous)
             previous = clock
             bounds = row["bounds"]
-            extrema = sorted(float(bounds[k]) for k in ("adjustedDebitAtHigh", "adjustedDebitAtLow")) if bounds else (None, None)
+            if bounds:
+                keys = ("adjustedMinimum", "adjustedMaximum") if "adjustedMinimum" in bounds else (
+                    "adjustedDebitAtHigh", "adjustedDebitAtLow")
+                extrema = sorted(float(bounds[k]) for k in keys)
+            else:
+                extrema = None, None
             marks.append((clock, row["observationTime"], float(row["debit"]), *extrema,
                           gap, gap <= phase["quality"]["maximum_observation_gap_minutes"] * 60))
             result = path_result([(start,)], credit, marks, D, width, settings, phase, session_close)
         send(control, result)
         if result["event"] or clock == D.proxy(session_close, phase["indicator_capture_delay_seconds"]):
             break
-    control.close()
-    reader.close()
+
+
+
+def policy_worker(reader, control, phase, session_close):
+    try:
+        policy_worker_session(reader, control, phase, session_close)
+    finally:
+        control.close()
+        reader.close()
 
 
 def replay(path, definition, scenario, clocks, phase, session_close):
