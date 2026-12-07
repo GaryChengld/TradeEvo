@@ -1,0 +1,51 @@
+{
+  "authorized_base": "8238de9aade174c0dad66eec6ea13e81fb6412de",
+  "parent_mr025": "c1fdf285a8288671946ff96ca58dd7cb22bf9d89",
+  "parent_mr026": "8238de9aade174c0dad66eec6ea13e81fb6412de",
+  "scenarios": {
+    "S00": [
+      "baseline",
+      "baseline"
+    ],
+    "S01": [
+      "conservative",
+      "baseline"
+    ],
+    "S02": [
+      "baseline",
+      "conservative"
+    ],
+    "S03": [
+      "conservative",
+      "conservative"
+    ]
+  },
+  "gate_numerator": 4,
+  "gate_denominator": 5,
+  "expected_positions": {
+    "PUT": 2827,
+    "CALL": 2368
+  },
+  "expected_deadline_stop": {
+    "PUT": 104,
+    "CALL": 68
+  },
+  "raw_after_baseline": {
+    "PUT": 2666,
+    "CALL": 2267
+  },
+  "raw_after_conservative": {
+    "PUT": 2737,
+    "CALL": 2321
+  },
+  "reporting_refs": {
+    "four_resolved_pct": 80,
+    "deadline_identified_pct": 80,
+    "lifecycle_bounds_narrowing_pct": 75,
+    "component_dominance_pp": 10
+  },
+  "calendar_slots": 148,
+  "bootstrap_draws": 2000,
+  "block_sessions": 5,
+  "primary_fee": 2
+}
