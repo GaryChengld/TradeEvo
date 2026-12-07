@@ -1,0 +1,20 @@
+{
+  "identifier": "MR028/C02-CALL-LOCATION",
+  "status": "frozen-exploratory",
+  "source_commit": "959dd26c61c408dc1391e212cc5d5e4c536babb2",
+  "feature": "MR021 location(spot, observed low, observed high) and MR028 C02 exposure, completed available bars only",
+  "direction": "CALL",
+  "exposure": "location >= 0.75",
+  "reference": "0.25 < location < 0.75",
+  "window_ET": "10:00 <= available-at < 12:00",
+  "slr": {
+    "15": 5,
+    "30": 10,
+    "60": 15,
+    "120": 20
+  },
+  "matching": "Exact trading date and inherited MR020 segment. Known trailing 15/30-minute ranges and inclusive 5-point calipers. Minimize sum of absolute range gaps, then timestamp difference, then earlier reference clock. Allow reference reuse.",
+  "inference": "MR028 equal-date deterministic 2000 circular five-session block bootstrap, nominal 95% interval, inherited directional block-normal test. Preserve the six-condition MR028 Holm family and frozen support/advancement references in a family replication, or prospectively register a single C02 confirmation and retain .05/6 as a conservative family-compatible threshold; never select method after data access.",
+  "progression": "MR028 minimum 50 paired observations and 30 dates, +10 pp observed SLR improvement, lower nominal 95% CI >0, primary adjusted p<.05, positive effect in 2 of 3 fixed chronological periods, 60/120-minute p95 increase <5 SPX points, 120-minute stricter-than-30-point rate increase <5 pp.",
+  "independent_data_accessed": false
+}
