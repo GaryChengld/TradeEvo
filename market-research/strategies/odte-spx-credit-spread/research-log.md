@@ -297,3 +297,9 @@ Append meaningful research and development activity chronologically. Include dat
 - Preregistered D04 and reproduced exact disabled Policy D parity on 286 scenario references.
 - Independently reproduced and committed the causal D04 decisions before comparative outcome access.
 - Reproduced the paired evaluation, support and 148-date atlas. Fourteen Baseline and four Conservative exits failed intervention support and sacrificed more positive payoff than downside avoided. [Report](studies/MR038-profit-protection/report.md)
+
+## 2026-12-07 ? MR039 Call Session Location Confirmation Readiness
+
+- Reconstructed frozen C02 market-only parity on previously exposed dates. Independent runs matched all parity, support, exposure and planning hashes.
+- Audited Track A and Track B metadata. The seven documented sealed files stay inaccessible and there are zero verified eligible untouched dates.
+- Proposed a fixed 720-session calendar with locked C02 methods and pre-enrollment custody verification. No date was assigned and no independent confirmation took place. [Report](studies/MR039-call-location-confirmation-readiness/report.md)
