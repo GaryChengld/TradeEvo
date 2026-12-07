@@ -1,0 +1,24 @@
+{
+    "stage":  "admission",
+    "run_id":  "20261207T064420Z-9fd56cb229",
+    "manifest_sha256":  "bb8ee8f3eec767a5d1ba54b541cbbb28bf3b37a63459dab6586ddac60c6d5233",
+    "outputs_sha256":  {
+                           "source-reconciliation.json":  "ed13e0a054612cf0b364f52c1a90e144325cf62817d77009ef3a600d64d95744",
+                           "integrity.json":  "4fd75769cda43b7274343152263bfd9ee52bdef740adfead60610d9101deb648",
+                           "decision-ledger.jsonl.gz":  "5457de52d0ac14de00808f61afa4a51def0170c9608c91916fda73a7ee64888c",
+                           "admission-ledger.jsonl.gz":  "6fee979ca579449f3e9e6bcc89500f645ab58f97d97e3e2ef7412c6c8772165a",
+                           "parity.jsonl.gz":  "76018803ded03017b71028aa44c550f4278bae678c1e2c5944fab4bb6709c507"
+                       },
+    "reproduction":  {
+                         "stage":  "admission",
+                         "run_id":  "20261207T064420Z-4af50fbdb1",
+                         "manifest_sha256":  "f83a67ef62994a88508641622d720952fb2df79548d44a64ada16aaf117636e6",
+                         "outputs_sha256":  {
+                                                "source-reconciliation.json":  "ed13e0a054612cf0b364f52c1a90e144325cf62817d77009ef3a600d64d95744",
+                                                "integrity.json":  "4fd75769cda43b7274343152263bfd9ee52bdef740adfead60610d9101deb648",
+                                                "decision-ledger.jsonl.gz":  "5457de52d0ac14de00808f61afa4a51def0170c9608c91916fda73a7ee64888c",
+                                                "admission-ledger.jsonl.gz":  "6fee979ca579449f3e9e6bcc89500f645ab58f97d97e3e2ef7412c6c8772165a",
+                                                "parity.jsonl.gz":  "76018803ded03017b71028aa44c550f4278bae678c1e2c5944fab4bb6709c507"
+                                            }
+                     }
+}
