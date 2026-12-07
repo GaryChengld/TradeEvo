@@ -1,0 +1,39 @@
+{
+  "readiness": "WAITING_FOR_UNTOUCHED_DATA",
+  "historical_parity": "PASS",
+  "exact_supported_pairs": 237,
+  "exact_supported_dates": 81,
+  "equal_date_slr_effect": 0.3493533215755438,
+  "verified_eligible_untouched_dates": 0,
+  "proposed_slots": 720,
+  "protected_session_reads": 0,
+  "strategy_economics_reads": 0,
+  "primary": {
+    "run_id": "20261207T233049Z-cd59da1de5",
+    "stage": "readiness",
+    "manifest_sha256": "3102951bb793c04d4a9b6b4b51510769749b716a371290f6c5e0a49e08fd5846",
+    "outputs_sha256": {
+      "parity.json": "d227f09430c662524b467ad95a806d6bd4558949a51fd4f4e8a51a60e60b6f9a",
+      "source-reconciliation.json": "33e518ad6be03d1da78a2640ee9a62996f259fe4fcfee445cb06d5055599f11a",
+      "exposure-inventory.json": "60fa729d680d1a22c1d4f7e7e9c9bc93dea4cb4604c493200e908d4dd27540e9",
+      "planning.json": "6564146aaab23a72101a347b307bea9fd9fdea57eb38b33e6b7c9bc68dd4ea43",
+      "date-support.json": "2b55cac8c2995129ba07a15ed4ea1a31b998d884fd2297ddca97ee056c320d09",
+      "causal-membership.jsonl.gz": "b27849084179e9fa061c6c7e6284c81580448b1358a9a981236a81168dc91129",
+      "matched-pairs.jsonl.gz": "90e731b6db72df9ba206a85af53bb198f8924f7b2daf6ddc27ac36d8b0c2ac93"
+    }
+  },
+  "reproduction": {
+    "run_id": "20261207T233117Z-c1db97f544",
+    "stage": "readiness",
+    "manifest_sha256": "081003899f86bcec1c92c815bbafa4c8fccf01684c49abcf0dd01dfa32370155",
+    "outputs_sha256": {
+      "parity.json": "d227f09430c662524b467ad95a806d6bd4558949a51fd4f4e8a51a60e60b6f9a",
+      "source-reconciliation.json": "33e518ad6be03d1da78a2640ee9a62996f259fe4fcfee445cb06d5055599f11a",
+      "exposure-inventory.json": "60fa729d680d1a22c1d4f7e7e9c9bc93dea4cb4604c493200e908d4dd27540e9",
+      "planning.json": "6564146aaab23a72101a347b307bea9fd9fdea57eb38b33e6b7c9bc68dd4ea43",
+      "date-support.json": "2b55cac8c2995129ba07a15ed4ea1a31b998d884fd2297ddca97ee056c320d09",
+      "causal-membership.jsonl.gz": "b27849084179e9fa061c6c7e6284c81580448b1358a9a981236a81168dc91129",
+      "matched-pairs.jsonl.gz": "90e731b6db72df9ba206a85af53bb198f8924f7b2daf6ddc27ac36d8b0c2ac93"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "complete_strategy_test_suite": 376,
+  "failures": 0,
+  "errors": 0,
+  "focused_mr039": 11,
+  "common_unittest_cases": 0,
+  "common_directory": "README only",
+  "elapsed_final_suite_seconds": 41.912,
+  "deterministic_artifacts": 7,
+  "independent_executions": 2,
+  "windows_runner": "Optional _wmi module unavailable in launcher to use standard Python fallback; no assertions modified",
+  "protected_inputs_used": 0,
+  "synthetic_fixtures": true
+}
