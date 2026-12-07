@@ -6,6 +6,7 @@ from valuation_archive_reader import ask, broker, policy_worker_session, receive
 
 
 def storage_worker(clock, consumer):
+    send(clock, {"initialized": True})
     cache = {}
     while True:
         try:
@@ -21,6 +22,7 @@ def storage_worker(clock, consumer):
 
 
 def consumer_worker(reader, control, phase):
+    send(control, {"initialized": True})
     while True:
         try:
             cmd = receive(control)
@@ -49,6 +51,9 @@ def services(phase):
         link.close()
     clean = False
     try:
+        for channel in (clock, control):
+            if not channel.poll(55) or receive(channel) != {"initialized": True}:
+                raise RuntimeError("historical IPC process did not initialize")
         yield clock, control
         if ask(control, ["finish"]) != {"closed": True} or ask(clock, ["finish"]) != {"closed": True}:
             raise ValueError("historical reader did not close cleanly")
@@ -67,14 +72,14 @@ def services(phase):
 
 def run_one(path, ident, scenario, clocks, close, service):
     clock, control = service
-    if ask(clock, ["open", str(path), ident, scenario]) != {"ready": True, "sessionClose": close}:
+    if ask(clock, ["open", str(path), ident, scenario], timeout=45) != {"ready": True, "sessionClose": close}:
         raise ValueError("wrong authenticated session clock")
     if ask(control, ["open",close]) != {"ready": True}:
         raise ValueError("consumer did not start an isolated scenario session")
     for at in clocks:
         if ask(clock, ["release",at]) != {"released":at}:
             raise ValueError("invalid chronological clock")
-        result = ask(control, ["step"])
+        result = ask(control, ["step"], timeout=30)
         if result["event"]:
             break
     if ask(clock, ["reset"]) != {"reset": True}:

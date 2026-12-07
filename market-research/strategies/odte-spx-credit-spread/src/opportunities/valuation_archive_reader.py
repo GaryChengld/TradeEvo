@@ -86,9 +86,9 @@ def broker(path, position, scenario, clock_channel, consumer_channel, storage=No
                                "missingReasonCodes": row["missingReasonCodes"]})
                 expected, authorized = next(grid, None), None
 
-def ask(channel, command):
+def ask(channel, command, *, timeout=10):
     send(channel, command)
-    if not channel.poll(10):
+    if not channel.poll(timeout):
         raise TimeoutError("archive IPC response timed out")
     return receive(channel)
 
