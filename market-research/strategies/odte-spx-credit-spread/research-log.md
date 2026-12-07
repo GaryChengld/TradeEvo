@@ -251,3 +251,9 @@ Append meaningful research and development activity chronologically. Include dat
 - Independently froze 50 E03 admissions with strictly earlier-date SLR training and a fixed 20-date warmup.
 - E03 captured 22 SLR entries versus 34 for E02 on the common 128 dates. Both market and economic progression failed.
 - Reproduced all evaluation and atlas artifacts. Rules, archived pricing, prior verdicts and closed research branches were preserved. [Report](studies/MR030-sequential-opportunity-selection/report.md)
+
+## 2026-12-07 — MR031 market condition coverage and complementarity
+
+- Committed matching and membership before future-risk access and independently reproduced market results before opening lifecycle outcomes.
+- Both unions added SLR coverage and passed tail-risk and construction gates. Both failed precision preservation.
+- Dual-direction retrospective coverage reached 134 common-eligible dates. Original books and verdicts remain frozen. [Report](studies/MR031-market-condition-complementarity/report.md)
