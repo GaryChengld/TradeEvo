@@ -269,3 +269,9 @@ Append meaningful research and development activity chronologically. Include dat
 - Authenticated prior initial-buffer and post-entry risk studies. Froze one sub-1.00 entry veto with the original D01 direction locked.
 - Reproduced the corrected causal-only run before opening outcomes. All disabled-veto admissions matched D01 on 148 dates.
 - D02 preserved coverage and failed both progression decisions. Archived findings and D01 remain intact. [Report](studies/MR033-entry-risk-state/report.md)
+
+## 2026-12-07 — MR034 early-loss-control capability
+
+- Preserved D01 and audited a single 30-minute checkpoint against authenticated original adjusted valuation support.
+- Both scenario prefix-coverage gates failed, and each had fewer than 20 supported warning dates.
+- Reproduced and committed the capability stop and 148-session atlas. Sequential evaluation was not opened. [Report](studies/MR034-early-loss-control/report.md)
