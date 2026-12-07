@@ -1,0 +1,173 @@
+{
+  "acceptedCodeCommit": "5d36a490e874b92bb5e8e97f5500198452d24cc3",
+  "preregistrationCommit": "c941168dc896735d090f994b9b0d77ed45edadb3",
+  "implementationCommit": "e5058c256c56888e43289fec160d620e83fd3e2a",
+  "parentEvidence": {
+    "MR025": {
+      "commit": "c1fdf285a8288671946ff96ca58dd7cb22bf9d89",
+      "report": "market-research/strategies/odte-spx-credit-spread/studies/MR025-post-entry-risk-evolution/report.md",
+      "sha256": "94d3928de8cc2324538ee548952961bbf586dfa287dc49f37d40ab314af38323"
+    },
+    "MR027": {
+      "commit": "324d26942cef4076f4765c8bee410ad5e1a2e092",
+      "report": "market-research/strategies/odte-spx-credit-spread/studies/MR027-fixed-geometry-valuation-reconstruction/report.md",
+      "sha256": "3d3605aa8bee8a80208947d72bc372c0035d196f1eda0a423a20fedb8fbd7acd"
+    },
+    "MR032": {
+      "commit": "b29b92771a84a5aa9695773b3a1cff88b7356928",
+      "report": "market-research/strategies/odte-spx-credit-spread/studies/MR032-dual-direction-location/report.md",
+      "sha256": "ef470ebf96846d9ee00047c5c51adcce91e4216df6f2e552ab04d4cbb46fd0d8"
+    },
+    "MR033": {
+      "commit": "df5fb9b9daa658ffc5dbd18df80eedd935d07cd2",
+      "report": "market-research/strategies/odte-spx-credit-spread/studies/MR033-entry-risk-state/report.md",
+      "sha256": "ad1590a35556e4d92395fadf5b3986ab8ce2479792a9d71a161c5196c4bf2fab"
+    },
+    "MR034": {
+      "commit": "c13923d4c36a3b2a168fb5915ddbd3b000048511",
+      "report": "market-research/strategies/odte-spx-credit-spread/studies/MR034-early-loss-control/report.md",
+      "sha256": "6bee146ef850e333e06b0d2effdb3261795db13afc83adc001c882e69b42f9af"
+    },
+    "MR035": {
+      "commit": "a50019f6a064f9ae639062ec3282cd5a9271d54d",
+      "report": "market-research/strategies/odte-spx-credit-spread/studies/MR035-valuation-archive-readiness/report.md",
+      "sha256": "cd529fc8e7e9c0f5b216aef6e7d6709347e1f42438f42bd45ee0fcd23bf58d3f"
+    }
+  },
+  "runs": [
+    "C:\\Workspaces\\sharedData\\ODTE-SPX\\market-research\\MR036-valuation-archive-writer\\runs\\20261207-verified-b333bfd3",
+    "C:\\Workspaces\\sharedData\\ODTE-SPX\\market-research\\MR036-valuation-archive-writer\\runs\\20261207-reproduction-8c3b9017"
+  ],
+  "deterministicHashes": {
+    "partition-hashes.json": "ec734e1205a5e44d22e2c92d4274bae937e84283ba3843bff14671732634ca93",
+    "verification.json": "fa19d0b74f9fbf1acc69330930747e4436f9b1891a7ff8fc48a82290e8b3c95b"
+  },
+  "partitions": {
+    "ambiguity": {
+      "completeness.json": "6d94df1bd790b175561808f1634bfd5b0fce3fa0282e5e748432c919db98e644",
+      "partition": "archive/1.1.0/925a7058d81cae0487ff98ba45a7c6e50d1306a8c9b9fc5e1b0c6da24935fcbd/486a7c0c81e4997007024308c2e590ec3e8356ed13f81b86e36ac8c6b452b72f/2000-01-05",
+      "positions.json": "f39e31396bcec76aaac879ee1eb7d46dd9e02dad7243d03072d6a7966f597b8a",
+      "provenance.json": "d7650e41e43f5dca945f68d5a427c31dde563bbc4259a133a8f7654b41778f10",
+      "slots.jsonl": "6829f6813687e7935d47a6aed808e77dcd4929cfe88c9bd048fcf5fcad98b82c"
+    },
+    "boundary": {
+      "completeness.json": "52368036702c55a39cdd01f4789d039fc8d74be1d65fdba0938cecd97abaac48",
+      "partition": "archive/1.1.0/925a7058d81cae0487ff98ba45a7c6e50d1306a8c9b9fc5e1b0c6da24935fcbd/486a7c0c81e4997007024308c2e590ec3e8356ed13f81b86e36ac8c6b452b72f/2000-01-06",
+      "positions.json": "87e5b742fec39626d68c086b7b793e5f53c8ad9b2c7b552426452e5355d3e441",
+      "provenance.json": "bd250fb48cd2f620b6fb079df3b0519771999d9572237a24ccdb3308506f4a65",
+      "slots.jsonl": "b267e9f3b84fd98a7c9eb487a16b6b6ed11758ba697229e6cb8aedb82ca51369"
+    },
+    "complete": {
+      "completeness.json": "40c14f4e2d85e2346526c2e5ce0c26ee6355908ae354968e83e2c870511178fe",
+      "partition": "archive/1.1.0/925a7058d81cae0487ff98ba45a7c6e50d1306a8c9b9fc5e1b0c6da24935fcbd/486a7c0c81e4997007024308c2e590ec3e8356ed13f81b86e36ac8c6b452b72f/2000-01-03",
+      "positions.json": "489c94e819119ac4da235d094230a404690415769f6f713faab21904ab492cac",
+      "provenance.json": "79888048fee9e371d1e1c8c0c6f679336cf3c518c59740448d93c7df146aaa41",
+      "slots.jsonl": "e5e8556e56f863c6fa8f99f58547c8f3071ab89fe664635add2ea0469458d518"
+    },
+    "deadline": {
+      "completeness.json": "c175251dbb5695e17c7c00085660df000a895a8a59a8fbed069fb597f881a677",
+      "partition": "archive/1.1.0/925a7058d81cae0487ff98ba45a7c6e50d1306a8c9b9fc5e1b0c6da24935fcbd/486a7c0c81e4997007024308c2e590ec3e8356ed13f81b86e36ac8c6b452b72f/2000-01-07",
+      "positions.json": "a6338979c4f1cfbe65766853377accd176c938217bd8aa985085a07553c0389d",
+      "provenance.json": "cecd316b0cc8732724592ebe29ab47e80e32dc2b143dbe115ac0c31abd4c19a3",
+      "slots.jsonl": "f423018415e58b169b55f76a58162b098c6ad34b2401c15486674496e2147237"
+    },
+    "incomplete": {
+      "completeness.json": "d556bb2fb136af4d441fabdf64813af4b79bfadff0a4e368720056f32ca0e455",
+      "partition": "archive/1.1.0/b95831e3c8915f23ec5cac4154d4ca252e8fcdd65a23ca228bf5879db3c10da3/486a7c0c81e4997007024308c2e590ec3e8356ed13f81b86e36ac8c6b452b72f/2000-01-04",
+      "positions.json": "2bd2826076c3d941dda1b6327d69415157abdbc32312fe0341fa1fbe78342781",
+      "provenance.json": "7908e6d76d7b926458a5ea88b692d19b588c416c65b6a97b87e82913ec402af7",
+      "slots.jsonl": "8161d236d2c7fd5386bb49e038cfe887655817664d56e979f93d01fcbf9edbee"
+    },
+    "java-early": {
+      "completeness.json": "2787aa1e10206fa71aa0ee7326aebe7cfe703db93d294c71c3022697a95d673e",
+      "partition": "archive/1.1.0/c7b2a610f4f21d7def2d4407ba6b1cd7ddf30c94d7a158599b0a7a31828c59fd/d653d894632549eb23f90542090f1c0523a433839369cdab3015b208a3491321/2000-01-13",
+      "positions.json": "ba7d70fe080a1ab01e91e586904e4243a48abd96e9cbbc7937795af9564a1a58",
+      "provenance.json": "b647e8b6537a3d2508db3b44e2baa261c2402dd0421f735c1f0e064d49e9a7bf",
+      "slots.jsonl": "d78d18fad28a911f2809c7b1d6d11d8f731ec707f314c4ebab4f216046ac6be1"
+    },
+    "java-normal": {
+      "completeness.json": "2bd6c9f6437a5badf4869e5aad63e6ffd282fc5d8265388c75ebdce891d96e87",
+      "partition": "archive/1.1.0/8f370cb15730bc1187c36920104f928b3df4e1c5e9a9ed3ba2cb5922cbacdd3b/d653d894632549eb23f90542090f1c0523a433839369cdab3015b208a3491321/2000-01-12",
+      "positions.json": "51fb548ef0bb0f1eeb1e7baa02b44d0510246b75cc6eee80650acb81d5df9dce",
+      "provenance.json": "2640877f5fdb8bca29864f60e01488e98793ba87a6eaa71c0ca1d396d9afe790",
+      "slots.jsonl": "872715b84b032afd6fffa8879fa6686ac75feb40773332f8e7f1557044dab6a0"
+    },
+    "partial": {
+      "completeness.json": "eb062a01d3b65a5757d569c35c558d3a1e5426e97b51d74be238ab94f1164276",
+      "partition": "archive/1.1.0/49eb067e3192d55eb97487e6ebaa45321c7114780625847019ab098c75d881d4/486a7c0c81e4997007024308c2e590ec3e8356ed13f81b86e36ac8c6b452b72f/2000-01-09",
+      "positions.json": "bc5e03aca1b3b50b3f41cff24c16c1727ccdf3c45b434265fb1e577802dd7c7e",
+      "provenance.json": "d9ab5f112f9dfb17eb70cd967064eb85122491cb2de6ab545c70b74e94395f9c",
+      "slots.jsonl": "831faa1c28dc8e87977a47ff5c49e98e065ff0e5a9aa7efc5e812202d0956135"
+    },
+    "request_failure": {
+      "completeness.json": "3061ead514b86ae4109150c7c0857f9296e62d332f9b318c3988b67f8de95f53",
+      "partition": "archive/1.1.0/925a7058d81cae0487ff98ba45a7c6e50d1306a8c9b9fc5e1b0c6da24935fcbd/486a7c0c81e4997007024308c2e590ec3e8356ed13f81b86e36ac8c6b452b72f/2000-01-10",
+      "positions.json": "489d4239a257f53fda117bce24ee93b71e51a8e613811a5a36fdb535d742789f",
+      "provenance.json": "9303be4988346022282219df7315264acb16db2869b7d6342dc402782f047ec9",
+      "slots.jsonl": "aa095ebec6c54f4a1814481606e8a19608c60c0e77e81c8e520ebd66c276abc6"
+    },
+    "response_failure": {
+      "completeness.json": "1c7d922a8f275ce289d397d66c30fdef72b70ecd9f1fecf2461be5fee1c69142",
+      "partition": "archive/1.1.0/925a7058d81cae0487ff98ba45a7c6e50d1306a8c9b9fc5e1b0c6da24935fcbd/486a7c0c81e4997007024308c2e590ec3e8356ed13f81b86e36ac8c6b452b72f/2000-01-11",
+      "positions.json": "d69ff319275406e123b7f5ba1737b2813fc83a962725903cce6289fa6554e604",
+      "provenance.json": "a1ee1f10b6f35a5244e5d2d7409a65d3323adb1b7f7a9b8b8e49ee06242235f6",
+      "slots.jsonl": "a813def770ff240e26ebe0f34273a5df8c657ae23d8ad655176e19b76b95a429"
+    },
+    "wide_gap": {
+      "completeness.json": "9f2c012454a64be39725562f6e374a2f189a51be1f59b1ac7fc627c8f917f731",
+      "partition": "archive/1.1.0/caf41a459b083abd51ea37ad02df473ba39168fd1e87bdd59c13d0b813e56862/486a7c0c81e4997007024308c2e590ec3e8356ed13f81b86e36ac8c6b452b72f/2000-01-08",
+      "positions.json": "2f74a9c66a48e542dd0a3dc1218da251efa0938d5f9f2d5e87e9325b60c94444",
+      "provenance.json": "a6a68f9b556d3b83c7746f9b9bbb689ea593f165775ed5ccc1c8dbba19791b43",
+      "slots.jsonl": "d582bdc4b91a649ed12fb6f86bf0bdcb0e248138edec83e9e3a87d0a9e2a847d"
+    }
+  },
+  "fixtureCount": 11,
+  "scenarioParities": 22,
+  "trackBTests": {
+    "run": 348,
+    "failures": 0,
+    "errors": 0
+  },
+  "syntheticOnly": true,
+  "historicalParity": false,
+  "benchmark": {
+    "records": 420,
+    "writerRecordsPerSecond": 37.195672644689076,
+    "readerSlotsPerSecond": 1282.7396449817245,
+    "standaloneValidationSeconds": 1.789958099834621,
+    "standaloneSerializationSeconds": 0.07535429950803518,
+    "pricingPathBatchSeconds": 0.7941719009540975,
+    "slotsBytesPerRecord": 2572.859523809524,
+    "extraScenarioBytesPerRecord": 283.01666666666665,
+    "manifestBytesPerPosition": 3254.2727272727275,
+    "fullArchiveBytesPerRecord": 3652.4357142857143,
+    "peakTracedWriterBytes": 773920,
+    "rawToGzipRatio": 8.988454596118814
+  },
+  "planningExtrapolations": {
+    "D01": {
+      "positions": 143,
+      "slotsAt60PerPosition": 8580,
+      "storageMiB": 29.886148861476354,
+      "writerSeconds": 230.67199461508008
+    },
+    "PCV2": {
+      "positions": 5195,
+      "slotsAt60PerPosition": 311700,
+      "storageMiB": 1085.7240792683192,
+      "writerSeconds": 8380.007077100287
+    }
+  },
+  "gates": {
+    "G01": "PASS — all position, slot, completeness and lifecycle records validated. Duplicate and inconsistent identity tests passed.",
+    "G02": "PASS — every expected slot recorded at the original clock, including unsupported slots and early-close cutoff.",
+    "G03": "PASS — exact raw close and named extrema, raw legs and both adjusted scenarios retained wherever fixture support exists.",
+    "G04": "PASS — independent readers reached different exits and partition hashes stayed unchanged.",
+    "G05": "PASS — unchanged calculator and original adjustment helpers. Exact clipping, boundary and cost tests passed.",
+    "G06": "PASS — explicit unsupported slots, distinct interval/close status, upstream cause evidence and UNKNOWN cases.",
+    "G07": "PASS — rejected premature reads, consumer clock commands and leap attempts. Only the authorized scenario was released.",
+    "G08": "PASS — all original Policy D comparator results matched, including strict stop, inclusive target, priority, ambiguity and gaps.",
+    "G09": "PASS — duplicate/overwrite rejection, quarantine and deterministic publication and manifests verified.",
+    "G10": "PASS — complete 348-test Track B suite and independent matching fixture hashes."
+  }
+}
