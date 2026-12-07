@@ -1,0 +1,111 @@
+{
+ "format": "e023-harness-verification/1",
+ "verdict": "PASS",
+ "harnessSha256": "9c471efb0d505043a1c54497ca651ade12514fa26232f91e05f055984b19b381",
+ "versions": {
+  "v3": {
+   "outputSha256": "b60e57500f571a5f4845263ac82bb344d1362451a7c6fdac23df89690b3f81b5",
+   "seconds": 8.7,
+   "entries": 111,
+   "storedTrades": 111,
+   "noTradeDays": 35,
+   "entryFieldsCompared": [
+    "entryTime",
+    "side",
+    "shortStrike",
+    "longStrike",
+    "entryPrice",
+    "entryFill",
+    "callScore",
+    "putScore",
+    "ruleResults",
+    "shortDelta",
+    "spxAtEntry",
+    "vixAtEntry",
+    "entryQuality",
+    "belowMinCredit",
+    "entryEmPts",
+    "entryFacts"
+   ],
+   "reachableStepsFullRecordIdentical": 2790,
+   "laterStepsStateIndependentFieldsIdentical": 6116,
+   "cells": {
+    "a1.0-b1.0": {
+     "identityEqualToBase": true,
+     "entryFillsReproduced": 111,
+     "of": 111
+    },
+    "a0.6-b0.6": {
+     "identityEqualToBase": true,
+     "entryFillsReproduced": 111,
+     "of": 111
+    },
+    "a0.6-b1.0": {
+     "identityEqualToBase": true,
+     "entryFillsReproduced": 111,
+     "of": 111
+    },
+    "a1.0-b0.6": {
+     "identityEqualToBase": true,
+     "entryFillsReproduced": 111,
+     "of": 111
+    }
+   },
+   "mismatches": [],
+   "mismatchCount": 0,
+   "result": "PASS"
+  },
+  "v25": {
+   "outputSha256": "e69fcee08157dc0354ff16ea2b4b79adae606586cf1e03dd158f23f2430bf051",
+   "seconds": 8.8,
+   "entries": 105,
+   "storedTrades": 105,
+   "noTradeDays": 41,
+   "entryFieldsCompared": [
+    "entryTime",
+    "side",
+    "shortStrike",
+    "longStrike",
+    "entryPrice",
+    "entryFill",
+    "callScore",
+    "putScore",
+    "ruleResults",
+    "shortDelta",
+    "spxAtEntry",
+    "vixAtEntry",
+    "entryQuality",
+    "belowMinCredit",
+    "entryEmPts",
+    "entryFacts"
+   ],
+   "reachableStepsFullRecordIdentical": 3259,
+   "laterStepsStateIndependentFieldsIdentical": 5647,
+   "cells": {
+    "a1.0-b1.0": {
+     "identityEqualToBase": true,
+     "entryFillsReproduced": 105,
+     "of": 105
+    },
+    "a0.6-b0.6": {
+     "identityEqualToBase": true,
+     "entryFillsReproduced": 105,
+     "of": 105
+    },
+    "a0.6-b1.0": {
+     "identityEqualToBase": true,
+     "entryFillsReproduced": 105,
+     "of": 105
+    },
+    "a1.0-b0.6": {
+     "identityEqualToBase": true,
+     "entryFillsReproduced": 105,
+     "of": 105
+    }
+   },
+   "mismatches": [],
+   "mismatchCount": 0,
+   "result": "PASS"
+  }
+ }
+}

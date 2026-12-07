@@ -1,0 +1,159 @@
+{
+ "format": "e023-regression-adjudication/1",
+ "date": "2026-12-07",
+ "decidedBy": "user, 'E023 Phase 1 Regression Adjudication & Outcome-free Coverage Continuation', Option A",
+ "acceptanceTiming": "POST-RESULT HUMAN ADJUDICATION",
+ "exception": "metrics.daysWithDataErrors",
+ "scope": "this metric of these eight runs only; not a general waiver of hash or field differences",
+ "originalResult": "8/8 FAIL",
+ "adjudicatedResult": "8/8 PASS - APPROVED NON-SEMANTIC EXCEPTION",
+ "excludedRawDataRead": false,
+ "baselinesRerun": false,
+ "implementationCommit": "4255d8bb6f699188714311dca1c232cd66f3cf54",
+ "jarSha256": "aeec37ff52bc53b9f2e2e51ed5182aabe78da792893700ecf454a2a3b2941f0e",
+ "designSha256": "6489a458ca808fc30889e4723120b4e3a732831b97523f410568ef075272d657",
+ "configurationManifestSha256": "ec93dd8164fdb2a66a15e5ea67ae22599088c1416fe40b0332436df65de43c79",
+ "pricingModelsSha256": "932458277ec0ab178bdc57680235cbc46d5dcce2e34372d643bf443cfe3815ce",
+ "parityScope": {
+  "stepLevel": "base cells only: v3 10,220 of 10,220 and v25 10,220 of 10,220 decision records",
+  "tradeAndDayLevel": "8 of 8 runs: all trade fields and all day summaries (non-base cells store no step trace)"
+ },
+ "runs": {
+  "v3:a1.0-b1.0": {
+   "original": "FAIL",
+   "adjudicated": "PASS - APPROVED NON-SEMANTIC EXCEPTION",
+   "archivedDataErrorDates": [
+    "2026-04-01",
+    "2026-04-02"
+   ],
+   "archivedMetric": 2,
+   "currentMetric": 0,
+   "canonicalSha256WithoutTheMetric": "81c5df9117d64b180a5982ce0bd858f78325a8adeeae24f965e68340e305695c",
+   "newSha256": "52337b41fda1d3e06ae7699f5905dc67b27e47ae4f0f1c2d45458f627de28b90",
+   "storedSha256": "55c1a97a4464a612076a897fdfd58d132f2cf7ca4fadd2115aaa4da7515a3b60",
+   "stepDecisionsCompared": 10220,
+   "stepDecisionsIdentical": 10220,
+   "daySummaries": 146,
+   "trades": 111
+  },
+  "v25:a1.0-b1.0": {
+   "original": "FAIL",
+   "adjudicated": "PASS - APPROVED NON-SEMANTIC EXCEPTION",
+   "archivedDataErrorDates": [
+    "2026-04-01",
+    "2026-04-02"
+   ],
+   "archivedMetric": 2,
+   "currentMetric": 0,
+   "canonicalSha256WithoutTheMetric": "b987342b1e2d8b4adcc025800f9650a624cfc6ffd43c6aadb291978e21ad95dc",
+   "newSha256": "6ce72b8b153ef25b38cc20f4c97222e174ba8ba67a70f5e112ed8abb47ef0cd7",
+   "storedSha256": "b19b91e18aab24858fe4333ea69891b81afb24c14287ce682d99fefacb71db1d",
+   "stepDecisionsCompared": 10220,
+   "stepDecisionsIdentical": 10220,
+   "daySummaries": 146,
+   "trades": 105
+  },
+  "v3:a0.6-b0.6": {
+   "original": "FAIL",
+   "adjudicated": "PASS - APPROVED NON-SEMANTIC EXCEPTION",
+   "archivedDataErrorDates": [
+    "2026-04-01",
+    "2026-04-02"
+   ],
+   "archivedMetric": 2,
+   "currentMetric": 0,
+   "canonicalSha256WithoutTheMetric": "8a713a4a5008b70c0973309e5e977fc3d249a5f5bb30fc922ccd58b470faf876",
+   "newSha256": "ba3df92ebd3cab547d87d9bcd90801c7ab5e9392694e0e83950007f4d5378037",
+   "storedSha256": "e8da665d9fd8610f838971e25f3a4f974123783d10d4eb1b6d97ce3f0ce4b131",
+   "stepDecisionsCompared": 0,
+   "stepDecisionsIdentical": 0,
+   "daySummaries": 146,
+   "trades": 111
+  },
+  "v25:a0.6-b0.6": {
+   "original": "FAIL",
+   "adjudicated": "PASS - APPROVED NON-SEMANTIC EXCEPTION",
+   "archivedDataErrorDates": [
+    "2026-04-01",
+    "2026-04-02"
+   ],
+   "archivedMetric": 2,
+   "currentMetric": 0,
+   "canonicalSha256WithoutTheMetric": "c7f4567a8df1aac9c0cd43e09393e6a71e6a2f586618e6ee9cd0cd6f27602a51",
+   "newSha256": "7ade0f91793438feef828ab623ae3864ea09cb0569efaaf5bf4f6f59ed34e0e3",
+   "storedSha256": "ee90b10b75cd0517ff0d7e08c20cc9af41f36c9b77e26a56dbd06416caf5620b",
+   "stepDecisionsCompared": 0,
+   "stepDecisionsIdentical": 0,
+   "daySummaries": 146,
+   "trades": 105
+  },
+  "v3:a0.6-b1.0": {
+   "original": "FAIL",
+   "adjudicated": "PASS - APPROVED NON-SEMANTIC EXCEPTION",
+   "archivedDataErrorDates": [
+    "2026-04-01",
+    "2026-04-02"
+   ],
+   "archivedMetric": 2,
+   "currentMetric": 0,
+   "canonicalSha256WithoutTheMetric": "f1d4b123c6664ea1479a69899bf5eed46579215da0ceb3ca496f811b37014460",
+   "newSha256": "2dd91cd0f67017f5502a67d329a131947c1d1ee58d6f756e149f32aaca99e497",
+   "storedSha256": "6c394e385560a21c078b3e2f6f3c300d2709c0b0e9e36c5b5a430e1c7600965a",
+   "stepDecisionsCompared": 0,
+   "stepDecisionsIdentical": 0,
+   "daySummaries": 146,
+   "trades": 111
+  },
+  "v25:a0.6-b1.0": {
+   "original": "FAIL",
+   "adjudicated": "PASS - APPROVED NON-SEMANTIC EXCEPTION",
+   "archivedDataErrorDates": [
+    "2026-04-01",
+    "2026-04-02"
+   ],
+   "archivedMetric": 2,
+   "currentMetric": 0,
+   "canonicalSha256WithoutTheMetric": "efb1cedd186dfe42a98d57788b574ca3a644dac6ff92681e0a85cf16f9f80b76",
+   "newSha256": "b4190104739052a61d5622771fb4d2d29cb4c0f41b45c6895a2d88ccd869a793",
+   "storedSha256": "02aa282c91f4789b1eddd0681bf094c5fc2bbac40af2f6d767ccfb236e4b0c09",
+   "stepDecisionsCompared": 0,
+   "stepDecisionsIdentical": 0,
+   "daySummaries": 146,
+   "trades": 105
+  },
+  "v3:a1.0-b0.6": {
+   "original": "FAIL",
+   "adjudicated": "PASS - APPROVED NON-SEMANTIC EXCEPTION",
+   "archivedDataErrorDates": [
+    "2026-04-01",
+    "2026-04-02"
+   ],
+   "archivedMetric": 2,
+   "currentMetric": 0,
+   "canonicalSha256WithoutTheMetric": "50970e7859f01062dff9c57f78fb1b6bf3f4289523298e0156fa23467321f0bd",
+   "newSha256": "a273f3c7f3028212a4de0d15b07fab1e8cb83b8c0686085d94dcadc527d88331",
+   "storedSha256": "a06591edb34b7e68c2cfe8e9a461ade189de9603c944df33639ec5f1a5970916",
+   "stepDecisionsCompared": 0,
+   "stepDecisionsIdentical": 0,
+   "daySummaries": 146,
+   "trades": 111
+  },
+  "v25:a1.0-b0.6": {
+   "original": "FAIL",
+   "adjudicated": "PASS - APPROVED NON-SEMANTIC EXCEPTION",
+   "archivedDataErrorDates": [
+    "2026-04-01",
+    "2026-04-02"
+   ],
+   "archivedMetric": 2,
+   "currentMetric": 0,
+   "canonicalSha256WithoutTheMetric": "7442f6f8c845519e9564d9c99bdbf574cad303ba67f1328d5030baf0591618fd",
+   "newSha256": "21b4575f0830938d8a67ec56bd20bbf7ff5545b1d0d69cc04b8774885f27fcf1",
+   "storedSha256": "20784272d62a4a3568ebac3d6e8df668b8d2fc9c7b4c43e4a5dea22e3df0f07c",
+   "stepDecisionsCompared": 0,
+   "stepDecisionsIdentical": 0,
+   "daySummaries": 146,
+   "trades": 105
+  }
+ }
+}

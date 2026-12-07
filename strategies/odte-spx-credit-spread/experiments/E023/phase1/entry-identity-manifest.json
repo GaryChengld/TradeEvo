@@ -1,0 +1,7150 @@
+{
+ "format": "e023-entry-identity/1",
+ "identityFields": [
+  "date",
+  "time",
+  "side",
+  "shortStrike",
+  "longStrike"
+ ],
+ "decisionFields": [
+  "callScore",
+  "putScore",
+  "ruleResults",
+  "quality",
+  "facts",
+  "belowMinCredit"
+ ],
+ "versions": {
+  "v26": {
+   "sourceSha256": "62049ba7392ec3f0368e61b9f0405a8b652f36ce50a6544a316d1e646ee1cf8c",
+   "configSha256": "c72ecf912597f9ae9591f5b08009889624aeb41ba5658a2c7c0c06e9f8b643c6",
+   "entries": [
+    {
+     "date": "2026-04-15",
+     "time": "10:05",
+     "side": "CALL",
+     "shortStrike": 7015.0,
+     "longStrike": 7025.0,
+     "modelPrice": 1.191274178722324,
+     "baseEntryCredit": 1.141274178722324,
+     "decisionSha256": "ea239cfc39e9c8a0fcff20664565dfc080aa6a345ba2b9aff195b1708d043a53",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.141274178722324,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6647645072333943,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6647645072333943,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.141274178722324,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-04-20",
+     "time": "10:20",
+     "side": "CALL",
+     "shortStrike": 7160.0,
+     "longStrike": 7170.0,
+     "modelPrice": 1.1253347695067077,
+     "baseEntryCredit": 1.0753347695067077,
+     "decisionSha256": "60bf69103f426bc82e6d5f8d67d744adf715d3607681994a63373c5fbd151efb",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0753347695067077,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6252008617040246,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6252008617040246,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0753347695067077,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-04-22",
+     "time": "10:30",
+     "side": "PUT",
+     "shortStrike": 7085.0,
+     "longStrike": 7075.0,
+     "modelPrice": 1.1888977896047663,
+     "baseEntryCredit": 1.1388977896047663,
+     "decisionSha256": "c172c5f617f40567c04d0b549f7870aa09c10b54f7535df92d85761c2cb97ce5",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1388977896047663,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6633386737628597,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6633386737628597,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1388977896047663,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-04-23",
+     "time": "14:10",
+     "side": "CALL",
+     "shortStrike": 7120.0,
+     "longStrike": 7130.0,
+     "modelPrice": 1.1730996386196466,
+     "baseEntryCredit": 1.1230996386196466,
+     "decisionSha256": "48f177559ab145dddac368f050aece5310a60983fda300689c14c2db7600e90a",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1230996386196466,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.653859783171788,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.653859783171788,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1230996386196466,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-04-27",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7115.0,
+     "longStrike": 7105.0,
+     "modelPrice": 1.1011231073235876,
+     "baseEntryCredit": 1.0511231073235876,
+     "decisionSha256": "48a357c432a7a68c84151e6f46aed4d4c48e24442c96e715b29b759c7002a384",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0511231073235876,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6106738643941525,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6106738643941525,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0511231073235876,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-04-29",
+     "time": "11:15",
+     "side": "CALL",
+     "shortStrike": 7160.0,
+     "longStrike": 7170.0,
+     "modelPrice": 1.1731931038141283,
+     "baseEntryCredit": 1.1231931038141283,
+     "decisionSha256": "7d5e085619cf995c21b51fdc194799738d4cf5422171d449e9d5854fd3614e52",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1231931038141283,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.653915862288477,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.653915862288477,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1231931038141283,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-05-01",
+     "time": "10:20",
+     "side": "PUT",
+     "shortStrike": 7235.0,
+     "longStrike": 7225.0,
+     "modelPrice": 1.2410873805720257,
+     "baseEntryCredit": 1.1910873805720257,
+     "decisionSha256": "09792a19957429e6615127465408c427b9835ba9893e041b643838495d658b9b",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1910873805720257,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6946524283432154,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6946524283432154,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1910873805720257,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-05-04",
+     "time": "11:40",
+     "side": "CALL",
+     "shortStrike": 7235.0,
+     "longStrike": 7245.0,
+     "modelPrice": 1.196318417756288,
+     "baseEntryCredit": 1.146318417756288,
+     "decisionSha256": "501e7899d0c7103d6df5150a8c16bf5b9f17802d745e8430226d25d2d7d55a96",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.146318417756288,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6677910506537728,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6677910506537728,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.146318417756288,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-05-06",
+     "time": "12:55",
+     "side": "CALL",
+     "shortStrike": 7355.0,
+     "longStrike": 7365.0,
+     "modelPrice": 1.189584152643647,
+     "baseEntryCredit": 1.139584152643647,
+     "decisionSha256": "b915fd1bdc0ae915a30ff525d7dcda0519303c20e0883d3e02e2568ae3470bda",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.139584152643647,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6637504915861882,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6637504915861882,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.139584152643647,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-05-07",
+     "time": "12:55",
+     "side": "CALL",
+     "shortStrike": 7370.0,
+     "longStrike": 7380.0,
+     "modelPrice": 1.1951993568768557,
+     "baseEntryCredit": 1.1451993568768557,
+     "decisionSha256": "9e70aa0a4288aa1bedac7eea3ab71c8716612eedd27b424c4e394c4a8cd87d1c",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1451993568768557,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6671196141261134,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6671196141261134,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1451993568768557,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-05-13",
+     "time": "10:35",
+     "side": "CALL",
+     "shortStrike": 7450.0,
+     "longStrike": 7460.0,
+     "modelPrice": 1.0948242800010348,
+     "baseEntryCredit": 1.0448242800010348,
+     "decisionSha256": "fca3b8438ca3281c32a0131573697009f57255cc2fd16702283c2169d217b7a9",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0448242800010348,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6068945680006208,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6068945680006208,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0448242800010348,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-05-14",
+     "time": "10:00",
+     "side": "CALL",
+     "shortStrike": 7510.0,
+     "longStrike": 7520.0,
+     "modelPrice": 1.0884912407985894,
+     "baseEntryCredit": 1.0384912407985893,
+     "decisionSha256": "44e2103a40ed4adaad47e216fcc3fed1501ba8e258ebcc137d810a9fbadc89b8",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0384912407985893,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6030947444791536,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6030947444791536,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0384912407985893,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-05-18",
+     "time": "12:25",
+     "side": "PUT",
+     "shortStrike": 7355.0,
+     "longStrike": 7345.0,
+     "modelPrice": 1.1741293318146973,
+     "baseEntryCredit": 1.1241293318146972,
+     "decisionSha256": "1cfed309e522e2dc110fac54a7f4bc6f07be0820b73dc1e86e858207935e57b3",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1241293318146972,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6544775990888183,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6544775990888183,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1241293318146972,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-05-19",
+     "time": "10:20",
+     "side": "CALL",
+     "shortStrike": 7385.0,
+     "longStrike": 7395.0,
+     "modelPrice": 1.141865400314373,
+     "baseEntryCredit": 1.0918654003143728,
+     "decisionSha256": "aa86bc5160f990392ae5716698ca115ae3014bbcdc693216e0d0939786ed6947",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0918654003143728,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6351192401886236,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6351192401886236,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0918654003143728,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-05-20",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7335.0,
+     "longStrike": 7325.0,
+     "modelPrice": 1.098644460111359,
+     "baseEntryCredit": 1.048644460111359,
+     "decisionSha256": "85198888c7899c15eea4245fab37eaa1af520b0616644708fd5752e8b33bd28f",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.048644460111359,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6091866760668153,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6091866760668153,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.048644460111359,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-05-21",
+     "time": "14:20",
+     "side": "CALL",
+     "shortStrike": 7465.0,
+     "longStrike": 7475.0,
+     "modelPrice": 1.0686951194140306,
+     "baseEntryCredit": 1.0186951194140306,
+     "decisionSha256": "6f952258b654689e5df14d610b83e01327881593f42a2bac5d2ee6cb9a71bf84",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0186951194140306,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.5912170716484183,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.5912170716484183,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0186951194140306,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-05-22",
+     "time": "10:10",
+     "side": "CALL",
+     "shortStrike": 7515.0,
+     "longStrike": 7525.0,
+     "modelPrice": 1.233478331057313,
+     "baseEntryCredit": 1.183478331057313,
+     "decisionSha256": "8b9483d607bad47d1ba6c9caf8a68e7897c0832250b76e252db9902fb02142bb",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.183478331057313,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6900869986343877,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6900869986343877,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.183478331057313,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-05-26",
+     "time": "11:15",
+     "side": "CALL",
+     "shortStrike": 7555.0,
+     "longStrike": 7565.0,
+     "modelPrice": 1.1917398843069122,
+     "baseEntryCredit": 1.1417398843069122,
+     "decisionSha256": "c1648b606ffa49985855f81dda5374e7fae4ec4b740693dfc0d1c72cdc51fb86",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1417398843069122,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6650439305841472,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6650439305841472,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1417398843069122,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-05-28",
+     "time": "10:05",
+     "side": "PUT",
+     "shortStrike": 7485.0,
+     "longStrike": 7475.0,
+     "modelPrice": 1.2000231453910146,
+     "baseEntryCredit": 1.1500231453910146,
+     "decisionSha256": "3020edad105475e68257ac7d4612ef1f710e9006dd8a6d88266bd4faaad71bf5",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1500231453910146,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6700138872346088,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6700138872346088,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1500231453910146,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-06-01",
+     "time": "10:30",
+     "side": "CALL",
+     "shortStrike": 7610.0,
+     "longStrike": 7620.0,
+     "modelPrice": 1.1016969257943856,
+     "baseEntryCredit": 1.0516969257943856,
+     "decisionSha256": "0f1485e8a0f82c2ec2773c2f83c7032217b46432eedb6052a7c9b285b2d27669",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0516969257943856,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6110181554766313,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6110181554766313,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0516969257943856,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-06-02",
+     "time": "14:00",
+     "side": "CALL",
+     "shortStrike": 7620.0,
+     "longStrike": 7630.0,
+     "modelPrice": 1.1493638939554103,
+     "baseEntryCredit": 1.0993638939554102,
+     "decisionSha256": "f22bdfab7196578b864f033ab14bb179e18fb6ac2491cc7cc0b7f491f1bef2da",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0993638939554102,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.639618336373246,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.639618336373246,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0993638939554102,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-06-03",
+     "time": "10:00",
+     "side": "CALL",
+     "shortStrike": 7610.0,
+     "longStrike": 7620.0,
+     "modelPrice": 1.2263107945517504,
+     "baseEntryCredit": 1.1763107945517504,
+     "decisionSha256": "36ca91efe1a66b33e73b319b2f46713b9d8f276374034199805d9123647719c8",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1763107945517504,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6857864767310502,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6857864767310502,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1763107945517504,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-06-05",
+     "time": "10:00",
+     "side": "CALL",
+     "shortStrike": 7535.0,
+     "longStrike": 7545.0,
+     "modelPrice": 1.1582194499586649,
+     "baseEntryCredit": 1.1082194499586648,
+     "decisionSha256": "9d1f8737a7aa810944e6f822b4b577febdf5b266cd8ab7462030e288e07dce9f",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1082194499586648,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6449316699751989,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6449316699751989,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1082194499586648,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-06-09",
+     "time": "11:15",
+     "side": "PUT",
+     "shortStrike": 7345.0,
+     "longStrike": 7335.0,
+     "modelPrice": 1.0789229497607948,
+     "baseEntryCredit": 1.0289229497607948,
+     "decisionSha256": "234d21af91bf5ae202aebd7851f58ac94cfafba38dc0f2227cf455629a301631",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0289229497607948,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.5973537698564768,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.5973537698564768,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0289229497607948,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-06-10",
+     "time": "11:00",
+     "side": "PUT",
+     "shortStrike": 7290.0,
+     "longStrike": 7280.0,
+     "modelPrice": 1.2015571585014868,
+     "baseEntryCredit": 1.1515571585014868,
+     "decisionSha256": "d0d8f5dd8927bb8ef168c3992e0e3f4e5ec8cd58c77426795b247e6b6dd22f66",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1515571585014868,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.670934295100892,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.670934295100892,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1515571585014868,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-06-15",
+     "time": "10:05",
+     "side": "PUT",
+     "shortStrike": 7510.0,
+     "longStrike": 7500.0,
+     "modelPrice": 1.1152284796760341,
+     "baseEntryCredit": 1.065228479676034,
+     "decisionSha256": "d575a3034c5c77a88552c10df23e245c720d56f84550cd3ecc11cb2af42be158",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.065228479676034,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6191370878056204,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6191370878056204,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.065228479676034,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-06-16",
+     "time": "10:10",
+     "side": "PUT",
+     "shortStrike": 7525.0,
+     "longStrike": 7515.0,
+     "modelPrice": 1.1227585505225761,
+     "baseEntryCredit": 1.072758550522576,
+     "decisionSha256": "1f8dcdd1bfc73fef072f10e5cb500d3d7030709c0bf93034d9585d55144f562e",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.072758550522576,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6236551303135456,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6236551303135456,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.072758550522576,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-06-17",
+     "time": "14:15",
+     "side": "CALL",
+     "shortStrike": 7490.0,
+     "longStrike": 7500.0,
+     "modelPrice": 1.2186022609908491,
+     "baseEntryCredit": 1.168602260990849,
+     "decisionSha256": "0c212269737cff121e5ba812be6ff5684119f59a5f9d951cebaa4c8e14fd822c",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.168602260990849,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6811613565945094,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6811613565945094,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.168602260990849,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-06-22",
+     "time": "10:20",
+     "side": "CALL",
+     "shortStrike": 7550.0,
+     "longStrike": 7560.0,
+     "modelPrice": 1.1031170832234238,
+     "baseEntryCredit": 1.0531170832234238,
+     "decisionSha256": "585ca761bd711ddbaa9eaeaf81f92accc640d3493c45e26119f5b0ed9e9674c4",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0531170832234238,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6118702499340543,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6118702499340543,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0531170832234238,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-06-23",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7345.0,
+     "longStrike": 7335.0,
+     "modelPrice": 1.1268209289924016,
+     "baseEntryCredit": 1.0768209289924016,
+     "decisionSha256": "9e5508a9f200b422f4c006685a1eddcdca2626cb689e2e826b3f90963927ae16",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0768209289924016,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6260925573954409,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6260925573954409,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0768209289924016,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-06-26",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7280.0,
+     "longStrike": 7270.0,
+     "modelPrice": 1.1829115198888758,
+     "baseEntryCredit": 1.1329115198888757,
+     "decisionSha256": "f8766810b629483729af6e0b997e18560ededba47219c9fc64fd8ba415c8579a",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1329115198888757,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6597469119333254,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6597469119333254,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1329115198888757,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-06-29",
+     "time": "10:35",
+     "side": "CALL",
+     "shortStrike": 7450.0,
+     "longStrike": 7460.0,
+     "modelPrice": 1.168337111098026,
+     "baseEntryCredit": 1.118337111098026,
+     "decisionSha256": "d86dfada6225267a91821d2ab6283161f519540a0b521408186c6eb99104c996",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.118337111098026,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6510022666588156,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6510022666588156,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.118337111098026,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-06-30",
+     "time": "12:40",
+     "side": "CALL",
+     "shortStrike": 7515.0,
+     "longStrike": 7525.0,
+     "modelPrice": 1.1778456251107627,
+     "baseEntryCredit": 1.1278456251107627,
+     "decisionSha256": "591f540dbb3550f23918c54de9c9cb223a750dbb85b6fc79c99b34c813e8db81",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1278456251107627,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6567073750664576,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6567073750664576,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1278456251107627,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-07-01",
+     "time": "10:05",
+     "side": "PUT",
+     "shortStrike": 7445.0,
+     "longStrike": 7435.0,
+     "modelPrice": 1.2409546589975662,
+     "baseEntryCredit": 1.1909546589975661,
+     "decisionSha256": "05015fb87f0ec7e568466a068af08e6040e09812679c7e9ed556affa1849e38b",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1909546589975661,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6945727953985397,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6945727953985397,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1909546589975661,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-07-02",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7500.0,
+     "longStrike": 7490.0,
+     "modelPrice": 1.2318464186488427,
+     "baseEntryCredit": 1.1818464186488427,
+     "decisionSha256": "b9e877a5bc98516c2dc358312fccfded9963dbc07f41c9cb3afac22fd0683d18",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1818464186488427,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6891078511893055,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6891078511893055,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1818464186488427,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-07-06",
+     "time": "14:05",
+     "side": "PUT",
+     "shortStrike": 7520.0,
+     "longStrike": 7510.0,
+     "modelPrice": 1.224715360897335,
+     "baseEntryCredit": 1.1747153608973349,
+     "decisionSha256": "30770ed3fbbc437e1d6d35578aea13208f00eeee88ccee882866ad3b0ba2159c",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1747153608973349,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6848292165384009,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6848292165384009,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1747153608973349,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-07-08",
+     "time": "10:30",
+     "side": "CALL",
+     "shortStrike": 7495.0,
+     "longStrike": 7505.0,
+     "modelPrice": 1.2268131561038444,
+     "baseEntryCredit": 1.1768131561038444,
+     "decisionSha256": "89ab516f13c7594885da816a116b3e61258301c31ce3e689dc613f60a6147ea3",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1768131561038444,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6860878936623066,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6860878936623066,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1768131561038444,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-07-09",
+     "time": "10:30",
+     "side": "PUT",
+     "shortStrike": 7470.0,
+     "longStrike": 7460.0,
+     "modelPrice": 1.119166170232802,
+     "baseEntryCredit": 1.069166170232802,
+     "decisionSha256": "9d67bf4345d7a417e33916e13fae1f25904696c8e69f06ff7aaeb33ba5a5f7e0",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.069166170232802,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6214997021396811,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6214997021396811,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.069166170232802,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-07-13",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7525.0,
+     "longStrike": 7515.0,
+     "modelPrice": 1.1758866893642335,
+     "baseEntryCredit": 1.1258866893642334,
+     "decisionSha256": "fbd134bc4a0beeebe1f5b6d4c023ae9d50fa1ce0ccb681477d77ec7b6a7e1ee0",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1258866893642334,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.65553201361854,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.65553201361854,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1258866893642334,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-07-15",
+     "time": "10:00",
+     "side": "CALL",
+     "shortStrike": 7605.0,
+     "longStrike": 7615.0,
+     "modelPrice": 1.2290487597641686,
+     "baseEntryCredit": 1.1790487597641686,
+     "decisionSha256": "f533714b0ca3e3d20dcee7212d4cbdc07eeb0e43230630e6ee1f7ce694fb971d",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1790487597641686,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6874292558585011,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6874292558585011,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1790487597641686,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-07-16",
+     "time": "10:30",
+     "side": "PUT",
+     "shortStrike": 7535.0,
+     "longStrike": 7525.0,
+     "modelPrice": 1.111001940959568,
+     "baseEntryCredit": 1.061001940959568,
+     "decisionSha256": "66d44580158c3f67094cc7f5e8ebfe3b56574985f2c2b018959b6b62d656794d",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.061001940959568,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6166011645757407,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6166011645757407,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.061001940959568,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-07-20",
+     "time": "11:00",
+     "side": "CALL",
+     "shortStrike": 7505.0,
+     "longStrike": 7515.0,
+     "modelPrice": 1.1579599628485084,
+     "baseEntryCredit": 1.1079599628485084,
+     "decisionSha256": "81402cec704d2ca57b3395f890e720862c132e9a3fe7df6ebd0b2b9fdfeb79fc",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1079599628485084,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.644775977709105,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.644775977709105,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1079599628485084,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-07-23",
+     "time": "12:30",
+     "side": "PUT",
+     "shortStrike": 7385.0,
+     "longStrike": 7375.0,
+     "modelPrice": 1.183269346394468,
+     "baseEntryCredit": 1.1332693463944679,
+     "decisionSha256": "552842874d20834b184e435dcd316679bca7b8c1593c379cbf14485919a129ad",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1332693463944679,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6599616078366807,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6599616078366807,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1332693463944679,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-07-28",
+     "time": "11:00",
+     "side": "PUT",
+     "shortStrike": 7370.0,
+     "longStrike": 7360.0,
+     "modelPrice": 1.2030155063363281,
+     "baseEntryCredit": 1.153015506336328,
+     "decisionSha256": "4ed26b468061a5b7834d7539c5644874730a82a7837459ab63a359cd9b54a693",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.153015506336328,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6718093038017968,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6718093038017968,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.153015506336328,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-07-29",
+     "time": "13:05",
+     "side": "PUT",
+     "shortStrike": 7350.0,
+     "longStrike": 7340.0,
+     "modelPrice": 1.1571592029679323,
+     "baseEntryCredit": 1.1071592029679322,
+     "decisionSha256": "b3989e274fd3be82846fc747274fd9e9bea173a45637fa70c2329ab98f808a7a",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1071592029679322,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6442955217807593,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6442955217807593,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1071592029679322,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-08-03",
+     "time": "10:30",
+     "side": "PUT",
+     "shortStrike": 7535.0,
+     "longStrike": 7525.0,
+     "modelPrice": 1.1150023453201356,
+     "baseEntryCredit": 1.0650023453201356,
+     "decisionSha256": "4e38fb60eae31ba440bafc04cd3bcba8fd44c866b3a722c539d909e9de8f0e43",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0650023453201356,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6190014071920813,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6190014071920813,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0650023453201356,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-08-04",
+     "time": "14:15",
+     "side": "CALL",
+     "shortStrike": 7760.0,
+     "longStrike": 7770.0,
+     "modelPrice": 1.2178460474166286,
+     "baseEntryCredit": 1.1678460474166286,
+     "decisionSha256": "0013382f068338d0126e6269fb8d7886c80dc0571d64a9588006ec8a95b6831c",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1678460474166286,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6807076284499771,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6807076284499771,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1678460474166286,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-08-05",
+     "time": "10:20",
+     "side": "CALL",
+     "shortStrike": 7820.0,
+     "longStrike": 7830.0,
+     "modelPrice": 1.2259343708742563,
+     "baseEntryCredit": 1.1759343708742562,
+     "decisionSha256": "1b3bf1548999f8506000852fbe96b8867a5594fda30209af63aab7197f33495d",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1759343708742562,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6855606225245537,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6855606225245537,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1759343708742562,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-08-07",
+     "time": "10:25",
+     "side": "PUT",
+     "shortStrike": 7710.0,
+     "longStrike": 7700.0,
+     "modelPrice": 1.0879594296217192,
+     "baseEntryCredit": 1.0379594296217192,
+     "decisionSha256": "365f98c288627504dced173a6a5954be38992fb55078cb4cb741cc226d62d9d8",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0379594296217192,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6027756577730314,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6027756577730314,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0379594296217192,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-08-11",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7725.0,
+     "longStrike": 7715.0,
+     "modelPrice": 1.2494116617576765,
+     "baseEntryCredit": 1.1994116617576764,
+     "decisionSha256": "9b8b4414319e5f79f515ae5b5dbe766be6fb5e34918da17b6790f196bae92448",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1994116617576764,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6996469970546059,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6996469970546059,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1994116617576764,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-08-13",
+     "time": "10:50",
+     "side": "CALL",
+     "shortStrike": 7830.0,
+     "longStrike": 7840.0,
+     "modelPrice": 1.114429379055764,
+     "baseEntryCredit": 1.064429379055764,
+     "decisionSha256": "1bec66359a2eb7b56df67dd447deab41aab3ee8ccbd5ce9f4e574362019764eb",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.064429379055764,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6186576274334583,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6186576274334583,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.064429379055764,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-08-17",
+     "time": "12:30",
+     "side": "CALL",
+     "shortStrike": 7795.0,
+     "longStrike": 7805.0,
+     "modelPrice": 1.2195230417753464,
+     "baseEntryCredit": 1.1695230417753464,
+     "decisionSha256": "24d9027aece2a31f024ea02d23f6bdd23e040bccc210a7c9ef54358fb3f558dd",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1695230417753464,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6817138250652078,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6817138250652078,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1695230417753464,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-08-18",
+     "time": "10:20",
+     "side": "PUT",
+     "shortStrike": 7670.0,
+     "longStrike": 7660.0,
+     "modelPrice": 1.120241063872868,
+     "baseEntryCredit": 1.0702410638728679,
+     "decisionSha256": "d25daabafc6b1d1cdc4dfbe4e442c1648262305686d3bcf4438444d6901b8053",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0702410638728679,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6221446383237207,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6221446383237207,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0702410638728679,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-08-24",
+     "time": "10:20",
+     "side": "CALL",
+     "shortStrike": 7680.0,
+     "longStrike": 7690.0,
+     "modelPrice": 1.1993258764615575,
+     "baseEntryCredit": 1.1493258764615575,
+     "decisionSha256": "1e3928cff3e14677b8bb6d110b5695b37f2b90c199f07ee397a251df4c9a68c8",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1493258764615575,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6695955258769345,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6695955258769345,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1493258764615575,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-08-25",
+     "time": "10:05",
+     "side": "CALL",
+     "shortStrike": 7710.0,
+     "longStrike": 7720.0,
+     "modelPrice": 1.050426514210585,
+     "baseEntryCredit": 1.000426514210585,
+     "decisionSha256": "52acff7935b09f67e5f85696c00454e1aca6ddcc2931c44f252666f3be6b8167",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.000426514210585,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.580255908526351,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.580255908526351,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.000426514210585,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-08-26",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7650.0,
+     "longStrike": 7640.0,
+     "modelPrice": 1.1169344966448307,
+     "baseEntryCredit": 1.0669344966448306,
+     "decisionSha256": "df453572edb5eef37f57db35b4962878c63ae73c624ff3f0cb1d32e386bae9bc",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0669344966448306,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6201606979868983,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6201606979868983,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0669344966448306,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-08-28",
+     "time": "10:00",
+     "side": "CALL",
+     "shortStrike": 7770.0,
+     "longStrike": 7780.0,
+     "modelPrice": 1.150852966767161,
+     "baseEntryCredit": 1.100852966767161,
+     "decisionSha256": "59e4edc39bed93c9fb4dd62fa4e4a2c4e40e7233d776fe10b49f3a258777358b",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.100852966767161,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6405117800602965,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6405117800602965,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.100852966767161,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-08-31",
+     "time": "10:00",
+     "side": "CALL",
+     "shortStrike": 7715.0,
+     "longStrike": 7725.0,
+     "modelPrice": 1.1115734841929452,
+     "baseEntryCredit": 1.0615734841929452,
+     "decisionSha256": "8ae2b7ae5bd86af95829526b3d8772ed3c16ca75b8c4cf26360d1619624eda48",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0615734841929452,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.616944090515767,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.616944090515767,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0615734841929452,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-01",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7600.0,
+     "longStrike": 7590.0,
+     "modelPrice": 1.18386224017911,
+     "baseEntryCredit": 1.1338622401791099,
+     "decisionSha256": "7477c26d13753bc953577aa024c6f151db63bd2469412871aa9f301c926737aa",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1338622401791099,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6603173441074659,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6603173441074659,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1338622401791099,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-03",
+     "time": "10:00",
+     "side": "CALL",
+     "shortStrike": 7745.0,
+     "longStrike": 7755.0,
+     "modelPrice": 1.1630186107802274,
+     "baseEntryCredit": 1.1130186107802273,
+     "decisionSha256": "0b81b667207c128c3442c677c5e5f829e8114f5173bee340132e11ac40f78ff8",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1130186107802273,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6478111664681364,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6478111664681364,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1130186107802273,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-04",
+     "time": "10:20",
+     "side": "CALL",
+     "shortStrike": 7755.0,
+     "longStrike": 7765.0,
+     "modelPrice": 1.188453414372816,
+     "baseEntryCredit": 1.138453414372816,
+     "decisionSha256": "fce9aee0889f4d2749e566c6a4b37f7445b05a0b1e47c4377934bd801734c24c",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.138453414372816,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6630720486236895,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6630720486236895,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.138453414372816,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-08",
+     "time": "10:10",
+     "side": "CALL",
+     "shortStrike": 7715.0,
+     "longStrike": 7725.0,
+     "modelPrice": 1.133168029654371,
+     "baseEntryCredit": 1.0831680296543709,
+     "decisionSha256": "f973674f8dcdca916ebe5d61ec5f0f6e11e45b8b9c07e0c546e113b90fb3b0a4",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0831680296543709,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6299008177926225,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6299008177926225,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0831680296543709,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-09",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7620.0,
+     "longStrike": 7610.0,
+     "modelPrice": 1.2171950685924458,
+     "baseEntryCredit": 1.1671950685924457,
+     "decisionSha256": "7ff80e9c949dbb6e274412d048c8d2c6ef2096b776d4d06b8938e16a3852d580",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1671950685924457,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6803170411554674,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6803170411554674,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1671950685924457,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-10",
+     "time": "10:40",
+     "side": "PUT",
+     "shortStrike": 7570.0,
+     "longStrike": 7560.0,
+     "modelPrice": 1.2478386097833436,
+     "baseEntryCredit": 1.1978386097833436,
+     "decisionSha256": "196014856624dec49316e522c1be781977cdd86fddbd4a8739ffc1d9f5538845",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1978386097833436,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6987031658700061,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6987031658700061,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1978386097833436,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-16",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7575.0,
+     "longStrike": 7565.0,
+     "modelPrice": 1.209719729566359,
+     "baseEntryCredit": 1.159719729566359,
+     "decisionSha256": "631b33cab416374c32015b12bac671bc862c3032e715506e28490587856f7097",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.159719729566359,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6758318377398154,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6758318377398154,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.159719729566359,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-17",
+     "time": "10:00",
+     "side": "CALL",
+     "shortStrike": 7660.0,
+     "longStrike": 7670.0,
+     "modelPrice": 1.0908912305966396,
+     "baseEntryCredit": 1.0408912305966396,
+     "decisionSha256": "593f2c116b82c831205fd7b29480855b215f44e92fbea2b9f4669745b76c24fb",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0408912305966396,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6045347383579837,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6045347383579837,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0408912305966396,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-21",
+     "time": "10:25",
+     "side": "PUT",
+     "shortStrike": 7690.0,
+     "longStrike": 7680.0,
+     "modelPrice": 1.2405683893899777,
+     "baseEntryCredit": 1.1905683893899777,
+     "decisionSha256": "8539bd8ee52e5ed308d2adc01f0c966b53cb2a8ebf9159efaf9093fd16172831",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1905683893899777,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6943410336339866,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6943410336339866,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1905683893899777,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-22",
+     "time": "10:05",
+     "side": "CALL",
+     "shortStrike": 7805.0,
+     "longStrike": 7815.0,
+     "modelPrice": 1.1281421679664163,
+     "baseEntryCredit": 1.0781421679664163,
+     "decisionSha256": "6469c4e9e6dc1795a88222dd65a648a7a8e644f11d1323d219c48cbf39846029",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0781421679664163,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6268853007798497,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6268853007798497,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0781421679664163,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-23",
+     "time": "10:10",
+     "side": "CALL",
+     "shortStrike": 7760.0,
+     "longStrike": 7770.0,
+     "modelPrice": 1.2305180153402944,
+     "baseEntryCredit": 1.1805180153402943,
+     "decisionSha256": "1a7201ec98315908eca3539ff35e1ff3aca3217b8f193517b904ec65bd3f6676",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1805180153402943,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6883108092041765,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6883108092041765,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1805180153402943,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-24",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7645.0,
+     "longStrike": 7635.0,
+     "modelPrice": 1.0668532581080399,
+     "baseEntryCredit": 1.0168532581080398,
+     "decisionSha256": "7ad28b942cbcbe1e5ec8a8f149c89de7be9d1cf0e5b01f10ebbf8e1a2575a700",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0168532581080398,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.5901119548648238,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.5901119548648238,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0168532581080398,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-25",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7690.0,
+     "longStrike": 7680.0,
+     "modelPrice": 1.0670914020197415,
+     "baseEntryCredit": 1.0170914020197415,
+     "decisionSha256": "aa6c4273ab675d4e71f1919b4da8c74d922af6c5bc9747006f9dc2988634eb4d",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0170914020197415,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.5902548412118448,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.5902548412118448,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0170914020197415,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-28",
+     "time": "10:55",
+     "side": "CALL",
+     "shortStrike": 7700.0,
+     "longStrike": 7710.0,
+     "modelPrice": 1.208896609815497,
+     "baseEntryCredit": 1.158896609815497,
+     "decisionSha256": "a30b8a60ddd91fb413d476e29653671b5ab6f0c73037c314d5042de3ced6a9f2",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.158896609815497,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6753379658892981,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6753379658892981,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.158896609815497,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-29",
+     "time": "11:00",
+     "side": "CALL",
+     "shortStrike": 7710.0,
+     "longStrike": 7720.0,
+     "modelPrice": 1.1609446789292406,
+     "baseEntryCredit": 1.1109446789292405,
+     "decisionSha256": "72331446e726242ac2832e99838e9a4684dbf6cf35d8c6398457faeec413a954",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1109446789292405,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6465668073575442,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6465668073575442,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1109446789292405,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-01",
+     "time": "12:30",
+     "side": "PUT",
+     "shortStrike": 7615.0,
+     "longStrike": 7605.0,
+     "modelPrice": 1.144120948846762,
+     "baseEntryCredit": 1.094120948846762,
+     "decisionSha256": "f06bc9ecf0b6b2386bfec4f53eb0e040987c003d38805443b9d0ec8d95bd56b4",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.094120948846762,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6364725693080572,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6364725693080572,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.094120948846762,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-05",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7700.0,
+     "longStrike": 7690.0,
+     "modelPrice": 1.2053570424537838,
+     "baseEntryCredit": 1.1553570424537838,
+     "decisionSha256": "15b59d70f1663a0fcf498263d49ad9805feb9a4e41ff1097ceea7b1f74f87f9e",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1553570424537838,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6732142254722703,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6732142254722703,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1553570424537838,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-06",
+     "time": "10:30",
+     "side": "CALL",
+     "shortStrike": 7850.0,
+     "longStrike": 7860.0,
+     "modelPrice": 1.1722614993125262,
+     "baseEntryCredit": 1.1222614993125262,
+     "decisionSha256": "7d4a110926845106d2a637b2d2d6034baf7c732cf35f930f4c636a8e37d41d5f",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1222614993125262,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6533568995875156,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6533568995875156,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1222614993125262,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-07",
+     "time": "10:05",
+     "side": "CALL",
+     "shortStrike": 7810.0,
+     "longStrike": 7820.0,
+     "modelPrice": 1.1178601488124968,
+     "baseEntryCredit": 1.0678601488124968,
+     "decisionSha256": "479d33a5bdaef658eb2d9b615ebb3b753a6cc0fdb4724664150d00516ca82532",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0678601488124968,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.620716089287498,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.620716089287498,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0678601488124968,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-08",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7745.0,
+     "longStrike": 7735.0,
+     "modelPrice": 1.186742894548388,
+     "baseEntryCredit": 1.136742894548388,
+     "decisionSha256": "f0b5b6281eb923718817fa80b76a3aacf6c5fdf17e4811f4a31224fd62d8dc8e",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.136742894548388,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6620457367290328,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6620457367290328,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.136742894548388,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-09",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7750.0,
+     "longStrike": 7740.0,
+     "modelPrice": 1.1343390003670493,
+     "baseEntryCredit": 1.0843390003670492,
+     "decisionSha256": "9565fdc2c4c0cbbf50ab80b8163c88e407df10640ee649d84a0e354de2013fd6",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0843390003670492,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6306034002202295,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6306034002202295,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0843390003670492,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-12",
+     "time": "10:00",
+     "side": "CALL",
+     "shortStrike": 7850.0,
+     "longStrike": 7860.0,
+     "modelPrice": 1.089876679746908,
+     "baseEntryCredit": 1.039876679746908,
+     "decisionSha256": "5a3708c8699b1507963456082b8c791a852b0b1b5ff9fffa3b8c22276c943aa6",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.039876679746908,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6039260078481447,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6039260078481447,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.039876679746908,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-13",
+     "time": "10:15",
+     "side": "CALL",
+     "shortStrike": 7835.0,
+     "longStrike": 7845.0,
+     "modelPrice": 1.1584110170342683,
+     "baseEntryCredit": 1.1084110170342683,
+     "decisionSha256": "31a82ae84fcd3ed9181a9615bd8b1a86eb9aa07b0caf9bad7373e22e73ac8dc3",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1084110170342683,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6450466102205609,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6450466102205609,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1084110170342683,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-14",
+     "time": "10:15",
+     "side": "CALL",
+     "shortStrike": 7790.0,
+     "longStrike": 7800.0,
+     "modelPrice": 1.170957184525605,
+     "baseEntryCredit": 1.120957184525605,
+     "decisionSha256": "2e8184f36c416bc35e03db0c0b937896607fdfa473db1e8fa7aab246bb1b13df",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.120957184525605,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.652574310715363,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.652574310715363,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.120957184525605,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-15",
+     "time": "10:05",
+     "side": "PUT",
+     "shortStrike": 7650.0,
+     "longStrike": 7640.0,
+     "modelPrice": 1.11288977457491,
+     "baseEntryCredit": 1.06288977457491,
+     "decisionSha256": "8a4a7517a46ad32c1fee6463409b96ab6be4a556c765a5f782f886acaa7915a0",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.06288977457491,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.617733864744946,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.617733864744946,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.06288977457491,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-16",
+     "time": "10:05",
+     "side": "CALL",
+     "shortStrike": 7775.0,
+     "longStrike": 7785.0,
+     "modelPrice": 1.2303422484436624,
+     "baseEntryCredit": 1.1803422484436623,
+     "decisionSha256": "d16c08b7af3aae55b5d02421531f17d47a04aa4900b63c3bf8492dc35c5dba56",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1803422484436623,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6882053490661973,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6882053490661973,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1803422484436623,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-21",
+     "time": "11:00",
+     "side": "PUT",
+     "shortStrike": 7700.0,
+     "longStrike": 7690.0,
+     "modelPrice": 1.1375725333000446,
+     "baseEntryCredit": 1.0875725333000446,
+     "decisionSha256": "aa4123309e6706b11370faa2bbe0898175535f620fa5df07c7fbf1a280c6f833",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0875725333000446,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6325435199800267,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6325435199800267,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0875725333000446,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-22",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7650.0,
+     "longStrike": 7640.0,
+     "modelPrice": 1.1756572160001042,
+     "baseEntryCredit": 1.1256572160001042,
+     "decisionSha256": "a702de0d3403dd351ea814c9e04dedb22bfa3997c3b2075b51fe58b00f914ef3",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1256572160001042,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6553943296000625,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6553943296000625,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1256572160001042,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-23",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7575.0,
+     "longStrike": 7565.0,
+     "modelPrice": 1.126346418428625,
+     "baseEntryCredit": 1.0763464184286249,
+     "decisionSha256": "3ba7708a4a51df926c54ac6e4204b4e13d55178ac15dae5daff10d113b7a61a8",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0763464184286249,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6258078510571748,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6258078510571748,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0763464184286249,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-28",
+     "time": "10:30",
+     "side": "PUT",
+     "shortStrike": 7695.0,
+     "longStrike": 7685.0,
+     "modelPrice": 1.2077543678883558,
+     "baseEntryCredit": 1.1577543678883557,
+     "decisionSha256": "b963ff3e85728334d94694b35e1d0495983faa6a82e6cca8432f51091d6555df",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1577543678883557,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6746526207330134,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6746526207330134,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1577543678883557,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-29",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7670.0,
+     "longStrike": 7660.0,
+     "modelPrice": 1.0595640896303848,
+     "baseEntryCredit": 1.0095640896303848,
+     "decisionSha256": "bdec80e09d20cafac54b7ff1e0a7c1ca18781488722898c230247c9ab054d54f",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0095640896303848,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.5857384537782309,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.5857384537782309,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0095640896303848,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-11-02",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7575.0,
+     "longStrike": 7565.0,
+     "modelPrice": 1.092520290509924,
+     "baseEntryCredit": 1.042520290509924,
+     "decisionSha256": "d9e8ea1e8a8df9c0517b07ac5bfa3ff079d5f4d1d9d5b65fe3c28a8f20be768d",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.042520290509924,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6055121743059544,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6055121743059544,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.042520290509924,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-11-03",
+     "time": "10:10",
+     "side": "PUT",
+     "shortStrike": 7500.0,
+     "longStrike": 7490.0,
+     "modelPrice": 1.0882885329249348,
+     "baseEntryCredit": 1.0382885329249347,
+     "decisionSha256": "4b2c7d67599d472d9cfa5eda0c3e7e3ee640647922f2e4998a5f03d77b9b7fae",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0382885329249347,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6029731197549608,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6029731197549608,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0382885329249347,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-11-05",
+     "time": "10:10",
+     "side": "CALL",
+     "shortStrike": 7595.0,
+     "longStrike": 7605.0,
+     "modelPrice": 1.0846792618500558,
+     "baseEntryCredit": 1.0346792618500558,
+     "decisionSha256": "f13f3df2abea62826e790c6cd08eea3151d0c4292c38c44ce7cf9a8ebd73c357",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0346792618500558,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6008075571100334,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6008075571100334,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0346792618500558,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-11-06",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7340.0,
+     "longStrike": 7330.0,
+     "modelPrice": 1.1534608945025866,
+     "baseEntryCredit": 1.1034608945025866,
+     "decisionSha256": "7ed2ab7c0eeeb7ebbaa3181b68e871e1a0110bb114d7be652bcac74dee3801f3",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1034608945025866,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6420765367015518,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6420765367015518,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1034608945025866,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-11-23",
+     "time": "11:05",
+     "side": "CALL",
+     "shortStrike": 7335.0,
+     "longStrike": 7345.0,
+     "modelPrice": 1.1553585279491472,
+     "baseEntryCredit": 1.1053585279491471,
+     "decisionSha256": "d5368c66c63838f39e30f4496ec7c080661e5e4f15540dd150dadf3a69463e21",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1053585279491471,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6432151167694883,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6432151167694883,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1053585279491471,
+       "evaluable": true
+      }
+     }
+    }
+   ]
+  },
+  "v27": {
+   "sourceSha256": "4d34870f578a993a19ea14a3537e0d0c49010f89b4e39865973a6adbd99e1cfa",
+   "configSha256": "61adfb634219dc0fbe84650b97ab309107e619336aaff60c3576cc3834556e74",
+   "entries": [
+    {
+     "date": "2026-04-15",
+     "time": "10:05",
+     "side": "CALL",
+     "shortStrike": 7015.0,
+     "longStrike": 7025.0,
+     "modelPrice": 1.191274178722324,
+     "baseEntryCredit": 1.141274178722324,
+     "decisionSha256": "ea239cfc39e9c8a0fcff20664565dfc080aa6a345ba2b9aff195b1708d043a53",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.141274178722324,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6647645072333943,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6647645072333943,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.141274178722324,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-04-20",
+     "time": "10:20",
+     "side": "CALL",
+     "shortStrike": 7160.0,
+     "longStrike": 7170.0,
+     "modelPrice": 1.1253347695067077,
+     "baseEntryCredit": 1.0753347695067077,
+     "decisionSha256": "60bf69103f426bc82e6d5f8d67d744adf715d3607681994a63373c5fbd151efb",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0753347695067077,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6252008617040246,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6252008617040246,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0753347695067077,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-04-22",
+     "time": "10:30",
+     "side": "PUT",
+     "shortStrike": 7085.0,
+     "longStrike": 7075.0,
+     "modelPrice": 1.1888977896047663,
+     "baseEntryCredit": 1.1388977896047663,
+     "decisionSha256": "c172c5f617f40567c04d0b549f7870aa09c10b54f7535df92d85761c2cb97ce5",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1388977896047663,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6633386737628597,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6633386737628597,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1388977896047663,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-04-27",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7115.0,
+     "longStrike": 7105.0,
+     "modelPrice": 1.1011231073235876,
+     "baseEntryCredit": 1.0511231073235876,
+     "decisionSha256": "48a357c432a7a68c84151e6f46aed4d4c48e24442c96e715b29b759c7002a384",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0511231073235876,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6106738643941525,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6106738643941525,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0511231073235876,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-04-29",
+     "time": "11:15",
+     "side": "CALL",
+     "shortStrike": 7160.0,
+     "longStrike": 7170.0,
+     "modelPrice": 1.1731931038141283,
+     "baseEntryCredit": 1.1231931038141283,
+     "decisionSha256": "7d5e085619cf995c21b51fdc194799738d4cf5422171d449e9d5854fd3614e52",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1231931038141283,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.653915862288477,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.653915862288477,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1231931038141283,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-05-01",
+     "time": "10:20",
+     "side": "PUT",
+     "shortStrike": 7235.0,
+     "longStrike": 7225.0,
+     "modelPrice": 1.2410873805720257,
+     "baseEntryCredit": 1.1910873805720257,
+     "decisionSha256": "09792a19957429e6615127465408c427b9835ba9893e041b643838495d658b9b",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1910873805720257,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6946524283432154,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6946524283432154,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1910873805720257,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-05-04",
+     "time": "11:40",
+     "side": "CALL",
+     "shortStrike": 7235.0,
+     "longStrike": 7245.0,
+     "modelPrice": 1.196318417756288,
+     "baseEntryCredit": 1.146318417756288,
+     "decisionSha256": "501e7899d0c7103d6df5150a8c16bf5b9f17802d745e8430226d25d2d7d55a96",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.146318417756288,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6677910506537728,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6677910506537728,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.146318417756288,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-05-13",
+     "time": "10:35",
+     "side": "CALL",
+     "shortStrike": 7450.0,
+     "longStrike": 7460.0,
+     "modelPrice": 1.0948242800010348,
+     "baseEntryCredit": 1.0448242800010348,
+     "decisionSha256": "fca3b8438ca3281c32a0131573697009f57255cc2fd16702283c2169d217b7a9",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0448242800010348,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6068945680006208,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6068945680006208,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0448242800010348,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-05-14",
+     "time": "10:00",
+     "side": "CALL",
+     "shortStrike": 7510.0,
+     "longStrike": 7520.0,
+     "modelPrice": 1.0884912407985894,
+     "baseEntryCredit": 1.0384912407985893,
+     "decisionSha256": "44e2103a40ed4adaad47e216fcc3fed1501ba8e258ebcc137d810a9fbadc89b8",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0384912407985893,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6030947444791536,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6030947444791536,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0384912407985893,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-05-19",
+     "time": "10:20",
+     "side": "CALL",
+     "shortStrike": 7385.0,
+     "longStrike": 7395.0,
+     "modelPrice": 1.141865400314373,
+     "baseEntryCredit": 1.0918654003143728,
+     "decisionSha256": "aa86bc5160f990392ae5716698ca115ae3014bbcdc693216e0d0939786ed6947",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0918654003143728,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6351192401886236,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6351192401886236,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0918654003143728,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-05-20",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7335.0,
+     "longStrike": 7325.0,
+     "modelPrice": 1.098644460111359,
+     "baseEntryCredit": 1.048644460111359,
+     "decisionSha256": "85198888c7899c15eea4245fab37eaa1af520b0616644708fd5752e8b33bd28f",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.048644460111359,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6091866760668153,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6091866760668153,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.048644460111359,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-05-22",
+     "time": "10:10",
+     "side": "CALL",
+     "shortStrike": 7515.0,
+     "longStrike": 7525.0,
+     "modelPrice": 1.233478331057313,
+     "baseEntryCredit": 1.183478331057313,
+     "decisionSha256": "8b9483d607bad47d1ba6c9caf8a68e7897c0832250b76e252db9902fb02142bb",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.183478331057313,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6900869986343877,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6900869986343877,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.183478331057313,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-05-26",
+     "time": "11:15",
+     "side": "CALL",
+     "shortStrike": 7555.0,
+     "longStrike": 7565.0,
+     "modelPrice": 1.1917398843069122,
+     "baseEntryCredit": 1.1417398843069122,
+     "decisionSha256": "c1648b606ffa49985855f81dda5374e7fae4ec4b740693dfc0d1c72cdc51fb86",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1417398843069122,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6650439305841472,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6650439305841472,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1417398843069122,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-05-28",
+     "time": "10:05",
+     "side": "PUT",
+     "shortStrike": 7485.0,
+     "longStrike": 7475.0,
+     "modelPrice": 1.2000231453910146,
+     "baseEntryCredit": 1.1500231453910146,
+     "decisionSha256": "3020edad105475e68257ac7d4612ef1f710e9006dd8a6d88266bd4faaad71bf5",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1500231453910146,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6700138872346088,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6700138872346088,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1500231453910146,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-06-01",
+     "time": "10:30",
+     "side": "CALL",
+     "shortStrike": 7610.0,
+     "longStrike": 7620.0,
+     "modelPrice": 1.1016969257943856,
+     "baseEntryCredit": 1.0516969257943856,
+     "decisionSha256": "0f1485e8a0f82c2ec2773c2f83c7032217b46432eedb6052a7c9b285b2d27669",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0516969257943856,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6110181554766313,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6110181554766313,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0516969257943856,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-06-03",
+     "time": "10:00",
+     "side": "CALL",
+     "shortStrike": 7610.0,
+     "longStrike": 7620.0,
+     "modelPrice": 1.2263107945517504,
+     "baseEntryCredit": 1.1763107945517504,
+     "decisionSha256": "36ca91efe1a66b33e73b319b2f46713b9d8f276374034199805d9123647719c8",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1763107945517504,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6857864767310502,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6857864767310502,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1763107945517504,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-06-05",
+     "time": "10:00",
+     "side": "CALL",
+     "shortStrike": 7535.0,
+     "longStrike": 7545.0,
+     "modelPrice": 1.1582194499586649,
+     "baseEntryCredit": 1.1082194499586648,
+     "decisionSha256": "9d1f8737a7aa810944e6f822b4b577febdf5b266cd8ab7462030e288e07dce9f",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1082194499586648,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6449316699751989,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6449316699751989,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1082194499586648,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-06-09",
+     "time": "11:15",
+     "side": "PUT",
+     "shortStrike": 7345.0,
+     "longStrike": 7335.0,
+     "modelPrice": 1.0789229497607948,
+     "baseEntryCredit": 1.0289229497607948,
+     "decisionSha256": "234d21af91bf5ae202aebd7851f58ac94cfafba38dc0f2227cf455629a301631",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0289229497607948,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.5973537698564768,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.5973537698564768,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0289229497607948,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-06-10",
+     "time": "11:00",
+     "side": "PUT",
+     "shortStrike": 7290.0,
+     "longStrike": 7280.0,
+     "modelPrice": 1.2015571585014868,
+     "baseEntryCredit": 1.1515571585014868,
+     "decisionSha256": "d0d8f5dd8927bb8ef168c3992e0e3f4e5ec8cd58c77426795b247e6b6dd22f66",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1515571585014868,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.670934295100892,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.670934295100892,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1515571585014868,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-06-15",
+     "time": "10:05",
+     "side": "PUT",
+     "shortStrike": 7510.0,
+     "longStrike": 7500.0,
+     "modelPrice": 1.1152284796760341,
+     "baseEntryCredit": 1.065228479676034,
+     "decisionSha256": "d575a3034c5c77a88552c10df23e245c720d56f84550cd3ecc11cb2af42be158",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.065228479676034,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6191370878056204,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6191370878056204,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.065228479676034,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-06-16",
+     "time": "10:10",
+     "side": "PUT",
+     "shortStrike": 7525.0,
+     "longStrike": 7515.0,
+     "modelPrice": 1.1227585505225761,
+     "baseEntryCredit": 1.072758550522576,
+     "decisionSha256": "1f8dcdd1bfc73fef072f10e5cb500d3d7030709c0bf93034d9585d55144f562e",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.072758550522576,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6236551303135456,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6236551303135456,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.072758550522576,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-06-22",
+     "time": "10:20",
+     "side": "CALL",
+     "shortStrike": 7550.0,
+     "longStrike": 7560.0,
+     "modelPrice": 1.1031170832234238,
+     "baseEntryCredit": 1.0531170832234238,
+     "decisionSha256": "585ca761bd711ddbaa9eaeaf81f92accc640d3493c45e26119f5b0ed9e9674c4",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0531170832234238,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6118702499340543,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6118702499340543,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0531170832234238,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-06-23",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7345.0,
+     "longStrike": 7335.0,
+     "modelPrice": 1.1268209289924016,
+     "baseEntryCredit": 1.0768209289924016,
+     "decisionSha256": "9e5508a9f200b422f4c006685a1eddcdca2626cb689e2e826b3f90963927ae16",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0768209289924016,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6260925573954409,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6260925573954409,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0768209289924016,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-06-26",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7280.0,
+     "longStrike": 7270.0,
+     "modelPrice": 1.1829115198888758,
+     "baseEntryCredit": 1.1329115198888757,
+     "decisionSha256": "f8766810b629483729af6e0b997e18560ededba47219c9fc64fd8ba415c8579a",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1329115198888757,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6597469119333254,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6597469119333254,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1329115198888757,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-06-29",
+     "time": "10:35",
+     "side": "CALL",
+     "shortStrike": 7450.0,
+     "longStrike": 7460.0,
+     "modelPrice": 1.168337111098026,
+     "baseEntryCredit": 1.118337111098026,
+     "decisionSha256": "d86dfada6225267a91821d2ab6283161f519540a0b521408186c6eb99104c996",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.118337111098026,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6510022666588156,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6510022666588156,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.118337111098026,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-07-01",
+     "time": "10:05",
+     "side": "PUT",
+     "shortStrike": 7445.0,
+     "longStrike": 7435.0,
+     "modelPrice": 1.2409546589975662,
+     "baseEntryCredit": 1.1909546589975661,
+     "decisionSha256": "05015fb87f0ec7e568466a068af08e6040e09812679c7e9ed556affa1849e38b",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1909546589975661,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6945727953985397,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6945727953985397,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1909546589975661,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-07-02",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7500.0,
+     "longStrike": 7490.0,
+     "modelPrice": 1.2318464186488427,
+     "baseEntryCredit": 1.1818464186488427,
+     "decisionSha256": "b9e877a5bc98516c2dc358312fccfded9963dbc07f41c9cb3afac22fd0683d18",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1818464186488427,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6891078511893055,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6891078511893055,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1818464186488427,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-07-08",
+     "time": "10:30",
+     "side": "CALL",
+     "shortStrike": 7495.0,
+     "longStrike": 7505.0,
+     "modelPrice": 1.2268131561038444,
+     "baseEntryCredit": 1.1768131561038444,
+     "decisionSha256": "89ab516f13c7594885da816a116b3e61258301c31ce3e689dc613f60a6147ea3",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1768131561038444,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6860878936623066,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6860878936623066,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1768131561038444,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-07-09",
+     "time": "10:30",
+     "side": "PUT",
+     "shortStrike": 7470.0,
+     "longStrike": 7460.0,
+     "modelPrice": 1.119166170232802,
+     "baseEntryCredit": 1.069166170232802,
+     "decisionSha256": "9d67bf4345d7a417e33916e13fae1f25904696c8e69f06ff7aaeb33ba5a5f7e0",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.069166170232802,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6214997021396811,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6214997021396811,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.069166170232802,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-07-13",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7525.0,
+     "longStrike": 7515.0,
+     "modelPrice": 1.1758866893642335,
+     "baseEntryCredit": 1.1258866893642334,
+     "decisionSha256": "fbd134bc4a0beeebe1f5b6d4c023ae9d50fa1ce0ccb681477d77ec7b6a7e1ee0",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1258866893642334,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.65553201361854,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.65553201361854,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1258866893642334,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-07-15",
+     "time": "10:00",
+     "side": "CALL",
+     "shortStrike": 7605.0,
+     "longStrike": 7615.0,
+     "modelPrice": 1.2290487597641686,
+     "baseEntryCredit": 1.1790487597641686,
+     "decisionSha256": "f533714b0ca3e3d20dcee7212d4cbdc07eeb0e43230630e6ee1f7ce694fb971d",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1790487597641686,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6874292558585011,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6874292558585011,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1790487597641686,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-07-16",
+     "time": "10:30",
+     "side": "PUT",
+     "shortStrike": 7535.0,
+     "longStrike": 7525.0,
+     "modelPrice": 1.111001940959568,
+     "baseEntryCredit": 1.061001940959568,
+     "decisionSha256": "66d44580158c3f67094cc7f5e8ebfe3b56574985f2c2b018959b6b62d656794d",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.061001940959568,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6166011645757407,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6166011645757407,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.061001940959568,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-07-20",
+     "time": "11:00",
+     "side": "CALL",
+     "shortStrike": 7505.0,
+     "longStrike": 7515.0,
+     "modelPrice": 1.1579599628485084,
+     "baseEntryCredit": 1.1079599628485084,
+     "decisionSha256": "81402cec704d2ca57b3395f890e720862c132e9a3fe7df6ebd0b2b9fdfeb79fc",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1079599628485084,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.644775977709105,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.644775977709105,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1079599628485084,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-07-28",
+     "time": "11:00",
+     "side": "PUT",
+     "shortStrike": 7370.0,
+     "longStrike": 7360.0,
+     "modelPrice": 1.2030155063363281,
+     "baseEntryCredit": 1.153015506336328,
+     "decisionSha256": "4ed26b468061a5b7834d7539c5644874730a82a7837459ab63a359cd9b54a693",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.153015506336328,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6718093038017968,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6718093038017968,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.153015506336328,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-08-03",
+     "time": "10:30",
+     "side": "PUT",
+     "shortStrike": 7535.0,
+     "longStrike": 7525.0,
+     "modelPrice": 1.1150023453201356,
+     "baseEntryCredit": 1.0650023453201356,
+     "decisionSha256": "4e38fb60eae31ba440bafc04cd3bcba8fd44c866b3a722c539d909e9de8f0e43",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0650023453201356,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6190014071920813,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6190014071920813,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0650023453201356,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-08-05",
+     "time": "10:20",
+     "side": "CALL",
+     "shortStrike": 7820.0,
+     "longStrike": 7830.0,
+     "modelPrice": 1.2259343708742563,
+     "baseEntryCredit": 1.1759343708742562,
+     "decisionSha256": "1b3bf1548999f8506000852fbe96b8867a5594fda30209af63aab7197f33495d",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1759343708742562,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6855606225245537,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6855606225245537,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1759343708742562,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-08-07",
+     "time": "10:25",
+     "side": "PUT",
+     "shortStrike": 7710.0,
+     "longStrike": 7700.0,
+     "modelPrice": 1.0879594296217192,
+     "baseEntryCredit": 1.0379594296217192,
+     "decisionSha256": "365f98c288627504dced173a6a5954be38992fb55078cb4cb741cc226d62d9d8",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0379594296217192,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6027756577730314,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6027756577730314,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0379594296217192,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-08-11",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7725.0,
+     "longStrike": 7715.0,
+     "modelPrice": 1.2494116617576765,
+     "baseEntryCredit": 1.1994116617576764,
+     "decisionSha256": "9b8b4414319e5f79f515ae5b5dbe766be6fb5e34918da17b6790f196bae92448",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1994116617576764,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6996469970546059,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6996469970546059,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1994116617576764,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-08-13",
+     "time": "10:50",
+     "side": "CALL",
+     "shortStrike": 7830.0,
+     "longStrike": 7840.0,
+     "modelPrice": 1.114429379055764,
+     "baseEntryCredit": 1.064429379055764,
+     "decisionSha256": "1bec66359a2eb7b56df67dd447deab41aab3ee8ccbd5ce9f4e574362019764eb",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.064429379055764,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6186576274334583,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6186576274334583,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.064429379055764,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-08-18",
+     "time": "10:20",
+     "side": "PUT",
+     "shortStrike": 7670.0,
+     "longStrike": 7660.0,
+     "modelPrice": 1.120241063872868,
+     "baseEntryCredit": 1.0702410638728679,
+     "decisionSha256": "d25daabafc6b1d1cdc4dfbe4e442c1648262305686d3bcf4438444d6901b8053",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0702410638728679,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6221446383237207,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6221446383237207,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0702410638728679,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-08-24",
+     "time": "10:20",
+     "side": "CALL",
+     "shortStrike": 7680.0,
+     "longStrike": 7690.0,
+     "modelPrice": 1.1993258764615575,
+     "baseEntryCredit": 1.1493258764615575,
+     "decisionSha256": "1e3928cff3e14677b8bb6d110b5695b37f2b90c199f07ee397a251df4c9a68c8",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1493258764615575,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6695955258769345,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6695955258769345,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1493258764615575,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-08-25",
+     "time": "10:05",
+     "side": "CALL",
+     "shortStrike": 7710.0,
+     "longStrike": 7720.0,
+     "modelPrice": 1.050426514210585,
+     "baseEntryCredit": 1.000426514210585,
+     "decisionSha256": "52acff7935b09f67e5f85696c00454e1aca6ddcc2931c44f252666f3be6b8167",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.000426514210585,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.580255908526351,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.580255908526351,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.000426514210585,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-08-26",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7650.0,
+     "longStrike": 7640.0,
+     "modelPrice": 1.1169344966448307,
+     "baseEntryCredit": 1.0669344966448306,
+     "decisionSha256": "df453572edb5eef37f57db35b4962878c63ae73c624ff3f0cb1d32e386bae9bc",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0669344966448306,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6201606979868983,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6201606979868983,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0669344966448306,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-08-28",
+     "time": "10:00",
+     "side": "CALL",
+     "shortStrike": 7770.0,
+     "longStrike": 7780.0,
+     "modelPrice": 1.150852966767161,
+     "baseEntryCredit": 1.100852966767161,
+     "decisionSha256": "59e4edc39bed93c9fb4dd62fa4e4a2c4e40e7233d776fe10b49f3a258777358b",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.100852966767161,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6405117800602965,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6405117800602965,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.100852966767161,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-08-31",
+     "time": "10:00",
+     "side": "CALL",
+     "shortStrike": 7715.0,
+     "longStrike": 7725.0,
+     "modelPrice": 1.1115734841929452,
+     "baseEntryCredit": 1.0615734841929452,
+     "decisionSha256": "8ae2b7ae5bd86af95829526b3d8772ed3c16ca75b8c4cf26360d1619624eda48",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0615734841929452,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.616944090515767,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.616944090515767,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0615734841929452,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-01",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7600.0,
+     "longStrike": 7590.0,
+     "modelPrice": 1.18386224017911,
+     "baseEntryCredit": 1.1338622401791099,
+     "decisionSha256": "7477c26d13753bc953577aa024c6f151db63bd2469412871aa9f301c926737aa",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1338622401791099,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6603173441074659,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6603173441074659,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1338622401791099,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-03",
+     "time": "10:00",
+     "side": "CALL",
+     "shortStrike": 7745.0,
+     "longStrike": 7755.0,
+     "modelPrice": 1.1630186107802274,
+     "baseEntryCredit": 1.1130186107802273,
+     "decisionSha256": "0b81b667207c128c3442c677c5e5f829e8114f5173bee340132e11ac40f78ff8",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1130186107802273,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6478111664681364,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6478111664681364,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1130186107802273,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-04",
+     "time": "10:20",
+     "side": "CALL",
+     "shortStrike": 7755.0,
+     "longStrike": 7765.0,
+     "modelPrice": 1.188453414372816,
+     "baseEntryCredit": 1.138453414372816,
+     "decisionSha256": "fce9aee0889f4d2749e566c6a4b37f7445b05a0b1e47c4377934bd801734c24c",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.138453414372816,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6630720486236895,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6630720486236895,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.138453414372816,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-08",
+     "time": "10:10",
+     "side": "CALL",
+     "shortStrike": 7715.0,
+     "longStrike": 7725.0,
+     "modelPrice": 1.133168029654371,
+     "baseEntryCredit": 1.0831680296543709,
+     "decisionSha256": "f973674f8dcdca916ebe5d61ec5f0f6e11e45b8b9c07e0c546e113b90fb3b0a4",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0831680296543709,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6299008177926225,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6299008177926225,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0831680296543709,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-09",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7620.0,
+     "longStrike": 7610.0,
+     "modelPrice": 1.2171950685924458,
+     "baseEntryCredit": 1.1671950685924457,
+     "decisionSha256": "7ff80e9c949dbb6e274412d048c8d2c6ef2096b776d4d06b8938e16a3852d580",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1671950685924457,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6803170411554674,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6803170411554674,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1671950685924457,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-10",
+     "time": "10:40",
+     "side": "PUT",
+     "shortStrike": 7570.0,
+     "longStrike": 7560.0,
+     "modelPrice": 1.2478386097833436,
+     "baseEntryCredit": 1.1978386097833436,
+     "decisionSha256": "196014856624dec49316e522c1be781977cdd86fddbd4a8739ffc1d9f5538845",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1978386097833436,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6987031658700061,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6987031658700061,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1978386097833436,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-16",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7575.0,
+     "longStrike": 7565.0,
+     "modelPrice": 1.209719729566359,
+     "baseEntryCredit": 1.159719729566359,
+     "decisionSha256": "631b33cab416374c32015b12bac671bc862c3032e715506e28490587856f7097",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.159719729566359,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6758318377398154,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6758318377398154,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.159719729566359,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-17",
+     "time": "10:00",
+     "side": "CALL",
+     "shortStrike": 7660.0,
+     "longStrike": 7670.0,
+     "modelPrice": 1.0908912305966396,
+     "baseEntryCredit": 1.0408912305966396,
+     "decisionSha256": "593f2c116b82c831205fd7b29480855b215f44e92fbea2b9f4669745b76c24fb",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0408912305966396,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6045347383579837,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6045347383579837,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0408912305966396,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-21",
+     "time": "10:25",
+     "side": "PUT",
+     "shortStrike": 7690.0,
+     "longStrike": 7680.0,
+     "modelPrice": 1.2405683893899777,
+     "baseEntryCredit": 1.1905683893899777,
+     "decisionSha256": "8539bd8ee52e5ed308d2adc01f0c966b53cb2a8ebf9159efaf9093fd16172831",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1905683893899777,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6943410336339866,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6943410336339866,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1905683893899777,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-22",
+     "time": "10:05",
+     "side": "CALL",
+     "shortStrike": 7805.0,
+     "longStrike": 7815.0,
+     "modelPrice": 1.1281421679664163,
+     "baseEntryCredit": 1.0781421679664163,
+     "decisionSha256": "6469c4e9e6dc1795a88222dd65a648a7a8e644f11d1323d219c48cbf39846029",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0781421679664163,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6268853007798497,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6268853007798497,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0781421679664163,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-23",
+     "time": "10:10",
+     "side": "CALL",
+     "shortStrike": 7760.0,
+     "longStrike": 7770.0,
+     "modelPrice": 1.2305180153402944,
+     "baseEntryCredit": 1.1805180153402943,
+     "decisionSha256": "1a7201ec98315908eca3539ff35e1ff3aca3217b8f193517b904ec65bd3f6676",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1805180153402943,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6883108092041765,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6883108092041765,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1805180153402943,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-24",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7645.0,
+     "longStrike": 7635.0,
+     "modelPrice": 1.0668532581080399,
+     "baseEntryCredit": 1.0168532581080398,
+     "decisionSha256": "7ad28b942cbcbe1e5ec8a8f149c89de7be9d1cf0e5b01f10ebbf8e1a2575a700",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0168532581080398,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.5901119548648238,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.5901119548648238,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0168532581080398,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-25",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7690.0,
+     "longStrike": 7680.0,
+     "modelPrice": 1.0670914020197415,
+     "baseEntryCredit": 1.0170914020197415,
+     "decisionSha256": "aa6c4273ab675d4e71f1919b4da8c74d922af6c5bc9747006f9dc2988634eb4d",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0170914020197415,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.5902548412118448,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.5902548412118448,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0170914020197415,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-28",
+     "time": "10:55",
+     "side": "CALL",
+     "shortStrike": 7700.0,
+     "longStrike": 7710.0,
+     "modelPrice": 1.208896609815497,
+     "baseEntryCredit": 1.158896609815497,
+     "decisionSha256": "a30b8a60ddd91fb413d476e29653671b5ab6f0c73037c314d5042de3ced6a9f2",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.158896609815497,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6753379658892981,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6753379658892981,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.158896609815497,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-29",
+     "time": "11:00",
+     "side": "CALL",
+     "shortStrike": 7710.0,
+     "longStrike": 7720.0,
+     "modelPrice": 1.1609446789292406,
+     "baseEntryCredit": 1.1109446789292405,
+     "decisionSha256": "72331446e726242ac2832e99838e9a4684dbf6cf35d8c6398457faeec413a954",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1109446789292405,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6465668073575442,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6465668073575442,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1109446789292405,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-05",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7700.0,
+     "longStrike": 7690.0,
+     "modelPrice": 1.2053570424537838,
+     "baseEntryCredit": 1.1553570424537838,
+     "decisionSha256": "15b59d70f1663a0fcf498263d49ad9805feb9a4e41ff1097ceea7b1f74f87f9e",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1553570424537838,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6732142254722703,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6732142254722703,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1553570424537838,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-06",
+     "time": "10:30",
+     "side": "CALL",
+     "shortStrike": 7850.0,
+     "longStrike": 7860.0,
+     "modelPrice": 1.1722614993125262,
+     "baseEntryCredit": 1.1222614993125262,
+     "decisionSha256": "7d4a110926845106d2a637b2d2d6034baf7c732cf35f930f4c636a8e37d41d5f",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1222614993125262,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6533568995875156,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6533568995875156,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1222614993125262,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-07",
+     "time": "10:05",
+     "side": "CALL",
+     "shortStrike": 7810.0,
+     "longStrike": 7820.0,
+     "modelPrice": 1.1178601488124968,
+     "baseEntryCredit": 1.0678601488124968,
+     "decisionSha256": "479d33a5bdaef658eb2d9b615ebb3b753a6cc0fdb4724664150d00516ca82532",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0678601488124968,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.620716089287498,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.620716089287498,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0678601488124968,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-08",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7745.0,
+     "longStrike": 7735.0,
+     "modelPrice": 1.186742894548388,
+     "baseEntryCredit": 1.136742894548388,
+     "decisionSha256": "f0b5b6281eb923718817fa80b76a3aacf6c5fdf17e4811f4a31224fd62d8dc8e",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.136742894548388,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6620457367290328,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6620457367290328,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.136742894548388,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-09",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7750.0,
+     "longStrike": 7740.0,
+     "modelPrice": 1.1343390003670493,
+     "baseEntryCredit": 1.0843390003670492,
+     "decisionSha256": "9565fdc2c4c0cbbf50ab80b8163c88e407df10640ee649d84a0e354de2013fd6",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0843390003670492,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6306034002202295,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6306034002202295,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0843390003670492,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-12",
+     "time": "10:00",
+     "side": "CALL",
+     "shortStrike": 7850.0,
+     "longStrike": 7860.0,
+     "modelPrice": 1.089876679746908,
+     "baseEntryCredit": 1.039876679746908,
+     "decisionSha256": "5a3708c8699b1507963456082b8c791a852b0b1b5ff9fffa3b8c22276c943aa6",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.039876679746908,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6039260078481447,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6039260078481447,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.039876679746908,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-13",
+     "time": "10:15",
+     "side": "CALL",
+     "shortStrike": 7835.0,
+     "longStrike": 7845.0,
+     "modelPrice": 1.1584110170342683,
+     "baseEntryCredit": 1.1084110170342683,
+     "decisionSha256": "31a82ae84fcd3ed9181a9615bd8b1a86eb9aa07b0caf9bad7373e22e73ac8dc3",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1084110170342683,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6450466102205609,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6450466102205609,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1084110170342683,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-14",
+     "time": "10:15",
+     "side": "CALL",
+     "shortStrike": 7790.0,
+     "longStrike": 7800.0,
+     "modelPrice": 1.170957184525605,
+     "baseEntryCredit": 1.120957184525605,
+     "decisionSha256": "2e8184f36c416bc35e03db0c0b937896607fdfa473db1e8fa7aab246bb1b13df",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.120957184525605,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.652574310715363,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.652574310715363,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.120957184525605,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-15",
+     "time": "10:05",
+     "side": "PUT",
+     "shortStrike": 7650.0,
+     "longStrike": 7640.0,
+     "modelPrice": 1.11288977457491,
+     "baseEntryCredit": 1.06288977457491,
+     "decisionSha256": "8a4a7517a46ad32c1fee6463409b96ab6be4a556c765a5f782f886acaa7915a0",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.06288977457491,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.617733864744946,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.617733864744946,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.06288977457491,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-16",
+     "time": "10:05",
+     "side": "CALL",
+     "shortStrike": 7775.0,
+     "longStrike": 7785.0,
+     "modelPrice": 1.2303422484436624,
+     "baseEntryCredit": 1.1803422484436623,
+     "decisionSha256": "d16c08b7af3aae55b5d02421531f17d47a04aa4900b63c3bf8492dc35c5dba56",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1803422484436623,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6882053490661973,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6882053490661973,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1803422484436623,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-21",
+     "time": "11:00",
+     "side": "PUT",
+     "shortStrike": 7700.0,
+     "longStrike": 7690.0,
+     "modelPrice": 1.1375725333000446,
+     "baseEntryCredit": 1.0875725333000446,
+     "decisionSha256": "aa4123309e6706b11370faa2bbe0898175535f620fa5df07c7fbf1a280c6f833",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0875725333000446,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6325435199800267,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6325435199800267,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0875725333000446,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-22",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7650.0,
+     "longStrike": 7640.0,
+     "modelPrice": 1.1756572160001042,
+     "baseEntryCredit": 1.1256572160001042,
+     "decisionSha256": "a702de0d3403dd351ea814c9e04dedb22bfa3997c3b2075b51fe58b00f914ef3",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1256572160001042,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6553943296000625,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6553943296000625,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1256572160001042,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-23",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7575.0,
+     "longStrike": 7565.0,
+     "modelPrice": 1.126346418428625,
+     "baseEntryCredit": 1.0763464184286249,
+     "decisionSha256": "3ba7708a4a51df926c54ac6e4204b4e13d55178ac15dae5daff10d113b7a61a8",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0763464184286249,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6258078510571748,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6258078510571748,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0763464184286249,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-28",
+     "time": "10:30",
+     "side": "PUT",
+     "shortStrike": 7695.0,
+     "longStrike": 7685.0,
+     "modelPrice": 1.2077543678883558,
+     "baseEntryCredit": 1.1577543678883557,
+     "decisionSha256": "b963ff3e85728334d94694b35e1d0495983faa6a82e6cca8432f51091d6555df",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1577543678883557,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6746526207330134,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6746526207330134,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1577543678883557,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-29",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7670.0,
+     "longStrike": 7660.0,
+     "modelPrice": 1.0595640896303848,
+     "baseEntryCredit": 1.0095640896303848,
+     "decisionSha256": "bdec80e09d20cafac54b7ff1e0a7c1ca18781488722898c230247c9ab054d54f",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0095640896303848,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.5857384537782309,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.5857384537782309,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0095640896303848,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-11-02",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7575.0,
+     "longStrike": 7565.0,
+     "modelPrice": 1.092520290509924,
+     "baseEntryCredit": 1.042520290509924,
+     "decisionSha256": "d9e8ea1e8a8df9c0517b07ac5bfa3ff079d5f4d1d9d5b65fe3c28a8f20be768d",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.042520290509924,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6055121743059544,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6055121743059544,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.042520290509924,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-11-03",
+     "time": "10:10",
+     "side": "PUT",
+     "shortStrike": 7500.0,
+     "longStrike": 7490.0,
+     "modelPrice": 1.0882885329249348,
+     "baseEntryCredit": 1.0382885329249347,
+     "decisionSha256": "4b2c7d67599d472d9cfa5eda0c3e7e3ee640647922f2e4998a5f03d77b9b7fae",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0382885329249347,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6029731197549608,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6029731197549608,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0382885329249347,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-11-05",
+     "time": "10:10",
+     "side": "CALL",
+     "shortStrike": 7595.0,
+     "longStrike": 7605.0,
+     "modelPrice": 1.0846792618500558,
+     "baseEntryCredit": 1.0346792618500558,
+     "decisionSha256": "f13f3df2abea62826e790c6cd08eea3151d0c4292c38c44ce7cf9a8ebd73c357",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0346792618500558,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6008075571100334,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6008075571100334,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0346792618500558,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-11-06",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7340.0,
+     "longStrike": 7330.0,
+     "modelPrice": 1.1534608945025866,
+     "baseEntryCredit": 1.1034608945025866,
+     "decisionSha256": "7ed2ab7c0eeeb7ebbaa3181b68e871e1a0110bb114d7be652bcac74dee3801f3",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1034608945025866,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6420765367015518,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6420765367015518,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1034608945025866,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-11-23",
+     "time": "11:05",
+     "side": "CALL",
+     "shortStrike": 7335.0,
+     "longStrike": 7345.0,
+     "modelPrice": 1.1553585279491472,
+     "baseEntryCredit": 1.1053585279491471,
+     "decisionSha256": "d5368c66c63838f39e30f4496ec7c080661e5e4f15540dd150dadf3a69463e21",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1053585279491471,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6432151167694883,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6432151167694883,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1053585279491471,
+       "evaluable": true
+      }
+     }
+    }
+   ]
+  },
+  "v28": {
+   "sourceSha256": "4de641dc198d1790c2692b3aa2ad5325a5c80adb04ef760784f97c88af81594e",
+   "configSha256": "bf3124bae78bf941c872cab5cd539b8440390533d1138ee85de03f8929306a3c",
+   "entries": [
+    {
+     "date": "2026-04-15",
+     "time": "10:05",
+     "side": "CALL",
+     "shortStrike": 7015.0,
+     "longStrike": 7025.0,
+     "modelPrice": 1.191274178722324,
+     "baseEntryCredit": 1.141274178722324,
+     "decisionSha256": "ea239cfc39e9c8a0fcff20664565dfc080aa6a345ba2b9aff195b1708d043a53",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.141274178722324,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6647645072333943,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6647645072333943,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.141274178722324,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-04-20",
+     "time": "10:20",
+     "side": "CALL",
+     "shortStrike": 7160.0,
+     "longStrike": 7170.0,
+     "modelPrice": 1.1253347695067077,
+     "baseEntryCredit": 1.0753347695067077,
+     "decisionSha256": "60bf69103f426bc82e6d5f8d67d744adf715d3607681994a63373c5fbd151efb",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0753347695067077,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6252008617040246,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6252008617040246,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0753347695067077,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-04-22",
+     "time": "10:30",
+     "side": "PUT",
+     "shortStrike": 7085.0,
+     "longStrike": 7075.0,
+     "modelPrice": 1.1888977896047663,
+     "baseEntryCredit": 1.1388977896047663,
+     "decisionSha256": "c172c5f617f40567c04d0b549f7870aa09c10b54f7535df92d85761c2cb97ce5",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1388977896047663,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6633386737628597,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6633386737628597,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1388977896047663,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-04-27",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7115.0,
+     "longStrike": 7105.0,
+     "modelPrice": 1.1011231073235876,
+     "baseEntryCredit": 1.0511231073235876,
+     "decisionSha256": "48a357c432a7a68c84151e6f46aed4d4c48e24442c96e715b29b759c7002a384",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0511231073235876,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6106738643941525,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6106738643941525,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0511231073235876,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-04-29",
+     "time": "11:15",
+     "side": "CALL",
+     "shortStrike": 7160.0,
+     "longStrike": 7170.0,
+     "modelPrice": 1.1731931038141283,
+     "baseEntryCredit": 1.1231931038141283,
+     "decisionSha256": "7d5e085619cf995c21b51fdc194799738d4cf5422171d449e9d5854fd3614e52",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1231931038141283,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.653915862288477,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.653915862288477,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1231931038141283,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-05-01",
+     "time": "10:20",
+     "side": "PUT",
+     "shortStrike": 7235.0,
+     "longStrike": 7225.0,
+     "modelPrice": 1.2410873805720257,
+     "baseEntryCredit": 1.1910873805720257,
+     "decisionSha256": "09792a19957429e6615127465408c427b9835ba9893e041b643838495d658b9b",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1910873805720257,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6946524283432154,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6946524283432154,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1910873805720257,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-05-04",
+     "time": "11:40",
+     "side": "CALL",
+     "shortStrike": 7235.0,
+     "longStrike": 7245.0,
+     "modelPrice": 1.196318417756288,
+     "baseEntryCredit": 1.146318417756288,
+     "decisionSha256": "501e7899d0c7103d6df5150a8c16bf5b9f17802d745e8430226d25d2d7d55a96",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.146318417756288,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6677910506537728,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6677910506537728,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.146318417756288,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-05-13",
+     "time": "10:35",
+     "side": "CALL",
+     "shortStrike": 7450.0,
+     "longStrike": 7460.0,
+     "modelPrice": 1.0948242800010348,
+     "baseEntryCredit": 1.0448242800010348,
+     "decisionSha256": "fca3b8438ca3281c32a0131573697009f57255cc2fd16702283c2169d217b7a9",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0448242800010348,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6068945680006208,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6068945680006208,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0448242800010348,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-05-14",
+     "time": "10:00",
+     "side": "CALL",
+     "shortStrike": 7510.0,
+     "longStrike": 7520.0,
+     "modelPrice": 1.0884912407985894,
+     "baseEntryCredit": 1.0384912407985893,
+     "decisionSha256": "44e2103a40ed4adaad47e216fcc3fed1501ba8e258ebcc137d810a9fbadc89b8",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0384912407985893,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6030947444791536,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6030947444791536,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0384912407985893,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-05-19",
+     "time": "10:20",
+     "side": "CALL",
+     "shortStrike": 7385.0,
+     "longStrike": 7395.0,
+     "modelPrice": 1.141865400314373,
+     "baseEntryCredit": 1.0918654003143728,
+     "decisionSha256": "aa86bc5160f990392ae5716698ca115ae3014bbcdc693216e0d0939786ed6947",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0918654003143728,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6351192401886236,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6351192401886236,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0918654003143728,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-05-20",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7335.0,
+     "longStrike": 7325.0,
+     "modelPrice": 1.098644460111359,
+     "baseEntryCredit": 1.048644460111359,
+     "decisionSha256": "85198888c7899c15eea4245fab37eaa1af520b0616644708fd5752e8b33bd28f",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.048644460111359,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6091866760668153,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6091866760668153,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.048644460111359,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-05-22",
+     "time": "10:10",
+     "side": "CALL",
+     "shortStrike": 7515.0,
+     "longStrike": 7525.0,
+     "modelPrice": 1.233478331057313,
+     "baseEntryCredit": 1.183478331057313,
+     "decisionSha256": "8b9483d607bad47d1ba6c9caf8a68e7897c0832250b76e252db9902fb02142bb",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.183478331057313,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6900869986343877,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6900869986343877,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.183478331057313,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-05-26",
+     "time": "11:15",
+     "side": "CALL",
+     "shortStrike": 7555.0,
+     "longStrike": 7565.0,
+     "modelPrice": 1.1917398843069122,
+     "baseEntryCredit": 1.1417398843069122,
+     "decisionSha256": "c1648b606ffa49985855f81dda5374e7fae4ec4b740693dfc0d1c72cdc51fb86",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1417398843069122,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6650439305841472,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6650439305841472,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1417398843069122,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-05-28",
+     "time": "10:05",
+     "side": "PUT",
+     "shortStrike": 7485.0,
+     "longStrike": 7475.0,
+     "modelPrice": 1.2000231453910146,
+     "baseEntryCredit": 1.1500231453910146,
+     "decisionSha256": "3020edad105475e68257ac7d4612ef1f710e9006dd8a6d88266bd4faaad71bf5",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1500231453910146,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6700138872346088,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6700138872346088,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1500231453910146,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-06-01",
+     "time": "10:30",
+     "side": "CALL",
+     "shortStrike": 7610.0,
+     "longStrike": 7620.0,
+     "modelPrice": 1.1016969257943856,
+     "baseEntryCredit": 1.0516969257943856,
+     "decisionSha256": "0f1485e8a0f82c2ec2773c2f83c7032217b46432eedb6052a7c9b285b2d27669",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0516969257943856,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6110181554766313,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6110181554766313,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0516969257943856,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-06-03",
+     "time": "10:00",
+     "side": "CALL",
+     "shortStrike": 7610.0,
+     "longStrike": 7620.0,
+     "modelPrice": 1.2263107945517504,
+     "baseEntryCredit": 1.1763107945517504,
+     "decisionSha256": "36ca91efe1a66b33e73b319b2f46713b9d8f276374034199805d9123647719c8",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1763107945517504,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6857864767310502,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6857864767310502,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1763107945517504,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-06-05",
+     "time": "10:00",
+     "side": "CALL",
+     "shortStrike": 7535.0,
+     "longStrike": 7545.0,
+     "modelPrice": 1.1582194499586649,
+     "baseEntryCredit": 1.1082194499586648,
+     "decisionSha256": "9d1f8737a7aa810944e6f822b4b577febdf5b266cd8ab7462030e288e07dce9f",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1082194499586648,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6449316699751989,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6449316699751989,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1082194499586648,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-06-09",
+     "time": "11:15",
+     "side": "PUT",
+     "shortStrike": 7345.0,
+     "longStrike": 7335.0,
+     "modelPrice": 1.0789229497607948,
+     "baseEntryCredit": 1.0289229497607948,
+     "decisionSha256": "234d21af91bf5ae202aebd7851f58ac94cfafba38dc0f2227cf455629a301631",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0289229497607948,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.5973537698564768,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.5973537698564768,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0289229497607948,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-06-10",
+     "time": "11:00",
+     "side": "PUT",
+     "shortStrike": 7290.0,
+     "longStrike": 7280.0,
+     "modelPrice": 1.2015571585014868,
+     "baseEntryCredit": 1.1515571585014868,
+     "decisionSha256": "d0d8f5dd8927bb8ef168c3992e0e3f4e5ec8cd58c77426795b247e6b6dd22f66",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1515571585014868,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.670934295100892,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.670934295100892,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1515571585014868,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-06-15",
+     "time": "10:05",
+     "side": "PUT",
+     "shortStrike": 7510.0,
+     "longStrike": 7500.0,
+     "modelPrice": 1.1152284796760341,
+     "baseEntryCredit": 1.065228479676034,
+     "decisionSha256": "d575a3034c5c77a88552c10df23e245c720d56f84550cd3ecc11cb2af42be158",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.065228479676034,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6191370878056204,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6191370878056204,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.065228479676034,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-06-16",
+     "time": "10:10",
+     "side": "PUT",
+     "shortStrike": 7525.0,
+     "longStrike": 7515.0,
+     "modelPrice": 1.1227585505225761,
+     "baseEntryCredit": 1.072758550522576,
+     "decisionSha256": "1f8dcdd1bfc73fef072f10e5cb500d3d7030709c0bf93034d9585d55144f562e",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.072758550522576,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6236551303135456,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6236551303135456,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.072758550522576,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-06-22",
+     "time": "10:20",
+     "side": "CALL",
+     "shortStrike": 7550.0,
+     "longStrike": 7560.0,
+     "modelPrice": 1.1031170832234238,
+     "baseEntryCredit": 1.0531170832234238,
+     "decisionSha256": "585ca761bd711ddbaa9eaeaf81f92accc640d3493c45e26119f5b0ed9e9674c4",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0531170832234238,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6118702499340543,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6118702499340543,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0531170832234238,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-06-23",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7345.0,
+     "longStrike": 7335.0,
+     "modelPrice": 1.1268209289924016,
+     "baseEntryCredit": 1.0768209289924016,
+     "decisionSha256": "9e5508a9f200b422f4c006685a1eddcdca2626cb689e2e826b3f90963927ae16",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0768209289924016,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6260925573954409,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6260925573954409,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0768209289924016,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-06-26",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7280.0,
+     "longStrike": 7270.0,
+     "modelPrice": 1.1829115198888758,
+     "baseEntryCredit": 1.1329115198888757,
+     "decisionSha256": "f8766810b629483729af6e0b997e18560ededba47219c9fc64fd8ba415c8579a",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1329115198888757,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6597469119333254,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6597469119333254,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1329115198888757,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-06-29",
+     "time": "10:35",
+     "side": "CALL",
+     "shortStrike": 7450.0,
+     "longStrike": 7460.0,
+     "modelPrice": 1.168337111098026,
+     "baseEntryCredit": 1.118337111098026,
+     "decisionSha256": "d86dfada6225267a91821d2ab6283161f519540a0b521408186c6eb99104c996",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.118337111098026,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6510022666588156,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6510022666588156,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.118337111098026,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-07-01",
+     "time": "10:05",
+     "side": "PUT",
+     "shortStrike": 7445.0,
+     "longStrike": 7435.0,
+     "modelPrice": 1.2409546589975662,
+     "baseEntryCredit": 1.1909546589975661,
+     "decisionSha256": "05015fb87f0ec7e568466a068af08e6040e09812679c7e9ed556affa1849e38b",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1909546589975661,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6945727953985397,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6945727953985397,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1909546589975661,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-07-02",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7500.0,
+     "longStrike": 7490.0,
+     "modelPrice": 1.2318464186488427,
+     "baseEntryCredit": 1.1818464186488427,
+     "decisionSha256": "b9e877a5bc98516c2dc358312fccfded9963dbc07f41c9cb3afac22fd0683d18",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1818464186488427,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6891078511893055,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6891078511893055,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1818464186488427,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-07-08",
+     "time": "10:30",
+     "side": "CALL",
+     "shortStrike": 7495.0,
+     "longStrike": 7505.0,
+     "modelPrice": 1.2268131561038444,
+     "baseEntryCredit": 1.1768131561038444,
+     "decisionSha256": "89ab516f13c7594885da816a116b3e61258301c31ce3e689dc613f60a6147ea3",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1768131561038444,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6860878936623066,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6860878936623066,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1768131561038444,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-07-09",
+     "time": "10:30",
+     "side": "PUT",
+     "shortStrike": 7470.0,
+     "longStrike": 7460.0,
+     "modelPrice": 1.119166170232802,
+     "baseEntryCredit": 1.069166170232802,
+     "decisionSha256": "9d67bf4345d7a417e33916e13fae1f25904696c8e69f06ff7aaeb33ba5a5f7e0",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.069166170232802,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6214997021396811,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6214997021396811,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.069166170232802,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-07-13",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7525.0,
+     "longStrike": 7515.0,
+     "modelPrice": 1.1758866893642335,
+     "baseEntryCredit": 1.1258866893642334,
+     "decisionSha256": "fbd134bc4a0beeebe1f5b6d4c023ae9d50fa1ce0ccb681477d77ec7b6a7e1ee0",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1258866893642334,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.65553201361854,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.65553201361854,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1258866893642334,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-07-15",
+     "time": "10:00",
+     "side": "CALL",
+     "shortStrike": 7605.0,
+     "longStrike": 7615.0,
+     "modelPrice": 1.2290487597641686,
+     "baseEntryCredit": 1.1790487597641686,
+     "decisionSha256": "f533714b0ca3e3d20dcee7212d4cbdc07eeb0e43230630e6ee1f7ce694fb971d",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1790487597641686,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6874292558585011,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6874292558585011,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1790487597641686,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-07-16",
+     "time": "10:30",
+     "side": "PUT",
+     "shortStrike": 7535.0,
+     "longStrike": 7525.0,
+     "modelPrice": 1.111001940959568,
+     "baseEntryCredit": 1.061001940959568,
+     "decisionSha256": "66d44580158c3f67094cc7f5e8ebfe3b56574985f2c2b018959b6b62d656794d",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.061001940959568,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6166011645757407,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6166011645757407,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.061001940959568,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-07-20",
+     "time": "11:00",
+     "side": "CALL",
+     "shortStrike": 7505.0,
+     "longStrike": 7515.0,
+     "modelPrice": 1.1579599628485084,
+     "baseEntryCredit": 1.1079599628485084,
+     "decisionSha256": "81402cec704d2ca57b3395f890e720862c132e9a3fe7df6ebd0b2b9fdfeb79fc",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1079599628485084,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.644775977709105,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.644775977709105,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1079599628485084,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-07-28",
+     "time": "11:00",
+     "side": "PUT",
+     "shortStrike": 7370.0,
+     "longStrike": 7360.0,
+     "modelPrice": 1.2030155063363281,
+     "baseEntryCredit": 1.153015506336328,
+     "decisionSha256": "4ed26b468061a5b7834d7539c5644874730a82a7837459ab63a359cd9b54a693",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.153015506336328,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6718093038017968,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6718093038017968,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.153015506336328,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-08-03",
+     "time": "10:30",
+     "side": "PUT",
+     "shortStrike": 7535.0,
+     "longStrike": 7525.0,
+     "modelPrice": 1.1150023453201356,
+     "baseEntryCredit": 1.0650023453201356,
+     "decisionSha256": "4e38fb60eae31ba440bafc04cd3bcba8fd44c866b3a722c539d909e9de8f0e43",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0650023453201356,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6190014071920813,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6190014071920813,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0650023453201356,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-08-05",
+     "time": "10:20",
+     "side": "CALL",
+     "shortStrike": 7820.0,
+     "longStrike": 7830.0,
+     "modelPrice": 1.2259343708742563,
+     "baseEntryCredit": 1.1759343708742562,
+     "decisionSha256": "1b3bf1548999f8506000852fbe96b8867a5594fda30209af63aab7197f33495d",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1759343708742562,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6855606225245537,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6855606225245537,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1759343708742562,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-08-07",
+     "time": "10:25",
+     "side": "PUT",
+     "shortStrike": 7710.0,
+     "longStrike": 7700.0,
+     "modelPrice": 1.0879594296217192,
+     "baseEntryCredit": 1.0379594296217192,
+     "decisionSha256": "365f98c288627504dced173a6a5954be38992fb55078cb4cb741cc226d62d9d8",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0379594296217192,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6027756577730314,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6027756577730314,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0379594296217192,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-08-11",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7725.0,
+     "longStrike": 7715.0,
+     "modelPrice": 1.2494116617576765,
+     "baseEntryCredit": 1.1994116617576764,
+     "decisionSha256": "9b8b4414319e5f79f515ae5b5dbe766be6fb5e34918da17b6790f196bae92448",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1994116617576764,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6996469970546059,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6996469970546059,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1994116617576764,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-08-13",
+     "time": "10:50",
+     "side": "CALL",
+     "shortStrike": 7830.0,
+     "longStrike": 7840.0,
+     "modelPrice": 1.114429379055764,
+     "baseEntryCredit": 1.064429379055764,
+     "decisionSha256": "1bec66359a2eb7b56df67dd447deab41aab3ee8ccbd5ce9f4e574362019764eb",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.064429379055764,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6186576274334583,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6186576274334583,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.064429379055764,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-08-18",
+     "time": "10:20",
+     "side": "PUT",
+     "shortStrike": 7670.0,
+     "longStrike": 7660.0,
+     "modelPrice": 1.120241063872868,
+     "baseEntryCredit": 1.0702410638728679,
+     "decisionSha256": "d25daabafc6b1d1cdc4dfbe4e442c1648262305686d3bcf4438444d6901b8053",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0702410638728679,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6221446383237207,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6221446383237207,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0702410638728679,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-08-24",
+     "time": "10:20",
+     "side": "CALL",
+     "shortStrike": 7680.0,
+     "longStrike": 7690.0,
+     "modelPrice": 1.1993258764615575,
+     "baseEntryCredit": 1.1493258764615575,
+     "decisionSha256": "1e3928cff3e14677b8bb6d110b5695b37f2b90c199f07ee397a251df4c9a68c8",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1493258764615575,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6695955258769345,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6695955258769345,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1493258764615575,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-08-25",
+     "time": "10:05",
+     "side": "CALL",
+     "shortStrike": 7710.0,
+     "longStrike": 7720.0,
+     "modelPrice": 1.050426514210585,
+     "baseEntryCredit": 1.000426514210585,
+     "decisionSha256": "52acff7935b09f67e5f85696c00454e1aca6ddcc2931c44f252666f3be6b8167",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.000426514210585,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.580255908526351,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.580255908526351,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.000426514210585,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-08-26",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7650.0,
+     "longStrike": 7640.0,
+     "modelPrice": 1.1169344966448307,
+     "baseEntryCredit": 1.0669344966448306,
+     "decisionSha256": "df453572edb5eef37f57db35b4962878c63ae73c624ff3f0cb1d32e386bae9bc",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0669344966448306,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6201606979868983,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6201606979868983,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0669344966448306,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-08-28",
+     "time": "10:00",
+     "side": "CALL",
+     "shortStrike": 7770.0,
+     "longStrike": 7780.0,
+     "modelPrice": 1.150852966767161,
+     "baseEntryCredit": 1.100852966767161,
+     "decisionSha256": "59e4edc39bed93c9fb4dd62fa4e4a2c4e40e7233d776fe10b49f3a258777358b",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.100852966767161,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6405117800602965,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6405117800602965,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.100852966767161,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-08-31",
+     "time": "10:00",
+     "side": "CALL",
+     "shortStrike": 7715.0,
+     "longStrike": 7725.0,
+     "modelPrice": 1.1115734841929452,
+     "baseEntryCredit": 1.0615734841929452,
+     "decisionSha256": "8ae2b7ae5bd86af95829526b3d8772ed3c16ca75b8c4cf26360d1619624eda48",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0615734841929452,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.616944090515767,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.616944090515767,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0615734841929452,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-01",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7600.0,
+     "longStrike": 7590.0,
+     "modelPrice": 1.18386224017911,
+     "baseEntryCredit": 1.1338622401791099,
+     "decisionSha256": "7477c26d13753bc953577aa024c6f151db63bd2469412871aa9f301c926737aa",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1338622401791099,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6603173441074659,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6603173441074659,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1338622401791099,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-03",
+     "time": "10:00",
+     "side": "CALL",
+     "shortStrike": 7745.0,
+     "longStrike": 7755.0,
+     "modelPrice": 1.1630186107802274,
+     "baseEntryCredit": 1.1130186107802273,
+     "decisionSha256": "0b81b667207c128c3442c677c5e5f829e8114f5173bee340132e11ac40f78ff8",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1130186107802273,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6478111664681364,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6478111664681364,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1130186107802273,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-04",
+     "time": "10:20",
+     "side": "CALL",
+     "shortStrike": 7755.0,
+     "longStrike": 7765.0,
+     "modelPrice": 1.188453414372816,
+     "baseEntryCredit": 1.138453414372816,
+     "decisionSha256": "fce9aee0889f4d2749e566c6a4b37f7445b05a0b1e47c4377934bd801734c24c",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.138453414372816,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6630720486236895,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6630720486236895,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.138453414372816,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-08",
+     "time": "10:10",
+     "side": "CALL",
+     "shortStrike": 7715.0,
+     "longStrike": 7725.0,
+     "modelPrice": 1.133168029654371,
+     "baseEntryCredit": 1.0831680296543709,
+     "decisionSha256": "f973674f8dcdca916ebe5d61ec5f0f6e11e45b8b9c07e0c546e113b90fb3b0a4",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0831680296543709,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6299008177926225,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6299008177926225,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0831680296543709,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-09",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7620.0,
+     "longStrike": 7610.0,
+     "modelPrice": 1.2171950685924458,
+     "baseEntryCredit": 1.1671950685924457,
+     "decisionSha256": "7ff80e9c949dbb6e274412d048c8d2c6ef2096b776d4d06b8938e16a3852d580",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1671950685924457,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6803170411554674,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6803170411554674,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1671950685924457,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-10",
+     "time": "10:40",
+     "side": "PUT",
+     "shortStrike": 7570.0,
+     "longStrike": 7560.0,
+     "modelPrice": 1.2478386097833436,
+     "baseEntryCredit": 1.1978386097833436,
+     "decisionSha256": "196014856624dec49316e522c1be781977cdd86fddbd4a8739ffc1d9f5538845",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1978386097833436,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6987031658700061,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6987031658700061,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1978386097833436,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-16",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7575.0,
+     "longStrike": 7565.0,
+     "modelPrice": 1.209719729566359,
+     "baseEntryCredit": 1.159719729566359,
+     "decisionSha256": "631b33cab416374c32015b12bac671bc862c3032e715506e28490587856f7097",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.159719729566359,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6758318377398154,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6758318377398154,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.159719729566359,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-17",
+     "time": "10:00",
+     "side": "CALL",
+     "shortStrike": 7660.0,
+     "longStrike": 7670.0,
+     "modelPrice": 1.0908912305966396,
+     "baseEntryCredit": 1.0408912305966396,
+     "decisionSha256": "593f2c116b82c831205fd7b29480855b215f44e92fbea2b9f4669745b76c24fb",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0408912305966396,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6045347383579837,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6045347383579837,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0408912305966396,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-21",
+     "time": "10:25",
+     "side": "PUT",
+     "shortStrike": 7690.0,
+     "longStrike": 7680.0,
+     "modelPrice": 1.2405683893899777,
+     "baseEntryCredit": 1.1905683893899777,
+     "decisionSha256": "8539bd8ee52e5ed308d2adc01f0c966b53cb2a8ebf9159efaf9093fd16172831",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1905683893899777,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6943410336339866,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6943410336339866,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1905683893899777,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-22",
+     "time": "10:05",
+     "side": "CALL",
+     "shortStrike": 7805.0,
+     "longStrike": 7815.0,
+     "modelPrice": 1.1281421679664163,
+     "baseEntryCredit": 1.0781421679664163,
+     "decisionSha256": "6469c4e9e6dc1795a88222dd65a648a7a8e644f11d1323d219c48cbf39846029",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0781421679664163,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6268853007798497,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6268853007798497,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0781421679664163,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-23",
+     "time": "10:10",
+     "side": "CALL",
+     "shortStrike": 7760.0,
+     "longStrike": 7770.0,
+     "modelPrice": 1.2305180153402944,
+     "baseEntryCredit": 1.1805180153402943,
+     "decisionSha256": "1a7201ec98315908eca3539ff35e1ff3aca3217b8f193517b904ec65bd3f6676",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1805180153402943,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6883108092041765,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6883108092041765,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1805180153402943,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-24",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7645.0,
+     "longStrike": 7635.0,
+     "modelPrice": 1.0668532581080399,
+     "baseEntryCredit": 1.0168532581080398,
+     "decisionSha256": "7ad28b942cbcbe1e5ec8a8f149c89de7be9d1cf0e5b01f10ebbf8e1a2575a700",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0168532581080398,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.5901119548648238,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.5901119548648238,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0168532581080398,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-25",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7690.0,
+     "longStrike": 7680.0,
+     "modelPrice": 1.0670914020197415,
+     "baseEntryCredit": 1.0170914020197415,
+     "decisionSha256": "aa6c4273ab675d4e71f1919b4da8c74d922af6c5bc9747006f9dc2988634eb4d",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0170914020197415,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.5902548412118448,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.5902548412118448,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0170914020197415,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-28",
+     "time": "10:55",
+     "side": "CALL",
+     "shortStrike": 7700.0,
+     "longStrike": 7710.0,
+     "modelPrice": 1.208896609815497,
+     "baseEntryCredit": 1.158896609815497,
+     "decisionSha256": "a30b8a60ddd91fb413d476e29653671b5ab6f0c73037c314d5042de3ced6a9f2",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.158896609815497,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6753379658892981,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6753379658892981,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.158896609815497,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-09-29",
+     "time": "11:00",
+     "side": "CALL",
+     "shortStrike": 7710.0,
+     "longStrike": 7720.0,
+     "modelPrice": 1.1609446789292406,
+     "baseEntryCredit": 1.1109446789292405,
+     "decisionSha256": "72331446e726242ac2832e99838e9a4684dbf6cf35d8c6398457faeec413a954",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1109446789292405,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6465668073575442,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6465668073575442,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1109446789292405,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-05",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7700.0,
+     "longStrike": 7690.0,
+     "modelPrice": 1.2053570424537838,
+     "baseEntryCredit": 1.1553570424537838,
+     "decisionSha256": "15b59d70f1663a0fcf498263d49ad9805feb9a4e41ff1097ceea7b1f74f87f9e",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1553570424537838,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6732142254722703,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6732142254722703,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1553570424537838,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-06",
+     "time": "10:30",
+     "side": "CALL",
+     "shortStrike": 7850.0,
+     "longStrike": 7860.0,
+     "modelPrice": 1.1722614993125262,
+     "baseEntryCredit": 1.1222614993125262,
+     "decisionSha256": "7d4a110926845106d2a637b2d2d6034baf7c732cf35f930f4c636a8e37d41d5f",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1222614993125262,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6533568995875156,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6533568995875156,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1222614993125262,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-07",
+     "time": "10:05",
+     "side": "CALL",
+     "shortStrike": 7810.0,
+     "longStrike": 7820.0,
+     "modelPrice": 1.1178601488124968,
+     "baseEntryCredit": 1.0678601488124968,
+     "decisionSha256": "479d33a5bdaef658eb2d9b615ebb3b753a6cc0fdb4724664150d00516ca82532",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0678601488124968,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.620716089287498,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.620716089287498,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0678601488124968,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-08",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7745.0,
+     "longStrike": 7735.0,
+     "modelPrice": 1.186742894548388,
+     "baseEntryCredit": 1.136742894548388,
+     "decisionSha256": "f0b5b6281eb923718817fa80b76a3aacf6c5fdf17e4811f4a31224fd62d8dc8e",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.136742894548388,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6620457367290328,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6620457367290328,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.136742894548388,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-09",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7750.0,
+     "longStrike": 7740.0,
+     "modelPrice": 1.1343390003670493,
+     "baseEntryCredit": 1.0843390003670492,
+     "decisionSha256": "9565fdc2c4c0cbbf50ab80b8163c88e407df10640ee649d84a0e354de2013fd6",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0843390003670492,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6306034002202295,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6306034002202295,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0843390003670492,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-12",
+     "time": "10:00",
+     "side": "CALL",
+     "shortStrike": 7850.0,
+     "longStrike": 7860.0,
+     "modelPrice": 1.089876679746908,
+     "baseEntryCredit": 1.039876679746908,
+     "decisionSha256": "5a3708c8699b1507963456082b8c791a852b0b1b5ff9fffa3b8c22276c943aa6",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.039876679746908,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6039260078481447,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6039260078481447,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.039876679746908,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-13",
+     "time": "10:15",
+     "side": "CALL",
+     "shortStrike": 7835.0,
+     "longStrike": 7845.0,
+     "modelPrice": 1.1584110170342683,
+     "baseEntryCredit": 1.1084110170342683,
+     "decisionSha256": "31a82ae84fcd3ed9181a9615bd8b1a86eb9aa07b0caf9bad7373e22e73ac8dc3",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1084110170342683,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6450466102205609,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6450466102205609,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1084110170342683,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-14",
+     "time": "10:15",
+     "side": "CALL",
+     "shortStrike": 7790.0,
+     "longStrike": 7800.0,
+     "modelPrice": 1.170957184525605,
+     "baseEntryCredit": 1.120957184525605,
+     "decisionSha256": "2e8184f36c416bc35e03db0c0b937896607fdfa473db1e8fa7aab246bb1b13df",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.120957184525605,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.652574310715363,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.652574310715363,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.120957184525605,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-15",
+     "time": "10:05",
+     "side": "PUT",
+     "shortStrike": 7650.0,
+     "longStrike": 7640.0,
+     "modelPrice": 1.11288977457491,
+     "baseEntryCredit": 1.06288977457491,
+     "decisionSha256": "8a4a7517a46ad32c1fee6463409b96ab6be4a556c765a5f782f886acaa7915a0",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.06288977457491,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.617733864744946,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.617733864744946,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.06288977457491,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-16",
+     "time": "10:05",
+     "side": "CALL",
+     "shortStrike": 7775.0,
+     "longStrike": 7785.0,
+     "modelPrice": 1.2303422484436624,
+     "baseEntryCredit": 1.1803422484436623,
+     "decisionSha256": "d16c08b7af3aae55b5d02421531f17d47a04aa4900b63c3bf8492dc35c5dba56",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1803422484436623,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6882053490661973,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6882053490661973,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1803422484436623,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-21",
+     "time": "11:00",
+     "side": "PUT",
+     "shortStrike": 7700.0,
+     "longStrike": 7690.0,
+     "modelPrice": 1.1375725333000446,
+     "baseEntryCredit": 1.0875725333000446,
+     "decisionSha256": "aa4123309e6706b11370faa2bbe0898175535f620fa5df07c7fbf1a280c6f833",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0875725333000446,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6325435199800267,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6325435199800267,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0875725333000446,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-22",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7650.0,
+     "longStrike": 7640.0,
+     "modelPrice": 1.1756572160001042,
+     "baseEntryCredit": 1.1256572160001042,
+     "decisionSha256": "a702de0d3403dd351ea814c9e04dedb22bfa3997c3b2075b51fe58b00f914ef3",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1256572160001042,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6553943296000625,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6553943296000625,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1256572160001042,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-23",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7575.0,
+     "longStrike": 7565.0,
+     "modelPrice": 1.126346418428625,
+     "baseEntryCredit": 1.0763464184286249,
+     "decisionSha256": "3ba7708a4a51df926c54ac6e4204b4e13d55178ac15dae5daff10d113b7a61a8",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0763464184286249,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6258078510571748,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6258078510571748,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0763464184286249,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-28",
+     "time": "10:30",
+     "side": "PUT",
+     "shortStrike": 7695.0,
+     "longStrike": 7685.0,
+     "modelPrice": 1.2077543678883558,
+     "baseEntryCredit": 1.1577543678883557,
+     "decisionSha256": "b963ff3e85728334d94694b35e1d0495983faa6a82e6cca8432f51091d6555df",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1577543678883557,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6746526207330134,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6746526207330134,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1577543678883557,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-10-29",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7670.0,
+     "longStrike": 7660.0,
+     "modelPrice": 1.0595640896303848,
+     "baseEntryCredit": 1.0095640896303848,
+     "decisionSha256": "bdec80e09d20cafac54b7ff1e0a7c1ca18781488722898c230247c9ab054d54f",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0095640896303848,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.5857384537782309,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.5857384537782309,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0095640896303848,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-11-02",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7575.0,
+     "longStrike": 7565.0,
+     "modelPrice": 1.092520290509924,
+     "baseEntryCredit": 1.042520290509924,
+     "decisionSha256": "d9e8ea1e8a8df9c0517b07ac5bfa3ff079d5f4d1d9d5b65fe3c28a8f20be768d",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.042520290509924,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6055121743059544,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6055121743059544,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.042520290509924,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-11-03",
+     "time": "10:10",
+     "side": "PUT",
+     "shortStrike": 7500.0,
+     "longStrike": 7490.0,
+     "modelPrice": 1.0882885329249348,
+     "baseEntryCredit": 1.0382885329249347,
+     "decisionSha256": "4b2c7d67599d472d9cfa5eda0c3e7e3ee640647922f2e4998a5f03d77b9b7fae",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0382885329249347,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6029731197549608,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6029731197549608,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0382885329249347,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-11-05",
+     "time": "10:10",
+     "side": "CALL",
+     "shortStrike": 7595.0,
+     "longStrike": 7605.0,
+     "modelPrice": 1.0846792618500558,
+     "baseEntryCredit": 1.0346792618500558,
+     "decisionSha256": "f13f3df2abea62826e790c6cd08eea3151d0c4292c38c44ce7cf9a8ebd73c357",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.0346792618500558,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6008075571100334,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6008075571100334,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.0346792618500558,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-11-06",
+     "time": "10:00",
+     "side": "PUT",
+     "shortStrike": 7340.0,
+     "longStrike": 7330.0,
+     "modelPrice": 1.1534608945025866,
+     "baseEntryCredit": 1.1034608945025866,
+     "decisionSha256": "7ed2ab7c0eeeb7ebbaa3181b68e871e1a0110bb114d7be652bcac74dee3801f3",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1034608945025866,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6420765367015518,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6420765367015518,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1034608945025866,
+       "evaluable": true
+      }
+     }
+    },
+    {
+     "date": "2026-11-23",
+     "time": "11:05",
+     "side": "CALL",
+     "shortStrike": 7335.0,
+     "longStrike": 7345.0,
+     "modelPrice": 1.1553585279491472,
+     "baseEntryCredit": 1.1053585279491471,
+     "decisionSha256": "d5368c66c63838f39e30f4496ec7c080661e5e4f15540dd150dadf3a69463e21",
+     "cells": {
+      "a1.0-b1.0": {
+       "entryFill": 1.1053585279491471,
+       "evaluable": true
+      },
+      "a0.6-b0.6": {
+       "entryFill": 0.6432151167694883,
+       "evaluable": true
+      },
+      "a0.6-b1.0": {
+       "entryFill": 0.6432151167694883,
+       "evaluable": true
+      },
+      "a1.0-b0.6": {
+       "entryFill": 1.1053585279491471,
+       "evaluable": true
+      }
+     }
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,48 @@
+{
+ "format": "e023-coverage-supplement/1",
+ "addedAfterResults": true,
+ "versions": {
+  "v26": {
+   "reachableStepsV25WouldOpenCandidateNot": {
+    "construction: SUPPORTED_NO_FEASIBLE_SPREAD/NF1": 41,
+    "wall points lost: feasible spread, short strike inside the wall": 71
+   },
+   "changedDaysByCauseAtV25EntryTime": {
+    "OPPOSITE_SIDE | construction: SUPPORTED_NO_FEASIBLE_SPREAD/NF1": 3,
+    "OPPOSITE_SIDE | wall points lost: feasible spread, short strike inside the wall": 2,
+    "REMOVED | construction: SUPPORTED_NO_FEASIBLE_SPREAD/NF1": 2,
+    "REMOVED | wall points lost: feasible spread, short strike inside the wall": 9,
+    "SAME_SIDE_TIME_CHANGED | construction: SUPPORTED_NO_FEASIBLE_SPREAD/NF1": 19,
+    "SAME_SIDE_TIME_CHANGED | wall points lost: feasible spread, short strike inside the wall": 8
+   }
+  },
+  "v27": {
+   "reachableStepsV25WouldOpenCandidateNot": {
+    "construction: SUPPORTED_NO_FEASIBLE_SPREAD/NF1": 32,
+    "wall points lost: feasible spread, short strike inside the wall": 71
+   },
+   "changedDaysByCauseAtV25EntryTime": {
+    "OPPOSITE_SIDE | construction: SUPPORTED_NO_FEASIBLE_SPREAD/NF1": 2,
+    "OPPOSITE_SIDE | wall points lost: feasible spread, short strike inside the wall": 1,
+    "REMOVED | construction: SUPPORTED_NO_FEASIBLE_SPREAD/NF1": 3,
+    "REMOVED | wall points lost: feasible spread, short strike inside the wall": 12,
+    "SAME_SIDE_TIME_CHANGED | construction: SUPPORTED_NO_FEASIBLE_SPREAD/NF1": 15,
+    "SAME_SIDE_TIME_CHANGED | wall points lost: feasible spread, short strike inside the wall": 6
+   }
+  },
+  "v28": {
+   "reachableStepsV25WouldOpenCandidateNot": {
+    "construction: SUPPORTED_NO_FEASIBLE_SPREAD/NF1": 32,
+    "wall points lost: feasible spread, short strike inside the wall": 71
+   },
+   "changedDaysByCauseAtV25EntryTime": {
+    "OPPOSITE_SIDE | construction: SUPPORTED_NO_FEASIBLE_SPREAD/NF1": 2,
+    "OPPOSITE_SIDE | wall points lost: feasible spread, short strike inside the wall": 1,
+    "REMOVED | construction: SUPPORTED_NO_FEASIBLE_SPREAD/NF1": 3,
+    "REMOVED | wall points lost: feasible spread, short strike inside the wall": 12,
+    "SAME_SIDE_TIME_CHANGED | construction: SUPPORTED_NO_FEASIBLE_SPREAD/NF1": 15,
+    "SAME_SIDE_TIME_CHANGED | wall points lost: feasible spread, short strike inside the wall": 6
+   }
+  }
+ }
+}

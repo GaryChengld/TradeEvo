@@ -1,0 +1,205 @@
+{
+ "format": "e023-phase1-output-manifest/1",
+ "root": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/E023",
+ "backup": "BACKUP NOT AVAILABLE",
+ "repositoryScripts": {
+  "regression.py": "ae841aaac0a6fff829ddc2b07db7126816acbd774e10b9fc1c2a4a40ab2a4b91"
+ },
+ "files": [
+  {
+   "path": "phase1/build.log",
+   "bytes": 207070,
+   "sha256": "0132c73f228fcf4eda3ec51aaad81fc6343c3c82d5d8e102fab05dce45f80f1d"
+  },
+  {
+   "path": "phase1/execution-provenance.json",
+   "bytes": 30698,
+   "sha256": "3ecda481b07985ddd4359e36ea56b880f775c0adda95f3ee51c1eaa934e51c33"
+  },
+  {
+   "path": "phase1/regression/v3-a1.0-b1.0.log",
+   "bytes": 118,
+   "sha256": "51955fa688b2fd1fa48a5b4591eb131e346157c3bc3ce0c9e9b68d5cb46b649a"
+  },
+  {
+   "path": "phase1-r2/baseline-regression-report.json",
+   "bytes": 18539,
+   "sha256": "a6b62dfd4d020b29289af24cfe9947ddd77d220ba10cfa307864becf7c765c41"
+  },
+  {
+   "path": "phase1-r2/execution-provenance.json",
+   "bytes": 30845,
+   "sha256": "aed548d2282047da92ab7282d55a180b470c2e1d0ebcc5a9006da0a0f4637262"
+  },
+  {
+   "path": "phase1-r2/regression/v25-a0.6-b0.6/20261207-165131-14b553bb.json",
+   "bytes": 521823,
+   "sha256": "7ade0f91793438feef828ab623ae3864ea09cb0569efaaf5bf4f6f59ed34e0e3"
+  },
+  {
+   "path": "phase1-r2/regression/v25-a0.6-b0.6.log",
+   "bytes": 2922,
+   "sha256": "217b8e48a8a7aabe4ee72cb94ac777643432443f149aa99322ca080f26dc388d"
+  },
+  {
+   "path": "phase1-r2/regression/v25-a0.6-b1.0/20261207-165245-4c840bd8.json",
+   "bytes": 521195,
+   "sha256": "b4190104739052a61d5622771fb4d2d29cb4c0f41b45c6895a2d88ccd869a793"
+  },
+  {
+   "path": "phase1-r2/regression/v25-a0.6-b1.0.log",
+   "bytes": 2909,
+   "sha256": "72fb1cc492c7dc29ab895223a1615de60315158819cd6779c4f86c8f35933c48"
+  },
+  {
+   "path": "phase1-r2/regression/v25-a1.0-b0.6/20261207-165319-699ab2c9.json",
+   "bytes": 520994,
+   "sha256": "21b4575f0830938d8a67ec56bd20bbf7ff5545b1d0d69cc04b8774885f27fcf1"
+  },
+  {
+   "path": "phase1-r2/regression/v25-a1.0-b0.6.log",
+   "bytes": 2905,
+   "sha256": "cde5f752c86146d0c3b885be664fe0c4bc3d9b7dfa9471c7f07926f086523d91"
+  },
+  {
+   "path": "phase1-r2/regression/v25-a1.0-b1.0/20261207-165047-95c14334.json",
+   "bytes": 36532587,
+   "sha256": "6ce72b8b153ef25b38cc20f4c97222e174ba8ba67a70f5e112ed8abb47ef0cd7"
+  },
+  {
+   "path": "phase1-r2/regression/v25-a1.0-b1.0.log",
+   "bytes": 2916,
+   "sha256": "28dc987fb66792f740a5cd2b496b4825b2825fde1a6ebfd51fe1e3170141eed5"
+  },
+  {
+   "path": "phase1-r2/regression/v3-a0.6-b0.6/20261207-165118-cf885095.json",
+   "bytes": 542614,
+   "sha256": "ba3df92ebd3cab547d87d9bcd90801c7ab5e9392694e0e83950007f4d5378037"
+  },
+  {
+   "path": "phase1-r2/regression/v3-a0.6-b0.6.log",
+   "bytes": 2920,
+   "sha256": "44f5978f982fccc3bfd0ef914e62cbdcb9f7f17da9eb3ad63114cccd5c10bf67"
+  },
+  {
+   "path": "phase1-r2/regression/v3-a0.6-b1.0/20261207-165201-43f1e8c4.json",
+   "bytes": 541928,
+   "sha256": "2dd91cd0f67017f5502a67d329a131947c1d1ee58d6f756e149f32aaca99e497"
+  },
+  {
+   "path": "phase1-r2/regression/v3-a0.6-b1.0.log",
+   "bytes": 2905,
+   "sha256": "1652763ca1e88e4e507abd1c769e06d3fff4e85450cb5a2abd39277c4ed178da"
+  },
+  {
+   "path": "phase1-r2/regression/v3-a1.0-b0.6/20261207-165301-45634079.json",
+   "bytes": 541811,
+   "sha256": "a273f3c7f3028212a4de0d15b07fab1e8cb83b8c0686085d94dcadc527d88331"
+  },
+  {
+   "path": "phase1-r2/regression/v3-a1.0-b0.6.log",
+   "bytes": 2917,
+   "sha256": "3d2fceac0bae8b3c094339cba74e4fe0daa17858aa76a1532d057a7a5277e76f"
+  },
+  {
+   "path": "phase1-r2/regression/v3-a1.0-b1.0/20261207-165015-5f10b5c8.json",
+   "bytes": 36550830,
+   "sha256": "52337b41fda1d3e06ae7699f5905dc67b27e47ae4f0f1c2d45458f627de28b90"
+  },
+  {
+   "path": "phase1-r2/regression/v3-a1.0-b1.0.log",
+   "bytes": 2916,
+   "sha256": "2ea2879b798692161c06fb788a583ca0f03543f73ca3368f6cbc545379e753e5"
+  }
+ ],
+ "dataErrorsMetricCheck": {
+  "v3:a1.0-b1.0": {
+   "storedDataErrorDates": [
+    "2026-04-01",
+    "2026-04-02"
+   ],
+   "storedMetric": 2,
+   "newMetric": 0,
+   "otherMetricsIdentical": true,
+   "metricCount": 31,
+   "storedStillMatchesBoundHash": true
+  },
+  "v25:a1.0-b1.0": {
+   "storedDataErrorDates": [
+    "2026-04-01",
+    "2026-04-02"
+   ],
+   "storedMetric": 2,
+   "newMetric": 0,
+   "otherMetricsIdentical": true,
+   "metricCount": 31,
+   "storedStillMatchesBoundHash": true
+  },
+  "v3:a0.6-b0.6": {
+   "storedDataErrorDates": [
+    "2026-04-01",
+    "2026-04-02"
+   ],
+   "storedMetric": 2,
+   "newMetric": 0,
+   "otherMetricsIdentical": true,
+   "metricCount": 31,
+   "storedStillMatchesBoundHash": true
+  },
+  "v25:a0.6-b0.6": {
+   "storedDataErrorDates": [
+    "2026-04-01",
+    "2026-04-02"
+   ],
+   "storedMetric": 2,
+   "newMetric": 0,
+   "otherMetricsIdentical": true,
+   "metricCount": 31,
+   "storedStillMatchesBoundHash": true
+  },
+  "v3:a0.6-b1.0": {
+   "storedDataErrorDates": [
+    "2026-04-01",
+    "2026-04-02"
+   ],
+   "storedMetric": 2,
+   "newMetric": 0,
+   "otherMetricsIdentical": true,
+   "metricCount": 31,
+   "storedStillMatchesBoundHash": true
+  },
+  "v25:a0.6-b1.0": {
+   "storedDataErrorDates": [
+    "2026-04-01",
+    "2026-04-02"
+   ],
+   "storedMetric": 2,
+   "newMetric": 0,
+   "otherMetricsIdentical": true,
+   "metricCount": 31,
+   "storedStillMatchesBoundHash": true
+  },
+  "v3:a1.0-b0.6": {
+   "storedDataErrorDates": [
+    "2026-04-01",
+    "2026-04-02"
+   ],
+   "storedMetric": 2,
+   "newMetric": 0,
+   "otherMetricsIdentical": true,
+   "metricCount": 31,
+   "storedStillMatchesBoundHash": true
+  },
+  "v25:a1.0-b0.6": {
+   "storedDataErrorDates": [
+    "2026-04-01",
+    "2026-04-02"
+   ],
+   "storedMetric": 2,
+   "newMetric": 0,
+   "otherMetricsIdentical": true,
+   "metricCount": 31,
+   "storedStillMatchesBoundHash": true
+  }
+ }
+}

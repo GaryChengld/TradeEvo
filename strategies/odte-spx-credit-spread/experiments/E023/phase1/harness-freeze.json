@@ -1,0 +1,115 @@
+{
+ "format": "e023-harness-freeze/1",
+ "frozenAt": "2026-12-07T12:10:44-0500",
+ "build": "bash harness/build.sh <clone of 4255d8b> <work>",
+ "command": "python -B harness/run.py coverage <clone> <work>  (per version v26, v27, v28: E023Coverage --mode coverage --reference v25 base --config <version> base --cells <four cells>)",
+ "javaTests": "checks 36, failed 0",
+ "pythonTests": [
+  "Ran 8 tests in 0.001s",
+  "",
+  "OK"
+ ],
+ "pricingCellIdentity": {
+  "v26-a0.6-b0.6": {
+   "differingSettings": [
+    "priceScenario",
+    "trace"
+   ],
+   "onlyPriceScenarioAndTraceOutput": true
+  },
+  "v26-a0.6-b1.0": {
+   "differingSettings": [
+    "priceScenario",
+    "trace"
+   ],
+   "onlyPriceScenarioAndTraceOutput": true
+  },
+  "v26-a1.0-b0.6": {
+   "differingSettings": [
+    "priceScenario",
+    "trace"
+   ],
+   "onlyPriceScenarioAndTraceOutput": true
+  },
+  "v27-a0.6-b0.6": {
+   "differingSettings": [
+    "priceScenario",
+    "trace"
+   ],
+   "onlyPriceScenarioAndTraceOutput": true
+  },
+  "v27-a0.6-b1.0": {
+   "differingSettings": [
+    "priceScenario",
+    "trace"
+   ],
+   "onlyPriceScenarioAndTraceOutput": true
+  },
+  "v27-a1.0-b0.6": {
+   "differingSettings": [
+    "priceScenario",
+    "trace"
+   ],
+   "onlyPriceScenarioAndTraceOutput": true
+  },
+  "v28-a0.6-b0.6": {
+   "differingSettings": [
+    "priceScenario",
+    "trace"
+   ],
+   "onlyPriceScenarioAndTraceOutput": true
+  },
+  "v28-a0.6-b1.0": {
+   "differingSettings": [
+    "priceScenario",
+    "trace"
+   ],
+   "onlyPriceScenarioAndTraceOutput": true
+  },
+  "v28-a1.0-b0.6": {
+   "differingSettings": [
+    "priceScenario",
+    "trace"
+   ],
+   "onlyPriceScenarioAndTraceOutput": true
+  }
+ },
+ "files": {
+  "harness/E023Coverage.java": "9c471efb0d505043a1c54497ca651ade12514fa26232f91e05f055984b19b381",
+  "harness/E023CoverageTest.java": "45835e8cbbae7ab1c7c4e260465c9fc3f1032425966a42b2dd708850ace2ae5b",
+  "harness/build.sh": "35695e5dd4f105081e98496baf365c89030ec9ed3794d1a0e7b619a9c15339f8",
+  "harness/run.py": "7e7886671ead5d672206140768f2378fa30f48ea6dd91abba8dccb88da073acf",
+  "harness/analyze.py": "9fc64c84702af090be42fb6940795ebda223098e69bded6750449bbd0633467c",
+  "harness/test_analyze.py": "6873bfc6abcd9881ab0643eda397441379974165e46d3253831800b907d6e013",
+  "harness/coverage-definitions.md": "fb269e3bc61844f1b6309ebf6555b54c7cb089b87a2f6e68e81f380411d95ba3",
+  "harness/mutate.py": "882ad3bfb1aa8509d438625dec0cd6e9347732a8a3bbd66050eb9f370c6bf13d",
+  "harness/mutation-results.json": "bf42761cb83954a39040a9d18abe58739463ceb1b5863e75bdb5aec3d5118a1b",
+  "harness/smoke.py": "f7a116f7a13d5220f1afc04a9d475c8f5772599a67e864fe9b886762ce75dad1",
+  "harness-verification.json": "1a39c85dcfa739d9fbd8ccbeec1c2a6d78cadba009105cf73f24d82dfbdd5c8c",
+  "expected-input.json": "aeff4610ff47200632ed76681a0742920103cb25da1a2e018d0b4bc826eb9042",
+  "configuration-manifest.json": "ec93dd8164fdb2a66a15e5ea67ae22599088c1416fe40b0332436df65de43c79",
+  "pricing-models.json": "932458277ec0ab178bdc57680235cbc46d5dcce2e34372d643bf443cfe3815ce",
+  "tradeevo.jar": "aeec37ff52bc53b9f2e2e51ed5182aabe78da792893700ecf454a2a3b2941f0e",
+  "classes/com/tradeevo/strategies/odtespx/E023Coverage$Setup.class": "d8a8642ebea107c72cd9eb4f3a5007e9803d71be9cac1cd90e5d90789cb91ca2",
+  "classes/com/tradeevo/strategies/odtespx/E023Coverage$Step.class": "f3d5455b4292f4017f9859c476d8de5e53c4c8afcbd42680296b261d59b7a29c",
+  "classes/com/tradeevo/strategies/odtespx/E023Coverage.class": "0e90b9618617bbdf05560fc683e114b11aa3367df4b30aa694850bfc29a6f38e",
+  "classes/com/tradeevo/strategies/odtespx/E023CoverageTest$1.class": "1e52f0746292f8cd944f010ef0ca44bc71fcc803124505b86395af68f09f07ee",
+  "classes/com/tradeevo/strategies/odtespx/E023CoverageTest.class": "9523f59465aa1fd09e1e702b51b79c2d3d4363acdff28b8533e775aa609ddd67",
+  "config/v25-a1.0-b1.0": "fa806d31ff4943b616325cf2c96029fc73146cc5856e4c205d4b5371b31f5b4a",
+  "config/v25-a0.6-b0.6": "326c75e3d225ffdfc8c56dfe5c81515c23410ab858c2718aca419b825ea52c45",
+  "config/v25-a0.6-b1.0": "42b3a26d862962d588a0ad83992aaab4ce00764e501ee1193074b566fa8c13f0",
+  "config/v25-a1.0-b0.6": "240d603087ac33cf46e90b51df79873f5b7e8078b17ccf86a3b870cfe273386e",
+  "config/v26-a1.0-b1.0": "c72ecf912597f9ae9591f5b08009889624aeb41ba5658a2c7c0c06e9f8b643c6",
+  "config/v26-a0.6-b0.6": "7a3f72c805236a3c7ee908173dab0198dde18299febfa91918803ec5b5990267",
+  "config/v26-a0.6-b1.0": "60faea6f33a7ebc5b859445eb3bba1a631f3ce08bb2365719d9af407e3813ab8",
+  "config/v26-a1.0-b0.6": "2527cbf03cf19fb8d325beeb17ce21cc4d740fb6c71264cec4b6938ba1da5bc8",
+  "config/v27-a1.0-b1.0": "61adfb634219dc0fbe84650b97ab309107e619336aaff60c3576cc3834556e74",
+  "config/v27-a0.6-b0.6": "87112f3e58b3668a242f6dcecd9e62df46c72b931bd588d244186fc55e17eb0d",
+  "config/v27-a0.6-b1.0": "8d590e8f8965e12ea2ac463d2ea3aa41759fec6cc8e974cc7ccb65648798b1ab",
+  "config/v27-a1.0-b0.6": "c196a926994e0f698e66eb196403cb151836ae27f734a7547edfa9336c0e566e",
+  "config/v28-a1.0-b1.0": "bf3124bae78bf941c872cab5cd539b8440390533d1138ee85de03f8929306a3c",
+  "config/v28-a0.6-b0.6": "966a6ce893eaae4abf5df82d14ef8e017a7d61026af0d0164c01ac6d7a7293c9",
+  "config/v28-a0.6-b1.0": "536a97ea6e11dd97bbc3a166683056fcdb01e93cb95329aa1de90730535c4065",
+  "config/v28-a1.0-b0.6": "378ed893dd24fa52376d33e57a53d94a587ff9b35760650a1860ddf8b628187c"
+ }
+}

@@ -1,0 +1,55 @@
+{
+ "harnessSha256": "9c471efb0d505043a1c54497ca651ade12514fa26232f91e05f055984b19b381",
+ "mutations": [
+  {
+   "id": "H01",
+   "description": "every step reported reachable",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "H02",
+   "description": "daily cap dropped",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "H03",
+   "description": "steps skipped",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "H04",
+   "description": "slippage dropped from the base fill",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "H05",
+   "description": "non-positive fill accepted",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "H06",
+   "description": "VIX group boundary",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "H07",
+   "description": "market facts keep a candidate-dependent key",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "H08",
+   "description": "reason/status check removed",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "H09",
+   "description": "long delta check removed",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "H10",
+   "description": "guard removed",
+   "outcome": "KILLED"
+  }
+ ]
+}
