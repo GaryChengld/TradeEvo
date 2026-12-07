@@ -91,14 +91,14 @@ def value(mark, row, prices, spot=None, vix=None):
     return bounded(a - b, row["width"])
 
 
-def path_for(row, grid, marks, prices, entry):
+def path_for(row, grid, marks, prices, entry, *, interval_available=None):
     path = []
     for stamp, mark in marks.items():
         if stamp < entry:
             continue
         before = marks.get(stamp - BAR)
         range_values = [value(mark, row, prices, grid[stamp]["candle"][k], before.vix)
-                        for k in ("high", "low")] if stamp > entry and before else []
+                        for k in ("high", "low")] if stamp > entry and before and (interval_available is None or interval_available(stamp)) else []
         path.append((mark.at, stamp, value(mark, row, prices), min(range_values, default=None),
                      max(range_values, default=None)))
     return path

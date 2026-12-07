@@ -88,8 +88,8 @@ def validate_clock_fields(r, p, clocks):
             raise ValueError("pricing inputs are unavailable at the observation clock")
 
 
-def valuation(r, p, clocks, registry, scenarios):
-    checked("PositionValuationRecord", r)
+def valuation(r, p, clocks, registry, scenarios, *, schema_check=checked):
+    schema_check("PositionValuationRecord", r)
     if any(r[k] != p[k] for k in LINEAGE):
         raise ValueError("position/source/model identity mismatch")
     validate_clock_fields(r, p, clocks)
@@ -151,7 +151,7 @@ class SyntheticArchive:
         return SequentialReader(iter(zip(self.clocks, self.records, strict=True)), scenario_id, p["entryAvailableAt"],
                                 len(self.clocks), encode(scenario))
 
-    def manifest(self, s):
+    def manifest(self, s, *, schema_check=checked):
         p = json.loads(self.position)
         indexed(p["entryScenarioRecords"], "scenarioId")[s]
         reason, supported, intervals = Counter(), [], []
@@ -184,7 +184,8 @@ class SyntheticArchive:
             "completeIntervalSupportDuration":prefix(intervals),"missingnessReasonCounts":dict(reason),
             "sourceLineage":p["definitionSourceReferences"],"classification":classification,
             "artifactHashes":{"positionDefinition":digest(self.position),"valuationSequence":self.sequence_hash()}}
-        checked("ArchiveCompletenessManifest", m)
+        if schema_check is not None:
+            schema_check("ArchiveCompletenessManifest", m)
         return m
 
 

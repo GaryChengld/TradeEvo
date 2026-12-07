@@ -29,7 +29,7 @@ def order(p):
     return {"short_strike":p["short"],"long_strike":p["long"],"direction":p["side"],"width":p["width"]}
 
 
-def valuations(grid,marks,positions,calc,opened,close):
+def valuations(grid,marks,positions,calc,opened,close, *, interval_available=None):
     requests=set()
     earliest={}
     for p in positions:
@@ -45,11 +45,11 @@ def valuations(grid,marks,positions,calc,opened,close):
             previous=marks.get(stamp-BAR)
             for strike in (short,long):
                 requests.add(mark.request(strike,side,1.0))
-                if stamp>t and previous:
+                if stamp>t and previous and (interval_available is None or interval_available(stamp)):
                     for k in ("high","low"):
                         requests.add(mark.request(strike,side,1.0,grid[stamp]["candle"][k],previous.vix))
     prices=calc.price(sorted(requests),opened,close)
-    return {p["position_id"]:path_for(order(p),grid,marks,prices,p["nominal"]) for p in positions}
+    return {p["position_id"]:path_for(order(p),grid,marks,prices,p["nominal"], interval_available=interval_available) for p in positions}
 
 
 def raw_outcome(path,width,settings,phase,close):
