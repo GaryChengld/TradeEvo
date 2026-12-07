@@ -1,0 +1,33 @@
+{
+  "base": "324d26942cef4076f4765c8bee410ad5e1a2e092",
+  "dates": 148,
+  "marks": 3552,
+  "sides": 7104,
+  "complete_opening": 71,
+  "selected": {
+    "PUT": 2827,
+    "CALL": 2368
+  },
+  "horizon_limits": {
+    "15": 5,
+    "30": 10,
+    "60": 15,
+    "120": 20
+  },
+  "pairs_min": 50,
+  "dates_min": 30,
+  "slr_gain": 0.1,
+  "p_limit": 0.05,
+  "tail_p95_limit": 5,
+  "tail_over30_limit": 0.05,
+  "contrasts": [
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C06"
+  ],
+  "bootstrap_draws": 2000,
+  "block_sessions": 5
+}
