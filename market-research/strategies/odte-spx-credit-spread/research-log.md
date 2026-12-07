@@ -286,3 +286,8 @@ Append meaningful research and development activity chronologically. Include dat
 
 - Implemented and verified versioned valuation persistence, complete slot accounting, independent scenario readers and synthetic parity through the unchanged calculator.
 - Retained earlier verdicts and archive limits. A historical raw-record transformation requires separate authorization. [Report](studies/MR036-valuation-archive-writer/report.md)
+
+## 2026-12-07 — MR037 historical archive transformation
+
+- Authenticated legacy raw and adjusted lineage and replayed the original Policy D contract exclusively.
+- The D01 pilot reconciled its validated reference records. Full historical parity passed. Checkpoint capability is evaluated separately. [Report](studies/MR037-historical-valuation-archive/report.md)

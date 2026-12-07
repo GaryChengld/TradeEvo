@@ -1,0 +1,52 @@
+{
+  "MR019": {
+    "path": "market-research/strategies/odte-spx-credit-spread/studies/MR019-practical-credit-construction/report.md",
+    "sha256": "cb8e6d490d36d3e99ae79d531adbb6a157e7ca88af33fb096fb35eb6aa98bd79",
+    "verifiedAtBase": "dc422ac8a2349ed2628a68a881f07fd3c41df8e1"
+  },
+  "MR019-S01": {
+    "path": "market-research/strategies/odte-spx-credit-spread/studies/MR019-S01-unconstrained-target-credit/report.md",
+    "sha256": "d2d8a3f868e26440509392035889913f838d1a2dccdc89ad71306dd60397a1e3",
+    "verifiedAtBase": "dc422ac8a2349ed2628a68a881f07fd3c41df8e1"
+  },
+  "MR025": {
+    "path": "market-research/strategies/odte-spx-credit-spread/studies/MR025-post-entry-risk-evolution/report.md",
+    "sha256": "94d3928de8cc2324538ee548952961bbf586dfa287dc49f37d40ab314af38323",
+    "verifiedAtBase": "dc422ac8a2349ed2628a68a881f07fd3c41df8e1"
+  },
+  "MR026": {
+    "path": "market-research/strategies/odte-spx-credit-spread/studies/MR026-pricing-stop-sensitivity/report.md",
+    "sha256": "025ef32896e26848793db965ea7f3791d990d5720c59b943d87667af635612ca",
+    "verifiedAtBase": "dc422ac8a2349ed2628a68a881f07fd3c41df8e1"
+  },
+  "MR027": {
+    "path": "market-research/strategies/odte-spx-credit-spread/studies/MR027-fixed-geometry-valuation-reconstruction/report.md",
+    "sha256": "3d3605aa8bee8a80208947d72bc372c0035d196f1eda0a423a20fedb8fbd7acd",
+    "verifiedAtBase": "dc422ac8a2349ed2628a68a881f07fd3c41df8e1"
+  },
+  "MR032": {
+    "path": "market-research/strategies/odte-spx-credit-spread/studies/MR032-dual-direction-location/report.md",
+    "sha256": "ef470ebf96846d9ee00047c5c51adcce91e4216df6f2e552ab04d4cbb46fd0d8",
+    "verifiedAtBase": "dc422ac8a2349ed2628a68a881f07fd3c41df8e1"
+  },
+  "MR033": {
+    "path": "market-research/strategies/odte-spx-credit-spread/studies/MR033-entry-risk-state/report.md",
+    "sha256": "ad1590a35556e4d92395fadf5b3986ab8ce2479792a9d71a161c5196c4bf2fab",
+    "verifiedAtBase": "dc422ac8a2349ed2628a68a881f07fd3c41df8e1"
+  },
+  "MR034": {
+    "path": "market-research/strategies/odte-spx-credit-spread/studies/MR034-early-loss-control/report.md",
+    "sha256": "6bee146ef850e333e06b0d2effdb3261795db13afc83adc001c882e69b42f9af",
+    "verifiedAtBase": "dc422ac8a2349ed2628a68a881f07fd3c41df8e1"
+  },
+  "MR035": {
+    "path": "market-research/strategies/odte-spx-credit-spread/studies/MR035-valuation-archive-readiness/report.md",
+    "sha256": "cd529fc8e7e9c0f5b216aef6e7d6709347e1f42438f42bd45ee0fcd23bf58d3f",
+    "verifiedAtBase": "dc422ac8a2349ed2628a68a881f07fd3c41df8e1"
+  },
+  "MR036": {
+    "path": "market-research/strategies/odte-spx-credit-spread/studies/MR036-valuation-archive-writer/report.md",
+    "sha256": "542c8eb841b8a901272531af7255f85cd482c55a79e4cf4d5563e108ccd1a7e0",
+    "verifiedAtBase": "dc422ac8a2349ed2628a68a881f07fd3c41df8e1"
+  }
+}
