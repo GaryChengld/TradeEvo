@@ -1,0 +1,140 @@
+{
+  "MR019": {
+    "manifest": "9f000d708abcbf9c4e2de782b58d10cac48bd781d7c4a76251591c52003759e3",
+    "outputs": {
+      "cases.json": "7e31b7afb57d6d3ee34fbba693ae0737fd00f2ddf387060b95fcf2a0d7096906",
+      "fixed-exact-pairs.jsonl.gz": "871879ed84e33292e05321c98a33b5cefa11cc94209c9a30be081bd28a5f5009",
+      "fixed-replay-report.json": "dbfb1e302ed3f706bd775ffa9774a533bf052adb80d08692cd2bc3ae92cb2044",
+      "fixed-replay.jsonl.gz": "2bf4c5b2719263823108a89fc28ae7e25ff4612b87ed40b8a5b0615bd3a8cabd",
+      "foundation.json": "3d35910853fb9a5f8121ff1f9e6a4f5e9dad16962403f8dfe388b8efdc97e6d2",
+      "market-and-clock-strata.json": "3c463b6dfeeb8d50eca7fadaaa4435bef6c68d469b0772647cbd5c1a0b399a36",
+      "model-valuation-paths.jsonl.gz": "fb7c4fd0025ca95ac773fd9f800326135d81cd65b3531a3226e197c4d711943a",
+      "parity.json": "b688a1e426e89812b5313a771cae272450c741f564aa03b50de7c7159eb6629f",
+      "population-report.json": "cb5a28f00ce0b06b17d357345c4062be03225e8d2d09e3aa447245eeef4198c6",
+      "practical-opportunity-cells.jsonl.gz": "14739ac34dac5e653cac6da9de0946e6811c680f1d36cf3bf3898da0b7ed52ba",
+      "practical-robust-zones.jsonl.gz": "a8a3738338e093a5c9371743e51549d57f3fd7cd258458739a4c9e49a861cfbb",
+      "practical-windows.jsonl.gz": "c45e9280c75df1692a97e9e5e2ae6a02494db13df9f1e0d8572abce23de6a4f8",
+      "revalued-positions.jsonl.gz": "69e5e44172b4b3d2fbaba09ef68c5ba58d87f3402e0e75e30b9e5a43ea10e0d8"
+    },
+    "run": "20261206T050249Z-bcbb7206a9"
+  },
+  "MR019-S01": {
+    "manifest": "69ddb074997a49de3fec5e9160582c8b54e23e3ff776d76ede3a9af6b8712b1d",
+    "outputs": {
+      "comparison.json": "6bd22af0feb1a9429600ab5463ca2b9e5431d7ffe9a51f99f0ed76a096e16242",
+      "descriptor-associations.json": "4254d8597b60409909113c76b40c749c981bd8180db09d9ad53f95e9800db99a",
+      "fixed-replay-pairs.jsonl.gz": "f9b67b7150713497676b9934130bbf6de64611379f014b42b11a464f6214456e",
+      "fixed-replay-summary.json": "093546af305742fdcc98a50f9e9d00722ab3a2afa3a99bcf6c474fea5ee03515",
+      "fixed-replay.jsonl.gz": "2564dd950b7459191ccf2d99569f77b4669d9d63f5d5f094b06c9b5d82565d3f",
+      "foundation.json": "36f9f43a5de9e1f45e62e171e31196a6c4ab106927a6aed69453fcfb9f9ca060",
+      "market-and-outcomes.json": "61b8cd611e5067c26d120c6d986258bb9eb3000a88b6dd72a3640895fd378877",
+      "new-valuation-paths.jsonl.gz": "564fc8d9b6a15d3352356d609b89e60a421eb162d85617494a0629f6cac12443",
+      "opportunities.json": "68f95b2aa66959749a65fbf712d82ebb0fe4e0d7d346c9c61601f42d916cd803",
+      "opportunity-cells.jsonl.gz": "f19b85936e0cb011242e80ae7dabf3e17755992768288db13f6f202d2c85358b",
+      "opportunity-transitions.jsonl.gz": "8ce37440ea4841e87a7e76361d10dd5aec6b042432bb024c86a4525453109dc7",
+      "opportunity-windows.jsonl.gz": "083c0803fe2e38d2213a42fa36792ca0e326ed3603b52bf18af7c416cf779369",
+      "positions.jsonl.gz": "fcd3d81251e4ff907602cacc32cddc849f93ee6c07f7436a653d3570d037185c",
+      "recalculation-parity.json": "e0612c0c61086c475389c0f5edf1d8930ed49d30bceefaabfb7bbfb33a9b41d9",
+      "representative-cases.json": "a41c41d4a218dffea295b7eebd749bded7ba0846d622710d91bf58382ba3f43f",
+      "robust-zones.jsonl.gz": "4c5c5c7930e28be242464addc4feb9ac1ad3e7e1283e81ab3ab800c3e98a04cf",
+      "same-mark-pairs.jsonl.gz": "7ce5cd010f57b4fdc2c55c1293c7ea11bfa2f64ffb50b63ff72b33f7a0570f64"
+    },
+    "run": "20261206T061150Z-0d03dd9255"
+  },
+  "MR025": {
+    "manifest": "8c05d345faedcb1456ea0e9c25457cd310bd67b3dcfa9eb015237d832d4be388",
+    "outputs": {
+      "cases.json": "d9a42f8d1cdf78654dfb16c5387cea33cb53540ccf6c6c3965ad4c601b99b259",
+      "chronology.json": "ae69beafcc706425e4fe91df4576a72f3bbc219d1c5a7b1150f83d090ebb0db4",
+      "common-mark-margin.jsonl.gz": "5fa43a5d03e503beef7ddb53b443cb37a6f55cf70f2df8d417905b0120141b56",
+      "dynamic-summary.json": "f6830a7546f518591f69ad27088be4232928bab007e4f864720dfd70b36373fa",
+      "entry-context.jsonl.gz": "11765be248acaed8e72ac48a6f52fd77ba038a97bdfb9f2eb48d77d324fdc5ed",
+      "frozen-book-identities.jsonl.gz": "8a89e6543d3bb86617b918922236161a99f3e56915c1fdcdb126c846fd2fc425",
+      "frozen-books-summary.json": "d6a397514cda750bef2d8a01afb6aea15b7058996ebfbd809f650c47c6d0dba1",
+      "lifecycle-summary.json": "1530d74d47003028a26dbd1616bcbb6b4f5ee0a5bfae72e6ad17f65e986ac51b",
+      "lifecycles.jsonl.gz": "65063e17329cb605df01e6de022b56ce30b6a14670ee6d2449225f094c92ebe6",
+      "post-stop-recovery.jsonl.gz": "2a6a855594b738b0570254fd4b672d9c193f5c6d379397f8665e5886a5eae2d1",
+      "results.json": "1493e7238ad07a023f1420eaabaedabddb210d1c257f89504592283c570cb658",
+      "risk-sets-and-competing.json": "2448de011e657c8fb9d51fc0f7efede71e032a819453d07c63c4114f0bac6359",
+      "scenario-summary.json": "c6d15172e765017a88c0c7b5fae03b4ab9b68cb04e28e43e0c93e64ef8e7154d",
+      "scenario-transitions.jsonl.gz": "746d08d9a8ab03f5a3602fe2f17b69fecce8eb3933892e0935bbd36f796b5d8c",
+      "stops-and-overshoot.jsonl.gz": "879fe79b2cc0cec78b3187bc77cf90be0e2a89a4aa51d1dcb5ab1e37eb0204ed",
+      "warning-compatible-pairs.jsonl.gz": "0799a4b2f7b64f3dc9f2e1781589a64d8c652a73a90ed0eff3fd25ab1c043f38",
+      "warning-observations.jsonl.gz": "9d622ec8ffae0db6f57b46fed37145ef30278a32c0f53b05f499f4939c49a8bd",
+      "warning-summary.json": "3106a88b578509b0dac2b892756193449bc3112abf485e55bdd291190cf73525"
+    },
+    "run": "20261206T232226Z-2b0e69782d"
+  },
+  "MR026": {
+    "manifest": "f2718b435de3443aef3fee67f3f235cffdf943a1bf6c70e9295b5f3a60f9b6ac",
+    "outputs": {
+      "exact-common-marks.jsonl.gz": "f7418823a6fd4e28ea44c208d2eaa68156acfe48e83ea96b9ad927f21a775d49",
+      "positions.jsonl.gz": "82eed3336bddd896e96f01f67e2ef6ce27e71bdc8ac0c5628b4ccdf56fe6ab9d",
+      "support-summary.json": "1f4b0a8baa6fe1b3f0e28f6b9496448f931280f5f7aac8b02c5956c029c3e738",
+      "support-windows.jsonl.gz": "220cc8b7d67e8d0942feffb0c1ee0680af24de6b6492c6f811a78b082507c5b5"
+    },
+    "run": "20261206T234713Z-d42b34dab0"
+  },
+  "MR027": {
+    "manifest": "1003df04f4a7e05933b34e215625b54e7494e5751c284961c7f595e515a658f4",
+    "outputs": {
+      "capability-ledger.jsonl.gz": "1aae279754be5ab0682032ba960c330c812665c45b0003826404ee02a389cd1f",
+      "capability-summary.json": "eefd7802540f706d7b3ca675407f0b480a24b2901861515ff60e9d235b69f3b3"
+    },
+    "run": "20261207T010530Z-37baecbc0f"
+  },
+  "MR032": {
+    "manifest": "bb8ee8f3eec767a5d1ba54b541cbbb28bf3b37a63459dab6586ddac60c6d5233",
+    "outputs": {
+      "admission-ledger.jsonl.gz": "6fee979ca579449f3e9e6bcc89500f645ab58f97d97e3e2ef7412c6c8772165a",
+      "decision-ledger.jsonl.gz": "5457de52d0ac14de00808f61afa4a51def0170c9608c91916fda73a7ee64888c",
+      "integrity.json": "4fd75769cda43b7274343152263bfd9ee52bdef740adfead60610d9101deb648",
+      "parity.jsonl.gz": "76018803ded03017b71028aa44c550f4278bae678c1e2c5944fab4bb6709c507",
+      "source-reconciliation.json": "ed13e0a054612cf0b364f52c1a90e144325cf62817d77009ef3a600d64d95744"
+    },
+    "run": "20261207T064420Z-9fd56cb229"
+  },
+  "MR032_evaluation": {
+    "manifest": "3d48cc1af61940cd7c46dcef7f3a9388aaabbaccad9aa2d3d165677ec25ebf72",
+    "outputs": {
+      "cases.json": "b82b80dd0355b005c5a66842d980374ade086125e01c2a3e51bd08e59b149722",
+      "economic-ledger.jsonl.gz": "d2442957dd0bf12f7765d9380c813fd024a103f0af383d7c92a800a08877bda0",
+      "economic-paired-days.jsonl.gz": "10c3fd3c95db9a4bccf82263733f6e5dee3060dbca328c9adf984a273a143943",
+      "economics.json": "4bd69c2c63f94fbac5d0d0250d546c73cf943fe2bbfa6a7e036cf39a4881b14f",
+      "market-ledger.jsonl.gz": "a4132984a075e753dff3a4831eb8b162366e18eb8443e7071b06d8465de0cb62",
+      "market-paired-days.jsonl.gz": "74fadd43afe58cc6c131fb72ef4019bcb7930e52ea8e1efd9ccbe7c9068bc3a1",
+      "market.json": "4c8d49a64da163af8ef0c81b235247e9bb669eea244158a87e4cdd346b13543d",
+      "opportunity-days.jsonl.gz": "45b47073f91fefd8cb7d1ffef58f2c1bed5a79f7efd8b882fef4868adf06ddbe",
+      "opportunity-diagnosis.json": "bfbe3391d3d947b34efb77d9c58f615012722700ebee674b724e212e3e60e240",
+      "opportunity-marks.jsonl.gz": "d1254cf4f9153c2c701acd18852701f250518ad6af3a26e5ecd4332b83268a5b",
+      "progression.json": "baea976f5d2eb00e49b457ccc8630fb3aa226fb3d661ead5868d45c15df0741d"
+    },
+    "run": "20261207T064739Z-12907ccdf4"
+  },
+  "MR034": {
+    "manifest": "562f10db061ffb05a7fcd800195a60dd21d249a98a1ff52335e3b4eb6c02cf6c",
+    "outputs": {
+      "capability.json": "bdb44388325b102301495624633d1199b598e1b1f812662255b9be05df2723c8",
+      "causal-lifecycle-observations.jsonl.gz": "ad059cf0bf3cc60949b1617c386efb2b01cb6103dece559d8c0991deb622635a",
+      "checkpoint-support.jsonl.gz": "a4fff0f608f3b82f39d5ae31ba194f64dc154d69a996a2cf3f0a28cf1d3657da",
+      "entry-identity.jsonl.gz": "f76cdaa0744f7a8b4a512538741580a4ec151d4bb8e142c97f4beee62a61d23e",
+      "source-reconciliation.json": "c2c7f9cb0094e17fdc06ec9249cdac228d7eab425f370df6741cde79a2c61738"
+    },
+    "run": "20261207T164110Z-407420922e"
+  },
+  "MR035": {
+    "manifest": "4aba6310c538674c97d3d775d9b328e67d8da36c3395ca1154582a1ba7e72c3f",
+    "outputs": {
+      "capability-matrix.json": "92721b9d5516c11ef8d4758eb2c9708d862d24ca8cda09d1cfb95b97bde018fd",
+      "missingness-ledger.jsonl.gz": "ef4e0eab50b1bab8b4523aa464f98c691d05d9b547d4db7f190884505fc3f547",
+      "root-cause-summary.json": "f7a06c66e6c10096d4a61b369c8579ea68490645204254eec88a845b36122036",
+      "source-reconciliation.json": "cc6f96f98dce45d2c34752485deb57a0ec34e611e400da2e1dd6384c7e9f8f60"
+    },
+    "run": "20261207T165912Z-75f7658249"
+  },
+  "MR036": {
+    "partition-hashes.json": "ec734e1205a5e44d22e2c92d4274bae937e84283ba3843bff14671732634ca93",
+    "verification.json": "fa19d0b74f9fbf1acc69330930747e4436f9b1891a7ff8fc48a82290e8b3c95b"
+  },
+  "phase": "ec9d2a66171ff116d775cde2da476636ccfa1acdd0080f89f03a5669fe442211"
+}
