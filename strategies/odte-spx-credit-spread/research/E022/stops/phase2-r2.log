@@ -1,0 +1,27 @@
+[01:34:07] clone 3ffa7ccbc4de50eb62fbc079ae4835210a556f73
+[01:35:10] build (./mvnw package, JDK 25)
+[01:36:11] build done in 61 s; jar 4e38dd1b05e52ba9a6b2f948dcf1825122cd00c8bdcb4ae5687ff4e55302dc11 23454577 bytes
+[01:36:12] jar manifest: Build-Jdk-Spec: 25 | Implementation-Version: 0.1.0-SNAPSHOT | Start-Class: com.tradeevo.TradeEvoApplication
+[01:36:13] java processes after the build: 0
+[01:36:19] 2A: bindings (E008 provenance d4c668999ddcc00aff5e4234742f5a39eb1add9f22033577092e19b0f5d7c331)
+{"path": "C:\\Workspaces\\sharedData\\ODTE-SPX\\backtest-results\\E022\\phase2-r2\\bindings.json", "bytes": 12206, "sha256": "ad6a92bd7ea1442447853abc21e2443092aae2658d4650edb1ccebd5b107acc1"}
+[01:36:23] bindings sha256 ad6a92bd7ea1442447853abc21e2443092aae2658d4650edb1ccebd5b107acc1
+[01:36:32] coverage rc=0 in 9 s; sha256 07addac1a1f582d8ba6825ae1aabd954bc8609cc507a628bf9f36ecc6bc59ac1
+[01:37:18] P1 rerun a1.0-b1.0 Run       20261207-013707-2f545e44  COMPLETED
+[01:37:29] P1 rerun a0.6-b0.6 Run       20261207-013725-ad957b50  COMPLETED
+[01:37:40] P1 rerun a0.6-b1.0 Run       20261207-013736-e70d7db4  COMPLETED
+[01:37:51] P1 rerun a1.0-b0.6 Run       20261207-013748-260c2d67  COMPLETED
+[01:38:02] candidate v23 a1.0-b1.0 Run       20261207-013756-21975a4f  COMPLETED
+[01:38:42] candidate v23 a0.6-b0.6 Run       20261207-013821-d9e0770c  COMPLETED
+[01:39:36] candidate v23 a0.6-b1.0 Run       20261207-013919-93d808d0  COMPLETED
+[01:40:00] candidate v23 a1.0-b0.6 Run       20261207-013952-a5e48d83  COMPLETED
+[01:40:15] candidate v24 a1.0-b1.0 Run       20261207-014009-1ca8655e  COMPLETED
+[01:40:27] candidate v24 a0.6-b0.6 Run       20261207-014023-aa4d847c  COMPLETED
+[01:40:36] candidate v24 a0.6-b1.0 Run       20261207-014033-1ee9e9f8  COMPLETED
+[01:40:47] candidate v24 a1.0-b0.6 Run       20261207-014043-a08f1b97  COMPLETED
+[01:41:04] candidate v25 a1.0-b1.0 Run       20261207-014055-7db65892  COMPLETED
+[01:41:15] candidate v25 a0.6-b0.6 Run       20261207-014112-f52b9605  COMPLETED
+[01:41:23] candidate v25 a0.6-b1.0 Run       20261207-014120-f65886ee  COMPLETED
+[01:41:33] candidate v25 a1.0-b0.6 Run       20261207-014129-4a359838  COMPLETED
+[01:41:33] 16 engine runs in 279 s
+[01:41:44] parity rc=3; sha256 c41830a56557896cdfe4bbf4282720f5a5818a81a0b5622fc1815e34fa013f51

@@ -1,0 +1,114 @@
+{
+ "bindingsSha256": "ad6a92bd7ea1442447853abc21e2443092aae2658d4650edb1ccebd5b107acc1",
+ "checks": {
+  "e008StorageManifest": {
+   "problems": [],
+   "status": "PASS"
+  },
+  "run cand Ca0.6-b0.6": {
+   "problems": [],
+   "status": "PASS"
+  },
+  "run cand Ca0.6-b1.0": {
+   "problems": [],
+   "status": "PASS"
+  },
+  "run cand Ca1.0-b0.6": {
+   "problems": [],
+   "status": "PASS"
+  },
+  "run cand Ca1.0-b1.0": {
+   "problems": [],
+   "status": "PASS"
+  },
+  "run cand Da0.6-b0.6": {
+   "problems": [],
+   "status": "PASS"
+  },
+  "run cand Da0.6-b1.0": {
+   "problems": [],
+   "status": "PASS"
+  },
+  "run cand Da1.0-b0.6": {
+   "problems": [],
+   "status": "PASS"
+  },
+  "run cand Da1.0-b1.0": {
+   "problems": [],
+   "status": "PASS"
+  },
+  "run cand Ea0.6-b0.6": {
+   "problems": [],
+   "status": "PASS"
+  },
+  "run cand Ea0.6-b1.0": {
+   "problems": [],
+   "status": "PASS"
+  },
+  "run cand Ea1.0-b0.6": {
+   "problems": [],
+   "status": "PASS"
+  },
+  "run cand Ea1.0-b1.0": {
+   "problems": [],
+   "status": "PASS"
+  },
+  "run rerun a0.6-b0.6": {
+   "problems": [],
+   "status": "PASS"
+  },
+  "run rerun a0.6-b1.0": {
+   "problems": [],
+   "status": "PASS"
+  },
+  "run rerun a1.0-b0.6": {
+   "problems": [],
+   "status": "PASS"
+  },
+  "run rerun a1.0-b1.0": {
+   "problems": [],
+   "status": "PASS"
+  },
+  "run v22 a0.6-b0.6": {
+   "problems": [],
+   "status": "PASS"
+  },
+  "run v22 a0.6-b1.0": {
+   "problems": [],
+   "status": "PASS"
+  },
+  "run v22 a1.0-b0.6": {
+   "problems": [],
+   "status": "PASS"
+  },
+  "run v22 a1.0-b1.0": {
+   "problems": [],
+   "status": "PASS"
+  },
+  "run v3 a0.6-b0.6": {
+   "problems": [],
+   "status": "PASS"
+  },
+  "run v3 a0.6-b1.0": {
+   "problems": [],
+   "status": "PASS"
+  },
+  "run v3 a1.0-b0.6": {
+   "problems": [],
+   "status": "PASS"
+  },
+  "run v3 a1.0-b1.0": {
+   "problems": [],
+   "status": "PASS"
+  },
+  "sha256Representation": {
+   "problems": [],
+   "status": "PASS"
+  }
+ },
+ "format": "e022-artifact-audit/1",
+ "implementationCommit": "3ffa7ccbc4de50eb62fbc079ae4835210a556f73",
+ "note": "non-economic metadata and schema only; no trade value was read or printed",
+ "runsChecked": 24,
+ "status": "PASS"
+}

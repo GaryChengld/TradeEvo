@@ -1,0 +1,6 @@
+[04:05:49] phase 3 start; verify provenance
+[04:05:52] r3 storage verify (16 run records and every r3 file)
+{"problems": []}
+records ok
+[04:06:00] score (verify bindings and every run hash -> parse -> score)
+[04:06:12] score rc=0 in 23 s; sha256 44fc33f78cc22b35d7b4d35c9ac2ba84b8bd49a8778db93dbdc1d0f6981b242f

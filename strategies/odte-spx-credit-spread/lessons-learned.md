@@ -438,3 +438,35 @@ Short, durable lessons from the research. Each one names where it came from.
   same run manifest, so it could not fail. Take the expected identity from an independent source (the Git object
   database or the bindings) and use real engine output, in the same way as the stored-artifact lesson above (E022
   design 22.12).
+- **ADD rule strength (E022, A034).** A numeric confirmation threshold can matter more than the sign of a signal: with
+  a +-150 neutral zone the base net rose 286.18 -> 371.32 but only 12 days changed, the reference period went
+  -6.82 and one day carried the result (R3 and R8a failed, INSUFFICIENT REACH). The result is MIXED, not a candidate.
+- **Non-monotonic quality.** The 57 ADD-binding trades do not improve steadily with strength: 500-1000 was worst
+  (-426.25, 17 trades), above 1000 positive (+265.62, 13 trades). The aggregation S <= 1000 (44 trades, -796.66) is a
+  post-hoc description, not a test, and no causal advantage of strong ADD is shown.
+- **Sensitivity is not selection.** +-500 met every descriptive check (+349.13, reference +97.91, 4 of 4 pricing,
+  105/111 trades) and is recorded as a PROMISING EXPLORATORY FINDING that REQUIRES INDEPENDENT VALIDATION. It was not
+  the primary candidate, so it is not promoted, and rescoring the same 146 days is not independent validation.
+- **Entry reselection cost.** Raising the confirmation threshold delayed 9 of 12 changed entries in the same
+  direction and cost -131.25; the gain (+216.39) came from 3 opposite-side replacements. Three cases do not justify a
+  reverse-direction rule (compare D012).
+- **Direction versus eligibility.** Whether to trade and which side to choose may need different mechanisms; nothing
+  here proves that, it is a future hypothesis (M020).
+- **Reach limits a combined gain.** A combined improvement can rest on a handful of reference days (arm C: 2 changed
+  reference days, frozen minimum 3). Keep the INSUFFICIENT REACH limit next to the result and do not re-judge reach
+  after seeing the economics.
+- **A threshold can change a contaminated day's score, not the data.** 2026-06-30 (L3) contributed -21.68 to arm C,
+  so the contamination caveat did not trigger; this says nothing about whether contamination has no economic effect.
+  Threshold effects do not replace data-quality validation.
+- **Historical artifact compatibility (E022 STOPs).** Two formal STOPs and one script defect, kept apart: (1) the
+  storage-relative path assumption (STOP r1), (2) the short versus full Git commit representation (STOP r2), and (3)
+  `java -jar ... --version` starting the service and hanging (a clone-script defect, not a STOP). Test fixtures must
+  not copy an unverified interface assumption of the code (see the two lessons above).
+- **Verify a ratio's definition before quoting it.** The Phase 3 review quoted "about 78 %" for +-500 against
+  removing ADD; the defined capture ratio (arm - v3) / (B - v3) is 68.7 % (D 37.9 %, C 16.8 %). 78.4 % was E008's
+  trade retention. A closing script now recomputes every quoted figure from the frozen records (57 claims, 0
+  mismatches). (A034)
+- **Research state after E022 (user, 2026-12-07):** A034 APPROVED; E022 CLOSED - MIXED, INSUFFICIENT REACH; v23, v24,
+  v25 EXPERIMENTAL / NOT ADOPTED; v3 unchanged and the official baseline; E008 CLOSED; A021 / A022 and Track B
+  unchanged. Backlog: M021 priority 1, M022 (positive gamma randomized control) priority 2, M023 (+-500 independent
+  validation); M019, M020 stay in the backlog. (A034)

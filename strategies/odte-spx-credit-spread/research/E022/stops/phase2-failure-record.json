@@ -1,0 +1,29 @@
+{
+ "cause": "the code looked E008's storage-phase2.json up under a phase2/ prefix; the manifest paths are relative to E008/phase2/; the unit-test fixture shared the wrong assumption (design 22.11)",
+ "economicResultsRead": false,
+ "files": [
+  {
+   "bytes": 186849,
+   "path": "phase2/build.log",
+   "sha256": "e72172764112dc0e3ebdc276f2edcebf83394c6e9ea4dc9ad688dc5f752d0785"
+  },
+  {
+   "bytes": 342,
+   "path": "phase2/phase2.log",
+   "sha256": "4966df533da89770556ceff4a3c24cc39a834d4f67f2dc98d0628c6ef2ca0e28"
+  }
+ ],
+ "format": "e022-phase2-failure-record/1",
+ "implementationCommit": "e31eb92fd1055bac31899b6deb2f9bff6226da91",
+ "notProduced": [
+  "bindings.json",
+  "coverage.json",
+  "coverage.stdout",
+  "coverage.stderr"
+ ],
+ "note": "The files above are untouched. The first formal coverage of E022 is the one in phase2-r2/.",
+ "sealedDataAccessed": false,
+ "stage": "Phase 2A, bindings (before any parse and before coverage)",
+ "status": "STOP - IMPLEMENTATION DEFECT (not a completed coverage)",
+ "stopReason": "STOP: E008 storage record has no entry for phase2/p3/run-a1.0-b1.0/20261206-082911-b19ce607.json"
+}

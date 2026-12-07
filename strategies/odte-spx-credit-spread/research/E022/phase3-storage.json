@@ -1,0 +1,50 @@
+{
+  "files": [
+    {
+      "bytes": 279819,
+      "format": "e022-phase3-descriptive/1",
+      "path": "descriptive.json",
+      "sha256": "9bf46e89271dfb56f0cc2426433e6e3ae493e4181ec71d50728cb25a56cf367d"
+    },
+    {
+      "bytes": 313,
+      "path": "phase3.log",
+      "sha256": "cdb9b9c65d54098d52c5f8918a80d03e20135b46f60602e811940b6e22e70e0b"
+    },
+    {
+      "bytes": 929,
+      "format": "e022-phase3-runtime/1",
+      "path": "runtime.json",
+      "sha256": "6324d9d85f8f0c2355ecb0303263879665deeeef3d3ee4024a0a146fde15dd50"
+    },
+    {
+      "bytes": 1338,
+      "format": "e022-phase3-score-summary/1",
+      "path": "score-summary.json",
+      "sha256": "2784233ddb510362944dbcd970491a13175a0ff6c6bc83e6a29c73af116b21cd"
+    },
+    {
+      "bytes": 269589,
+      "format": "e022/1-score",
+      "path": "score.json",
+      "sha256": "44fc33f78cc22b35d7b4d35c9ac2ba84b8bd49a8778db93dbdc1d0f6981b242f"
+    },
+    {
+      "bytes": 0,
+      "path": "score.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 189,
+      "path": "score.stdout",
+      "sha256": "aec3082352b7c7583c62e38b7b5f00e83d5d932d263a59642ea165338804e847"
+    },
+    {
+      "bytes": 18,
+      "path": "storage-r3-verify.stdout",
+      "sha256": "d87bcede9df1140258bc5cdd4a5dc7c74d8fe99c6584f6b56ff8f4901a354293"
+    }
+  ],
+  "format": "e008-storage/1",
+  "note": "physical SHA-256 per file; gzip records also carry the content SHA-256 of their JSON"
+}

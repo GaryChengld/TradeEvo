@@ -1,0 +1,268 @@
+{
+  "bindingsSha256": "9e4bb7e2a7838bede19f66ac78bbcb69696a6512a6fa8510c6cd3a062e3c48b3",
+  "code": {
+    "compare-entry-candidate.py": "beedd6f57198be550ecd2bd8c399a3298dc32e1d6ffdb9ec93cccd39cdb7ef0c",
+    "d010-realized-volatility.py": "c58982bc9509c54c346d8668cc2d6bb4b8fb76b01bd6554a92c9bc1124a4e448",
+    "d012-replacement-diagnostics.py": "67e0532c4733cbf88f73c7bfa0d1668686c40eb848ddf58ef15cb0a07b67d70a",
+    "e003-rule-ablation.py": "9d8cb53a9271378bb3585d1d2bd436eaa2c77dcc6d0f4c8ae918b11db74e5e29",
+    "e008-add-information-value.py": "8f392e00cc202968da1c82ac6ade04d55d9a1d7edbb2b3694b4d819fe7e05849",
+    "e008-randomization.py": "e268952fa183a08073e208919d6924943e75ca44a24f847b6771ae3037de70cf",
+    "e008-replay.py": "b21c6050d6d00318287dc5bba5d7329af69efacd9c3d7f6378d866330ce79fd4",
+    "e008-score.py": "00c5d866a6b6926831ee9ed3fa6e4c90be4b5ad24d9275471fdc0af7ccbb0712",
+    "e009-entry-persistence.py": "8149a29407eeb9e0555c321495a4544fcaa4606913249a3d449ca5b3a1403497",
+    "e015-cross-divergence.py": "f2ed7de26b4136bf36edb62f2082e8f9171bd1854f97921d14c241239c498229",
+    "e022-add-threshold.py": "1f7812fa80c9accea5e4e92b0c42cbafddcf8319c5ce476a285d772765c3317e",
+    "m011-exploration.py": "ec3abfd78984a3f5d7a5508ac4a16e4e81efaa58a1800e20ac13d55d604bd1f8",
+    "m011-v3-diagnosis.py": "d32bb3a03ab6e9c69c174fb1b475e8d670b31d84eef64cc470e2dddaca8a0955"
+  },
+  "coverageSha256": "9f90440c472e135323da9ee5c360ad2a5c419ef46193eec2c4a943cdfe1796fd",
+  "engineCleanRequired": true,
+  "failed": [],
+  "format": "e022/1-parity",
+  "gates": {
+    "G0": {
+      "problems": [],
+      "status": "PASS"
+    },
+    "P1": {
+      "detail": {
+        "a0.6-b0.6": {
+          "compared": {
+            "traceRows": [
+              0,
+              0
+            ],
+            "trades": [
+              111,
+              111
+            ]
+          },
+          "firstMismatches": [],
+          "format": "e008-parity/1",
+          "ignored": {
+            "manifest": [
+              "engineVersion",
+              "engineCommit",
+              "engineDirty"
+            ],
+            "run": [
+              "runId",
+              "startedAt",
+              "finishedAt"
+            ]
+          },
+          "kind": "full",
+          "mismatches": 0,
+          "status": "PASS",
+          "truncated": false
+        },
+        "a0.6-b1.0": {
+          "compared": {
+            "traceRows": [
+              0,
+              0
+            ],
+            "trades": [
+              111,
+              111
+            ]
+          },
+          "firstMismatches": [],
+          "format": "e008-parity/1",
+          "ignored": {
+            "manifest": [
+              "engineVersion",
+              "engineCommit",
+              "engineDirty"
+            ],
+            "run": [
+              "runId",
+              "startedAt",
+              "finishedAt"
+            ]
+          },
+          "kind": "full",
+          "mismatches": 0,
+          "status": "PASS",
+          "truncated": false
+        },
+        "a1.0-b0.6": {
+          "compared": {
+            "traceRows": [
+              0,
+              0
+            ],
+            "trades": [
+              111,
+              111
+            ]
+          },
+          "firstMismatches": [],
+          "format": "e008-parity/1",
+          "ignored": {
+            "manifest": [
+              "engineVersion",
+              "engineCommit",
+              "engineDirty"
+            ],
+            "run": [
+              "runId",
+              "startedAt",
+              "finishedAt"
+            ]
+          },
+          "kind": "full",
+          "mismatches": 0,
+          "status": "PASS",
+          "truncated": false
+        },
+        "a1.0-b1.0": {
+          "compared": {
+            "traceRows": [
+              10220,
+              10220
+            ],
+            "trades": [
+              111,
+              111
+            ]
+          },
+          "firstMismatches": [],
+          "format": "e008-parity/1",
+          "ignored": {
+            "manifest": [
+              "engineVersion",
+              "engineCommit",
+              "engineDirty"
+            ],
+            "run": [
+              "runId",
+              "startedAt",
+              "finishedAt"
+            ]
+          },
+          "kind": "full",
+          "mismatches": 0,
+          "status": "PASS",
+          "truncated": false
+        }
+      },
+      "problems": [],
+      "status": "PASS"
+    },
+    "P2": {
+      "problems": [],
+      "status": "PASS"
+    },
+    "P3": {
+      "problems": [],
+      "status": "PASS"
+    },
+    "P4": {
+      "detail": {
+        "C": {
+          "first": [],
+          "mismatches": 0,
+          "rows": 10220
+        },
+        "D": {
+          "first": [],
+          "mismatches": 0,
+          "rows": 10220
+        },
+        "E": {
+          "first": [],
+          "mismatches": 0,
+          "rows": 10220
+        }
+      },
+      "problems": [],
+      "status": "PASS"
+    },
+    "P5": {
+      "detail": {
+        "C": {
+          "compared": [
+            "facts",
+            "quality",
+            "candidates",
+            "non-ADD ruleResults",
+            "scores = v3 - removed ADD point"
+          ],
+          "first": [],
+          "mismatches": 0,
+          "notCompared": [
+            "decision",
+            "reason",
+            "side",
+            "candidate",
+            "markPrice",
+            "warnings"
+          ],
+          "rows": 10220
+        },
+        "D": {
+          "compared": [
+            "facts",
+            "quality",
+            "candidates",
+            "non-ADD ruleResults",
+            "scores = v3 - removed ADD point"
+          ],
+          "first": [],
+          "mismatches": 0,
+          "notCompared": [
+            "decision",
+            "reason",
+            "side",
+            "candidate",
+            "markPrice",
+            "warnings"
+          ],
+          "rows": 10220
+        },
+        "E": {
+          "compared": [
+            "facts",
+            "quality",
+            "candidates",
+            "non-ADD ruleResults",
+            "scores = v3 - removed ADD point"
+          ],
+          "first": [],
+          "mismatches": 0,
+          "notCompared": [
+            "decision",
+            "reason",
+            "side",
+            "candidate",
+            "markPrice",
+            "warnings"
+          ],
+          "rows": 10220
+        }
+      },
+      "problems": [],
+      "status": "PASS"
+    },
+    "P6": {
+      "problems": [],
+      "status": "PASS"
+    },
+    "P7": {
+      "problems": [],
+      "status": "PASS"
+    },
+    "candidateRuns": {
+      "problems": [],
+      "status": "PASS"
+    }
+  },
+  "note": "equality only; no economic field is read or summarized (P8 runs at scoring)",
+  "provenance": {
+    "autocrlf": "false",
+    "clean": true,
+    "commit": "7ff4af7f371e056ecfc5056a0e07ffb4d90737f9"
+  },
+  "status": "PASS"
+}

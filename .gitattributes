@@ -3,3 +3,4 @@ mvnw text eol=lf
 .mvn/wrapper/maven-wrapper.properties text eol=lf
 strategies/**/probe-results-*.json -text
 strategies/odte-spx-credit-spread/research/E008/** -text
+strategies/odte-spx-credit-spread/research/E022/** -text

@@ -1,0 +1,433 @@
+{
+ "armCByPricing": {
+  "a0.6-b0.6": {
+   "cDrawdown": 755.2573705389312,
+   "cNet": -372.60838405455894,
+   "developmentDifference": 68.92541104236443,
+   "pairedDifference": 64.52430237491421,
+   "referenceDifference": -4.40110866745016,
+   "v3Drawdown": 774.7417216796332,
+   "v3Net": -437.13268642947315
+  },
+  "a0.6-b1.0": {
+   "cDrawdown": 3824.4127242517143,
+   "cNet": -3803.923847625715,
+   "developmentDifference": -130.21260568007438,
+   "pairedDifference": -192.0610528612605,
+   "referenceDifference": -61.8484471811862,
+   "v3Drawdown": 3632.3516713904537,
+   "v3Net": -3611.8627947644545
+  },
+  "a1.0-b0.6": {
+   "cDrawdown": 409.44209914775536,
+   "cNet": 2297.624291787183,
+   "developmentDifference": 101.99516024322634,
+   "pairedDifference": 95.7892922001486,
+   "referenceDifference": -6.2058680430773165,
+   "v3Drawdown": 482.2156779254778,
+   "v3Net": 2201.8349995870344
+  },
+  "a1.0-b1.0": {
+   "cDrawdown": 998.4225644205966,
+   "cNet": 371.32342137859143,
+   "developmentDifference": 91.96606843445136,
+   "pairedDifference": 85.1459396628606,
+   "referenceDifference": -6.8201287715908165,
+   "v3Drawdown": 1058.4639365584671,
+   "v3Net": 286.17748171573083
+  }
+ },
+ "armCDrawdownR5": {
+  "combined": {
+   "C": 998.4225644205966,
+   "v3": 1058.4639365584671
+  },
+  "development": {
+   "C": 998.4225644205966,
+   "v3": 1058.4639365584671
+  },
+  "reference": {
+   "C": 199.13440702020625,
+   "v3": 199.13440702020625
+  }
+ },
+ "captureRatios": {
+  "arms": {
+   "C": {
+    "armBImprovement": 508.06076173174915,
+    "captureRatio": 0.16759007204696666,
+    "improvement": 85.1459396628606,
+    "retentionRatio": 1.0,
+    "tradesRetained": "111/111"
+   },
+   "D": {
+    "armBImprovement": 508.06076173174915,
+    "captureRatio": 0.37901748286394554,
+    "improvement": 192.56391105350636,
+    "retentionRatio": 0.9819819819819819,
+    "tradesRetained": "109/111"
+   },
+   "E": {
+    "armBImprovement": 508.06076173174915,
+    "captureRatio": 0.6871752174880114,
+    "improvement": 349.1267644401395,
+    "retentionRatio": 0.9459459459459459,
+    "tradesRetained": "105/111"
+   }
+  },
+  "definition": "(arm net - v3 net) / (arm B net - v3 net), Base cell, combined, unrounded values",
+  "note": "the figure 'about 78 %' in the Phase 3 review for +-500 had no such definition; it coincides with E008's trade retention of arm B (87/111 = 78.4 %) and is withdrawn. The correct capture ratios are listed here."
+ },
+ "claims": [
+  {
+   "actual": 286.17748171573083,
+   "claim": "C base net v3",
+   "expected": 286.18,
+   "pass": true
+  },
+  {
+   "actual": 371.32342137859143,
+   "claim": "C base net",
+   "expected": 371.32,
+   "pass": true
+  },
+  {
+   "actual": 85.14593966286058,
+   "claim": "C paired difference",
+   "expected": 85.15,
+   "pass": true
+  },
+  {
+   "actual": 91.9660684344514,
+   "claim": "C development difference",
+   "expected": 91.97,
+   "pass": true
+  },
+  {
+   "actual": -6.82012877159082,
+   "claim": "C reference difference",
+   "expected": -6.82,
+   "pass": true
+  },
+  {
+   "actual": 111.0,
+   "claim": "C trades",
+   "expected": 111,
+   "pass": true
+  },
+  {
+   "actual": 111.0,
+   "claim": "v3 trades",
+   "expected": 111,
+   "pass": true
+  },
+  {
+   "actual": 1058.4639365584671,
+   "claim": "C drawdown v3",
+   "expected": 1058.46,
+   "pass": true
+  },
+  {
+   "actual": 998.4225644205966,
+   "claim": "C drawdown",
+   "expected": 998.42,
+   "pass": true
+  },
+  {
+   "actual": 843.0421183551825,
+   "claim": "C overshoot v3",
+   "expected": 843.04,
+   "pass": true
+  },
+  {
+   "actual": 845.3065459684572,
+   "claim": "C overshoot",
+   "expected": 845.31,
+   "pass": true
+  },
+  {
+   "actual": 4.0,
+   "claim": "C first5 v3",
+   "expected": 4,
+   "pass": true
+  },
+  {
+   "actual": 4.0,
+   "claim": "C first5",
+   "expected": 4,
+   "pass": true
+  },
+  {
+   "actual": 6.0,
+   "claim": "C first10 v3",
+   "expected": 6,
+   "pass": true
+  },
+  {
+   "actual": 6.0,
+   "claim": "C first10",
+   "expected": 6,
+   "pass": true
+  },
+  {
+   "actual": 0.5831913675538395,
+   "claim": "C bootstrap mean",
+   "expected": 0.58,
+   "pass": true
+  },
+  {
+   "actual": -2.3248555747242987,
+   "claim": "C bootstrap low",
+   "expected": -2.32,
+   "pass": true
+  },
+  {
+   "actual": 3.2567504011132273,
+   "claim": "C bootstrap high",
+   "expected": 3.26,
+   "pass": true
+  },
+  {
+   "actual": 134.17022079640546,
+   "claim": "R8a largest day contribution",
+   "expected": 134.17,
+   "pass": true
+  },
+  {
+   "actual": -49.02428113354488,
+   "claim": "R8a leave-one-out",
+   "expected": -49.02,
+   "pass": true
+  },
+  {
+   "actual": 478.7413927692372,
+   "claim": "D net",
+   "expected": 478.74,
+   "pass": true
+  },
+  {
+   "actual": 635.3042461558703,
+   "claim": "E net",
+   "expected": 635.3,
+   "pass": true
+  },
+  {
+   "actual": 794.23824344748,
+   "claim": "B net",
+   "expected": 794.24,
+   "pass": true
+  },
+  {
+   "actual": 869.2512101976286,
+   "claim": "D drawdown",
+   "expected": 869.25,
+   "pass": true
+  },
+  {
+   "actual": 672.1466733690681,
+   "claim": "E drawdown",
+   "expected": 672.15,
+   "pass": true
+  },
+  {
+   "actual": 322.9530871070888,
+   "claim": "B drawdown",
+   "expected": 322.95,
+   "pass": true
+  },
+  {
+   "actual": 109.0,
+   "claim": "D trades",
+   "expected": 109,
+   "pass": true
+  },
+  {
+   "actual": 105.0,
+   "claim": "E trades",
+   "expected": 105,
+   "pass": true
+  },
+  {
+   "actual": 87.0,
+   "claim": "B trades",
+   "expected": 87,
+   "pass": true
+  },
+  {
+   "actual": 97.90582611277615,
+   "claim": "E reference difference",
+   "expected": 97.91,
+   "pass": true
+  },
+  {
+   "actual": 94.6,
+   "claim": "E retention",
+   "expected": 94.6,
+   "pass": true
+  },
+  {
+   "actual": 12.0,
+   "claim": "strength (0,150] n",
+   "expected": 12,
+   "pass": true
+  },
+  {
+   "actual": -196.72861983058974,
+   "claim": "strength (0,150] net",
+   "expected": -196.73,
+   "pass": true
+  },
+  {
+   "actual": 3.0,
+   "claim": "strength (150,300] n",
+   "expected": 3,
+   "pass": true
+  },
+  {
+   "actual": 5.2491109271792,
+   "claim": "strength (150,300] net",
+   "expected": 5.25,
+   "pass": true
+  },
+  {
+   "actual": 12.0,
+   "claim": "strength (300,500] n",
+   "expected": 12,
+   "pass": true
+  },
+  {
+   "actual": -178.92982672284936,
+   "claim": "strength (300,500] net",
+   "expected": -178.93,
+   "pass": true
+  },
+  {
+   "actual": 17.0,
+   "claim": "strength (500,1000] n",
+   "expected": 17,
+   "pass": true
+  },
+  {
+   "actual": -426.25077944722256,
+   "claim": "strength (500,1000] net",
+   "expected": -426.25,
+   "pass": true
+  },
+  {
+   "actual": 13.0,
+   "claim": "strength >1000 n",
+   "expected": 13,
+   "pass": true
+  },
+  {
+   "actual": 265.62329479899546,
+   "claim": "strength >1000 net",
+   "expected": 265.62,
+   "pass": true
+  },
+  {
+   "actual": 44.0,
+   "claim": "strength <=1000 n (post-hoc aggregation)",
+   "expected": 44,
+   "pass": true
+  },
+  {
+   "actual": -796.6601150734824,
+   "claim": "strength <=1000 net (post-hoc aggregation)",
+   "expected": -796.66,
+   "pass": true
+  },
+  {
+   "actual": -196.72861983058974,
+   "claim": "original 12 trades net",
+   "expected": -196.73,
+   "pass": true
+  },
+  {
+   "actual": -111.58268016772914,
+   "claim": "replacement net",
+   "expected": -111.58,
+   "pass": true
+  },
+  {
+   "actual": 196.72861983058974,
+   "claim": "filter effect",
+   "expected": 196.73,
+   "pass": true
+  },
+  {
+   "actual": -111.58268016772914,
+   "claim": "reselection effect",
+   "expected": -111.58,
+   "pass": true
+  },
+  {
+   "actual": 85.14593966286058,
+   "claim": "total effect",
+   "expected": 85.15,
+   "pass": true
+  },
+  {
+   "actual": 17.642760771034283,
+   "claim": "same-side v3 net",
+   "expected": 17.64,
+   "pass": true
+  },
+  {
+   "actual": -113.60380991242585,
+   "claim": "same-side candidate net",
+   "expected": -113.6,
+   "pass": true
+  },
+  {
+   "actual": -131.2465706834601,
+   "claim": "same-side difference",
+   "expected": -131.25,
+   "pass": true
+  },
+  {
+   "actual": -214.371380601624,
+   "claim": "opposite-side v3 net",
+   "expected": -214.37,
+   "pass": true
+  },
+  {
+   "actual": 2.021129744696694,
+   "claim": "opposite-side candidate net",
+   "expected": 2.02,
+   "pass": true
+  },
+  {
+   "actual": 216.3925103463207,
+   "claim": "opposite-side difference",
+   "expected": 216.39,
+   "pass": true
+  },
+  {
+   "actual": -61.4680416546753,
+   "claim": "2026-06-30 v3",
+   "expected": -61.47,
+   "pass": true
+  },
+  {
+   "actual": -83.14602693870712,
+   "claim": "2026-06-30 candidate",
+   "expected": -83.15,
+   "pass": true
+  },
+  {
+   "actual": -21.67798528403182,
+   "claim": "2026-06-30 difference",
+   "expected": -21.68,
+   "pass": true
+  }
+ ],
+ "claimsChecked": 57,
+ "format": "e022-closing-consistency-check/1",
+ "inputs": {
+  "descriptive.json": "9bf46e89271dfb56f0cc2426433e6e3ae493e4181ec71d50728cb25a56cf367d",
+  "score.json": "44fc33f78cc22b35d7b4d35c9ac2ba84b8bd49a8778db93dbdc1d0f6981b242f"
+ },
+ "mismatches": [],
+ "note": "claims are rounded to 2 decimals (0.1 for the retention percentage); a mismatch above 0.005 is reported"
+}

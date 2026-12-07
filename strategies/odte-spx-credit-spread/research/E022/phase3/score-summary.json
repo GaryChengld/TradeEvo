@@ -1,0 +1,68 @@
+{
+ "R1": {
+  "pass": true,
+  "problems": []
+ },
+ "combinedPairedDifferenceUsd": {
+  "C": 85.14593966286058,
+  "D": 192.56391105350636,
+  "E": 349.1267644401394
+ },
+ "criteria": {
+  "C": {
+   "R2": true,
+   "R3": false,
+   "R4": true,
+   "R5": true,
+   "R6": true,
+   "R7a": true,
+   "R7b": true,
+   "R8a": false
+  },
+  "D": {
+   "R2": true,
+   "R3": false,
+   "R4": true,
+   "R5": true,
+   "R6": true,
+   "R7a": true,
+   "R7b": true,
+   "R8a": true
+  },
+  "E": {
+   "R2": true,
+   "R3": true,
+   "R4": true,
+   "R5": true,
+   "R6": true,
+   "R7a": true,
+   "R7b": true,
+   "R8a": true
+  }
+ },
+ "failedCriteria": [
+  "R3",
+  "R8a"
+ ],
+ "format": "e022-phase3-score-summary/1",
+ "insufficientReach": true,
+ "label": "MIXED",
+ "labelOfSensitivityArms": "none (D and E are criteria-only sensitivity arms; v24 and v25 are not adopted)",
+ "note": "the label is arm C's; no sensitivity arm replaces it; v3 stays the official baseline",
+ "periodPairedDifferenceUsd": {
+  "C": {
+   "development": 91.9660684344514,
+   "reference": -6.82012877159082
+  },
+  "D": {
+   "development": 199.38403982509718,
+   "reference": -6.82012877159082
+  },
+  "E": {
+   "development": 251.22093832736329,
+   "reference": 97.90582611277615
+  }
+ },
+ "primaryArm": "C (v23, +-150)",
+ "scoreSha256": "44fc33f78cc22b35d7b4d35c9ac2ba84b8bd49a8778db93dbdc1d0f6981b242f"
+}

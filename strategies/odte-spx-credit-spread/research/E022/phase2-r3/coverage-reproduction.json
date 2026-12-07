@@ -1,0 +1,97 @@
+{
+ "a": {
+  "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/E022/phase2-r2/coverage.json",
+  "sha256": "07addac1a1f582d8ba6825ae1aabd954bc8609cc507a628bf9f36ecc6bc59ac1"
+ },
+ "b": {
+  "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/E022/phase2-r3/coverage.json",
+  "sha256": "9f90440c472e135323da9ee5c360ad2a5c419ef46193eec2c4a943cdfe1796fd"
+ },
+ "differences": [],
+ "format": "e022-coverage-reproduction/1",
+ "identical": true,
+ "ignoredFields": [
+  "provenance",
+  "code",
+  "bindingsSha256"
+ ],
+ "note": "all research fields compared; only the registered provenance fields are ignored",
+ "sections": {
+  "binding": {
+   "equal": true,
+   "items": 123
+  },
+  "contamination": {
+   "equal": true,
+   "items": 362
+  },
+  "devEnd": {
+   "equal": true,
+   "items": 1
+  },
+  "entries": {
+   "equal": true,
+   "items": 2299
+  },
+  "format": {
+   "equal": true,
+   "items": 1
+  },
+  "lostAtEntryStep": {
+   "equal": true,
+   "items": 444
+  },
+  "monthly": {
+   "equal": true,
+   "items": 558
+  },
+  "periods": {
+   "equal": true,
+   "items": 146
+  },
+  "phase2aTable": {
+   "equal": true,
+   "items": 56
+  },
+  "reach": {
+   "equal": true,
+   "items": 32
+  },
+  "scenarioFill": {
+   "equal": true,
+   "items": 87
+  },
+  "status": {
+   "equal": true,
+   "items": 1
+  },
+  "strength": {
+   "equal": true,
+   "items": 912
+  },
+  "thresholds": {
+   "equal": true,
+   "items": 3
+  },
+  "tradeStrengthGroup": {
+   "equal": true,
+   "items": 111
+  },
+  "transitionCounts": {
+   "equal": true,
+   "items": 372
+  },
+  "transitions": {
+   "equal": true,
+   "items": 584
+  },
+  "validDays": {
+   "equal": true,
+   "items": 146
+  },
+  "versions": {
+   "equal": true,
+   "items": 3
+  }
+ }
+}

@@ -1,0 +1,141 @@
+{
+ "attempt": "phase2-r2",
+ "bindings": {
+  "bytes": 12206,
+  "path": "phase2-r2/bindings.json",
+  "sha256": "ad6a92bd7ea1442447853abc21e2443092aae2658d4650edb1ccebd5b107acc1"
+ },
+ "buildLog": {
+  "bytes": 186855,
+  "path": "phase2-r2/build.log",
+  "sha256": "84bb87dd6e9ce71f1eaefff9e412b383531731ab2cf760048595f9590db4a2b6"
+ },
+ "coverage": {
+  "bytes": 212939,
+  "path": "phase2-r2/coverage.json",
+  "sha256": "07addac1a1f582d8ba6825ae1aabd954bc8609cc507a628bf9f36ecc6bc59ac1"
+ },
+ "economicResultsRead": false,
+ "format": "e022-phase2-attempt-stop-record/1",
+ "gatesFailed": [
+  "candidateRuns"
+ ],
+ "gatesPassed": [
+  "G0",
+  "P1",
+  "P2",
+  "P3",
+  "P4",
+  "P5",
+  "P6",
+  "P7"
+ ],
+ "implementationCommit": "3ffa7ccbc4de50eb62fbc079ae4835210a556f73",
+ "jar": {
+  "bytes": 23454577,
+  "path": "C:/Users/Gary/AppData/Local/Temp/claude/d95134acef11d317/3725793c-cf47-4af4-bcaf-ed79a19697e2/scratchpad/e022-clone-r2/tradeevo-app/target/tradeevo.jar",
+  "sha256": "4e38dd1b05e52ba9a6b2f948dcf1825122cd00c8bdcb4ae5687ff4e55302dc11"
+ },
+ "note": "Nothing here is reinterpreted as a complete Phase 2 pass. The attempt is preserved unchanged.",
+ "outcome": {
+  "candidateExecution": "COMPLETED (4 regression + 12 candidate runs)",
+  "coverage": "DONE",
+  "parity": "STOP",
+  "scenarioFill": "PASS (no invalid fill)"
+ },
+ "parity": {
+  "bytes": 7975,
+  "path": "phase2-r2/parity.json",
+  "sha256": "c41830a56557896cdfe4bbf4282720f5a5818a81a0b5622fc1815e34fa013f51"
+ },
+ "phase2Log": {
+  "bytes": 2298,
+  "path": "phase2-r2/phase2.log",
+  "sha256": "f4d136ca5d6be096defde97ac01f70822095239a57a6c26ba3996accb2bdc215"
+ },
+ "runRecords": [
+  {
+   "bytes": 545767,
+   "path": "phase2-r2/cand/run-C-a0.6-b0.6/20261207-013821-d9e0770c.json",
+   "sha256": "9e14219a9a3f0cd26aa04e204c6fa6c6c94c73d329ef67a9fefec4bef55ef152"
+  },
+  {
+   "bytes": 544995,
+   "path": "phase2-r2/cand/run-C-a0.6-b1.0/20261207-013919-93d808d0.json",
+   "sha256": "b54cbfa531aeadbc79a1bce12d6b9e25344c7cfa6518737a1cfc7ba7f2130d35"
+  },
+  {
+   "bytes": 544926,
+   "path": "phase2-r2/cand/run-C-a1.0-b0.6/20261207-013952-a5e48d83.json",
+   "sha256": "6a50cdef77f2aba828259f063d04cbb30071c574f041ff777a87a4516ca870ad"
+  },
+  {
+   "bytes": 36554951,
+   "path": "phase2-r2/cand/run-C-a1.0-b1.0/20261207-013756-21975a4f.json",
+   "sha256": "1848fe4342745f4439701db8c3489ec1b603aeeec17dd4143dd595f38c6e0d97"
+  },
+  {
+   "bytes": 537482,
+   "path": "phase2-r2/cand/run-D-a0.6-b0.6/20261207-014023-aa4d847c.json",
+   "sha256": "686c7328d88e10e318f5963fa9782631200f08f5a83a9917b6b3bfdbc0b0282d"
+  },
+  {
+   "bytes": 536801,
+   "path": "phase2-r2/cand/run-D-a0.6-b1.0/20261207-014033-1ee9e9f8.json",
+   "sha256": "57fde21fb439ec0db380d6ceee3e71c394d855aee90582c0c696d50525991c43"
+  },
+  {
+   "bytes": 536641,
+   "path": "phase2-r2/cand/run-D-a1.0-b0.6/20261207-014043-a08f1b97.json",
+   "sha256": "4fd2edf5cecfb345896a4039b9bace9cfed3d13ccce1e1e66960fc10cb4d961e"
+  },
+  {
+   "bytes": 36547732,
+   "path": "phase2-r2/cand/run-D-a1.0-b1.0/20261207-014009-1ca8655e.json",
+   "sha256": "344c81241a5c83d152e5e5831c05382253791aec1dc9ba23497d3297ec422b82"
+  },
+  {
+   "bytes": 522600,
+   "path": "phase2-r2/cand/run-E-a0.6-b0.6/20261207-014112-f52b9605.json",
+   "sha256": "279fd39a45bd07271ae2a13451ca1aca7469dca709e8da8fd8afb8dd5db2b67d"
+  },
+  {
+   "bytes": 521972,
+   "path": "phase2-r2/cand/run-E-a0.6-b1.0/20261207-014120-f65886ee.json",
+   "sha256": "ea1cb0c8d9f01449d3387f46122b10f4b4fb842d5f2a6151aebdf5f3c10ad293"
+  },
+  {
+   "bytes": 521771,
+   "path": "phase2-r2/cand/run-E-a1.0-b0.6/20261207-014129-4a359838.json",
+   "sha256": "4ed2427d8a30700c932a7cc1dd90f741d5a82dee058f2f2cc5e674e2a9da537c"
+  },
+  {
+   "bytes": 36533364,
+   "path": "phase2-r2/cand/run-E-a1.0-b1.0/20261207-014055-7db65892.json",
+   "sha256": "0b9e426efc075db0b7c3488cf24b190eba35fc0bebc79b0f90981f8b574887b0"
+  },
+  {
+   "bytes": 543391,
+   "path": "phase2-r2/p1/run-a0.6-b0.6/20261207-013725-ad957b50.json",
+   "sha256": "d71351541819520076676390e6dad00a82a14bd7afb2d247921ee7fd17668a1c"
+  },
+  {
+   "bytes": 542705,
+   "path": "phase2-r2/p1/run-a0.6-b1.0/20261207-013736-e70d7db4.json",
+   "sha256": "e657838eefb63c0871b0d054590b626ccb25562407060a60679834b7ccbca73b"
+  },
+  {
+   "bytes": 542588,
+   "path": "phase2-r2/p1/run-a1.0-b0.6/20261207-013748-260c2d67.json",
+   "sha256": "c4574594b3badb4e686d65dce11e3a142c0fc08c9bb96808dcecbc81933db0c4"
+  },
+  {
+   "bytes": 36551607,
+   "path": "phase2-r2/p1/run-a1.0-b1.0/20261207-013707-2f545e44.json",
+   "sha256": "ee164b845a9602d2a22f860cc7538ce3a7f56b1c8c6969039a1923f492061a93"
+  }
+ ],
+ "sealedDataAccessed": false,
+ "status": "STOP - IMPLEMENTATION DEFECT (not a Phase 2 PASS)",
+ "stopReason": "candidateRuns: 12/12 candidate runs failed the engineCommit check: the engine manifest holds the 7-character abbreviation (3ffa7cc) and verify_run required equality with the full 40-character bound commit (design 22.12)"
+}

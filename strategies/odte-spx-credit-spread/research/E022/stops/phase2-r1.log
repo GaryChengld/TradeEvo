@@ -1,0 +1,5 @@
+[20:37:21] clone e31eb92fd1055bac31899b6deb2f9bff6226da91
+[20:38:20] build (./mvnw package, JDK 25)
+[20:39:11] build done in 50 s; jar ef04f118898d5ff856c8855d06e736bdecf18de6772f165bbc28c6e60e81bae1 23454577 bytes
+[23:41:42] engine: 
+[23:41:59] 2A: bindings (E008 provenance d4c668999ddcc00aff5e4234742f5a39eb1add9f22033577092e19b0f5d7c331)

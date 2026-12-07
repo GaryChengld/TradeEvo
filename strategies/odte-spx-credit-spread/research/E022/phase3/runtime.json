@@ -1,0 +1,20 @@
+{
+ "descriptiveScript": {
+  "path": "scripts/e022-phase3-descriptive.py (working tree, not committed)",
+  "sha256": "b4085e2ec83405f1776afbb91486986f5da2800bfaffc0153f862e31fcabac7a"
+ },
+ "engineRunsInPhase3": 0,
+ "format": "e022-phase3-runtime/1",
+ "implementationCommit": "7ff4af7f371e056ecfc5056a0e07ffb4d90737f9",
+ "jarSha256": "935c08a4d70323b66a67b5f87e69e48296f7fb6e0f33a427b8d763ac4291940d",
+ "log": [
+  "[04:05:49] phase 3 start; verify provenance",
+  "[04:05:52] r3 storage verify (16 run records and every r3 file)",
+  "{\"problems\": []}",
+  "records ok",
+  "[04:06:00] score (verify bindings and every run hash -> parse -> score)",
+  "[04:06:12] score rc=0 in 23 s; sha256 44fc33f78cc22b35d7b4d35c9ac2ba84b8bd49a8778db93dbdc1d0f6981b242f"
+ ],
+ "note": "formal scoring read the 16 r3 run records, the 4 pinned v3 runs and the 4 E008 v22 runs; no backtest, coverage or parity was re-run",
+ "scoreRuntimeSeconds": 23
+}
