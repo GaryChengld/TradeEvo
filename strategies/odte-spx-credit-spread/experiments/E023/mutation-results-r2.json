@@ -1,0 +1,224 @@
+{
+  "format": "e023-mutation-results/1",
+  "tests": [
+    "StrikeSelectorCreditTest",
+    "OdteSettingsCreditTest",
+    "CreditStrategyTest",
+    "Pcv2OracleVectorsTest",
+    "E023EngineTest"
+  ],
+  "summary": {
+    "KILLED": 26
+  },
+  "mutations": [
+    {
+      "id": "M01",
+      "file": "StrikeSelector.java",
+      "description": "price tie tolerance shrunk",
+      "outcome": "KILLED",
+      "restoredIdentical": true,
+      "fileSha256": "f733b8343f20de3172c7712bd8a5c760d35c840a6e3d3df320508a406e08ad69"
+    },
+    {
+      "id": "M02",
+      "file": "StrikeSelector.java",
+      "description": "tie tolerance removed",
+      "outcome": "KILLED",
+      "restoredIdentical": true,
+      "fileSha256": "f733b8343f20de3172c7712bd8a5c760d35c840a6e3d3df320508a406e08ad69"
+    },
+    {
+      "id": "M03",
+      "file": "StrikeSelector.java",
+      "description": "tie-break prefers nearer OTM",
+      "outcome": "KILLED",
+      "restoredIdentical": true,
+      "fileSha256": "f733b8343f20de3172c7712bd8a5c760d35c840a6e3d3df320508a406e08ad69"
+    },
+    {
+      "id": "M04",
+      "file": "StrikeSelector.java",
+      "description": "band low made exclusive",
+      "outcome": "KILLED",
+      "restoredIdentical": true,
+      "fileSha256": "f733b8343f20de3172c7712bd8a5c760d35c840a6e3d3df320508a406e08ad69"
+    },
+    {
+      "id": "M05",
+      "file": "StrikeSelector.java",
+      "description": "band high made exclusive",
+      "outcome": "KILLED",
+      "restoredIdentical": true,
+      "fileSha256": "f733b8343f20de3172c7712bd8a5c760d35c840a6e3d3df320508a406e08ad69"
+    },
+    {
+      "id": "M06",
+      "file": "StrikeSelector.java",
+      "description": "entry slippage dropped from the selection credit",
+      "outcome": "KILLED",
+      "restoredIdentical": true,
+      "fileSha256": "f733b8343f20de3172c7712bd8a5c760d35c840a6e3d3df320508a406e08ad69"
+    },
+    {
+      "id": "M07",
+      "file": "StrikeSelector.java",
+      "description": "unresolved quotes ignored (IC1/IC2 removed)",
+      "outcome": "KILLED",
+      "restoredIdentical": true,
+      "fileSha256": "f733b8343f20de3172c7712bd8a5c760d35c840a6e3d3df320508a406e08ad69"
+    },
+    {
+      "id": "M08",
+      "file": "StrikeSelector.java",
+      "description": "IC3 condition inverted",
+      "outcome": "KILLED",
+      "restoredIdentical": true,
+      "fileSha256": "f733b8343f20de3172c7712bd8a5c760d35c840a6e3d3df320508a406e08ad69"
+    },
+    {
+      "id": "M09",
+      "file": "StrikeSelector.java",
+      "description": "PCV2 outer anchor changed",
+      "outcome": "KILLED",
+      "restoredIdentical": true,
+      "fileSha256": "f733b8343f20de3172c7712bd8a5c760d35c840a6e3d3df320508a406e08ad69"
+    },
+    {
+      "id": "M10",
+      "file": "StrikeSelector.java",
+      "description": "outer search offset shortened",
+      "outcome": "KILLED",
+      "restoredIdentical": true,
+      "fileSha256": "f733b8343f20de3172c7712bd8a5c760d35c840a6e3d3df320508a406e08ad69"
+    },
+    {
+      "id": "M11",
+      "file": "StrikeSelector.java",
+      "description": "long leg at 0 treated as valued",
+      "outcome": "KILLED",
+      "restoredIdentical": true,
+      "fileSha256": "f733b8343f20de3172c7712bd8a5c760d35c840a6e3d3df320508a406e08ad69"
+    },
+    {
+      "id": "M12",
+      "file": "StrikeSelector.java",
+      "description": "pricer exception no longer unresolved",
+      "outcome": "KILLED",
+      "restoredIdentical": true,
+      "fileSha256": "f733b8343f20de3172c7712bd8a5c760d35c840a6e3d3df320508a406e08ad69"
+    },
+    {
+      "id": "M13",
+      "file": "StrikeSelector.java",
+      "description": "CALL start may skip a strike on an aligned spot",
+      "outcome": "KILLED",
+      "restoredIdentical": true,
+      "fileSha256": "f733b8343f20de3172c7712bd8a5c760d35c840a6e3d3df320508a406e08ad69"
+    },
+    {
+      "id": "M14",
+      "file": "StrikeSelector.java",
+      "description": "PUT start may skip a strike on an aligned spot",
+      "outcome": "KILLED",
+      "restoredIdentical": true,
+      "fileSha256": "f733b8343f20de3172c7712bd8a5c760d35c840a6e3d3df320508a406e08ad69"
+    },
+    {
+      "id": "M15",
+      "file": "StrikeSelector.java",
+      "description": "IP2 (everything unresolved) removed",
+      "outcome": "KILLED",
+      "restoredIdentical": true,
+      "fileSha256": "f733b8343f20de3172c7712bd8a5c760d35c840a6e3d3df320508a406e08ad69"
+    },
+    {
+      "id": "M16",
+      "file": "Evaluator.java",
+      "description": "stop made strict",
+      "outcome": "KILLED",
+      "restoredIdentical": true,
+      "fileSha256": "202b0204e059997cc72a23cb016d70fb17ae20c54c6ade8c61edee0bc7bf7ddf"
+    },
+    {
+      "id": "M17",
+      "file": "Evaluator.java",
+      "description": "take profit made strict",
+      "outcome": "KILLED",
+      "restoredIdentical": true,
+      "fileSha256": "202b0204e059997cc72a23cb016d70fb17ae20c54c6ade8c61edee0bc7bf7ddf"
+    },
+    {
+      "id": "M18",
+      "file": "Evaluator.java",
+      "description": "exit slippage dropped from the adjusted debit",
+      "outcome": "KILLED",
+      "restoredIdentical": true,
+      "fileSha256": "202b0204e059997cc72a23cb016d70fb17ae20c54c6ade8c61edee0bc7bf7ddf"
+    },
+    {
+      "id": "M19",
+      "file": "Evaluator.java",
+      "description": "stop basis inverted",
+      "outcome": "KILLED",
+      "restoredIdentical": true,
+      "fileSha256": "202b0204e059997cc72a23cb016d70fb17ae20c54c6ade8c61edee0bc7bf7ddf"
+    },
+    {
+      "id": "M20",
+      "file": "Evaluator.java",
+      "description": "take-profit basis inverted",
+      "outcome": "KILLED",
+      "restoredIdentical": true,
+      "fileSha256": "202b0204e059997cc72a23cb016d70fb17ae20c54c6ade8c61edee0bc7bf7ddf"
+    },
+    {
+      "id": "M21",
+      "file": "Evaluator.java",
+      "description": "selection status facts not recorded",
+      "outcome": "KILLED",
+      "restoredIdentical": true,
+      "fileSha256": "202b0204e059997cc72a23cb016d70fb17ae20c54c6ade8c61edee0bc7bf7ddf"
+    },
+    {
+      "id": "M22",
+      "file": "OdteSettings.java",
+      "description": "CREDIT + explicit shortDelta accepted",
+      "outcome": "KILLED",
+      "restoredIdentical": true,
+      "fileSha256": "ec4ed3af63a8b418796ad3faefd597a5630e469d5ff58d65f7739b64435eae99"
+    },
+    {
+      "id": "M23",
+      "file": "OdteSettings.java",
+      "description": "ADJUSTED_DEBIT + STRIKE_TOUCH accepted",
+      "outcome": "KILLED",
+      "restoredIdentical": true,
+      "fileSha256": "ec4ed3af63a8b418796ad3faefd597a5630e469d5ff58d65f7739b64435eae99"
+    },
+    {
+      "id": "M24",
+      "file": "OdteSettings.java",
+      "description": "shortDelta rejection reported under the wrong key (message contract)",
+      "outcome": "KILLED",
+      "restoredIdentical": true,
+      "fileSha256": "ec4ed3af63a8b418796ad3faefd597a5630e469d5ff58d65f7739b64435eae99"
+    },
+    {
+      "id": "M25",
+      "file": "Evaluator.java",
+      "description": "missing-market-data status not recorded",
+      "outcome": "KILLED",
+      "restoredIdentical": true,
+      "fileSha256": "202b0204e059997cc72a23cb016d70fb17ae20c54c6ade8c61edee0bc7bf7ddf"
+    },
+    {
+      "id": "M26",
+      "file": "StrikeSelector.java",
+      "description": "whole-decision pricer failure not distinguished (IP3)",
+      "outcome": "KILLED",
+      "restoredIdentical": true,
+      "fileSha256": "f733b8343f20de3172c7712bd8a5c760d35c840a6e3d3df320508a406e08ad69"
+    }
+  ],
+  "note": "Manual single-point mutations; survivors are reported, not hidden. Equivalent mutants (no observable effect given band < width, or unreachable tie-breaks) were not generated."
+}

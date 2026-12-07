@@ -74,6 +74,15 @@ final class ResultJson {
                     + "reached the short strike (call: high >= short; put: low <= short); exit at the mark of that "
                     + "evaluation plus slippage");
         }
+        if (s.strikeSelection() != StrikeSelection.DELTA) { // E023; v3 / v25 manifests stay as they were
+            a.put("strikeSelection", s.strikeSelection().name());
+            a.put("targetCredit", s.targetCredit());
+            a.put("creditBandLow", s.creditBandLow());
+            a.put("creditBandHigh", s.creditBandHigh());
+        }
+        if (s.exitTriggerBasis() != ExitTriggerBasis.MARK) {
+            a.put("exitTriggerBasis", s.exitTriggerBasis().name());
+        }
         a.put("prices", "model estimates, not real fills");
         a.put("deltas", "Black-Scholes delta with the pricing model's sigma");
         a.put("slippage", s.slippage());

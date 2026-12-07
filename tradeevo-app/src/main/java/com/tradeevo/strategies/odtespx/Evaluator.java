@@ -23,6 +23,9 @@ final class Evaluator {
 
     private final RuleSet rules;
     private final OdteSettings s;
+    /** E023 price-domain tolerance for inclusive exit-trigger equality, option points. */
+    static final double TRIGGER_TOLERANCE = 1e-12;
+
     private final StrikeSelector selector;
     private final SpreadPricer pricer;
     private final EntryPolicy policy;
@@ -58,8 +61,22 @@ final class Evaluator {
         if (view.spx().valid() && view.vix().valid()) {
             double spx = view.spx().value();
             double vix = view.vix().value();
-            selector.select(SpreadDirection.BEAR_CALL, spx, vix, view.time()).ifPresent(c -> candidates.put("call", c));
-            selector.select(SpreadDirection.BULL_PUT, spx, vix, view.time()).ifPresent(c -> candidates.put("put", c));
+            StrikeSelector.Selection callSel = selector.selectDetailed(SpreadDirection.BEAR_CALL, spx, vix, view.time());
+            StrikeSelector.Selection putSel = selector.selectDetailed(SpreadDirection.BULL_PUT, spx, vix, view.time());
+            if (callSel.candidate() != null) {
+                candidates.put("call", callSel.candidate());
+            }
+            if (putSel.candidate() != null) {
+                candidates.put("put", putSel.candidate());
+            }
+            facts.putAll(callSel.facts("call")); // E023 CREDIT only; empty under DELTA, so v3 / v25 facts are unchanged
+            facts.putAll(putSel.facts("put"));
+        } else if (s.strikeSelection() == StrikeSelection.CREDIT) {
+            // E023: a decision without usable market data still has a status (MD1 spot, MD2 VIX); nothing is priced
+            double spx = view.spx().valid() ? view.spx().value() : Double.NaN;
+            double vix = view.vix().valid() ? view.vix().value() : Double.NaN;
+            facts.putAll(selector.selectDetailed(SpreadDirection.BEAR_CALL, spx, vix, view.time()).facts("call"));
+            facts.putAll(selector.selectDetailed(SpreadDirection.BULL_PUT, spx, vix, view.time()).facts("put"));
         }
         Candidate call = candidates.get("call");
         Candidate put = candidates.get("put");
@@ -168,7 +185,7 @@ final class Evaluator {
             reason = "TIME";
         } else if (stopHit(view, p, mark)) {
             reason = "STOP_LOSS";
-        } else if (mark <= p.entryCredit() * s.takeProfitFraction()) {
+        } else if (takeProfitHit(p, mark)) {
             reason = "TAKE_PROFIT";
         } else if (closeRule != null) {
             reason = "CLOSE_RULE: " + closeRule;
@@ -188,9 +205,25 @@ final class Evaluator {
      */
     private boolean stopHit(MarketView view, TradingState.Position p, double mark) {
         if (s.stopTrigger() == StopTrigger.MARK) {
+            if (s.exitTriggerBasis() == ExitTriggerBasis.ADJUSTED_DEBIT) { // E023: D = mark + slippage, inclusive
+                return adjustedDebit(mark) - p.entryCredit() * s.stopLossMultiple() >= -TRIGGER_TOLERANCE;
+            }
             return mark >= p.entryCredit() * s.stopLossMultiple();
         }
         return strikeTouched(view.usableCandles(), p);
+    }
+
+    /** Take-profit: the mark against the entry credit (v3), or under E023 the adjusted exit debit, inclusive. */
+    private boolean takeProfitHit(TradingState.Position p, double mark) {
+        if (s.exitTriggerBasis() == ExitTriggerBasis.ADJUSTED_DEBIT) {
+            return adjustedDebit(mark) - p.entryCredit() * s.takeProfitFraction() <= TRIGGER_TOLERANCE;
+        }
+        return mark <= p.entryCredit() * s.takeProfitFraction();
+    }
+
+    /** The adjusted exit debit D = mark + slippage (the same value the replay fills at, floored at 0 there). */
+    private double adjustedDebit(double mark) {
+        return mark + s.slippage();
     }
 
     static boolean strikeTouched(List<DayData.Candle> visible, TradingState.Position p) {

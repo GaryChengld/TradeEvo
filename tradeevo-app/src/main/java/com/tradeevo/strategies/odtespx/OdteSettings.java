@@ -24,6 +24,11 @@ import com.fasterxml.jackson.databind.JsonNode;
  * @param entryConfirmationSteps consecutive eligible steps needed to open (E009); 1 is no confirmation
  * @param entryConfirmationPreWindow whether the step before entryStart counts as a first confirmation (E009)
  * @param stopTrigger what triggers the stop-loss (M011 X1); MARK by default
+ * @param strikeSelection how the short strike is chosen (E023); DELTA by default
+ * @param targetCredit CREDIT only: target adjusted entry credit; NaN under DELTA
+ * @param creditBandLow CREDIT only: inclusive lower bound of the acceptable adjusted entry credit; NaN under DELTA
+ * @param creditBandHigh CREDIT only: inclusive upper bound; NaN under DELTA
+ * @param exitTriggerBasis what take-profit and the mark stop compare with (E023); MARK by default
  */
 public record OdteSettings(
         LocalTime entryStart, LocalTime entryEnd, LocalTime exitBy, int stepMinutes, int maxEntriesPerDay,
@@ -32,7 +37,8 @@ public record OdteSettings(
         double commission, int maxSpxAgeMinutes, int maxVixAgeMinutes, int maxAddAgeMinutes, double vixMin,
         double vixMax, double maxVixStepChange, boolean trace, Map<String, Integer> points, JsonNode pricing,
         LocalTime asOf, PriceScenario priceScenario, int entryConfirmationSteps,
-        boolean entryConfirmationPreWindow, StopTrigger stopTrigger) {
+        boolean entryConfirmationPreWindow, StopTrigger stopTrigger, StrikeSelection strikeSelection,
+        double targetCredit, double creditBandLow, double creditBandHigh, ExitTriggerBasis exitTriggerBasis) {
 
     static final DateTimeFormatter HH_MM = DateTimeFormatter.ofPattern("HH:mm");
     /** One regular session, 09:30 to 16:00; a longer step would skip the whole day. */
@@ -43,7 +49,9 @@ public record OdteSettings(
             "maxEntriesPerDay", "scoreThreshold", "shortDelta", "width", "strikeStep", "minCredit", "enforceMinCredit",
             "takeProfitFraction", "stopLossMultiple", "slippage", "commission", "maxSpxAgeMinutes", "maxVixAgeMinutes",
             "maxAddAgeMinutes", "vixMin", "vixMax", "maxVixStepChange", "trace", "points", "pricing", "asOf",
-            "priceScenario", "entryConfirmationSteps", "entryConfirmationPreWindow", "stopTrigger");
+            "priceScenario", "entryConfirmationSteps", "entryConfirmationPreWindow", "stopTrigger", "strikeSelection",
+            "targetCredit", "creditBandLow", "creditBandHigh", "exitTriggerBasis");
+    private static final Set<String> CREDIT_KEYS = Set.of("targetCredit", "creditBandLow", "creditBandHigh");
 
     public OdteSettings {
         points = Collections.unmodifiableMap(new LinkedHashMap<>(points));
@@ -72,7 +80,13 @@ public record OdteSettings(
                 s.hasNonNull("priceScenario") ? new PriceScenario(s.get("priceScenario").get("entryMultiplier")
                         .doubleValue(), s.get("priceScenario").get("markMultiplier").doubleValue()) : null,
                 s.path("entryConfirmationSteps").asInt(1), s.path("entryConfirmationPreWindow").asBoolean(false),
-                s.hasNonNull("stopTrigger") ? StopTrigger.valueOf(s.get("stopTrigger").asText()) : StopTrigger.MARK);
+                s.hasNonNull("stopTrigger") ? StopTrigger.valueOf(s.get("stopTrigger").asText()) : StopTrigger.MARK,
+                s.hasNonNull("strikeSelection") ? StrikeSelection.valueOf(s.get("strikeSelection").asText())
+                        : StrikeSelection.DELTA,
+                s.path("targetCredit").asDouble(Double.NaN), s.path("creditBandLow").asDouble(Double.NaN),
+                s.path("creditBandHigh").asDouble(Double.NaN),
+                s.hasNonNull("exitTriggerBasis") ? ExitTriggerBasis.valueOf(s.get("exitTriggerBasis").asText())
+                        : ExitTriggerBasis.MARK);
     }
 
     /** The VIX validation limits (E001). */
@@ -178,7 +192,62 @@ public record OdteSettings(
         checkPriceScenario(s.get("priceScenario"), errors);
         checkConfirmation(s, errors);
         checkStopTrigger(s.get("stopTrigger"), errors);
+        checkE023(s, w, errors);
         return errors;
+    }
+
+
+    /** E023: strikeSelection, the credit parameters and exitTriggerBasis, validated strictly. */
+    private static void checkE023(JsonNode s, double width, List<String> errors) {
+        JsonNode sel = s.get("strikeSelection");
+        boolean credit = false;
+        if (sel != null && !sel.isNull()) {
+            if (!sel.isTextual() || !(sel.asText().equals("DELTA") || sel.asText().equals("CREDIT"))) {
+                errors.add("settings.strikeSelection: must be DELTA or CREDIT");
+            } else {
+                credit = sel.asText().equals("CREDIT");
+            }
+        }
+        JsonNode basis = s.get("exitTriggerBasis");
+        boolean debit = false;
+        if (basis != null && !basis.isNull()) {
+            if (!basis.isTextual() || !(basis.asText().equals("MARK") || basis.asText().equals("ADJUSTED_DEBIT"))) {
+                errors.add("settings.exitTriggerBasis: must be MARK or ADJUSTED_DEBIT");
+            } else {
+                debit = basis.asText().equals("ADJUSTED_DEBIT");
+            }
+        }
+        if (debit && s.hasNonNull("stopTrigger") && s.get("stopTrigger").asText().equals("STRIKE_TOUCH")) {
+            errors.add("settings.exitTriggerBasis: ADJUSTED_DEBIT cannot be combined with stopTrigger STRIKE_TOUCH");
+        }
+        if (!credit) {
+            for (String key : CREDIT_KEYS) {
+                if (s.has(key)) {
+                    errors.add("settings." + key + ": only allowed with strikeSelection CREDIT");
+                }
+            }
+            return;
+        }
+        if (s.has("shortDelta")) {
+            errors.add("settings.shortDelta: not allowed with strikeSelection CREDIT (credit-first has no delta limit)");
+        }
+        Double[] v = new Double[3];
+        String[] keys = {"targetCredit", "creditBandLow", "creditBandHigh"};
+        for (int i = 0; i < 3; i++) {
+            JsonNode n = s.get(keys[i]);
+            if (n == null || n.isNull()) {
+                errors.add("settings." + keys[i] + ": required with strikeSelection CREDIT");
+            } else if (!n.isNumber() || !Double.isFinite(n.doubleValue())) {
+                errors.add("settings." + keys[i] + ": must be a finite number");
+            } else {
+                v[i] = n.doubleValue();
+            }
+        }
+        if (v[0] != null && v[1] != null && v[2] != null) {
+            if (!(v[1] > 0 && v[1] <= v[0] && v[0] <= v[2] && v[2] < width)) {
+                errors.add("settings.creditBandLow/targetCredit/creditBandHigh: must satisfy 0 < low <= target <= high < width");
+            }
+        }
     }
 
     private static void checkConfirmation(JsonNode s, List<String> errors) {

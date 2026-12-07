@@ -1,0 +1,330 @@
+{
+  "format": "e023-configuration-manifest/1",
+  "design": "experiments/E023-final-design.md",
+  "configs": [
+    {
+      "file": "v26-a1.0-b1.0.json",
+      "version": 26,
+      "arm": "B",
+      "cell": "a1.0-b1.0",
+      "sha256": "c72ecf912597f9ae9591f5b08009889624aeb41ba5658a2c7c0c06e9f8b643c6",
+      "derivedFrom": "experiments/E022/v25-a1.0-b1.0.json",
+      "derivedFromSha256": "fa806d31ff4943b616325cf2c96029fc73146cc5856e4c205d4b5371b31f5b4a",
+      "settingsDifference": {
+        "removed": {
+          "shortDelta": 0.1
+        },
+        "added": {
+          "strikeSelection": "CREDIT",
+          "targetCredit": 1.1,
+          "creditBandLow": 1.0,
+          "creditBandHigh": 1.2
+        },
+        "changed": {}
+      },
+      "unchangedFromV25": "rules, every other setting, priceScenario, pricing, strategyClass, dataset"
+    },
+    {
+      "file": "v27-a1.0-b1.0.json",
+      "version": 27,
+      "arm": "C",
+      "cell": "a1.0-b1.0",
+      "sha256": "61adfb634219dc0fbe84650b97ab309107e619336aaff60c3576cc3834556e74",
+      "derivedFrom": "experiments/E022/v25-a1.0-b1.0.json",
+      "derivedFromSha256": "fa806d31ff4943b616325cf2c96029fc73146cc5856e4c205d4b5371b31f5b4a",
+      "settingsDifference": {
+        "removed": {
+          "shortDelta": 0.1
+        },
+        "added": {
+          "strikeSelection": "CREDIT",
+          "targetCredit": 1.1,
+          "creditBandLow": 1.0,
+          "creditBandHigh": 1.2
+        },
+        "changed": {
+          "entryEnd": {
+            "from": "15:00",
+            "to": "12:00"
+          }
+        }
+      },
+      "unchangedFromV25": "rules, every other setting, priceScenario, pricing, strategyClass, dataset"
+    },
+    {
+      "file": "v28-a1.0-b1.0.json",
+      "version": 28,
+      "arm": "D",
+      "cell": "a1.0-b1.0",
+      "sha256": "bf3124bae78bf941c872cab5cd539b8440390533d1138ee85de03f8929306a3c",
+      "derivedFrom": "experiments/E022/v25-a1.0-b1.0.json",
+      "derivedFromSha256": "fa806d31ff4943b616325cf2c96029fc73146cc5856e4c205d4b5371b31f5b4a",
+      "settingsDifference": {
+        "removed": {
+          "shortDelta": 0.1
+        },
+        "added": {
+          "strikeSelection": "CREDIT",
+          "targetCredit": 1.1,
+          "creditBandLow": 1.0,
+          "creditBandHigh": 1.2,
+          "exitTriggerBasis": "ADJUSTED_DEBIT"
+        },
+        "changed": {
+          "entryEnd": {
+            "from": "15:00",
+            "to": "12:00"
+          },
+          "takeProfitFraction": {
+            "from": 0.25,
+            "to": 0.3
+          }
+        }
+      },
+      "unchangedFromV25": "rules, every other setting, priceScenario, pricing, strategyClass, dataset"
+    },
+    {
+      "file": "v26-a0.6-b0.6.json",
+      "version": 26,
+      "arm": "B",
+      "cell": "a0.6-b0.6",
+      "sha256": "7a3f72c805236a3c7ee908173dab0198dde18299febfa91918803ec5b5990267",
+      "derivedFrom": "experiments/E022/v25-a0.6-b0.6.json",
+      "derivedFromSha256": "326c75e3d225ffdfc8c56dfe5c81515c23410ab858c2718aca419b825ea52c45",
+      "settingsDifference": {
+        "removed": {
+          "shortDelta": 0.1
+        },
+        "added": {
+          "strikeSelection": "CREDIT",
+          "targetCredit": 1.1,
+          "creditBandLow": 1.0,
+          "creditBandHigh": 1.2
+        },
+        "changed": {}
+      },
+      "unchangedFromV25": "rules, every other setting, priceScenario, pricing, strategyClass, dataset"
+    },
+    {
+      "file": "v27-a0.6-b0.6.json",
+      "version": 27,
+      "arm": "C",
+      "cell": "a0.6-b0.6",
+      "sha256": "87112f3e58b3668a242f6dcecd9e62df46c72b931bd588d244186fc55e17eb0d",
+      "derivedFrom": "experiments/E022/v25-a0.6-b0.6.json",
+      "derivedFromSha256": "326c75e3d225ffdfc8c56dfe5c81515c23410ab858c2718aca419b825ea52c45",
+      "settingsDifference": {
+        "removed": {
+          "shortDelta": 0.1
+        },
+        "added": {
+          "strikeSelection": "CREDIT",
+          "targetCredit": 1.1,
+          "creditBandLow": 1.0,
+          "creditBandHigh": 1.2
+        },
+        "changed": {
+          "entryEnd": {
+            "from": "15:00",
+            "to": "12:00"
+          }
+        }
+      },
+      "unchangedFromV25": "rules, every other setting, priceScenario, pricing, strategyClass, dataset"
+    },
+    {
+      "file": "v28-a0.6-b0.6.json",
+      "version": 28,
+      "arm": "D",
+      "cell": "a0.6-b0.6",
+      "sha256": "966a6ce893eaae4abf5df82d14ef8e017a7d61026af0d0164c01ac6d7a7293c9",
+      "derivedFrom": "experiments/E022/v25-a0.6-b0.6.json",
+      "derivedFromSha256": "326c75e3d225ffdfc8c56dfe5c81515c23410ab858c2718aca419b825ea52c45",
+      "settingsDifference": {
+        "removed": {
+          "shortDelta": 0.1
+        },
+        "added": {
+          "strikeSelection": "CREDIT",
+          "targetCredit": 1.1,
+          "creditBandLow": 1.0,
+          "creditBandHigh": 1.2,
+          "exitTriggerBasis": "ADJUSTED_DEBIT"
+        },
+        "changed": {
+          "entryEnd": {
+            "from": "15:00",
+            "to": "12:00"
+          },
+          "takeProfitFraction": {
+            "from": 0.25,
+            "to": 0.3
+          }
+        }
+      },
+      "unchangedFromV25": "rules, every other setting, priceScenario, pricing, strategyClass, dataset"
+    },
+    {
+      "file": "v26-a0.6-b1.0.json",
+      "version": 26,
+      "arm": "B",
+      "cell": "a0.6-b1.0",
+      "sha256": "60faea6f33a7ebc5b859445eb3bba1a631f3ce08bb2365719d9af407e3813ab8",
+      "derivedFrom": "experiments/E022/v25-a0.6-b1.0.json",
+      "derivedFromSha256": "42b3a26d862962d588a0ad83992aaab4ce00764e501ee1193074b566fa8c13f0",
+      "settingsDifference": {
+        "removed": {
+          "shortDelta": 0.1
+        },
+        "added": {
+          "strikeSelection": "CREDIT",
+          "targetCredit": 1.1,
+          "creditBandLow": 1.0,
+          "creditBandHigh": 1.2
+        },
+        "changed": {}
+      },
+      "unchangedFromV25": "rules, every other setting, priceScenario, pricing, strategyClass, dataset"
+    },
+    {
+      "file": "v27-a0.6-b1.0.json",
+      "version": 27,
+      "arm": "C",
+      "cell": "a0.6-b1.0",
+      "sha256": "8d590e8f8965e12ea2ac463d2ea3aa41759fec6cc8e974cc7ccb65648798b1ab",
+      "derivedFrom": "experiments/E022/v25-a0.6-b1.0.json",
+      "derivedFromSha256": "42b3a26d862962d588a0ad83992aaab4ce00764e501ee1193074b566fa8c13f0",
+      "settingsDifference": {
+        "removed": {
+          "shortDelta": 0.1
+        },
+        "added": {
+          "strikeSelection": "CREDIT",
+          "targetCredit": 1.1,
+          "creditBandLow": 1.0,
+          "creditBandHigh": 1.2
+        },
+        "changed": {
+          "entryEnd": {
+            "from": "15:00",
+            "to": "12:00"
+          }
+        }
+      },
+      "unchangedFromV25": "rules, every other setting, priceScenario, pricing, strategyClass, dataset"
+    },
+    {
+      "file": "v28-a0.6-b1.0.json",
+      "version": 28,
+      "arm": "D",
+      "cell": "a0.6-b1.0",
+      "sha256": "536a97ea6e11dd97bbc3a166683056fcdb01e93cb95329aa1de90730535c4065",
+      "derivedFrom": "experiments/E022/v25-a0.6-b1.0.json",
+      "derivedFromSha256": "42b3a26d862962d588a0ad83992aaab4ce00764e501ee1193074b566fa8c13f0",
+      "settingsDifference": {
+        "removed": {
+          "shortDelta": 0.1
+        },
+        "added": {
+          "strikeSelection": "CREDIT",
+          "targetCredit": 1.1,
+          "creditBandLow": 1.0,
+          "creditBandHigh": 1.2,
+          "exitTriggerBasis": "ADJUSTED_DEBIT"
+        },
+        "changed": {
+          "entryEnd": {
+            "from": "15:00",
+            "to": "12:00"
+          },
+          "takeProfitFraction": {
+            "from": 0.25,
+            "to": 0.3
+          }
+        }
+      },
+      "unchangedFromV25": "rules, every other setting, priceScenario, pricing, strategyClass, dataset"
+    },
+    {
+      "file": "v26-a1.0-b0.6.json",
+      "version": 26,
+      "arm": "B",
+      "cell": "a1.0-b0.6",
+      "sha256": "2527cbf03cf19fb8d325beeb17ce21cc4d740fb6c71264cec4b6938ba1da5bc8",
+      "derivedFrom": "experiments/E022/v25-a1.0-b0.6.json",
+      "derivedFromSha256": "240d603087ac33cf46e90b51df79873f5b7e8078b17ccf86a3b870cfe273386e",
+      "settingsDifference": {
+        "removed": {
+          "shortDelta": 0.1
+        },
+        "added": {
+          "strikeSelection": "CREDIT",
+          "targetCredit": 1.1,
+          "creditBandLow": 1.0,
+          "creditBandHigh": 1.2
+        },
+        "changed": {}
+      },
+      "unchangedFromV25": "rules, every other setting, priceScenario, pricing, strategyClass, dataset"
+    },
+    {
+      "file": "v27-a1.0-b0.6.json",
+      "version": 27,
+      "arm": "C",
+      "cell": "a1.0-b0.6",
+      "sha256": "c196a926994e0f698e66eb196403cb151836ae27f734a7547edfa9336c0e566e",
+      "derivedFrom": "experiments/E022/v25-a1.0-b0.6.json",
+      "derivedFromSha256": "240d603087ac33cf46e90b51df79873f5b7e8078b17ccf86a3b870cfe273386e",
+      "settingsDifference": {
+        "removed": {
+          "shortDelta": 0.1
+        },
+        "added": {
+          "strikeSelection": "CREDIT",
+          "targetCredit": 1.1,
+          "creditBandLow": 1.0,
+          "creditBandHigh": 1.2
+        },
+        "changed": {
+          "entryEnd": {
+            "from": "15:00",
+            "to": "12:00"
+          }
+        }
+      },
+      "unchangedFromV25": "rules, every other setting, priceScenario, pricing, strategyClass, dataset"
+    },
+    {
+      "file": "v28-a1.0-b0.6.json",
+      "version": 28,
+      "arm": "D",
+      "cell": "a1.0-b0.6",
+      "sha256": "378ed893dd24fa52376d33e57a53d94a587ff9b35760650a1860ddf8b628187c",
+      "derivedFrom": "experiments/E022/v25-a1.0-b0.6.json",
+      "derivedFromSha256": "240d603087ac33cf46e90b51df79873f5b7e8078b17ccf86a3b870cfe273386e",
+      "settingsDifference": {
+        "removed": {
+          "shortDelta": 0.1
+        },
+        "added": {
+          "strikeSelection": "CREDIT",
+          "targetCredit": 1.1,
+          "creditBandLow": 1.0,
+          "creditBandHigh": 1.2,
+          "exitTriggerBasis": "ADJUSTED_DEBIT"
+        },
+        "changed": {
+          "entryEnd": {
+            "from": "15:00",
+            "to": "12:00"
+          },
+          "takeProfitFraction": {
+            "from": 0.25,
+            "to": 0.3
+          }
+        }
+      },
+      "unchangedFromV25": "rules, every other setting, priceScenario, pricing, strategyClass, dataset"
+    }
+  ]
+}
