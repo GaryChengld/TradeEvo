@@ -281,3 +281,8 @@ Append meaningful research and development activity chronologically. Include dat
 - Traced archive generation and retention and independently reproduced the existing 5,195-position and frozen D01 audits.
 - Verified source, interval and adjusted-export gaps and preserved unknown raw causes.
 - Reproduced immutable archive and sequential reader verification on synthetic fixtures. No historical replay or capture was activated. [Report](studies/MR035-valuation-archive-readiness/report.md)
+
+## 2026-12-07 ? MR036 exit-independent valuation archive writer
+
+- Implemented and verified versioned valuation persistence, complete slot accounting, independent scenario readers and synthetic parity through the unchanged calculator.
+- Retained earlier verdicts and archive limits. A historical raw-record transformation requires separate authorization. [Report](studies/MR036-valuation-archive-writer/report.md)
