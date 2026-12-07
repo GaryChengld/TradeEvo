@@ -257,3 +257,9 @@ Append meaningful research and development activity chronologically. Include dat
 - Committed matching and membership before future-risk access and independently reproduced market results before opening lifecycle outcomes.
 - Both unions added SLR coverage and passed tail-risk and construction gates. Both failed precision preservation.
 - Dual-direction retrospective coverage reached 134 common-eligible dates. Original books and verdicts remain frozen. [Report](studies/MR031-market-condition-complementarity/report.md)
+
+## 2026-12-07 — MR032 dual-direction Location
+
+- Froze exact shared-cap admissions and verified D01 parity with the earlier original Location entry on every date.
+- D01 captured 49 SLR dates compared with 44 for dual Time-only. Market-risk and economic progression both failed despite adequate support.
+- Reproduced archived evaluation and all 148 atlas pages. Original strategies, pricing and exit policy stand. [Report](studies/MR032-dual-direction-location/report.md)
