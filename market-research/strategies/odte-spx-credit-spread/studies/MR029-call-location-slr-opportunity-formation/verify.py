@@ -83,6 +83,13 @@ def verify(root):
     assert all(r["entry"]>r["original_entry"] and (not r["layers"]["cap_only"] or r["layers"]["common"]) for r in opp)
     assert {(r["day"],r["start"],r["end"]) for r in w}=={(r["day"],r["start"],r["end"]) for r in windows}
     assert sum(r["captured"] for r in w)==39
+    assert Counter(r["reason"] for r in w)=={"captured":39,"location_never_qualified":229,
+            "insufficient_history":18,"pcv2_infeasible":48,"cap_consumed":136}
+    assert sum(r["layers"]["cap_only"] for r in opp)==223
+    assert sum(r["first"]["cap_only"] is not None for r in first)==55
+    pos = {(r["day"],r["entry"]):r for r in opp}
+    assert sum(pos[r["day"],r["later_window_start"]]["layers"]["common"]
+               for r in first if r["later_window_start"] is not None)==40
     assert {x for x in joined["outputs_sha256"] if x.startswith("atlas/")}==(
         {"atlas/index.html"} | {f"atlas/{d}.html" for d in market["dates"]})
     print(len(joined["outputs_sha256"]), "joined output and atlas hashes reproduced")

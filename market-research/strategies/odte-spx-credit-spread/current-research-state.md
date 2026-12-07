@@ -2,7 +2,7 @@
 
 | Question | State |
 | --- | --- |
-| What is complete? | MR001 through MR027 and [MR028 Multi-Horizon Market Risk](studies/MR028-multi-horizon-market-risk/README.md). |
+| What is complete? | MR001 through MR028 and [MR029 Call Location SLR Opportunity Formation](studies/MR029-call-location-slr-opportunity-formation/README.md). |
 | What did MR017 establish? | The first-observable Put displacement book was Not Practically Supported. It improved against availability-matched Time-only on shared-date timing, with negative absolute Baseline expectancy, unresolved schedule uncertainty and mixed risk/reference evidence. [Report](studies/MR017-put-displacement-chronological/report.md) |
 | What did MR018 establish? | Stop overshoot was material in the frozen Policy D accounting. Same-entry strike comparisons and later favorable windows add descriptive evidence about geometry and timing. [Report](studies/MR018-put-timing-payoff-diagnosis/report.md) |
 | What did MR019 establish? | Under PCV1, the 10-point width had substantially greater model feasibility and date coverage than the 5-point width at the same 30-point minimum and Baseline credit band. [Report](studies/MR019-practical-credit-construction/report.md) |
@@ -12,6 +12,7 @@
 | What did MR021 establish? | Put Location was Promising but Inconclusive and passed the risk gates against Time-only. Call Location was Not Practically Supported. Neither passed the practical payoff and causal-reference gates. [Report](studies/MR021-session-location-chronological/report.md) |
 | What did MR022 establish? | Within matched Put lower-quarter marks, absence of a newly established session low had greater observed downside risk. Mirrored Call agreed directionally. No momentum contrast advanced to an entry experiment. [Report](studies/MR022-conditional-momentum-exhaustion/report.md) |
 | What is frozen? | C01 Call Consolidation and C02 Call Consolidation plus ADD Divergence retain the archived definitions, exploratory verdicts, Time-only comparator, Policy D, spreads, pricing and daily caps. [MR012 candidates](studies/MR012-candidate-freeze-readiness/candidates.md) |
+| What market-risk candidate is frozen? | Call Session Location C02 with unchanged MR028 exposure, reference, SLR endpoints and matching. Prospective planning and data access require separate authorization. [Candidate](studies/MR029-call-location-slr-opportunity-formation/confirmation-candidate.json) |
 | What protocol is ready? | The 500-scheduled-session MR012 observation requires separate authorization and is underpowered at the $15 paired benchmark. [Protocol](studies/MR012-candidate-freeze-readiness/observation-protocol.md) |
 | What is active? | No new experiment, repricing, new date access, independent validation or candidate enrollment. |
 | What limitations remain? | Reused exploratory data, fixed spread sensitivity, unresolved payoffs, early history gaps, unverified receipts and approximate pricing. |
@@ -21,7 +22,8 @@
 | What did MR026 establish? | Credit accounted for the larger same-mark stop-margin change. All primary component stop differences were below the materiality reference. Both components were required in most identifiable target-to-stop transitions, while full-population dominance remained unidentified. [MR026 report](studies/MR026-pricing-stop-sensitivity/report.md) |
 | What did MR027 establish? | The archive failed all four 80% capability gates. Complete raw paths covered 868 Put and 720 Call positions. MR027 ended at Stage A. Pricing and Stop Sensitivity is closed. MR026 remains the latest component sensitivity result. [MR027 report](studies/MR027-fixed-geometry-valuation-reconstruction/report.md) |
 | What did MR028 establish? | Four of six matched conditions met all registered multi-horizon risk progression references on the reused sessions. Call Session Location had the strongest SLR association. The market and archived economics analyses were independently reproduced. [Report](studies/MR028-multi-horizon-market-risk/report.md) |
-| What is authorized next? | Await separate authorization for focused confirmation of Call Session Location and sustained low market risk. Location + Momentum and Pricing and Stop Sensitivity are closed. |
+| What did MR029 establish? | The +15-minute same-episode SLR contrast was positive among survivors and failed both support gates. Of 70 non-SLR E02 admissions, 55 had a later SLR mark meeting every original prerequisite that was blocked solely by the daily cap. MR021 E02 remains V03. [Report](studies/MR029-call-location-slr-opportunity-formation/report.md) |
+| What is authorized next? | Await separate authorization. MR029 proposes a bounded sequential opportunity-selection question, with no age-based advance. Location + Momentum and Pricing and Stop Sensitivity are closed. |
 | What restrictions apply? | Preserve frozen candidates, Track A, raw data, production collector and pricing, historical runs, the sealed holdout and all prior verdicts. |
 
 See the [research index](research-index.md) and [strategy instructions](AGENTS.md).

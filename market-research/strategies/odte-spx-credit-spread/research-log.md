@@ -239,3 +239,9 @@ Append meaningful research and development activity chronologically. Include dat
 - Closed Pricing and Stop Sensitivity. Preserved MR027 Stage A STOP and the MR026 component findings.
 - Froze independently reproduced market-only results before joining exact PCV2 archives. Four of six tests passed market progression. Call Session Location had the strongest SLR improvement.
 - Reproduced archived correspondence and all daily atlas pages. Prior chronological verdicts remain in force. [MR028 report](studies/MR028-multi-horizon-market-risk/report.md)
+
+## 2026-12-06 — MR029 Call Location SLR formation and admission diagnosis
+
+- Preserved exact C02 as a frozen exploratory market confirmation candidate. No independent data access.
+- The fixed +15-minute same-episode comparison failed both support gates. Preserved all short, censored and excluded episodes in the census.
+- Reconciled all 109 original E02 entries and 470 SLR windows. Later cap-only SLR marks occurred on 55 non-SLR admission dates. [Report](studies/MR029-call-location-slr-opportunity-formation/report.md)
