@@ -1,0 +1,21 @@
+{
+    "stage":  "support",
+    "decision":  "STOP",
+    "prereg":  "f2b07f79d5d82b9c79643bca1ea2135cb8b31631",
+    "primary":  {
+                    "run_id":  "20261207T010530Z-37baecbc0f",
+                    "outputs_sha256":  {
+                                           "capability-summary.json":  "eefd7802540f706d7b3ca675407f0b480a24b2901861515ff60e9d235b69f3b3",
+                                           "capability-ledger.jsonl.gz":  "1aae279754be5ab0682032ba960c330c812665c45b0003826404ee02a389cd1f"
+                                       },
+                    "manifest_sha256":  "1003df04f4a7e05933b34e215625b54e7494e5751c284961c7f595e515a658f4"
+                },
+    "reproduction":  {
+                         "run_id":  "20261207T010539Z-c474fa4564",
+                         "outputs_sha256":  {
+                                                "capability-summary.json":  "eefd7802540f706d7b3ca675407f0b480a24b2901861515ff60e9d235b69f3b3",
+                                                "capability-ledger.jsonl.gz":  "1aae279754be5ab0682032ba960c330c812665c45b0003826404ee02a389cd1f"
+                                            },
+                         "manifest_sha256":  "20c6cf2369bb6229368458efd67f0c0972cd0f2f034353774658666fdfb44529"
+                     }
+}
