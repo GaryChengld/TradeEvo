@@ -749,6 +749,52 @@ RAW_FIRST, RAW_FILES = "2026-04-01", 148
 DESIGN = STRATEGY_DIR / "experiments" / "E022-add-confirmation-threshold.md"
 
 
+# --- E008's storage manifest (design 22.11): manifest-relative path -> storage root -> physical path -------------------
+
+E008_STORAGE_SHA = "e178cb2c6915e0cf75d4b556d73c700b7d0f2b8c3f86b1f143f650fe9d3d1f8c"   # A033 and e008_phase3.sh
+STORAGE_FORMAT = "e008-storage/1"
+STORAGE_ROOT = "phase2"    # directory of E008's results the paths of storage-phase2.json are relative to
+
+
+def load_storage_manifest(path, expected_sha):
+    """E008's storage-phase2.json: SHA-256 of the whole file first, then the format, then one entry per path. A
+    duplicate path is a STOP; the file is never modified."""
+    b = Path(path).read_bytes()
+    if drv.sha256_bytes(b) != expected_sha:
+        raise Stop("E008 storage manifest: SHA-256 differs from the bound value")
+    m = parse(b)
+    if m.get("format") != STORAGE_FORMAT:
+        raise Stop(f"E008 storage manifest: unexpected format {m.get('format')!r}")
+    out = {}
+    for f in m.get("files") or []:
+        rel, sha = f.get("path"), f.get("sha256")
+        if not isinstance(rel, str) or not isinstance(sha, str) or len(sha) != 64:
+            raise Stop("E008 storage manifest: an entry without a path and a full SHA-256")
+        if rel in out:
+            raise Stop(f"E008 storage manifest: duplicate entry {rel}")
+        out[rel] = sha
+    return out
+
+
+def resolve_stored(entries, root, rel, what):
+    """The physical file of a manifest-relative path: exactly root / rel, exactly one manifest entry, inside the
+    storage root, and its physical SHA-256 equal to the entry. No search, no prefix stripping, no skipping."""
+    parts = rel.split("/")
+    if rel.startswith("/") or "\\" in rel or ".." in parts or ":" in rel or "" in parts:
+        raise Stop(f"{what}: manifest path {rel!r} is not a plain relative path")
+    if rel not in entries:
+        raise Stop(f"{what}: E008's storage manifest has no entry for {rel!r}")
+    base = Path(root).resolve()
+    phys = (base / rel).resolve()
+    if base not in phys.parents:
+        raise Stop(f"{what}: {rel!r} resolves outside the storage root")
+    if not phys.is_file():
+        raise Stop(f"{what}: manifest path {rel!r} has no file under the storage root")
+    if drv.sha256_file(phys) != entries[rel]:
+        raise Stop(f"{what}: SHA-256 differs from E008's storage record")
+    return phys
+
+
 def _entry(path):
     p = Path(path)
     return {"path": p.as_posix(), "bytes": p.stat().st_size, "sha256": drv.sha256_file(p)}
@@ -773,29 +819,19 @@ def build_bindings(e008_dir, e008_provenance_sha, raw_dir, jar, repo=None, prov=
     blobs = raw_blobs(raw_dir, rd["first"], rd["last"], rd["overall"])
     if len(blobs) != RAW_FILES:
         raise Stop(f"raw data: {len(blobs)} files, expected {RAW_FILES}")
-    sb = (e8 / "storage-phase2.json").read_bytes()
-    stored = {f["path"]: f["sha256"] for f in parse(sb)["files"]}
-
-    def stored_sha(rel):
-        if stored.get(rel) is None:
-            raise Stop(f"E008 storage record has no entry for {rel}")
-        return stored[rel]
-
+    storage = load_storage_manifest(e8 / "storage-phase2.json", E008_STORAGE_SHA)
+    root = e8 / STORAGE_ROOT
     v3, v22 = {}, {}
     for cell in CELLS:
         r = p8["runs"][E008_RUN_KEYS[cell]]
         v3[cell] = _entry(r["path"])
         if v3[cell]["sha256"] != r["sha256"]:
             raise Stop(f"pinned v3 run {cell}: SHA-256 differs from E008's provenance")
-        runs = sorted((e8 / "phase2" / "p3" / f"run-{cell}").glob("*.json"))
+        runs = sorted((root / "p3" / f"run-{cell}").glob("*.json"))
         if len(runs) != 1:
             raise Stop(f"v22 run {cell}: {len(runs)} files")
-        v22[cell] = _entry(runs[0])
-        if v22[cell]["sha256"] != stored_sha(f"phase2/p3/run-{cell}/{runs[0].name}"):
-            raise Stop(f"v22 run {cell}: SHA-256 differs from E008's storage record")
-    cov = _entry(e8 / "phase2" / "coverage-full.json")
-    if cov["sha256"] != stored_sha("phase2/coverage-full.json"):
-        raise Stop("E008 coverage-full: SHA-256 differs from E008's storage record")
+        v22[cell] = _entry(resolve_stored(storage, root, f"p3/run-{cell}/{runs[0].name}", f"v22 run {cell}"))
+    cov = _entry(resolve_stored(storage, root, "coverage-full.json", "E008 coverage-full"))
     man = _entry(e8 / "phase2" / "manifest.json")
     if man["sha256"] != (e8 / "phase2" / "manifest.sha256").read_text(encoding="utf-8").strip():
         raise Stop("E008 manifest: SHA-256 differs from its .sha256 file")

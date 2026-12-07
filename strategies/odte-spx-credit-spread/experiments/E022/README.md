@@ -35,9 +35,16 @@ Other files:
 - **Invalid first mutation run (recorded, not used):** the first run reported 49 / 49 KILLED, but every mutant failed
   with `FileNotFoundError` because the temporary copy lacked the reference configs. No mutant was tested. It was
   discarded; the runner now copies the configs, checks the baseline first and applies the rule above (§22.9).
-- `bindings.json` is not written yet. Phase 2A writes it with `e022-add-threshold.py bindings` from the clean clone
-  of the implementation commit, into `sharedData/ODTE-SPX/backtest-results/E022/phase2/` (never into the clone, which
-  must stay clean); it lists every real input with its full SHA-256 (§21.9, §22.7).
+- `mutation-results-r2.json`: the mutation test of the second implementation commit (design §22.11), 77 mutants. It is
+  a new file; `mutation-results.json` (68 mutants, first implementation commit e31eb92) is kept unchanged.
+- `fixtures/e008-storage-phase2-entries.json`: a non-economic projection of E008's real `storage-phase2.json` (format,
+  entry keys, path and SHA-256 of the five reused files, the manifest SHA-256) for the compatibility tests.
+- **First Phase 2A attempt stopped (implementation defect, design §22.11):** the code looked E008's storage manifest
+  up under a `phase2/` prefix the manifest does not use. Its files stay in `sharedData/.../E022/phase2/` with
+  `E022/phase2-failure-record.json`; no `bindings.json` and no coverage exist from it.
+- `bindings.json` is written by `e022-add-threshold.py bindings` from the clean clone of the second implementation
+  commit into `sharedData/ODTE-SPX/backtest-results/E022/phase2-r2/` (never into the clone, which must stay clean); it
+  lists every real input with its full SHA-256 (§21.9, §22.7, §22.11).
 
 Tests (run from `scripts/` with `python -B -m unittest <name>`): `test_e022_add_threshold` (unit, synthetic
 fixtures), `test_e022_e2e` (synthetic data through the real JAR), `test_e022_tiebreak_e2e` (the tie-break paths of

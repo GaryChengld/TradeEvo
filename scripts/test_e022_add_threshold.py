@@ -574,9 +574,9 @@ class Provenance(unittest.TestCase):
             d = e8 / "phase2" / "p3" / f"run-{cell}"
             d.mkdir(parents=True)
             (d / "r.json").write_bytes(b'{"v22": 1}')
-            storage.append({"path": f"phase2/p3/run-{cell}/r.json", "sha256": drv.sha256_file(d / "r.json")})
+            storage.append({"path": f"p3/run-{cell}/r.json", "sha256": drv.sha256_file(d / "r.json")})
         (e8 / "phase2" / "coverage-full.json").write_bytes(b'{"binding": {"trades": []}}')
-        storage.append({"path": "phase2/coverage-full.json", "sha256": drv.sha256_file(e8 / "phase2" / "coverage-full.json")})
+        storage.append({"path": "coverage-full.json", "sha256": drv.sha256_file(e8 / "phase2" / "coverage-full.json")})
         man = json.dumps({"periods": {"development": dev, "reference": ref}}).encode()
         (e8 / "phase2" / "manifest.json").write_bytes(man)
         (e8 / "phase2" / "manifest.sha256").write_text(drv.sha256_bytes(man) + "\n", encoding="utf-8")
@@ -585,7 +585,14 @@ class Provenance(unittest.TestCase):
                  ["odte-spx-credit-spread-v22.json"] + [f"v22-{c}.json" for c in e22.CELLS if c != e22.BASE]}
         if tamper == "storage":
             storage[0]["sha256"] = "0" * 64
-        (e8 / "storage-phase2.json").write_text(json.dumps({"files": storage}), encoding="utf-8")
+        if tamper == "prefix":                      # the first defect: manifest paths written with a phase2/ prefix
+            storage = [dict(f, path="phase2/" + f["path"]) for f in storage]
+        if tamper == "duplicate":
+            storage.append(dict(storage[0]))
+        if tamper == "missing":
+            storage = [f for f in storage if f["path"] != "coverage-full.json"]
+        fmt = "other/1" if tamper == "format" else e22.STORAGE_FORMAT
+        (e8 / "storage-phase2.json").write_text(json.dumps({"format": fmt, "files": storage}), encoding="utf-8")
         prov = {"rawData": {"first": "2026-04-01", "last": "2026-11-24", "files": len(names), "overall": overall},
                 "runs": runs, "files": files}
         (e8 / "phase3").mkdir()
@@ -594,18 +601,19 @@ class Provenance(unittest.TestCase):
         jar.write_bytes(b"jar")
         return e8, raw, jar, len(names)
 
-    def _build(self, tamper=None, prov=None, days=(3, 2, 1)):
+    def _build(self, tamper=None, prov=None, days=(3, 2, 1), storage_sha=None):
         import tempfile
-        saved = (e22.FROZEN_DAYS, e22.RAW_FILES)
+        saved = (e22.FROZEN_DAYS, e22.RAW_FILES, e22.E008_STORAGE_SHA)
         with tempfile.TemporaryDirectory() as td:
             e8, raw, jar, n = self._e008(Path(td), tamper)
             e22.FROZEN_DAYS = dict(zip(("count", "development", "reference"), days))
             e22.RAW_FILES = n
+            e22.E008_STORAGE_SHA = drv.sha256_file(e8 / "storage-phase2.json") if storage_sha is None else storage_sha
             try:
                 return e22.build_bindings(e8, drv.sha256_file(e8 / "phase3" / "provenance.json"), raw, jar,
                                           prov=prov or {"clean": True, "autocrlf": "false", "commit": "c" * 40})
             finally:
-                e22.FROZEN_DAYS, e22.RAW_FILES = saved
+                e22.FROZEN_DAYS, e22.RAW_FILES, e22.E008_STORAGE_SHA = saved
 
     def test_build_bindings(self):
         b = self._build()
@@ -624,8 +632,94 @@ class Provenance(unittest.TestCase):
             self._build(prov={"clean": True, "autocrlf": "true", "commit": "c" * 40})
         with self.assertRaisesRegex(Stop, "storage record"):
             self._build(tamper="storage")
+        with self.assertRaisesRegex(Stop, "no entry for 'p3/"):
+            self._build(tamper="prefix")                  # a phase2/ prefix must never be added or tolerated
+        with self.assertRaisesRegex(Stop, "duplicate entry"):
+            self._build(tamper="duplicate")
+        with self.assertRaisesRegex(Stop, "no entry for 'coverage-full.json'"):
+            self._build(tamper="missing")
+        with self.assertRaisesRegex(Stop, "unexpected format"):
+            self._build(tamper="format")
+        with self.assertRaisesRegex(Stop, "storage manifest: SHA-256 differs"):
+            self._build(storage_sha="0" * 64)
         with self.assertRaisesRegex(Stop, "frozen valid days"):
             self._build(days=(146, 95, 51))
+
+    FIXTURE = (Path(e22.__file__).resolve().parent.parent / "strategies" / "odte-spx-credit-spread" / "experiments"
+               / "E022" / "fixtures" / "e008-storage-phase2-entries.json")
+
+    def test_storage_manifest_contract_of_the_real_e008_record(self):
+        """The frozen, non-economic projection of E008's real storage-phase2.json: the contract the reader relies on."""
+        fx = json.loads(self.FIXTURE.read_text(encoding="utf-8"))
+        self.assertEqual(fx["format"], e22.STORAGE_FORMAT)
+        self.assertEqual(fx["manifestSha256"], e22.E008_STORAGE_SHA)
+        self.assertTrue({"path", "sha256"} <= set(fx["entryKeys"]))
+        paths = [e["path"] for e in fx["entries"]]
+        self.assertEqual(paths.count("coverage-full.json"), 1)
+        nested = sorted(p for p in paths if p.startswith("p3/run-"))
+        self.assertEqual([p.split("/")[1] for p in nested], sorted(f"run-{c}" for c in e22.CELLS))
+        for e in fx["entries"]:                       # manifest-relative: no prefix, no drive, no escape, full hash
+            self.assertFalse(e["path"].startswith(("phase2/", "/")), e["path"])
+            self.assertEqual(len(e["sha256"]), 64)
+        # the reader resolves every real path against a tree laid out like E008/phase2/ and finds each file
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            entries = {}
+            for e in fx["entries"]:
+                (root / e["path"]).parent.mkdir(parents=True, exist_ok=True)
+                (root / e["path"]).write_bytes(e["path"].encode())
+                entries[e["path"]] = drv.sha256_file(root / e["path"])
+            for e in fx["entries"]:
+                self.assertEqual(e22.resolve_stored(entries, root, e["path"], "x"), (root / e["path"]).resolve())
+
+    def test_real_e008_storage_manifest_if_present(self):
+        real = Path("C:/Workspaces/sharedData/ODTE-SPX/backtest-results/E008/storage-phase2.json")
+        if not real.exists():
+            self.skipTest("E008 storage-phase2.json is not on this machine (reported as skipped, not passed)")
+        fx = json.loads(self.FIXTURE.read_text(encoding="utf-8"))
+        got = e22.load_storage_manifest(real, e22.E008_STORAGE_SHA)
+        self.assertEqual(len(got), fx["entryCount"])
+        for e in fx["entries"]:
+            self.assertEqual(got[e["path"]], e["sha256"])
+
+    def test_resolve_stored(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t) / "phase2"
+            (root / "p3").mkdir(parents=True)
+            (root / "p3" / "r.json").write_bytes(b"x")
+            (Path(t) / "outside.json").write_bytes(b"x")
+            h = drv.sha256_bytes(b"x")
+            ok = {"p3/r.json": h}
+            self.assertEqual(e22.resolve_stored(ok, root, "p3/r.json", "w"), (root / "p3" / "r.json").resolve())
+            bad = (("phase2/p3/r.json", {"phase2/p3/r.json": h}),     # wrongly prefixed: no such file
+                   ("p3/r.json", {}),                                  # no manifest entry
+                   ("p3/gone.json", {"p3/gone.json": h}),              # entry without a file
+                   ("p3/r.json", {"p3/r.json": "0" * 64}),             # SHA-256 mismatch
+                   ("../outside.json", {"../outside.json": h}),        # escapes the storage root
+                   ("/p3/r.json", {"/p3/r.json": h}), ("p3\\r.json", {"p3\\r.json": h}),
+                   ("C:/x.json", {"C:/x.json": h}), ("p3//r.json", {"p3//r.json": h}))
+            for rel, ents in bad:
+                with self.assertRaises(Stop, msg=rel):
+                    e22.resolve_stored(ents, root, rel, "w")
+            # no search: the same file name elsewhere under the root is never accepted for another path
+            (root / "other").mkdir()
+            (root / "other" / "r.json").write_bytes(b"x")
+            with self.assertRaises(Stop):
+                e22.resolve_stored({"r.json": h}, root, "r.json", "w")
+
+    def test_storage_manifest_loader(self):
+        with tempfile.TemporaryDirectory() as t:
+            p = Path(t) / "m.json"
+            good = json.dumps({"format": e22.STORAGE_FORMAT, "files": [{"path": "a", "sha256": "1" * 64}]}).encode()
+            p.write_bytes(good)
+            self.assertEqual(e22.load_storage_manifest(p, drv.sha256_bytes(good)), {"a": "1" * 64})
+            for bad in ({"format": e22.STORAGE_FORMAT, "files": [{"path": "a", "sha256": "1" * 64}] * 2},
+                        {"format": e22.STORAGE_FORMAT, "files": [{"path": "a", "sha256": "short"}]},
+                        {"format": "x", "files": []}):
+                b = json.dumps(bad).encode()
+                p.write_bytes(b)
+                with self.assertRaises(Stop):
+                    e22.load_storage_manifest(p, drv.sha256_bytes(b))
 
     def test_real_bindings_need_every_frozen_input(self):
         with self.assertRaisesRegex(e22.Invalid, "lack"):

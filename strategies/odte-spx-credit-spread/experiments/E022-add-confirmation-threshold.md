@@ -888,3 +888,61 @@ data. Real inputs run only from a clean checkout. Any provenance mismatch is STO
 | 2A | Clean clone of the implementation commit: provenance → parse → project → coverage; reach; label reachability; contamination; scenario fill | authorized (one run) |
 | 2B | Only if 2A passes: 4 v3 regression runs, 12 candidate runs, G0 and P1–P7, equality only | authorized, conditional |
 | 3 | The one formal scoring | not authorized |
+
+### 22.11 Implementation defect record: E008 storage-manifest paths (user, 2026-12-06; implementation commit 2)
+
+This is an implementation repair. It changes no part of the research design: ±150 (primary), ±300 and ±500
+(sensitivities), R1–R8, the reach criteria, the bootstrap, the data scope and the pricing scenarios are as frozen.
+
+- **Original implementation commit:** `e31eb92fd1055bac31899b6deb2f9bff6226da91` (kept; no amend, reset or rewrite).
+- **Where it stopped:** Phase 2A, step "bindings", in the fresh clone of e31eb92, before any raw file was parsed and
+  before any coverage. Message: `STOP: E008 storage record has no entry for
+  phase2/p3/run-a1.0-b1.0/20261206-082911-b19ce607.json`.
+- **Wrong assumption:** `build_bindings` looked the five reused E008 files up in E008's `storage-phase2.json` under
+  `phase2/<path>`. The manifest's paths are relative to `E008/phase2/` (`p3/run-<cell>/<name>.json`,
+  `coverage-full.json`), so no lookup could succeed.
+- **Why the tests did not catch it:** the miniature E008 record of the unit test wrote the manifest with the same
+  `phase2/` prefix, so code and fixture shared one wrong assumption. Mutation testing cannot find an assumption the
+  tests and the code share (lesson in `lessons-learned.md`).
+- **No data problem:** an independent read-only check had already shown the SHA-256 of all five files equal to their
+  manifest entries. The formal program re-verifies them (below); the manual check does not replace it.
+- **Repair (`scripts/e022-add-threshold.py`):**
+  - Three terms are kept apart: the *manifest-relative path* (as written in the manifest), the *storage root*
+    (`E008/phase2/`, `STORAGE_ROOT`) and the *resolved physical path* (`root / rel`, resolved).
+  - `load_storage_manifest(path, E008_STORAGE_SHA)` verifies the SHA-256 of the whole manifest file first
+    (`e178cb2c6915e0cf75d4b556d73c700b7d0f2b8c3f86b1f143f650fe9d3d1f8c`, recorded in A033 and in E008's
+    `e008_phase3.sh`), then the format `e008-storage/1`, then one entry per path; a duplicate path is a STOP.
+  - `resolve_stored(entries, root, rel, what)` accepts only a plain relative path (no `..`, no drive, no backslash,
+    no empty segment), requires exactly one manifest entry, requires the physical file under the resolved root, and
+    requires its SHA-256 to equal the entry. There is no search, no prefix stripping and no skipping; every failure
+    is a STOP. E008's manifest is never modified.
+  - The v22 runs are still found as the single `p3/run-<cell>/*.json` under the storage root and then resolved
+    through the manifest by the same function.
+- **Tests (`scripts/test_e022_add_threshold.py`, 82 → 86):**
+  - The miniature record now follows E008's real convention.
+  - `test_storage_manifest_contract_of_the_real_e008_record` reads the committed non-economic projection
+    `experiments/E022/fixtures/e008-storage-phase2-entries.json` (format, entry keys, the path and SHA-256 of the five
+    reused files, the manifest SHA-256) and resolves every real path.
+  - `test_real_e008_storage_manifest_if_present` compares the projection with the real manifest (reported as
+    **skipped**, never as passed, when the file is absent).
+  - `test_resolve_stored` and `test_storage_manifest_loader`: wrongly prefixed path, missing entry, entry without a
+    file, SHA-256 mismatch, `..` escape, absolute, backslash, drive and empty-segment paths, a same-named file
+    elsewhere under the root, a duplicate entry, a bad format.
+  - `test_build_bindings_refuses` gains the prefix, duplicate, missing, format and manifest-SHA cases.
+- **Mutation (`scripts/e022-mutation.py`, 68 → 77 mutants):** B7 now targets the physical SHA-256 check; new B9
+  (reintroduces the `phase2/` prefix), B10 (no root-escape defence), B11 (duplicate), B12 (missing entry), B13 (file
+  must exist), B14 (manifest SHA-256), B15 (format), B16 (absolute-path defences), B17 (wrong bound manifest SHA-256).
+  B10 and B16 each remove both defences at once: the `..` check and the resolved-root check are redundant, so removing
+  one of them alone is an equivalent mutant (first run: both survived; they were rewritten before the final run).
+  The baseline is still checked first; a mutant counts as killed only under the rule of §22.9.
+- **Clone script:** the first clone script ended with `java -jar tradeevo.jar --version`. The application does not
+  know that option, starts the Spring service and never exits (it ran about three hours until it was stopped; no other
+  process was touched). The version is now read from the JAR manifest (`Implementation-Version`, `Start-Class`,
+  `Build-Jdk-Spec`) with Python's `zipfile`, no JVM is started, and the number of `java` processes is logged after
+  the build. The production engine is unchanged.
+- **Failed attempt, preserved:** `E022/phase2/` (`build.log`, `phase2.log`) is untouched. `E022/phase2-failure-record.json`
+  lists their paths, sizes and SHA-256 and the STOP reason. The attempt produced no `bindings.json` and no coverage;
+  the first formal coverage of E022 is the one in `E022/phase2-r2/`. No economic result was read and no sealed data
+  was opened.
+- **New execution directory:** all formal outputs of the restarted Phase 2 go to `E022/phase2-r2/` (create-only),
+  from a new clean clone of the second implementation commit, nothing reused from the failed attempt.

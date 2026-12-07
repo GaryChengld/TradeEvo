@@ -27,7 +27,8 @@ NEEDED = [STRAT / "odte-spx-credit-spread.json"] + [STRAT / "experiments" / "E00
                                                     "v22-a0.6-b1.0.json", "v22-a1.0-b0.6.json")] \
     + [STRAT / "experiments" / "E022" / f"v{v}-{c}.json" for v in (23, 24, 25)
        for c in ("a1.0-b1.0", "a0.6-b0.6", "a0.6-b1.0", "a1.0-b0.6")] \
-    + [STRAT / "experiments" / "E022-add-confirmation-threshold.md"]
+    + [STRAT / "experiments" / "E022-add-confirmation-threshold.md",
+       STRAT / "experiments" / "E022" / "fixtures" / "e008-storage-phase2-entries.json"]
 TARGET = "e022-add-threshold.py"
 TESTS = "test_e022_add_threshold"
 
@@ -89,7 +90,24 @@ MUTANTS = [
                               "            stack += []")]),
     ("B6", "bindings clean checkout", [('    if not prov["clean"] or prov["autocrlf"] != "false" or not prov["commit"]:',
                                          '    if not prov["commit"]:')]),
-    ("B7", "bindings v22 storage check", [('        if v22[cell]["sha256"] != stored_sha(', '        if False and v22[cell]["sha256"] != stored_sha(')]),
+    ("B7", "bindings v22 storage check", [('    if drv.sha256_file(phys) != entries[rel]:', '    if False:')]),
+    ("B9", "storage path: the phase2/ prefix (first defect)",
+     [('    base = Path(root).resolve()\n    phys = (base / rel).resolve()',
+       '    base = Path(root).resolve()\n    phys = (base / "phase2" / rel).resolve()'),
+      ('    if rel not in entries:', '    if "phase2/" + rel not in entries:')]),
+    ("B10", "storage path: root escape (both defences: '..' and the resolved root)",
+     [('    if base not in phys.parents:', '    if False:'), ('or ".." in parts or', 'or False or')]),
+    ("B11", "storage path: duplicate entry", [('        if rel in out:\n            raise Stop', '        if False:\n            raise Stop')]),
+    ("B12", "storage path: missing entry", [('    if rel not in entries:', '    if False:')]),
+    ("B13", "storage path: file must exist", [('    if not phys.is_file():', '    if False:')]),
+    ("B14", "storage manifest SHA-256", [("    if drv.sha256_bytes(b) != expected_sha:\n        raise Stop(\"E008 storage manifest",
+                                          "    if False:\n        raise Stop(\"E008 storage manifest")]),
+    ("B15", "storage manifest format", [('    if m.get("format") != STORAGE_FORMAT:', '    if False:')]),
+    ("B16", "storage path: absolute path (both defences)",
+     [('    if rel.startswith("/") or "\\\\" in rel or ".." in parts or ":" in rel or "" in parts:', '    if False:'),
+      ('    if base not in phys.parents:', '    if False:')]),
+    ("B17", "storage path: fixture prefix convention (bound manifest SHA)",
+     [('E008_STORAGE_SHA = "e178cb2c', 'E008_STORAGE_SHA = "e178cb2d')]),
     ("B8", "bindings frozen days", [("    if {k: spec[k] for k in FROZEN_DAYS} != FROZEN_DAYS or spec", "    if False or spec")]),
     ("B4", "E008 projection", [('isinstance(t.get("decisionBinding"), bool):', 'isinstance(t.get("decisionBinding"), (bool, type(None))):')]),
     ("T7", "arm B transitions", [('             for arm in ("B",) + tuple(THRESHOLDS)}', "             for arm in tuple(THRESHOLDS)}")]),

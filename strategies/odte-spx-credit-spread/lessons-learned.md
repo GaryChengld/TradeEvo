@@ -426,3 +426,10 @@ Short, durable lessons from the research. Each one names where it came from.
   INVESTIGATION: no early deletion, no weight increase, no random seed. Next: E022 ADD Confirmation Threshold & Neutral
   Zone (design revision 0 approved; implementation and synthetic tests authorized). M019-M021 stay in the backlog; the
   A021/A022 protocol and the seal are unchanged. (A033)
+- **Synthetic fixtures must match real historical artifact contracts.** E022's first Phase 2A stopped because the code
+  looked up E008's storage manifest under a `phase2/` prefix that the real manifest does not use; the unit-test
+  fixture had been written with the same prefix, so code and fixture shared the wrong assumption and mutation testing
+  (which only checks that tests notice changes to the code) could not see it. When new research reuses a historical
+  file, test the reader against the real file's schema, relative-path convention, required fields, version, hash
+  representation and storage-root semantics: a small committed non-economic projection of the real record is enough
+  (E022 design §22.11).

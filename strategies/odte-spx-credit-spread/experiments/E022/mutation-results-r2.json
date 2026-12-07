@@ -1,0 +1,478 @@
+{
+ "results": [
+  {
+   "id": "T1",
+   "status": "KILLED",
+   "detail": "Ran 0 tests in 0.011s FAILED (errors=1)",
+   "cause": "e008_replay.Stop: the ADD projection at threshold 0 does not reproduce v3's recorded ADD codes",
+   "area": "threshold boundary"
+  },
+  {
+   "id": "T2",
+   "status": "KILLED",
+   "detail": "Ran 0 tests in 0.018s FAILED (errors=1)",
+   "cause": "e008_replay.Stop: the ADD projection at threshold 0 does not reproduce v3's recorded ADD codes",
+   "area": "threshold boundary"
+  },
+  {
+   "id": "T3",
+   "status": "KILLED",
+   "detail": "Ran 0 tests in 0.015s FAILED (errors=1)",
+   "cause": "e008_replay.Stop: not a finite number: None",
+   "area": "validity"
+  },
+  {
+   "id": "T4",
+   "status": "KILLED",
+   "detail": "Ran 0 tests in 0.032s FAILED (errors=1)",
+   "cause": "e008_replay.Stop: 2026-05-04: v3's entry is lost at its own step but was not decision-binding with its own ADD point removed",
+   "area": "neutral zone is not a gate"
+  },
+  {
+   "id": "T5",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 7.154s FAILED (failures=1)",
+   "area": "projection"
+  },
+  {
+   "id": "T6",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 4.801s FAILED (failures=1)",
+   "area": "projection"
+  },
+  {
+   "id": "M1",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 5.433s FAILED (failures=1)",
+   "area": "mechanism"
+  },
+  {
+   "id": "M2",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 4.364s FAILED (failures=1)",
+   "area": "mechanism"
+  },
+  {
+   "id": "M3",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 4.172s FAILED (failures=1)",
+   "area": "mechanism"
+  },
+  {
+   "id": "M4",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 6.886s FAILED (failures=1)",
+   "area": "transitions"
+  },
+  {
+   "id": "M5",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 3.637s FAILED (failures=2)",
+   "area": "transitions"
+  },
+  {
+   "id": "R1",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 3.313s FAILED (failures=1)",
+   "area": "reach"
+  },
+  {
+   "id": "R2",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 3.227s FAILED (failures=1)",
+   "area": "reach"
+  },
+  {
+   "id": "R3",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 2.586s FAILED (failures=3)",
+   "area": "reach"
+  },
+  {
+   "id": "G1",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 2.737s FAILED (failures=1)",
+   "area": "strength groups"
+  },
+  {
+   "id": "G2",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 3.119s FAILED (failures=2)",
+   "area": "strength sign"
+  },
+  {
+   "id": "D1",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 4.593s FAILED (failures=1)",
+   "area": "monthly"
+  },
+  {
+   "id": "D2",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 16.840s FAILED (failures=1)",
+   "area": "monthly"
+  },
+  {
+   "id": "D3",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 4.266s FAILED (failures=1)",
+   "area": "monthly"
+  },
+  {
+   "id": "C1",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 3.800s FAILED (failures=1)",
+   "area": "contamination label"
+  },
+  {
+   "id": "C2",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 3.301s FAILED (failures=4)",
+   "area": "as-of source"
+  },
+  {
+   "id": "C3",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 3.533s FAILED (failures=8)",
+   "area": "contamination detection"
+  },
+  {
+   "id": "C4",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 2.724s FAILED (failures=1)",
+   "area": "age truncation"
+  },
+  {
+   "id": "C5",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 2.828s FAILED (failures=1)",
+   "area": "contamination level 2"
+  },
+  {
+   "id": "C6",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 2.839s FAILED (failures=1)",
+   "area": "contamination level 3"
+  },
+  {
+   "id": "C7",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 2.863s FAILED (failures=1)",
+   "area": "source time seconds"
+  },
+  {
+   "id": "C8",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 2.598s FAILED (failures=1)",
+   "area": "mitigation caveat"
+  },
+  {
+   "id": "C9",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 2.806s FAILED (failures=1)",
+   "area": "inferred source match"
+  },
+  {
+   "id": "C10",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 3.135s FAILED (failures=1)",
+   "area": "as-of consistency"
+  },
+  {
+   "id": "D4",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 3.358s FAILED (failures=1)",
+   "area": "actual entry binding"
+  },
+  {
+   "id": "R4",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 14.333s FAILED (failures=1)",
+   "area": "R8a reachability"
+  },
+  {
+   "id": "R5",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 16.364s FAILED (failures=1)",
+   "area": "R6 reachability"
+  },
+  {
+   "id": "B1",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 14.212s FAILED (errors=1)",
+   "area": "code binding"
+  },
+  {
+   "id": "B2",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 10.624s FAILED (failures=1)",
+   "area": "real bindings"
+  },
+  {
+   "id": "B3",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 6.977s FAILED (failures=1)",
+   "area": "valid days"
+  },
+  {
+   "id": "B5",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 7.989s FAILED (failures=1)",
+   "area": "code closure"
+  },
+  {
+   "id": "B6",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 4.692s FAILED (failures=1)",
+   "area": "bindings clean checkout"
+  },
+  {
+   "id": "B7",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 3.286s FAILED (failures=2)",
+   "area": "bindings v22 storage check"
+  },
+  {
+   "id": "B9",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 3.395s FAILED (failures=1, errors=3)",
+   "area": "storage path: the phase2/ prefix (first defect)"
+  },
+  {
+   "id": "B10",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 7.151s FAILED (failures=1)",
+   "area": "storage path: root escape (both defences: '..' and the resolved root)"
+  },
+  {
+   "id": "B11",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 5.082s FAILED (failures=2)",
+   "area": "storage path: duplicate entry"
+  },
+  {
+   "id": "B12",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 7.051s FAILED (errors=2)",
+   "area": "storage path: missing entry"
+  },
+  {
+   "id": "B13",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 12.581s FAILED (errors=1)",
+   "area": "storage path: file must exist"
+  },
+  {
+   "id": "B14",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 9.735s FAILED (failures=1)",
+   "area": "storage manifest SHA-256"
+  },
+  {
+   "id": "B15",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 8.413s FAILED (failures=2)",
+   "area": "storage manifest format"
+  },
+  {
+   "id": "B16",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 9.021s FAILED (failures=1)",
+   "area": "storage path: absolute path (both defences)"
+  },
+  {
+   "id": "B17",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 7.873s FAILED (failures=1, errors=1)",
+   "area": "storage path: fixture prefix convention (bound manifest SHA)"
+  },
+  {
+   "id": "B8",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 6.879s FAILED (failures=1)",
+   "area": "bindings frozen days"
+  },
+  {
+   "id": "B4",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 8.128s FAILED (errors=1)",
+   "area": "E008 projection"
+  },
+  {
+   "id": "T7",
+   "status": "KILLED",
+   "detail": "Ran 0 tests in 0.248s FAILED (errors=1)",
+   "cause": "KeyError: 'B'",
+   "area": "arm B transitions"
+  },
+  {
+   "id": "F1",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 11.832s FAILED (failures=1)",
+   "area": "scenario fill"
+  },
+  {
+   "id": "I1",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 12.477s FAILED (failures=1)",
+   "area": "projection isolation"
+  },
+  {
+   "id": "P1",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 10.566s FAILED (failures=1)",
+   "area": "provenance"
+  },
+  {
+   "id": "P2",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 8.958s FAILED (failures=1)",
+   "area": "provenance"
+  },
+  {
+   "id": "P3",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 11.072s FAILED (failures=1)",
+   "area": "provenance"
+  },
+  {
+   "id": "P4",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 10.187s FAILED (failures=1)",
+   "area": "provenance"
+  },
+  {
+   "id": "Q1",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 9.619s FAILED (failures=1)",
+   "area": "P7 whitelist"
+  },
+  {
+   "id": "Q2",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 7.919s FAILED (failures=1)",
+   "area": "P7 exact values"
+  },
+  {
+   "id": "Q3",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 5.342s FAILED (failures=1)",
+   "area": "P5 market facts"
+  },
+  {
+   "id": "Q4",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 3.410s FAILED (failures=1)",
+   "area": "P5 scores"
+  },
+  {
+   "id": "Q5",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 3.262s FAILED (failures=1)",
+   "area": "P4 rule results"
+  },
+  {
+   "id": "Q6",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 2.669s FAILED (failures=1)",
+   "area": "run identity"
+  },
+  {
+   "id": "Q7",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 2.878s FAILED (failures=1)",
+   "area": "run identity"
+  },
+  {
+   "id": "S1",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 4.190s FAILED (failures=1)",
+   "area": "R5 tolerance"
+  },
+  {
+   "id": "S2",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 2.927s FAILED (failures=1)",
+   "area": "R7a"
+  },
+  {
+   "id": "S3",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 4.723s FAILED (failures=1)",
+   "area": "R7b sign"
+  },
+  {
+   "id": "S4",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 3.734s FAILED (failures=1)",
+   "area": "R8a"
+  },
+  {
+   "id": "S5",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 3.545s FAILED (failures=1)",
+   "area": "R6"
+  },
+  {
+   "id": "S6",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 4.393s FAILED (failures=1)",
+   "area": "R4"
+  },
+  {
+   "id": "S7",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 10.300s FAILED (failures=1)",
+   "area": "R3"
+  },
+  {
+   "id": "S8",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 3.508s FAILED (failures=1)",
+   "area": "classification"
+  },
+  {
+   "id": "S9",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 2.663s FAILED (failures=1)",
+   "area": "classification"
+  },
+  {
+   "id": "S10",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 2.944s FAILED (failures=1)",
+   "area": "W10 availability"
+  },
+  {
+   "id": "S11",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 2.530s FAILED (failures=1)",
+   "area": "R8a ties"
+  },
+  {
+   "id": "S12",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 2.352s FAILED (errors=2)",
+   "area": "P8"
+  },
+  {
+   "id": "S13",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 3.033s FAILED (errors=1)",
+   "area": "R1"
+  },
+  {
+   "id": "S14",
+   "status": "KILLED",
+   "detail": "Ran 86 tests in 2.749s FAILED (failures=1)",
+   "area": "R1"
+  }
+ ],
+ "summary": {
+  "mutants": 77,
+  "killed": 77,
+  "survived": [],
+  "bad": [],
+  "seconds": 618.7
+ }
+}

@@ -1,0 +1,48 @@
+{
+ "entries": [
+  {
+   "bytes": 25716935,
+   "path": "coverage-full.json",
+   "sha256": "3dfa234dacdbd3f622e5852aeefb1222794d1c5165837c853fbd3da89b9f6e7d"
+  },
+  {
+   "bytes": 449402,
+   "path": "p3/run-a0.6-b0.6/20261206-083115-ce7cc07c.json",
+   "sha256": "7d92b847f6ea3580cfb5788cc4475e4c35345947fb342fe7ea07dfd525f786fa"
+  },
+  {
+   "bytes": 448874,
+   "path": "p3/run-a0.6-b1.0/20261206-083328-d9d5d8be.json",
+   "sha256": "d7dca4db89a4b143b3d2664f7c2ceca259a749cf8894d8883653b6f04c6e0839"
+  },
+  {
+   "bytes": 448663,
+   "path": "p3/run-a1.0-b0.6/20261206-083529-129d356e.json",
+   "sha256": "db3584f5c526b6adfbed2047d852f4dec89bf8df5d5e517dd95fc93b57b8c3c9"
+  },
+  {
+   "bytes": 36449064,
+   "path": "p3/run-a1.0-b1.0/20261206-082911-b19ce607.json",
+   "sha256": "23ffb988b404c56a6094fc2c3c0524c64052c1759c26262c35f6d5cfe799a365"
+  }
+ ],
+ "entryCount": 279,
+ "entryKeys": [
+  "arm",
+  "bytes",
+  "configSha256",
+  "contentSha256",
+  "format",
+  "from",
+  "manifestSha256",
+  "path",
+  "seedId",
+  "sha256",
+  "status",
+  "to"
+ ],
+ "format": "e008-storage/1",
+ "manifestSha256": "e178cb2c6915e0cf75d4b556d73c700b7d0f2b8c3f86b1f143f650fe9d3d1f8c",
+ "purpose": "Non-economic projection of E008's storage-phase2.json (design 22.11): its format, the key set of its entries and the path and SHA-256 of the five files E022 reuses. Paths are relative to E008/phase2/. Used by the historical-artifact compatibility tests.",
+ "source": "E008/storage-phase2.json"
+}
