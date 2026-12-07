@@ -1,0 +1,30 @@
+{
+    "stage":  "market",
+    "run_id":  "20261207T034241Z-0e5a880a9c",
+    "manifest_sha256":  "4da8e404013a3f51907b7a6eaa5212a831eb69dd42fc12bbe6f3f3bff2051804",
+    "outputs_sha256":  {
+                           "market-results.json":  "0bbdbbc79d67642142c0caa44ea9c66bd2c6839b4e72ae7a37eea9e71cf75f16",
+                           "matched-results.json":  "38336e12e17a734d674db4bc8126e7c9eea1cfbe0403008efa3de8643817a221",
+                           "side-coverage.jsonl.gz":  "5026ef72b33fd55525e5698d774c4adc7b192fae838e9dc8b773df441a1af85c",
+                           "matched-outcomes.jsonl.gz":  "ecdcbdc61f09a162abe8241a02f1cdcf8eca7a8bde269f4a06afcd62f02e2c0f",
+                           "shared-clock.jsonl.gz":  "977c97c7d88a80eda6f984dd030ee8e8f23fe6470291fbbe4fe0ec72c06b24c7",
+                           "windows.jsonl.gz":  "8c6a34a8b75d8060f4a1ae7a533833c020699207bb409c03e3a95e15c26ca063",
+                           "daily-opportunity.jsonl.gz":  "d7c5d6e586915e1cce3a211222d04ede5a39c554329555e38a64a00699b2a657",
+                           "paired-coverage-days.jsonl.gz":  "a6d67d8e9d9e3114e6a878aae417785d3ed0791291af7851e29552f83508d7ec"
+                       },
+    "reproduction":  {
+                         "stage":  "market",
+                         "run_id":  "20261207T034242Z-81ae0add5c",
+                         "manifest_sha256":  "b934c70733b0c1855e1faac44f5003a387596f12027d9aa33821fa0475c7fa9e",
+                         "outputs_sha256":  {
+                                                "market-results.json":  "0bbdbbc79d67642142c0caa44ea9c66bd2c6839b4e72ae7a37eea9e71cf75f16",
+                                                "matched-results.json":  "38336e12e17a734d674db4bc8126e7c9eea1cfbe0403008efa3de8643817a221",
+                                                "side-coverage.jsonl.gz":  "5026ef72b33fd55525e5698d774c4adc7b192fae838e9dc8b773df441a1af85c",
+                                                "matched-outcomes.jsonl.gz":  "ecdcbdc61f09a162abe8241a02f1cdcf8eca7a8bde269f4a06afcd62f02e2c0f",
+                                                "shared-clock.jsonl.gz":  "977c97c7d88a80eda6f984dd030ee8e8f23fe6470291fbbe4fe0ec72c06b24c7",
+                                                "windows.jsonl.gz":  "8c6a34a8b75d8060f4a1ae7a533833c020699207bb409c03e3a95e15c26ca063",
+                                                "daily-opportunity.jsonl.gz":  "d7c5d6e586915e1cce3a211222d04ede5a39c554329555e38a64a00699b2a657",
+                                                "paired-coverage-days.jsonl.gz":  "a6d67d8e9d9e3114e6a878aae417785d3ed0791291af7851e29552f83508d7ec"
+                                            }
+                     }
+}
