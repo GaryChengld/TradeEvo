@@ -5,7 +5,6 @@ from math import fsum
 from archive_readiness_audit import HORIZONS
 from historical_archive_legacy import SCENARIOS
 from practical_source import rows
-from run_mr013_market import digest
 
 
 def compare_mark(credit, transformed, expected, kind):
@@ -79,13 +78,13 @@ def audit(caps, stored, replay, historical, economics, admissions):
     frozen = frozen_d01(admissions, refs, economics)
     marks, life, capability = [], [], defaultdict(Counter)
     recovered, unique = Counter(), defaultdict(set)
-    for ident, p in sorted(caps.items()):
+    for ident in stored:
+        p = caps[ident]
         definition, records, _ = stored[ident]
         by_clock = {r["availableAt"]:r for r in records}
         for scenario in SCENARIOS:
             archived = refs[ident,scenario]
             f = archived["outcome"]
-            position = p["geometry"]
             if (archived["day"], archived["side"], archived["entry"], f["candidate_id"]) != (
                     p["day"],p["side"],p["entry"],ident+"/"+scenario):
                 raise ValueError("retrospective identity differs")

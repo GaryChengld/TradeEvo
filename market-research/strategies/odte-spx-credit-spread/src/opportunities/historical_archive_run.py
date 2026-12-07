@@ -1,6 +1,9 @@
 """Run MR037 historical archive transformation and original Policy D parity only."""
 from argparse import ArgumentParser
 from collections import Counter, defaultdict
+from collections.abc import Mapping
+import gzip
+from io import BytesIO
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -18,7 +21,7 @@ from phase1.data import clock
 from phase1.pricing import git
 from post_entry_source import pinned
 from practical_source import market_profile, rows
-from run_mr013_market import digest, tape
+from run_mr013_market import artifact, digest, tape
 from valuation_archive_prototype import encode, schedule
 from valuation_archive_source import key
 from valuation_archive_writer import publish, read_partition
@@ -29,25 +32,53 @@ def write(path, data):
         f.write(encode(data) + b"\n")
 
 
+class PublishedArchive(Mapping):
+    """Keep one verified date partition in memory while exposing stable position lookup."""
+
+    def __init__(self, root):
+        self.locations = {}
+        self.day = None
+        self.current = {}
+        index = json.loads((root / "archive-index.json").read_bytes())
+        for day, parts in index.items():
+            partition = root / parts["relativePath"]
+            if read_partition(partition) != parts["index"]:
+                raise ValueError("published partition differs from archive index")
+            for definition in json.loads((partition / "positions.json").read_bytes()):
+                ident = definition["positionId"]
+                if ident in self.locations or definition["sessionDate"] != day:
+                    raise ValueError("archive contains duplicate or misplaced position identity")
+                self.locations[ident] = day, partition
+
+    def __len__(self):
+        return len(self.locations)
+
+    def __iter__(self):
+        return iter(self.locations)
+
+    def __getitem__(self, ident):
+        day, partition = self.locations[ident]
+        if day != self.day:
+            defs = json.loads((partition / "positions.json").read_bytes())
+            proofs = json.loads((partition / "provenance.json").read_bytes())
+            by_id = defaultdict(list)
+            with (partition / "slots.jsonl").open("rb") as values:
+                for line in values:
+                    row = json.loads(line)
+                    by_id[row["positionId"]].append(row)
+            self.current = {r["positionId"]: (r, by_id[r["positionId"]], proofs[r["positionId"]]) for r in defs}
+            self.day = day
+        return self.current[ident]
+
+
 def indexed_archive(root):
-    result = {}
-    index = json.loads((root / "archive-index.json").read_bytes())
-    for parts in index.values():
-        partition = root / parts["relativePath"]
-        if read_partition(partition) != parts["index"]:
-            raise ValueError("published partition differs from archive index")
-        defs = json.loads((partition / "positions.json").read_bytes())
-        proofs = json.loads((partition / "provenance.json").read_bytes())
-        by_id = defaultdict(list)
-        for line in (partition / "slots.jsonl").read_bytes().splitlines():
-            row = json.loads(line)
-            by_id[row["positionId"]].append(row)
-        for r in defs:
-            ident = r["positionId"]
-            if ident in result:
-                raise ValueError("archive contains duplicate position identity")
-            result[ident] = (r, by_id[ident], proofs[ident])
-    return result
+    return PublishedArchive(root)
+
+
+def hashed_rows(root, manifest, name):
+    with gzip.GzipFile(fileobj=BytesIO(artifact(root,manifest,name))) as stream:
+        for line in stream:
+            yield json.loads(line)
 
 
 def verified_hashes(original, retrospective):
@@ -119,7 +150,8 @@ def replay_archive(root,index,stored,clocks,phase):
     before = {d: info["index"] for d,info in index.items()}
     begin = perf_counter()
     with services(phase) as service:
-        for ident,(d,_,_) in sorted(stored.items(), key=lambda r: (r[1][0]["sessionDate"],r[0])):
+        for ident in stored:
+            d,_,_ = stored[ident]
             day = d["sessionDate"]
             info = index[day]
             path = root / info["relativePath"]
@@ -192,7 +224,7 @@ def run(scope, run_id=None):
     try:
         start = perf_counter()
         admissions,caps,paths = load_scope(scope,dates,inputs)
-        flags = harvest_reasons(rows(*inputs["MR035"],"missingness-ledger.jsonl.gz"),caps)
+        flags = harvest_reasons(hashed_rows(*inputs["MR035"],"missingness-ledger.jsonl.gz"),caps)
         index,clocks,measure = transform(root,dates,allowed,phase,hashes,caps,paths,flags)
         stored = indexed_archive(root)
         prior_raw_accounting(stored,caps,clocks)
@@ -200,6 +232,7 @@ def run(scope, run_id=None):
             pilot_rows = indexed_archive(pilot)
             if any(stored[i] != value for i,value in pilot_rows.items()):
                 raise ValueError("pilot-to-full archival records or source lineage differ")
+        del paths, flags
         replay,seconds = replay_archive(root,index,stored,clocks,phase)
         measure["sequentialReplaySeconds"] = seconds
         reference_start = perf_counter()
