@@ -1,0 +1,28 @@
+{
+  "candidate": "E03",
+  "base": "e93ac3cb04591373695f33992bf1bc4d5219dffd",
+  "warmup": 20,
+  "sessions": 148,
+  "evaluation_sessions": 128,
+  "states": [
+    "S0",
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5"
+  ],
+  "min_supported_observations": 20,
+  "min_supported_dates": 10,
+  "acceptance": 0.5,
+  "refs": [
+    "E02",
+    "A",
+    "B"
+  ],
+  "supported_min": 50,
+  "assessment_min": 0.9,
+  "precision_min": 0.1,
+  "bootstrap_draws": 2000,
+  "block_sessions": 5
+}
