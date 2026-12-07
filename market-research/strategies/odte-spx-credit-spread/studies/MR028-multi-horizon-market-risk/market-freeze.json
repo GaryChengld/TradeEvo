@@ -1,0 +1,32 @@
+{
+    "stage":  "market",
+    "run_id":  "20261207T020549Z-c8416220a4",
+    "manifest_sha256":  "b07048b76c973f560a1011abec8c7493f5f51e5e19c7fe3f3a2265ea087eddb5",
+    "outputs_sha256":  {
+                           "source-reconciliation.json":  "94b76f56a8f40804a26acb66d3f8472860a3b837e9ce952820c5d0e537dedd32",
+                           "market-summary.json":  "f78db9552cea74f4f6701d37d8b2b25afe312fa5b049401d979ab948c8d50033",
+                           "primary.json":  "455238c8543b5987272fcae22f89ed8360d2538280a3395253e3b21b77483f96",
+                           "causal.jsonl.gz":  "1bb02d0fc78581883d78d73408116b9258126fad945c813ea15cf570c303362a",
+                           "future-risk.jsonl.gz":  "4d080d9ae39767c00e2225e9ba2f31c71ec1bee78bf5a30fd911648d575c6adc",
+                           "matches.jsonl.gz":  "fd60517b348d1cab7d31d228fbb34d1f060097974a4178d7d339479b5458b533",
+                           "asymmetry.jsonl.gz":  "d593f855b2ff3912a3cafb5513d9217b464017ea2c2c7a0cd3d5dcb230e4e4b7",
+                           "slr-windows.jsonl.gz":  "408ed9c1a2d90255e4e0c56e4c0ac6afabde63de2fc74b87dcc47cbc9d350234",
+                           "daily-opportunities.jsonl.gz":  "feffb0e56b57435d032674b535b2e0a540306a110c1d553b68b16f425ee15949"
+                       },
+    "reproduction":  {
+                         "stage":  "market",
+                         "run_id":  "20261207T020603Z-5bcfa6b294",
+                         "manifest_sha256":  "2db303aa9910ad5f2ee8c89a84e468a63703cbee428ab5583200b7c87fdcf004",
+                         "outputs_sha256":  {
+                                                "source-reconciliation.json":  "94b76f56a8f40804a26acb66d3f8472860a3b837e9ce952820c5d0e537dedd32",
+                                                "market-summary.json":  "f78db9552cea74f4f6701d37d8b2b25afe312fa5b049401d979ab948c8d50033",
+                                                "primary.json":  "455238c8543b5987272fcae22f89ed8360d2538280a3395253e3b21b77483f96",
+                                                "causal.jsonl.gz":  "1bb02d0fc78581883d78d73408116b9258126fad945c813ea15cf570c303362a",
+                                                "future-risk.jsonl.gz":  "4d080d9ae39767c00e2225e9ba2f31c71ec1bee78bf5a30fd911648d575c6adc",
+                                                "matches.jsonl.gz":  "fd60517b348d1cab7d31d228fbb34d1f060097974a4178d7d339479b5458b533",
+                                                "asymmetry.jsonl.gz":  "d593f855b2ff3912a3cafb5513d9217b464017ea2c2c7a0cd3d5dcb230e4e4b7",
+                                                "slr-windows.jsonl.gz":  "408ed9c1a2d90255e4e0c56e4c0ac6afabde63de2fc74b87dcc47cbc9d350234",
+                                                "daily-opportunities.jsonl.gz":  "feffb0e56b57435d032674b535b2e0a540306a110c1d553b68b16f425ee15949"
+                                            }
+                     }
+}
