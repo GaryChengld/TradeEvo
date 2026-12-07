@@ -1,0 +1,48 @@
+{
+  "study": "MR032",
+  "base": "cce4487a64d4f25904d812a1437d468530d60a5d",
+  "sessions": 148,
+  "dates": [
+    "2026-04-01",
+    "2026-11-24"
+  ],
+  "books": {
+    "A": "MR021/P-E01",
+    "B": "MR021/C-E02",
+    "C": "dual-time-only",
+    "D01": "dual-location"
+  },
+  "cap": 1,
+  "location": {
+    "PUT": 0.25,
+    "CALL": 0.75
+  },
+  "neutral_tie": {
+    "odd": "PUT",
+    "even": "CALL",
+    "indexed_from": 1
+  },
+  "bootstrap": {
+    "draws": 2000,
+    "block": 5
+  },
+  "market": {
+    "assessed": 50,
+    "assessment": 0.9,
+    "capture": 0.05,
+    "precision_floor": -0.05,
+    "rate_increase_strict": 0.05,
+    "p95_increase_strict": 5,
+    "positive_periods": 2,
+    "economic_family_separate": true
+  },
+  "economics": {
+    "resolved": 40,
+    "admission_dates": 35,
+    "resolution": 0.9,
+    "expectancy_usd": 10,
+    "joint_resolved": 25,
+    "paired_dates": 110,
+    "daily_delta_usd": 15
+  }
+}
