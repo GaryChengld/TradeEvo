@@ -1,0 +1,22 @@
+{
+    "stage":  "causal",
+    "run_id":  "20261207T034050Z-c30a1daf98",
+    "manifest_sha256":  "4b8431a022ae58327a07c14b993b6eae0a4c79dcfdc70c7f75ea134ac8d2a853",
+    "outputs_sha256":  {
+                           "source-reconciliation.json":  "29bd3b730728945d6982c781251a48fb0aeb8830b14a498fb0a12ea20b3a6d35",
+                           "matching-audit.json":  "7a625fbccc218128ae11b60bb12f692f983ebd64d32bbe5203d3c51e65d62c52",
+                           "membership.jsonl.gz":  "cfbc8a192b5dec60abb6c3366d6c3ba3e6f7062ac3f120c8adf5eb313bdfc719",
+                           "match-identities.jsonl.gz":  "b10845d84598bb68e541eade174ed3142eb59811307b3377b9500e638451df94"
+                       },
+    "reproduction":  {
+                         "stage":  "causal",
+                         "run_id":  "20261207T034052Z-4f8c97ead5",
+                         "manifest_sha256":  "6672f4f1d439959011e080fe5b74b2a8de54f7d5b391ee4035c95280feea32a9",
+                         "outputs_sha256":  {
+                                                "source-reconciliation.json":  "29bd3b730728945d6982c781251a48fb0aeb8830b14a498fb0a12ea20b3a6d35",
+                                                "matching-audit.json":  "7a625fbccc218128ae11b60bb12f692f983ebd64d32bbe5203d3c51e65d62c52",
+                                                "membership.jsonl.gz":  "cfbc8a192b5dec60abb6c3366d6c3ba3e6f7062ac3f120c8adf5eb313bdfc719",
+                                                "match-identities.jsonl.gz":  "b10845d84598bb68e541eade174ed3142eb59811307b3377b9500e638451df94"
+                                            }
+                     }
+}
