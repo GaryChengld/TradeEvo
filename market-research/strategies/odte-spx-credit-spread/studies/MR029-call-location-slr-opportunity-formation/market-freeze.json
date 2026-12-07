@@ -1,0 +1,32 @@
+{
+    "stage":  "market",
+    "run_id":  "20261207T024855Z-6631413f8e",
+    "manifest_sha256":  "59adeee2dd33c83eef9472d12c37dc86c245a859b41a9d1396e3ed8384c608b0",
+    "outputs_sha256":  {
+                           "causal-episodes.jsonl.gz":  "9195ccf4ecd1ba524dd39c0e13a85d80d7dbb69e1dc8746174eb8ca74386f996",
+                           "pre-outcome-pairs.jsonl.gz":  "03794c70642186d6aa922c5e3d7023cf0012333dbeb1c8305f7c58951c7f36df",
+                           "source-reconciliation.json":  "207d2558020915eb08e9821dde8b94617d6055184744ac0a9b4b849a69e00158",
+                           "primary.json":  "a015ab454db7bfb97cc97d268afbda33eeacada65137fe7598258203afb801a8",
+                           "formation-summary.json":  "9fb4bbd125f61bdeb329451acff7af7a057aae8f40b937770485290fa01f688c",
+                           "episode-formation.jsonl.gz":  "d15f46aecf950d647523a3a75e53980acac0a0f7615587f2c467b8485e09e4ec",
+                           "pair-outcomes.jsonl.gz":  "40d02726df663b0320e996b927cf03cb4b02e7cac26bfbcfcffc9b7c32a74fb1",
+                           "slr-window-correspondence.jsonl.gz":  "4ff6bc70efeff8fb5b2dc230561f5912b3ffd4e07445d789c6dc699eef500414",
+                           "opportunity-formation.jsonl.gz":  "ea79e18f9bd915d1799dec30c57102cd9a7110f0f7672b0e9b8cb876acc71d1c"
+                       },
+    "reproduction":  {
+                         "stage":  "market",
+                         "run_id":  "20261207T025026Z-377afabfc4",
+                         "manifest_sha256":  "990e486436ceaf497fb092a5a471dd321232a1bb025f63279aa231b7a7af474e",
+                         "outputs_sha256":  {
+                                                "causal-episodes.jsonl.gz":  "9195ccf4ecd1ba524dd39c0e13a85d80d7dbb69e1dc8746174eb8ca74386f996",
+                                                "pre-outcome-pairs.jsonl.gz":  "03794c70642186d6aa922c5e3d7023cf0012333dbeb1c8305f7c58951c7f36df",
+                                                "source-reconciliation.json":  "207d2558020915eb08e9821dde8b94617d6055184744ac0a9b4b849a69e00158",
+                                                "primary.json":  "a015ab454db7bfb97cc97d268afbda33eeacada65137fe7598258203afb801a8",
+                                                "formation-summary.json":  "9fb4bbd125f61bdeb329451acff7af7a057aae8f40b937770485290fa01f688c",
+                                                "episode-formation.jsonl.gz":  "d15f46aecf950d647523a3a75e53980acac0a0f7615587f2c467b8485e09e4ec",
+                                                "pair-outcomes.jsonl.gz":  "40d02726df663b0320e996b927cf03cb4b02e7cac26bfbcfcffc9b7c32a74fb1",
+                                                "slr-window-correspondence.jsonl.gz":  "4ff6bc70efeff8fb5b2dc230561f5912b3ffd4e07445d789c6dc699eef500414",
+                                                "opportunity-formation.jsonl.gz":  "ea79e18f9bd915d1799dec30c57102cd9a7110f0f7672b0e9b8cb876acc71d1c"
+                                            }
+                     }
+}
