@@ -1,0 +1,24 @@
+{
+    "stage":  "admission",
+    "run_id":  "20261207T031058Z-39168fc19e",
+    "manifest_sha256":  "e7af5541f47bb0e24bfca079b64ea000277655366c8ec9f38ecd2c68be0be62f",
+    "outputs_sha256":  {
+                           "source-reconciliation.json":  "470381a39281d70412dd08e834ca1ccfd0355e69027eab1e86412fa4f10aecb4",
+                           "decisions.jsonl.gz":  "2374ce0866ace907c62134e3bc587deb056e595a43880f8ee61020c53d73f4cd",
+                           "admissions.jsonl.gz":  "c41daf55db249cafa0db533acab7eac4d40fea062bab4dbc983ef31d9aef339d",
+                           "historical-state-estimation.jsonl.gz":  "acc3acd935e3e25fa4f465179328e84648cd62b3c162e4dfe6fbfa4a24b9b86e",
+                           "released-daily-rates.jsonl.gz":  "e8dcdf2afe89d74cbb6135d2da20b7333d1cc817f0c05116bc71ce5ab8447cd8"
+                       },
+    "reproduction":  {
+                         "stage":  "admission",
+                         "run_id":  "20261207T031341Z-867439af2a",
+                         "manifest_sha256":  "6a6e75d29bebd62eeb5ce58a20a81be6f4e9fe2d9f9f56affc71b26843c40435",
+                         "outputs_sha256":  {
+                                                "source-reconciliation.json":  "470381a39281d70412dd08e834ca1ccfd0355e69027eab1e86412fa4f10aecb4",
+                                                "decisions.jsonl.gz":  "2374ce0866ace907c62134e3bc587deb056e595a43880f8ee61020c53d73f4cd",
+                                                "admissions.jsonl.gz":  "c41daf55db249cafa0db533acab7eac4d40fea062bab4dbc983ef31d9aef339d",
+                                                "historical-state-estimation.jsonl.gz":  "acc3acd935e3e25fa4f465179328e84648cd62b3c162e4dfe6fbfa4a24b9b86e",
+                                                "released-daily-rates.jsonl.gz":  "e8dcdf2afe89d74cbb6135d2da20b7333d1cc817f0c05116bc71ce5ab8447cd8"
+                                            }
+                     }
+}
