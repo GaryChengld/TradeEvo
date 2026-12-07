@@ -1,0 +1,455 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PositionValuationRecord v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "positionId",
+    "pricingModelVersion",
+    "pricingModelConfigurationHash",
+    "sourceDataVersion",
+    "observationTime",
+    "availableAt",
+    "elapsedSeconds",
+    "underlyingClose",
+    "underlyingHigh",
+    "underlyingLow",
+    "underlyingIntervalStart",
+    "underlyingIntervalEnd",
+    "vixValue",
+    "vixObservationTime",
+    "vixAvailableAt",
+    "remainingTimeToExpiration",
+    "remainingShortStrikeDistance",
+    "rawShortOptionValue",
+    "rawLongOptionValue",
+    "rawSpreadDebit",
+    "scenarioValuations",
+    "intervalValuationSupport",
+    "valuationStatus",
+    "missingReasonCodes",
+    "sourceObservationReferences"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "positionId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pricingModelVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pricingModelConfigurationHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "sourceDataVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "observationTime": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 86400
+    },
+    "availableAt": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 86400
+    },
+    "elapsedSeconds": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 86400
+    },
+    "underlyingClose": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "underlyingHigh": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "underlyingLow": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "underlyingIntervalStart": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "underlyingIntervalEnd": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "vixValue": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "vixObservationTime": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "vixAvailableAt": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "remainingTimeToExpiration": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "remainingShortStrikeDistance": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "rawShortOptionValue": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "rawLongOptionValue": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "rawSpreadDebit": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "scenarioValuations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scenarioId",
+          "adjustedLiquidationDebit",
+          "appliedExitPriceFactor",
+          "appliedExecutionSlippage",
+          "clippingSemantics",
+          "valuationSupportStatus"
+        ],
+        "properties": {
+          "scenarioId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "adjustedLiquidationDebit": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "appliedExitPriceFactor": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+          },
+          "appliedExecutionSlippage": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+          },
+          "clippingSemantics": {
+            "const": "clip_adjusted_to_0_width"
+          },
+          "valuationSupportStatus": {
+            "enum": [
+              "SUPPORTED",
+              "MISSING"
+            ]
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "intervalValuationSupport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "rawDebitAtHigh",
+        "rawDebitAtLow",
+        "pricingVixValue",
+        "pricingVixObservationTime",
+        "pricingVixAvailableAt",
+        "scenarioBounds",
+        "sourceObservationReferences"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "SUPPORTED",
+            "MISSING",
+            "NOT_REQUIRED"
+          ]
+        },
+        "rawDebitAtHigh": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawDebitAtLow": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pricingVixValue": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pricingVixObservationTime": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 86400
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pricingVixAvailableAt": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 86400
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scenarioBounds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "scenarioId",
+              "adjustedDebitAtHigh",
+              "adjustedDebitAtLow"
+            ],
+            "properties": {
+              "scenarioId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "adjustedDebitAtHigh": {
+                "type": "string",
+                "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+              },
+              "adjustedDebitAtLow": {
+                "type": "string",
+                "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+              }
+            }
+          },
+          "minItems": 0
+        },
+        "sourceObservationReferences": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sourceId",
+              "sha256",
+              "key"
+            ],
+            "properties": {
+              "sourceId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "key": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "minItems": 0
+        }
+      }
+    },
+    "valuationStatus": {
+      "enum": [
+        "SUPPORTED",
+        "PARTIAL",
+        "MISSING"
+      ]
+    },
+    "missingReasonCodes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "RAW_SPX_MISSING",
+          "RAW_VIX_MISSING",
+          "RAW_INTERVAL_MISSING",
+          "NORMALIZATION_OR_ALIGNMENT_FAILURE",
+          "VALUATION_NOT_GENERATED",
+          "LIFECYCLE_TRUNCATION",
+          "ARCHIVE_SERIALIZATION_OMISSION",
+          "IDENTITY_OR_CORRESPONDENCE_FAILURE",
+          "OTHER_VERIFIED_REASON",
+          "UNKNOWN",
+          "NOT_REQUIRED"
+        ]
+      }
+    },
+    "sourceObservationReferences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sourceId",
+          "sha256",
+          "key"
+        ],
+        "properties": {
+          "sourceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "minItems": 0
+    }
+  }
+}

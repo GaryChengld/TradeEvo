@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ArchiveCompletenessManifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "positionId",
+    "pricingModelVersion",
+    "pricingModelConfigurationHash",
+    "sourceDataVersion",
+    "scenarioId",
+    "expectedObservationSchedule",
+    "originalEntryClock",
+    "researchCutoff",
+    "expectedObservationCount",
+    "presentObservationCount",
+    "supportedObservationCount",
+    "firstMissingObservation",
+    "longestUnsupportedGap",
+    "completePrefixDuration",
+    "completeIntervalSupportDuration",
+    "missingnessReasonCounts",
+    "sourceLineage",
+    "classification",
+    "artifactHashes"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "positionId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pricingModelVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pricingModelConfigurationHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "sourceDataVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scenarioId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "expectedObservationSchedule": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 86400
+      },
+      "minItems": 1
+    },
+    "originalEntryClock": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 86400
+    },
+    "researchCutoff": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 86400
+    },
+    "expectedObservationCount": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "presentObservationCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "supportedObservationCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "firstMissingObservation": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "longestUnsupportedGap": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 86400
+    },
+    "completePrefixDuration": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "completeIntervalSupportDuration": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "missingnessReasonCounts": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "RAW_SPX_MISSING",
+          "RAW_VIX_MISSING",
+          "RAW_INTERVAL_MISSING",
+          "NORMALIZATION_OR_ALIGNMENT_FAILURE",
+          "VALUATION_NOT_GENERATED",
+          "LIFECYCLE_TRUNCATION",
+          "ARCHIVE_SERIALIZATION_OMISSION",
+          "IDENTITY_OR_CORRESPONDENCE_FAILURE",
+          "OTHER_VERIFIED_REASON",
+          "UNKNOWN",
+          "NOT_REQUIRED"
+        ]
+      },
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "sourceLineage": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sourceId",
+          "sha256",
+          "key"
+        ],
+        "properties": {
+          "sourceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "classification": {
+      "enum": [
+        "COMPLETE",
+        "PARTIAL_CONTIGUOUS",
+        "DISCONTINUOUS",
+        "UNSUPPORTED"
+      ]
+    },
+    "artifactHashes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "positionDefinition",
+        "valuationSequence"
+      ],
+      "properties": {
+        "positionDefinition": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "valuationSequence": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    }
+  }
+}

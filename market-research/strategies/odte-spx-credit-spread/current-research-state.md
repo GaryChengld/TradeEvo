@@ -2,7 +2,7 @@
 
 | Question | State |
 | --- | --- |
-| What is complete? | MR001 through MR033 and [MR034 Early Loss Control (Stage A STOP)](studies/MR034-early-loss-control/README.md). |
+| What is complete? | MR001 through MR034 and [MR035 Position Valuation Archive Readiness](studies/MR035-valuation-archive-readiness/README.md). |
 | What did MR017 establish? | The first-observable Put displacement book was Not Practically Supported. It improved against availability-matched Time-only on shared-date timing, with negative absolute Baseline expectancy, unresolved schedule uncertainty and mixed risk/reference evidence. [Report](studies/MR017-put-displacement-chronological/report.md) |
 | What did MR018 establish? | Stop overshoot was material in the frozen Policy D accounting. Same-entry strike comparisons and later favorable windows add descriptive evidence about geometry and timing. [Report](studies/MR018-put-timing-payoff-diagnosis/report.md) |
 | What did MR019 establish? | Under PCV1, the 10-point width had substantially greater model feasibility and date coverage than the 5-point width at the same 30-point minimum and Baseline credit band. [Report](studies/MR019-practical-credit-construction/report.md) |
@@ -28,7 +28,8 @@
 | What did MR032 establish? | D01 matched earlier frozen Location entries on all dates. It captured 49 SLR versus dual Time-only at 44 and failed both progression decisions. Same-side timing contributed seven captures versus dual Time-only, while dates with a direction change lost two. [Report](studies/MR032-dual-direction-location/report.md) |
 | What did MR033 establish? | D02 preserved 142 of 143 D01 entries but captured 48 versus 49 SLR and weakened both known economic scenarios. Both progression decisions failed. [Report](studies/MR033-entry-risk-state/report.md) |
 | What did MR034 establish? | Stage A stopped early-loss-control research with 95/118 Baseline and 56/71 Conservative usable known-open checkpoints. No sequential replay or comparative economics was run. [Report](studies/MR034-early-loss-control/report.md) |
-| What is authorized next? | Await separate authorization. MR034 proposes assessing whether prospective archive coverage can support the exact registered checkpoint. MR028 C02 stays frozen. Location + Momentum and Pricing and Stop Sensitivity are closed. |
+| What did MR035 establish? | The historical raw-path writer is exit-independent. Selective adjusted retention and original source/interval availability constrain archive capability. The synthetic immutable archive and causal reader reproduced. [Report](studies/MR035-valuation-archive-readiness/report.md) |
+| What is authorized next? | Await separate authorization. MR035 prioritizes prospective observation-only retention of scenario-adjusted and interval marks through the existing cutoff. MR028 C02 stays frozen. Location + Momentum and Pricing and Stop Sensitivity are closed. |
 | What restrictions apply? | Preserve frozen candidates, Track A, raw data, production collector and pricing, historical runs, the sealed holdout and all prior verdicts. |
 
 See the [research index](research-index.md) and [strategy instructions](AGENTS.md).

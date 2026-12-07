@@ -1,0 +1,22 @@
+{
+    "stage":  "synthetic",
+    "run_id":  "20261207T170603Z-c5a0da4fce",
+    "manifest_sha256":  "47ddce27003433c4dbaccbce0e83295435f5342a5449731454fcf8dc951a1fc4",
+    "outputs_sha256":  {
+                           "synthetic-fixtures.json":  "c6011c2f4cdc1f05a9d939d726ee4fdd72e832bcc5e720869e5f980e8f8df9a6",
+                           "fixture-completeness.json":  "9034d4c4687382adb89241645f6512c97bdd084c5f03a10136ec396abbf700fd",
+                           "fixture-lifecycle-results.json":  "ff85e668a9521f7f60ed7011a77b0d3f3b82f113bbbe33a4d7d5ece8f7f54f62",
+                           "fixture-parity.json":  "c29aacfe9af03d3a61e086c9f5aee7766b81fd3a246bc7f51e5f913f27c6b7b8"
+                       },
+    "reproduction":  {
+                         "stage":  "synthetic",
+                         "run_id":  "20261207T170613Z-2df8ec4f4d",
+                         "manifest_sha256":  "956682b42817113b30ec1122c4406632408cd95c85c02f487ebb790de8db08c3",
+                         "outputs_sha256":  {
+                                                "synthetic-fixtures.json":  "c6011c2f4cdc1f05a9d939d726ee4fdd72e832bcc5e720869e5f980e8f8df9a6",
+                                                "fixture-completeness.json":  "9034d4c4687382adb89241645f6512c97bdd084c5f03a10136ec396abbf700fd",
+                                                "fixture-lifecycle-results.json":  "ff85e668a9521f7f60ed7011a77b0d3f3b82f113bbbe33a4d7d5ece8f7f54f62",
+                                                "fixture-parity.json":  "c29aacfe9af03d3a61e086c9f5aee7766b81fd3a246bc7f51e5f913f27c6b7b8"
+                                            }
+                     }
+}

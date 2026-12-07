@@ -275,3 +275,9 @@ Append meaningful research and development activity chronologically. Include dat
 - Preserved D01 and audited a single 30-minute checkpoint against authenticated original adjusted valuation support.
 - Both scenario prefix-coverage gates failed, and each had fewer than 20 supported warning dates.
 - Reproduced and committed the capability stop and 148-session atlas. Sequential evaluation was not opened. [Report](studies/MR034-early-loss-control/report.md)
+
+## 2026-12-07 — MR035 valuation archive readiness
+
+- Traced archive generation and retention and independently reproduced the existing 5,195-position and frozen D01 audits.
+- Verified source, interval and adjusted-export gaps and preserved unknown raw causes.
+- Reproduced immutable archive and sequential reader verification on synthetic fixtures. No historical replay or capture was activated. [Report](studies/MR035-valuation-archive-readiness/report.md)
