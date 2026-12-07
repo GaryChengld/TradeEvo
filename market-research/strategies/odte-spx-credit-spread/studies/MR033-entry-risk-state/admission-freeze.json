@@ -1,0 +1,26 @@
+{
+    "stage":  "admission",
+    "run_id":  "20261207T121145Z-5a44425413",
+    "manifest_sha256":  "7995821fcd9dee57d174da7d36185c122aea590d3b9ba73afa24ab146b4bc9ee",
+    "outputs_sha256":  {
+                           "source-reconciliation.json":  "b3e1b05f48cedf69d9d7ec53dd626e8aa8071de1e7378c2a3a86d985cd7e5451",
+                           "integrity.json":  "3619f8dfeb83fabb1431266a52fdfddb6fd2d6450ab65207beb2ba4f31af0b25",
+                           "causal-entry-risk.jsonl.gz":  "307f8b947f6cccab229bf339ae410563c655cd6a8e6513879f405b1c8b93dee1",
+                           "decisions.jsonl.gz":  "1fc7189e90464259356089dbeca0847a3182a536c740db87305abe273d6f13c5",
+                           "admission-ledger.jsonl.gz":  "b85aca4119d1c9be21b4731c77efd693c99662f4f97e57bda413773e5b385d18",
+                           "disabled-veto-parity.jsonl.gz":  "57e7d45b97033e454425e68d8135f40f6963e7e71408ea6e63861aa9a5712929"
+                       },
+    "reproduction":  {
+                         "stage":  "admission",
+                         "run_id":  "20261207T121233Z-d122582c5c",
+                         "manifest_sha256":  "96e3d8366ce7b62b85578c0049beaa806caa853a837972cd12092c33e7349d2d",
+                         "outputs_sha256":  {
+                                                "source-reconciliation.json":  "b3e1b05f48cedf69d9d7ec53dd626e8aa8071de1e7378c2a3a86d985cd7e5451",
+                                                "integrity.json":  "3619f8dfeb83fabb1431266a52fdfddb6fd2d6450ab65207beb2ba4f31af0b25",
+                                                "causal-entry-risk.jsonl.gz":  "307f8b947f6cccab229bf339ae410563c655cd6a8e6513879f405b1c8b93dee1",
+                                                "decisions.jsonl.gz":  "1fc7189e90464259356089dbeca0847a3182a536c740db87305abe273d6f13c5",
+                                                "admission-ledger.jsonl.gz":  "b85aca4119d1c9be21b4731c77efd693c99662f4f97e57bda413773e5b385d18",
+                                                "disabled-veto-parity.jsonl.gz":  "57e7d45b97033e454425e68d8135f40f6963e7e71408ea6e63861aa9a5712929"
+                                            }
+                     }
+}
