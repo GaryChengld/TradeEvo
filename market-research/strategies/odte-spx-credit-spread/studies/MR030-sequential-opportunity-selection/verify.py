@@ -123,6 +123,25 @@ def check(root):
     for r in econ:
         if r["outcome"] and r["outcome"]["assessment_status"]!="entry_ineligible" and not r["outcome"]["resolved"]:
             assert r["pnl"] is None
+    results=json.loads((a/"market-results.json").read_bytes())
+    by_book=defaultdict(list)
+    for r in market:
+        by_book[r["book"]].append(r)
+    for book, group in by_book.items():
+        row=results["books"][book]
+        assert [r["day"] for r in group]==m["evaluation_dates"]
+        assert row["admissions"]==sum(r["id"] is not None for r in group)
+        hits=sum(r["complete"] and r["capture"]==1 for r in group)
+        support=sum(r["complete"] for r in group)
+        assert row["supported_slr"]==hits and row["supported"]==support
+        assert row["precision"]==(hits/support if support else None)
+        assert row["capture"]==hits/128
+    captures=tape(a,"paired-capture-days.jsonl.gz")
+    for ref in ("E02","A","B"):
+        group=[r for r in captures if r["reference"]==ref]
+        assert [r["day"] for r in group]==m["evaluation_dates"]
+        got=[sum(r[k] for r in group)/128 for k in ("lower","upper")]
+        assert got==results["comparisons"][ref]["capture"]["bounds"]
     atlas={x for x in m["outputs_sha256"] if x.startswith("atlas/")}
     assert atlas=={"atlas/index.html"} | {f"atlas/{d}.html" for d in m["dates"]}
     print(len(m["outputs_sha256"]),"evaluation and atlas outputs reproduced")

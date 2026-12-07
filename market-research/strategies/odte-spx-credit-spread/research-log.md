@@ -245,3 +245,9 @@ Append meaningful research and development activity chronologically. Include dat
 - Preserved exact C02 as a frozen exploratory market confirmation candidate. No independent data access.
 - The fixed +15-minute same-episode comparison failed both support gates. Preserved all short, censored and excluded episodes in the census.
 - Reconciled all 109 original E02 entries and 470 SLR windows. Later cap-only SLR marks occurred on 55 non-SLR admission dates. [Report](studies/MR029-call-location-slr-opportunity-formation/report.md)
+
+## 2026-12-06 — MR030 sequential opportunity selection
+
+- Independently froze 50 E03 admissions with strictly earlier-date SLR training and a fixed 20-date warmup.
+- E03 captured 22 SLR entries versus 34 for E02 on the common 128 dates. Both market and economic progression failed.
+- Reproduced all evaluation and atlas artifacts. Rules, archived pricing, prior verdicts and closed research branches were preserved. [Report](studies/MR030-sequential-opportunity-selection/report.md)
