@@ -1,0 +1,24 @@
+{
+  "d03_executed": false,
+  "manifest_sha256": "c4b7afcb1bb090d7c955af9a2870a83843d548ad90f913db5a7bb97baa90217c",
+  "outputs_sha256": {
+    "checkpoint-capability.json": "bfaace952b0d63db0df4d79b55d3844e2996d6a8464b942ad25162191b0ab16d",
+    "recovered-prefix-lineage.jsonl.gz": "e6ee49b198662c3077d4371fb28721b854c2d10105fe25e3eee4371d41197d0c"
+  },
+  "parentFull": {
+    "archive": "20261207T183000Z-0370000007",
+    "archiveFreeze": "af099cfda870065589eb882c0f9a6e77e48107a5",
+    "d03_executed": false,
+    "outputs_sha256": {
+      "checkpoint-capability.json": "003287a82bd33144a5ab3e8ca79528a3baee658c33befdd7db4bee7c725f8e6f",
+      "checkpoint-support.jsonl.gz": "26edd44c8e1a2a30b1625e69f86857686cfd053703c05fd12979df0a1bffa7ee"
+    },
+    "status": "completed"
+  },
+  "run": "20261207T190134Z-1228219c0a",
+  "runs": [
+    "20261207T190029Z-7169b0e349",
+    "20261207T190028Z-acd62b43c5"
+  ],
+  "stage": "checkpoint-capability"
+}

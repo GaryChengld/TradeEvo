@@ -1,0 +1,24 @@
+{
+  "full": {
+    "manifest_sha256": "e035b990273bc773db0ff5b6a69cecbdc4bf60a8b0e2d23faf5ec06f71d9b94e",
+    "outputs_sha256": {
+      "distinct-clock-recovery.json": "939353f0439b575959c91ffeff6121dec48e6f6e4881cb96d3ce62b1e81f3a9d"
+    },
+    "primary": "20261207T183000Z-0370000007",
+    "receipt": "af099cfda870065589eb882c0f9a6e77e48107a5",
+    "replica": "20261207T183000Z-0370000008",
+    "run": "20261207T190059Z-82e887e88f",
+    "stage": "full"
+  },
+  "pilot": {
+    "manifest_sha256": "af263d403e1260eafd7b392387970b989022dba81c1ae4af2ebaaecd5d6fd5a4",
+    "outputs_sha256": {
+      "distinct-clock-recovery.json": "912deb2aafcb70a08d670eca690ec196594d60ab10752fc11f1f835e5e8b20db"
+    },
+    "primary": "20261207T182900Z-0370000005",
+    "receipt": "39168405e5f3a5006bfa5ddc0b955654b0622b52",
+    "replica": "20261207T182900Z-0370000006",
+    "run": "20261207T183637Z-acf4916678",
+    "stage": "pilot"
+  }
+}
