@@ -80,7 +80,7 @@ def audit(caps, stored, replay, historical, economics, admissions):
     marks, life, capability = [], [], defaultdict(Counter)
     recovered, unique = Counter(), defaultdict(set)
     for ident, p in sorted(caps.items()):
-        definition, records = stored[ident]
+        definition, records, _ = stored[ident]
         by_clock = {r["availableAt"]:r for r in records}
         for scenario in SCENARIOS:
             archived = refs[ident,scenario]
