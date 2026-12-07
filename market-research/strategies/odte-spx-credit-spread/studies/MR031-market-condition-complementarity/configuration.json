@@ -1,0 +1,43 @@
+{
+  "study": "MR031",
+  "base": "6a6151e8eecc7092a4dba87ddbb71c6434a54af2",
+  "parents": {
+    "MR028": "959dd26c61c408dc1391e212cc5d5e4c536babb2",
+    "MR029": "e93ac3cb04591373695f33992bf1bc4d5219dffd",
+    "MR030": "6a6151e8eecc7092a4dba87ddbb71c6434a54af2"
+  },
+  "session_count": 148,
+  "location": {
+    "PUT": 0.25,
+    "CALL": 0.75
+  },
+  "displacement_bp": 10,
+  "slr": {
+    "15": 5,
+    "30": 10,
+    "60": 15,
+    "120": 20
+  },
+  "range_caliper": 5,
+  "primary": [
+    "PUT",
+    "CALL"
+  ],
+  "bootstrap": {
+    "draws": 2000,
+    "block": 5
+  },
+  "gates": {
+    "D_ONLY_marks": 50,
+    "D_ONLY_dates": 30,
+    "date_gain": 0.05,
+    "ci_low_strict": 0,
+    "holm_strict": 0.05,
+    "relative_mark_gain": 0.1,
+    "precision_floor": -0.05,
+    "p95_increase_strict": 5,
+    "tail_rate_increase_strict": 0.05,
+    "positive_periods": 2,
+    "PCV2_lower_bound_strict": 0
+  }
+}
