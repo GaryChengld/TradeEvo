@@ -291,3 +291,9 @@ Append meaningful research and development activity chronologically. Include dat
 
 - Authenticated legacy raw and adjusted lineage and replayed the original Policy D contract exclusively.
 - The D01 pilot reconciled its validated reference records. Full historical parity passed. Checkpoint capability is evaluated separately. [Report](studies/MR037-historical-valuation-archive/report.md)
+
+## 2026-12-07 ? MR038 Profit Protection
+
+- Preregistered D04 and reproduced exact disabled Policy D parity on 286 scenario references.
+- Independently reproduced and committed the causal D04 decisions before comparative outcome access.
+- Reproduced the paired evaluation, support and 148-date atlas. Fourteen Baseline and four Conservative exits failed intervention support and sacrificed more positive payoff than downside avoided. [Report](studies/MR038-profit-protection/report.md)

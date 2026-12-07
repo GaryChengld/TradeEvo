@@ -1,0 +1,23 @@
+{
+  "decision_integrity": "PASS",
+  "identical_output_hashes": true,
+  "atlas_session_pages": 148,
+  "primary": {
+    "run_id": "20261207T230459Z-aafb0b724d",
+    "stage": "evaluation",
+    "manifest_sha256": "b8c62f0feede06378ef8e6b3b68a75b8a61edadf40ca39ef45c36214b3c36f8d",
+    "outputs_map_sha256": "26b90076304ab64b7ab7aaf9ea77b5fd1ea069a45349c97e5ea914e767af9103",
+    "outputs_count": 157
+  },
+  "reproduction": {
+    "run_id": "20261207T230517Z-5f322dc2fd",
+    "stage": "evaluation",
+    "manifest_sha256": "d9835bb3e2223f5a0a07294ac15727fc56960c4bccef84bb7bbe2e9cd13c3815",
+    "outputs_map_sha256": "26b90076304ab64b7ab7aaf9ea77b5fd1ea069a45349c97e5ea914e767af9103",
+    "outputs_count": 157
+  },
+  "superseded_reporting_runs": [
+    "20261207T230241Z-d946f8a7f5",
+    "20261207T230410Z-6c8fd7f40e"
+  ]
+}
