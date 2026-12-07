@@ -228,3 +228,8 @@ Append meaningful research and development activity chronologically. Include dat
 - Reconciled 48,106 original simultaneous marks and froze 37,799 contiguous observations before component analysis.
 - Credit-only versus debit-only primary differences were smaller than 1.1 percentage points. Both inputs were required for most identifiable original target-to-stop transitions.
 - Resolved 139 positions in all four combinations. Continued adjusted valuation remained unsupported for truncated lifecycles. [MR026 report](studies/MR026-pricing-stop-sensitivity/report.md)
+
+## 2026-12-06 — MR027 fixed-geometry valuation capability
+
+- Authenticated the original raw path references and reproduced all four MR026 post-exit coverage totals.
+- Froze Stage A STOP after all four 80% coverage gates failed. Reconstruction, parity and mixed replay were unreached. [MR027 report](studies/MR027-fixed-geometry-valuation-reconstruction/report.md)
