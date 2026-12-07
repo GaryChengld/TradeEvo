@@ -1,0 +1,22 @@
+{
+    "stage":  "historical",
+    "run_id":  "20261207T165912Z-75f7658249",
+    "manifest_sha256":  "4aba6310c538674c97d3d775d9b328e67d8da36c3395ca1154582a1ba7e72c3f",
+    "outputs_sha256":  {
+                           "capability-matrix.json":  "92721b9d5516c11ef8d4758eb2c9708d862d24ca8cda09d1cfb95b97bde018fd",
+                           "root-cause-summary.json":  "f7a06c66e6c10096d4a61b369c8579ea68490645204254eec88a845b36122036",
+                           "source-reconciliation.json":  "cc6f96f98dce45d2c34752485deb57a0ec34e611e400da2e1dd6384c7e9f8f60",
+                           "missingness-ledger.jsonl.gz":  "ef4e0eab50b1bab8b4523aa464f98c691d05d9b547d4db7f190884505fc3f547"
+                       },
+    "reproduction":  {
+                         "stage":  "historical",
+                         "run_id":  "20261207T165912Z-18d5f734f2",
+                         "manifest_sha256":  "74557ec762f84e1d0d1ff15877b19e70ed8636e75879f60970d07da060392bba",
+                         "outputs_sha256":  {
+                                                "capability-matrix.json":  "92721b9d5516c11ef8d4758eb2c9708d862d24ca8cda09d1cfb95b97bde018fd",
+                                                "root-cause-summary.json":  "f7a06c66e6c10096d4a61b369c8579ea68490645204254eec88a845b36122036",
+                                                "source-reconciliation.json":  "cc6f96f98dce45d2c34752485deb57a0ec34e611e400da2e1dd6384c7e9f8f60",
+                                                "missingness-ledger.jsonl.gz":  "ef4e0eab50b1bab8b4523aa464f98c691d05d9b547d4db7f190884505fc3f547"
+                                            }
+                     }
+}
