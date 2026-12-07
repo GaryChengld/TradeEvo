@@ -117,7 +117,7 @@ def open_channels(path, position, scenario):
             raise RuntimeError("archive broker failed")
 
 
-def policy_worker_session(reader, control, phase, session_close):
+def policy_worker_session(reader, control, phase, session_close, observer=None):
     """Isolated consumer process. The only valuation capability is the scenario reader."""
     from realistic_exit.policy import path_result
     from valuation_archive_prototype import D
@@ -145,7 +145,14 @@ def policy_worker_session(reader, control, phase, session_close):
             marks.append((clock, row["observationTime"], float(row["debit"]), *extrema,
                           gap, gap <= phase["quality"]["maximum_observation_gap_minutes"] * 60))
             result = path_result([(start,)], credit, marks, D, width, settings, phase, session_close)
-        send(control, result)
+        if observer is not None:
+            observation = observer.observe(row, start, credit, result)
+            if observation["action"] == "PROFIT_PROTECTION":
+                result = path_result([(start,)], credit, marks, D, width, settings, phase, session_close,
+                                     additional_exit=(clock, observation["action"]))
+            send(control, result | {"observation": observation})
+        else:
+            send(control, result)
         if result["event"] or clock == D.proxy(session_close, phase["indicator_capture_delay_seconds"]):
             break
 

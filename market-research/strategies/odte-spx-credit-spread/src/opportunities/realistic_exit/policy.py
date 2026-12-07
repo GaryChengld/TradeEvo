@@ -53,7 +53,7 @@ def stop_hit(debit, limit, strict):
     return debit > limit if strict else debit >= limit
 
 
-def path_result(path, credit, marks, policy, width, scenario, cfg, close):
+def path_result(path, credit, marks, policy, width, scenario, cfg, close, *, additional_exit=None):
     if credit is None:
         return {"credit_points": None, "status": "unassessable", "event": None}
     multiplier = cfg["contract_multiplier"]
@@ -90,6 +90,8 @@ def path_result(path, credit, marks, policy, width, scenario, cfg, close):
             reason = "stop_loss"
         elif debit <= target_debit:
             reason = "profit_target"
+        elif additional_exit is not None and at == additional_exit[0]:
+            reason = additional_exit[1]
         else:
             continue
         net = gross - scenario["round_trip_cost"]

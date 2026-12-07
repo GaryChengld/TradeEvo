@@ -21,7 +21,7 @@ def storage_worker(clock, consumer):
         broker(*cmd[1:], clock, consumer, cache)
 
 
-def consumer_worker(reader, control, phase):
+def consumer_worker(reader, control, phase, observer_factory):
     send(control, {"initialized": True})
     while True:
         try:
@@ -34,17 +34,18 @@ def consumer_worker(reader, control, phase):
         if len(cmd) != 2 or cmd[0] != "open":
             raise ValueError("historical policy expects one scenario session")
         send(control, {"ready": True})
-        policy_worker_session(reader, control, phase, cmd[1])
+        policy_worker_session(reader, control, phase, cmd[1],
+                              observer_factory() if observer_factory else None)
 
 
 @contextmanager
-def services(phase):
+def services(phase, observer_factory=None):
     ctx = get_context("spawn")
     clock, archive_side = ctx.Pipe()
     reader, broker_side = ctx.Pipe()
     control, worker_side = ctx.Pipe()
     a = ctx.Process(target=storage_worker, args=(archive_side, broker_side))
-    b = ctx.Process(target=consumer_worker, args=(reader, worker_side, phase))
+    b = ctx.Process(target=consumer_worker, args=(reader, worker_side, phase, observer_factory))
     a.start()
     b.start()
     for link in (archive_side, broker_side, reader, worker_side):
@@ -70,7 +71,7 @@ def services(phase):
             raise RuntimeError("historical IPC replay process failed")
 
 
-def run_one(path, ident, scenario, clocks, close, service):
+def run_one(path, ident, scenario, clocks, close, service, observations=None):
     clock, control = service
     if ask(clock, ["open", str(path), ident, scenario], timeout=45) != {"ready": True, "sessionClose": close}:
         raise ValueError("wrong authenticated session clock")
@@ -80,6 +81,8 @@ def run_one(path, ident, scenario, clocks, close, service):
         if ask(clock, ["release",at]) != {"released":at}:
             raise ValueError("invalid chronological clock")
         result = ask(control, ["step"], timeout=30)
+        if observations is not None:
+            observations.append(result.pop("observation"))
         if result["event"]:
             break
     if ask(clock, ["reset"]) != {"reset": True}:

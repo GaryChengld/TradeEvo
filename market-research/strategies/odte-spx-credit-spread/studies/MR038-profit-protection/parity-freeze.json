@@ -1,0 +1,24 @@
+{
+  "decision": "PASS",
+  "exact": 286,
+  "primary": {
+    "run_id": "20261207T225747Z-3f10cb7468",
+    "manifest_sha256": "b15e4e19f4fac482301e8df1af31fe490659fcf7433f88bb4e1bd8cee8d8a030",
+    "outputs_sha256": {
+      "summary.json": "dce35f4eaa37bebb4f6d736a9b026b7e702a308db8d5320f31fcbccacdfcfa6b",
+      "calendar.json": "7f9a82eab20d83816b839e3b7c6f07f12d664584f434defd9602d7eb396fb741",
+      "parity-ledger.jsonl.gz": "63853d718fcd26789c3b6f0ca3a583ca68299afb8c7e9ba67575b584fd6fae57"
+    },
+    "stage": "parity"
+  },
+  "reproduction": {
+    "run_id": "20261207T225804Z-5a6b8cd96d",
+    "manifest_sha256": "c76583b717172c17274a96368c516906566522c2b593bc28510e0f102e7ccb24",
+    "outputs_sha256": {
+      "summary.json": "dce35f4eaa37bebb4f6d736a9b026b7e702a308db8d5320f31fcbccacdfcfa6b",
+      "calendar.json": "7f9a82eab20d83816b839e3b7c6f07f12d664584f434defd9602d7eb396fb741",
+      "parity-ledger.jsonl.gz": "63853d718fcd26789c3b6f0ca3a583ca68299afb8c7e9ba67575b584fd6fae57"
+    },
+    "stage": "parity"
+  }
+}
