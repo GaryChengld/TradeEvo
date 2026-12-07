@@ -162,3 +162,8 @@ Record durable lessons from authorized work. Link each substantive research less
 
 - Keep the available-at SPX path, actual holding interval, archival price model and scenario credit-linked stop threshold distinct. A stop can occur with much of its geometric buffer intact.
 - Estimate stop incidence only among positions at risk and retain competing target and deadline exits. Post-stop recovery and an earlier modeled stop can both be true on a price path. [MR025 report](studies/MR025-post-entry-risk-evolution/report.md)
+
+## 2026-12-06 — MR026 same-mark arithmetic and competing events
+
+- Additive stop-margin input effects can interact when discrete thresholds and competing targets determine the first exit.
+- Original scenario exits can truncate the comparison clock before a synthetic exit. Preserve known early events and quantify the remaining identification width. [MR026 report](studies/MR026-pricing-stop-sensitivity/report.md)

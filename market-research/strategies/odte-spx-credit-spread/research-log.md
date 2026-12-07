@@ -222,3 +222,9 @@ Append meaningful research and development activity chronologically. Include dat
 - Authenticated all 5,195 PCV2 selections, independently reproduced the observed market freeze and diagnosed all 4,577 archived stops.
 - Found most modeled stops without observed short-strike touch. Conservative caused many Baseline target-to-stop transitions on identical geometry.
 - Registered half-buffer warning positives were too sparse for confirmation. No new entry, pricing or exit policy was executed. [MR025 report](studies/MR025-post-entry-risk-evolution/report.md)
+
+## 2026-12-06 — MR026 pricing and stop threshold sensitivity
+
+- Reconciled 48,106 original simultaneous marks and froze 37,799 contiguous observations before component analysis.
+- Credit-only versus debit-only primary differences were smaller than 1.1 percentage points. Both inputs were required for most identifiable original target-to-stop transitions.
+- Resolved 139 positions in all four combinations. Continued adjusted valuation remained unsupported for truncated lifecycles. [MR026 report](studies/MR026-pricing-stop-sensitivity/report.md)
