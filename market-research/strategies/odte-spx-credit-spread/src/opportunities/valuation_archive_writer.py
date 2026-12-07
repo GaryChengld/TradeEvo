@@ -23,6 +23,12 @@ def flush(path, data):
 
 
 def read_partition(path):
+    if ".quarantine-" in path.name:
+        raise ValueError("quarantined archive partition is not published")
+    return verify_files(path)
+
+
+def verify_files(path):
     marker = json.loads((path / "partition.json").read_bytes())
     if marker["schemaVersion"] != VERSION or set(marker["artifactHashes"]) != {
             "positions.json", "slots.jsonl", "completeness.json", "provenance.json"}:
@@ -38,7 +44,11 @@ def validate_bundle(p, records, provenance, close, capture_delay):
     if provenance["lineage"]["scope"] != SCOPE or not p["sessionDate"].startswith("2000-"):
         raise ValueError("only synthetic publication is enabled")
     selected = provenance["selectedPosition"]
-    if p["positionId"] != selected["position_id"] or any(
+    selected_payload = {k: v for k, v in selected.items() if k != "position_id"}
+    if (selected["position_id"] != "MR019-S01/PCV2/" + key(selected_payload)
+            or p["positionId"] != selected["position_id"]):
+        raise ValueError("immutable position identity diverges from construction")
+    if any(
             Decimal(p[name]) != Decimal(number(selected[field])) for name, field in
             (("entrySpot", "spot"), ("shortStrike", "short"), ("longStrike", "long"), ("spreadWidth", "width"),
              ("rawEntryCredit", "raw_credit"))):
@@ -48,7 +58,10 @@ def validate_bundle(p, records, provenance, close, capture_delay):
     if (p["constructionConfigurationHash"] != selected["configuration_hash"]
             or p["pricingModelConfigurationHash"] != key({"lineage": provenance["lineage"], "phase": provenance["phase"]})
             or p["sourceDataVersion"] != key(provenance["sourceObservations"])
-            or p["sessionDate"] != selected["day"]):
+            or p["pricingModelVersion"] != provenance["lineage"]["model"]
+            or p["sessionDate"] != selected["day"] or p["expirationDate"] != selected["day"]
+            or p["side"] != selected["side"] or p["entryAvailableAt"] != selected["entry"]
+            or p["entryObservationTime"] != selected["nominal"]):
         raise ValueError("invalid position source and configuration lineage")
     clocks = schedule(p["entryAvailableAt"], close, capture_delay)
     if tuple(indexed(records, "availableAt")) != clocks:
@@ -130,8 +143,7 @@ def publish(root, bundles, *, close, capture_delay, before_publish=None):
     target = root / "archive" / VERSION / source / config / day
     target.parent.mkdir(parents=True, exist_ok=True)
     lock = target.with_name(day + ".publishing")
-    with lock.open("xb"):
-        pass
+    flush(lock, encode({"status": "IN_PROGRESS", "ifInterrupted": "INCOMPLETE_PARTITION_WRITE"}))
     staging = None
     try:
         if target.exists():
@@ -165,7 +177,7 @@ def publish(root, bundles, *, close, capture_delay, before_publish=None):
         flush(staging / "partition.json", encode(marker))
         if before_publish is not None:
             before_publish(staging)
-        if read_partition(staging) != marker:
+        if verify_files(staging) != marker:
             raise ValueError("staged manifest mismatch")
         staging.rename(target)
         return target

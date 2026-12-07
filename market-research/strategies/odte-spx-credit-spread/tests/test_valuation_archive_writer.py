@@ -75,7 +75,11 @@ class ArchiveWriterTest(unittest.TestCase):
         with TemporaryDirectory() as a, TemporaryDirectory() as b:
             with self.assertRaisesRegex(OSError, "interrupted"):
                 self.publish(a, before_publish=interrupt)
-            self.assertEqual(list(Path(a).rglob("failure.json"))[0].parent.name.split(".")[1].split("-")[0], "quarantine")
+            failure = next(Path(a).rglob("failure.json"))
+            self.assertIn(".quarantine-", failure.parent.name)
+            self.assertEqual(json.loads(failure.read_bytes())["reason"], "INCOMPLETE_PARTITION_WRITE")
+            with self.assertRaisesRegex(ValueError, "quarantined"):
+                read_partition(failure.parent)
             self.assertFalse(any(p for p in Path(a).rglob("partition.json") if ".quarantine-" not in str(p)))
             first, second = self.publish(a), self.publish(b)
             self.assertEqual(read_partition(first), read_partition(second))

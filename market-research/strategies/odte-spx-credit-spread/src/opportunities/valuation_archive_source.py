@@ -83,7 +83,7 @@ def close_inputs(row, stamp, at, delay):
         reasons.add("SPX_INVALID")
         candle = None
     vix = row.get("vix")
-    if vix is None or row.get("vix_status") not in (None, "available"):
+    if vix is None or row.get("vix_status") not in (None, "available", "accepted"):
         status = {"absent": "VIX_ABSENT", "non_numeric": "VIX_NON_NUMERIC",
                   "rejected": "VIX_REJECTED", "not_released": "VIX_NOT_AVAILABLE_AT_CLOCK"}
         reasons.add(status.get(row.get("vix_status"), "UNKNOWN"))

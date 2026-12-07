@@ -20,7 +20,7 @@ from valuation_archive_prototype import encode, schedule
 from valuation_archive_reader import ask, open_channels, replay
 from valuation_archive_schema import STUDY, VERSION, validate
 from valuation_archive_source import SCOPE, build, key, number
-from valuation_archive_writer import publish, read_partition
+from valuation_archive_writer import publish, read_partition, validate_bundle
 
 NORMAL = clock("16:00")
 EARLY = clock("13:00")
@@ -189,7 +189,8 @@ def run(root):
     root.mkdir(parents=True, exist_ok=False)
     with TemporaryDirectory() as scratch:
         calc = Calculator(REPO, Path(scratch) / "calculator")
-        lineage = {"scope": SCOPE, "model": "phase1/PricingBridge.java", "calculator": calculator_identity(calc)}
+        lineage = {"scope": SCOPE, "model": "phase1/PricingBridge.java", "calculator": calculator_identity(calc),
+                   "calculatorParameters": calc.parameters, "calculatorTime": calc.time}
         all_results, hashes, measurements = {}, {}, []
         for mode in (*MODES, "java-normal", "java-early"):
             close = NORMAL if mode == "java-normal" else EARLY
@@ -202,6 +203,12 @@ def run(root):
             writer_seconds = perf_counter() - before
             _, memory = tracemalloc.get_traced_memory()
             tracemalloc.stop()
+            begin = perf_counter()
+            validate_bundle(p, records, provenance, close, 10)
+            validation_seconds = perf_counter() - begin
+            begin = perf_counter()
+            encode(p), encode(provenance), [encode(r) for r in records]
+            serialization_seconds = perf_counter() - begin
             marker = read_partition(path)
             first = lifecycle(path, p, "conservative", raw, phase, close)
             second = lifecycle(path, p, "baseline", raw, phase, close)
@@ -223,6 +230,8 @@ def run(root):
             hashes[mode] = {"partition": path.relative_to(root).as_posix()} | marker["artifactHashes"]
             measurements.append({"fixture": mode, "slots": len(records), "writerSecondsWithTracing": writer_seconds,
                                  "writerPythonPeakBytes": memory, "calculatorBatchSeconds": calc_time,
+                                 "standaloneValidationSeconds": validation_seconds,
+                                 "standaloneSerializationSeconds": serialization_seconds,
                                  "readerSeconds": reader_seconds, "readerSecondsIncludingStartup": total_reader,
                                  "serializedSlotBytes": len(slot_bytes), "additionalScenarioBytes": scenario_bytes,
                                  "manifestBytes": (path / "completeness.json").stat().st_size,
