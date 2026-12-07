@@ -1,0 +1,24 @@
+{
+    "stage":  "capability",
+    "run_id":  "20261207T164110Z-407420922e",
+    "manifest_sha256":  "562f10db061ffb05a7fcd800195a60dd21d249a98a1ff52335e3b4eb6c02cf6c",
+    "outputs_sha256":  {
+                           "capability.json":  "bdb44388325b102301495624633d1199b598e1b1f812662255b9be05df2723c8",
+                           "source-reconciliation.json":  "c2c7f9cb0094e17fdc06ec9249cdac228d7eab425f370df6741cde79a2c61738",
+                           "checkpoint-support.jsonl.gz":  "a4fff0f608f3b82f39d5ae31ba194f64dc154d69a996a2cf3f0a28cf1d3657da",
+                           "causal-lifecycle-observations.jsonl.gz":  "ad059cf0bf3cc60949b1617c386efb2b01cb6103dece559d8c0991deb622635a",
+                           "entry-identity.jsonl.gz":  "f76cdaa0744f7a8b4a512538741580a4ec151d4bb8e142c97f4beee62a61d23e"
+                       },
+    "reproduction":  {
+                         "stage":  "capability",
+                         "run_id":  "20261207T164110Z-a30935b995",
+                         "manifest_sha256":  "3e57af91d23f2ececc48e237b0acfb6d71f0e60bbf5dd057520a812d3e583982",
+                         "outputs_sha256":  {
+                                                "capability.json":  "bdb44388325b102301495624633d1199b598e1b1f812662255b9be05df2723c8",
+                                                "source-reconciliation.json":  "c2c7f9cb0094e17fdc06ec9249cdac228d7eab425f370df6741cde79a2c61738",
+                                                "checkpoint-support.jsonl.gz":  "a4fff0f608f3b82f39d5ae31ba194f64dc154d69a996a2cf3f0a28cf1d3657da",
+                                                "causal-lifecycle-observations.jsonl.gz":  "ad059cf0bf3cc60949b1617c386efb2b01cb6103dece559d8c0991deb622635a",
+                                                "entry-identity.jsonl.gz":  "f76cdaa0744f7a8b4a512538741580a4ec151d4bb8e142c97f4beee62a61d23e"
+                                            }
+                     }
+}
