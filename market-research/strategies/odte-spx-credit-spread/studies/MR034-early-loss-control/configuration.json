@@ -1,0 +1,26 @@
+{
+  "study": "MR034",
+  "base": "df5fb9b9daa658ffc5dbd18df80eedd935d07cd2",
+  "candidate": "D03",
+  "reference": "D01",
+  "context": "C",
+  "sessions": 148,
+  "admissions": 143,
+  "checkpoint_seconds": 1800,
+  "gross_loss_threshold": 0.5,
+  "inclusive": true,
+  "capability": {
+    "known": 0.9,
+    "valuation": 0.9,
+    "intervention_dates": 20
+  },
+  "progression": {
+    "resolution": 0.9,
+    "baseline_expectancy": 10,
+    "baseline_daily_delta": 15
+  },
+  "bootstrap": {
+    "draws": 2000,
+    "block": 5
+  }
+}
