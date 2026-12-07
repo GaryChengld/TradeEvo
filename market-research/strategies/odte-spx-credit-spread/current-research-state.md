@@ -2,7 +2,7 @@
 
 | Question | State |
 | --- | --- |
-| What is complete? | MR001 through MR026 and [MR027 fixed-geometry archive capability](studies/MR027-fixed-geometry-valuation-reconstruction/README.md). |
+| What is complete? | MR001 through MR027 and [MR028 Multi-Horizon Market Risk](studies/MR028-multi-horizon-market-risk/README.md). |
 | What did MR017 establish? | The first-observable Put displacement book was Not Practically Supported. It improved against availability-matched Time-only on shared-date timing, with negative absolute Baseline expectancy, unresolved schedule uncertainty and mixed risk/reference evidence. [Report](studies/MR017-put-displacement-chronological/report.md) |
 | What did MR018 establish? | Stop overshoot was material in the frozen Policy D accounting. Same-entry strike comparisons and later favorable windows add descriptive evidence about geometry and timing. [Report](studies/MR018-put-timing-payoff-diagnosis/report.md) |
 | What did MR019 establish? | Under PCV1, the 10-point width had substantially greater model feasibility and date coverage than the 5-point width at the same 30-point minimum and Baseline credit band. [Report](studies/MR019-practical-credit-construction/report.md) |
@@ -19,8 +19,9 @@
 | What did MR024 establish? | Call Displacement E01 is V03, Not Practically Supported. Neither paired risk comparison reached the primary 2-point reference, absolute Baseline expectancy was negative, and Conservative reversed relative to causal B. Location + Momentum is closed. [MR024 report](studies/MR024-call-displacement-chronological/report.md) |
 | What did MR025 establish? | Post-entry Risk Evolution begins with the exact archived PCV2 diagnostic. Most modeled stops had no observed short-strike touch. Archived same-mark threshold and debit effects explain model sensitivity arithmetically. The half-buffer warning lacked support. [MR025 report](studies/MR025-post-entry-risk-evolution/report.md) |
 | What did MR026 establish? | Credit accounted for the larger same-mark stop-margin change. All primary component stop differences were below the materiality reference. Both components were required in most identifiable target-to-stop transitions, while full-population dominance remained unidentified. [MR026 report](studies/MR026-pricing-stop-sensitivity/report.md) |
-| What did MR027 establish? | The archive failed all four 80% capability gates. Complete raw paths covered 868 Put and 720 Call positions. MR027 ended at Stage A. Recommend closing the pricing sensitivity branch. [MR027 report](studies/MR027-fixed-geometry-valuation-reconstruction/report.md) |
-| What is authorized next? | Await separate authorization. Multi-Horizon Market Risk is the proposed research direction. Location + Momentum remains closed. |
+| What did MR027 establish? | The archive failed all four 80% capability gates. Complete raw paths covered 868 Put and 720 Call positions. MR027 ended at Stage A. Pricing and Stop Sensitivity is closed. MR026 remains the latest component sensitivity result. [MR027 report](studies/MR027-fixed-geometry-valuation-reconstruction/report.md) |
+| What did MR028 establish? | Four of six matched conditions met all registered multi-horizon risk progression references on the reused sessions. Call Session Location had the strongest SLR association. The market and archived economics analyses were independently reproduced. [Report](studies/MR028-multi-horizon-market-risk/report.md) |
+| What is authorized next? | Await separate authorization for focused confirmation of Call Session Location and sustained low market risk. Location + Momentum and Pricing and Stop Sensitivity are closed. |
 | What restrictions apply? | Preserve frozen candidates, Track A, raw data, production collector and pricing, historical runs, the sealed holdout and all prior verdicts. |
 
 See the [research index](research-index.md) and [strategy instructions](AGENTS.md).

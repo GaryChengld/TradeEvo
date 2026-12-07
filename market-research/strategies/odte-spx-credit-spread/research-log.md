@@ -233,3 +233,9 @@ Append meaningful research and development activity chronologically. Include dat
 
 - Authenticated the original raw path references and reproduced all four MR026 post-exit coverage totals.
 - Froze Stage A STOP after all four 80% coverage gates failed. Reconstruction, parity and mixed replay were unreached. [MR027 report](studies/MR027-fixed-geometry-valuation-reconstruction/report.md)
+
+## 2026-12-06 — MR028 multi-horizon market risk
+
+- Closed Pricing and Stop Sensitivity. Preserved MR027 Stage A STOP and the MR026 component findings.
+- Froze independently reproduced market-only results before joining exact PCV2 archives. Four of six tests passed market progression. Call Session Location had the strongest SLR improvement.
+- Reproduced archived correspondence and all daily atlas pages. Prior chronological verdicts remain in force. [MR028 report](studies/MR028-multi-horizon-market-risk/report.md)

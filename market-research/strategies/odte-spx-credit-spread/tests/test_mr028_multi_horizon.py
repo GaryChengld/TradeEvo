@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 
 from multi_horizon_matches import estimates, selection
 from multi_horizon_paths import PRIMARY, describe, recurrence, shared, windows
@@ -86,3 +87,22 @@ class MarketRiskTests(unittest.TestCase):
         results, _ = estimates([], {}, BlockSummary([DAY]))
         self.assertEqual(len(results), 6)
         self.assertTrue(all(r["E01"]["holm_p"] == 1 and not r["passes"] for r in results.values()))
+
+    def test_correspondence_stops_before_archive_access_without_freeze(self):
+        from multi_horizon_correspondence import run
+        with patch("multi_horizon_correspondence.freeze", side_effect=ValueError), patch(
+                "multi_horizon_correspondence.sources") as archive:
+            with self.assertRaises(ValueError):
+                run()
+            archive.assert_not_called()
+
+    def test_later_anchor_differs_from_incremental_peak(self):
+        from multi_horizon_market import reanchor
+        grid = {t: {"at": t+10, "candle": {"spx": c, "high": c+1, "low": c-1}} for t, c in
+                [(36000, 7000), (36300, 6990), (36600, 6995)]}
+        paths = {"15": path(grid, 36010, 36310, 7000, "CALL"),
+                 "30": path(grid, 36010, 36610, 7000, "CALL"),
+                 "60": None, "120": None}
+        result = reanchor(paths, grid, "CALL", describe(paths))
+        self.assertEqual(result["incremental_peaks"]["15_30"], 0)
+        self.assertEqual(result["later_anchor"]["15_30"], 6)
