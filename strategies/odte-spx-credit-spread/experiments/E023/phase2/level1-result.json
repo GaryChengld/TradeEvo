@@ -1,0 +1,83 @@
+{
+ "format": "e023-pcv2-level1/1",
+ "verdict": "PASS",
+ "scope": "AUTHORIZED-DATE SUBSET REPRODUCTION: 146 of the 148 dates of the frozen run; NOT a full reproduction",
+ "notReproduced": {
+  "dates": [
+   "2026-04-01",
+   "2026-04-02"
+  ],
+  "archivedRowsDiscardedUnparsed": {
+   "pcv1": 192,
+   "pcv2": 96
+  },
+  "also": "full-run output file hashes and the 148-date aggregate feasibility.json"
+ },
+ "sourceTip": "df5fb9b",
+ "runs": {
+  "pcv1": "20261206T043700Z-342da047ea",
+  "pcv2": "20261206T060043Z-10646a66f5"
+ },
+ "configurationSha256": {
+  "pcv1": "d6bedb2d427a9c3c67aa8854cdefcd2c46ae753b1ad14b02176a76858c410f64",
+  "pcv2": "eeebcb001ede3dd1db606d9fcbf721f1ae5a29eb1cea188c7fddedf510b12aeb",
+  "phase01": "ec9d2a66171ff116d775cde2da476636ccfa1acdd0080f89f03a5669fe442211"
+ },
+ "entrySlippage": 0.025,
+ "calculator": {
+  "git_version": "e3d817e652adf6fd55bff1ca8b357188e6ae7c1c",
+  "source_sha256": {
+   "tradeevo-app/src/main/java/com/tradeevo/pricing/BlackScholes.java": "c1a80c38d883817aaaa2d04f7979db0d46ea6268707f9512a5e4772f2f75f02e",
+   "tradeevo-app/src/main/java/com/tradeevo/pricing/BlackScholesParams.java": "36488ce5c0b1a1f51d36a624b6017b2093a1872de802dddb6c2b0d312c8c6b40",
+   "tradeevo-app/src/main/java/com/tradeevo/pricing/Inputs.java": "4fcb4a3811f3062e534e94a206b3b27e0b3baec23e211842d0e28ecc338f8896",
+   "tradeevo-app/src/main/java/com/tradeevo/pricing/NormalDistribution.java": "be797ab6e5e6c781c185bfcbe22e2479ac0128fbb141da9d6d34b2dfc0fe79df",
+   "tradeevo-app/src/main/java/com/tradeevo/pricing/OptionType.java": "1e8638606d8b85f349df88342231d45dabfc3aa5a7ab149abe3bc8aa0eba0592",
+   "tradeevo-app/src/main/java/com/tradeevo/pricing/ParamKind.java": "acca2c0c1eee5d8e768e371375a285ae462c39584d506a223c8d40d3467bf4b7",
+   "tradeevo-app/src/main/java/com/tradeevo/pricing/SpreadDirection.java": "1041ab65e1c148a3af4c5fbf995f51633683534b8bb35bc596d6c5a383228aa9",
+   "tradeevo-app/src/main/java/com/tradeevo/pricing/TimeParams.java": "dc6a6ced40050edfedc2727d3943c1986f4761e3e67b1ed43efb38f9f756937d",
+   "tradeevo-app/src/main/java/com/tradeevo/pricing/ZeroDteOptionPricer.java": "475974dbd9ac64a3c98251777c476751e9574844e9560d32954bc124cd717fd3",
+   "tradeevo-app/src/main/java/com/tradeevo/pricing/ZeroDteTime.java": "e3540510b96d49cb69eef58684a184d133fe01daed78fd3373fc656fdbbc0e0b",
+   "config/pricing-models.json": "932458277ec0ab178bdc57680235cbc46d5dcce2e34372d643bf443cfe3815ce"
+  },
+  "jars_sha256": {
+   "jackson-annotations-2.21.jar": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b",
+   "jackson-core-2.21.4.jar": "4b40a06396f239f8de2da57419adde6e94e5edc18a2171d471ea05eeed4e5c2d",
+   "jackson-databind-2.21.4.jar": "3888e9e69ab66fbacaacc9aea0e9ffbf15368288e4aca468b024dba11c09fbf9"
+  },
+  "java_version": "java version \"17.0.11\" 2024-04-16 LTS\nJava(TM) SE Runtime Environment (build 17.0.11+7-LTS-207)\nJava HotSpot(TM) 64-Bit Server VM (build 17.0.11+7-LTS-207, mixed mode, sharing)\n",
+  "bridge_sha256": "65b2ac26e3dae0ff18d359015e69a9350a229014df4a0a344fd46fc57ae59169"
+ },
+ "rawFilesVerified": 146,
+ "decisions": 7008,
+ "decisionKeys": "date, entry second, side",
+ "selected": 5173,
+ "status": {
+  "constructed": 5173,
+  "unavailable_market_input": 470,
+  "NO_ELIGIBLE_PRACTICAL_SPREAD": 1365
+ },
+ "inputUnavailable": 470,
+ "compared": [
+  "market inputs (spot, VIX, availability)",
+  "PCV1 decision row",
+  "PCV2 decision row (strikes, adjusted credit, status, fingerprint position_id)",
+  "full strike quote table"
+ ],
+ "mismatchCounts": {
+  "inputs": 0,
+  "pcv1": 0,
+  "pcv2": 0,
+  "grid": 0
+ },
+ "mismatchExamples": {
+  "inputs": [],
+  "pcv1": [],
+  "pcv2": [],
+  "grid": []
+ },
+ "fingerprintSha256": "83929a9f0eb278a75caed71321dc99f2672812f694a454c72a65b8930ef60e15",
+ "outputs": {
+  "level1-rows.jsonl.gz": "117f979dad5daf6bf7c11bb3674d572f4657ac604ba7482fc4a5b89f37d94c72",
+  "level1-inputs.jsonl.gz": "ac54cb5e6e6f6acfad58e60a913cf015796b7d8200a877c784d529f79a271a04"
+ }
+}

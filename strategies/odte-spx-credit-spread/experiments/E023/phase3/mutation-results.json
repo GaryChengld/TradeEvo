@@ -1,0 +1,98 @@
+[
+ {
+  "id": "M01",
+  "module": "score",
+  "mutation": "unresolved counted as zero",
+  "outcome": "KILLED"
+ },
+ {
+  "id": "M02",
+  "module": "score",
+  "mutation": "drawdown peak not from zero",
+  "outcome": "KILLED"
+ },
+ {
+  "id": "M03",
+  "module": "score",
+  "mutation": "mark overshoot keeps slippage",
+  "outcome": "KILLED"
+ },
+ {
+  "id": "M04",
+  "module": "score",
+  "mutation": "risk limit 20 percent",
+  "outcome": "KILLED"
+ },
+ {
+  "id": "M05",
+  "module": "score",
+  "mutation": "stop-rate limit strict",
+  "outcome": "KILLED"
+ },
+ {
+  "id": "M06",
+  "module": "score",
+  "mutation": "rapid excludes the boundary",
+  "outcome": "KILLED"
+ },
+ {
+  "id": "M07",
+  "module": "score",
+  "mutation": "material threshold dropped",
+  "outcome": "KILLED"
+ },
+ {
+  "id": "M08",
+  "module": "score",
+  "mutation": "robustness without base",
+  "outcome": "KILLED"
+ },
+ {
+  "id": "M09",
+  "module": "score",
+  "mutation": "concentration not removed",
+  "outcome": "KILLED"
+ },
+ {
+  "id": "M10",
+  "module": "score",
+  "mutation": "frequency floor/ceil swapped",
+  "outcome": "SURVIVED"
+ },
+ {
+  "id": "M11",
+  "module": "score",
+  "mutation": "reach ignored",
+  "outcome": "KILLED"
+ },
+ {
+  "id": "M12",
+  "module": "parity",
+  "mutation": "stop trigger not inclusive",
+  "outcome": "SURVIVED"
+ },
+ {
+  "id": "M13",
+  "module": "parity",
+  "mutation": "debit basis ignores slippage",
+  "outcome": "KILLED"
+ },
+ {
+  "id": "M14",
+  "module": "parity",
+  "mutation": "cost identity not checked",
+  "outcome": "KILLED"
+ },
+ {
+  "id": "M15",
+  "module": "parity",
+  "mutation": "held steps not checked",
+  "outcome": "KILLED"
+ },
+ {
+  "id": "M16",
+  "module": "parity",
+  "mutation": "closing mark not checked",
+  "outcome": "KILLED"
+ }
+]

@@ -1,0 +1,55 @@
+{
+ "format": "e023-pre-backtest-gate/1",
+ "frozenAt": "2026-12-07T15:44:50-0500",
+ "candidateEconomicsRead": false,
+ "inputProvenance": {
+  "fileNamesInRange": 148,
+  "validFilesReadAndMatchedToTwoRecords": 146,
+  "validDayListSha256": "02bd591a7ac825f448851164d2a578c1589d64ff1ddf7738a8b5bdcbddf59c57",
+  "overallSha256": "90076494fa782c314d26a226cb68443f344929e21af3e08f13fa78422fefdbb2",
+  "overallMatchesFrozen": true,
+  "excludedFileHashesTakenFromRecordsNotRead": {
+   "2026-04-01": "87589eab2337132584611b5f428bd9c00c79ea7f633e89474de3b402c266b468",
+   "2026-04-02": "0178150ead80ca7302c86dc416ee912f5cde0e552d74261a928566226fd5d442"
+  },
+  "records": [
+   "research/M012/q0-9c0951b.json (committed)",
+   "MR001 run manifest 20261204T165424Z-0838c836e1"
+  ],
+  "limit": "the current bytes of the two excluded files were not re-verified; they are inputs of no E023 run"
+ },
+ "jarSha256": "aeec37ff52bc53b9f2e2e51ed5182aabe78da792893700ecf454a2a3b2941f0e",
+ "implementationCommit": "4255d8bb6f699188714311dca1c232cd66f3cf54",
+ "designSha256": "6489a458ca808fc30889e4723120b4e3a732831b97523f410568ef075272d657",
+ "candidateConfigs": {
+  "v26-a1.0-b1.0.json": "c72ecf912597f9ae9591f5b08009889624aeb41ba5658a2c7c0c06e9f8b643c6",
+  "v27-a1.0-b1.0.json": "61adfb634219dc0fbe84650b97ab309107e619336aaff60c3576cc3834556e74",
+  "v28-a1.0-b1.0.json": "bf3124bae78bf941c872cab5cd539b8440390533d1138ee85de03f8929306a3c",
+  "v26-a0.6-b0.6.json": "7a3f72c805236a3c7ee908173dab0198dde18299febfa91918803ec5b5990267",
+  "v27-a0.6-b0.6.json": "87112f3e58b3668a242f6dcecd9e62df46c72b931bd588d244186fc55e17eb0d",
+  "v28-a0.6-b0.6.json": "966a6ce893eaae4abf5df82d14ef8e017a7d61026af0d0164c01ac6d7a7293c9",
+  "v26-a0.6-b1.0.json": "60faea6f33a7ebc5b859445eb3bba1a631f3ce08bb2365719d9af407e3813ab8",
+  "v27-a0.6-b1.0.json": "8d590e8f8965e12ea2ac463d2ea3aa41759fec6cc8e974cc7ccb65648798b1ab",
+  "v28-a0.6-b1.0.json": "536a97ea6e11dd97bbc3a166683056fcdb01e93cb95329aa1de90730535c4065",
+  "v26-a1.0-b0.6.json": "2527cbf03cf19fb8d325beeb17ce21cc4d740fb6c71264cec4b6938ba1da5bc8",
+  "v27-a1.0-b0.6.json": "c196a926994e0f698e66eb196403cb151836ae27f734a7547edfa9336c0e566e",
+  "v28-a1.0-b0.6.json": "378ed893dd24fa52376d33e57a53d94a587ff9b35760650a1860ddf8b628187c"
+ },
+ "baselineRecordsVerified": 8,
+ "entryIdentityManifestSha256": "8d14c7acc2327e9a12fc7ad01ee8827bbc31aa1eec5fdb1b7248e91571236f5e",
+ "pcv2": {
+  "level1Sha256": "a8687716e9144cc2ab403a8d6b4e81161b977b1fc5b9a226f7bc3ebf032af91b",
+  "level2Sha256": "f4df6df2498e680a87ddacdc92fa61003d418a7a38e5fbd94851f45d8136a750"
+ },
+ "frozenTools": {
+  "score.py": "8c1cc95bc57066065fc73aa13149be009d1c5e8ee4ca1c341dff549b7e4c9586",
+  "test_score.py": "5bd074719eed9c42b306ec321a30f9ac1563c36280d14a4edcbd49caecd1ed20",
+  "parity.py": "4b002fb85772f189fbde9632a37ad67c8ed6cab2690aca5ccc08c186c5f8ef6a",
+  "test_parity.py": "092f265400306299ec4e334a895b6f81dcc12f6a8ab28fd05c6c2f792d9410e4",
+  "run.py": "c8f5b672a3c8ea389e04e3932c2c9a8829b8847d676df74c56720fb1f34bc747",
+  "gate.py": "1e5ba808714211fca0046eb6d2e210280340d78a773cbcfcc81b555694c5e37f",
+  "mutate.py": "d3022edc92d4a330c43ca1a16fd046d77934964ecfff7c60dc65dee3ee803c6b",
+  "mutation-results.json": "5b58db07f11e49035b14bac1eaf1cfe29946e8af49b699991528a35eb9b91237",
+  "mutation-results-r2.json": "004d52c9085d2f892f31730bc5fb34a10018f0005caeb83ce4c05eb2baa8bdb0"
+ }
+}

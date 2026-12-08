@@ -1,0 +1,197 @@
+{
+ "format": "e023-entry-parity/1",
+ "entryManifestSha256": "8d14c7acc2327e9a12fc7ad01ee8827bbc31aa1eec5fdb1b7248e91571236f5e",
+ "runIndexSha256": "190592e856d8bbd4f2bf7602463127a14d38fa496f8f4f8fe69397b1fbeacf16",
+ "runs": {
+  "v26:a1.0-b1.0": {
+   "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/E023/phase3-backtest/v26-a1.0-b1.0/20261207-225036-e2d316c2.json",
+   "sha256": "4d97834eada16cb4d767c45c558b08c5120be04d1df4ec35af0c6da6f3b7bb50",
+   "trades": 94,
+   "violations": [],
+   "violationCount": 0,
+   "exitTraceChecked": true,
+   "exitReasons": {
+    "SETTLED_AT_CLOSE": 1,
+    "STOP_LOSS": 32,
+    "TAKE_PROFIT": 61
+   },
+   "lateExits": 0,
+   "unresolved": 0,
+   "heldStepsWithoutMark": 21
+  },
+  "v26:a0.6-b0.6": {
+   "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/E023/phase3-backtest/v26-a0.6-b0.6/20261207-225051-0f978607.json",
+   "sha256": "b0cb87c1a9f6c62f0550af56dba231d502809c30c3a9752984fb84479b69c144",
+   "trades": 94,
+   "violations": [],
+   "violationCount": 0,
+   "exitTraceChecked": false,
+   "exitReasons": {
+    "SETTLED_AT_CLOSE": 1,
+    "STOP_LOSS": 33,
+    "TAKE_PROFIT": 60
+   },
+   "lateExits": 0,
+   "unresolved": 0,
+   "heldStepsWithoutMark": null
+  },
+  "v26:a0.6-b1.0": {
+   "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/E023/phase3-backtest/v26-a0.6-b1.0/20261207-225102-095d16f0.json",
+   "sha256": "6f5dc61d7388440521304400efa928d161b4ec66bfac9ba8f222bbbb7a8e4c11",
+   "trades": 94,
+   "violations": [],
+   "violationCount": 0,
+   "exitTraceChecked": false,
+   "exitReasons": {
+    "STOP_LOSS": 66,
+    "TAKE_PROFIT": 28
+   },
+   "lateExits": 0,
+   "unresolved": 0,
+   "heldStepsWithoutMark": null
+  },
+  "v26:a1.0-b0.6": {
+   "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/E023/phase3-backtest/v26-a1.0-b0.6/20261207-225114-2f08bdbc.json",
+   "sha256": "05401906bb64980581fc6cf32d92ec1fd32239f2cc126c5836092b01a2595fc0",
+   "trades": 94,
+   "violations": [],
+   "violationCount": 0,
+   "exitTraceChecked": false,
+   "exitReasons": {
+    "STOP_LOSS": 16,
+    "TAKE_PROFIT": 77,
+    "TIME": 1
+   },
+   "lateExits": 0,
+   "unresolved": 0,
+   "heldStepsWithoutMark": null
+  },
+  "v27:a1.0-b1.0": {
+   "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/E023/phase3-backtest/v27-a1.0-b1.0/20261207-225126-db68a40c.json",
+   "sha256": "414e0cdcdc698e9578b3eae06bff18757a95c6c580ef4062d589b6fefc7beee0",
+   "trades": 80,
+   "violations": [],
+   "violationCount": 0,
+   "exitTraceChecked": true,
+   "exitReasons": {
+    "SETTLED_AT_CLOSE": 1,
+    "STOP_LOSS": 27,
+    "TAKE_PROFIT": 52
+   },
+   "lateExits": 0,
+   "unresolved": 0,
+   "heldStepsWithoutMark": 21
+  },
+  "v27:a0.6-b0.6": {
+   "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/E023/phase3-backtest/v27-a0.6-b0.6/20261207-225140-44d43ee9.json",
+   "sha256": "4cfca518f5fe1d6129b9d92d7de8709ab953da0311e875e8239439d0ff381328",
+   "trades": 80,
+   "violations": [],
+   "violationCount": 0,
+   "exitTraceChecked": false,
+   "exitReasons": {
+    "SETTLED_AT_CLOSE": 1,
+    "STOP_LOSS": 28,
+    "TAKE_PROFIT": 51
+   },
+   "lateExits": 0,
+   "unresolved": 0,
+   "heldStepsWithoutMark": null
+  },
+  "v27:a0.6-b1.0": {
+   "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/E023/phase3-backtest/v27-a0.6-b1.0/20261207-225149-58b419b5.json",
+   "sha256": "471286a652b2da6e4cb9b2f15578d30e94d2f429d0c49edec878488dca9c9630",
+   "trades": 80,
+   "violations": [],
+   "violationCount": 0,
+   "exitTraceChecked": false,
+   "exitReasons": {
+    "STOP_LOSS": 56,
+    "TAKE_PROFIT": 24
+   },
+   "lateExits": 0,
+   "unresolved": 0,
+   "heldStepsWithoutMark": null
+  },
+  "v27:a1.0-b0.6": {
+   "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/E023/phase3-backtest/v27-a1.0-b0.6/20261207-225158-eaa3cb27.json",
+   "sha256": "2485e959d4b44dc097300ee6c2a6737299b3183ab9b056303308948e1ac100f2",
+   "trades": 80,
+   "violations": [],
+   "violationCount": 0,
+   "exitTraceChecked": false,
+   "exitReasons": {
+    "STOP_LOSS": 15,
+    "TAKE_PROFIT": 65
+   },
+   "lateExits": 0,
+   "unresolved": 0,
+   "heldStepsWithoutMark": null
+  },
+  "v28:a1.0-b1.0": {
+   "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/E023/phase3-backtest/v28-a1.0-b1.0/20261207-225208-bd659292.json",
+   "sha256": "5d58b101924d39ef92edba41cc9dd1f86e7b2b90b23dfe3fa7e5013cf8cc70bc",
+   "trades": 80,
+   "violations": [],
+   "violationCount": 0,
+   "exitTraceChecked": true,
+   "exitReasons": {
+    "SETTLED_AT_CLOSE": 1,
+    "STOP_LOSS": 28,
+    "TAKE_PROFIT": 51
+   },
+   "lateExits": 0,
+   "unresolved": 0,
+   "heldStepsWithoutMark": 21
+  },
+  "v28:a0.6-b0.6": {
+   "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/E023/phase3-backtest/v28-a0.6-b0.6/20261207-225220-8b7ce916.json",
+   "sha256": "876993e2a1bdcc8b8a0a5a9169cfd0bea13c495708e7eaaaae71880913d0a375",
+   "trades": 80,
+   "violations": [],
+   "violationCount": 0,
+   "exitTraceChecked": false,
+   "exitReasons": {
+    "SETTLED_AT_CLOSE": 1,
+    "STOP_LOSS": 30,
+    "TAKE_PROFIT": 49
+   },
+   "lateExits": 0,
+   "unresolved": 0,
+   "heldStepsWithoutMark": null
+  },
+  "v28:a0.6-b1.0": {
+   "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/E023/phase3-backtest/v28-a0.6-b1.0/20261207-225230-0e89a734.json",
+   "sha256": "da3c91598dccce8479857117858bc5cf28af9e476c01125d9d6a6216c1a58774",
+   "trades": 80,
+   "violations": [],
+   "violationCount": 0,
+   "exitTraceChecked": false,
+   "exitReasons": {
+    "STOP_LOSS": 59,
+    "TAKE_PROFIT": 21
+   },
+   "lateExits": 0,
+   "unresolved": 0,
+   "heldStepsWithoutMark": null
+  },
+  "v28:a1.0-b0.6": {
+   "path": "C:/Workspaces/sharedData/ODTE-SPX/backtest-results/E023/phase3-backtest/v28-a1.0-b0.6/20261207-225239-9bab55a2.json",
+   "sha256": "f4d047d65a5ec9a5742fea56fbe43a97cbc5003686ae4ef9dffea2b1e51246be",
+   "trades": 80,
+   "violations": [],
+   "violationCount": 0,
+   "exitTraceChecked": false,
+   "exitReasons": {
+    "STOP_LOSS": 15,
+    "TAKE_PROFIT": 65
+   },
+   "lateExits": 0,
+   "unresolved": 0,
+   "heldStepsWithoutMark": null
+  }
+ },
+ "v27v28EntryIdentical": true,
+ "failures": [],
+ "verdict": "PASS"
+}

@@ -1,0 +1,53 @@
+{
+ "format": "e023-g2/1",
+ "arms": {
+  "v26": {
+   "entries": 94,
+   "creditInBand": 94,
+   "width10": 94,
+   "grid5": 94,
+   "strictlyOtm": 94,
+   "insideWindow": 94,
+   "atMostOneADay": true,
+   "deltaAbove010": 94,
+   "creditMin": 1.000426514210585,
+   "creditMax": 1.1994116617576764,
+   "verdict": "PASS"
+  },
+  "v27": {
+   "entries": 80,
+   "creditInBand": 80,
+   "width10": 80,
+   "grid5": 80,
+   "strictlyOtm": 80,
+   "insideWindow": 80,
+   "atMostOneADay": true,
+   "deltaAbove010": 80,
+   "creditMin": 1.000426514210585,
+   "creditMax": 1.1994116617576764,
+   "verdict": "PASS"
+  },
+  "v28": {
+   "entries": 80,
+   "creditInBand": 80,
+   "width10": 80,
+   "grid5": 80,
+   "strictlyOtm": 80,
+   "insideWindow": 80,
+   "atMostOneADay": true,
+   "deltaAbove010": 80,
+   "creditMin": 1.000426514210585,
+   "creditMax": 1.1994116617576764,
+   "verdict": "PASS"
+  }
+ },
+ "baselineConfigFiles": {
+  "v3-a0.6.json": "3acfa61f636d8350021bdc6883af2576de03c9198c39f7a04681647878631dc9",
+  "v3-a0.8.json": "a4938030fee66b5fa04b72f2ca4066447e43611021ce54edebb5fe4774e862f5",
+  "v3-a1.2.json": "7f57093d49b6583ff1d405e34d73a641c74904de587364bfc4f28fa0f1ee240d",
+  "v25-a0.6-b0.6.json": "326c75e3d225ffdfc8c56dfe5c81515c23410ab858c2718aca419b825ea52c45",
+  "v25-a0.6-b1.0.json": "42b3a26d862962d588a0ad83992aaab4ce00764e501ee1193074b566fa8c13f0",
+  "v25-a1.0-b0.6.json": "240d603087ac33cf46e90b51df79873f5b7e8078b17ccf86a3b870cfe273386e",
+  "v25-a1.0-b1.0.json": "fa806d31ff4943b616325cf2c96029fc73146cc5856e4c205d4b5371b31f5b4a"
+ }
+}

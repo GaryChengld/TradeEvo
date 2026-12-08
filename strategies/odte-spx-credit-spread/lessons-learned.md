@@ -490,3 +490,19 @@ Short, durable lessons from the research. Each one names where it came from.
 - **A reported figure needs its definition (M021).** "-408.86" is a sum over 146 days of (v25 - v3 observed loss); "-476.27" is a
   paired daily difference, not the new trades' own net (-292.66); "66/28/6" is v3 stop trades' loss shares. Closing recomputes them
   from the frozen records in a separate create-only output. (A035)
+- **Contract selection interaction (E023).** Changing the target credit changes delta, the short-leg distance, the
+  Gamma Wall score, entry eligibility and the replacement entry. The old scoring rules' effectiveness does not carry over to a
+  new contract basis. (E023)
+- **Practical suitability is not economics (E023).** A G2 pass is not a G3 or G4 pass. (E023)
+- **Absolute and normalized risk can disagree (E023).** Dollar risk and risk normalized by entry credit can move in
+  opposite directions. (E023)
+- **Execution protocol compliance (E023).** The frozen design and every later execution authorization are both binding
+  research constraints. When they conflict, or the actual execution cannot meet the authorization, STOP and ask for a
+  ruling. Writing the deviation into a record file does not replace the STOP and the human approval, even when no effect on
+  the result is expected. (E023, EPD-1)
+- **Entry identity is not execution mechanism (E023).** Identical resulting entries do not make the mechanism compliant;
+  checking outcomes afterwards does not replace freezing the identity when that was required beforehand. (E023, EPD-1)
+- **Evidence eligibility (E023).** Evidence can be accepted or withdrawn run by run. Keep non-compliant evidence, but do
+  not use it for a formal evaluation, and do not ignore a deviation because the conclusion would be the same. (E023, EPD-1)
+- **A common trading specification is not a strategy (E023).** The 1.10 credit-first conditions may serve future research
+  designs; that adopts none of v26, v27 or v28. (E023)

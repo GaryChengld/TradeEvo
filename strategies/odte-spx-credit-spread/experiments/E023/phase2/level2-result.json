@@ -1,0 +1,53 @@
+{
+ "format": "e023-pcv2-level2/1",
+ "decisions": 7008,
+ "javaRepeatIdentical": true,
+ "jdk": "Track B side priced with the PCV runs' JDK (JAVA_HOME); Track A side with JDK 25.0.4.1 and the frozen JAR",
+ "costs": {
+  "0.025": {
+   "trackBSelected": 5173,
+   "statusCross": {
+    "NO_ELIGIBLE_PRACTICAL_SPREAD -> SUPPORTED_NO_FEASIBLE_SPREAD/NF1": 1365,
+    "constructed -> FEASIBLE/OK": 5173,
+    "unavailable_market_input -> MISSING_MARKET_DATA/MD1": 470
+   },
+   "maxAbsAdjustedCreditDifference": 0.0,
+   "mismatchCount": 0,
+   "mismatches": [],
+   "trackBFunctionsEqualArchivedRows": 7008
+  },
+  "0.05": {
+   "trackBSelected": 5067,
+   "statusCross": {
+    "NO_ELIGIBLE_PRACTICAL_SPREAD -> SUPPORTED_NO_FEASIBLE_SPREAD/NF1": 1471,
+    "constructed -> FEASIBLE/OK": 5067,
+    "unavailable_market_input -> MISSING_MARKET_DATA/MD1": 470
+   },
+   "maxAbsAdjustedCreditDifference": 0.0,
+   "mismatchCount": 0,
+   "mismatches": []
+  }
+ },
+ "clock": {
+  "treatment": "Matched sample uses Track B's second (label + 10 s) on both sides. A Track A step at the same label is NOT the same causal identity (10 s less time value) and is not counted as matched.",
+  "availableMarks": 3269,
+  "trackAViewAtLabelSameSpot": 3269,
+  "sameVix": 3269,
+  "sameSpotAndVix": 3269,
+  "selectionsChangedByUsingTheLabelSecondInsteadOfPlus10s": {
+   "0.025": 37,
+   "0.05": 43
+  },
+  "ofDecisions": 7008
+ },
+ "completeSearch": {
+  "decisionsWithUnresolvedStrikes": 0
+ },
+ "outputs": {
+  "level2-inputs.csv": "ed25fca2a7bc1f4341d3f0c9acfd62a172f61c04a831b5f1d59e7d83e0a212cb",
+  "level2-java.csv": "30decd3c6a723af18e0e1ba08ccac234173b72089b0c9be62a440fc3793c8ef5",
+  "level2-java-repeat.csv": "30decd3c6a723af18e0e1ba08ccac234173b72089b0c9be62a440fc3793c8ef5"
+ },
+ "verdict": "PASS",
+ "q9": "UNVERIFIED: injected inputs show selector agreement, not equivalence of the two Tracks' full runs"
+}
