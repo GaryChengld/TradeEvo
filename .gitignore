@@ -1,5 +1,6 @@
 # Build
 target/
+*.jar
 
 # Runtime data (written by external apps / TradeEvo); examples/ is tracked
 /data/
