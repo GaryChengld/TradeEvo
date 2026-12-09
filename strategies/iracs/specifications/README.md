@@ -22,3 +22,4 @@ IR012, which is planned and not authorized.
 | [risk-estimator-amendment-002.md](risk-estimator-amendment-002.md) | IR006 dispositions T1–T13, exact arithmetic, missing-outcome bounds and IR005 errata |
 | [IR007 walk-forward architecture](../research/IR007-walk-forward-architecture/README.md) | Calendar, release phases, population contracts and Java artifact |
 | [IR008 research isolation and reproducibility](../research/IR008-research-isolation-reproducibility/README.md) | Validator, access and parity contracts, census plan and work packages |
+| [IR008-A scope and implementation](../research/IR008-A-support-foundation/README.md) | Current DATA-0.2/DELAY5, canonical artifacts, synthetic access verification and support-only infrastructure |

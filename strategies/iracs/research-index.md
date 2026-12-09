@@ -12,6 +12,7 @@ Append-only. One line per research task.
 | IR006 | 2026-12-08 | ADR and NSLR Specification | Mapped ADR and joint NSLR specified with exact pass test; quantile gates equal path counts; limits cover 120 minutes only; no gate or threshold chosen | READY_FOR_REVIEW | [README](research/IR006-adr-nslr-specification/README.md), [report](research/IR006-adr-nslr-specification/report.md), [ADR](research/IR006-adr-nslr-specification/adr-normalization-contract.md), [limits](research/IR006-adr-nslr-specification/proposed-risk-limit-vectors.md), [NSLR](research/IR006-adr-nslr-specification/nslr-probability-contract.md), [gates](research/IR006-adr-nslr-specification/proposed-risk-gate-architecture.md), [output](research/IR006-adr-nslr-specification/normalized-risk-output-schema.md), [validation](research/IR006-adr-nslr-specification/proposed-validation-requirements.md), [evidence](research/IR006-adr-nslr-specification/evidence-register.md) |
 | IR007 | 2026-12-08 | Walk-Forward Research Architecture | Exact calendar, prior-session releases, support/value separation, evaluation populations and Java artifact | READY_FOR_REVIEW | [Package](research/IR007-walk-forward-architecture/README.md) |
 | IR008 | 2026-12-08 | Research Isolation and Reproducibility | Data boundaries, parity, immutable storage and planned work packages; no census | READY_FOR_REVIEW | [Package](research/IR008-research-isolation-reproducibility/README.md) |
+| IR008-A | 2026-12-08 | Support-Only Research Foundation | A1–A7 implemented, synthetic Python/Java and WSL isolation verified; no historical execution | READY_FOR_REVIEW | [Review package](research/IR008-A-support-foundation/README.md) |
 
 ## Status updates
 
@@ -23,3 +24,5 @@ Append-only. One line per research task.
 | 2026-12-08 | IR004 | ACCEPTED by the owner and CLOSED; later decisions in versioned amendments |
 | 2026-12-08 | IR005 | ACCEPTED by the owner and CLOSED; later changes in [estimator amendment 001](specifications/risk-estimator-amendment-001.md) |
 | 2026-12-08 | IR006 | ACCEPTED by owner and CLOSED; design remains PROPOSED — NOT IMPLEMENTED and NOT EMPIRICALLY VALIDATED. See [review amendment](specifications/risk-estimator-amendment-002.md) |
+| 2026-12-08 | IR007 | ACCEPTED / CLOSED at ed3083d; architecture acceptance only |
+| 2026-12-08 | IR008 | ACCEPTED / CLOSED at ed3083d; architecture acceptance only |

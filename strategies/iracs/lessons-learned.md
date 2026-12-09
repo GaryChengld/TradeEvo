@@ -56,3 +56,10 @@ Only lessons tied to evidence. `[Enn]` refers to the
 - Keep complete-only calibration separate from equal-date outcome-support and identification bounds. Underlying forecast validation and ADR coverage share the same forecast and are not independent evidence.
 - Use an explicit exploratory allow-list, immutable phase receipts and role-scoped file access. A matching date range or configuration alone cannot establish cohort identity or prevent leakage.
 - Record these as design constraints. No historical or implementation evidence was added by these drafts. [IR007](research/IR007-walk-forward-architecture/report.md), [IR008](research/IR008-research-isolation-reproducibility/report.md)
+
+## Package A synthetic verification
+
+- Identical causal prefixes produced the same L1, readiness and digest when future rows changed. Whole-source identity belongs to provisioning.
+- A date with feature support can still lack a complete path. Keep supported-clock selection and feature-only scaling distinct, with exact cross-language eligibility and selected order.
+- Scope isolation findings to the tested runtime and role. The WSL support worker denied synthetic file and subprocess reads while publishing the expected support record. Historical role provisioning remains subject to review.
+- Compare each registered incremental model contrast even if all-model common support is insufficient. [Synthetic verification](research/IR008-A-support-foundation/test-report.md)
