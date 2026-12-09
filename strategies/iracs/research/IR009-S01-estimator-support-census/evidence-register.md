@@ -45,3 +45,9 @@ Native resume evidence: /home/gary/iracs-data/recovery/IR009-S01-001
 | Published native journal inventory | 4b50fbbce9ddf9a9c650af2c380502e4c660ea07263d26731d3b91ffe2a31f8a |
 
 The terminal state is BLOCKED_SOURCE_SCHEMA. The unchanged decoder reported the absent field in the authenticated 2026-05-05 source before SEAL. Post-stop chain verification used published artifacts and repository metadata only.
+
+## Completed decoder resume
+
+- Corrected commit `682f0468f56bf4c2f711b216abc8885119345906`. Mode-0600 owner receipt SHA-256 `9239668f3144da5b8f5c145035f597600953f0e9f53ca7ea3e31e3b9b347335a`.
+- Published summary `ebc2e8d779a6149de43320a82c80b84ad2d3195dee2a0efbd602776d184f4127`, RELEASE tip `e228210f4c87040250e88b53bda710a356df3786ed4431973c24ebb8d532ba96` and inventory `97f87247b914bbfaabb77034ce369d896d4837a31be77199820c62e0455aed78`. The [completion review](completion.md) lists locations and coverage results.
+- The external recovery directory holds `decoder-launch.json`, `decoder-finish.json`, the runner output, `decoder-monitor-recovery.json`, `decoder-resource-usage.txt`, `completion-verification.json` and `completion-inventory.json`. Both earlier authorizations and the owner proposal remain available at their earlier locations.

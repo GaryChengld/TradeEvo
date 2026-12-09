@@ -28,7 +28,7 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | IR008 | Research Isolation and Reproducibility | 2 | P1 | CLOSED | ACCEPTED |
 | IR008-A | Support-Only Research Foundation | 2 | P0 | CLOSED | ACCEPTED; readiness accepted subject to run preflight |
 | IR009 | Risk Prediction Validation Protocol | 2 | P0 | PLANNED | Not authorized |
-| IR009-S01 | Estimator Support and Feasibility Census | 2 | P0 | BLOCKED | IR009-S01-001 stopped on source schema after native resume |
+| IR009-S01 | Estimator Support and Feasibility Census | 2 | P0 | READY_FOR_REVIEW | IR009-S01-001 completed under the approved support-only scope |
 | IR010 | Risk Prediction Validation | 3 | P0 | PLANNED | **Not authorized**; needs explicit approval |
 | IR011 | Sequential Entry Decision Design | 4 | P0 | PLANNED | Not authorized |
 | IR012 | Complete Strategy Specification | 4 | P0 | PLANNED | Not authorized |
@@ -182,17 +182,17 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | Objective | Find whether the estimator can obtain adequate comparable history, without reading risk magnitudes or outcomes |
 | Dependencies | Data builders and research isolation prepared (IR007, IR008 and their implementation); before IR009 is frozen |
 | Priority | P0 |
-| Status | BLOCKED |
+| Status | READY_FOR_REVIEW |
 | Authorization | Owner authorized IR009-S01-001, including source preflight and safe restart |
 | Configurations | Pool/k/minimum comparable dates: A 40/40/40, B 60/30/30, C 80/40/40. Distance-limit alternatives are fixed before execution |
 | Permitted inputs | Causal market features; availability states; released label support flags; authorized calendar identities |
 | Prohibited inputs | MAE values; SLR or NSLR outcomes; ADR outcomes; option values; profit and loss; protected data. The process has no access to risk-value fields |
 | Expected deliverables | Pool coverage; comparable-date counts; prediction coverage; UNKNOWN reason frequencies; distance distributions; selected neighbour identities; opening-history cohort coverage; coverage by period; SHARED and OWN results |
 | Rules | Current-session future label support never decides current availability |
-| Actual deliverables | [Verified source preflight, retained prefix and stop report](research/IR009-S01-estimator-support-census/report.md) |
+| Actual deliverables | [Completed support matrix and verification](research/IR009-S01-estimator-support-census/completion.md) |
 | Review decision | None |
-| Blockers | Corrected decoder and schema preflight verified. New owner authorization for the corrected commit and preserved checkpoint required |
-| Next action | Review the [decoder correction and proposed supplement](research/IR009-S01-estimator-support-census/decoder-correction.md). Do not continue the existing run until separately authorized |
+| Blockers | Owner review pending. IR009 and Packages B/C require separate authorization |
+| Next action | Owner review of [technical feasibility and coverage](research/IR009-S01-estimator-support-census/completion.md). IR009 requires separate authorization |
 
 ## Phase 3: risk prediction validation
 

@@ -77,3 +77,7 @@ All 148 source files passed identity authentication. A same-volume atomic public
 ## IR009-S01 native resume
 
 A matching source digest establishes file identity. Decoder compatibility requires a separate check. Native publication preserved the committed phases before the decoder found an absent VIX-history container. Review any treatment of the absent field separately, exercise it on synthetic data and preserve the exact approved bytes and missingness. [Native resume report](research/IR009-S01-estimator-support-census/report.md)
+
+## IR009-S01 completion
+
+Matching support is sensitive to the historical pool, model combination and period. Report all three alongside aggregate coverage. The completed census preserved source absence as missingness, including VIX-free reference eligibility, and kept realized joint support separate from estimation availability. [Completion review](research/IR009-S01-estimator-support-census/completion.md)

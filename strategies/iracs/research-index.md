@@ -13,7 +13,7 @@ Append-only. One line per research task.
 | IR007 | 2026-12-08 | Walk-Forward Research Architecture | Exact calendar, prior-session releases, support/value separation, evaluation populations and Java artifact | READY_FOR_REVIEW | [Package](research/IR007-walk-forward-architecture/README.md) |
 | IR008 | 2026-12-08 | Research Isolation and Reproducibility | Data boundaries, parity, immutable storage and planned work packages; no census | READY_FOR_REVIEW | [Package](research/IR008-research-isolation-reproducibility/README.md) |
 | IR008-A | 2026-12-08 | Support-Only Research Foundation | A1–A7 implemented, synthetic Python/Java and WSL isolation verified; no historical execution | READY_FOR_REVIEW | [Review package](research/IR008-A-support-foundation/README.md) |
-| IR009-S01 | 2026-12-09 | Estimator Support and Feasibility Census | One authenticated support-only run IR009-S01-001 | AUTHORIZED | [Run record](research/IR009-S01-estimator-support-census/README.md) |
+| IR009-S01 | 2026-12-09 | Estimator Support and Feasibility Census | One authenticated support-only run IR009-S01-001 | READY_FOR_REVIEW | [Run record](research/IR009-S01-estimator-support-census/README.md) |
 
 ## Status updates
 
@@ -33,3 +33,4 @@ Append-only. One line per research task.
 | 2026-12-09 | IR009-S01 | BLOCKED. Native Linux migration verified and READY_FOR_RESUME_AUTHORIZATION. Historical checkpoint unchanged. [Storage recovery](research/IR009-S01-estimator-support-census/storage-recovery.md) |
 | 2026-12-09 | IR009-S01 | Native storage recovery accepted. Native resume BLOCKED on 2026-05-05 source schema. Twenty dates released. [Native stop report](research/IR009-S01-estimator-support-census/report.md) |
 | 2026-12-09 | IR009-S01 | Decoder correction and schema preflight verified; original checkpoint preserved. BLOCKED pending new owner authorization. [Decoder correction](research/IR009-S01-estimator-support-census/decoder-correction.md) |
+| 2026-12-09 | IR009-S01 | Completed the authorized resume. [Support matrix and verification](research/IR009-S01-estimator-support-census/completion.md). |

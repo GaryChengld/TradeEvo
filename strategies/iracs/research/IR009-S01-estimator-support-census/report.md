@@ -1,3 +1,5 @@
+The census later completed. See the [completion review](completion.md). The stop reports below preserve the earlier evidence.
+
 # IR009-S01 — Native resume BLOCKED
 
 The owner accepted the storage recovery and authorized continuation of IR009-S01-001 on native ext4. Both 260-file inventories, original and supplemental authority, the migrated checkpoint, private storage and both isolation probes passed. Execution used the approved commit f75e850edcb185e0921da7c596b28f8b86d5911f.
