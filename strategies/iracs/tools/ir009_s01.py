@@ -17,7 +17,7 @@ from iracs.provision import run_support
 from iracs.release import Journal
 from iracs.runtime import preflight
 from iracs.support import VERSION, project
-from iracs.storage_recovery import authorize_resume, open_existing_support, private_directory
+from iracs.storage_recovery import RUN_ID, authorize_resume, open_existing_support, private_directory
 
 ROOT = Path(__file__).resolve().parents[1]
 SCOPE = ROOT / "research/IR008-A-support-foundation/readiness-scope.md"
@@ -105,9 +105,14 @@ def main():
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--storage-resume", type=Path, help="separate owner authorization for native storage")
     parser.add_argument("--storage-resume-sha256")
+    parser.add_argument("--decoder-resume", type=Path, help="new owner authority for the corrected decoder")
+    parser.add_argument("--decoder-resume-sha256")
     args = parser.parse_args()
     if bool(args.storage_resume) != bool(args.storage_resume_sha256):
         parser.error("storage resume requires a supplemental receipt and its trusted SHA-256")
+    if (bool(args.decoder_resume) != bool(args.decoder_resume_sha256)
+            or (args.decoder_resume and not args.storage_resume) or (args.run_id == RUN_ID and not args.decoder_resume)):
+        parser.error("IR009-S01-001 requires both the pinned decoder and original storage receipts")
     config, dates, entries, approval = authorize(args)
     runtime = preflight()
 
@@ -133,6 +138,8 @@ def main():
     if checkpoint:
         receipt = {"schema": "IRACS-STORAGE-RESUME-PREFLIGHT-0.1", "run_id": args.run_id, "runtime": runtime,
                    "supplemental_authorization_sha256": args.storage_resume_sha256, "checkpoint": checkpoint}
+        if args.decoder_resume:
+            receipt["decoder_authorization_sha256"] = args.decoder_resume_sha256
         preflight_directory = run / "storage-resume-preflight"
     else:
         run.mkdir(parents=True, exist_ok=True)
@@ -154,7 +161,14 @@ def main():
                 _, avail = committed
                 open_existing_support(journal, day, opened[1]["payload"]["support"])
             else:
-                bars, vix = extract_raw(authenticated_payload(source_fd, item, dates))
+                source_audit = []
+                bars, vix = extract_raw(authenticated_payload(source_fd, item, dates), source_audit=source_audit)
+                if source_audit:
+                    source_receipt = {"schema": "IRACS-SOURCE-CHANNEL-AUDIT-0.1", "date": day,
+                                      "source_sha256": item["sha256"], "source_status": "AVAILABLE",
+                                      "findings": source_audit}
+                    publish(run / "source-channel-audit" / day, [source_receipt], schema=source_receipt["schema"],
+                            key_fields=("date",), lineage=journal.lineage)
                 session = Session(day, item["close_minute"])
                 version = config["observation_contract"]
                 # Build L1 snapshots first. Future validity is only projected in OPEN.

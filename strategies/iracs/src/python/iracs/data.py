@@ -152,12 +152,26 @@ def input_digest(prefix):
     return hashlib.sha256(("\n".join(lines) + "\n").encode()).hexdigest()
 
 
-def extract_raw(payload):
-    """Decode only the approved raw channels after trusted source authorization."""
+def extract_raw(payload, *, source_audit=None):
+    """Decode approved channels and optionally audit absent VIX outside inputDigest."""
     import json
+
     obj = json.loads(payload, parse_float=Decimal)
     market = obj["market_data"]
+    if not isinstance(market, dict) or not isinstance(market["spx"], dict):
+        raise ValueError("market_data and market_data.spx must be objects")
+    candles = market["spx"]["candles_5m"]
+    if not isinstance(candles, list) or any(not isinstance(row, dict) for row in candles):
+        raise ValueError("market_data.spx.candles_5m must be an array of objects")
+
+    absent_vix = "other_indexes_history" not in market
+    history = [] if absent_vix else market["other_indexes_history"]
+    if not isinstance(history, list) or any(not isinstance(row, dict) for row in history):
+        raise ValueError("market_data.other_indexes_history must be an array of objects")
+    if absent_vix and source_audit is not None:
+        source_audit.append("VIX_CHANNEL_ABSENT")
+
     bars = [{"time": row.get("t"), **{key: row.get(key) for key in ("o", "h", "l", "c")}}
-            for row in market["spx"]["candles_5m"]]
-    vix = [{"time": row.get("time"), "vix": row.get("vix")} for row in market["other_indexes_history"]]
+            for row in candles]
+    vix = [{"time": row.get("time"), "vix": row.get("vix")} for row in history]
     return bars, vix

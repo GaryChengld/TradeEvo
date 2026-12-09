@@ -191,8 +191,8 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | Rules | Current-session future label support never decides current availability |
 | Actual deliverables | [Verified source preflight, retained prefix and stop report](research/IR009-S01-estimator-support-census/report.md) |
 | Review decision | None |
-| Blockers | Native resume stopped on missing market_data.other_indexes_history in the authenticated 2026-05-05 source |
-| Next action | Review the bounded decoder issue in the [native stop report](research/IR009-S01-estimator-support-census/report.md) before any separately authorized correction or resume. Preserve the same run and provisional settings |
+| Blockers | Corrected decoder and schema preflight verified. New owner authorization for the corrected commit and preserved checkpoint required |
+| Next action | Review the [decoder correction and proposed supplement](research/IR009-S01-estimator-support-census/decoder-correction.md). Do not continue the existing run until separately authorized |
 
 ## Phase 3: risk prediction validation
 

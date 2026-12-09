@@ -103,6 +103,8 @@ for gaps in ((), (575,), (580,), (600,)):
         for delay in (False, True):
             compare_prefix(minute, delay, bars, vix)
 bars, vix = synthetic_rows()
+compare_prefix(605, False, bars, [])
+compare_prefix(605, True, bars, [])
 compare_prefix(605, False, [*reversed(bars), bars[0]], vix)
 compare_prefix(605, True, [*bars, {**bars[0], "c": 1002}], [*vix, {"time": "09:25", "vix": 80}])
 compare_prefix(605, False, [{**bars[0], "h": "NaN"}, *bars[1:]], vix)

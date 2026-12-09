@@ -20,6 +20,15 @@ ORIGINAL_AUTH = "5e6f81bc0ab3346e53bfedf5465f5fdb1fea1bb00062603a3a1e94e8be4bdf8
 PARTIAL_AUDIT = "28191fbcacb3490e32e992d4e7c51344acd8a5e4f653dc4703d5979ef890dd01"
 MIGRATION = "IRACS-STORAGE-MIGRATION-0.1"
 RESUME = "IRACS-OWNER-STORAGE-RESUME-AUTHORIZATION-0.1"
+DECODER_SCOPE = "IR009-S01-VIX-CHANNEL-ABSENT-0.1"
+STORAGE_COMMIT = "f75e850edcb185e0921da7c596b28f8b86d5911f"
+STORAGE_AUTH = "78a7354c3b406ac6eea6cb909991fc56445df2652352c80a72f2c4a6b56dadc1"
+DECODER_INVENTORY = "f1feca46e8d526d917bfa1c4d124c0dfad3580197da14c0da8b53a01a2afbd2c"
+DECODER_RELEASE = "090d43b34c1c7d3d4603c0013c7a15e6d50b5ee0686f2b948d7b87fcb3ee4184"
+COMMITTED_CLOCK_DEFECTS = {"class": "MALFORMED_INPUT", "code": "INVALID_CLOCK_STRUCTURE",
+                           "field": "market_data.other_indexes_history[].time",
+                           "dates": ["2026-04-01", "2026-04-02"], "affected_dates": 2, "occurrences": 6}
+
 
 
 def linux_root():
@@ -198,22 +207,65 @@ def validate_resume(claim, migration, migration_id, approval, journal, root, com
         raise PermissionError("supplemental authority does not bind the preserved run and configuration")
 
 
-def authorize_resume(args, approval, journal_factory, repo):
-    """Called by the historical runner before it accesses historical sources."""
-    root = linux_root()
-    native_storage(root)
-    authorization = private_directory(root / "authorization")
-    receipt = Path(args.storage_resume)
-    if receipt != authorization / f"{RUN_ID}-resume.json":
+def _private_receipt(receipt, expected_path, expected_sha):
+    if receipt != expected_path:
         raise PermissionError("unexpected supplemental authorization path")
     with regular_input(receipt) as stream:
         info = os.fstat(stream.fileno())
         if info.st_uid != os.geteuid() or stat.S_IMODE(info.st_mode) != 0o600:
             raise PermissionError("supplemental receipt must be private")
         payload = stream.read()
-    if sha(payload) != digest(args.storage_resume_sha256):
+    if sha(payload) != digest(expected_sha):
         raise PermissionError("supplemental authorization pin mismatch")
-    claim = strict_json(payload)
+    return strict_json(payload)
+
+
+def decoder_claim(migration, migration_id, commit, schema_sha):
+    """Describe the exact next owner authorization without issuing it."""
+    return {"schema": "IRACS-OWNER-DECODER-RESUME-AUTHORIZATION-0.1", "status": "OWNER_AUTHORIZED",
+            "task": "IR009-S01", "run_id": RUN_ID, "scope": DECODER_SCOPE,
+            "corrected_implementation_commit": commit, "original_authorization_sha256": ORIGINAL_AUTH,
+            "storage_resume_authorization_sha256": STORAGE_AUTH, "verified_migration_id": migration_id,
+            "migration_receipt_sha256": sha(canonical(migration)), "released_dates": 20,
+            "last_release_date": "2026-05-04", "last_release": DECODER_RELEASE, "next_date": "2026-05-05",
+            "checkpoint_inventory_sha256": DECODER_INVENTORY, "schema_preflight_sha256": schema_sha,
+            "committed_clock_disposition": "PRESERVE_COMMITTED_PREFIX_AND_FROZEN_INVALID_CLOCK_RULE",
+            **{key: migration[key] for key in ("configuration_sha256", "effective_configuration_sha256",
+                                               "source_manifest_sha256", "journal_lineage", "new_storage_root")}}
+
+
+def verify_decoder_authority(claim, migration, migration_id, commit, schema_bytes, stopped, journal, run):
+    if claim != decoder_claim(migration, migration_id, commit, sha(schema_bytes)):
+        raise PermissionError("decoder authority does not bind the corrected commit and stopped run")
+    schema = strict_json(schema_bytes)
+    unresolved = [item for item in schema["summary"] if item["class"] != "EXPECTED_MISSINGNESS"]
+    if (schema["schema"] != "IRACS-SOURCE-SCHEMA-PREFLIGHT-0.1" or schema["run_id"] != RUN_ID
+            or schema["checked"] != 148 or schema["authenticated"] != 148
+            or schema["scientific_configuration_sha256"] != migration["configuration_sha256"]
+            or schema["source_manifest_sha256"] != migration["source_manifest_sha256"]
+            or unresolved != [COMMITTED_CLOCK_DEFECTS]):
+        raise ValueError("schema preflight has unresolved findings")
+    if sha(canonical(stopped)) != DECODER_INVENTORY:
+        raise ValueError("20-session stop inventory hash mismatch")
+    verify_inventory(run, stopped, allow_extensions=True)
+    release = journal._receipt("2026-05-04", "RELEASE")
+    if release is None or release[0] != DECODER_RELEASE or release[1]["parent"] != journal._chain_before(
+            "2026-05-04", "RELEASE"):
+        raise ValueError("20-session release checkpoint changed")
+
+
+def authorize_resume(args, approval, journal_factory, repo):
+    """Called by the historical runner before it accesses historical sources."""
+    root = linux_root()
+    native_storage(root)
+    authorization = private_directory(root / "authorization")
+    claim = _private_receipt(args.storage_resume, authorization / f"{RUN_ID}-resume.json",
+                             args.storage_resume_sha256)
+    correction = getattr(args, "decoder_resume", None)
+    if correction and args.storage_resume_sha256 != STORAGE_AUTH:
+        raise PermissionError("decoder recovery must reference the exact earlier storage authorization")
+    decoder = _private_receipt(correction, authorization / f"{RUN_ID}-decoder-resume.json",
+                               args.decoder_resume_sha256) if correction else None
 
     def git(*args):
         # Match the Windows checkout's CRLF conversion without writing Git configuration.
@@ -230,7 +282,12 @@ def authorize_resume(args, approval, journal_factory, repo):
     if manifest["lineage"] != journal.lineage or len(rows) != 1:
         raise ValueError("migration lineage mismatch")
     migration = rows[0]
-    validate_resume(claim, migration, migration_id, approval, journal, root, git("rev-parse", "HEAD"))
+    commit = git("rev-parse", "HEAD")
+    validate_resume(claim, migration, migration_id, approval, journal, root, STORAGE_COMMIT if decoder else commit)
+    if decoder:
+        schema = (receipt_root / "decoder-schema-preflight.json").read_bytes()
+        stopped = strict_json((receipt_root / "native-stop-inventory.json").read_bytes())
+        verify_decoder_authority(decoder, migration, migration_id, commit, schema, stopped, journal, run)
     verify_inventory(run, migration["inventory"], allow_extensions=True)
     pinned = migration["checkpoint"]
     if checkpoint(journal, pinned["decide_date"], pinned["support"], blocked=False) != pinned:
