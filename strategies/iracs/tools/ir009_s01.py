@@ -17,6 +17,7 @@ from iracs.provision import run_support
 from iracs.release import Journal
 from iracs.runtime import preflight
 from iracs.support import VERSION, project
+from iracs.storage_recovery import authorize_resume, open_existing_support, private_directory
 
 ROOT = Path(__file__).resolve().parents[1]
 SCOPE = ROOT / "research/IR008-A-support-foundation/readiness-scope.md"
@@ -102,43 +103,75 @@ def main():
     parser.add_argument("--authorization", required=True, type=Path)
     parser.add_argument("--authorization-sha256", required=True)
     parser.add_argument("--run-id", required=True)
+    parser.add_argument("--storage-resume", type=Path, help="separate owner authorization for native storage")
+    parser.add_argument("--storage-resume-sha256")
     args = parser.parse_args()
+    if bool(args.storage_resume) != bool(args.storage_resume_sha256):
+        parser.error("storage resume requires a supplemental receipt and its trusted SHA-256")
     config, dates, entries, approval = authorize(args)
     runtime = preflight()
+
+    def journal_for(run):
+        return Journal(run / "journal", dates, config["effective"], config["observation_contract"],
+                       approval["specification_sha256"], source_manifest=config["source_manifest_sha256"])
+
+    checkpoint = None
+    if args.storage_resume:
+        os.umask(0o077)
+        artifacts, journal, checkpoint = authorize_resume(args, approval, journal_for, ROOT.parents[1])
+        linux = private_directory(artifacts / "work", create=True)
+    else:
+        artifacts = checked_directory(config["artifact_root"], os.W_OK)
+        linux = checked_directory(config["role_workspace_linux"], os.W_OK, linux=True)
     source = checked_directory(config["source_root"], os.R_OK)
-    artifacts = checked_directory(config["artifact_root"], os.W_OK)
-    linux = checked_directory(config["role_workspace_linux"], os.W_OK, linux=True)
     if artifacts == source or artifacts.is_relative_to(source) or source.is_relative_to(artifacts):
         raise PermissionError("source and artifacts must have separate roots")
     workspace = Path(mkdtemp(prefix="iracs-ir009-s01-", dir=linux))
     run = artifacts / "runs" / args.run_id
     if run.resolve() != run:
         raise PermissionError("redirected artifact path")
-    run.mkdir(parents=True, exist_ok=True)
-    journal = Journal(run / "journal", dates, config["effective"], config["observation_contract"],
-                      approval["specification_sha256"], source_manifest=config["source_manifest_sha256"])
-    receipt = {"schema": "IRACS-RUN-PREFLIGHT-0.1", "run_id": args.run_id, "approval": approval, "runtime": runtime}
-    publish(run / "preflight", [receipt], schema=receipt["schema"], key_fields=("run_id",), lineage=journal.lineage)
+    if checkpoint:
+        receipt = {"schema": "IRACS-STORAGE-RESUME-PREFLIGHT-0.1", "run_id": args.run_id, "runtime": runtime,
+                   "supplemental_authorization_sha256": args.storage_resume_sha256, "checkpoint": checkpoint}
+        preflight_directory = run / "storage-resume-preflight"
+    else:
+        run.mkdir(parents=True, exist_ok=True)
+        journal = journal_for(run)
+        receipt = {"schema": "IRACS-RUN-PREFLIGHT-0.1", "run_id": args.run_id, "approval": approval, "runtime": runtime}
+        preflight_directory = run / "preflight"
+    publish(preflight_directory, [receipt], schema=receipt["schema"], key_fields=("run_id",), lineage=journal.lineage)
     census = Census(dates)
     source_fd = os.open(source, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     try:
         for item in entries:
             day = item["date"]
-            bars, vix = extract_raw(authenticated_payload(source_fd, item, dates))
-            session = Session(day, item["close_minute"])
-            version = config["observation_contract"]
-            # Build L1 snapshots first. Future validity is only projected in OPEN.
-            current = [build(validate(session, minute, bars, vix, version)) for minute in CLOCKS]
-            _, avail = decide_session(journal, day, current, workspace)
+            committed = journal.committed_decide(day) if checkpoint else None
+            opened = journal._receipt(day, "OPEN") if committed else None
+            if checkpoint and day == checkpoint["decide_date"]:
+                _, avail = committed
+                open_existing_support(journal, day, checkpoint["support"])
+            elif opened:
+                _, avail = committed
+                open_existing_support(journal, day, opened[1]["payload"]["support"])
+            else:
+                bars, vix = extract_raw(authenticated_payload(source_fd, item, dates))
+                session = Session(day, item["close_minute"])
+                version = config["observation_contract"]
+                # Build L1 snapshots first. Future validity is only projected in OPEN.
+                if committed:
+                    _, avail = committed
+                else:
+                    current = [build(validate(session, minute, bars, vix, version)) for minute in CLOCKS]
+                    _, avail = decide_session(journal, day, current, workspace)
 
-            def open_role():
-                payload = canonical(project(validate(session, session.close, bars, vix, version)))
-                role_input = workspace / item["filename"]
-                with role_input.open("xb") as stream:
-                    stream.write(payload)
-                return run_support(workspace, role_input.name, dates, {role_input.name: sha(payload)}, day, workspace)[1]
+                def open_role():
+                    payload = canonical(project(validate(session, session.close, bars, vix, version)))
+                    role_input = workspace / item["filename"]
+                    with role_input.open("xb") as stream:
+                        stream.write(payload)
+                    return run_support(workspace, role_input.name, dates, {role_input.name: sha(payload)}, day, workspace)[1]
 
-            journal.open_support(day, open_role)
+                journal.open_support(day, open_role)
             tip = journal.release(day)
             support = journal._receipt(day, "OPEN")[1]["payload"]["support"]
             census.add(day, journal._artifact(day, "availability", avail, AVAILABILITY),

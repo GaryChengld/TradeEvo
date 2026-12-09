@@ -30,3 +30,4 @@ Append-only. One line per research task.
 | 2026-12-09 | IR008-A | Owner accepted core and reported synthetic verification at fe2f513. Open [historical readiness follow-up](research/IR008-A-support-foundation/readiness-report.md). IR009-S01 remains unauthorized. |
 | 2026-12-09 | IR008-A | ACCEPTED / CLOSED at 661ec64 by owner. Historical execution readiness accepted subject to the run preflight. |
 | 2026-12-09 | IR009-S01 | BLOCKED at 2026-04-28 OPEN after one safe restart. Source preflight passed. No complete census or feasibility disposition. [Report](research/IR009-S01-estimator-support-census/report.md) |
+| 2026-12-09 | IR009-S01 | BLOCKED. Native Linux migration verified and READY_FOR_RESUME_AUTHORIZATION. Historical checkpoint unchanged. [Storage recovery](research/IR009-S01-estimator-support-census/storage-recovery.md) |

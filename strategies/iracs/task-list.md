@@ -191,8 +191,8 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | Rules | Current-session future label support never decides current availability |
 | Actual deliverables | [Verified source preflight, retained prefix and stop report](research/IR009-S01-estimator-support-census/report.md) |
 | Review decision | None |
-| Blockers | Recurring Windows-volume permission denial during atomic directory publication |
-| Next action | Review a bounded publication correction before any further historical resume. Preserve the existing run and provisional settings |
+| Blockers | Native Linux copy verified; owner supplemental storage-resume authorization pending |
+| Next action | Review [storage recovery](research/IR009-S01-estimator-support-census/storage-recovery.md) and separately authorize the existing run before historical resume. Preserve the existing run and provisional settings |
 
 ## Phase 3: risk prediction validation
 
