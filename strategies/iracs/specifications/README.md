@@ -17,3 +17,5 @@ IR012, which is planned and not authorized.
 | [construction-amendment-002.md](construction-amendment-002.md) | K7: boundary normalization, empty universe |
 | [valuation-amendment-002.md](valuation-amendment-002.md) | K7: held-value boundaries |
 | [IR005 risk estimator design](../research/IR005-risk-estimation-model-design/README.md) | Estimator, models, matching, quantiles, output (not implemented) |
+| [risk-estimator-amendment-001.md](risk-estimator-amendment-001.md) | N1–N9 and IR005 corrections A–E |
+| [IR006 ADR and NSLR design](../research/IR006-adr-nslr-specification/README.md) | Mapped ADR, joint probability, gate candidates, record (not implemented) |

@@ -8,7 +8,7 @@
 | Scope | Mathematical and research design only |
 | Dependencies | IR001 to IR004 (all accepted and closed) |
 | Authorization | Authorized by the project owner on 2026-12-08 |
-| Status | READY_FOR_REVIEW |
+| Status | CLOSED (accepted by the owner, 2026-12-08) |
 
 | Document | Contents |
 |---|---|
@@ -23,3 +23,6 @@
 | [proposed-model-evaluation.md](proposed-model-evaluation.md) | Populations and metrics |
 | [implementation-readiness.md](implementation-readiness.md) | Components, parity, blockers |
 | [evidence-register.md](evidence-register.md) | Findings and sources |
+
+Later owner decisions are in [estimator amendment 001](../../specifications/risk-estimator-amendment-001.md), which
+takes precedence over these documents. They are kept as submitted.

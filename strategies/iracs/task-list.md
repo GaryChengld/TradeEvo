@@ -22,11 +22,12 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | IR002 | Existing Feature Inventory | 1 | P0 | CLOSED (accepted) | Authorized 2026-12-08 |
 | IR003 | Option Pricing and Spread Construction Audit | 1 | P0 | CLOSED (accepted) | Authorized 2026-12-08 |
 | IR004 | Directional Risk Label Architecture | 1 | P0 | CLOSED (accepted) | Authorized 2026-12-08 |
-| IR005 | Risk Estimation Model Design | 2 | P0 | READY_FOR_REVIEW | Authorized 2026-12-08 |
-| IR006 | ADR and NSLR Specification | 2 | P0 | PLANNED | Not authorized |
+| IR005 | Risk Estimation Model Design | 2 | P0 | CLOSED (accepted) | Authorized 2026-12-08 |
+| IR006 | ADR and NSLR Specification | 2 | P0 | READY_FOR_REVIEW | Authorized 2026-12-08 |
 | IR007 | Walk-Forward Research Architecture | 2 | P1 | PLANNED | Not authorized |
 | IR008 | Research Isolation and Reproducibility | 2 | P1 | PLANNED | Not authorized |
 | IR009 | Risk Prediction Validation Protocol | 2 | P0 | PLANNED | Not authorized |
+| IR009-S01 | Estimator Support and Feasibility Census | 2 | P0 | PLANNED — NOT AUTHORIZED FOR EXECUTION | Not authorized |
 | IR010 | Risk Prediction Validation | 3 | P0 | PLANNED | **Not authorized**; needs explicit approval |
 | IR011 | Sequential Entry Decision Design | 4 | P0 | PLANNED | Not authorized |
 | IR012 | Complete Strategy Specification | 4 | P0 | PLANNED | Not authorized |
@@ -105,13 +106,13 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | Objective | Design three comparable risk estimation models. **R0:** time of day, VIX level, 15- and 30-minute range. **R1:** R0 plus session location, 15- and 30-minute displacement. **R2:** R1 plus sequential price movement, range evolution, high and low development. Acceleration is an optional derived diagnostic |
 | Dependencies | IR001, IR002, IR004 |
 | Priority | P0 |
-| Status | READY_FOR_REVIEW |
+| Status | CLOSED (accepted by the owner, 2026-12-08) |
 | Authorization | Authorized by the owner, 2026-12-08 (design only) |
 | Expected deliverables | Mathematical model specifications; historical estimation methods; minimum sample support; missing-data treatment; complexity assessment. Java feasibility of each method; prefer simple, interpretable, reproducible methods, not chosen for Python convenience (O7) |
 | Actual deliverables | None |
-| Review decision | None |
+| Review decision | ACCEPTED; later changes in [estimator amendment 001](specifications/risk-estimator-amendment-001.md) |
 | Blockers | None |
-| Next action | Owner review; decisions N1–N9. IR006 is not authorized |
+| Next action | None |
 
 ### IR006 — ADR and NSLR Specification
 
@@ -120,13 +121,13 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | Objective | Define normalized directional risk and joint sustained-low-risk probability |
 | Dependencies | IR003, IR004, IR005 |
 | Priority | P0 |
-| Status | PLANNED |
-| Authorization | Not authorized |
+| Status | READY_FOR_REVIEW |
+| Authorization | Authorized by the owner, 2026-12-08 (design only) |
 | Expected deliverables | ADR mathematical definitions; NSLR probability definitions; initial risk threshold hypotheses; strike-distance normalization; risk interpretation limitations. Language-independent mathematical rules (O7) |
 | Actual deliverables | None |
 | Review decision | None |
-| Blockers | Dependencies; F3 |
-| Next action | Await authorization |
+| Blockers | None |
+| Next action | Owner review; proposals T1–T6. IR007 is not authorized |
 
 ### IR007 — Walk-Forward Research Architecture
 
@@ -171,6 +172,25 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | Actual deliverables | None |
 | Review decision | None |
 | Blockers | Dependencies |
+| Next action | Await authorization |
+
+### IR009-S01 — Estimator Support and Feasibility Census
+
+| Field | Value |
+|---|---|
+| Objective | Find whether the estimator can obtain adequate comparable history, without reading risk magnitudes or outcomes |
+| Dependencies | Data builders and research isolation prepared (IR007, IR008 and their implementation); before IR009 is frozen |
+| Priority | P0 |
+| Status | PLANNED — NOT AUTHORIZED FOR EXECUTION |
+| Authorization | Not authorized |
+| Configurations | A: minimum pool 40, k 40. B: minimum pool 60, k 30. C: minimum pool 80, k 40. Distance-limit alternatives are fixed before execution |
+| Permitted inputs | Causal market features; availability states; released label support flags; authorized calendar identities |
+| Prohibited inputs | MAE values; SLR or NSLR outcomes; ADR outcomes; option values; profit and loss; protected data. The process has no access to risk-value fields |
+| Expected deliverables | Pool coverage; comparable-date counts; prediction coverage; UNKNOWN reason frequencies; distance distributions; selected neighbour identities; opening-history cohort coverage; coverage by period; SHARED and OWN results |
+| Rules | Current-session future label support never decides current availability |
+| Actual deliverables | None |
+| Review decision | None |
+| Blockers | Authorization; data builders; isolated support-flag input |
 | Next action | Await authorization |
 
 ## Phase 3: risk prediction validation
@@ -315,19 +335,28 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 
 **Open reminder:** Track B records in the temporary worktree are not preserved yet (IRD017, IRD054).
 
-## Open decisions from IR005
+## IR005 decisions: owner dispositions (2026-12-08)
 
-| ID | Question | Recommendation |
+| ID | Question | Disposition |
 |---|---|---|
-| N1 | Neighbours and minimum pool | 30 from at least 60 (candidate was 40 from at least 40) |
-| N2 | Quantile rank | `ceil(p·(n+1))` |
-| N3 | Comparability limit | 1.0, confirmed after N7 |
-| N4 | Group weights | equal groups |
-| N5 | REF-ALL diagnostic | add |
-| N6 | Scaling and cap | mean absolute deviation, cap 3 |
-| N7 | Outcome-free support census | authorize before freezing N1, N3 |
-| N8 | Pool policy | SHARED to compare, OWN for availability |
-| N9 | Production model artifact | batch; decide at IR013 |
+| N1 | Pool and neighbours | PROVISIONAL: pool ≥ 60, 30 neighbours, ≥ 30 comparable |
+| N2 | Quantile rank | ACCEPTED: `ceil(p·(n+1))` |
+| N3 | Distance limit | PROVISIONAL: 1.0 |
+| N4 | Group weights | ACCEPTED with limitation: equal |
+| N5 | REF-ALL | ACCEPTED |
+| N6 | Scaling and cap | ACCEPTED with amendment |
+| N7 | Support census | Registered as IR009-S01; not authorized |
+| N8 | Pool policy | ACCEPTED |
+| N9 | Production history | DEFERRED to IR007/IR008 |
 
-**IR006 handoff topics:** own-candidate ADR; excursions mapped onto the current ISD; joint multi-horizon probability;
-minimum probability support; tail limits; pricing-model dependence; later-dated pricer calibration.
+**Open reminder:** Track B's 62 files in `C:\Workspaces\TradeEvo-track-b` are still uncommitted (IRD089).
+
+## Open items from IR006
+
+| ID | Question | When |
+|---|---|---|
+| T1–T6 | Exact pass test; gates as counts; marginal counts; calibration population; Brier reference; no smoothing | IR006 review |
+| T7–T9 | Gate choice; directional preference; time after 120 minutes | IR011 |
+| T10, T11 | Minimum credit; maximum premium deviation | IR011/IR012 |
+| T12 | Construction VIX under the delay sensitivity | IR009 |
+| T13 | Pool 60, 30 neighbours, limit 1.0 | after IR009-S01 |

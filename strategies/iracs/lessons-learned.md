@@ -43,3 +43,9 @@ Only lessons tied to evidence. `[Enn]` refers to the
   that is the wrong side. (IR005, quantile contract)
 - **A fixed distance limit is not equally strict for models of different size.** Averaging more groups changes how many
   dates pass. (IR005, matching contract)
+- **Do not decide a threshold from a derived float.** An exact equality can read as a breach after a chain of
+  multiplications and divisions; compare exact products. (IR006, V01)
+- **Check whether two risk conditions are the same condition.** A quantile limit is a minimum path count, so a high
+  joint threshold can make it redundant. (IR006, gate architecture)
+- **A rescaled evaluation is not a second test.** ADR coverage is underlying coverage on the clocks with a candidate.
+  (IR006, validation requirements)
