@@ -27,10 +27,10 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | IR007 | Walk-Forward Research Architecture | 2 | P1 | CLOSED | ACCEPTED |
 | IR008 | Research Isolation and Reproducibility | 2 | P1 | CLOSED | ACCEPTED |
 | IR008-A | Support-Only Research Foundation | 2 | P0 | CLOSED | ACCEPTED; readiness accepted subject to run preflight |
-| IR009 | Risk Prediction Validation Protocol | 2 | P0 | READY_FOR_REVIEW | Conditional acceptance; PRIMARY and DELAY5 support pass; B / 0.75 disposition pending |
+| IR009 | Risk Prediction Validation Protocol | 2 | P0 | ACCEPTED / CLOSED | D1–D8 and amendment 001 accepted; B / 0.75 disposition frozen |
 | IR009-S01 | Estimator Support and Feasibility Census | 2 | P0 | ACCEPTED / CLOSED | IR009-S01-001 accepted 2026-12-09; feasibility PASS, predictive performance NOT ASSESSED |
-| IR009-S02 | DELAY5 Support Census | 2 | P0 | READY_FOR_REVIEW | IR009-S02-001 completed in the support-only scope |
-| IR009-B | Package B underlying risk validation foundation | 2 | P0 | READY_FOR_REVIEW | Authorized and exercised on invented data only |
+| IR009-S02 | DELAY5 Support Census | 2 | P0 | ACCEPTED / CLOSED | IR009-S02-001 immutable support-only evidence |
+| IR009-B | Package B underlying risk validation foundation | 2 | P0 | READY_FOR_REVIEW | Core accepted; final integration submitted on invented data only |
 | IR010 | Risk Prediction Validation | 3 | P0 | PLANNED | **Not authorized**; needs explicit approval |
 | IR011 | Sequential Entry Decision Design | 4 | P0 | PLANNED | Not authorized |
 | IR012 | Complete Strategy Specification | 4 | P0 | PLANNED | Not authorized |
@@ -169,13 +169,13 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | Objective | Define the experiment required to compare R0, R1 and R2 |
 | Dependencies | IR005, IR006, IR007, IR008 |
 | Priority | P0 |
-| Status | READY_FOR_REVIEW |
-| Authorization | Owner authorized protocol design only, 2026-12-09. Adopted B / 1.00 as the primary experimental configuration |
+| Status | ACCEPTED / CLOSED |
+| Authorization | Owner accepted D1–D8 and amendment 001 at the review of 15d01f3. IR010 execution remains unauthorized |
 | Expected deliverables | Frozen experiment specification; primary research questions; evaluation metrics; minimum support; acceptance criteria; stop conditions; negative-result disposition |
 | Actual deliverables | [Coordinated review](research/IR009-risk-prediction-validation-protocol/README.md), including the versioned amendment and value-free population checks |
-| Review decision | None |
-| Blockers | Owner disposition of the essential B / 0.75 sensitivity cells with insufficient support; IR010 requires a separate freeze and execution authorization |
-| Next action | Owner review of the [outcome-free support results](research/IR009-risk-prediction-validation-protocol/support-review.md) and [synthetic Package B evidence](research/IR009-risk-prediction-validation-protocol/package-b-review.md) |
+| Review decision | Accepted, with B / 0.75 C1 assessable and C2, C3 and ALL insufficient |
+| Blockers | None for IR009. IR010 requires separate owner execution authorization |
+| Next action | Review [IR010 readiness](research/IR009-risk-prediction-validation-protocol/ir010-readiness.md). B / 0.75 C1 is assessable; C2, C3 and ALL remain INSUFFICIENT_SUPPORT |
 
 ### IR009-S01 — Estimator Support and Feasibility Census
 
@@ -184,7 +184,7 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | Objective | Find whether the estimator can obtain adequate comparable history, without reading risk magnitudes or outcomes |
 | Dependencies | Data builders and research isolation prepared (IR007, IR008 and their implementation); before IR009 is frozen |
 | Priority | P0 |
-| Status | READY_FOR_REVIEW |
+| Status | ACCEPTED / CLOSED |
 | Authorization | Owner authorized IR009-S01-001, including source preflight and safe restart |
 | Configurations | Pool/k/minimum comparable dates: A 40/40/40, B 60/30/30, C 80/40/40. Distance-limit alternatives are fixed before execution |
 | Permitted inputs | Causal market features; availability states; released label support flags; authorized calendar identities |
@@ -204,7 +204,8 @@ and [population results](research/IR009-risk-prediction-validation-protocol/supp
 ### IR009-B — Package B synthetic implementation
 
 Independently tracked implementation under owner authorization. See the
-[review and verification](research/IR009-risk-prediction-validation-protocol/package-b-review.md).
+[core review](research/IR009-risk-prediction-validation-protocol/package-b-review.md)
+and [final integration review](research/IR009-risk-prediction-validation-protocol/ir010-readiness.md).
 Historical risk values, predictions and scoring require IR010 authorization.
 
 ## Phase 3: risk prediction validation

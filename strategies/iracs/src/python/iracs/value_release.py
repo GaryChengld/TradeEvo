@@ -13,11 +13,19 @@ PATH_KEYS = ("day","minute","side")
 
 
 class ValueJournal:
-    def __init__(self, root, support_journal):
+    def __init__(self, root, support_journal, *, configuration=None):
         self.support = support_journal
         self.dates = support_journal.dates
         self.lineage = {"support": support_journal.lineage, "valuation": VALUES, "prediction": PREDICTION}
+        self.configuration = support_journal.configuration if configuration is None else configuration
+        self.keys = set(decision_keys(self.configuration))
+        if not self.keys <= set(decision_keys(support_journal.configuration)):
+            raise ValueError("prediction matrix is not a subset of the sealed matching matrix")
+        if configuration is not None:
+            self.lineage["predictionConfiguration"] = sha(canonical(configuration))
         self.root = root / sha(canonical(self.lineage))
+        self._checked_releases = {}
+        self._verified_paths = {}
 
     def receipt(self, day, phase):
         if day not in self.dates or phase not in PHASES:
@@ -63,6 +71,36 @@ class ValueJournal:
         finally:
             lock.unlink()
 
+    def _released(self, day, parent):
+        if day not in self._checked_releases:
+            seal, decided = self.receipt(day,"DECIDE")
+            opening, opened = self.receipt(day,"OPEN")
+            release, released = self.receipt(day,"RELEASE")
+            if ((decided["parent"],opened["parent"],released["parent"]) != (parent,seal,opening)
+                    or released["payload"]["values"] != opened["payload"]["values"]):
+                raise ValueError("broken prior value release chain")
+            self._checked_releases[day] = parent,release,released["payload"]
+        previous,release,payload = self._checked_releases[day]
+        if previous!=parent:
+            raise ValueError("changed prior value release parent")
+        return release,payload
+
+    def _paths(self, day, payload):
+        # Retain authenticated released bytes as parsed records within this
+        # process. Restart creates a new cache and re-authenticates from disk.
+        if day not in self._verified_paths:
+            support_release,parent_row = self.support._receipt(day,"RELEASE")
+            if support_release!=payload["support_release"]:
+                raise ValueError("released support identity differs")
+            rows = self.artifact(day,"values",payload["values"])
+            flags = self.support._artifact(day,"support",parent_row["payload"]["support"],SUPPORT)
+            validate_values(rows,flags,day,self.support.contract)
+            features = self.support.features(day,parent_row["payload"]["features"])
+            supported = {feature["minute"]:feature["inputDigest"] for feature,flag in
+                         zip(features,flags,strict=True) if flag["joint_primary"]}
+            self._verified_paths[day] = rows,supported
+        return self._verified_paths[day]
+
     def prediction(self, day, availability, support_decide, workspace, *, probes=()):
         prior = self.prior(day)
         if self.support.committed_decide(day) != (support_decide,availability):
@@ -77,6 +115,9 @@ class ValueJournal:
         if self.support._receipt(day,"OPEN") is not None:
             raise ValueError("prediction must seal before current support OPEN")
         marks = self.support._artifact(day,"availability",availability,AVAILABILITY)
+        marks = [{**mark, "availability": [d for d in mark["availability"]
+                  if tuple(d[k] for k in ("model", "pool", "profile", "limit")) in self.keys]}
+                 for mark in marks]
         if any(d["state"] == "ERROR" for m in marks for d in m["availability"]):
             raise ValueError("upstream matching ERROR")
         wanted = {(s[0],s[1],s[2]) for m in marks for d in m["availability"] for s in d["selected"]}
@@ -91,32 +132,18 @@ class ValueJournal:
         selected = []
         parent = None
         for past in self.dates[:self.dates.index(day)]:
-            seal,decided = self.receipt(past,"DECIDE")
-            opening,opened = self.receipt(past,"OPEN")
-            release,released = self.receipt(past,"RELEASE")
-            if ((decided["parent"],opened["parent"],released["parent"]) != (parent,seal,opening)
-                    or released["payload"]["values"] != opened["payload"]["values"]):
-                raise ValueError("broken prior value release chain")
-            parent = release
+            parent,payload = self._released(past,parent)
             if past not in key_by_day:
                 continue
-            support_release,parent_row = self.support._receipt(past,"RELEASE")
-            if support_release != released["payload"]["support_release"]:
-                raise ValueError("released support identity differs")
-            rows = self.artifact(past,"values",released["payload"]["values"])
-            flags = self.support._artifact(past,"support",parent_row["payload"]["support"],SUPPORT)
-            validate_values(rows,flags,past,self.support.contract)
-            features = self.support.features(past,parent_row["payload"]["features"])
-            for feature,flag in zip(features,flags,strict=True):
-                m = feature["minute"]
-                if m in key_by_day[past] and (key_by_day[past][m] != feature["inputDigest"] or not flag["joint_primary"]):
-                    raise ValueError("selected value path disagrees with released causal support")
+            rows,supported = self._paths(past,payload)
+            if any(supported.get(m)!=token for m,token in key_by_day[past].items()):
+                raise ValueError("selected value path disagrees with released causal support")
             selected.extend(r for r in rows if r["minute"] in key_by_day[past])
-        envelope = {"schema":"IRACS-ESTIMATE-INPUT-0.1","day":day,"config":self.support.configuration,
+        envelope = {"schema":"IRACS-ESTIMATE-INPUT-0.1","day":day,"config":self.configuration,
                     "availability": marks,"selected": selected}
         _, rows = _run_role("iracs.value_worker", envelope, [], workspace, "predictions.jsonl", probes)
         expected = {(m,s,k[0],k[1],k[2],k[3]) for m in CLOCKS for s in SIDES
-                    for k in decision_keys(self.support.configuration)}
+                    for k in self.keys}
         observed = {(r["minute"],r["side"],r["model"],r["pool"],r["profile"],r["limit"]) for r in rows}
         if observed != expected or len(rows) != len(expected):
             raise ValueError("incomplete prediction grid")

@@ -1,0 +1,42 @@
+{
+  "schema": "IRACS-IR010-EXECUTION-0.1",
+  "run_id": "IR010-001",
+  "dates": 148,
+  "clocks_per_date": 24,
+  "source_manifest_sha256": "519b556a5a65d2d13bbbb901865d4a84902c479cd9e4e6355d65efb234535fe8",
+  "source_root": "/mnt/c/Workspaces/sharedData/ODTE-SPX/rawdata",
+  "artifact_root": "/home/gary/iracs-data",
+  "protocol_sha256": "5757266bf3cc4737c6ccebab24033fbcf71b814cecb0073ce71a615f73750b0d",
+  "criteria_sha256": "78d77a3c4616e46ffa9367cf31c7a7fe1d9fad9d63c5f47eceedea79c333bd2d",
+  "amendment_sha256": "a7e3e3bc9c016aa8f20582de4a0ac43d447e44c87d8ed3b7fa105c701853ebbd",
+  "conditions": ["PRIMARY_1.00", "PRIMARY_1.25", "PRIMARY_0.75", "DELAY5_1.00"],
+  "models": ["REF", "REF-ALL", "R0", "R1", "R2"],
+  "evaluation_pool": "SHARED",
+  "availability_only_pool": "OWN",
+  "minimum_common_clocks": 6,
+  "minimum_dates": 60,
+  "minimum_dates_per_late_period": 20,
+  "unsupported": ["PRIMARY_0.75/C2", "PRIMARY_0.75/C3", "PRIMARY_0.75/ALL"],
+  "censuses": {
+    "PRIMARY": {
+      "run_id": "IR009-S01-001",
+      "contract": "IRACS-DATA-0.2",
+      "seal": "97f87247b914bbfaabb77034ce369d896d4837a31be77199820c62e0455aed78",
+      "tip": "e228210f4c87040250e88b53bda710a356df3786ed4431973c24ebb8d532ba96",
+      "scope": "1e4dbbafa656c6379f81a72aa049ec8de9e7f08295ca61dc54a5ff68597ec8d6",
+      "matching": "6aec66148abcd58f07b3e292a19348ae64252cfa5020c29b6215a979f277571f",
+      "predictions": "48334485072e8e2b1755dec9b0680944fb94438ce2c3dc9b42e24f3283fbd9c0",
+      "support_review": "80e6989e83bd3889da3abfdbd7dc3358ff5a60b8fc05a67cf6e0104a1c3ecbec"
+    },
+    "DELAY5": {
+      "run_id": "IR009-S02-001",
+      "contract": "IRACS-DATA-0.2-DELAY5",
+      "seal": "459fee83fffe652b6ae01e8dfcaf2fa0ce6eaa85f8314b1bfe8b3000843214f6",
+      "tip": "22e040281bbf2c874d72d038f1cce927fed5e5564612b40ffca6ae9a0140672e",
+      "scope": "1e696a9c5469961e1322340ef29f6a9c3af65816351d19952d61403e9ff3facd",
+      "matching": "0107838724b79e5992b54343f8cc3804e9e239c038aff355c8143fcfdebf9944",
+      "predictions": "d356b3b626580f8c120961f46c108d5d2ee5e899a5e2e2875f00e800af952219",
+      "support_review": "5114f1af9021cbe603b6eac9d679909a3dc568d6bd2d585f20ce154839895560"
+    }
+  }
+}

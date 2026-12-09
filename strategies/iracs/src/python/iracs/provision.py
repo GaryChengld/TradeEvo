@@ -12,7 +12,7 @@ from .runtime import preflight
 from .support import VERSION
 
 
-def _run_role(module, envelope, arguments, quarantine, output_file, probes):
+def _run_role(module, envelope, arguments, quarantine, output_file, probes, *, timeout=180):
     preflight()
     quarantine = Path(quarantine).resolve()
     if quarantine.is_relative_to("/mnt"):
@@ -30,7 +30,7 @@ def _run_role(module, envelope, arguments, quarantine, output_file, probes):
     command = [sys.executable, "-IB", "-c", launcher, str(package_root), module,
                str(input_path), str(output), *arguments, sha(payload), *map(str, probes)]
     with (workspace / "worker.stdout").open("xb") as stdout, (workspace / "worker.stderr").open("xb") as stderr:
-        subprocess.run(command, cwd=workspace, stdout=stdout, stderr=stderr, close_fds=True, timeout=180,
+        subprocess.run(command, cwd=workspace, stdout=stdout, stderr=stderr, close_fds=True, timeout=timeout,
                        check=True, env={"LANG": "C.UTF-8", "PATH": os.defpath})
     with (output / output_file).open("rb") as rows:
         return workspace, [strict_json(line) for line in rows]

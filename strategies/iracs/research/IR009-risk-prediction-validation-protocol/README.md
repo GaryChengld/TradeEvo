@@ -13,3 +13,8 @@ authorized Package B on synthetic data. Current review order is the
 review](support-review.md), and [Package B evidence and proposed IR010
 freeze](package-b-review.md). IR009 remains open for the affected B / 0.75
 sensitivity cells. IR010 remains NOT AUTHORIZED.
+
+The owner subsequently accepted and closed IR009 and IR009-S02. See the
+[IR010 readiness package](ir010-readiness.md) for the accepted B / 0.75
+disposition, synthetic integration evidence and separate authorization
+contract.

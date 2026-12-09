@@ -40,3 +40,5 @@ Append-only. One line per research task.
 | 2026-12-09 | IR009-S01 | ACCEPTED / CLOSED by the owner at a60b4e3. Technical feasibility PASS; predictive performance NOT ASSESSED. The row above keeps its status at submission. |
 | 2026-12-09 | IR009 | Authorized for protocol design. Submitted READY_FOR_REVIEW. Package B and IR010 NOT AUTHORIZED. |
 | 2026-12-09 | IR009 | Owner conditional acceptance. [Amendment and support review](research/IR009-risk-prediction-validation-protocol/README.md) submitted. B / 0.75 disposition pending. IR010 NOT AUTHORIZED. |
+| 2026-12-09 | IR009 / IR009-S02 | ACCEPTED / CLOSED. The owner accepted amendment 001 and fixed B / 0.75 C2, C3 and ALL as INSUFFICIENT_SUPPORT. |
+| 2026-12-09 | IR009-B | Core accepted. Final synthetic integration and [IR010 readiness package](research/IR009-risk-prediction-validation-protocol/ir010-readiness.md) submitted. IR010 NOT AUTHORIZED. |

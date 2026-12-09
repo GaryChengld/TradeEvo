@@ -24,13 +24,22 @@ def configuration():
 
 
 def validate_config(value):
-    if value != configuration() and value != delay_configuration():
+    if value not in (configuration(), delay_configuration(), validation_configuration(),
+                     forecast_configuration(validation_configuration()),forecast_configuration(delay_configuration())):
         raise ValueError("effective census configuration does not match the frozen matrix")
     return value
 
 
 def delay_configuration():
     return {**configuration(), "profiles": {"B": list(PROFILES["B"])}, "limits": ["1.00"]}
+
+
+def validation_configuration():
+    return {**configuration(), "profiles": {"B": list(PROFILES["B"])}}
+
+
+def forecast_configuration(value):
+    return {**value,"pools":["SHARED"]}
 
 
 def digest(value):
