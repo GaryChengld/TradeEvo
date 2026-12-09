@@ -1,0 +1,56 @@
+{
+  "stage": "archived_opportunity_attribution",
+  "status": "verified",
+  "specification_sha256": "a4d99350aa27e7f68eea3fe53f2782202bb21a7f0eed0b2bed40d2c9aa5ebdfe",
+  "accepted_causal_freeze_sha256": "49ae8bb27279814b0f33c5d6c8ffb4ee98c612a8fb9ce57ec06d868d5542c312",
+  "external_root": "C:\\Workspaces\\sharedData\\ODTE-SPX\\market-research\\MR040-archived-opportunity-pattern-prioritization\\runs",
+  "runs": [
+    {
+      "run_id": "20261208T070534Z-628a9af75d",
+      "manifest_sha256": "5ac2b89225ed3d5e1d790ad283ccd3aa9b25452718dfeb43a67721f8fbf8abc9",
+      "runner_sha256": "f9425228c8586043781eaf624c45e2c36588cd17d3e2cd951270a6f272b4ebdb"
+    },
+    {
+      "run_id": "20261208T070652Z-d9ca98f484",
+      "manifest_sha256": "8b6ff4f1b213356e80b3fc4f6a0be3fa34d3e582104d819c940f0df6d9d4e333",
+      "runner_sha256": "f9425228c8586043781eaf624c45e2c36588cd17d3e2cd951270a6f272b4ebdb"
+    }
+  ],
+  "outputs_sha256": {
+    "decision-table.json": "ea2a673cd71e8020f2dc17388da0d38ef42f1af7329712464a7ef18dbad6b8fc",
+    "overlap.json": "6dbcedda27305bd4faef0b05daf979a2b38cf53de2ff41738400ed7fd09c365a",
+    "recognition-timing.jsonl.gz": "f4e774df771434732df35c5dc018e3a06a03d66b69ab53299994cdf9a3170b02",
+    "source-and-denominator-audit.json": "1f2b18ab656bc76f550dbbcaa4d76d3289962cfcb8885864a2839a915b3686e6"
+  },
+  "stage_a": {
+    "PASS": 4,
+    "INSUFFICIENT SUPPORT": 2,
+    "FAIL": 2
+  },
+  "verified_rank": [
+    [
+      "stabilization",
+      "CALL",
+      1
+    ],
+    [
+      "pullback",
+      "PUT",
+      2
+    ],
+    [
+      "pullback",
+      "CALL",
+      3
+    ],
+    [
+      "trend_continuation",
+      "CALL",
+      4
+    ]
+  ],
+  "recommendation": {
+    "candidate": null,
+    "reason": "unresolved recognition support can erase lead"
+  }
+}

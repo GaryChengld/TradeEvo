@@ -1,0 +1,31 @@
+# MR043 — CCS Pullback Development Study
+## Research Plan Revision 0 — DRAFT
+
+**Planning priority.** The research owner allocated the next pattern-specific research slot to CCS Pullback. In [MR040](../MR040-archived-opportunity-pattern-prioritization/report.md), the tag occurred 370 times on 121 dates in 329 structural episodes. It covered 68 favorable dates and 103 favorable windows and passed Stage A. Matched favorable correspondence was +6.52 pp (nominal 95% interval +0.94 to +14.29) and positive in all three periods. Stable robust correspondence was −0.36 pp, SLR correspondence was +2.06 pp, and Baseline economic correspondence changed sign across periods. MR040's official recommendation remains NONE. These results motivate a focused exploratory study.
+
+### Focused question
+
+**After an inherited CCS Pullback tag, does the first observable rejection of the counter-move toward the original trend mark a distinct opportunity phase, with favorable Call-risk correspondence and adequate opportunity coverage at that recognition clock?**
+
+Start with the SPX sequence of decline, rebound, and observable rejection of the rebound as the proposed primary context. A decline moves away from Call-side adverse risk, and the rebound can end or continue upward. The mirrored rise, dip, and recovery context stays visible as a separate descriptive stratum because resumption there points toward Call-side adverse risk. Neither context is presumed favorable. The study should distinguish an early rejection, an observed completion event and any later return to the original trend extreme. The exact completed-bar reference and its invalidation belong to a reviewed design.
+
+### Shortest research path
+
+1. **Verify the event sequence and its availability.** Reuse exact MR040 Call tags, both prior-move signs and original episode IDs. The inherited tag records a qualifying 25-minute directional move followed by an opposing five-minute move. It establishes the observed counter-move, with completion still unknown. Of 329 frozen episodes, 291 have only one tagged mark. The end of a TRUE run alone does not establish rejection, completion or trend resumption. Propose one causal event sequence using completed SPX bars, a price reference known by the decision clock and one observable invalidation. Record the first available-at for each stage, failed and unresolved paths, gaps and censoring. Stop if causal event support is inadequate before outcomes.
+2. **Review the cost and value of waiting for the event.** After separate authorization, attach original MR028 risk at the actual clocks and use PCV2 favorable and stable robust membership as separate secondary context. Anchor primary market-risk correspondence to the first observable event and retain the original-tag denominators. Count originally available opportunities that expired before recognition, those still available and those first overlapping later. A descriptive clock-aligned reference may use still-developing episodes with known state at that clock. Keep all tagged episodes in coverage accounting, including those that never complete. Compare different clocks as timing and selection diagnostics. No same-day polarity pair requirement, fixed waiting period, or retrospective reassignment of an entry.
+3. **Decide whether to carry one mechanism forward.** Require distinct-date and chronological recurrence, credible timing, observable invalidation, and counterexamples with favorable and unfavorable outcomes. Report SLR, adverse expansion and tails separately from archived economic correspondence. Examine support and opportunity attrition before discussing a strategy rule. If a coherent mechanism survives, hand off its explicit causal event and invalidation, evidence and open questions for separate verification. A pattern-specific Track A design would require a later authorization and independent evidence. Otherwise record no mechanism and stop.
+
+### Reuse and duplication risks
+
+- [MR004](../MR004-price-action-pattern-discovery/report.md) and [MR006](../MR006-opportunity-formation/report.md) already addressed broad pullback tags and entry-time path or confirmation context. Reuse the exact MR006 tag authenticated by [MR040](../MR040-archived-opportunity-pattern-prioritization/specification.md). MR043's proposed increment is following the same tagged setup to one observable rejection or completion event and measuring the opportunities lost before it appears.
+- [MR013](../MR013-opening-range-breakout/market-findings.md) and [MR014](../MR014-opening-range-market-states/report.md) already studied opening-range failure, retest and continuation. Their range-boundary events and support limitations remain distinct from a proposed price reference inside the tagged counter-move. Check for exact overlap before approving an event rule.
+- [MR023](../MR023-price-movement-development/report.md) found weak incremental support for completed movement and episode development after tighter controls. [MR042](../MR042-ccs-stabilization-opportunity-anatomy/closure.md) also showed why a last-bar correspondence and compelling examples alone do not establish a mechanism. Use a narrow causal transition and a support-first check.
+- The deferred **Pullback and Recovery versus Direct Arrival** proposal asks whether two different paths reaching comparable current states carry different risk. This plan follows existing Pullback-tagged setups through one later state transition and accounts for recognition delay. The comparable-arrival proposal remains deferred. MR040's Stage A and B results and MR039 confirmation remain unchanged.
+
+### Decisions for human review
+
+- Approve the proposed decline → rebound → rejection context as the first CCS question and the mirrored upward context as descriptive.
+- Approve a detailed design that freezes the exact observable completion and invalidation events, acceptable comparability and causal support, and acceptable retention of archived opportunity windows. Require a stop if the proposed rule merely duplicates an inherited retest, Trend Continuation tag or prior design.
+- Approve market risk first, with archived economic correspondence secondary, before authorizing implementation or any outcome access.
+
+Planning only. The plan adds no indicators or optimized parameters. MR043 has not been implemented or executed.

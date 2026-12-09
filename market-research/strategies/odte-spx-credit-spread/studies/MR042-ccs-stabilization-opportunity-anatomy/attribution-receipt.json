@@ -1,0 +1,52 @@
+{
+  "attribution_runner_sha256": "99d026c5114c5457bdee08ca6cd6ca8e3e936a88aab1b770c377b08c2ec98c89",
+  "causal_freeze_sha256": "d0021eee6b3bc0740ca55272e92817140d1f1d3add99da856bb3bbff3c68960c",
+  "causal_payload_sha256": "50d23734c6d8c05879a5db2b0d70fd6a47d285146ebddace5caf25fb5c624d52",
+  "discarded_runs": [
+    {
+      "reason": "Missing and string category keys failed JSON serialization",
+      "run_id": "20261208T162331Z-696c7ebd5e"
+    },
+    {
+      "reason": "Missing and string category keys failed JSON serialization",
+      "run_id": "20261208T162331Z-f3749f4192"
+    }
+  ],
+  "external_root": "C:\\Workspaces\\sharedData\\ODTE-SPX\\market-research\\MR042-ccs-stabilization-opportunity-anatomy\\runs",
+  "independent_join_and_coverage_audit": {
+    "distinct_coverage_populations": 4,
+    "joined_anchors": 534,
+    "joint_groups": {
+      "A": 109,
+      "B": 71,
+      "C": 13,
+      "D": 149
+    },
+    "verified_case_keys": 28
+  },
+  "mechanism_recommendation": "NONE",
+  "outputs_sha256": {
+    "archive-source-reconciliation.json": "76c4b491067cc9d123b9c31ff422673034246429d245ab161d9989ff23b7a850",
+    "descriptive-tables.json": "e2de6f80de0f5d1617d5f6403961f80894e91062b7e330a0328627bb4823f0ad",
+    "join-and-coverage-audit.json": "b4301a6fe3890d04f0c4dd59e2ef3ab91317483a2fd4c5d3e0416b30b62e453b",
+    "onset-outcomes.jsonl.gz": "3778a772f5de4e742137e95c07de54a4078c9e87e010ea6fa577d902675835ab",
+    "opportunity-timing.json": "575da204e5bf0d2822f9417d6f75ae227a1e192b9298ab8536ff42227223e8f0",
+    "path-anatomy.json": "a0f73d70518baa170feacd4c5fd789a0b82631b841fe8238685a5c8d2d245413",
+    "representative-cases.html": "bc8c5758931d9d210124bdbe9a6e677891f30d26e3a6d3c3b25219c532cbd1d9",
+    "representative-cases.json": "74939ee444003ae0f8ada778369d37b521349bcd2770f3c57afa587f2f76a59f",
+    "supplemental-descriptions.json": "c49349aca99505e0c6aed59fdaa5212e834c538f4a8e5a36c424adbc60c5ec89"
+  },
+  "runs": [
+    {
+      "manifest_sha256": "2fc499636451850cc1548a4d8fcea926cf08c36d9ca7bc97c98feae9e91cf569",
+      "run_id": "20261208T162456Z-fcdf415d21"
+    },
+    {
+      "manifest_sha256": "1f2ef20c8d2846d270da885a2865cc3cf0884045e5e8bbd00990e7cda9402bd5",
+      "run_id": "20261208T162456Z-01537b1446"
+    }
+  ],
+  "specification_sha256": "71e4617fdeed25201a9eb11d2f2f4f1b671900292f59bf4701a3b88dbb206c51",
+  "stage": "historical_opportunity_anatomy",
+  "status": "verified"
+}

@@ -1,5 +1,9 @@
 # Research plan
 
+## Current allocation
+
+The owner paused broad pattern-specific development after MR040 through MR043. Prioritize separately authorized questions tied to a specific Track A development or diagnosis need. The research owner reviewed and accepted the handoff. Track B remains independent and on standby pending explicit authorization for a targeted request. The study history and verdicts below retain their original scopes. [Track B research handoff](findings/track-b-research-handoff.md).
+
 ## Phase 1 — Retrospective trading opportunity discovery
 
 [MR001](studies/MR001-opportunity-discovery/README.md) replaces the earlier daily-analysis direction. Scan both put and call credit spreads at supported historical entry times. Use the existing calculator and contemporaneous valuation inputs. Preserve the full candidate universe and characterize when favorable or unfavorable windows occurred. Full-session hindsight applies to outcome evaluation and descriptive selection.

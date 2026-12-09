@@ -1,0 +1,60 @@
+{
+  "causal_freeze_sha256": "e74512bf49ade9470800ca1f517bcc70d3ebae70bd442205d8da84d3bede07b8",
+  "causal_payload_sha256": "c8952ab73f4f44f91f9bfa5a2b625a23fedba95cda6eaf004aa07e6be924eb64",
+  "external_root": "C:\\Workspaces\\sharedData\\ODTE-SPX\\market-research\\MR043-ccs-pullback-development\\runs",
+  "independent_audit": {
+    "independent_bootstrap_draws": 2000,
+    "independent_gates": {
+      "120_p95": false,
+      "60_p95": false,
+      "interval_above_zero": false,
+      "outcome_support": true,
+      "positive_periods": false,
+      "slr_practical": false,
+      "strict_above_30_pp": false,
+      "ten_favorable_dates": true
+    },
+    "setups": 329,
+    "supported_dates": 41,
+    "supported_representatives": 53,
+    "unique_archive_endpoints": 430
+  },
+  "mechanism_recommendation": "NONE",
+  "outputs_sha256": {
+    "archive-source-reconciliation.json": "76c4b491067cc9d123b9c31ff422673034246429d245ab161d9989ff23b7a850",
+    "endpoint-outcomes.jsonl.gz": "30486ad60a0624ab0d5c025ca4298388970af221228d76b3d6d02872493387e5",
+    "evaluation.json": "1a44f2b1602a9396a08c7a2039951c0dfb1dc4b1b9eec06cb50044e977bbeb8c",
+    "independent-audit.json": "024ffa6fafc51e89edb45c3c91e8dddec6a904f7005d847ec9d69de4c42dfaf6",
+    "setup-opportunity-attribution.jsonl.gz": "f4b3bf032a0b26e1904ed42a777bd48342d055467b2d2974f7a3ece1ce18d4ae",
+    "timing-and-counterexamples.json": "752a6b515e954735cc7e8aafb3c7f8329d737b50d549d90b71d8537f61d1ca27"
+  },
+  "progression": {
+    "favorable_confirmation_dates": 12,
+    "gates": {
+      "120_p95": false,
+      "60_p95": false,
+      "interval_above_zero": false,
+      "outcome_support": true,
+      "positive_periods": false,
+      "slr_practical": false,
+      "strict_above_30_pp": false,
+      "ten_favorable_dates": true
+    },
+    "status": "do_not_advance"
+  },
+  "runner_sha256": "86ad536c796a0c2132d0866bcdd9faf416e89051728a0e24f9b541253c951fc1",
+  "runs": [
+    {
+      "manifest_sha256": "d2a8704a0ea2bb6fdc20abcb34c98995ac1c0ec5286f1add62be6d9b9c87846a",
+      "run_id": "20261208T182814Z-6a5d22ce0e"
+    },
+    {
+      "manifest_sha256": "d4cb6bf342633142bcf432a896f65460326f8231a42e161b152752e5d95d92fd",
+      "run_id": "20261208T182817Z-6c409ffe70"
+    }
+  ],
+  "specification_sha256": "86681c050a2c83105323e43caedcc917c23a8b82768bf8e54a399027abf358a0",
+  "stage": "historical_outcome_evaluation",
+  "status": "verified",
+  "technical_correction": "Independent audit final mean used inherited date aggregation instead of NumPy mean. Initial verification stopped before publication."
+}

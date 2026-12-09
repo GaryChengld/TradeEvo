@@ -1,0 +1,41 @@
+{
+    "study":  "MR040",
+    "stage":  "historical_causal_freeze",
+    "status":  "verified",
+    "authorized_on":  "2026-12-08",
+    "base":  "ce3e6421f224f98d386af94dc0a7f31d849b851f",
+    "specification_sha256":  "a4d99350aa27e7f68eea3fe53f2782202bb21a7f0eed0b2bed40d2c9aa5ebdfe",
+    "external_root":  "C:\\Workspaces\\sharedData\\ODTE-SPX\\market-research\\MR040-archived-opportunity-pattern-prioritization\\runs",
+    "runs":  [
+                 {
+                     "run_id":  "20261208T055910Z-3b2f702358",
+                     "manifest_sha256":  "04fcc782aceea4cbd41864cb6edda98b6d7d03942c913b0ba4d8a8e070b9ad80"
+                 },
+                 {
+                     "run_id":  "20261208T055933Z-4a99471d3f",
+                     "manifest_sha256":  "05cbe40513474ab0d589fd19fb30f1d32e867d2891f475a87388491c99cc7cb9"
+                 }
+             ],
+    "outputs_sha256":  {
+                           "causal-matches.jsonl.gz":  "80fd800b60e199fbec067eaf4a0d650fcc18b031b559fee1aed78c3089148f90",
+                           "causal-patterns.jsonl.gz":  "7bfed8288c2389702d36ebb3737d8a8dc38ea36cf0489c6b188c2cdc66bda04b",
+                           "causal-summary.json":  "942954f802b5caa08d64d02b7d2bf931475344c4f55bfbc20e079d4fe3728cc2",
+                           "source-reconciliation.json":  "65a0b9e993fe4617a2fdc0580a41cbe0c38b7b76d279e00b03057a2ec059127b",
+                           "structural-episodes.jsonl.gz":  "373a150abe662a184120bcf10fcdb952a6e30f5042f4073901ca1248f7745772",
+                           "unmatched-reasons.jsonl.gz":  "f9eeea9d46e15b9617f6dab82560a5f57eb013d427b58c0a1cab7c812c6efa68"
+                       },
+    "opportunity_files_opened":  [
+
+                                 ],
+    "economic_files_opened":  [
+
+                              ],
+    "future_risk_files_opened":  [
+
+                                 ],
+    "scheduled_dates":  148,
+    "scheduled_morning_marks":  3552,
+    "direction_specific_marks":  7104,
+    "complete_opening_dates":  71,
+    "incomplete_opening_dates":  77
+}

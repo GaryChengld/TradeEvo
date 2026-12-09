@@ -303,3 +303,104 @@ Append meaningful research and development activity chronologically. Include dat
 - Reconstructed frozen C02 market-only parity on previously exposed dates. Independent runs matched all parity, support, exposure and planning hashes.
 - Audited Track A and Track B metadata. The seven documented sealed files stay inaccessible and there are zero verified eligible untouched dates.
 - Proposed a fixed 720-session calendar with locked C02 methods and pre-enrollment custody verification. No date was assigned and no independent confirmation took place. [Report](studies/MR039-call-location-confirmation-readiness/report.md)
+
+## 2026-12-08 — MR040 implementation and synthetic verification
+
+- Recorded approved Revision 1 in the worktree before implementation.
+- Implemented separate causal, archive identity and retrospective reporting interfaces. Reproduced the complete synthetic run. The 388-test Track B suite passed.
+- Historical classification and outcome attachment remain pending separate authorization. [Verification](studies/MR040-archived-opportunity-pattern-prioritization/verification.md)
+
+## 2026-12-08 — MR040 historical causal freeze
+
+- Reconciled the 148 opened historical dates and verified causal source parity; classified the four approved patterns and froze outcome-blind matches.
+- Two independent processes reproduced all six causal artifacts. Failed Breakout has five compatible pairs across five dates per direction, below the matching support floors. [Causal report](studies/MR040-archived-opportunity-pattern-prioritization/causal-report.md)
+- Opportunity and outcome attachment remain separately authorized stages.
+
+## 2026-12-08 — MR040 final opportunity attribution
+
+- Attached the authorized PCV2 and MR028 archives to the authenticated causal freeze without reclassification or rematching.
+- Reproduced all four attribution artifacts. Four pairs passed Stage A. CCS Stabilization ranked first on observed coverage. Incomplete recognition history could erase the lead, so MR040 recommended no pair.
+- Preserved the prior verdicts and MR039 boundary. [Final report](studies/MR040-archived-opportunity-pattern-prioritization/report.md)
+
+## 2026-12-08 — MR040 closure preparation and MR041 draft
+
+- Recorded acceptance of MR040 results and preserved its official recommendation NONE, exact ranking and unresolved bounds. [Closure preparation](studies/MR040-archived-opportunity-pattern-prioritization/closure-preparation.md)
+- Recorded the research owner's separate allocation to CCS Stabilization, with CCS Pullback next. Prepared one proposed market-only onset contrast. [MR041 design draft](studies/MR041-ccs-stabilization-development/design.md)
+
+## 2026-12-08 — MR040 closure documentation and MR041 Revision 1
+
+- Finalized MR040 closure documentation and rechecked the approved specification and freeze receipt hashes. Retained the separately recorded human research allocation. [Closure record](studies/MR040-archived-opportunity-pattern-prioritization/closure-preparation.md)
+- Specified MR041 causal onset, exact matching, support checks and signed SLR inference for final approval. [Revision 1 design](studies/MR041-ccs-stabilization-development/design-revision-1.md)
+
+## 2026-12-08 — MR040 closure acceptance and MR041 synthetic implementation
+
+- Recorded the user's acceptance of MR040 closing documentation. Recommendation NONE, the frozen records and the independent planning allocation carry forward.
+- Froze MR041 Revision 1 before implementation, then verified the causal and risk components on synthetic data. Two fresh processes reproduced both outputs. [Verification](studies/MR041-ccs-stabilization-development/verification.md)
+
+## 2026-12-08 — MR041 historical causal verification
+
+- Reconciled all 3,552 morning Stabilization tags, verified inherited causal sources and independently reproduced eight artifacts.
+- Froze one compatible pair on one date and stopped below both approved support floors without opening outcomes. [Causal report](studies/MR041-ccs-stabilization-development/causal-report.md)
+
+## 2026-12-08 — MR041 closure and MR042 research planning
+
+- Recorded the owner-accepted MR041 closure with insufficient comparable support. The frozen ledgers and untested hypothesis are preserved. [Closure](studies/MR041-ccs-stabilization-development/closure.md)
+- Drafted MR042 as a descriptive fresh-onset anatomy study for human review. Reviewed study documents and causal receipts only. [Revision 0 plan](studies/MR042-ccs-stabilization-opportunity-anatomy/research-plan.md)
+
+## 2026-12-08 — MR042 Design Revision 0
+
+- Recorded acceptance of MR041 closure and in-principle approval of the MR042 plan. Prepared the onset anatomy design for review using documentary sources only. [Design Revision 0](studies/MR042-ccs-stabilization-opportunity-anatomy/design.md)
+
+## 2026-12-08 ? MR042 synthetic verification
+
+- Froze approved Revision 0 before implementation. All 412 Track B tests passed, including 12 MR042 tests. Two fresh processes reproduced causal, retrospective and chart artifacts. [Verification](studies/MR042-ccs-stabilization-opportunity-anatomy/verification.md)
+- Kept historical data and outcomes closed. Historical execution awaits separate authorization.
+
+## 2026-12-08 ? MR042 historical causal freeze
+
+- Reconciled authorized market sources and frozen MR040/MR041 records. Verified all 534 fresh onsets. The 30-minute and observed-session views were complete and 402 trailing 60-minute paths were complete.
+- Reproduced ten artifacts in two independent processes and froze the case rules. No outcome files were opened and no cases were selected. [Causal report](studies/MR042-ccs-stabilization-opportunity-anatomy/causal-report.md)
+
+## 2026-12-08 ? MR042 opportunity anatomy complete
+
+- Attached original archived PCV2 and MR028 outcomes to the accepted causal freeze. Reconciled all 534 onsets and 342 joint-known records. Independent processes reproduced all nine attribution artifacts.
+- Retained 28 deterministic visual cases, the full-cohort summaries and contrary evidence. Recommended no mechanism and stopped for human review. [MR042 report](studies/MR042-ccs-stabilization-opportunity-anatomy/report.md)
+
+## 2026-12-08 ? MR042 closure and MR043 research planning
+
+- Recorded owner acceptance of MR042 closure, recommendation NONE and deferral of CCS Stabilization development. Verified the preserved specification and both receipt hashes. [MR042 closure](studies/MR042-ccs-stabilization-opportunity-anatomy/closure.md)
+- Drafted one CCS Pullback development question after reviewing prior documents and tag definitions. Outcome archives stayed closed. [MR043 Research Plan Revision 0](studies/MR043-ccs-pullback-development/research-plan.md)
+
+## 2026-12-08 - MR043 Research Design Revision 0
+
+- Recorded acceptance of MR042 closure and in-principle MR043 plan approval. Drafted a single Pullback confirmation and invalidation sequence using prior documents only. [MR043 Research Design Revision 0](studies/MR043-ccs-pullback-development/design.md)
+
+## 2026-12-08 - MR043 synthetic verification
+
+- Froze the approved MR043 specification and implemented the completed-bar lifecycle, representative freeze, archive accounting and progression gates. All 428 Track B tests passed and independent synthetic hashes matched. [MR043 synthetic verification](studies/MR043-ccs-pullback-development/verification.md)
+- Historical causal and outcome archives remained closed.
+
+## 2026-12-08 - MR043 historical causal freeze
+
+- Reconciled 329 Pullback episodes on 121 dates and all 312 eligible setup lifecycles. Verified 53 distinct bearish confirmation marks on 41 dates. Two independent processes reproduced nine artifacts. [MR043 causal report](studies/MR043-ccs-pullback-development/causal-report.md)
+- Froze the earliest setup per confirmation mark. Opportunity, market-risk and economic archives stayed closed.
+
+## 2026-12-08 - MR043 outcome evaluation complete
+
+- Reconciled all 53 common-supported frozen pairs on 41 dates. SLR declined 24.80 pp, every period declined and all three tail gates failed. No mechanism advanced.
+- Independently reproduced six retrospective artifacts and stopped for human review. [MR043 report](studies/MR043-ccs-pullback-development/report.md)
+
+## 2026-12-08 - MR043 closure and existing onset review
+
+- Recorded accepted closure and mechanism recommendation NONE. Rechecked the causal and attribution receipt hashes and the published retrospective artifact hashes.
+- Reviewed the existing summary for all 156 bearish onsets, keeping later lifecycle groups separate. Recommended deferral of CCS Pullback and identified unpublished date and period breakdowns. No historical calculations were run. [MR043 closure and onset review](studies/MR043-ccs-pullback-development/closure.md)
+
+## 2026-12-08 - Pattern initiative paused and research handoff prepared
+
+- Recorded the owner-approved deferral of PCS Pullback and CCS Trend Continuation, preserved the original verdicts and documented the new research allocation. [Track B research handoff](findings/track-b-research-handoff.md)
+- Consolidated existing reports without new historical analysis or publication.
+
+## 2026-12-08 - Research handoff accepted and Track B on standby
+
+- Recorded the owner's acceptance. The MR040 initiative remains paused. Track B is on standby for an explicitly authorized targeted research request from Track A development or diagnosis. [Track B research handoff](findings/track-b-research-handoff.md)
+- Preserved all research verdicts, artifacts, reproduction records and data boundaries. No new study or historical work began.

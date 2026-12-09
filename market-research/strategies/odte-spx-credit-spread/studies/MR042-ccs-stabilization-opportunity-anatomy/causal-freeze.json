@@ -1,0 +1,52 @@
+{
+  "base": "ce3e6421f224f98d386af94dc0a7f31d849b851f",
+  "causal_payload_sha256": "50d23734c6d8c05879a5db2b0d70fd6a47d285146ebddace5caf25fb5c624d52",
+  "discarded_runs": [
+    {
+      "reason": "Dataclass tape serialization failed before manifest publication",
+      "run_id": "20261208T155042Z-781c0dcf66"
+    }
+  ],
+  "external_root": "C:\\Workspaces\\sharedData\\ODTE-SPX\\market-research\\MR042-ccs-stabilization-opportunity-anatomy\\runs",
+  "implementation_sha256": {
+    "src/opportunities/stabilization_anatomy_causal.py": "27e5f9cd2650d2a1feca53b1e4de9976594063a3fba48a64ff5e075e2f499166",
+    "src/opportunities/stabilization_anatomy_historical.py": "ee5215c237f26eabdd0c6fd9792e554d05dc61f6fdc3838ff71ef3620df568d2",
+    "src/opportunities/stabilization_anatomy_outcomes.py": "4b2c9c0d5c2743430ab2addecaea08810f054fa9143099da5d10564ebfb9ec69",
+    "src/opportunities/stabilization_anatomy_report.py": "f38fb764fdbdc8eed73f22fbc0c2960194a5fde2b27200b65e0d8c28c3f09f98",
+    "src/opportunities/stabilization_anatomy_sources.py": "b3d7df24d7ad1f76e1d1e1c91e5c7693daf6913cd3f560f22452c28445b30955",
+    "src/opportunities/stabilization_anatomy_timing.py": "57c55eac2b1b4db1a8cfe4eef22379cbbfe880b6ee0635dd53ffa20b32fff0ee",
+    "src/opportunities/stabilization_development_causal.py": "d11dc03e25806ef6b8df6deafadd94a8d73e2f75811c818ca38d4cf3f99531a2",
+    "tests/test_mr042_stabilization_anatomy.py": "10caf276c50698f4709a32f9f3be6a20d756163b577b5ff769215c57fce4ca66"
+  },
+  "outcome_dependent_cases_selected": 0,
+  "outcome_files_opened": [],
+  "outputs_sha256": {
+    "case-selection-rules.json": "18f3a994b3171804f97da03ee6f7447df09a91dbf834c04d3894548668259a2b",
+    "causal-price-paths.jsonl.gz": "909eeb059cab03566aec03b1445c3a3e71f414704039a8c88c69131fb1a1785d",
+    "causal-recognition.jsonl.gz": "384afef9297707c2fe487178b9ea94c4117ab024cd0247f31e399018ca42b89d",
+    "causal-summary.json": "509bb848e55a847a83ef05ce80127e040dab697fc659fcbca63ed4e34f48f47a",
+    "mr040-episodes.jsonl.gz": "e6737d1038aea08d01f6aab09194e07fa8c6dceffd05f5132b9ef1e5e3f9faff",
+    "mr041-runs.jsonl.gz": "4e9c90470b6ef323d954612b08c31251f20183f9791dcad22caabe07104c9a60",
+    "mr041-schedule.jsonl.gz": "f07381320b81890cdf9bc535d5b70c76118a5947c5e377ec1bdc90d2478c76bd",
+    "path-support.jsonl.gz": "1c7eb5455240e3e32abbb625189b3aa96c3671667ca2ab8c60ad4858d7079637",
+    "polarity-transitions.jsonl.gz": "25560bb6803e1aeb61fe8275b6bb95f2d7061822cd958e4434351a70a23bfc73",
+    "source-reconciliation.json": "7b250d7b423ca7ac1fdd434e68b79d14eba4e221494ec39b0ddca021e18d5a8a"
+  },
+  "parent_freeze_sha256": {
+    "MR040": "49ae8bb27279814b0f33c5d6c8ffb4ee98c612a8fb9ce57ec06d868d5542c312",
+    "MR041": "451b336322fc04b03de6f4918dd599400d998084249bb7185355b453db54933b"
+  },
+  "runs": [
+    {
+      "manifest_sha256": "2b091dc99de9c61f97faab453e68461ab3f61701cd449c3c41ff4994ccf573c4",
+      "run_id": "20261208T155112Z-aa8794981d"
+    },
+    {
+      "manifest_sha256": "34f8f4ef62597c773ed483a5fe3efe8d6abd25fe411d846418d85f6df791cfab",
+      "run_id": "20261208T155112Z-3c005a8d5e"
+    }
+  ],
+  "specification_sha256": "71e4617fdeed25201a9eb11d2f2f4f1b671900292f59bf4701a3b88dbb206c51",
+  "stage": "historical_causal_freeze",
+  "status": "verified"
+}

@@ -1,0 +1,42 @@
+{
+  "MR040_receipt_sha256": "49ae8bb27279814b0f33c5d6c8ffb4ee98c612a8fb9ce57ec06d868d5542c312",
+  "base": "ce3e6421f224f98d386af94dc0a7f31d849b851f",
+  "causal_payload_sha256": "c8952ab73f4f44f91f9bfa5a2b625a23fedba95cda6eaf004aa07e6be924eb64",
+  "causal_support": {
+    "confirmation_marks": 53,
+    "dates": 41,
+    "passes": true
+  },
+  "external_root": "C:\\Workspaces\\sharedData\\ODTE-SPX\\market-research\\MR043-ccs-pullback-development\\runs",
+  "implementation_sha256": {
+    "src/opportunities/pullback_development_causal.py": "b065cebf0c7d0dda2992646d617d903b051b0629a31fda72f6aa05d34f8b14dc",
+    "src/opportunities/pullback_development_historical.py": "ac6bf899c091050aad97d1803f0c79027088fe3b77d36f0ce01f7ed2020e5835",
+    "src/opportunities/pullback_development_outcomes.py": "4a4f5a7881b3c97a0ba4450a06c4f2527d743dedecb0feb3b8a146bfa428664c",
+    "tests/test_mr043_pullback_development.py": "d84710d2c0be00ea2b10de356378b76cd9331cdc5cbd07d2627bb643c83afb1c"
+  },
+  "outcome_files_opened": [],
+  "outputs_sha256": {
+    "causal-calendar.json": "3430d3d67434f6c81cdebcbdea751a9b1c44196b398d958a99e4ab45551415b5",
+    "causal-summary.json": "96ff5fa06cfd751885f5105cf7fb22bcff1cbca9a167a7e54c7ab2ec86d0a68c",
+    "confirmation-inventory.jsonl.gz": "1b1e8dc6500d3a114e243192cc933bbfe5473f463caa3d97098c994f853cd395",
+    "representative-rule.json": "37df0a9a11cce7ed01c75139075da47a5a04be6aa4a5e92fef1fd00c84cf11fb",
+    "representatives.jsonl.gz": "3c1fe250626f340df38cca5d6cb55ded5060a5660df70fbe2d02068970793451",
+    "setup-lifecycle.jsonl.gz": "698f2ad80c0372c134c77defa12b3b248ffc91b69e576ad61f5eb351b41884b9",
+    "setup-support.jsonl.gz": "26741955e836ec31ff5ce8b37979f7cf60c5a58ab915cd28833568f6de0724c4",
+    "source-reconciliation.json": "1e9aa77802bb0b9a2f12093dfab0dacf4740fe05a4c76982aa8b7d1ec5f1a711",
+    "supported-marks.jsonl.gz": "583c3392c7128151b51f77717edd4e42f64974817cffabd3abe6b9fe62be66c1"
+  },
+  "runs": [
+    {
+      "manifest_sha256": "9248cf24bce2e557856258361f9f9a1c1739e2b8e736cb21f2e9967dc2953f29",
+      "run_id": "20261208T180959Z-a1257b04f7"
+    },
+    {
+      "manifest_sha256": "c464816bb7e58096178355108f5680b88a95041df326ac709c40a41d9f0440e1",
+      "run_id": "20261208T181023Z-8037c65b8f"
+    }
+  ],
+  "specification_sha256": "86681c050a2c83105323e43caedcc917c23a8b82768bf8e54a399027abf358a0",
+  "stage": "historical_causal_freeze",
+  "status": "verified"
+}

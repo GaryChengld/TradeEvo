@@ -1,0 +1,40 @@
+{
+  "stage": "historical_causal_freeze",
+  "status": "verified",
+  "base": "ce3e6421f224f98d386af94dc0a7f31d849b851f",
+  "specification_sha256": "0ba63806cf61745463fe357240fe03d2ce739a5c882aeccb3fece4f81d5373e3",
+  "runner_sha256": "4932692868aeeceff641261c0d0d1d22833ebce17807c113104aafca7e02eab1",
+  "external_root": "C:\\Workspaces\\sharedData\\ODTE-SPX\\market-research\\MR041-ccs-stabilization-development\\runs",
+  "runs": [
+    {
+      "run_id": "20261208T130539Z-f130832407",
+      "manifest_sha256": "1d2a14c453ff90c3722d457150d86ec3d9fcf0e2357ec8edbdf3ff903ea81174"
+    },
+    {
+      "run_id": "20261208T130539Z-840f555447",
+      "manifest_sha256": "e87e589b5f4a2cac4100f92dde8233e8633ebd88bd119bd5270cc27645edcdaf"
+    }
+  ],
+  "outputs_sha256": {
+    "causal-stabilization.jsonl.gz": "f9750a07bff4bf6863fb15e5bd90c9e9a38b7b5e9acea117b3a1dc86f01ece59",
+    "causal-summary.json": "2c3f3008bb7d081d4932f56ee32e5d913a50ae16966a7d0a5dce4d6733c675b2",
+    "episodes-and-censoring.jsonl.gz": "306d99773f66ced0cdeac30ff9a1ab312775285662fdbf389d9ef2bb333cd8fb",
+    "fresh-onsets.jsonl.gz": "4b54e93e1d44626cef592a0381d910dc3572a9cccd16746d71593b47aa099c24",
+    "outcome-blind-pairs.jsonl.gz": "9ce9f5365669f904e008de6759ea1ff8936330f36706a1e0b234b1c4a2b54d02",
+    "polarity-transitions.jsonl.gz": "df06b4a960fb70bd0557a298a1f58f6524299f19a3fa0b5ece8ee51582a7e372",
+    "reference-support-audit.jsonl.gz": "6acce05bb7a2711b18e9170aa944387a932576f43fd8e4551640866c19a37643",
+    "source-reconciliation.json": "f226cef3cf49d959c9cfed1396e068404d5217681f6de0653bff645f82e7db79"
+  },
+  "causal_support": {
+    "dates": 1,
+    "maximum_reference_use": 1,
+    "pairs": 1,
+    "reference_reuse": 0,
+    "sufficient": false,
+    "unique_references": 1
+  },
+  "disposition": "insufficient_comparable_support",
+  "scheduled_dates": 148,
+  "scheduled_observations": 3552,
+  "outcome_files_opened": []
+}

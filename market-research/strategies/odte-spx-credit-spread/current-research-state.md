@@ -33,7 +33,9 @@
 | What did MR037 establish? | The D01 pilot reconciled its validated reference records. Full historical parity passed. Checkpoint capability is evaluated separately. Existing historical outcomes and strategy verdicts are unchanged. [Report](studies/MR037-historical-valuation-archive/report.md) |
 | What did MR038 establish? | The operational D04 fallback reduced realized downside but gave up more positive payoff in both scenarios. Support was insufficient for progression. D01 is unchanged. [Report](studies/MR038-profit-protection/report.md) |
 | What did MR039 establish? | Exact MR028 Call Location parity. Zero verified eligible untouched dates. A fixed 720-session proposed confirmation protocol is waiting for untouched data and prospective custody authorization. [Report](studies/MR039-call-location-confirmation-readiness/report.md) |
-| What is authorized next? | Await separate authorization for any cohort registration or use. MR028 C02 stays frozen. Location + Momentum and Pricing and Stop Sensitivity are closed. |
+| What is the MR040 state? | [Archived Opportunity Pattern Prioritization](studies/MR040-archived-opportunity-pattern-prioritization/README.md) completed verified opportunity attribution. Four pairs passed Stage A. CCS Stabilization ranked first on observed coverage, but unresolved recognition could erase its lead. MR040 recommends no pair. |
+| What is the next research planning priority? | The research owner reviewed and accepted the handoff. Track B is on standby for targeted requests arising from Track A development or diagnosis. The initiative started under MR040 remains paused. [Track B research handoff](findings/track-b-research-handoff.md) |
+| What is authorized next? | Wait for an explicitly authorized, targeted research request. MR044 and all other new studies are inactive. Existing data restrictions and MR039 confirmation independence remain in force. |
 | What restrictions apply? | Preserve frozen candidates, Track A, raw data, production collector and pricing, historical runs, the sealed holdout and all prior verdicts. |
 
 See the [research index](research-index.md) and [strategy instructions](AGENTS.md).

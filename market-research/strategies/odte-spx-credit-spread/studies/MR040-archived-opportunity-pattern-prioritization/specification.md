@@ -1,0 +1,36 @@
+# MR040 Archived Opportunity Pattern Prioritization
+## Approved specification, Revision 1
+
+Approved by the requesting research owner on 2026-12-08 in conversation. Approved base ce3e6421f224f98d386af94dc0a7f31d849b851f on track-b/initialize-market-research. This record consolidates approved Revisions 0 and 1 before implementation. Authorization covers design freeze, implementation and synthetic verification. Historical data access, historical execution and Git publication require separate authorization. The repository's Research Governance and Research Workflow require a traceable accepted design before execution and separate approvals for each stage.
+
+## Purpose and population
+
+Exploratory selection of at most one pattern-direction pair for further research. Preserve the 148 previously exposed morning sessions, 3,552 observations, 7,104 side-clock keys, 5,195 exact PCV2 positions, original scenarios and resolutions. Use the inherited 10:00 inclusive to noon exclusive schedule and six segments. Keep PCS and CCS separate. No option repricing, strategy validation, admission simulation or new parameters.
+
+Count separate archived populations. PCV2 favorable windows are 433 PCS and 515 CCS. PCV2 stable robust zones are 86 PCS and 48 CCS. MR028 SLR windows are 421 PCS and 470 CCS. Their stable subset is 199 PCS and 192 CCS. Use original IDs and exact member keys. Join PCV2 construction, opportunities and payoffs by date, available-at, side and exact position ID. Join MR028 outcomes by date, available-at and side independent of construction. Preserve horizon support and partial-known SLR failures. Do not rebuild opportunity labels from payoffs. Never open protected data or the MR039 cohort.
+
+## Causal definitions
+
+Reuse MR006 pullback, extension_stabilizes and pause_continuation tags. Pullback uses an absolute prior 25-minute move of at least 10 bp ending five minutes earlier and an opposing latest move of at least 5 bp. Stabilization uses the same prior move and an absolute latest move below 5 bp. Trend Continuation uses an absolute prior 20-minute move of at least 10 bp ending ten minutes earlier, a pause below 5 bp and a latest move of at least 5 bp in the original direction. Reuse original completed-close and normalization rules. Use the authenticated MR013 causal feature tape and H02 as the source of Failed Breakout. Require the first inside close following an uninterrupted, known-origin outside episode of the full Opening Range. Boundary equality is inside. Retain the inherited H02 same-boundary, same-age continuation comparison.
+
+Classify before outcome access. Carry independent true, false and unknown tags per family. OTHER means all known false. Retain prior direction and observed event polarity, including flat and unknown, by side. For Failed Breakout record the original breakout side and return move. Polarity subgroups remain descriptive. Component event clocks and whole-pattern available-at remain separate. No backdating. Structural episodes are consecutive true marks of the same family and polarity. False, unknown, gap, new polarity and session boundary interrupt the episode. Preserve censored observations.
+
+## Timing and denominators
+
+Associate by exact member overlap. Supplement with same-date lead and lag recognition within 15 minutes of the archived bounds, clipped to the scheduled morning. Count before onset, at onset, during and after expiration. Report elapsed time, remaining qualifying marks and onset coverage separately. Prior recognition counts at onset when still true at onset. Lead-only and lag-only recognition have zero coverage credit. A gap or boundary can censor timing. Count a window and date once per family, side and population, including overlapping family memberships without summing them as unique.
+
+Report observations, episodes, original windows and distinct dates. For opportunity rates, divide covered marks by all pattern-true marks with assessable membership, including known unfavorable marks. For episode rates, absence requires assessable membership throughout. Preserve infeasible construction, unresolved outcomes and unknowns. Relative coverage uses assessable pattern history among archived members. At date grain the denominator is opportunity dates with at least one assessable member. Report partial and wholly unsupported dates, and complete/incomplete Opening Range strata. Use separate quality, market-risk and economic support denominators.
+
+## Match and estimate
+
+For each true mark choose one known false reference on the same date, spread side and clock segment. Apply inclusive gaps of at most 0.10 observed Location and 5 points for each trailing 15/30-minute range. Minimize sum of scaled absolute gaps, then absolute clock gap, earlier reference timestamp and stable identity. Reference reuse is allowed and audited. Failed Breakout additionally requires the original H02 same boundary and age bucket with a known-origin continuing outside episode. Fix pairs before outcomes and retain IDs when outcome support is missing.
+
+Report pooled and equal-date differences and nominal 95% intervals using 2,000 deterministic circular five-session block draws on the full calendar. For any stable robust significance results use one Holm family across eight comparisons. All diagnostics are exploratory. Report archived Baseline and Conservative payoff, loss severity, stops, resolution, MR028 SLR, delayed expansion, four horizon excursions, 60/120-minute p95 and strict 120-minute above 30 points. Retain regime period, opening-history and descriptive polarity support. Overlapping outcomes are candidate observations.
+
+## Stage A and Stage B
+
+Require causal parity, auditable missingness and no backdating. Require 50 assessable pattern-true favorable-label marks on 30 dates and 30 favorable matched pairs on 20 dates. Matched equal-date favorable rate must be at least that of reference. Stable robust matched effects, uncertainty, conflicting evidence and the 10-date overlap reference are diagnostics. Material concerns must be reported. Require 30 jointly resolved pairs on 20 dates separately in each scenario. A relative decline of 10 dollars or more per resolved candidate fails that scenario. Absolute profitability is outside this screen. Require 30 jointly four-horizon pairs on 20 dates. Tail deterioration of at least 5 points at either p95 or 5 pp in the strict above-30 rate fails. Missing required support is insufficient. Preserve all eight candidate rows.
+
+Rank eligible pairs lexicographically by exact distinct favorable dates, stable robust dates, favorable windows and stable robust zones. Keep SLR and stable SLR separate. Recommend none if no eligible candidate or an unresolved tie or support issue prevents selection. Recognition outside a window has no ranking credit.
+
+Produce causal and episode records, verified source membership, separate population tables, recognition and denominator ledgers, matched diagnostics, all dispositions and ranking. Verify synthetic causality, identity, missingness, determinism and inherited semantics before any separate historical run. Pullback versus Direct Arrival remains deferred. Preserve all prior verdicts and MR039 independence.
