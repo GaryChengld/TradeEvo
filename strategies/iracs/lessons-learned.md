@@ -1,0 +1,33 @@
+# IRACS lessons learned
+
+Only lessons tied to evidence. `[Enn]` refers to the
+[IR001 evidence register](research/IR001-data-readiness/evidence-register.md).
+
+- **A lookback's anchor rule decides what exists at 10:00.** Requiring the anchor slot makes every 30-minute feature
+  absent at 10:00; using only the bars inside the window makes it exist on the 71 complete-opening days. Fix the rule
+  before defining features. (IR001, [E13], [E14])
+- **A field name is not its meaning.** `v` and `vwap` on SPX candles carry SPY volume. (IR001, [E04])
+- **A time label is not a receipt time.** One label covers several symbols and no arrival time is stored, so causal
+  claims about VIX, ADD and TICK are assumptions. (IR001, [E05], [E06])
+- **Two readers, two behaviours.** The Java engine and the Track B code differ in fill tolerance, lookback matching,
+  opening handling and calendar. State which one a result used. (IR001, [E11], [E12], [E18])
+- **An archived label set carries its own deadline and clocks.** MR028 matches the excursion definition but stops at
+  15:00 and has no 12:00 decision. Check both before reuse. (IR001, [E24], [E26])
+- **Underlying excursion is not option stop risk.** Earlier work found most modeled stops without a short-strike
+  touch. (Track B MR025, [E32])
+- **A shared feature name proves nothing.** None of the 18 features present in both Java and Python matched exactly.
+  Compare formulas, anchors and missing-data rules. (IR002, [feature inventory](research/IR002-feature-inventory/feature-inventory.md))
+- **One code base can hold two conventions.** Track B has anchored and bars-only lookbacks, and two basis-point
+  denominators. Cite the function, not the project. (IR002, G03, G04)
+- **Check identities before sizing a model.** 15-vs-15 acceleration equals `2 × displacement15m − displacement30m`.
+  (IR002, dependency map)
+- **Read the engine's own warnings before theorizing.** The 146/148 difference was answered by two lines in an
+  existing run result, while two written records disagreed. (IR002, G12, G13)
+- **The same number can name different quantities.** "1.10" was a net-credit target in E023 and PCV2; in IRACS it is
+  the short option's premium. Check what a target is measured on before reusing positions. (IR003, H11)
+- **A normalized risk label carries its pricing model.** ADR's denominator is a model-chosen strike, so the pricer
+  identity belongs in the label's identity. (IR003, report J)
+- **Check the algebra of a stress scenario against the stop rule.** Factors that cut credit and raise debit can
+  trigger a 100% stop with no market move when credits are small. (IR003, H22)
+- **A clamping function hides construction errors.** The spread pricer bounds values to [0, width]; validate the legs
+  before relying on it. (IR003, construction contract)

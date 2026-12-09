@@ -1,0 +1,313 @@
+# IRACS task list
+
+The persistent task register. Updated after every material decision. Last update 2026-12-08.
+
+## Rules
+
+1. Only explicitly authorized tasks may be executed. A planned task is not an authorized task.
+2. The next task never starts automatically.
+3. Dependencies and blockers are recorded; status is updated when work begins and ends.
+4. READY_FOR_REVIEW is not ACCEPTED. Human approval is required before acceptance, closure or progression.
+5. Rejected, deferred and negative findings are preserved.
+6. Objectives and acceptance criteria are not changed silently after results have been seen.
+7. Work is committed and pushed to `main` before it is submitted for review (IRD036).
+
+Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED, REJECTED, DEFERRED, CLOSED.
+
+## Summary
+
+| ID | Task | Phase | Priority | Status | Authorization |
+|---|---|---|---|---|---|
+| IR001 | Existing Data Readiness Audit | 1 | P0 | CLOSED (accepted) | Authorized 2026-12-08 |
+| IR002 | Existing Feature Inventory | 1 | P0 | CLOSED (accepted) | Authorized 2026-12-08 |
+| IR003 | Option Pricing and Spread Construction Audit | 1 | P0 | READY_FOR_REVIEW | Authorized 2026-12-08 |
+| IR004 | Directional Risk Label Architecture | 1 | P0 | PLANNED | Not authorized |
+| IR005 | Risk Estimation Model Design | 2 | P0 | PLANNED | Not authorized |
+| IR006 | ADR and NSLR Specification | 2 | P0 | PLANNED | Not authorized |
+| IR007 | Walk-Forward Research Architecture | 2 | P1 | PLANNED | Not authorized |
+| IR008 | Research Isolation and Reproducibility | 2 | P1 | PLANNED | Not authorized |
+| IR009 | Risk Prediction Validation Protocol | 2 | P0 | PLANNED | Not authorized |
+| IR010 | Risk Prediction Validation | 3 | P0 | PLANNED | **Not authorized**; needs explicit approval |
+| IR011 | Sequential Entry Decision Design | 4 | P0 | PLANNED | Not authorized |
+| IR012 | Complete Strategy Specification | 4 | P0 | PLANNED | Not authorized |
+| IR013 | Strategy Implementation | 5 | Not set | PLANNED | **Not authorized**; needs explicit approval |
+| IR014 | First Exploratory Backtest | 5 | Not set | PLANNED | **Not authorized**; needs explicit approval |
+| IR015 | Strategy Diagnosis and Development Review | 5 | Not set | PLANNED | Not authorized |
+
+## Phase 1: data and technical foundation
+
+### IR001 — Existing Data Readiness Audit
+
+| Field | Value |
+|---|---|
+| Objective | Determine what causal market information is supported by existing data |
+| Dependencies | None |
+| Priority | P0 |
+| Status | CLOSED (IN_PROGRESS, READY_FOR_REVIEW, ACCEPTED and CLOSED on 2026-12-08) |
+| Authorization | Authorized by the owner, 2026-12-08; one exploratory raw file allowed |
+| Expected deliverables | Data dictionary; feature readiness matrix; causality assessment; lookback assessment; data limitations; technical blockers |
+| Actual deliverables | [report](research/IR001-data-readiness/report.md) sections A–L, [evidence register](research/IR001-data-readiness/evidence-register.md), [specification](research/IR001-data-readiness/specification.md). 35 features: 4 READY, 30 CONDITIONAL, 0 UNSUPPORTED, 1 UNKNOWN. Overall CONDITIONAL |
+| Review decision | ACCEPTED by the owner. Data readiness stays CONDITIONAL; acceptance does not validate any feature or convention |
+| Blockers | None. D1–D8 are dispositioned (below); limitations L1–L5 remain |
+| Next action | None |
+
+### IR002 — Existing Feature Inventory
+
+| Field | Value |
+|---|---|
+| Objective | Identify existing reusable market feature implementations and mathematical definitions |
+| Dependencies | IR001 |
+| Priority | P0 |
+| Status | CLOSED (accepted by the owner, 2026-12-08) |
+| Authorization | Authorized by the owner, 2026-12-08 |
+| Expected deliverables | Feature inventory; source-code references; definition compatibility assessment; reuse recommendations |
+| Actual deliverables | [report](research/IR002-feature-inventory/report.md), [inventory](research/IR002-feature-inventory/feature-inventory.md), [proposed dictionary](research/IR002-feature-inventory/proposed-feature-dictionary.md) (not frozen), [dependency map](research/IR002-feature-inventory/feature-dependency-map.md), [evidence register](research/IR002-feature-inventory/evidence-register.md), [specification](research/IR002-feature-inventory/specification.md) |
+| Review decision | ACCEPTED. Dictionary stays PROPOSED — NOT FROZEN; changes since are in [amendment 001](specifications/feature-definitions-amendment-001.md) |
+| Blockers | None |
+| Next action | None |
+
+### IR003 — Option Pricing and Spread Construction Audit
+
+| Field | Value |
+|---|---|
+| Objective | Verify whether the existing option pricing simulator supports the fixed IRACS constraints |
+| Dependencies | IR001, IR002 |
+| Priority | P0 |
+| Status | READY_FOR_REVIEW (2026-12-08) |
+| Authorization | Authorized by the owner, 2026-12-08 |
+| Expected deliverables | Pricer compatibility assessment; target short-leg premium construction rules; strike rounding and tolerance definitions; net credit calculation; valuation limitations |
+| Actual deliverables | [report](research/IR003-pricing-construction/report.md), [pricer inventory](research/IR003-pricing-construction/pricer-inventory.md), [construction contract](research/IR003-pricing-construction/proposed-construction-contract.md) and [valuation contract](research/IR003-pricing-construction/proposed-valuation-contract.md) (not frozen), [archive matrix](research/IR003-pricing-construction/archive-reusability-matrix.md), [evidence register](research/IR003-pricing-construction/evidence-register.md), [specification](research/IR003-pricing-construction/specification.md) |
+| Review decision | Pending |
+| Blockers | None |
+| Next action | Owner reviews; decides P1–P10; decides whether to authorize IR004 |
+
+### IR004 — Directional Risk Label Architecture
+
+| Field | Value |
+|---|---|
+| Objective | Define the architecture for causal market features and future adverse-risk labels |
+| Dependencies | IR001, IR002 |
+| Priority | P0 |
+| Status | PLANNED |
+| Authorization | Not authorized |
+| Expected deliverables | Research data schema; directional adverse excursion definitions; horizon support requirements; existing artifact reuse assessment; causal/future data separation contract. Python-compatible research datasets with a language-independent data contract (O7) |
+| Actual deliverables | None |
+| Review decision | None |
+| Blockers | IR003 not yet accepted; P1–P4; confirmation of IRD032 |
+| Next action | Await authorization |
+
+## Phase 2: risk model design
+
+### IR005 — Risk Estimation Model Design
+
+| Field | Value |
+|---|---|
+| Objective | Design three comparable risk estimation models. **R0:** time of day, VIX level, 15- and 30-minute range. **R1:** R0 plus session location, 15- and 30-minute displacement. **R2:** R1 plus sequential price movement, range evolution, high and low development. Acceleration is an optional derived diagnostic |
+| Dependencies | IR001, IR002, IR004 |
+| Priority | P0 |
+| Status | PLANNED |
+| Authorization | Not authorized |
+| Expected deliverables | Mathematical model specifications; historical estimation methods; minimum sample support; missing-data treatment; complexity assessment. Java feasibility of each method; prefer simple, interpretable, reproducible methods, not chosen for Python convenience (O7) |
+| Actual deliverables | None |
+| Review decision | None |
+| Blockers | Dependencies; D4 and O8 (open); redundant-feature handling (O3) |
+| Next action | Await authorization |
+
+### IR006 — ADR and NSLR Specification
+
+| Field | Value |
+|---|---|
+| Objective | Define normalized directional risk and joint sustained-low-risk probability |
+| Dependencies | IR003, IR004, IR005 |
+| Priority | P0 |
+| Status | PLANNED |
+| Authorization | Not authorized |
+| Expected deliverables | ADR mathematical definitions; NSLR probability definitions; initial risk threshold hypotheses; strike-distance normalization; risk interpretation limitations. Language-independent mathematical rules (O7) |
+| Actual deliverables | None |
+| Review decision | None |
+| Blockers | Dependencies; F3 |
+| Next action | Await authorization |
+
+### IR007 — Walk-Forward Research Architecture
+
+| Field | Value |
+|---|---|
+| Objective | Design chronological risk estimation and evaluation infrastructure |
+| Dependencies | IR004, IR005 |
+| Priority | P1 |
+| Status | PLANNED |
+| Authorization | Not authorized |
+| Expected deliverables | Historical training protocol; evaluation calendar; prior-session-only data access; leakage prevention requirements; reproducibility requirements. Python as the primary research environment (O7) |
+| Actual deliverables | None |
+| Review decision | None |
+| Blockers | Dependencies |
+| Next action | Await authorization |
+
+### IR008 — Research Isolation and Reproducibility
+
+| Field | Value |
+|---|---|
+| Objective | Define independent IRACS implementation, research artifacts and evidence boundaries |
+| Dependencies | IR001, IR002, IR007 |
+| Priority | P1 |
+| Status | PLANNED |
+| Authorization | Not authorized |
+| Expected deliverables | Branch and worktree proposal; artifact storage architecture; source and configuration identity rules; reproduction protocol; protected-data boundaries. Detailed Python research and Java production architecture; model artifact transfer contract (version, feature specification version, training calendar and data identity, configuration, parameters, timestamp, validation status, reproducibility); cross-language parity test requirements (O7) |
+| Actual deliverables | None |
+| Review decision | None |
+| Blockers | Dependencies; L1, L5. The language is decided (IRD031); the detailed architecture is not |
+| Next action | Await authorization |
+
+### IR009 — Risk Prediction Validation Protocol
+
+| Field | Value |
+|---|---|
+| Objective | Define the experiment required to compare R0, R1 and R2 |
+| Dependencies | IR005, IR006, IR007, IR008 |
+| Priority | P0 |
+| Status | PLANNED |
+| Authorization | Not authorized |
+| Expected deliverables | Frozen experiment specification; primary research questions; evaluation metrics; minimum support; acceptance criteria; stop conditions; negative-result disposition |
+| Actual deliverables | None |
+| Review decision | None |
+| Blockers | Dependencies |
+| Next action | Await authorization |
+
+## Phase 3: risk prediction validation
+
+### IR010 — Risk Prediction Validation
+
+| Field | Value |
+|---|---|
+| Objective | Determine whether existing market features provide meaningful predictive value for future directional adverse movement. A risk prediction study, not a trading backtest |
+| Dependencies | IR009; explicit human authorization |
+| Priority | P0 |
+| Status | PLANNED |
+| Authorization | **NOT AUTHORIZED** |
+| Expected deliverables | R0/R1/R2 comparison; quantile prediction accuracy; quantile coverage; probability calibration; Brier score; tail-risk assessment; prediction coverage; directional risk separation; temporal stability; independent reproduction. Run in Python, only after explicit authorization (O7) |
+| Actual deliverables | None |
+| Review decision | None |
+| Blockers | Dependencies; authorization. Results on current data are exploratory (L4) |
+| Next action | None |
+
+## Phase 4: strategy design
+
+### IR011 — Sequential Entry Decision Design
+
+| Field | Value |
+|---|---|
+| Objective | Develop causal PCS/CCS admission rules under the shared daily trading cap |
+| Dependencies | IR010 |
+| Priority | P0 |
+| Status | PLANNED |
+| Authorization | Not authorized |
+| Expected deliverables | Absolute risk requirements; direction selection logic; opportunity admission rules; no-trade conditions; credit economics requirements; sequential decision rules |
+| Actual deliverables | None |
+| Review decision | None |
+| Blockers | IR010 |
+| Next action | None |
+
+### IR012 — Complete Strategy Specification
+
+| Field | Value |
+|---|---|
+| Objective | Integrate supported components into the first complete executable IRACS specification |
+| Dependencies | IR011 |
+| Priority | P0 |
+| Status | PLANNED |
+| Authorization | Not authorized |
+| Expected deliverables | Complete trading rules; mathematical entry conditions; frozen parameters; spread construction rules; exit rules; missing-data behavior; implementation acceptance criteria |
+| Actual deliverables | None |
+| Review decision | None |
+| Blockers | IR011 |
+| Next action | None |
+
+## Phase 5: implementation and evaluation
+
+### IR013 — Strategy Implementation
+
+| Field | Value |
+|---|---|
+| Objective | Implement the approved independent IRACS strategy in Java inside the existing Spring application (O7) |
+| Dependencies | IR012; explicit human authorization |
+| Priority | Not set by the owner |
+| Status | PLANNED |
+| Authorization | **NOT AUTHORIZED** |
+| Expected deliverables | Java strategy; consumption of approved model artifacts; Python/Java parity on shared golden fixtures before acceptance (O7) |
+| Actual deliverables | None |
+| Review decision | None |
+| Blockers | IR012; authorization |
+| Next action | None |
+
+### IR014 — First Exploratory Backtest
+
+| Field | Value |
+|---|---|
+| Objective | Evaluate the frozen IRACS strategy using authorized historical data |
+| Dependencies | IR013; explicit human authorization |
+| Priority | Not set by the owner |
+| Status | PLANNED |
+| Authorization | **NOT AUTHORIZED** |
+| Expected deliverables | Preserved Python research results; validation of the Java strategy under a production-equivalent backtest contract; explanation of any material difference (O7) |
+| Actual deliverables | None |
+| Review decision | None |
+| Blockers | IR013; authorization |
+| Next action | None |
+
+### IR015 — Strategy Diagnosis and Development Review
+
+| Field | Value |
+|---|---|
+| Objective | Diagnose historical performance, risk behavior, pricing sensitivity and potential development directions |
+| Dependencies | IR014 |
+| Priority | Not set by the owner |
+| Status | PLANNED |
+| Authorization | Not authorized |
+| Expected deliverables | Not specified by the owner |
+| Actual deliverables | None |
+| Review decision | None |
+| Blockers | IR014 |
+| Next action | None |
+
+## Design decisions from IR001: owner dispositions (2026-12-08)
+
+| ID | Question | Disposition |
+|---|---|---|
+| D1 | VIX/ADD/TICK availability | CONDITIONALLY ACCEPTED: available at the recorded time label (an assumed contract, not arrival evidence). Future sensitivity: 5-minute delay |
+| D2 | Lookback form | ACCEPTED as initial canonical candidate: Track B exact completed-bar convention; no shortening or substitution; a missing required feature is UNKNOWN |
+| D3 | Days without a 09:30 candle | ACCEPTED: keep them; report both groups; observed location is not complete location |
+| D4 | Missing VIX | DEFERRED to risk model design (IR005): keep missing states, no automatic carry-forward |
+| D5 | Entry window | ACCEPTED: [10:00, 12:00) ET, 24 decision clocks |
+| D6 | Calendar | 146-day recommendation NOT ACCEPTED: keep the 148-session exploratory calendar; investigate the difference in IR002 |
+| D7 | Premarket and previous-session data | ACCEPTED: not used for intraday feature lookbacks |
+| D8 | Gamma | ACCEPTED: excluded from initial R0, R1, R2 |
+
+## IR002 decisions: owner dispositions (2026-12-08)
+
+| ID | Question | Disposition |
+|---|---|---|
+| O1 | Anchor bar for ranges | MODIFIED: no extra starting bar; displacement keeps exact anchors |
+| O2 | Early-window readiness | ACCEPTED: no entry while unavailable; no common warm-up; three populations reported |
+| O3 | Acceleration | ACCEPTED as optional diagnostic; redundancy handled in IR005 |
+| O4 | High/low development | ACCEPTED in principle: latest touch; 15-minute extensions |
+| O5 | Premarket VIX | Data quality only (see IRD032 for the open reading) |
+| O6 | Duplicate and invalid rows | ACCEPTED with stricter local isolation |
+| O7 | Language | DECIDED: Python research, Java production (IRD031) |
+| O8 | Relative price unit | **Open** (IR005) |
+
+## Open decisions from IR003
+
+| ID | Question | Needed by |
+|---|---|---|
+| P1 | Premium target measured on the unadjusted short option value | IR004 |
+| P2 | Acceptance rule for the target premium | IR004 |
+| P3 | Strike universe and tie-break | IR004 |
+| P4 | Pricing time | IR004 |
+| P5 | Reported pricing scenarios | IR006, IR012 |
+| P6 | Deadline valuation mark | IR012 |
+| P7 | Unpriceable deadline | IR011 |
+| P8 | Early-close days | IR012 |
+| P9 | Pricer calibration is later than most research dates | IR007 |
+| P10 | Python research prices through the Java classes | IR008 |
+
+Also open: D4 and O8 (IR005), A1 (intermediate bars for displacement), confirmation of IRD032.
