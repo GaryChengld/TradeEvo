@@ -1,3 +1,39 @@
+# IR009-S01 — Native resume BLOCKED
+
+The owner accepted the storage recovery and authorized continuation of IR009-S01-001 on native ext4. Both 260-file inventories, original and supplemental authority, the migrated checkpoint, private storage and both isolation probes passed. Execution used the approved commit f75e850edcb185e0921da7c596b28f8b86d5911f.
+
+## Native stop
+
+The runner stopped at 2026-05-05.json after RELEASE on 2026-05-04. The approved SHA-256 is dbc8180450c4bbc1c611ea469fab39b527f6328ff7655fc0eb38b504a54a84d6. The traceback shows the source authentication call returned before extract_raw raised KeyError for absent market_data.other_indexes_history. No phase was committed for the failed date and the runner made no substitution. Native storage had successfully published the prior phases.
+
+The original 16 releases and 2026-04-28 DECIDE, availability and support identities remain unchanged. OPEN and RELEASE for 2026-04-28 used that preserved support. Three additional DECIDE/RELEASE dates followed. The 20-date verified chain ends at RELEASE 090d43b34c1c7d3d4603c0013c7a15e6d50b5ee0686f2b948d7b87fcb3ee4184. The Windows original and all 260 baseline migrated files were hash-verified again after the stop.
+
+| Quantity | Complete plan | Verified native stop |
+|---|---:|---:|
+| Dates with DECIDE and RELEASE | 148 | 20 |
+| Scheduled clocks, L1 records and released L2-SUPPORT, each | 3,552 | 480 |
+| Matching decisions | 319,680 | 43,200 |
+
+The prefix is entirely April–June. All 480 clocks have incomplete opening history and complete realized joint support. Matching availability is computed independently of realized current-session support. The 43,200 decisions are UNKNOWN, including 36,342 insufficient supported dates and 6,858 unavailable current features. There were no operational matching ERROR states. Twenty dates cannot satisfy the minimum 40-date pool. All nine settings, both pools and all four comparison families have zero supported dates and clocks **in this prefix**. No selected-neighbor distance distribution or first supported clock was reached.
+
+| B / 1.00 model, counts identical for each pool | Current features ready | Feature unavailable | Insufficient pool |
+|---|---:|---:|---:|
+| REF | 480 | 0 | 480 |
+| REF-ALL | 480 | 0 | 480 |
+| R0 | 363 | 117 | 363 |
+| R1 | 348 | 132 | 348 |
+| R2 | 348 | 132 | 348 |
+
+Full nine-setting comparisons, later-period and opening-history comparisons, technical feasibility and alternative ranking remain NOT ASSESSED. B / 1.00 remains provisional. The audit retains all 90 model/pool/setting cells as prefix-only. No final census summary, completed seal or Windows completion archive was published.
+
+The native runner used 22.91 s wall time and 43,208 KiB peak RSS. The verified tree contains 280 published journal files (10,975,098 bytes) and 308 total run files (11,091,244 bytes). Four authorized raw accesses are inferred for native continuation from the three new DECIDEs and the failed next session. Risk magnitudes, predictions, ADR/NSLR, pricing, backtests and protected access were all zero.
+
+Keep IR009-S01 BLOCKED and IR009 and Packages B/C unauthorized. Review a bounded decoder correction and synthetic absent-field fixture before any further resume authorization. Preserve the exact source bytes, hashes, missingness and already committed phases.
+
+---
+
+## Original Windows stop record
+
 # IR009-S01 — BLOCKED
 
 `IR009-S01-001` stopped after a recurring atomic directory publication denial on the approved Windows volume mounted in WSL. The trusted source preflight verified **148 of 148** authorized files. There were no missing files, hash mismatches or other source identity discrepancies. Package A remains ACCEPTED / CLOSED. This census produced no final feasibility result.

@@ -25,3 +25,23 @@ The `audit/source-identities.jsonl` identity ledger records all 148 exact author
 - Journal lineage `4d80ae6234f93ce94dd342bf9893d34c3e03e4a0187e8c92b1a15929e93f1f28`. Post-stop verification covered 234 immutable files, canonical inventory SHA-256 `ed944d46e0c589821100bd200485434ebade2355c40dfff28a7f89eaea98a945`.
 - Latest committed DECIDE receipt `e6ca59454a430e9c523e19cb8374852c2eeeec1d1ca541ddc363feeee4d0e424`, availability artifact `d835317dba715ed4f27a5a21957291354698ecd1a6eccbf1bed3ecae0a6eb177` and published un-released support artifact `9f29da39bc0f5890c90e76ce3b762eb06543bbeef06d43501c536d469618d3f2` are all for 2026-04-28.
 - The two quarantines and their content hashes are in `audit/partial-audit.json` (SHA-256 `28191fbcacb3490e32e992d4e7c51344acd8a5e4f653dc4703d5979ef890dd01`). Prefix diagnostics are `audit/partial-pool-models.json` (SHA-256 `12ab8bf16052ad42caddfe7fd0b8badf9ef83f4b8ea7a33ae6b0422296481553`) and `audit/partial-families.json` (SHA-256 `6e540d29ce8fb43c49c4691a89997c9cdcd6a7c9767ac23d95e2165b13cfd881`).
+
+## Native storage resume evidence
+
+Execution commit f75e850edcb185e0921da7c596b28f8b86d5911f and supplemental owner SHA-256 78a7354c3b406ac6eea6cb909991fc56445df2652352c80a72f2c4a6b56dadc1. The canonical receipt verified before launch and remains private at /home/gary/iracs-data/authorization/IR009-S01-001-resume.json. Original and migrated starting inventories and authorizations verified.
+
+Authoritative run: /home/gary/iracs-data/runs/IR009-S01-001
+Native resume evidence: /home/gary/iracs-data/recovery/IR009-S01-001
+
+| Native evidence | SHA-256 |
+|---|---|
+| authorized-resume-preflight.json | 7be160e05ddf4848fbffaa820c9f1e369f3b2ebb572dcd353dbd2f21f99ededd |
+| native-launch.json | 82115f331d57ff3220f04512cbe58c6aa27c78a286420ded169a736124ff4483 |
+| native-finish.json | 2f065859a0bb898095207cb314bca5e745f4521523c821da182e5986c027eb8f |
+| native-runner.stderr | f84370bfa493776f3558064beb010cbe288e05d651923988dc6b7ca18dc7a85a |
+| native-partial-audit.json | d3b53911e5abb13c6ede84cce6b6cab5f9df78b237fd7fc77172147296f527b2 |
+| native-partial-models.json | 9d4f8b12067808322f18bb4a723276af8615102eedcd6a5df6cae2d07bfbf5dc |
+| native-stop-inventory.json | f1feca46e8d526d917bfa1c4d124c0dfad3580197da14c0da8b53a01a2afbd2c |
+| Published native journal inventory | 4b50fbbce9ddf9a9c650af2c380502e4c660ea07263d26731d3b91ffe2a31f8a |
+
+The terminal state is BLOCKED_SOURCE_SCHEMA. The unchanged decoder reported the absent field in the authenticated 2026-05-05 source before SEAL. Post-stop chain verification used published artifacts and repository metadata only.

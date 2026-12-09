@@ -28,7 +28,7 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | IR008 | Research Isolation and Reproducibility | 2 | P1 | CLOSED | ACCEPTED |
 | IR008-A | Support-Only Research Foundation | 2 | P0 | CLOSED | ACCEPTED; readiness accepted subject to run preflight |
 | IR009 | Risk Prediction Validation Protocol | 2 | P0 | PLANNED | Not authorized |
-| IR009-S01 | Estimator Support and Feasibility Census | 2 | P0 | BLOCKED | IR009-S01-001 stopped on recurring atomic publication denial |
+| IR009-S01 | Estimator Support and Feasibility Census | 2 | P0 | BLOCKED | IR009-S01-001 stopped on source schema after native resume |
 | IR010 | Risk Prediction Validation | 3 | P0 | PLANNED | **Not authorized**; needs explicit approval |
 | IR011 | Sequential Entry Decision Design | 4 | P0 | PLANNED | Not authorized |
 | IR012 | Complete Strategy Specification | 4 | P0 | PLANNED | Not authorized |
@@ -191,8 +191,8 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | Rules | Current-session future label support never decides current availability |
 | Actual deliverables | [Verified source preflight, retained prefix and stop report](research/IR009-S01-estimator-support-census/report.md) |
 | Review decision | None |
-| Blockers | Native Linux copy verified; owner supplemental storage-resume authorization pending |
-| Next action | Review [storage recovery](research/IR009-S01-estimator-support-census/storage-recovery.md) and separately authorize the existing run before historical resume. Preserve the existing run and provisional settings |
+| Blockers | Native resume stopped on missing market_data.other_indexes_history in the authenticated 2026-05-05 source |
+| Next action | Review the bounded decoder issue in the [native stop report](research/IR009-S01-estimator-support-census/report.md) before any separately authorized correction or resume. Preserve the same run and provisional settings |
 
 ## Phase 3: risk prediction validation
 

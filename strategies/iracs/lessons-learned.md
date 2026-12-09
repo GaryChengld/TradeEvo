@@ -73,3 +73,7 @@ Only lessons tied to evidence. `[Enn]` refers to the
 ## IR009-S01 historical storage interruption
 
 All 148 source files passed identity authentication. A same-volume atomic publication probe and integrity checks supported one safe restart, but a second denial at a later phase showed that the one-off probe was insufficient to establish reliable publication in the approved Windows-mounted environment. Keep receipt integrity and storage reliability distinct. Inspect both quarantines and preserve the immutable prefix before separately reviewing a bounded correction. The early prefix did not reach the registered minimum pools and cannot answer feasibility. [Run report](research/IR009-S01-estimator-support-census/report.md)
+
+## IR009-S01 native resume
+
+A matching source digest establishes file identity. Decoder compatibility requires a separate check. Native publication preserved the committed phases before the decoder found an absent VIX-history container. Review any treatment of the absent field separately, exercise it on synthetic data and preserve the exact approved bytes and missingness. [Native resume report](research/IR009-S01-estimator-support-census/report.md)

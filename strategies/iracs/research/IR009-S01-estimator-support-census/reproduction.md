@@ -22,3 +22,9 @@ The first actual invocation failed closed at the 2026-04-17 L2-SUPPORT publicati
 After verifying the first quarantine, its intended destination's absence, the published phase chain and same-volume atomic probe, the second invocation reused the same receipt, run ID and committed DECIDE states. The 2026-04-17 availability artifact and DECIDE identity are identical to their pre-restart values. The second denial stopped 2026-04-28 during OPEN. There were no phase locks to remove and neither quarantine was moved or replaced.
 
 Re-verify the recorded prefix using the archived journal manifests and file digests, and validate the chain through the last RELEASE. This artifact-only verification was performed after the stop and consumed no raw files. Present the prefix reports as incomplete. Further historical execution is blocked pending separate storage correction review.
+
+## Owner-authorized native attempt
+
+The owner approved recovery commit f75e850edcb185e0921da7c596b28f8b86d5911f. The unchanged reviewed runner executed the [native command](storage-recovery.md), using supplemental receipt SHA-256 78a7354c3b406ac6eea6cb909991fc56445df2652352c80a72f2c4a6b56dadc1. No repository files changed before execution. The original 16 RELEASE receipts and 2026-04-28 DECIDE and support were reused. An external supervisor recorded the command, process results and audited DECIDE statuses.
+
+The run stopped at 2026-05-05 on KeyError for market_data.other_indexes_history. The terminal prefix can be reverified from the native journal and resume receipts. No second native execution, source substitution or decoder change was attempted. Any bounded correction and further historical resume require separate owner approval.
