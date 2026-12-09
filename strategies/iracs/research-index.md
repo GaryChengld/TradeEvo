@@ -15,6 +15,8 @@ Append-only. One line per research task.
 | IR008-A | 2026-12-08 | Support-Only Research Foundation | A1–A7 implemented, synthetic Python/Java and WSL isolation verified; no historical execution | READY_FOR_REVIEW | [Review package](research/IR008-A-support-foundation/README.md) |
 | IR009-S01 | 2026-12-09 | Estimator Support and Feasibility Census | One authenticated support-only run IR009-S01-001 | READY_FOR_REVIEW | [Run record](research/IR009-S01-estimator-support-census/README.md) |
 | IR009 | 2026-12-09 | Risk Prediction Validation Protocol | Protocol for REF, REF-ALL, R0, R1, R2 under B / 1.00: one equal-date relative pinball estimand per comparison, block-bootstrap inference, PASS/FAIL/INCONCLUSIVE criteria, sensitivities, Package B scope. Design only; nothing executed | READY_FOR_REVIEW | [Review package](research/IR009-risk-prediction-validation-protocol/README.md) |
+| IR009-S02 | 2026-12-09 | DELAY5 Support Census | B / 1.00 statistical support floor met in both pools; all realized support flags reconcile with PRIMARY | READY_FOR_REVIEW | [Support review](research/IR009-risk-prediction-validation-protocol/support-review.md) |
+| IR009-B | 2026-12-09 | Package B implementation | Joint paths, sealed value release and statistical evaluation verified on synthetic data | READY_FOR_REVIEW | [Implementation review](research/IR009-risk-prediction-validation-protocol/package-b-review.md) |
 
 ## Status updates
 
@@ -37,3 +39,4 @@ Append-only. One line per research task.
 | 2026-12-09 | IR009-S01 | Completed the authorized resume. [Support matrix and verification](research/IR009-S01-estimator-support-census/completion.md). |
 | 2026-12-09 | IR009-S01 | ACCEPTED / CLOSED by the owner at a60b4e3. Technical feasibility PASS; predictive performance NOT ASSESSED. The row above keeps its status at submission. |
 | 2026-12-09 | IR009 | Authorized for protocol design. Submitted READY_FOR_REVIEW. Package B and IR010 NOT AUTHORIZED. |
+| 2026-12-09 | IR009 | Owner conditional acceptance. [Amendment and support review](research/IR009-risk-prediction-validation-protocol/README.md) submitted. B / 0.75 disposition pending. IR010 NOT AUTHORIZED. |

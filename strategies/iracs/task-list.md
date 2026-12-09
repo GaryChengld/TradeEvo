@@ -27,8 +27,10 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | IR007 | Walk-Forward Research Architecture | 2 | P1 | CLOSED | ACCEPTED |
 | IR008 | Research Isolation and Reproducibility | 2 | P1 | CLOSED | ACCEPTED |
 | IR008-A | Support-Only Research Foundation | 2 | P0 | CLOSED | ACCEPTED; readiness accepted subject to run preflight |
-| IR009 | Risk Prediction Validation Protocol | 2 | P0 | READY_FOR_REVIEW | Protocol design only (2026-12-09); Package B and IR010 NOT AUTHORIZED |
+| IR009 | Risk Prediction Validation Protocol | 2 | P0 | READY_FOR_REVIEW | Conditional acceptance; PRIMARY and DELAY5 support pass; B / 0.75 disposition pending |
 | IR009-S01 | Estimator Support and Feasibility Census | 2 | P0 | ACCEPTED / CLOSED | IR009-S01-001 accepted 2026-12-09; feasibility PASS, predictive performance NOT ASSESSED |
+| IR009-S02 | DELAY5 Support Census | 2 | P0 | READY_FOR_REVIEW | IR009-S02-001 completed in the support-only scope |
+| IR009-B | Package B underlying risk validation foundation | 2 | P0 | READY_FOR_REVIEW | Authorized and exercised on invented data only |
 | IR010 | Risk Prediction Validation | 3 | P0 | PLANNED | **Not authorized**; needs explicit approval |
 | IR011 | Sequential Entry Decision Design | 4 | P0 | PLANNED | Not authorized |
 | IR012 | Complete Strategy Specification | 4 | P0 | PLANNED | Not authorized |
@@ -170,10 +172,10 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | Status | READY_FOR_REVIEW |
 | Authorization | Owner authorized protocol design only, 2026-12-09. Adopted B / 1.00 as the primary experimental configuration |
 | Expected deliverables | Frozen experiment specification; primary research questions; evaluation metrics; minimum support; acceptance criteria; stop conditions; negative-result disposition |
-| Actual deliverables | [Review package](research/IR009-risk-prediction-validation-protocol/README.md): specification, report, validation protocol, statistical acceptance criteria, Package B checklist, evidence register. PROPOSED — NOT IMPLEMENTED, NOT EXECUTED |
+| Actual deliverables | [Coordinated review](research/IR009-risk-prediction-validation-protocol/README.md), including the versioned amendment and value-free population checks |
 | Review decision | None |
-| Blockers | Owner review of D1–D8. Package B and IR010 are NOT AUTHORIZED |
-| Next action | Owner review of [report](research/IR009-risk-prediction-validation-protocol/report.md) |
+| Blockers | Owner disposition of the essential B / 0.75 sensitivity cells with insufficient support; IR010 requires a separate freeze and execution authorization |
+| Next action | Owner review of the [outcome-free support results](research/IR009-risk-prediction-validation-protocol/support-review.md) and [synthetic Package B evidence](research/IR009-risk-prediction-validation-protocol/package-b-review.md) |
 
 ### IR009-S01 — Estimator Support and Feasibility Census
 
@@ -193,6 +195,17 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | Review decision | ACCEPTED / CLOSED (2026-12-09, reviewed commit a60b4e3). Technical estimator feasibility PASS; predictive performance NOT ASSESSED. The census is not repeated; original reports and recovery evidence are preserved |
 | Blockers | None. Packages B/C require separate authorization |
 | Next action | None. Follow-on protocol work is in IR009 |
+
+### IR009-S02 — DELAY5 Support Census
+
+Owner-authorized support-only census. [Frozen scope](research/IR009-risk-prediction-validation-protocol/delay5-scope.md)
+and [population results](research/IR009-risk-prediction-validation-protocol/support-review.md).
+
+### IR009-B — Package B synthetic implementation
+
+Independently tracked implementation under owner authorization. See the
+[review and verification](research/IR009-risk-prediction-validation-protocol/package-b-review.md).
+Historical risk values, predictions and scoring require IR010 authorization.
 
 ## Phase 3: risk prediction validation
 
@@ -369,7 +382,7 @@ Every package needs separate owner authorization. Package A received synthetic-o
 | Package | Status | Dependency |
 |---|---|---|
 | A — Support-only foundation (IR008-A) | ACCEPTED / CLOSED | Historical readiness accepted subject to run preflight |
-| B — Underlying risk validation | PLANNED — NOT AUTHORIZED | Package A; census accepted; IR009 protocol review and freeze. [Checklist](research/IR009-risk-prediction-validation-protocol/package-b-implementation-checklist.md) |
+| B — Underlying risk validation | READY_FOR_REVIEW — SYNTHETIC ONLY | IR009-B; Package A and accepted IR009-S01. [Review](research/IR009-risk-prediction-validation-protocol/package-b-review.md) |
 | C — Normalized risk and economics | PLANNED — NOT AUTHORIZED | Separate normalized-risk and pricing authorizations; not a dependency of A or the primary underlying-risk study |
 
 ### IR008-A — Support-Only Research Foundation

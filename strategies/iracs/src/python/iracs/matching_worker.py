@@ -5,7 +5,7 @@ import sys
 
 from .artifacts import canonical, sha, strict_json
 from .census_contract import AVAILABILITY, digest, validate_config, validate_features
-from .matching import Candidate, MatchingHistory, PROFILES
+from .matching import Candidate, MatchingHistory
 from .release import validate_support
 from .sandbox import restrict
 from .worker import denial_probes
@@ -49,7 +49,7 @@ def run(input_path, output, expected_sha, probes=()):
             history.append(Candidate(f, support["joint_primary"]))
     del value, payload
     prepared = MatchingHistory(history, released_dates, day, contract)
-    settings = [(p, float(limit)) for p in PROFILES for limit in config["limits"]]
+    settings = [(p, float(limit)) for p in sorted(config["profiles"]) for limit in config["limits"]]
     with (output / "availability.jsonl").open("xb") as stream:
         for f in current:
             answers = [answer for pool in config["pools"] for model in config["models"]

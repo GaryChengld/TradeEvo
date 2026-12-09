@@ -24,9 +24,13 @@ def configuration():
 
 
 def validate_config(value):
-    if value != configuration():
+    if value != configuration() and value != delay_configuration():
         raise ValueError("effective census configuration does not match the frozen matrix")
     return value
+
+
+def delay_configuration():
+    return {**configuration(), "profiles": {"B": list(PROFILES["B"])}, "limits": ["1.00"]}
 
 
 def digest(value):
@@ -100,7 +104,7 @@ def validate_features(rows, day, contract):
 
 def decision_keys(config):
     return [(model, pool, profile, str(float(limit))) for pool in config["pools"]
-            for model in config["models"] for profile in PROFILES for limit in config["limits"]]
+            for model in config["models"] for profile in sorted(config["profiles"]) for limit in config["limits"]]
 
 
 def validate_availability(rows, day, config):
