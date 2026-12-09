@@ -13,6 +13,7 @@ Append-only. One line per research task.
 | IR007 | 2026-12-08 | Walk-Forward Research Architecture | Exact calendar, prior-session releases, support/value separation, evaluation populations and Java artifact | READY_FOR_REVIEW | [Package](research/IR007-walk-forward-architecture/README.md) |
 | IR008 | 2026-12-08 | Research Isolation and Reproducibility | Data boundaries, parity, immutable storage and planned work packages; no census | READY_FOR_REVIEW | [Package](research/IR008-research-isolation-reproducibility/README.md) |
 | IR008-A | 2026-12-08 | Support-Only Research Foundation | A1–A7 implemented, synthetic Python/Java and WSL isolation verified; no historical execution | READY_FOR_REVIEW | [Review package](research/IR008-A-support-foundation/README.md) |
+| IR009-S01 | 2026-12-09 | Estimator Support and Feasibility Census | One authenticated support-only run IR009-S01-001 | AUTHORIZED | [Run record](research/IR009-S01-estimator-support-census/README.md) |
 
 ## Status updates
 
@@ -27,3 +28,5 @@ Append-only. One line per research task.
 | 2026-12-08 | IR007 | ACCEPTED / CLOSED at ed3083d; architecture acceptance only |
 | 2026-12-08 | IR008 | ACCEPTED / CLOSED at ed3083d; architecture acceptance only |
 | 2026-12-09 | IR008-A | Owner accepted core and reported synthetic verification at fe2f513. Open [historical readiness follow-up](research/IR008-A-support-foundation/readiness-report.md). IR009-S01 remains unauthorized. |
+| 2026-12-09 | IR008-A | ACCEPTED / CLOSED at 661ec64 by owner. Historical execution readiness accepted subject to the run preflight. |
+| 2026-12-09 | IR009-S01 | BLOCKED at 2026-04-28 OPEN after one safe restart. Source preflight passed. No complete census or feasibility disposition. [Report](research/IR009-S01-estimator-support-census/report.md) |

@@ -26,9 +26,9 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | IR006 | ADR and NSLR Specification | 2 | P0 | CLOSED | ACCEPTED; design only |
 | IR007 | Walk-Forward Research Architecture | 2 | P1 | CLOSED | ACCEPTED |
 | IR008 | Research Isolation and Reproducibility | 2 | P1 | CLOSED | ACCEPTED |
-| IR008-A | Support-Only Research Foundation | 2 | P0 | OPEN — CLOSING REVIEW | READY_FOR_AUTHORIZATION; census unauthorized |
+| IR008-A | Support-Only Research Foundation | 2 | P0 | CLOSED | ACCEPTED; readiness accepted subject to run preflight |
 | IR009 | Risk Prediction Validation Protocol | 2 | P0 | PLANNED | Not authorized |
-| IR009-S01 | Estimator Support and Feasibility Census | 2 | P0 | PLANNED — NOT AUTHORIZED FOR EXECUTION | Not authorized |
+| IR009-S01 | Estimator Support and Feasibility Census | 2 | P0 | BLOCKED | IR009-S01-001 stopped on recurring atomic publication denial |
 | IR010 | Risk Prediction Validation | 3 | P0 | PLANNED | **Not authorized**; needs explicit approval |
 | IR011 | Sequential Entry Decision Design | 4 | P0 | PLANNED | Not authorized |
 | IR012 | Complete Strategy Specification | 4 | P0 | PLANNED | Not authorized |
@@ -182,17 +182,17 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | Objective | Find whether the estimator can obtain adequate comparable history, without reading risk magnitudes or outcomes |
 | Dependencies | Data builders and research isolation prepared (IR007, IR008 and their implementation); before IR009 is frozen |
 | Priority | P0 |
-| Status | PLANNED — NOT AUTHORIZED FOR EXECUTION |
-| Authorization | Not authorized |
+| Status | BLOCKED |
+| Authorization | Owner authorized IR009-S01-001, including source preflight and safe restart |
 | Configurations | Pool/k/minimum comparable dates: A 40/40/40, B 60/30/30, C 80/40/40. Distance-limit alternatives are fixed before execution |
 | Permitted inputs | Causal market features; availability states; released label support flags; authorized calendar identities |
 | Prohibited inputs | MAE values; SLR or NSLR outcomes; ADR outcomes; option values; profit and loss; protected data. The process has no access to risk-value fields |
 | Expected deliverables | Pool coverage; comparable-date counts; prediction coverage; UNKNOWN reason frequencies; distance distributions; selected neighbour identities; opening-history cohort coverage; coverage by period; SHARED and OWN results |
 | Rules | Current-session future label support never decides current availability |
-| Actual deliverables | None |
+| Actual deliverables | [Verified source preflight, retained prefix and stop report](research/IR009-S01-estimator-support-census/report.md) |
 | Review decision | None |
-| Blockers | Authorization; data builders; isolated support-flag input |
-| Next action | Review [IR008 readiness plan](research/IR008-research-isolation-reproducibility/support-census-readiness.md); await Package A review and separate census authorization |
+| Blockers | Recurring Windows-volume permission denial during atomic directory publication |
+| Next action | Review a bounded publication correction before any further historical resume. Preserve the existing run and provisional settings |
 
 ## Phase 3: risk prediction validation
 
@@ -346,7 +346,7 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | N4 | Group weights | ACCEPTED with limitation: equal |
 | N5 | REF-ALL | ACCEPTED |
 | N6 | Scaling and cap | ACCEPTED with amendment |
-| N7 | Support census | Registered as IR009-S01; not authorized |
+| N7 | Support census | Owner authorized IR009-S01-001 only |
 | N8 | Pool policy | ACCEPTED |
 | N9 | Production history | DEFERRED to IR007/IR008 |
 
@@ -368,10 +368,10 @@ Every package needs separate owner authorization. Package A received synthetic-o
 
 | Package | Status | Dependency |
 |---|---|---|
-| A — Support-only foundation (IR008-A) | READY_FOR_REVIEW | Historical runtime and execution require separate review and authorization |
+| A — Support-only foundation (IR008-A) | ACCEPTED / CLOSED | Historical readiness accepted subject to run preflight |
 | B — Underlying risk validation | PLANNED — NOT AUTHORIZED | Package A; census review; frozen IR009 protocol |
 | C — Normalized risk and economics | PLANNED — NOT AUTHORIZED | Separate normalized-risk and pricing authorizations; not a dependency of A or the primary underlying-risk study |
 
 ### IR008-A — Support-Only Research Foundation
 
-P0. Dependencies IR007 and IR008 CLOSED. [Specification](research/IR008-A-support-foundation/specification.md), [implementation report](research/IR008-A-support-foundation/report.md), [test report](research/IR008-A-support-foundation/test-report.md). Core and reported synthetic verification accepted at fe2f513. [Historical readiness follow-up](research/IR008-A-support-foundation/readiness-report.md) remains open for closing review. Historical execution unauthorized.
+P0. Dependencies IR007 and IR008 CLOSED. [Specification](research/IR008-A-support-foundation/specification.md), [implementation report](research/IR008-A-support-foundation/report.md), [test report](research/IR008-A-support-foundation/test-report.md). Core and reported synthetic verification accepted at fe2f513. [Historical readiness follow-up](research/IR008-A-support-foundation/readiness-report.md) is accepted and CLOSED at 661ec64. [IR009-S01-001](research/IR009-S01-estimator-support-census/specification.md) is separately authorized subject to the run preflight.

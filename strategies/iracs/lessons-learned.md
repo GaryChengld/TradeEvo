@@ -69,3 +69,7 @@ Only lessons tied to evidence. `[Enn]` refers to the
 - Bind the availability artifact to DECIDE before opening same-day support. Preserve separate identities for current causal inputs, historical release and after-close support. Verify committed DECIDE on restart.
 - Binary64 basis-point order can change a threshold result even when formulas agree algebraically. The readiness regression restores IR005's divide-then-multiply order and covers the operational boundary.
 - Published source digests document expectations. Matching the expected file at its approved path requires separate explicit access authorization. [Readiness review](research/IR008-A-support-foundation/readiness-report.md)
+
+## IR009-S01 historical storage interruption
+
+All 148 source files passed identity authentication. A same-volume atomic publication probe and integrity checks supported one safe restart, but a second denial at a later phase showed that the one-off probe was insufficient to establish reliable publication in the approved Windows-mounted environment. Keep receipt integrity and storage reliability distinct. Inspect both quarantines and preserve the immutable prefix before separately reviewing a bounded correction. The early prefix did not reach the registered minimum pools and cannot answer feasibility. [Run report](research/IR009-S01-estimator-support-census/report.md)
