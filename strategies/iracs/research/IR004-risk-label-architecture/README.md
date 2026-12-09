@@ -6,7 +6,7 @@
 | Scope | Architecture and specification only; IRACS documentation writes |
 | Dependencies | IR001, IR002, IR003 (all accepted and closed) |
 | Authorization | Authorized by the project owner on 2026-12-08 |
-| Status | READY_FOR_REVIEW |
+| Status | CLOSED (accepted by the owner, 2026-12-08) |
 
 | Document | Contents |
 |---|---|
@@ -24,3 +24,8 @@
 Amendments created with this task: [feature 002](../../specifications/feature-definitions-amendment-002.md),
 [construction 001](../../specifications/construction-amendment-001.md),
 [valuation 001](../../specifications/valuation-amendment-001.md).
+
+Later owner decisions: [data architecture amendment 001](../../specifications/data-architecture-amendment-001.md),
+[feature 003](../../specifications/feature-definitions-amendment-003.md),
+[construction 002](../../specifications/construction-amendment-002.md),
+[valuation 002](../../specifications/valuation-amendment-002.md). The documents here are kept as submitted.

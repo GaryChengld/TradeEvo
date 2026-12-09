@@ -12,3 +12,8 @@ IR012, which is planned and not authorized.
 | [construction-amendment-001.md](construction-amendment-001.md) | P1–P4, P8–P10, strike universe, state precedence |
 | [valuation-amendment-001.md](valuation-amendment-001.md) | P5–P7, spread value handling, small-credit properties |
 | [IR004 data architecture and schemas](../research/IR004-risk-label-architecture/README.md) | Layers, field contracts, joins, fixtures (not implemented) |
+| [data-architecture-amendment-001.md](data-architecture-amendment-001.md) | K1–K6, K8–K10: scope, input digest, missing source, parity, added fixtures, versions |
+| [feature-definitions-amendment-003.md](feature-definitions-amendment-003.md) | Opening bar versus complete observed history |
+| [construction-amendment-002.md](construction-amendment-002.md) | K7: boundary normalization, empty universe |
+| [valuation-amendment-002.md](valuation-amendment-002.md) | K7: held-value boundaries |
+| [IR005 risk estimator design](../research/IR005-risk-estimation-model-design/README.md) | Estimator, models, matching, quantiles, output (not implemented) |

@@ -21,8 +21,8 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | IR001 | Existing Data Readiness Audit | 1 | P0 | CLOSED (accepted) | Authorized 2026-12-08 |
 | IR002 | Existing Feature Inventory | 1 | P0 | CLOSED (accepted) | Authorized 2026-12-08 |
 | IR003 | Option Pricing and Spread Construction Audit | 1 | P0 | CLOSED (accepted) | Authorized 2026-12-08 |
-| IR004 | Directional Risk Label Architecture | 1 | P0 | READY_FOR_REVIEW | Authorized 2026-12-08 |
-| IR005 | Risk Estimation Model Design | 2 | P0 | PLANNED | Not authorized |
+| IR004 | Directional Risk Label Architecture | 1 | P0 | CLOSED (accepted) | Authorized 2026-12-08 |
+| IR005 | Risk Estimation Model Design | 2 | P0 | READY_FOR_REVIEW | Authorized 2026-12-08 |
 | IR006 | ADR and NSLR Specification | 2 | P0 | PLANNED | Not authorized |
 | IR007 | Walk-Forward Research Architecture | 2 | P1 | PLANNED | Not authorized |
 | IR008 | Research Isolation and Reproducibility | 2 | P1 | PLANNED | Not authorized |
@@ -88,13 +88,13 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | Objective | Define the architecture for causal market features and future adverse-risk labels |
 | Dependencies | IR001, IR002, IR003 (all closed) |
 | Priority | P0 |
-| Status | READY_FOR_REVIEW |
+| Status | CLOSED (accepted by the owner, 2026-12-08) |
 | Authorization | Authorized by the owner, 2026-12-08 (architecture and specification only) |
 | Expected deliverables | Research data schema; directional adverse excursion definitions; horizon support requirements; existing artifact reuse assessment; causal/future data separation contract. Python-compatible research datasets with a language-independent data contract (O7) |
 | Actual deliverables | None |
-| Review decision | None |
+| Review decision | ACCEPTED; architecture PROPOSED — NOT IMPLEMENTED. Later decisions in versioned amendments |
 | Blockers | None |
-| Next action | Owner review. IR005 is not authorized |
+| Next action | None |
 
 ## Phase 2: risk model design
 
@@ -105,13 +105,13 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | Objective | Design three comparable risk estimation models. **R0:** time of day, VIX level, 15- and 30-minute range. **R1:** R0 plus session location, 15- and 30-minute displacement. **R2:** R1 plus sequential price movement, range evolution, high and low development. Acceleration is an optional derived diagnostic |
 | Dependencies | IR001, IR002, IR004 |
 | Priority | P0 |
-| Status | PLANNED |
-| Authorization | Not authorized |
+| Status | READY_FOR_REVIEW |
+| Authorization | Authorized by the owner, 2026-12-08 (design only) |
 | Expected deliverables | Mathematical model specifications; historical estimation methods; minimum sample support; missing-data treatment; complexity assessment. Java feasibility of each method; prefer simple, interpretable, reproducible methods, not chosen for Python convenience (O7) |
 | Actual deliverables | None |
 | Review decision | None |
-| Blockers | Dependencies; D4 and O8 (open); redundant-feature handling (O3) |
-| Next action | Await authorization |
+| Blockers | None |
+| Next action | Owner review; decisions N1–N9. IR006 is not authorized |
 
 ### IR006 — ADR and NSLR Specification
 
@@ -314,3 +314,20 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | D4, O8 | Missing VIX; relative unit | **Open** (IR005) |
 
 **Open reminder:** Track B records in the temporary worktree are not preserved yet (IRD017, IRD054).
+
+## Open decisions from IR005
+
+| ID | Question | Recommendation |
+|---|---|---|
+| N1 | Neighbours and minimum pool | 30 from at least 60 (candidate was 40 from at least 40) |
+| N2 | Quantile rank | `ceil(p·(n+1))` |
+| N3 | Comparability limit | 1.0, confirmed after N7 |
+| N4 | Group weights | equal groups |
+| N5 | REF-ALL diagnostic | add |
+| N6 | Scaling and cap | mean absolute deviation, cap 3 |
+| N7 | Outcome-free support census | authorize before freezing N1, N3 |
+| N8 | Pool policy | SHARED to compare, OWN for availability |
+| N9 | Production model artifact | batch; decide at IR013 |
+
+**IR006 handoff topics:** own-candidate ADR; excursions mapped onto the current ISD; joint multi-horizon probability;
+minimum probability support; tail limits; pricing-model dependence; later-dated pricer calibration.

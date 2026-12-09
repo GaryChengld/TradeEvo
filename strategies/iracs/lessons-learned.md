@@ -37,3 +37,9 @@ Only lessons tied to evidence. `[Enn]` refers to the
   15:45 rule. Check the clock behind a name. (IR004, J03)
 - **A day-file hash is not a point-in-time identity.** It covers the future and does not exist live; digest the
   observations actually used. (IR004, K2)
+- **A neighbour count equal to the minimum pool is not nearest-neighbour estimation at first.** Check what share of
+  history k selects before judging whether features add anything. (IR005, report A)
+- **A quantile rank rule has its own expected coverage.** `ceil(p·n)` of n values sits at `r/(n+1)`, below p; for risk
+  that is the wrong side. (IR005, quantile contract)
+- **A fixed distance limit is not equally strict for models of different size.** Averaging more groups changes how many
+  dates pass. (IR005, matching contract)
