@@ -63,3 +63,9 @@ Only lessons tied to evidence. `[Enn]` refers to the
 - A date with feature support can still lack a complete path. Keep supported-clock selection and feature-only scaling distinct, with exact cross-language eligibility and selected order.
 - Scope isolation findings to the tested runtime and role. The WSL support worker denied synthetic file and subprocess reads while publishing the expected support record. Historical role provisioning remains subject to review.
 - Compare each registered incremental model contrast even if all-model common support is insufficient. [Synthetic verification](research/IR008-A-support-foundation/test-report.md)
+
+## Package A historical readiness review
+
+- Bind the availability artifact to DECIDE before opening same-day support. Preserve separate identities for current causal inputs, historical release and after-close support. Verify committed DECIDE on restart.
+- Binary64 basis-point order can change a threshold result even when formulas agree algebraically. The readiness regression restores IR005's divide-then-multiply order and covers the operational boundary.
+- Published source digests document expectations. Matching the expected file at its approved path requires separate explicit access authorization. [Readiness review](research/IR008-A-support-foundation/readiness-report.md)

@@ -21,6 +21,10 @@ def run(input_path, output, day, expected_digest, probes=()):
     with (output / "support.jsonl").open("xb") as stream:
         for minute in CLOCKS:
             stream.write(canonical(build(validity, minute)))
+    print(json.dumps(denial_probes(probes), separators=(",", ":")))
+
+
+def denial_probes(probes):
     evidence = []
     for path in probes:
         try:
@@ -42,7 +46,7 @@ def run(input_path, output, day, expected_digest, probes=()):
             evidence.append(["socket", "DENIED"])
         else:
             raise RuntimeError("unexpected socket capability")
-    print(json.dumps(evidence, separators=(",", ":")))
+    return evidence
 
 
 if __name__ == "__main__":

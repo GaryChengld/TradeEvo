@@ -101,7 +101,7 @@ def build(prefix):
     representation = {}
     for name, value in raw.items():
         if name in POINT_FEATURES:
-            value = value * 10000 / anchor if value is not None and anchor is not None else None
+            value = (float(value) / float(anchor)) * 10000 if value is not None and anchor is not None else None
         if value is None:
             representation[name] = None
         else:

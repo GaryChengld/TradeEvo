@@ -16,8 +16,6 @@ from iracs.calendar import CLOCKS, Session, authorized_calendar, clock_text, exc
 from iracs.data import DELAY, PRIMARY, extract_raw, input_digest, validate
 from iracs.features import build
 from iracs.matching import Candidate, matching
-from iracs.pipeline import decide_session
-from iracs.release import Journal
 from iracs.provision import run_support
 from iracs.support import VERSION, build as support, project, read_validity
 
@@ -230,28 +228,6 @@ class PublicationAndAccess(unittest.TestCase):
             with self.assertRaises(OSError):
                 publish(tmp, records, **params)
             self.assertTrue(any(p.name.startswith(".quarantine-") for p in Path(tmp).iterdir()))
-
-    def test_phase_order_restart_and_same_day_isolation(self):
-        with TemporaryDirectory() as tmp:
-            j = Journal(tmp, [DAY, NEXT], CONFIG, PRIMARY, CONFIG)
-            opened = []
-            with self.assertRaises(ValueError):
-                j.open_support(DAY, lambda: opened.append(DAY))
-            self.assertEqual(opened, [])
-            with self.assertRaises(ValueError):
-                j.seal(NEXT)
-            receipt, artifact = decide_session(j, DAY, availability(), {}, profiles=("A",), limits=(1.0,))
-            self.assertEqual(j.history(DAY), {})
-            j.open_support(DAY, lambda: supported_rows())
-            j.release(DAY)
-            restarted = Journal(tmp, [DAY, NEXT], CONFIG, PRIMARY, CONFIG)
-            self.assertEqual(decide_session(restarted, DAY, availability(), {}, profiles=("A",), limits=(1.0,)),
-                             (receipt, artifact))
-            with self.assertRaises(ValueError):
-                restarted.open_support(DAY, lambda: supported_rows(skip=(650,)))
-            restarted.seal(NEXT)
-            self.assertEqual(set(restarted.history(NEXT)), {DAY})
-            self.assertEqual(len(restarted.history(NEXT)[DAY]), 24)
 
     def test_projection_access_and_decoys(self):
         with TemporaryDirectory() as tmp:

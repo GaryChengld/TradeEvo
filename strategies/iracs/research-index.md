@@ -26,3 +26,4 @@ Append-only. One line per research task.
 | 2026-12-08 | IR006 | ACCEPTED by owner and CLOSED; design remains PROPOSED — NOT IMPLEMENTED and NOT EMPIRICALLY VALIDATED. See [review amendment](specifications/risk-estimator-amendment-002.md) |
 | 2026-12-08 | IR007 | ACCEPTED / CLOSED at ed3083d; architecture acceptance only |
 | 2026-12-08 | IR008 | ACCEPTED / CLOSED at ed3083d; architecture acceptance only |
+| 2026-12-09 | IR008-A | Owner accepted core and reported synthetic verification at fe2f513. Open [historical readiness follow-up](research/IR008-A-support-foundation/readiness-report.md). IR009-S01 remains unauthorized. |

@@ -54,6 +54,12 @@ boundary = [replace(r, features=replace(r.features, representation={**r.features
 for limit in (0.75, 1.0, 1.25):
     compare(replace(f, representation={**f.representation, "VIXLevel": 24.0}),
             "R0", "OWN", "A", limit, dates, boundary)
+widths = [(float(w) / 1001.0) * 10000 for w in (9, 10, 11)]
+f_edge, days_edge, rows_edge = history(60)
+def edge(row, width):
+    return replace(row, representation={**row.representation, "Range15m": width, "Range30m": width})
+edge_set = [replace(row, features=edge(row.features, widths[int(i >= 30)])) for i, row in enumerate(rows_edge)]
+compare(edge(f_edge, widths[2]), "R0", "OWN", "B", 1.0, days_edge, edge_set)
 matching_count = len(expected)
 for missing in ((), (610,), tuple(range(605, 945, 5))):
     validity = read_validity(project(complete_prefix(skip=missing)), (DAY,))

@@ -26,7 +26,7 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | IR006 | ADR and NSLR Specification | 2 | P0 | CLOSED | ACCEPTED; design only |
 | IR007 | Walk-Forward Research Architecture | 2 | P1 | CLOSED | ACCEPTED |
 | IR008 | Research Isolation and Reproducibility | 2 | P1 | CLOSED | ACCEPTED |
-| IR008-A | Support-Only Research Foundation | 2 | P0 | READY_FOR_REVIEW | Synthetic verification complete |
+| IR008-A | Support-Only Research Foundation | 2 | P0 | OPEN — CLOSING REVIEW | READY_FOR_AUTHORIZATION; census unauthorized |
 | IR009 | Risk Prediction Validation Protocol | 2 | P0 | PLANNED | Not authorized |
 | IR009-S01 | Estimator Support and Feasibility Census | 2 | P0 | PLANNED — NOT AUTHORIZED FOR EXECUTION | Not authorized |
 | IR010 | Risk Prediction Validation | 3 | P0 | PLANNED | **Not authorized**; needs explicit approval |
@@ -374,4 +374,4 @@ Every package needs separate owner authorization. Package A received synthetic-o
 
 ### IR008-A — Support-Only Research Foundation
 
-P0. Dependencies IR007 and IR008 CLOSED. [Specification](research/IR008-A-support-foundation/specification.md), [implementation report](research/IR008-A-support-foundation/report.md), [test report](research/IR008-A-support-foundation/test-report.md). READY_FOR_REVIEW after synthetic verification. Historical execution unauthorized.
+P0. Dependencies IR007 and IR008 CLOSED. [Specification](research/IR008-A-support-foundation/specification.md), [implementation report](research/IR008-A-support-foundation/report.md), [test report](research/IR008-A-support-foundation/test-report.md). Core and reported synthetic verification accepted at fe2f513. [Historical readiness follow-up](research/IR008-A-support-foundation/readiness-report.md) remains open for closing review. Historical execution unauthorized.

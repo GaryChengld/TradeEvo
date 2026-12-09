@@ -209,7 +209,7 @@ final class CausalParity {
     }
 
     private static BigDecimal bp(BigDecimal points, BigDecimal spot) {
-        return points == null || spot == null ? null : ratio(points.scaleByPowerOfTen(4), spot);
+        return points == null || spot == null ? null : BigDecimal.valueOf((points.doubleValue() / spot.doubleValue()) * 10000.0);
     }
 
     private static BigDecimal ratio(BigDecimal numerator, BigDecimal denominator) {
