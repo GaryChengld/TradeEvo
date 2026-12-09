@@ -19,3 +19,6 @@ IR012, which is planned and not authorized.
 | [IR005 risk estimator design](../research/IR005-risk-estimation-model-design/README.md) | Estimator, models, matching, quantiles, output (not implemented) |
 | [risk-estimator-amendment-001.md](risk-estimator-amendment-001.md) | N1–N9 and IR005 corrections A–E |
 | [IR006 ADR and NSLR design](../research/IR006-adr-nslr-specification/README.md) | Mapped ADR, joint probability, gate candidates, record (not implemented) |
+| [risk-estimator-amendment-002.md](risk-estimator-amendment-002.md) | IR006 dispositions T1–T13, exact arithmetic, missing-outcome bounds and IR005 errata |
+| [IR007 walk-forward architecture](../research/IR007-walk-forward-architecture/README.md) | Calendar, release phases, population contracts and Java artifact |
+| [IR008 research isolation and reproducibility](../research/IR008-research-isolation-reproducibility/README.md) | Validator, access and parity contracts, census plan and work packages |

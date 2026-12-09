@@ -49,3 +49,10 @@ Only lessons tied to evidence. `[Enn]` refers to the
   joint threshold can make it redundant. (IR006, gate architecture)
 - **A rescaled evaluation is not a second test.** ADR coverage is underlying coverage on the clocks with a candidate.
   (IR006, validation requirements)
+
+## IR006–IR008 review and architecture
+
+- A support projection is itself future information at the current decision clock. Separate it from risk magnitudes and release it to historical matching only for eligible earlier sessions.
+- Keep complete-only calibration separate from equal-date outcome-support and identification bounds. Underlying forecast validation and ADR coverage share the same forecast and are not independent evidence.
+- Use an explicit exploratory allow-list, immutable phase receipts and role-scoped file access. A matching date range or configuration alone cannot establish cohort identity or prevent leakage.
+- Record these as design constraints. No historical or implementation evidence was added by these drafts. [IR007](research/IR007-walk-forward-architecture/report.md), [IR008](research/IR008-research-isolation-reproducibility/report.md)

@@ -23,9 +23,9 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | IR003 | Option Pricing and Spread Construction Audit | 1 | P0 | CLOSED (accepted) | Authorized 2026-12-08 |
 | IR004 | Directional Risk Label Architecture | 1 | P0 | CLOSED (accepted) | Authorized 2026-12-08 |
 | IR005 | Risk Estimation Model Design | 2 | P0 | CLOSED (accepted) | Authorized 2026-12-08 |
-| IR006 | ADR and NSLR Specification | 2 | P0 | READY_FOR_REVIEW | Authorized 2026-12-08 |
-| IR007 | Walk-Forward Research Architecture | 2 | P1 | PLANNED | Not authorized |
-| IR008 | Research Isolation and Reproducibility | 2 | P1 | PLANNED | Not authorized |
+| IR006 | ADR and NSLR Specification | 2 | P0 | CLOSED | ACCEPTED; design only |
+| IR007 | Walk-Forward Research Architecture | 2 | P1 | READY_FOR_REVIEW | Design only, 2026-12-08 |
+| IR008 | Research Isolation and Reproducibility | 2 | P1 | READY_FOR_REVIEW | Design only, 2026-12-08 |
 | IR009 | Risk Prediction Validation Protocol | 2 | P0 | PLANNED | Not authorized |
 | IR009-S01 | Estimator Support and Feasibility Census | 2 | P0 | PLANNED — NOT AUTHORIZED FOR EXECUTION | Not authorized |
 | IR010 | Risk Prediction Validation | 3 | P0 | PLANNED | **Not authorized**; needs explicit approval |
@@ -121,13 +121,13 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | Objective | Define normalized directional risk and joint sustained-low-risk probability |
 | Dependencies | IR003, IR004, IR005 |
 | Priority | P0 |
-| Status | READY_FOR_REVIEW |
+| Status | CLOSED |
 | Authorization | Authorized by the owner, 2026-12-08 (design only) |
 | Expected deliverables | ADR mathematical definitions; NSLR probability definitions; initial risk threshold hypotheses; strike-distance normalization; risk interpretation limitations. Language-independent mathematical rules (O7) |
-| Actual deliverables | None |
-| Review decision | None |
+| Actual deliverables | [Specification, report, ADR and NSLR contracts, vectors, output schema, gate alternatives, validation requirements and evidence register](research/IR006-adr-nslr-specification/README.md); [versioned review amendment](specifications/risk-estimator-amendment-002.md) |
+| Review decision | ACCEPTED; PROPOSED — NOT IMPLEMENTED, NOT EMPIRICALLY VALIDATED |
 | Blockers | None |
-| Next action | Owner review; proposals T1–T6. IR007 is not authorized |
+| Next action | Carry forward reviewed amendments and deferred decisions. |
 
 ### IR007 — Walk-Forward Research Architecture
 
@@ -136,13 +136,13 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | Objective | Design chronological risk estimation and evaluation infrastructure |
 | Dependencies | IR004, IR005 |
 | Priority | P1 |
-| Status | PLANNED |
-| Authorization | Not authorized |
+| Status | READY_FOR_REVIEW |
+| Authorization | Owner authorized design only, 2026-12-08 |
 | Expected deliverables | Historical training protocol; evaluation calendar; prior-session-only data access; leakage prevention requirements; reproducibility requirements. Python as the primary research environment (O7) |
-| Actual deliverables | None |
+| Actual deliverables | [Review package](research/IR007-walk-forward-architecture/README.md) |
 | Review decision | None |
-| Blockers | Dependencies |
-| Next action | Await authorization |
+| Blockers | No design blocker; implementation and historical execution require separate authorization |
+| Next action | Human review with the other architecture draft |
 
 ### IR008 — Research Isolation and Reproducibility
 
@@ -151,13 +151,13 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | Objective | Define independent IRACS implementation, research artifacts and evidence boundaries |
 | Dependencies | IR001, IR002, IR007 |
 | Priority | P1 |
-| Status | PLANNED |
-| Authorization | Not authorized |
+| Status | READY_FOR_REVIEW |
+| Authorization | Owner authorized design only, 2026-12-08 |
 | Expected deliverables | Branch and worktree proposal; artifact storage architecture; source and configuration identity rules; reproduction protocol; protected-data boundaries. Detailed Python research and Java production architecture; model artifact transfer contract (version, feature specification version, training calendar and data identity, configuration, parameters, timestamp, validation status, reproducibility); cross-language parity test requirements (O7) |
-| Actual deliverables | None |
+| Actual deliverables | [Review package](research/IR008-research-isolation-reproducibility/README.md) |
 | Review decision | None |
-| Blockers | Dependencies; L1, L5. The language is decided (IRD031); the detailed architecture is not |
-| Next action | Await authorization |
+| Blockers | Owner approval, runtime isolation, parity and Package A implementation are required before historical work |
+| Next action | Human review with the other architecture draft |
 
 ### IR009 — Risk Prediction Validation Protocol
 
@@ -183,7 +183,7 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | Priority | P0 |
 | Status | PLANNED — NOT AUTHORIZED FOR EXECUTION |
 | Authorization | Not authorized |
-| Configurations | A: minimum pool 40, k 40. B: minimum pool 60, k 30. C: minimum pool 80, k 40. Distance-limit alternatives are fixed before execution |
+| Configurations | Pool/k/minimum comparable dates: A 40/40/40, B 60/30/30, C 80/40/40. Distance-limit alternatives are fixed before execution |
 | Permitted inputs | Causal market features; availability states; released label support flags; authorized calendar identities |
 | Prohibited inputs | MAE values; SLR or NSLR outcomes; ADR outcomes; option values; profit and loss; protected data. The process has no access to risk-value fields |
 | Expected deliverables | Pool coverage; comparable-date counts; prediction coverage; UNKNOWN reason frequencies; distance distributions; selected neighbour identities; opening-history cohort coverage; coverage by period; SHARED and OWN results |
@@ -191,7 +191,7 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | Actual deliverables | None |
 | Review decision | None |
 | Blockers | Authorization; data builders; isolated support-flag input |
-| Next action | Await authorization |
+| Next action | Review [IR008 readiness plan](research/IR008-research-isolation-reproducibility/support-census-readiness.md); await Package A and separate census authorization |
 
 ## Phase 3: risk prediction validation
 
@@ -355,8 +355,18 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 
 | ID | Question | When |
 |---|---|---|
-| T1–T6 | Exact pass test; gates as counts; marginal counts; calibration population; Brier reference; no smoothing | IR006 review |
+| T1–T6 | Accepted, with T4 clarification. See [review amendment](specifications/risk-estimator-amendment-002.md) | Closed in IR006 |
 | T7–T9 | Gate choice; directional preference; time after 120 minutes | IR011 |
 | T10, T11 | Minimum credit; maximum premium deviation | IR011/IR012 |
 | T12 | Construction VIX under the delay sensitivity | IR009 |
 | T13 | Pool 60, 30 neighbours, limit 1.0 | after IR009-S01 |
+
+## Planned implementation work packages
+
+Design proposals only. Every package needs separate owner authorization. [Roadmap](research/IR008-research-isolation-reproducibility/implementation-roadmap.md)
+
+| Package | Status | Dependency |
+|---|---|---|
+| A — Support-only foundation | PLANNED — NOT AUTHORIZED | IR007/IR008 review and isolation design approval |
+| B — Underlying risk validation | PLANNED — NOT AUTHORIZED | Package A; census review; frozen IR009 protocol |
+| C — Normalized risk and economics | PLANNED — NOT AUTHORIZED | Separate normalized-risk and pricing authorizations; not a dependency of A or the primary underlying-risk study |
