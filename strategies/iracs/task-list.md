@@ -30,8 +30,8 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | IR009 | Risk Prediction Validation Protocol | 2 | P0 | ACCEPTED / CLOSED | D1–D8 and amendment 001 accepted; B / 0.75 disposition frozen |
 | IR009-S01 | Estimator Support and Feasibility Census | 2 | P0 | ACCEPTED / CLOSED | IR009-S01-001 accepted 2026-12-09; feasibility PASS, predictive performance NOT ASSESSED |
 | IR009-S02 | DELAY5 Support Census | 2 | P0 | ACCEPTED / CLOSED | IR009-S02-001 immutable support-only evidence |
-| IR009-B | Package B underlying risk validation foundation | 2 | P0 | READY_FOR_REVIEW | Core accepted; final integration submitted on invented data only |
-| IR010 | Risk Prediction Validation | 3 | P0 | PLANNED | **Not authorized**; needs explicit approval |
+| IR009-B | Package B underlying risk validation foundation | 2 | P0 | ACCEPTED / CLOSED | Owner accepted final integration and synthetic verification |
+| IR010 | Risk Prediction Validation | 3 | P0 | READY_FOR_REVIEW | IR010-001 completed under the frozen underlying-risk scope |
 | IR011 | Sequential Entry Decision Design | 4 | P0 | PLANNED | Not authorized |
 | IR012 | Complete Strategy Specification | 4 | P0 | PLANNED | Not authorized |
 | IR013 | Strategy Implementation | 5 | Not set | PLANNED | **Not authorized**; needs explicit approval |
@@ -217,13 +217,13 @@ Historical risk values, predictions and scoring require IR010 authorization.
 | Objective | Determine whether existing market features provide meaningful predictive value for future directional adverse movement. A risk prediction study, not a trading backtest |
 | Dependencies | IR009; explicit human authorization |
 | Priority | P0 |
-| Status | PLANNED |
-| Authorization | **NOT AUTHORIZED** |
-| Expected deliverables | R0/R1/R2 comparison; quantile prediction accuracy; quantile coverage; probability calibration; Brier score; tail-risk assessment; prediction coverage; directional risk separation; temporal stability; independent reproduction. Run in Python, only after explicit authorization (O7) |
-| Actual deliverables | None |
+| Status | READY_FOR_REVIEW |
+| Authorization | Owner authorized one logical run, IR010-001, at b646078 |
+| Expected deliverables | Frozen underlying-risk validation, quantile coverage, directional and temporal diagnostics, sensitivities and reproducibility evidence |
+| Actual deliverables | [Frozen results and verification](research/IR010-risk-prediction-validation/report.md) |
 | Review decision | None |
-| Blockers | Dependencies; authorization. Results on current data are exploratory (L4) |
-| Next action | None |
+| Blockers | Historical independent statistics adapter unavailable; report ready for owner review |
+| Next action | Owner review. IR011 and Package C remain unauthorized |
 
 ## Phase 4: strategy design
 
@@ -383,7 +383,7 @@ Every package needs separate owner authorization. Package A received synthetic-o
 | Package | Status | Dependency |
 |---|---|---|
 | A — Support-only foundation (IR008-A) | ACCEPTED / CLOSED | Historical readiness accepted subject to run preflight |
-| B — Underlying risk validation | READY_FOR_REVIEW — SYNTHETIC ONLY | IR009-B; Package A and accepted IR009-S01. [Review](research/IR009-risk-prediction-validation-protocol/package-b-review.md) |
+| B — Underlying risk validation | ACCEPTED / CLOSED | IR009-B; Package A and accepted IR009-S01. [Review](research/IR009-risk-prediction-validation-protocol/package-b-review.md) |
 | C — Normalized risk and economics | PLANNED — NOT AUTHORIZED | Separate normalized-risk and pricing authorizations; not a dependency of A or the primary underlying-risk study |
 
 ### IR008-A — Support-Only Research Foundation

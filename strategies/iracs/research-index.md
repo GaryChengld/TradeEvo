@@ -17,6 +17,7 @@ Append-only. One line per research task.
 | IR009 | 2026-12-09 | Risk Prediction Validation Protocol | Protocol for REF, REF-ALL, R0, R1, R2 under B / 1.00: one equal-date relative pinball estimand per comparison, block-bootstrap inference, PASS/FAIL/INCONCLUSIVE criteria, sensitivities, Package B scope. Design only; nothing executed | READY_FOR_REVIEW | [Review package](research/IR009-risk-prediction-validation-protocol/README.md) |
 | IR009-S02 | 2026-12-09 | DELAY5 Support Census | B / 1.00 statistical support floor met in both pools; all realized support flags reconcile with PRIMARY | READY_FOR_REVIEW | [Support review](research/IR009-risk-prediction-validation-protocol/support-review.md) |
 | IR009-B | 2026-12-09 | Package B implementation | Joint paths, sealed value release and statistical evaluation verified on synthetic data | READY_FOR_REVIEW | [Implementation review](research/IR009-risk-prediction-validation-protocol/package-b-review.md) |
+| IR010 | 2026-12-09 | Risk Prediction Validation | One frozen historical underlying-risk evaluation | READY_FOR_REVIEW | [Results](research/IR010-risk-prediction-validation/report.md) |
 
 ## Status updates
 
@@ -42,3 +43,5 @@ Append-only. One line per research task.
 | 2026-12-09 | IR009 | Owner conditional acceptance. [Amendment and support review](research/IR009-risk-prediction-validation-protocol/README.md) submitted. B / 0.75 disposition pending. IR010 NOT AUTHORIZED. |
 | 2026-12-09 | IR009 / IR009-S02 | ACCEPTED / CLOSED. The owner accepted amendment 001 and fixed B / 0.75 C2, C3 and ALL as INSUFFICIENT_SUPPORT. |
 | 2026-12-09 | IR009-B | Core accepted. Final synthetic integration and [IR010 readiness package](research/IR009-risk-prediction-validation-protocol/ir010-readiness.md) submitted. IR010 NOT AUTHORIZED. |
+| 2026-12-09 | IR009-B | Owner accepted and closed Package B at b646078, preserving the documented synthetic verification limitations. |
+| 2026-12-09 | IR010 | READY_FOR_REVIEW after one frozen historical run. [Results](research/IR010-risk-prediction-validation/report.md) |
