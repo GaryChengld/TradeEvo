@@ -81,3 +81,7 @@ A matching source digest establishes file identity. Decoder compatibility requir
 ## IR009-S01 completion
 
 Matching support is sensitive to the historical pool, model combination and period. Report all three alongside aggregate coverage. The completed census preserved source absence as missingness, including VIX-free reference eligibility, and kept realized joint support separate from estimation availability. [Completion review](research/IR009-S01-estimator-support-census/completion.md)
+
+## IR009 protocol design
+
+A feasibility census says nothing about precision. The accepted floors (30 dates, both late periods) leave about 25 October–November dates, so a preregistered protocol must define INCONCLUSIVE as not-success and must name one primary number per comparison before any outcome is opened. Zero support in the earliest period followed from the pool floor and the calendar (57 dates against a 60-date minimum), which the published first-supported dates confirm, so it is not evidence about market regimes. State which observation contract a census used before planning a sensitivity: this one covered only the primary contract, so DELAY5 support is unmeasured. [IR009 report](research/IR009-risk-prediction-validation-protocol/report.md)

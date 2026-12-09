@@ -1,6 +1,6 @@
 # IRACS task list
 
-The persistent task register. Updated after every material decision. Last update 2026-12-08.
+The persistent task register. Updated after every material decision. Last update 2026-12-09.
 
 ## Rules
 
@@ -10,7 +10,7 @@ The persistent task register. Updated after every material decision. Last update
 4. READY_FOR_REVIEW is not ACCEPTED. Human approval is required before acceptance, closure or progression.
 5. Rejected, deferred and negative findings are preserved.
 6. Objectives and acceptance criteria are not changed silently after results have been seen.
-7. Work is committed and pushed to `main` before it is submitted for review (IRD036).
+7. Work is committed and pushed to `strategy/iracs` before it is submitted for review (IRD095 supersedes the `main` publication of IRD036 for this phase). `main`, Track A and Track B are not modified.
 
 Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED, REJECTED, DEFERRED, CLOSED.
 
@@ -27,8 +27,8 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | IR007 | Walk-Forward Research Architecture | 2 | P1 | CLOSED | ACCEPTED |
 | IR008 | Research Isolation and Reproducibility | 2 | P1 | CLOSED | ACCEPTED |
 | IR008-A | Support-Only Research Foundation | 2 | P0 | CLOSED | ACCEPTED; readiness accepted subject to run preflight |
-| IR009 | Risk Prediction Validation Protocol | 2 | P0 | PLANNED | Not authorized |
-| IR009-S01 | Estimator Support and Feasibility Census | 2 | P0 | READY_FOR_REVIEW | IR009-S01-001 completed under the approved support-only scope |
+| IR009 | Risk Prediction Validation Protocol | 2 | P0 | READY_FOR_REVIEW | Protocol design only (2026-12-09); Package B and IR010 NOT AUTHORIZED |
+| IR009-S01 | Estimator Support and Feasibility Census | 2 | P0 | ACCEPTED / CLOSED | IR009-S01-001 accepted 2026-12-09; feasibility PASS, predictive performance NOT ASSESSED |
 | IR010 | Risk Prediction Validation | 3 | P0 | PLANNED | **Not authorized**; needs explicit approval |
 | IR011 | Sequential Entry Decision Design | 4 | P0 | PLANNED | Not authorized |
 | IR012 | Complete Strategy Specification | 4 | P0 | PLANNED | Not authorized |
@@ -167,13 +167,13 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | Objective | Define the experiment required to compare R0, R1 and R2 |
 | Dependencies | IR005, IR006, IR007, IR008 |
 | Priority | P0 |
-| Status | PLANNED |
-| Authorization | Not authorized |
+| Status | READY_FOR_REVIEW |
+| Authorization | Owner authorized protocol design only, 2026-12-09. Adopted B / 1.00 as the primary experimental configuration |
 | Expected deliverables | Frozen experiment specification; primary research questions; evaluation metrics; minimum support; acceptance criteria; stop conditions; negative-result disposition |
-| Actual deliverables | None |
+| Actual deliverables | [Review package](research/IR009-risk-prediction-validation-protocol/README.md): specification, report, validation protocol, statistical acceptance criteria, Package B checklist, evidence register. PROPOSED — NOT IMPLEMENTED, NOT EXECUTED |
 | Review decision | None |
-| Blockers | Dependencies |
-| Next action | Await authorization |
+| Blockers | Owner review of D1–D8. Package B and IR010 are NOT AUTHORIZED |
+| Next action | Owner review of [report](research/IR009-risk-prediction-validation-protocol/report.md) |
 
 ### IR009-S01 — Estimator Support and Feasibility Census
 
@@ -190,9 +190,9 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | Expected deliverables | Pool coverage; comparable-date counts; prediction coverage; UNKNOWN reason frequencies; distance distributions; selected neighbour identities; opening-history cohort coverage; coverage by period; SHARED and OWN results |
 | Rules | Current-session future label support never decides current availability |
 | Actual deliverables | [Completed support matrix and verification](research/IR009-S01-estimator-support-census/completion.md) |
-| Review decision | None |
-| Blockers | Owner review pending. IR009 and Packages B/C require separate authorization |
-| Next action | Owner review of [technical feasibility and coverage](research/IR009-S01-estimator-support-census/completion.md). IR009 requires separate authorization |
+| Review decision | ACCEPTED / CLOSED (2026-12-09, reviewed commit a60b4e3). Technical estimator feasibility PASS; predictive performance NOT ASSESSED. The census is not repeated; original reports and recovery evidence are preserved |
+| Blockers | None. Packages B/C require separate authorization |
+| Next action | None. Follow-on protocol work is in IR009 |
 
 ## Phase 3: risk prediction validation
 
@@ -360,7 +360,7 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | T7–T9 | Gate choice; directional preference; time after 120 minutes | IR011 |
 | T10, T11 | Minimum credit; maximum premium deviation | IR011/IR012 |
 | T12 | Construction VIX under the delay sensitivity | IR009 |
-| T13 | Pool 60, 30 neighbours, limit 1.0 | after IR009-S01 |
+| T13 | Pool 60, 30 neighbours, limit 1.0 | Adopted as the experimental primary configuration for IR010 (IRD110); not a production parameter |
 
 ## Planned implementation work packages
 
@@ -369,7 +369,7 @@ Every package needs separate owner authorization. Package A received synthetic-o
 | Package | Status | Dependency |
 |---|---|---|
 | A — Support-only foundation (IR008-A) | ACCEPTED / CLOSED | Historical readiness accepted subject to run preflight |
-| B — Underlying risk validation | PLANNED — NOT AUTHORIZED | Package A; census review; frozen IR009 protocol |
+| B — Underlying risk validation | PLANNED — NOT AUTHORIZED | Package A; census accepted; IR009 protocol review and freeze. [Checklist](research/IR009-risk-prediction-validation-protocol/package-b-implementation-checklist.md) |
 | C — Normalized risk and economics | PLANNED — NOT AUTHORIZED | Separate normalized-risk and pricing authorizations; not a dependency of A or the primary underlying-risk study |
 
 ### IR008-A — Support-Only Research Foundation
