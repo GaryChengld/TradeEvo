@@ -20,8 +20,8 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 |---|---|---|---|---|---|
 | IR001 | Existing Data Readiness Audit | 1 | P0 | CLOSED (accepted) | Authorized 2026-12-08 |
 | IR002 | Existing Feature Inventory | 1 | P0 | CLOSED (accepted) | Authorized 2026-12-08 |
-| IR003 | Option Pricing and Spread Construction Audit | 1 | P0 | READY_FOR_REVIEW | Authorized 2026-12-08 |
-| IR004 | Directional Risk Label Architecture | 1 | P0 | PLANNED | Not authorized |
+| IR003 | Option Pricing and Spread Construction Audit | 1 | P0 | CLOSED (accepted) | Authorized 2026-12-08 |
+| IR004 | Directional Risk Label Architecture | 1 | P0 | READY_FOR_REVIEW | Authorized 2026-12-08 |
 | IR005 | Risk Estimation Model Design | 2 | P0 | PLANNED | Not authorized |
 | IR006 | ADR and NSLR Specification | 2 | P0 | PLANNED | Not authorized |
 | IR007 | Walk-Forward Research Architecture | 2 | P1 | PLANNED | Not authorized |
@@ -73,28 +73,28 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | Objective | Verify whether the existing option pricing simulator supports the fixed IRACS constraints |
 | Dependencies | IR001, IR002 |
 | Priority | P0 |
-| Status | READY_FOR_REVIEW (2026-12-08) |
+| Status | CLOSED (accepted by the owner, 2026-12-08) |
 | Authorization | Authorized by the owner, 2026-12-08 |
 | Expected deliverables | Pricer compatibility assessment; target short-leg premium construction rules; strike rounding and tolerance definitions; net credit calculation; valuation limitations |
 | Actual deliverables | [report](research/IR003-pricing-construction/report.md), [pricer inventory](research/IR003-pricing-construction/pricer-inventory.md), [construction contract](research/IR003-pricing-construction/proposed-construction-contract.md) and [valuation contract](research/IR003-pricing-construction/proposed-valuation-contract.md) (not frozen), [archive matrix](research/IR003-pricing-construction/archive-reusability-matrix.md), [evidence register](research/IR003-pricing-construction/evidence-register.md), [specification](research/IR003-pricing-construction/specification.md) |
-| Review decision | Pending |
+| Review decision | ACCEPTED; readiness CONDITIONAL. Later decisions are in the [construction](specifications/construction-amendment-001.md) and [valuation](specifications/valuation-amendment-001.md) amendments |
 | Blockers | None |
-| Next action | Owner reviews; decides P1–P10; decides whether to authorize IR004 |
+| Next action | None |
 
 ### IR004 — Directional Risk Label Architecture
 
 | Field | Value |
 |---|---|
 | Objective | Define the architecture for causal market features and future adverse-risk labels |
-| Dependencies | IR001, IR002 |
+| Dependencies | IR001, IR002, IR003 (all closed) |
 | Priority | P0 |
-| Status | PLANNED |
-| Authorization | Not authorized |
+| Status | READY_FOR_REVIEW |
+| Authorization | Authorized by the owner, 2026-12-08 (architecture and specification only) |
 | Expected deliverables | Research data schema; directional adverse excursion definitions; horizon support requirements; existing artifact reuse assessment; causal/future data separation contract. Python-compatible research datasets with a language-independent data contract (O7) |
 | Actual deliverables | None |
 | Review decision | None |
-| Blockers | IR003 not yet accepted; P1–P4; confirmation of IRD032 |
-| Next action | Await authorization |
+| Blockers | None |
+| Next action | Owner review. IR005 is not authorized |
 
 ## Phase 2: risk model design
 
@@ -295,19 +295,22 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | O7 | Language | DECIDED: Python research, Java production (IRD031) |
 | O8 | Relative price unit | **Open** (IR005) |
 
-## Open decisions from IR003
+## IR003 decisions: owner dispositions (2026-12-08)
 
-| ID | Question | Needed by |
+| ID | Question | Disposition |
 |---|---|---|
-| P1 | Premium target measured on the unadjusted short option value | IR004 |
-| P2 | Acceptance rule for the target premium | IR004 |
-| P3 | Strike universe and tie-break | IR004 |
-| P4 | Pricing time | IR004 |
-| P5 | Reported pricing scenarios | IR006, IR012 |
-| P6 | Deadline valuation mark | IR012 |
-| P7 | Unpriceable deadline | IR011 |
-| P8 | Early-close days | IR012 |
-| P9 | Pricer calibration is later than most research dates | IR007 |
-| P10 | Python research prices through the Java classes | IR008 |
+| P1 | Premium measure | ACCEPTED: unadjusted short option value |
+| P2 | Premium acceptance | PROVISIONAL: bracketed nearest; maximum deviation **open before IR012** |
+| P3 | Grid, geometry, tie-break | ACCEPTED |
+| P4 | Pricing time | ACCEPTED: T |
+| P5 | Scenarios | ACCEPTED: Baseline primary, Conservative stress, unchanged |
+| P6 | Deadline mark | ACCEPTED for research: bar completing 15:45 |
+| P7 | Unpriceable deadline | ACCEPTED: UNRESOLVED with bounds; production at IR011/IR012 |
+| P8 | Early close | ACCEPTED: no trade, date kept |
+| P9 | Later-dated calibration | CONDITIONALLY ACCEPTED with disclosure |
+| P10 | Cross-language pricing | ACCEPTED: Java classes, no port |
+| A1 | Displacement continuity | MODIFIED: endpoints only |
+| IRD032 | Premarket VIX seeding | CONFIRMED: no seeding |
+| D4, O8 | Missing VIX; relative unit | **Open** (IR005) |
 
-Also open: D4 and O8 (IR005), A1 (intermediate bars for displacement), confirmation of IRD032.
+**Open reminder:** Track B records in the temporary worktree are not preserved yet (IRD017, IRD054).

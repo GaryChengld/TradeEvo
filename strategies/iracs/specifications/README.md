@@ -8,3 +8,7 @@ IR012, which is planned and not authorized.
 | Document | Contents |
 |---|---|
 | [feature-definitions-amendment-001.md](feature-definitions-amendment-001.md) | Owner dispositions O1–O6 applied to the IR002 feature proposals |
+| [feature-definitions-amendment-002.md](feature-definitions-amendment-002.md) | A1 endpoint displacement; premarket VIX reset |
+| [construction-amendment-001.md](construction-amendment-001.md) | P1–P4, P8–P10, strike universe, state precedence |
+| [valuation-amendment-001.md](valuation-amendment-001.md) | P5–P7, spread value handling, small-credit properties |
+| [IR004 data architecture and schemas](../research/IR004-risk-label-architecture/README.md) | Layers, field contracts, joins, fixtures (not implemented) |

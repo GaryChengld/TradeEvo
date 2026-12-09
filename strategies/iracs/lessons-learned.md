@@ -31,3 +31,9 @@ Only lessons tied to evidence. `[Enn]` refers to the
   trigger a 100% stop with no market move when credits are small. (IR003, H22)
 - **A clamping function hides construction errors.** The spread pricer bounds values to [0, width]; validate the legs
   before relying on it. (IR003, construction contract)
+- **A partial excursion is a bound, not a label.** A missing future bar can only raise the maximum, so keep it as a
+  lower bound; treating it as exact, or silently dropping it, both distort risk. (IR004, label schema)
+- **"Deadline" means whatever the study set.** The earlier deadline excursions stop before 15:00 and cannot serve a
+  15:45 rule. Check the clock behind a name. (IR004, J03)
+- **A day-file hash is not a point-in-time identity.** It covers the future and does not exist live; digest the
+  observations actually used. (IR004, K2)

@@ -6,7 +6,7 @@
 | Scope | Read-only inspection; IRACS documentation writes only |
 | Dependencies | IR001, IR002 (both accepted and closed) |
 | Authorization | Authorized by the project owner on 2026-12-08 |
-| Status | READY_FOR_REVIEW |
+| Status | CLOSED (accepted by the owner, 2026-12-08) |
 
 | Document | Contents |
 |---|---|
@@ -17,3 +17,6 @@
 | [proposed-valuation-contract.md](proposed-valuation-contract.md) | PROPOSED — NOT FROZEN |
 | [archive-reusability-matrix.md](archive-reusability-matrix.md) | Reuse classification |
 | [evidence-register.md](evidence-register.md) | Findings and sources |
+
+Later owner decisions are in [construction-amendment-001](../../specifications/construction-amendment-001.md) and
+[valuation-amendment-001](../../specifications/valuation-amendment-001.md). The documents here are kept as submitted.
