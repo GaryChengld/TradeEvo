@@ -68,8 +68,8 @@ def _load_repository_contract():
             runtime.get("isolation_assurance") != "NO_OS_ENFORCED_FILESYSTEM_ISOLATION" or
             runtime.get("scientific_configuration_sha256") != SCIENTIFIC_CONFIG_SHA256):
         raise ValueError("approved native Windows runtime contract mismatch")
-    calendar_bytes = CALENDAR_PATH.read_bytes()
-    if sha(canonical(strict_json(calendar_bytes))) != config["calendar_sha256"].lower():
+    calendar_bytes = CALENDAR_PATH.read_bytes().replace(b"\r\n", b"\n")
+    if sha(calendar_bytes) != config["calendar_sha256"].lower():
         raise ValueError("authorized calendar artifact identity mismatch")
     dates = authorized_calendar(CALENDAR_PATH)
     if len(dates) != 148:
