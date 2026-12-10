@@ -19,6 +19,7 @@ Append-only. One line per research task.
 | IR009-B | 2026-12-09 | Package B implementation | Joint paths, sealed value release and statistical evaluation verified on synthetic data | READY_FOR_REVIEW | [Implementation review](research/IR009-risk-prediction-validation-protocol/package-b-review.md) |
 | IR010 | 2026-12-09 | Risk Prediction Validation | One frozen historical underlying-risk evaluation | READY_FOR_REVIEW | [Results](research/IR010-risk-prediction-validation/report.md) |
 | IR010-D01 | 2026-12-09 | IR010 Diagnosis | Existing-evidence diagnosis: R0 gains, R1/R2 weighting and support limitations, direction separation, independent reproduction needs | READY_FOR_REVIEW | [Diagnosis](research/IR010-risk-prediction-validation/diagnosis-d01.md) |
+| IR010-D02 | 2026-12-09 | IR010 Independent Verification | Independent sealed-artifact reproduction passed; R0 beat REF-ALL descriptively on same eligible populations in four frozen conditions | READY_FOR_REVIEW | [Report](research/IR010-risk-prediction-validation/ir010-d02-report.md), [results](research/IR010-risk-prediction-validation/ir010-d02-independent-results.json) |
 
 ## Status updates
 
@@ -47,3 +48,5 @@ Append-only. One line per research task.
 | 2026-12-09 | IR009-B | Owner accepted and closed Package B at b646078, preserving the documented synthetic verification limitations. |
 | 2026-12-09 | IR010 | READY_FOR_REVIEW after one frozen historical run. [Results](research/IR010-risk-prediction-validation/report.md) |
 | 2026-12-09 | IR010-D01 | Diagnosis-only review submitted READY_FOR_REVIEW. No calculations, predictions, or model changes; all IR010 verdicts and parameters preserved. |
+| 2026-12-09 | IR010-D01 | ACCEPTED / CLOSED. Corrected REF selected-neighbor count to 30 for Profile B / 1.00; accepted separate magnitude and direction research components. |
+| 2026-12-09 | IR010-D02 | READY_FOR_REVIEW. Independent scores, intervals, calibration, verdicts and sensitivity labels reproduced from sealed artifacts; exploratory same-population R0 versus REF-ALL results recorded. |

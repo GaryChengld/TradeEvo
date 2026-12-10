@@ -32,7 +32,8 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | IR009-S02 | DELAY5 Support Census | 2 | P0 | ACCEPTED / CLOSED | IR009-S02-001 immutable support-only evidence |
 | IR009-B | Package B underlying risk validation foundation | 2 | P0 | ACCEPTED / CLOSED | Owner accepted final integration and synthetic verification |
 | IR010 | Risk Prediction Validation | 3 | P0 | READY_FOR_REVIEW | IR010-001 completed under the frozen underlying-risk scope |
-| IR010-D01 | IR010 Diagnosis | 3 | P1 | READY_FOR_REVIEW | Existing evidence review only; preserves all IR010 verdicts and frozen parameters |
+| IR010-D01 | IR010 Diagnosis | 3 | P1 | ACCEPTED / CLOSED | Existing-evidence diagnosis accepted; REF uses 30 selected neighbors under Profile B / 1.00 |
+| IR010-D02 | IR010 Independent Verification | 3 | P1 | READY_FOR_REVIEW | Independent reproduction from sealed forecast/value artifacts; exploratory same-population R0 vs REF-ALL diagnostic |
 | IR011 | Sequential Entry Decision Design | 4 | P0 | PLANNED | Not authorized |
 | IR012 | Complete Strategy Specification | 4 | P0 | PLANNED | Not authorized |
 | IR013 | Strategy Implementation | 5 | Not set | PLANNED | **Not authorized**; needs explicit approval |
@@ -233,13 +234,28 @@ Historical risk values, predictions and scoring require IR010 authorization.
 | Objective | Diagnose R0's improvement and R1/R2's lack of incremental benefit using existing IR010 evidence only |
 | Dependencies | IR010 report; IR005 model definitions |
 | Priority | P1 |
-| Status | READY_FOR_REVIEW |
-| Authorization | Diagnosis-only documentation and existing-evidence review authorized |
+| Status | ACCEPTED / CLOSED |
+| Authorization | Diagnosis-only review accepted; REF neighbor-count correction and magnitude/direction separation accepted |
 | Expected deliverables | Interpretation of model comparisons, weighting and support limitations, same-population REF-ALL assessment, independent reproduction requirements, next research priority |
 | Actual deliverables | [Diagnosis report](research/IR010-risk-prediction-validation/diagnosis-d01.md) |
+| Review decision | ACCEPTED / CLOSED |
+| Blockers | None for D01; its identified reproduction gap proceeded as separately authorized IR010-D02 |
+| Next action | None. Feature-weight attribution and model changes remain deferred |
+
+### IR010-D02 — IR010 Independent Verification
+
+| Field | Value |
+|---|---|
+| Objective | Independently reproduce IR010 scores, bootstrap bounds, calibration and verdicts; provide a separate exploratory R0 versus REF-ALL comparison on identical eligible populations |
+| Dependencies | Sealed IR010-001 forecast/value envelopes and report; accepted IR010-D01 |
+| Priority | P1 |
+| Status | READY_FOR_REVIEW |
+| Authorization | Owner authorized read-only use of sealed forecast/value artifacts through an adapter to the independent synthetic oracle |
+| Expected deliverables | Independent historical reproduction record, matched-population REF-ALL diagnostic, immutable evidence identities |
+| Actual deliverables | [IR010-D02 report](research/IR010-risk-prediction-validation/ir010-d02-report.md), [independent result artifact](research/IR010-risk-prediction-validation/ir010-d02-independent-results.json), [read-only adapter](tools/verify_ir010_d02.py) |
 | Review decision | None |
-| Blockers | No historical independent statistical recomputation; no R0 versus REF-ALL result on an identical population |
-| Next action | Owner review. Any new historical calculations or model experiment require separate authorization |
+| Blockers | None for D02 submission. No raw-data access, matching rerun, new predictions, parameter changes, pricing, ADR/NSLR, or backtesting |
+| Next action | Owner review; any feature attribution or model change requires separate authorization |
 
 ## Phase 4: strategy design
 
