@@ -195,6 +195,77 @@ def common_population(geometry, forecasts, labels, *, side, models, complete=Tru
     return [key for key in selected if key[0] in eligible_dates]
 
 
+def reconcile_populations(scheduled, geometry, forecasts, labels, *, side,
+                          models=("R0", "REF", "REF-ALL"), comparison=("R0", "REF")):
+    """Return G0-G5 key sets and counts without altering the frozen key space."""
+    g0 = {tuple(key) for key in scheduled if key[2] == side}
+    g1 = {key for key in g0 if key in geometry and geometry[key].get("state") == "VALID"}
+    g2 = {key for key in g1 if any((model, *key) in forecasts and
+                                   forecasts[(model, *key)].get("state") == "SUPPORTED"
+                                   for model in models)}
+    common_pair = {key for key in g1 if all((model, *key) in forecasts and
+                                            forecasts[(model, *key)].get("state") == "SUPPORTED"
+                                            for model in comparison)}
+    all_model = {key for key in g1 if all((model, *key) in forecasts and
+                                          forecasts[(model, *key)].get("state") == "SUPPORTED"
+                                          for model in models)}
+    complete = {key for key in common_pair if key in labels and all(
+        labels[key]["horizons"][h].get("state") == "COMPLETE" for h in HORIZONS)}
+    g3 = {key for key in g2 if key in labels}
+    g4 = complete
+    g5 = {key for key in all_model if key in labels and all(
+        labels[key]["horizons"][h].get("state") == "COMPLETE" for h in HORIZONS)}
+    def six_clock_filter(keys):
+        by_date = defaultdict(list)
+        for key in keys:
+            by_date[key[0]].append(key)
+        eligible = {day for day, rows in by_date.items() if len({key[1] for key in rows}) >= 6}
+        return {key for key in keys if key[0] in eligible}
+    g4, g5 = six_clock_filter(g4), six_clock_filter(g5)
+    result = {}
+    for name, keys in (("G0", g0), ("G1", g1), ("G2", g2), ("G3", g3), ("G4", g4), ("G5", g5)):
+        result[name] = {"keys": tuple(sorted(keys)), "count": len(keys),
+                        "dates": len({key[0] for key in keys})}
+    return result
+
+
+def nslr_record(path_ledger, spot, isd, *, vector_version, support_identity,
+                value_identity, expected_path_identities=None):
+    """Calculate exact joint/marginal NSLR and retain selected-path provenance."""
+    paths = list(path_ledger)
+    identities = [path["pathIdentity"] for path in paths]
+    if (not identities or len(set(identities)) != len(identities) or
+            (expected_path_identities is not None and identities != list(expected_path_identities))):
+        raise ValueError("selected path identity/order mismatch")
+    counts = {h: 0 for h in HORIZONS}
+    for path in paths:
+        for horizon in HORIZONS:
+            if _fraction(path["horizons"][horizon]["mae"]) * _fraction(spot) <= \
+                    _fraction(LIMITS[horizon]) * _fraction(isd) * _fraction(path["anchor"]):
+                counts[horizon] += 1
+    joint = nslr(paths, spot, isd, expected_n=len(paths))
+    return {"J": joint["J"], "n": joint["n"], "probability": joint["probability"],
+            "marginalPassingCounts": counts, "vectorVersion": vector_version,
+            "orderedPathIdentities": identities, "supportArtifactIdentity": support_identity,
+            "valueArtifactIdentity": value_identity}
+
+
+def outcome_completeness(path, isd):
+    """Classify complete/partial-proven/unknown and produce conservative event bounds."""
+    event = realized_event(path, isd)
+    states = [path["horizons"][h]["state"] for h in HORIZONS]
+    if all(state == "COMPLETE" for state in states):
+        classification = "COMPLETE_TRUE" if event else "COMPLETE_FALSE"
+    elif event is False:
+        classification = "PARTIAL_PROVEN_FALSE"
+    else:
+        classification = "UNKNOWN"
+    return {"event": event, "classification": classification,
+            "completeHorizons": sum(state == "COMPLETE" for state in states),
+            "partialHorizons": sum(state != "COMPLETE" for state in states),
+            "successBound": (int(event is True), int(event is not False))}
+
+
 def support_disposition(keys, *, minimum_dates=60, late_minimum=20, events=None,
                         event_floor=15):
     """Local disposition; failures do not raise and must not stop other cells."""
@@ -626,6 +697,114 @@ def paired_relative_pinball(by_date_cells, *, identity, block=5, draws=DRAWS):
                          (percentile(sorted(values), PC_FAMILY_LOWER),
                           percentile(sorted(values), PC_FAMILY_UPPER, upper=True))),
             "degenerateDraws": degenerate, "identity": identity, "dates": len(dates)}
+
+
+def paired_two_side_relative_pinball(side_date_cells, *, identity, block=5, draws=DRAWS):
+    """Equal-side PC1/PC2 estimand with a joint date-block stream.
+
+    ``side_date_cells`` maps PCS/CCS to their own date -> cells input. A single
+    block stream is drawn over the union calendar. Each side uses multiplicity
+    counts only for dates in its own support. This retains paired PCS/CCS
+    dependence on dates shared by both sides while allowing side-specific
+    support, as required by the C-S3 integration.
+    """
+    if set(side_date_cells) != {"PCS", "CCS"}:
+        raise ValueError("combined PC estimand requires PCS and CCS")
+    dates_by_side = {side: sorted(rows) for side, rows in side_date_cells.items()}
+    calendar = sorted(set(dates_by_side["PCS"]) | set(dates_by_side["CCS"]))
+    if len(calendar) < block:
+        return {"status": "INCONCLUSIVE", "reason": "INSUFFICIENT_SUPPORT", "interval": None,
+                "dates": len(calendar)}
+    widths = {side: len(next(iter(side_date_cells[side].values()))) for side in ("PCS", "CCS")}
+    if any(not rows or any(len(cells) != widths[side] for cells in rows.values())
+           for side, rows in side_date_cells.items()):
+        raise ValueError("empty side or cell count mismatch")
+
+    def estimate(side, counts):
+        rows = side_date_cells[side]
+        totals = [(sum(float(rows[d][cell][0]) * counts.get(d, 0) for d in rows),
+                   sum(float(rows[d][cell][1]) * counts.get(d, 0) for d in rows))
+                  for cell in range(widths[side])]
+        if any(reference == 0 for _challenger, reference in totals):
+            return None
+        return fmean((reference - challenger) / reference for challenger, reference in totals)
+
+    unit = {d: 1 for d in calendar}
+    points = {side: estimate(side, unit) for side in ("PCS", "CCS")}
+    if any(value is None for value in points.values()):
+        return {"status": "INCONCLUSIVE", "reason": "DEGENERATE_REFERENCE", "estimate": None,
+                "interval": None, "degenerateDraws": 0, "dates": len(calendar)}
+    point = fmean(points.values())
+    values, degenerate = [], 0
+    stream_identity = f"{identity}|JOINT_PCS_CCS"
+    for indexes in draw_indices(len(calendar), block, stream_identity, draws):
+        counts = defaultdict(int)
+        for index in indexes:
+            counts[calendar[index]] += 1
+        side_estimates = [estimate(side, counts) for side in ("PCS", "CCS")]
+        if any(value is None for value in side_estimates):
+            degenerate += 1
+        else:
+            values.append(fmean(side_estimates))
+    return {"status": "ASSESSABLE" if not degenerate else "INCONCLUSIVE",
+            "reason": None if not degenerate else "DEGENERATE_RESAMPLES", "estimate": point,
+            "sideEstimates": points,
+            "interval": None if degenerate else
+            (percentile(sorted(values), PC_FAMILY_LOWER),
+             percentile(sorted(values), PC_FAMILY_UPPER, upper=True)),
+            "degenerateDraws": degenerate, "identity": stream_identity,
+            "dates": len(calendar), "sideDates": {s: len(dates_by_side[s]) for s in dates_by_side}}
+
+
+def paired_two_side_brier(side_date_pairs, *, identity, block=5, draws=DRAWS):
+    """Equal-side paired Brier improvement with a shared PCS/CCS date stream.
+
+    Each side maps dates to (challenger, reference) date means. Side-specific
+    supports are respected while shared dates receive the same block weights.
+    """
+    if set(side_date_pairs) != {"PCS", "CCS"} or any(not rows for rows in side_date_pairs.values()):
+        raise ValueError("combined Brier estimand requires nonempty PCS and CCS")
+    calendar = sorted(set().union(*(set(rows) for rows in side_date_pairs.values())))
+    if len(calendar) < block:
+        return {"status": "INCONCLUSIVE", "reason": "INSUFFICIENT_SUPPORT", "estimate": None,
+                "interval": None, "dates": len(calendar)}
+
+    def estimate(side, counts):
+        rows = side_date_pairs[side]
+        n = sum(counts.get(day, 0) for day in rows)
+        if n == 0:
+            return None
+        challenger = sum(float(rows[day][0]) * counts.get(day, 0) for day in rows)
+        reference = sum(float(rows[day][1]) * counts.get(day, 0) for day in rows)
+        if reference == 0:
+            return None
+        return (reference - challenger) / reference
+
+    unit = {day: 1 for day in calendar}
+    points = {side: estimate(side, unit) for side in ("PCS", "CCS")}
+    if any(value is None for value in points.values()):
+        return {"status": "INCONCLUSIVE", "reason": "DEGENERATE_REFERENCE", "estimate": None,
+                "interval": None, "degenerateDraws": 0, "dates": len(calendar)}
+    values, degenerate = [], 0
+    stream_identity = f"{identity}|JOINT_PCS_CCS"
+    for indexes in draw_indices(len(calendar), block, stream_identity, draws):
+        counts = defaultdict(int)
+        for index in indexes:
+            counts[calendar[index]] += 1
+        estimates = [estimate(side, counts) for side in ("PCS", "CCS")]
+        if any(value is None for value in estimates):
+            degenerate += 1
+        else:
+            values.append(fmean(estimates))
+    return {"status": "ASSESSABLE" if not degenerate else "INCONCLUSIVE",
+            "reason": None if not degenerate else "DEGENERATE_RESAMPLES",
+            "estimate": fmean(points.values()), "sideEstimates": points,
+            "interval": None if degenerate else
+            (percentile(sorted(values), PC_FAMILY_LOWER),
+             percentile(sorted(values), PC_FAMILY_UPPER, upper=True)),
+            "degenerateDraws": degenerate, "identity": stream_identity,
+            "dates": len(calendar),
+            "sideDates": {side: len(rows) for side, rows in side_date_pairs.items()}}
 
 
 def p90_guard(challenger_status, challenger_coverage, reference_coverage):

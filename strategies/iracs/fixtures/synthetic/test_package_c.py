@@ -11,8 +11,10 @@ from iracs.package_c import (
     absolute_limits, adr_cell_pairs, adr_quantile, auc_discrimination_status, auc_interval, brier_bounds_by_date,
     calibration_in_large, choose_geometry, common_population, date_auc, date_weighted_auc,
     draw_indices, equal_date_brier, local_verdict,
-    nslr, nslr_brier_cell_pairs, paired_relative_pinball, p90_coverage_by_cell, p90_guard, percentile, publish_geometry,
+    nslr, nslr_brier_cell_pairs, paired_relative_pinball, paired_two_side_relative_pinball,
+    paired_two_side_brier, p90_coverage_by_cell, p90_guard, percentile, publish_geometry,
     realized_event, reliability_table, sensitivity_status, success_rate_bounds,
+    outcome_completeness, reconcile_populations, nslr_record,
     support_disposition,
 )
 from iracs.package_c_reference import (auc_block_interval, calibration_block_interval,
@@ -22,6 +24,72 @@ from iracs.artifacts import read_verified
 
 
 class PackageCSyntheticTest(unittest.TestCase):
+    def test_reconciled_g_populations_and_local_path_provenance(self):
+        day = "2026-07-01"
+        keys = [(day, minute, "PCS") for minute in range(570, 576)]
+        geometry = {key: {"state": "VALID", "ISD": "10"} for key in keys}
+        forecasts = {(model, *key): {"state": "SUPPORTED"}
+                     for model in ("R0", "REF", "REF-ALL") for key in keys}
+        labels = {key: {"horizons": {h: {"state": "COMPLETE", "mae": "1"}
+                                     for h in ("H15", "H30", "H60", "H120")}}
+                  for key in keys}
+        populations = reconcile_populations(keys, geometry, forecasts, labels, side="PCS")
+        self.assertEqual([populations[g]["count"] for g in ("G0", "G1", "G2", "G3", "G4", "G5")],
+                         [6, 6, 6, 6, 6, 6])
+        paths = [{"pathIdentity": f"path-{i}", "anchor": "5000",
+                  "horizons": {h: {"mae": "1"} for h in ("H15", "H30", "H60", "H120")}}
+                 for i in range(2)]
+        record = nslr_record(paths, "5000", "10", vector_version="IRACS-RLV-0.1",
+                             support_identity="a" * 64, value_identity="b" * 64,
+                             expected_path_identities=["path-0", "path-1"])
+        self.assertEqual(record["J"], 2)
+        self.assertEqual(record["marginalPassingCounts"], {"H15": 2, "H30": 2, "H60": 2, "H120": 2})
+        self.assertEqual(record["orderedPathIdentities"], ["path-0", "path-1"])
+        self.assertEqual(outcome_completeness(labels[keys[0]], "10")["classification"], "COMPLETE_TRUE")
+
+    def test_combined_side_pc_estimand_uses_joint_date_stream(self):
+        dates = [f"2026-07-{day:02d}" for day in range(1, 13)]
+        sides = {}
+        for side, factor in (("PCS", 1), ("CCS", 2)):
+            sides[side] = {
+                day: [(Fraction((i + 1) * factor, 100), Fraction((i + 2) * factor, 100))]
+                for i, day in enumerate(dates)
+            }
+        # Side-specific eligibility is retained, while dates in both series use
+        # one shared resample stream so same-date dependence is preserved.
+        sides["PCS"].pop(dates[-1])
+        result = paired_two_side_relative_pinball(
+            sides, identity="PKC|SYNTHETIC|PC1|COMBINED", block=5, draws=80)
+        calendar = sorted(set(sides["PCS"]) | set(sides["CCS"]))
+        expected = []
+        for indexes in draw_indices(len(calendar), 5,
+                                    "PKC|SYNTHETIC|PC1|COMBINED|JOINT_PCS_CCS", 80):
+            counts = {}
+            for index in indexes:
+                counts[calendar[index]] = counts.get(calendar[index], 0) + 1
+            per_side = []
+            for side, rows in sides.items():
+                challenger = sum(float(rows[d][0][0]) * counts.get(d, 0) for d in rows)
+                reference = sum(float(rows[d][0][1]) * counts.get(d, 0) for d in rows)
+                per_side.append((reference - challenger) / reference)
+            expected.append(sum(per_side) / 2)
+        expected.sort()
+        self.assertEqual(result["interval"], (expected[0], expected[-1]))
+        self.assertEqual(result["sideDates"], {"PCS": 11, "CCS": 12})
+        self.assertEqual(result["status"], "ASSESSABLE")
+
+    def test_combined_pc3_pc4_brier_uses_joint_date_stream(self):
+        dates = [f"2026-07-{day:02d}" for day in range(1, 13)]
+        sides = {"PCS": {d: (Fraction(2 + i, 100), Fraction(3 + i, 100))
+                          for i, d in enumerate(dates)},
+                 "CCS": {d: (Fraction(3 + i, 120), Fraction(5 + i, 120))
+                          for i, d in enumerate(dates)}}
+        sides["CCS"].pop(dates[-1])
+        result = paired_two_side_brier(sides, identity="PKC|SYNTHETIC|PC3", block=5, draws=80)
+        self.assertEqual(result["sideDates"], {"PCS": 12, "CCS": 11})
+        self.assertEqual(result["status"], "ASSESSABLE")
+        self.assertEqual(result["identity"], "PKC|SYNTHETIC|PC3|JOINT_PCS_CCS")
+
     def test_shared_geometry_selector_protocol_fixture(self):
         fixture = json.loads((Path(__file__).parent / "package-c-geometry-protocol.json").read_text())
         self.assertEqual(fixture["schema"], "IRACS-GEOMETRY-SELECTOR-FIXTURE-0.1")
