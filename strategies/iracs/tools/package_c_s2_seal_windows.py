@@ -28,9 +28,11 @@ IRACS = ROOT / "strategies/iracs"
 RUN_ID = "PKC-C-S2-001"
 ORIGINAL_EXECUTION_COMMIT = "0ad2ced5e0db099e2ff44574145f7f05b91fb1c2"
 RECOVERY_IMPLEMENTATION_COMMIT = "232876a2492edb401d70dac54552269bbc49e1b9"
+FINALIZER_IMPLEMENTATION_COMMIT = "c861442a7f66e4aa8d284604fe8671d8daa2efd2"
 RECOVERY_RECEIPT_SHA256 = "79dd15428fb8686ed1164ee423f3daede2c77f87757ca5f070b3c7edc7f0a0ec"
 ORIGINAL_RECEIPT_SHA256 = "2e491d6b8d338cadb32417fc142f645f854e36f4361e08a4ef05e383949ebcc0"
 SCIENTIFIC_CONFIG_SHA256 = "4813ae4ee4c5ee2bc738fa68ea900b965d35fb1c6a524113e03f2e500f7c4d4d"
+SOURCE_MANIFEST_SHA256 = "519b556a5a65d2d13bbbb901865d4a84902c479cd9e4e6355d65efb234535fe8"
 RUNTIME_PATH = IRACS / "config/package-c-s2-windows-runtime.json"
 CONFIG_PATH = IRACS / "config/package-c-s2.json"
 CALENDAR_PATH = IRACS / "config/authorized-calendar.json"
@@ -303,6 +305,10 @@ def verify_final_seal(seal, *, seal_identity, finalizer_commit):
             seal.get("finalizer_implementation_commit") != finalizer_commit or
             seal.get("original_execution_commit") != ORIGINAL_EXECUTION_COMMIT or
             seal.get("recovery_implementation_commit") != RECOVERY_IMPLEMENTATION_COMMIT or
+            seal.get("configuration_sha256") != SCIENTIFIC_CONFIG_SHA256 or
+            seal.get("source_manifest_sha256") != SOURCE_MANIFEST_SHA256 or
+            seal.get("original_authorization_sha256") != ORIGINAL_RECEIPT_SHA256 or
+            seal.get("recovery_authorization_sha256") != RECOVERY_RECEIPT_SHA256 or
             seal.get("dates") != 148 or seal.get("clocks_per_date") != 24 or
             seal.get("scheduled_clocks") != 3552 or seal.get("primary_dates") != 148 or
             seal.get("primary_geometry_records") != 7104 or seal.get("delay5_dates") != 148 or
@@ -338,11 +344,15 @@ def _find_seal(run_root):
     return _read_single(run_root / "seal", SEAL_SCHEMA, ("run_id",))
 
 
-def _verify_published_seal(run_root, seal_identity, finalizer_commit):
+def _verify_published_seal(run_root, seal_identity, finalizer_commit, *, config=None, runtime=None):
     observed_identity, seal = _find_seal(run_root)
     if observed_identity != seal_identity:
         raise ValueError("published final seal identity differs from requested identity")
     verify_final_seal(seal, seal_identity=observed_identity, finalizer_commit=finalizer_commit)
+    if config is not None and seal.get("configuration_sha256") != sha(canonical(config)):
+        raise ValueError("final seal scientific configuration lineage mismatch")
+    if runtime is not None and seal.get("runtime_manifest_sha256") != sha(canonical(runtime)):
+        raise ValueError("final seal runtime manifest lineage mismatch")
     current = ntfs_publication_inventory(run_root)
     current_snapshot = _snapshot_without_seal(current["filesystem"])
     current_state = _state_without_seal(current)
@@ -362,7 +372,23 @@ def _verify_published_seal(run_root, seal_identity, finalizer_commit):
     inventory = inventory_rows[0]
     if inventory.get("supersedesInventoryArtifactIdentity") != OLD_INVENTORY_ID:
         raise ValueError("corrected inventory supersession lineage mismatch")
-    if (inventory.get("finalizerImplementationCommit") != finalizer_commit or
+    _old_manifest, old_rows = read_ntfs_verified(run_root / "inventory", OLD_INVENTORY_ID,
+                                                 INVENTORY_SCHEMA, key_fields=("run_id",))
+    if len(old_rows) != 1:
+        raise ValueError("superseded original inventory population is invalid")
+    inventory_snapshot = {"directories": inventory.get("directories"), "files": inventory.get("files")}
+    inventory_state = {"filesystem": inventory_snapshot,
+                       "committedArtifacts": inventory.get("committedArtifacts"),
+                       "uncommittedAttempts": inventory.get("uncommittedAttempts"),
+                       "protocol": inventory.get("publicationProtocol")}
+    if (old_rows[0].get("inventory_sha256") != inventory.get("supersedesInventorySnapshotSha256") or
+            inventory.get("inventory_sha256") != sha(canonical(inventory_snapshot)) or
+            inventory.get("file_count") != len(inventory_snapshot["files"]) or
+            inventory.get("publicationStateSha256") != sha(canonical(inventory_state))):
+        raise ValueError("corrected inventory snapshot or supersession digest mismatch")
+    if (inventory.get("finalizerImplementationCommit") != FINALIZER_IMPLEMENTATION_COMMIT or
+            inventory.get("originalExecutionCommit") != ORIGINAL_EXECUTION_COMMIT or
+            inventory.get("recoveryImplementationCommit") != RECOVERY_IMPLEMENTATION_COMMIT or
             inventory.get("originalAuthorizationSha256") != seal["original_authorization_sha256"] or
             inventory.get("recoveryAuthorizationSha256") != seal["recovery_authorization_sha256"]):
         raise ValueError("corrected inventory implementation or authorization lineage mismatch")
@@ -372,7 +398,8 @@ def _verify_published_seal(run_root, seal_identity, finalizer_commit):
 def _execute(run_root, config, runtime, dates, finalizer_commit, original_receipt_sha,
              recovery_receipt_sha, seal_identity=None):
     if seal_identity:
-        return _verify_published_seal(run_root, seal_identity, finalizer_commit)
+        return _verify_published_seal(run_root, seal_identity, FINALIZER_IMPLEMENTATION_COMMIT,
+                                      config=config, runtime=runtime)
     if _identities(run_root / "seal"):
         raise ValueError("a final seal already exists; use --verify-only and do not republish")
     preflight = ntfs_preflight(run_root)
@@ -412,7 +439,8 @@ def _execute(run_root, config, runtime, dates, finalizer_commit, original_receip
                                      "inventory": seal["inventory_sha256"],
                                      "configuration": seal["configuration_sha256"],
                                      "finalizer_commit": finalizer_commit})
-    _verify_published_seal(run_root, seal_identity, finalizer_commit)
+    _verify_published_seal(run_root, seal_identity, FINALIZER_IMPLEMENTATION_COMMIT,
+                           config=config, runtime=runtime)
     return {"seal_identity": seal_identity,
             "corrected_inventory_identity": new_inventory_id,
             "geometry_records": seal["geometry_records"],
@@ -449,7 +477,9 @@ def main(argv=None):
     result = _execute(run_root, config, runtime, dates, finalizer_commit,
                       original_sha, recovery_sha, args.seal_identity if args.verify_only else None)
     print(canonical({"status": "SEALED_AND_VERIFIED" if not args.verify_only else "INDEPENDENTLY_VERIFIED",
-                     "run_id": RUN_ID, "finalizer_commit": finalizer_commit, **result}).decode(), flush=True)
+                     "run_id": RUN_ID,
+                     "finalizer_commit": (FINALIZER_IMPLEMENTATION_COMMIT if args.verify_only else finalizer_commit),
+                     "verification_implementation_commit": finalizer_commit, **result}).decode(), flush=True)
 
 
 if __name__ == "__main__":
