@@ -321,6 +321,7 @@ def verify_final_seal(seal, *, seal_identity, finalizer_commit):
 
 def _state_without_seal(state):
     return {**state,
+            "filesystem": _snapshot_without_seal(state["filesystem"]),
             "committedArtifacts": [item for item in state["committedArtifacts"] if item["root"] != "seal"],
             "uncommittedAttempts": [item for item in state["uncommittedAttempts"]
                                     if not item["path"].startswith("seal/")]}

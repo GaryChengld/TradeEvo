@@ -13,6 +13,7 @@ from iracs.artifacts import canonical, publish, sha, strict_json
 from iracs.windows_runtime import (ntfs_publication_inventory, publish_ntfs,
                                    read_ntfs_verified, _payload, _publish_ntfs_attempt)
 from package_c_s2_seal_windows import (INVENTORY_SCHEMA, SEAL_SCHEMA,
+                                       OLD_INVENTORY_ID, _verify_published_seal,
                                        build_corrected_inventory_record,
                                        build_final_seal, verify_final_seal)
 
@@ -105,6 +106,45 @@ class C2SealSyntheticTest(unittest.TestCase):
         (root / "legacy" / identity / "records.jsonl").write_bytes(b"corrupt\n")
         with self.assertRaisesRegex(ValueError, "bad rows hash"):
             ntfs_publication_inventory(root)
+
+    def test_actual_post_publication_verifier_and_fail_closed_mutations(self):
+        dates = [f"2000-{month:02d}-{day:02d}" for month in range(1, 7)
+                 for day in range(1, 29)][:148]
+        primary = [{"day": day, "minute": minute, "side": side}
+                   for day in dates for minute in range(600, 720, 5) for side in ("PCS", "CCS")]
+        delay5 = [dict(row) for row in primary]
+        run_root = self._temporary_root() / "run"
+        (run_root / "seal").mkdir(parents=True)
+        inventory_row = {"schema": INVENTORY_SCHEMA, "run_id": "PKC-C-S2-001",
+                         "supersedesInventoryArtifactIdentity": OLD_INVENTORY_ID,
+                         "finalizerImplementationCommit": "a" * 40,
+                         "originalAuthorizationSha256": "b" * 64,
+                         "recoveryAuthorizationSha256": "c" * 64}
+        inventory_identity = publish_ntfs(run_root / "inventory", [inventory_row],
+            schema=INVENTORY_SCHEMA, key_fields=("run_id",), lineage={"fixture": "invented"})
+        before = ntfs_publication_inventory(run_root)
+        seal = build_final_seal("PKC-C-S2-001", finalizer_commit="a" * 40,
+            config_sha256="d" * 64, runtime_sha256="e" * 64, source_manifest_sha256="f" * 64,
+            original_receipt_sha256="b" * 64, recovery_receipt_sha256="c" * 64,
+            inventory_identity=inventory_identity, snapshot=before["filesystem"], state=before,
+            dates=dates, primary_rows=primary, delay5_rows=delay5)
+        seal_identity = publish_ntfs(run_root / "seal", [seal], schema=SEAL_SCHEMA,
+            key_fields=("run_id",), lineage={"fixture": "invented"})
+
+        self.assertEqual(_verify_published_seal(run_root, seal_identity, "a" * 40), seal)
+
+        unrelated = run_root / "unexpected.txt"
+        unrelated.write_text("invented extra file", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "post-publication tree differs"):
+            _verify_published_seal(run_root, seal_identity, "a" * 40)
+        unrelated.unlink()
+
+        marker = next((run_root / "seal" / ".iracs-commits" / seal_identity).glob("commit-*.json"))
+        marker_obj = strict_json(marker.read_bytes())
+        payload = run_root / "seal" / marker_obj["attemptPath"] / "records.jsonl"
+        payload.write_bytes(b"corrupted synthetic seal payload\n")
+        with self.assertRaisesRegex(ValueError, "payload hash mismatch"):
+            _verify_published_seal(run_root, seal_identity, "a" * 40)
 
 
 if __name__ == "__main__":
