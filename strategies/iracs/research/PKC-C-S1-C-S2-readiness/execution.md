@@ -45,3 +45,7 @@ python strategies/iracs/tools/package_c_s2_windows.py `
 The template is `OWNER_AUTHORIZATION_REQUIRED`; it does not authorize source access or execution. Any future owner-approved recovery must first use a dedicated reviewed recovery procedure. It must validate and reuse the 35 published PRIMARY dates and verified 7,104-row Java output without repricing, then continue DELAY5 only under separate explicit authorization. The previous execution command is intentionally not an approved recovery command.
 
 No historical runner command is provided here: the recovery receipt is preparatory only and this task did not authorize recovery execution. Native Windows Standard Research Mode still lacks OS-enforced filesystem isolation.
+
+## Dedicated recovery runner (implemented; execution not authorized)
+
+The receipt fields, template command and exact owner-run command are documented in `recovery-runner.md`. The runner authenticates the original receipt and baseline inventory, reuses the 35 published PRIMARY partitions, checks the pinned Java input/output, and publishes only missing PRIMARY dates without invoking PRIMARY Java. DELAY5 reads sources and prices only when the supplemental receipt explicitly authorizes it. No actual run artifact, source, price or outcome was opened while implementing the runner; C-S2 remains incomplete and unsealed.

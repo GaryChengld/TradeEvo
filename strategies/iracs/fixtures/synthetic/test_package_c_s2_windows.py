@@ -18,14 +18,125 @@ from iracs.data import PRIMARY
 from iracs.windows_runtime import (ConflictingCommitMarkersError, UncommittedPublicationError,
                                    begin_ntfs_attempt_for_test,
                                    ntfs_inventory, ntfs_preflight, ntfs_publication_inventory,
-                                   publish_ntfs, read_ntfs_verified, verify_ntfs_inventory)
+                                   publish_geometry_ntfs, publish_ntfs, read_ntfs_verified,
+                                   verify_ntfs_inventory)
 from package_c_s2 import _projection, effective_config
 from package_c_s2_windows import (_manifest, _windows_projection, runtime_manifest,
                                   windows_receipt, windows_recovery_receipt_template)
+from iracs.package_c_s2_recovery import (recovery_receipt_template,
+                                         open_or_create_recovery_checkpoint,
+                                         recover_primary,
+                                         verify_recovery_authorization)
 from test_foundation import synthetic_rows
 
 
+def _date_identity_for_test(root):
+    marker_root = Path(root) / ".iracs-commits"
+    return next(path.name for path in marker_root.iterdir() if path.is_dir())
+
+
 class WindowsStandardModeTest(unittest.TestCase):
+    @unittest.skipUnless(os.name == "nt", "native NTFS recovery publication checks require Windows")
+    def test_synthetic_recovery_reuses_existing_dates_and_publishes_only_missing_primary(self):
+        root = Path(r"C:\Workspaces\sharedData\IRACS")
+        self.assertTrue(root.is_dir(), "owner-approved synthetic artifact root must exist")
+        # Invented calendar identities and geometry rows; no repository market data is used.
+        dates = [f"2000-{month:02d}-{day:02d}" for month in range(1, 7)
+                 for day in range(1, 29)][:148]
+        config = effective_config()
+        pricer = "sha256:" + "a" * 64
+        config_identity = "sha256:" + config["pricing_config_sha256"].lower()
+        lineage = {"run_id": "PKC-C-S2-SYNTHETIC", "commit": "b" * 40,
+                   "scientific_configuration": "c" * 64, "runtime_manifest": "d" * 64,
+                   "owner_authorization": "e" * 64,
+                   "mode": "SYNTHETIC", "contract": "IRACS-DATA-0.2", "pricer": pricer}
+        with tempfile.TemporaryDirectory(prefix="iracs-cs2-recovery-synthetic-", dir=root) as temp:
+            run_root = Path(temp) / "run"
+            all_rows = []
+            fields = {"schema", "day", "minute", "side", "sessionEligibility", "state", "reason",
+                      "spot", "shortStrike", "longStrike", "shortPremium", "longPremium", "rawNetCredit",
+                      "normalizedCredit", "boundaryNormalization", "ISD", "targetDeviation",
+                      "observationContract", "pricingConfigIdentity", "pricerIdentity"}
+            for day in dates:
+                for minute in range(600, 720, 5):
+                    for side in ("PCS", "CCS"):
+                        row = {name: None for name in fields}
+                        row.update({"schema": "IRACS-CANDIDATE-GEOMETRY-0.1", "day": day,
+                                    "minute": minute, "side": side,
+                                    "sessionEligibility": "ELIGIBLE", "state": "SYNTHETIC",
+                                    "reason": None, "observationContract": "IRACS-DATA-0.2",
+                                    "pricingConfigIdentity": config_identity, "pricerIdentity": pricer})
+                        all_rows.append(row)
+            for day, rows in zip(dates[:35], [all_rows[i * 48:(i + 1) * 48] for i in range(148)]):
+                publish_geometry_ntfs(run_root / "geometry" / "PRIMARY" / day, rows, lineage=lineage)
+            before_ids = {}
+            for day in dates[:35]:
+                day_root = run_root / "geometry" / "PRIMARY" / day
+                before_ids[day] = _date_identity_for_test(day_root)
+            result = recover_primary(run_root, all_rows, dates=dates, lineage=lineage)
+            self.assertEqual(result["published_before"], 35)
+            self.assertEqual(result["published_after"], 148)
+            self.assertEqual(result["rows"], 7104)
+            self.assertEqual(result["recovered_rows"], 113 * 48)
+            for day, identity in before_ids.items():
+                self.assertEqual(_date_identity_for_test(run_root / "geometry" / "PRIMARY" / day), identity)
+
+    def test_recovery_receipt_is_bounded_and_non_authorizing(self):
+        config = effective_config()
+        runtime = runtime_manifest(config)
+        receipt = recovery_receipt_template(config, runtime, "f" * 40)
+        self.assertEqual(receipt["status"], "OWNER_AUTHORIZATION_REQUIRED")
+        self.assertEqual(receipt["published_primary_dates"], 35)
+        self.assertEqual(receipt["primary_java_output_sha256"],
+                         "d5109f7103361599ccda2dd1fc5ab0112f2bf97633931a3761eaab2ac5a51222")
+        self.assertEqual(receipt["authorized_dates"], 148)
+        self.assertEqual(receipt["failed_may29_artifact_identity"], receipt["failed_may29_manifest_sha256"])
+        self.assertEqual(receipt["delay5_authorization"], "OWNER_AUTHORIZATION_REQUIRED")
+        self.assertEqual(receipt["primary_pricing"], "PROHIBITED_REUSE_OUTPUT_ONLY")
+        authorized = dict(receipt, status="OWNER_AUTHORIZED", delay5_authorization="OWNER_AUTHORIZED")
+        authorized_bytes = canonical(authorized)
+        self.assertEqual(verify_recovery_authorization(authorized_bytes, sha(authorized_bytes), receipt),
+                         authorized)
+        with self.assertRaisesRegex(PermissionError, "noncanonical|canonical"):
+            verify_recovery_authorization(authorized_bytes.rstrip(b"\n"),
+                                          sha(authorized_bytes.rstrip(b"\n")), receipt)
+        tampered = dict(authorized, primary_pricing="REPRICE_PRIMARY")
+        tampered_bytes = canonical(tampered)
+        with self.assertRaisesRegex(PermissionError, "differs"):
+            verify_recovery_authorization(tampered_bytes, sha(tampered_bytes), receipt)
+
+    @unittest.skipUnless(os.name == "nt", "native NTFS recovery checkpoint checks require Windows")
+    def test_recovery_checkpoint_restarts_only_with_append_only_marker_outputs(self):
+        root = Path(r"C:\Workspaces\sharedData\IRACS")
+        with tempfile.TemporaryDirectory(prefix="iracs-cs2-checkpoint-synthetic-", dir=root) as temp:
+            run_root = Path(temp) / "run"
+            baseline = publish_ntfs(run_root / "preexisting", [
+                {"schema": "IRACS-SYNTHETIC-BASELINE-0.1", "id": "baseline"}],
+                schema="IRACS-SYNTHETIC-BASELINE-0.1", key_fields=("id",),
+                lineage={"synthetic": True})
+            from iracs.windows_runtime import ntfs_inventory
+            from iracs.artifacts import sha
+            baseline_hash = sha(canonical(ntfs_inventory(run_root)))
+            first = open_or_create_recovery_checkpoint(run_root,
+                receipt_sha256="a" * 64, implementation_commit="b" * 40,
+                inventory_digest=baseline_hash)
+            row = {"schema": "IRACS-WINDOWS-SYNTHETIC-0.1", "id": "later-primary"}
+            publish_ntfs(run_root / "geometry" / "PRIMARY" / "2000-01-03", [row],
+                         schema=row["schema"], key_fields=("id",), lineage={"synthetic": True})
+            resumed = open_or_create_recovery_checkpoint(run_root,
+                receipt_sha256="a" * 64, implementation_commit="b" * 40,
+                inventory_digest=baseline_hash)
+            self.assertEqual(first, resumed)
+            separately_authorized = open_or_create_recovery_checkpoint(run_root,
+                receipt_sha256="c" * 64, implementation_commit="b" * 40,
+                inventory_digest=baseline_hash, allow_delay5=True)
+            self.assertEqual(first, separately_authorized)
+            with self.assertRaisesRegex(ValueError, "pre-recovery artifact changed"):
+                next((run_root / "preexisting" / ".iracs-attempts").rglob("records.jsonl")).write_bytes(b"corrupt\n")
+                open_or_create_recovery_checkpoint(run_root,
+                    receipt_sha256="a" * 64, implementation_commit="b" * 40,
+                    inventory_digest=baseline_hash)
+
     def test_runtime_manifest_preserves_scientific_identity_and_disclaims_sandbox(self):
         config = effective_config()
         runtime = runtime_manifest(config)

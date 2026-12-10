@@ -463,7 +463,11 @@ Every package needs separate owner authorization. Package A received synthetic-o
 |---|---|---|
 | A — Support-only foundation (IR008-A) | ACCEPTED / CLOSED | Historical readiness accepted subject to run preflight |
 | B — Underlying risk validation | ACCEPTED / CLOSED | IR009-B; Package A and accepted IR009-S01. [Review](research/IR009-risk-prediction-validation-protocol/package-b-review.md) |
-| C — Normalized risk and economics | C-S0/C-S1 ACCEPTED / CLOSED; C-S2 BLOCKED pending recovery review | Windows-only commit-marker publisher and synthetic tests complete. Original run, receipt, and partial evidence preserved; no recovery or DELAY5 continuation executed. PRIMARY output is documented as recoverable without repricing. C-S3/C-S4 and IR011 remain unauthorized. [Marker implementation](research/PKC-C-S1-C-S2-readiness/commit-marker-implementation.md) |
+| C — Normalized risk and economics | C-S0/C-S1 ACCEPTED / CLOSED; C-S2 BLOCKED pending separately authorized recovery execution | Windows-only commit-marker publisher and dedicated recovery runner have synthetic coverage. Original run, receipt, and partial evidence remain preserved; no recovery or DELAY5 continuation executed. PRIMARY output is documented as recoverable without repricing. C-S3/C-S4 and IR011 remain unauthorized. [Recovery runner](research/PKC-C-S1-C-S2-readiness/recovery-runner.md) |
+
+### Package C — C-S2-001 bounded recovery runner
+
+Implemented and synthetically verified on the accepted marker-publisher commit lineage. The dedicated recovery runner authenticates the original receipt and baseline inventory, compares the 35 existing PRIMARY date artifacts against the pinned 7,104-row Java output, publishes missing PRIMARY partitions without repricing, and gates DELAY5 source/pricing work on an explicit supplemental receipt field. No actual run artifact, source file, price or outcome was accessed. Recovery remains NOT AUTHORIZED; see [runner record and commands](research/PKC-C-S1-C-S2-readiness/recovery-runner.md).
 
 ### Package C — C-S1 Synthetic Implementation
 
