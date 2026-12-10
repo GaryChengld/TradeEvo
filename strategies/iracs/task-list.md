@@ -32,6 +32,7 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | IR009-S02 | DELAY5 Support Census | 2 | P0 | ACCEPTED / CLOSED | IR009-S02-001 immutable support-only evidence |
 | IR009-B | Package B underlying risk validation foundation | 2 | P0 | ACCEPTED / CLOSED | Owner accepted final integration and synthetic verification |
 | IR010 | Risk Prediction Validation | 3 | P0 | READY_FOR_REVIEW | IR010-001 completed under the frozen underlying-risk scope |
+| IR010-D01 | IR010 Diagnosis | 3 | P1 | READY_FOR_REVIEW | Existing evidence review only; preserves all IR010 verdicts and frozen parameters |
 | IR011 | Sequential Entry Decision Design | 4 | P0 | PLANNED | Not authorized |
 | IR012 | Complete Strategy Specification | 4 | P0 | PLANNED | Not authorized |
 | IR013 | Strategy Implementation | 5 | Not set | PLANNED | **Not authorized**; needs explicit approval |
@@ -224,6 +225,21 @@ Historical risk values, predictions and scoring require IR010 authorization.
 | Review decision | None |
 | Blockers | Historical independent statistics adapter unavailable; report ready for owner review |
 | Next action | Owner review. IR011 and Package C remain unauthorized |
+
+### IR010-D01 — IR010 Diagnosis
+
+| Field | Value |
+|---|---|
+| Objective | Diagnose R0's improvement and R1/R2's lack of incremental benefit using existing IR010 evidence only |
+| Dependencies | IR010 report; IR005 model definitions |
+| Priority | P1 |
+| Status | READY_FOR_REVIEW |
+| Authorization | Diagnosis-only documentation and existing-evidence review authorized |
+| Expected deliverables | Interpretation of model comparisons, weighting and support limitations, same-population REF-ALL assessment, independent reproduction requirements, next research priority |
+| Actual deliverables | [Diagnosis report](research/IR010-risk-prediction-validation/diagnosis-d01.md) |
+| Review decision | None |
+| Blockers | No historical independent statistical recomputation; no R0 versus REF-ALL result on an identical population |
+| Next action | Owner review. Any new historical calculations or model experiment require separate authorization |
 
 ## Phase 4: strategy design
 

@@ -18,6 +18,7 @@ Append-only. One line per research task.
 | IR009-S02 | 2026-12-09 | DELAY5 Support Census | B / 1.00 statistical support floor met in both pools; all realized support flags reconcile with PRIMARY | READY_FOR_REVIEW | [Support review](research/IR009-risk-prediction-validation-protocol/support-review.md) |
 | IR009-B | 2026-12-09 | Package B implementation | Joint paths, sealed value release and statistical evaluation verified on synthetic data | READY_FOR_REVIEW | [Implementation review](research/IR009-risk-prediction-validation-protocol/package-b-review.md) |
 | IR010 | 2026-12-09 | Risk Prediction Validation | One frozen historical underlying-risk evaluation | READY_FOR_REVIEW | [Results](research/IR010-risk-prediction-validation/report.md) |
+| IR010-D01 | 2026-12-09 | IR010 Diagnosis | Existing-evidence diagnosis: R0 gains, R1/R2 weighting and support limitations, direction separation, independent reproduction needs | READY_FOR_REVIEW | [Diagnosis](research/IR010-risk-prediction-validation/diagnosis-d01.md) |
 
 ## Status updates
 
@@ -45,3 +46,4 @@ Append-only. One line per research task.
 | 2026-12-09 | IR009-B | Core accepted. Final synthetic integration and [IR010 readiness package](research/IR009-risk-prediction-validation-protocol/ir010-readiness.md) submitted. IR010 NOT AUTHORIZED. |
 | 2026-12-09 | IR009-B | Owner accepted and closed Package B at b646078, preserving the documented synthetic verification limitations. |
 | 2026-12-09 | IR010 | READY_FOR_REVIEW after one frozen historical run. [Results](research/IR010-risk-prediction-validation/report.md) |
+| 2026-12-09 | IR010-D01 | Diagnosis-only review submitted READY_FOR_REVIEW. No calculations, predictions, or model changes; all IR010 verdicts and parameters preserved. |
