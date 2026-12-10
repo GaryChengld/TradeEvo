@@ -1,6 +1,6 @@
 # C-S3 evaluator integration and C-S4 readiness
 
-**C-S3 implementation:** complete for review. **C-S4:** prepared, not authorized or executed.
+**C-S3:** OPEN. **C-S4:** not authorized and not executed.
 
 ## Frozen inputs and adapters
 
@@ -14,22 +14,33 @@ One evaluator handles synthetic and future historical bundles. It reports ADR re
 
 ## Synthetic verification
 
-The production-format invented fixture is under `fixtures/synthetic/package_c_s3_inputs.py`. `tools/package_c_s3_synthetic.py` runs the shared evaluator with all 10,000 frozen draws and publishes through native Windows NTFS commit markers. It records a final seal with publication inventory. `tools/verify_package_c_s3_synthetic.py` is a separate read-only verifier. Evidence is saved under `evidence/synthetic-002`. The result artifact is `e0eaa86f4fac5c4f9f1b7fdec4fdb2ec7eea38e4d45e787ea4b38fe00504ea39`; the final seal is `24d9a811240638030b1d717050e36edb0f13d1f684d9149f5c07bb90cd8667ab`. The separate-process verifier confirmed 10,000 draws and exact publication inventory. The committed evidence tree is about 20.2 MB.
+The production-format invented fixture is under `fixtures/synthetic/package_c_s3_inputs.py`. The corrected shared evaluator was run with all 10,000 frozen draws through the C-S4 publication helper in synthetic-only mode. NTFS result publication and final sealing passed; a separate Python process verified the result, seals, and full publication inventory. Synthetic result identity: `5a545b1b99b48943490744dbe444dadac436ac7e8d341f3d63ba17975654eabb`; synthetic final seal: `daf5f1b677b28411f40377167d1fd2f67ee0f8ef690b067cd28582a2021b1738`. Evidence is under `evidence/synthetic-c-s4`. No historical artifact was used in this synthetic test.
 
-The earlier `synthetic-001` artifact remains a focused primitive smoke test; synthetic-002 is the integrated execution proof.
+The `synthetic-001` and `synthetic-002` records are retained as earlier C-S3 evidence; `synthetic-c-s4` is the corrected full-path proof for these readiness changes.
 
 ## C-S4 preparation and authorization
 
-Frozen configuration: `strategies/iracs/config/package-c-s4.json`. Owner receipt template: `authorization-template.json`. The receipt stays `NOT_AUTHORIZED` until the owner fills identity, time, full implementation commit, config digest, and sealed-input-manifest digest, changes the status to `OWNER_AUTHORIZED`, signs it, and supplies its SHA-256 on the command line.
+Frozen configuration: `strategies/iracs/config/package-c-s4.json`. It verifies the specification, both amendments, geometry/pricing design, validation design, C-S2 config, authorized calendar, sealed artifact IDs, and the exact Python venv `C:\Workspaces\sharedData\IRACS\venvs\pkc-c-s2`. The authorized calendar is explicitly LF in `.gitattributes`. Configuration SHA-256: `52e214cbf704166d7d623d40ca4860b82a1b99d692673bb8020dc895847b58c7`.
 
-After the authorized IR010 run, its sealed artifact tree and completion inventory must be staged under the configured Windows input root and represented by the input manifest. The historical IR010 root is not present in this Windows workspace, so the production adapter could only be fail-closed tested against pinned identity mutations; the end-to-end execution uses invented production-format artifacts. C-S4 is not executable here and has not been run. The C-S3 adapter tests and existing Package C tests pass (30 tests); existing C-S2 synthetic/marker/seal tests pass (24 tests); the end-to-end run and separate verifier pass. Owner-supplied historical input staging and an explicit receipt remain required before C-S4. No historical outcome access, scoring, matching, repricing, backtest, or parameter change occurred.
+The authorized archive was verified at SHA-256 `3bf12dceff42e2116dcf97c0bf5c6d3c3b93c380b87c6e5cb4ea869543db7aac`, passed ZIP CRC checks, and was restored without modification to `C:\Workspaces\sharedData\IRACS\inputs\IR010-001`. All 4,167 run files (2,798,719,873 bytes) matched the sealed completion inventory `71971ce39c92a4f8f8a5ef70cb3f8985e16d7ef3dcf8d86c24fbac3b9e2c7c8f` byte-for-byte. The exact manifest is saved at the configured input root and copied to `evidence/package-c-s4-input-manifest.json`; its SHA-256 is `3345df6f9769376418042bac14872b3a6f203a340ed1ffea9a027bf4ec853518`.
+
+The archive contains 296 forecast and 296 value artifacts for the authorized calendar, but no `IRACS-FEATURES-0.4` feature/support artifacts. Therefore the manifest status is `BLOCKED_MISSING_SUPPORT_ARTIFACTS`, and the C-S4 runner rejects it before evaluation. The archive-only authorization did not include sourcing or synthesizing missing production support artifacts. No historical outcome interpretation or scoring occurred. C-S4 remains unexecuted and requires a complete sealed support-artifact source plus an owner authorization receipt.
+
+Regression results: 38 C-S3/C-S4/Package C tests and 24 C-S2 synthetic/marker/seal tests passed. The invented C-S4-path run and separate-process seal verifier passed with 10,000 draws.
 
 Exact prepared Windows command (to be run only after owner authorization and input staging):
 
 ```powershell
 $env:PYTHONPATH = 'strategies/iracs/src/python;strategies/iracs/tools'
 $env:IRACS_PKC_C_S4_AUTH_SHA256 = '<owner-supplied SHA-256 of the completed authorization receipt>'
-& 'C:\Workspaces\sharedData\IRACS\venvs\pkc-c-s2-001\Scripts\python.exe' 'strategies/iracs/tools/package_c_s4_windows.py' --config 'strategies/iracs/config/package-c-s4.json' --authorization 'C:\Workspaces\sharedData\IRACS\authorization\PKC-C-S4-001.json' --input-manifest 'C:\Workspaces\sharedData\IRACS\inputs\IR010-001\package-c-s4-input-manifest.json' --authorization-sha256 $env:IRACS_PKC_C_S4_AUTH_SHA256
+& 'C:\Workspaces\sharedData\IRACS\venvs\pkc-c-s2\Scripts\python.exe' 'strategies/iracs/tools/package_c_s4_windows.py' --config 'strategies/iracs/config/package-c-s4.json' --authorization 'C:\Workspaces\sharedData\IRACS\authorization\PKC-C-S4-001.json' --input-manifest 'C:\Workspaces\sharedData\IRACS\inputs\IR010-001\package-c-s4-input-manifest.json' --authorization-sha256 $env:IRACS_PKC_C_S4_AUTH_SHA256
 ```
 
-This command is a readiness artifact only. It was not invoked.
+The command is prepared but is currently fail-closed because the exact manifest reports missing support artifacts. After the support artifacts are supplied, the manifest, configuration hash, and receipt must be refreshed. The matching read-only seal verification command is:
+
+```powershell
+$env:PYTHONPATH = 'strategies/iracs/src/python;strategies/iracs/tools'
+& 'C:\Workspaces\sharedData\IRACS\venvs\pkc-c-s2\Scripts\python.exe' 'strategies/iracs/tools/package_c_s4_windows.py' --config 'strategies/iracs/config/package-c-s4.json' --verify-only --seal-identity '<published C-S4 seal SHA-256>'
+```
+
+Neither command was used for historical evaluation. No matching rerun, repricing, model change, parameter tuning, or backtest occurred.

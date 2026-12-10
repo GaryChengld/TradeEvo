@@ -2,8 +2,10 @@
 import copy
 import unittest
 
-from iracs.package_c_evaluator import (_compact_provenance, _validate_bundle,
-                                       evaluate_package_c, load_ir010_source_bundle)
+from iracs.package_c_evaluator import (_compact_provenance, _discrimination_disposition,
+    _points_estimate, _validate_anchor_consistency, _validate_bundle, _verdict,
+    evaluate_package_c, load_ir010_source_bundle)
+from fractions import Fraction
 from package_c_s3_inputs import synthetic_bundles
 
 
@@ -65,6 +67,46 @@ class PackageCS3EvaluatorTest(unittest.TestCase):
                           for i in indexed["supportArtifactIdentityRefs"]["orderedSelected"]], support)
         self.assertEqual([compact["valueArtifactIdentityTable"][i]
                           for i in indexed["valueArtifactIdentityRefs"]["orderedSelected"]], values)
+
+    def test_points_estimate_uses_eight_cells_and_equal_side_weight(self):
+        forecasts, labels, keys = {}, {}, []
+        for side, challenger, reference in (("PCS", 150, 200), ("CCS", 250, 300)):
+            key = ("2026-07-01", 600, side)
+            keys.append(key)
+            labels[key] = {"anchor": "1000", "horizons": {
+                horizon: {"state": "COMPLETE", "mae": "100"}
+                for horizon in ("H15", "H30", "H60", "H120")}}
+            for model, estimate in (("R0", challenger), ("REF", reference)):
+                forecasts[(model, *key)] = {"quantiles": {
+                    horizon: {str(level): {"bp": str(estimate * 10)} for level in (80, 90)}
+                    for horizon in ("H15", "H30", "H60", "H120")}}
+        self.assertAlmostEqual(_points_estimate(keys, forecasts, labels, "R0", "REF"), 0.375)
+        self.assertAlmostEqual(_points_estimate(keys[:1], forecasts, labels, "R0", "REF"), 0.5)
+        self.assertAlmostEqual(_points_estimate(keys[1:], forecasts, labels, "R0", "REF"), 0.25)
+
+    def test_unavailable_block10_interval_is_a_local_inconclusive_verdict(self):
+        verdict, reasons = _verdict(
+            {"status": "ASSESSABLE", "reasons": []},
+            {"estimate": Fraction(1, 20), "interval": (Fraction(1, 40), Fraction(1, 10))},
+            {"estimate": Fraction(1, 20)}, {"estimate": Fraction(1, 20)},
+            {"estimate": Fraction(1, 20)}, {"status": "INCONCLUSIVE", "interval": None},
+            Fraction(1, 20), "PASS")
+        self.assertEqual(verdict, "INCONCLUSIVE")
+        self.assertEqual(reasons, ("GUARD_OR_PRECISION",))
+
+    def test_anchor_mismatch_fails_geometry_label_join(self):
+        key = ("2026-07-01", 600, "PCS")
+        with self.assertRaisesRegex(ValueError, "geometry spot and joint value anchor"):
+            _validate_anchor_consistency(
+                {key: {"anchor": "5000"}},
+                {key: {"state": "VALID", "spot": "5000.01"}})
+
+    def test_discrimination_requires_local_support_floor(self):
+        auc = {"interval": (Fraction(3, 5), Fraction(4, 5))}
+        self.assertEqual(_discrimination_disposition(
+            auc, event_ok=True, support_status="INCONCLUSIVE"), "INCONCLUSIVE")
+        self.assertEqual(_discrimination_disposition(
+            auc, event_ok=True, support_status="ASSESSABLE"), "DISCRIMINATION_SUPPORTED")
 
 
 if __name__ == "__main__":

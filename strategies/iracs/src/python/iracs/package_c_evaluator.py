@@ -408,6 +408,20 @@ def _score_pinball(actual, estimate, level):
     return residual * (probability if residual >= 0 else probability - 1)
 
 
+def _validate_anchor_consistency(labels, geometry):
+    for key, path in labels.items():
+        row = geometry[key]
+        if row["state"] == "VALID" and (path.get("anchor") is None or row.get("spot") is None or
+                Decimal(path["anchor"]) != Decimal(row["spot"])):
+            raise ValueError("C-S2 geometry spot and joint value anchor differ")
+
+
+def _discrimination_disposition(auc, *, event_ok, support_status):
+    if not event_ok or support_status != "ASSESSABLE":
+        return "INCONCLUSIVE"
+    return auc_discrimination_status(auc.get("interval") if isinstance(auc, dict) else None)
+
+
 def evaluate_package_c(bundles, geometry_by_condition, *, draws=DRAWS, allow_synthetic=False):
     """Run the single frozen evaluator over PRIMARY and DELAY5 normalized inputs."""
     if set(bundles) != PRODUCTION_CONDITIONS or set(geometry_by_condition) != PRODUCTION_CONDITIONS:
@@ -434,6 +448,7 @@ def evaluate_package_c(bundles, geometry_by_condition, *, draws=DRAWS, allow_syn
                     for minute in range(600, 720, 5) for side in SIDES}
         if set(geometry) != expected:
             raise ValueError("C-S2 geometry grid does not match IR010 calendar")
+        _validate_anchor_consistency(labels, geometry)
         condition_data[condition] = (bundle, forecasts, labels, support, geometry)
     result_by_condition = {}
     for condition, (bundle, forecasts, labels, support, geometry) in condition_data.items():
@@ -582,28 +597,37 @@ def _adr_pairs(keys, forecasts, labels, geometry, challenger, reference):
 def _points_estimate(keys, forecasts, labels, challenger, reference):
     if not keys:
         return None
-    per_date = defaultdict(lambda: [[] for _ in range(16)])
+    per_date = defaultdict(lambda: defaultdict(lambda: [[] for _ in range(8)]))
     for key in keys:
         path = labels[key]
         spot = Decimal(path["anchor"])
+        side_cells = per_date[key[2]][key[0]]
         for hi, horizon in enumerate(HORIZONS):
             actual = Decimal(path["horizons"][horizon]["mae"])
             for pi, level in enumerate((80, 90)):
-                idx = (0 if key[2] == "PCS" else 8) + hi * 2 + pi
+                idx = hi * 2 + pi
                 pair = []
                 for model in (challenger, reference):
                     q = Decimal(forecasts[(model, *key)]["quantiles"][horizon][str(level)]["bp"])
                     pair.append(_score_pinball(actual, q * spot / Decimal(10000), level))
-                per_date[key[0]][idx].append(tuple(pair))
-    totals = []
-    for cell in range(16):
-        date_rows = [date_cells[cell] for date_cells in per_date.values() if date_cells[cell]]
-        challenger_loss = sum(sum(pair[0] for pair in rows) / len(rows) for rows in date_rows)
-        reference_loss = sum(sum(pair[1] for pair in rows) / len(rows) for rows in date_rows)
-        if reference_loss == 0:
-            return None
-        totals.append((reference_loss - challenger_loss) / reference_loss)
-    return sum(totals) / len(totals)
+                side_cells[idx].append(tuple(pair))
+    side_estimates = []
+    for side in SIDES:
+        by_date = per_date.get(side)
+        if not by_date:
+            continue
+        cell_estimates = []
+        for cell in range(8):
+            date_rows = [date_cells[cell] for date_cells in by_date.values() if date_cells[cell]]
+            if not date_rows:
+                return None
+            challenger_loss = sum(sum(pair[0] for pair in rows) / len(rows) for rows in date_rows)
+            reference_loss = sum(sum(pair[1] for pair in rows) / len(rows) for rows in date_rows)
+            if reference_loss == 0:
+                return None
+            cell_estimates.append((reference_loss - challenger_loss) / reference_loss)
+        side_estimates.append(sum(cell_estimates) / 8)
+    return sum(side_estimates) / len(side_estimates) if side_estimates else None
 
 
 def _period_series(side_series):
@@ -636,7 +660,8 @@ def _verdict(support, primary, july, october, all_model, block10, points, guard_
         return "FAIL", ("HARM",)
     if guard_status == "INCONCLUSIVE":
         return "INCONCLUSIVE", ("P90_GUARD_SUPPORT",)
-    lower10 = block10.get("interval", (None, None))[0]
+    interval10 = block10.get("interval") if isinstance(block10, dict) else None
+    lower10 = interval10[0] if isinstance(interval10, (list, tuple)) and len(interval10) == 2 else None
     p_july = july.get("estimate") if july else None
     p_oct = october.get("estimate") if october else None
     p_all = all_model.get("estimate")
@@ -813,7 +838,8 @@ def _evaluate_brier_calibration(condition, dates, scheduled, geometry, forecasts
                 "reliability": reliability_table(reliability_records),
                 "auc": auc,
                 "aucUnestimableDates": sorted(day for day, value in auc_points[model].items() if value is None),
-                "discrimination": auc_discrimination_status(auc.get("interval") if event_ok else None),
+                "discrimination": _discrimination_disposition(
+                    auc, event_ok=event_ok, support_status=floor["status"]),
                 "partialOutcomeBounds": partial_bounds,
                 "stratification": strata,
                 "nslrProvenance": _compact_provenance(

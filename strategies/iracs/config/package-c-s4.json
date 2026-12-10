@@ -3,7 +3,7 @@
   "run_id": "PKC-C-S4-001",
   "status": "FROZEN_CONFIGURATION_OWNER_AUTHORIZATION_REQUIRED",
   "execution_mode": "NATIVE_WINDOWS_STANDARD_RESEARCH_MODE",
-  "python": "C:\\Workspaces\\sharedData\\IRACS\\venvs\\pkc-c-s2-001\\Scripts\\python.exe",
+  "python": "C:\\Workspaces\\sharedData\\IRACS\\venvs\\pkc-c-s2\\Scripts\\python.exe",
   "python_major_minor": "3.12",
   "output_root": "C:\\Workspaces\\sharedData\\IRACS\\runs\\PKC-C-S4-001",
   "ir010_run_root": "C:\\Workspaces\\sharedData\\IRACS\\inputs\\IR010-001",
@@ -11,22 +11,75 @@
   "c_s2_root": "C:\\Workspaces\\sharedData\\IRACS\\runs\\PKC-C-S2-001",
   "calendar": "strategies/iracs/config/authorized-calendar.json",
   "calendar_sha256": "f3744cefd4e64643c9729ce58dd0df54da84062cc8e4fbbe4306436a3f830e75",
-  "c_s2_configuration_sha256": "932458277ec0ab178bdc57680235cbc46d5dcce2e34372d643bf443cfe3815ce",
+  "c_s2_configuration_sha256": "62a6d4540f8fe0d6a7ce3935fd77937cac470f4daf33cbe0ea8f52f6f3bf305b",
   "ir010_prediction_seal": "2a83704639c27fa2c564fccf634062028db587faef1ab0e0561525b35fcccf17",
   "ir010_inventory_sha256": "71971ce39c92a4f8f8a5ef70cb3f8985e16d7ef3dcf8d86c24fbac3b9e2c7c8f",
   "ir010_d02_report": "559d1fe18e1324f586b71607ac1f161729f9b8fe1ff72ce6dc29ead75b400b79",
   "c_s2_seal": "131c1144a291db32d1c2b33915f39694c683d94fcd3cca52c74478ae2d7c2ab9",
-  "conditions": ["PRIMARY", "DELAY5"],
-  "population": {"dates": 148, "clocks_per_date": 24, "sides": ["PCS", "CCS"], "models": ["R0", "REF", "REF-ALL"]},
-  "estimands": ["PC1", "PC2", "PC3", "PC4"],
-  "bootstrap": {"draws": 10000, "primary_block_dates": 5, "sensitivity_block_dates": 10, "paired_sides": true, "preserve_degenerate_draws": true},
-  "inference": {"pc_family_lower_tail": "1/80", "pc_family_upper_tail": "79/80", "minimum_support_dates": 60, "minimum_jul_sep_dates": 20, "minimum_oct_nov_dates": 20, "minimum_event_dates_each_class": 15},
+  "conditions": [
+    "PRIMARY",
+    "DELAY5"
+  ],
+  "population": {
+    "dates": 148,
+    "clocks_per_date": 24,
+    "sides": [
+      "PCS",
+      "CCS"
+    ],
+    "models": [
+      "R0",
+      "REF",
+      "REF-ALL"
+    ]
+  },
+  "estimands": [
+    "PC1",
+    "PC2",
+    "PC3",
+    "PC4"
+  ],
+  "bootstrap": {
+    "draws": 10000,
+    "primary_block_dates": 5,
+    "sensitivity_block_dates": 10,
+    "paired_sides": true,
+    "preserve_degenerate_draws": true
+  },
+  "inference": {
+    "pc_family_lower_tail": "1/80",
+    "pc_family_upper_tail": "79/80",
+    "minimum_support_dates": 60,
+    "minimum_jul_sep_dates": 20,
+    "minimum_oct_nov_dates": 20,
+    "minimum_event_dates_each_class": 15
+  },
   "frozen_design_sha256": {
     "specification.md": "8045b0b5e24230270169ce138682e4b01158947de2a0cc639f601aedc0a90342",
     "amendment-001.md": "1b6e50e0abff6484780c5a78f1e246c79f6c34aef811c2637ebf87aefe2e06a2",
     "amendment-002.md": "a285773d29e3da06dabc8c778fab10b38dda3dfcfff2ce2ce1c42cfb1932be04",
-    "validation-design.md": "b054affa09615ccc f88bafd9f02f375fbb36adeff233afbb524b38da53e7a950"
+    "validation-design.md": "b054affa09615cccf88bafd9f02f375fbb36adeff233afbb524b38da53e7a950",
+    "geometry-and-pricing-design.md": "4dad8f4ea3916e903eb489d55badc97cfcc07db1319265c80f9ed090a738ff51"
   },
-  "publication": {"protocol": "IRACS-WINDOWS-COMMIT-MARKER-0.1", "result_schema": "IRACS-PKC-C-S3-EVALUATION-RESULT-0.1", "final_seal_required": true},
-  "prohibited": ["historical scoring before authorization", "matching rerun", "repricing", "parameter changes", "backtest", "C-S4 execution without the exact owner receipt"]
+  "publication": {
+    "protocol": "IRACS-WINDOWS-COMMIT-MARKER-0.1",
+    "result_schema": "IRACS-PKC-C-S3-EVALUATION-RESULT-0.1",
+    "final_seal_required": true
+  },
+  "prohibited": [
+    "historical scoring before authorization",
+    "matching rerun",
+    "repricing",
+    "parameter changes",
+    "backtest",
+    "C-S4 execution without the exact owner receipt"
+  ],
+  "pythonpath": [
+    "strategies/iracs/src/python",
+    "strategies/iracs/tools"
+  ],
+  "input_manifest": "C:\\Workspaces\\sharedData\\IRACS\\inputs\\IR010-001\\package-c-s4-input-manifest.json",
+  "archive_path": "C:\\Workspaces\\sharedData\\IRACS\\archives\\IR010-001-completed.zip",
+  "archive_sha256": "3bf12dceff42e2116dcf97c0bf5c6d3c3b93c380b87c6e5cb4ea869543db7aac",
+  "input_manifest_sha256": "3345df6f9769376418042bac14872b3a6f203a340ed1ffea9a027bf4ec853518"
 }

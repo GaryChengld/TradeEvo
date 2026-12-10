@@ -1,16 +1,1 @@
-{
-  "schema": "IRACS-PKC-C-S4-OWNER-AUTHORIZATION-0.1",
-  "status": "NOT_AUTHORIZED",
-  "owner_identity": null,
-  "authorized_at_utc": null,
-  "authorized_branch": "strategy/iracs",
-  "implementation_commit": "<OWNER-MUST-FILL-FULL-COMMIT-SHA>",
-  "configuration_sha256": "<OWNER-MUST-FILL-SHA256-OF-package-c-s4.json>",
-  "input_manifest_sha256": "<OWNER-MUST-FILL-SHA256-OF-SEALED-IR010-INPUT-MANIFEST>",
-  "ir010_prediction_seal": "2a83704639c27fa2c564fccf634062028db587faef1ab0e0561525b35fcccf17",
-  "ir010_inventory_sha256": "71971ce39c92a4f8f8a5ef70cb3f8985e16d7ef3dcf8d86c24fbac3b9e2c7c8f",
-  "ir010_d02_report": "559d1fe18e1324f586b71607ac1f161729f9b8fe1ff72ce6dc29ead75b400b79",
-  "c_s2_seal": "131c1144a291db32d1c2b33915f39694c683d94fcd3cca52c74478ae2d7c2ab9",
-  "authorized_scope": "ONE_FROZEN_PACKAGE_C_S4_EVALUATION_AND_SEALED_PUBLICATION",
-  "acknowledgement": "I authorize only the frozen C-S4 evaluation described by the exact configuration and sealed input manifest above."
-}
+{"acknowledgement":"I authorize only the frozen C-S4 evaluation described by the exact configuration and a SEALED_COMPLETE input manifest. This receipt is non-authorizing until I replace the null/placeholder fields, change status to OWNER_AUTHORIZED, and supply its exact SHA-256.","archive_sha256":"3bf12dceff42e2116dcf97c0bf5c6d3c3b93c380b87c6e5cb4ea869543db7aac","authorized":false,"authorized_at_utc":null,"authorized_branch":"strategy/iracs","authorized_scope":"ONE_FROZEN_PACKAGE_C_S4_EVALUATION_AND_SEALED_PUBLICATION","c_s2_seal":"131c1144a291db32d1c2b33915f39694c683d94fcd3cca52c74478ae2d7c2ab9","configuration_sha256":"52e214cbf704166d7d623d40ca4860b82a1b99d692673bb8020dc895847b58c7","implementation_commit":"<FINAL-IMPLEMENTATION-COMMIT-SHA>","input_manifest_sha256":"3345df6f9769376418042bac14872b3a6f203a340ed1ffea9a027bf4ec853518","input_manifest_status":"BLOCKED_MISSING_SUPPORT_ARTIFACTS","ir010_d02_report":"559d1fe18e1324f586b71607ac1f161729f9b8fe1ff72ce6dc29ead75b400b79","ir010_inventory_sha256":"71971ce39c92a4f8f8a5ef70cb3f8985e16d7ef3dcf8d86c24fbac3b9e2c7c8f","ir010_prediction_seal":"2a83704639c27fa2c564fccf634062028db587faef1ab0e0561525b35fcccf17","owner_identity":null,"schema":"IRACS-PKC-C-S4-OWNER-AUTHORIZATION-0.1","status":"NOT_AUTHORIZED"}
