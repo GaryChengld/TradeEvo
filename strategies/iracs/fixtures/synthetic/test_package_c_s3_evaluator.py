@@ -1,10 +1,14 @@
 """Strict C-S3 evaluator adapter tests over invented production-format rows."""
 import copy
+from pathlib import Path
+import tempfile
 import unittest
+from unittest.mock import patch
 
+from iracs.artifacts import publish
 from iracs.package_c_evaluator import (_compact_provenance, _discrimination_disposition,
     _points_estimate, _validate_anchor_consistency, _validate_bundle, _verdict,
-    evaluate_package_c, load_ir010_source_bundle)
+    evaluate_package_c, load_ir010_official_p90, load_ir010_source_bundle)
 from fractions import Fraction
 from package_c_s3_inputs import synthetic_bundles
 
@@ -32,6 +36,56 @@ class PackageCS3EvaluatorTest(unittest.TestCase):
             load_ir010_source_bundle(prediction_artifacts={}, value_artifacts={},
                 support_artifacts={}, prediction_seal="0" * 64,
                 inventory_sha256="0" * 64, dates=[])
+
+    def test_official_p90_loader_reads_original_six_clock_report_schema(self):
+        summary = {"status": "ADEQUATE", "dates": 5, "inclusive": "0.9",
+                   "strict": "0.9", "interval": ["0.8", "1.0"],
+                   "exceedance_count": 0, "relative_exceedance_count": 0,
+                   "exceedance_bp": None, "relative_exceedance": None,
+                   "boundary_disagreements": 0}
+        cells = {f"{side}_{horizon}": dict(summary)
+                 for side in ("PCS", "CCS")
+                 for horizon in ("H15", "H30", "H60", "H120")}
+        frozen = {"aggregate": dict(summary), "cells": cells}
+        row = {"schema": "IRACS-IR010-REPORT-0.1", "run_id": "IR010-001",
+               "seal": "a" * 64,
+               "conditions": {"PRIMARY_1.00": {"comparisons": {"C1": {
+                   "six_clock": {"calibration": {"R0": {"90": frozen}}}}}}}}
+        with tempfile.TemporaryDirectory() as directory:
+            identity = publish(Path(directory), [row], schema="IRACS-IR010-REPORT-0.1",
+                               key_fields=("run_id",), lineage={})
+            with patch("iracs.package_c_evaluator.IR010_D02_REPORT", identity), \
+                    patch("iracs.package_c_evaluator.IR010_PREDICTION_SEAL", "a" * 64):
+                observed = load_ir010_official_p90(directory, report_identity=identity,
+                    prediction_seal="a" * 64, condition="PRIMARY_1.00")
+        self.assertEqual(observed["PCS"], {"aggregate": "ADEQUATE",
+            "officialAggregate": "ADEQUATE", "H15": "ADEQUATE", "H30": "ADEQUATE",
+            "H60": "ADEQUATE", "H120": "ADEQUATE"})
+        self.assertEqual(observed["CCS"], observed["PCS"])
+
+    def test_official_p90_loader_rejects_missing_six_clock_horizon_cell(self):
+        summary = {"status": "ADEQUATE", "dates": 5, "inclusive": "0.9",
+                   "strict": "0.9", "interval": ["0.8", "1.0"],
+                   "exceedance_count": 0, "relative_exceedance_count": 0,
+                   "exceedance_bp": None, "relative_exceedance": None,
+                   "boundary_disagreements": 0}
+        cells = {f"{side}_{horizon}": dict(summary)
+                 for side in ("PCS", "CCS")
+                 for horizon in ("H15", "H30", "H60", "H120")}
+        del cells["CCS_H120"]
+        frozen = {"aggregate": dict(summary), "cells": cells}
+        row = {"schema": "IRACS-IR010-REPORT-0.1", "run_id": "IR010-001",
+               "seal": "b" * 64,
+               "conditions": {"PRIMARY_1.00": {"comparisons": {"C1": {
+                   "six_clock": {"calibration": {"R0": {"90": frozen}}}}}}}}
+        with tempfile.TemporaryDirectory() as directory:
+            identity = publish(Path(directory), [row], schema="IRACS-IR010-REPORT-0.1",
+                               key_fields=("run_id",), lineage={})
+            with patch("iracs.package_c_evaluator.IR010_D02_REPORT", identity), \
+                    patch("iracs.package_c_evaluator.IR010_PREDICTION_SEAL", "b" * 64):
+                with self.assertRaisesRegex(ValueError, "calibration schema mismatch"):
+                    load_ir010_official_p90(directory, report_identity=identity,
+                        prediction_seal="b" * 64, condition="PRIMARY_1.00")
 
     def test_rejects_wrong_selected_support_digest(self):
         bundle = copy.deepcopy(self.bundles["PRIMARY"])

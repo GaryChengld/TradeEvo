@@ -256,7 +256,17 @@ def load_ir010_official_p90(report_root, *, report_identity=IR010_D02_REPORT,
     report = rows[0]
     if report.get("run_id") != "IR010-001" or report.get("seal") != prediction_seal:
         raise ValueError("IR010 evaluation report is not bound to the expected prediction seal")
-    frozen = report["conditions"][condition]["comparisons"]["C1"]["calibration"]["R0"]["90"]
+    try:
+        frozen = report["conditions"][condition]["comparisons"]["C1"][
+            "six_clock"]["calibration"]["R0"]["90"]
+    except (KeyError, TypeError) as exc:
+        raise ValueError("sealed IR010 D02 report omits six_clock R0 P90 calibration") from exc
+    expected_cells = {f"{side}_{horizon}" for side in SIDES for horizon in HORIZONS}
+    if (type(frozen) is not dict or set(frozen) != {"aggregate", "cells"} or
+            type(frozen["aggregate"]) is not dict or
+            "status" not in frozen["aggregate"] or
+            type(frozen["cells"]) is not dict or set(frozen["cells"]) != expected_cells):
+        raise ValueError("sealed IR010 D02 six_clock P90 calibration schema mismatch")
     global_status = frozen["aggregate"]["status"]
     cells = frozen["cells"]
     result = {}
