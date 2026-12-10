@@ -44,3 +44,25 @@ $env:PYTHONPATH = 'strategies/iracs/src/python;strategies/iracs/tools'
 ```
 
 Neither command was used for historical evaluation. No matching rerun, repricing, model change, parameter tuning, or backtest occurred.
+
+## PRIMARY-only Amendment 003 readiness
+
+The owner selected Option C. The bounded [Amendment 003](../PKC-package-c-research-design/amendment-003-primary-only.md) retains the original PC1–PC4 science and all frozen inference and decision rules, keeps PRIMARY as the primary condition, and defers DELAY5 as `NOT_ASSESSABLE` because its original sealed census dependency is unavailable. Package C configuration robustness cannot be claimed without DELAY5 validation. IR011 may be considered only after PRIMARY evaluation and separate owner review.
+
+The original PRIMARY archive `IR009-S01-001-completed.zip` was staged byte-for-byte under `C:\Workspaces\sharedData\IRACS\inputs\IR009-S01-001`; archive SHA-256 `feb03d91a530cd3c382844117a31e15274d26a99bcd800c71f4da66f5bdab123`, completion-inventory SHA-256 `97f87247b914bbfaabb77034ce369d896d4837a31be77199820c62e0455aed78`, 2,106 files / 1,050,551,476 bytes. ZIP CRC and every restored file hash passed; the source archive was not modified. The PRIMARY adapter verifies all 148 census release chains and feature/support artifacts against that inventory and links source DECIDE/OPEN/RELEASE identities to the existing IR010 PRIMARY value ledger. Forecast/value artifacts remain authenticated against the separate IR010 inventory. The complete PRIMARY-only manifest is `C:\Workspaces\sharedData\IRACS\inputs\PKC-C-S4-PRIMARY-001\input-manifest.json`, SHA-256 `15e7058748208e07783bf9e72a3da28d7b6408701763a4fa67eb011bd254b791`.
+
+Frozen PRIMARY-only configuration: [package-c-s4-primary.json](../../config/package-c-s4-primary.json), SHA-256 `7e8a714ff0471ed8b6c8d1cee1531903b4233506ec383dc33cbe14bd12806139`. Amendment SHA-256 `14530a2fb447552cffd9f9fb05d8e12e63e0f68b939e363e101631b1dc874918`. Invented-only end-to-end evidence: 10,000 draws, PRIMARY-only output with DELAY5 `NOT_ASSESSABLE`, sealed publication and separate-process read-only verification. No historical scoring or C-S4 execution occurred.
+
+The PRIMARY execution configuration, complete input manifest, canonical non-authorizing receipt, and exact Windows command are prepared. Execution remains gated on a separate valid owner authorization bound to the final implementation commit. C-S3 remains OPEN; DELAY5 validation and configuration robustness remain unassessed.
+
+Exact future command after replacing the external receipt with an owner-authorized receipt bound to the final implementation commit, exact config, and exact input manifest:
+
+```powershell
+$env:PYTHONPATH = 'strategies/iracs/src/python;strategies/iracs/tools'
+$env:IRACS_PKC_C_S4_PRIMARY_AUTH_SHA256 = '<owner-supplied SHA-256 of completed authorized receipt>'
+& 'C:\Workspaces\sharedData\IRACS\venvs\pkc-c-s2\Scripts\python.exe' 'strategies/iracs/tools/package_c_s4_primary_windows.py' --config 'strategies/iracs/config/package-c-s4-primary.json' --authorization 'C:\Workspaces\sharedData\IRACS\authorization\PKC-C-S4-PRIMARY-001.json' --input-manifest 'C:\Workspaces\sharedData\IRACS\inputs\PKC-C-S4-PRIMARY-001\input-manifest.json' --authorization-sha256 $env:IRACS_PKC_C_S4_PRIMARY_AUTH_SHA256
+```
+
+This command was prepared but not invoked.
+
+Synthetic result identity: `ca8b416ee3a5d31023c3d7b72613481b0acc537c6761f7c6b6ecd91d62421671`; final synthetic seal: `b87b7d9c4255e87d5cf8ebed7756346762f2b2614d73855e0134eeb153d77a00`. Evidence is under `evidence/primary-only`.

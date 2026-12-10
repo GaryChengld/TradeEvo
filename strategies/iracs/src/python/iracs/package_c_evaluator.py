@@ -45,12 +45,35 @@ def _validate_source_artifact(root, identity, schema, key_fields, *, lineage=Non
     return manifest, rows
 
 
+def authenticate_artifact_binding(entry, *, source_root, inventory, schema, key_fields):
+    """Authenticate a content-addressed artifact against its own source inventory."""
+    from pathlib import Path
+    if type(entry) is not dict or set(entry) != {"root", "identity"} or not SHA256_RE.fullmatch(entry["identity"]):
+        raise ValueError("malformed source artifact binding")
+    source_root = Path(source_root).resolve(strict=True)
+    artifact_root = Path(entry["root"]).resolve(strict=True)
+    try:
+        relative_root = artifact_root.relative_to(source_root).as_posix()
+    except ValueError as exc:
+        raise ValueError("artifact reference is outside its declared sealed source root") from exc
+    manifest, rows = _validate_source_artifact(artifact_root, entry["identity"], schema, key_fields)
+    for filename in ("manifest.json", "records.jsonl"):
+        relative = f"{relative_root}/{entry['identity']}/{filename}"
+        path = artifact_root / entry["identity"] / filename
+        pinned = inventory.get("files", {}).get(relative)
+        if type(pinned) is not dict or pinned.get("sha256") != sha(path.read_bytes()):
+            raise ValueError("artifact file is absent from or differs from its own source inventory")
+    return manifest, rows
+
+
 def load_ir010_source_bundle(*, prediction_artifacts, value_artifacts,
                              support_artifacts, prediction_seal=IR010_PREDICTION_SEAL,
                              inventory_sha256=IR010_INVENTORY_SHA256,
                              source_run_root=None, inventory_path=None,
                              condition="PRIMARY", dates=None,
-                             official_p90_calibration=None):
+                             official_p90_calibration=None,
+                             support_source_run_root=None, support_inventory_path=None,
+                             support_inventory_sha256=None):
     """Adapt verified IR010 day artifacts into the evaluator's common row form.
 
     The caller supplies content-addressed prediction, value, and support
@@ -80,6 +103,21 @@ def load_ir010_source_bundle(*, prediction_artifacts, value_artifacts,
     inventory = strict_json(inventory_bytes)
     if type(inventory) is not dict or type(inventory.get("files")) is not dict:
         raise ValueError("IR010 completion inventory schema mismatch")
+    if any(value is not None for value in
+           (support_source_run_root, support_inventory_path, support_inventory_sha256)):
+        if any(value is None for value in
+               (support_source_run_root, support_inventory_path, support_inventory_sha256)):
+            raise ValueError("separate source support requires its run root and inventory identity")
+        support_source_run_root = Path(support_source_run_root).resolve(strict=True)
+        support_inventory_path = Path(support_inventory_path).resolve(strict=True)
+        support_inventory_bytes = support_inventory_path.read_bytes()
+        if sha(support_inventory_bytes) != support_inventory_sha256:
+            raise ValueError("original census completion-inventory identity mismatch")
+        source_inventory = strict_json(support_inventory_bytes)
+        if type(source_inventory) is not dict or type(source_inventory.get("files")) is not dict:
+            raise ValueError("original census completion-inventory schema mismatch")
+    else:
+        support_source_run_root, source_inventory = source_run_root, inventory
     _seal_manifest, seal_rows = read_verified(
         source_run_root / "prediction-seal", prediction_seal,
         "IRACS-IR010-PREDICTION-SEAL-0.1", key_fields=("run_id",))
@@ -104,18 +142,12 @@ def load_ir010_source_bundle(*, prediction_artifacts, value_artifacts,
             entry = artifact_map[day]
             if set(entry) != {"root", "identity"} or not SHA256_RE.fullmatch(entry["identity"]):
                 raise ValueError(f"invalid {kind} artifact reference")
-            manifest, rows = _validate_source_artifact(entry["root"], entry["identity"], schema, keys)
             artifact_root = Path(entry["root"]).resolve()
-            try:
-                relative_root = artifact_root.relative_to(source_run_root).as_posix()
-            except ValueError as exc:
-                raise ValueError("IR010 artifact reference is outside the sealed run root") from exc
-            for filename in ("manifest.json", "records.jsonl"):
-                relative = f"{relative_root}/{entry['identity']}/{filename}"
-                observed = sha((artifact_root / entry["identity"] / filename).read_bytes())
-                inventory_entry = inventory["files"].get(relative)
-                if type(inventory_entry) is not dict or inventory_entry.get("sha256") != observed:
-                    raise ValueError(f"{kind} artifact is absent from or differs from sealed inventory")
+            artifact_inventory = source_inventory if kind == "support" else inventory
+            artifact_source_root = support_source_run_root if kind == "support" else source_run_root
+            manifest, rows = authenticate_artifact_binding(entry,
+                source_root=artifact_source_root, inventory=artifact_inventory,
+                schema=schema, key_fields=keys)
             if any(row.get("day") != day for row in rows):
                 raise ValueError(f"{kind} artifact contains a cross-date row")
             bindings[kind][day] = entry["identity"]
@@ -422,16 +454,18 @@ def _discrimination_disposition(auc, *, event_ok, support_status):
     return auc_discrimination_status(auc.get("interval") if isinstance(auc, dict) else None)
 
 
-def evaluate_package_c(bundles, geometry_by_condition, *, draws=DRAWS, allow_synthetic=False):
-    """Run the single frozen evaluator over PRIMARY and DELAY5 normalized inputs."""
-    if set(bundles) != PRODUCTION_CONDITIONS or set(geometry_by_condition) != PRODUCTION_CONDITIONS:
-        raise ValueError("exactly PRIMARY and DELAY5 are required")
+def evaluate_package_c(bundles, geometry_by_condition, *, draws=DRAWS, allow_synthetic=False,
+                       primary_only=False):
+    """Run the frozen evaluator over both conditions or the amended PRIMARY scope."""
+    expected_conditions = {"PRIMARY"} if primary_only else PRODUCTION_CONDITIONS
+    if set(bundles) != expected_conditions or set(geometry_by_condition) != expected_conditions:
+        raise ValueError("condition set does not match the explicitly selected frozen scope")
     if draws != DRAWS and not allow_synthetic:
         raise ValueError("historical evaluator requires the frozen 10,000 resamples")
     if not 1 <= draws <= DRAWS:
         raise ValueError("invalid bootstrap draw count")
     condition_data = {}
-    for condition in ("PRIMARY", "DELAY5"):
+    for condition in sorted(expected_conditions, key=("PRIMARY", "DELAY5").index):
         bundle = bundles[condition]
         if bundle["condition"] != condition:
             raise ValueError("IR010 input condition does not match geometry condition")
@@ -554,16 +588,26 @@ def evaluate_package_c(bundles, geometry_by_condition, *, draws=DRAWS, allow_syn
         result_by_condition[condition] = comparisons
     # DELAY5 is the single registered configuration sensitivity.
     sensitivities = {}
-    for pc in ("PC1", "PC2", "PC3", "PC4"):
-        primary = _point(result_by_condition["PRIMARY"][pc].get("estimate"))
-        delay = _point(result_by_condition["DELAY5"][pc].get("estimate"))
-        support = result_by_condition["DELAY5"][pc].get("support", {}).get("status") == "ASSESSABLE"
-        sensitivities[pc] = sensitivity_status(primary, delay, support)
-    return _jsonable({"schema": RESULT_SCHEMA, "runId": "PKC-C-S3-001",
-                      "predictionSeal": IR010_PREDICTION_SEAL, "cS2Seal": CS2_SEAL,
-                      "conditions": result_by_condition, "delay5Sensitivity": sensitivities,
-                      "frozen": {"draws": draws, "blockPrimary": 5, "blockSensitivity": 10,
-                                 "pcFamilyLower": "1/80", "pcFamilyUpper": "79/80"}})
+    if primary_only:
+        sensitivities = {pc: {"status": "NOT_ASSESSABLE",
+                              "reason": "MISSING_ORIGINAL_SEALED_CENSUS_DEPENDENCY"}
+                         for pc in ("PC1", "PC2", "PC3", "PC4")}
+    else:
+        for pc in ("PC1", "PC2", "PC3", "PC4"):
+            primary = _point(result_by_condition["PRIMARY"][pc].get("estimate"))
+            delay = _point(result_by_condition["DELAY5"][pc].get("estimate"))
+            support = result_by_condition["DELAY5"][pc].get("support", {}).get("status") == "ASSESSABLE"
+            sensitivities[pc] = sensitivity_status(primary, delay, support)
+    result = {"schema": RESULT_SCHEMA, "runId": "PKC-C-S3-001",
+              "predictionSeal": IR010_PREDICTION_SEAL, "cS2Seal": CS2_SEAL,
+              "conditions": result_by_condition, "delay5Sensitivity": sensitivities,
+              "frozen": {"draws": draws, "blockPrimary": 5, "blockSensitivity": 10,
+                         "pcFamilyLower": "1/80", "pcFamilyUpper": "79/80"}}
+    if primary_only:
+        result["configurationRobustness"] = "NOT_ASSESSABLE"
+        result["deferredConditions"] = {"DELAY5": {"status": "NOT_ASSESSABLE",
+            "reason": "MISSING_ORIGINAL_SEALED_CENSUS_DEPENDENCY"}}
+    return _jsonable(result)
 
 
 def _point(estimand):
