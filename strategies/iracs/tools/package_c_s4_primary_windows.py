@@ -154,7 +154,7 @@ def run(config_path, receipt_path, manifest_path, expected_sha):
     config, receipt, manifest = authorize(config_path, receipt_path, manifest_path, expected_sha)
     if (sys.platform != "win32" or sys.version_info[:2] != (3, 12) or sys.prefix == sys.base_prefix):
         raise RuntimeError("PRIMARY C-S4 requires native Windows Python 3.12 in the approved venv")
-    dates = authorized_calendar(REPO_IRACS / config["calendar"])
+    dates = load_primary_calendar(config)
     source_run = Path(manifest["primaryCensus"]["runRoot"]).resolve(strict=True)
     source_inventory = Path(manifest["primaryCensus"]["inventoryPath"]).resolve(strict=True)
     verify_primary_census(source_run, source_inventory,
@@ -194,6 +194,11 @@ def run(config_path, receipt_path, manifest_path, expected_sha):
         receipt["implementation_commit"], preflight, synthetic=False)
     verify_primary_seal(config, publication["seal"])
     return publication
+
+
+def load_primary_calendar(config):
+    """Resolve the configured repository-relative calendar at the production entry point."""
+    return authorized_calendar(REPO_ROOT / config["calendar"])
 
 
 def verify_primary_seal(config, seal_identity):

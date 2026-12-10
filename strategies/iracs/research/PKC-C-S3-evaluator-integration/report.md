@@ -66,3 +66,7 @@ $env:IRACS_PKC_C_S4_PRIMARY_AUTH_SHA256 = '<owner-supplied SHA-256 of completed 
 This command was prepared but not invoked.
 
 Synthetic result identity: `ca8b416ee3a5d31023c3d7b72613481b0acc537c6761f7c6b6ecd91d62421671`; final synthetic seal: `b87b7d9c4255e87d5cf8ebed7756346762f2b2614d73855e0134eeb153d77a00`. Evidence is under `evidence/primary-only`.
+
+## Final PRIMARY compatibility corrections
+
+The production PRIMARY runner resolves its configured calendar from `REPO_ROOT`. The IR010 adapter authenticates the original five-horizon forecast and joint-value schemas, projects H15/H30/H60/H120 for the registered evaluator, and keeps UNTIL_1545 in separate diagnostic fields. UNTIL_1545 is schema- and witness-validated but excluded from all Package C scoring horizons. Targeted regressions and compilation passed; no historical records were scored or C-S4 run.

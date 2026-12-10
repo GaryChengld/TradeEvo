@@ -32,6 +32,14 @@ SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 SIDES = ("PCS", "CCS")
 MODELS = ("R0", "REF", "REF-ALL")
 PRODUCTION_CONDITIONS = {"PRIMARY", "DELAY5"}
+IR010_VALUE_HORIZONS = (*HORIZONS, "UNTIL_1545")
+VALUE_ROW_FIELDS = {"schema", "day", "minute", "side", "joint", "contract",
+                    "source", "anchor", "anchor_status", "horizons"}
+VALUE_CELL_FIELDS = {"state", "end", "missing", "expected", "valid", "observedMae",
+                     "mae", "bp", "timeToMae"}
+PREDICTION_ROW_FIELDS = {"schema", "day", "minute", "side", "inputDigest", "n", "selected",
+                         "quantiles", "model", "pool", "profile", "limit", "state", "reason",
+                         "comparable_dates"}
 
 
 def _key(row):
@@ -64,6 +72,55 @@ def authenticate_artifact_binding(entry, *, source_root, inventory, schema, key_
         if type(pinned) is not dict or pinned.get("sha256") != sha(path.read_bytes()):
             raise ValueError("artifact file is absent from or differs from its own source inventory")
     return manifest, rows
+
+
+def _project_ir010_value_rows(rows):
+    """Validate the sealed five-horizon IR010 schema and project C-S3 horizons.
+
+    UNTIL_1545 is retained verbatim under diagnosticHorizons. It is not an
+    estimand horizon and is excluded from all Package C scoring paths.
+    """
+    projected = []
+    for row in rows:
+        if (type(row) is not dict or set(row) != VALUE_ROW_FIELDS or
+                row.get("schema") != "IRACS-RISK-VALUES-0.1" or
+                type(row.get("horizons")) is not dict or
+                set(row.get("horizons", {})) != set(IR010_VALUE_HORIZONS)):
+            raise ValueError("IR010 joint value row does not match its original five-horizon schema")
+        for horizon in IR010_VALUE_HORIZONS:
+            cell = row["horizons"][horizon]
+            if type(cell) is not dict or set(cell) != VALUE_CELL_FIELDS:
+                raise ValueError("IR010 value horizon cell schema mismatch")
+        result = dict(row)
+        result["horizons"] = {h: row["horizons"][h] for h in HORIZONS}
+        result["diagnosticHorizons"] = {"UNTIL_1545": row["horizons"]["UNTIL_1545"]}
+        projected.append(result)
+    return projected
+
+
+def _project_ir010_prediction_rows(rows):
+    """Validate original forecast witnesses; retain UNTIL_1545 diagnostically."""
+    projected = []
+    for row in rows:
+        if (type(row) is not dict or set(row) != PREDICTION_ROW_FIELDS or
+                row.get("schema") != "IRACS-PREDICTION-0.1" or
+                type(row.get("quantiles")) is not dict or
+                set(row["quantiles"]) != set(IR010_VALUE_HORIZONS)):
+            raise ValueError("IR010 forecast row does not match its original five-horizon schema")
+        if any(type(levels) is not dict or set(levels) != {"50", "80", "90"}
+               for levels in row["quantiles"].values()):
+            raise ValueError("IR010 forecast quantile level schema mismatch")
+        result = dict(row)
+        result["quantiles"] = {h: row["quantiles"][h] for h in HORIZONS}
+        result["diagnosticQuantiles"] = {"UNTIL_1545": row["quantiles"]["UNTIL_1545"]}
+        projected.append(result)
+    return projected
+
+
+def _value_horizon_cell(path, horizon):
+    if horizon == "UNTIL_1545":
+        return path["diagnosticHorizons"][horizon]
+    return path["horizons"][horizon]
 
 
 def load_ir010_source_bundle(*, prediction_artifacts, value_artifacts,
@@ -161,6 +218,9 @@ def load_ir010_source_bundle(*, prediction_artifacts, value_artifacts,
             if kind == "forecast":
                 rows = [row for row in rows if row.get("pool") == "SHARED" and
                         row.get("profile") == "B" and row.get("limit") == "1.0"]
+                rows = _project_ir010_prediction_rows(rows)
+            elif kind == "value":
+                rows = _project_ir010_value_rows(rows)
             target.extend(rows)
         if (forecast_lineage != value_lineage or forecast_lineage.get("support") != support_lineage or
                 forecast_lineage.get("valuation") != "IRACS-RISK-VALUES-0.1" or
@@ -301,6 +361,7 @@ def _validate_bundle(bundle, *, allow_synthetic=False):
 
     geometry = {}
     # Geometry rows are bound by a separate, verified C-S2 seal at the caller.
+    historical_values = bundle["mode"] == "HISTORICAL"
     forecast = {}
     for row in bundle["forecastRows"]:
         if type(row) is not dict or row.get("day") not in dates or row.get("side") not in SIDES:
@@ -309,6 +370,18 @@ def _validate_bundle(bundle, *, allow_synthetic=False):
             raise ValueError("forecast minute is outside the scheduled clock grid")
         if row.get("schema") != "IRACS-PREDICTION-0.1":
             raise ValueError("forecast row schema differs from the sealed IR010 prediction schema")
+        expected_forecast_fields = PREDICTION_ROW_FIELDS | ({"diagnosticQuantiles"}
+                                                            if historical_values else set())
+        diagnostics = row.get("diagnosticQuantiles", {})
+        expected_diagnostic_quantiles = ({"UNTIL_1545": diagnostics.get("UNTIL_1545")}
+                                         if type(diagnostics) is dict else None)
+        if (set(row) != expected_forecast_fields or
+                (historical_values and (type(diagnostics) is not dict or
+                    set(diagnostics) != {"UNTIL_1545"} or
+                    diagnostics != expected_diagnostic_quantiles or
+                    type(diagnostics["UNTIL_1545"]) is not dict or
+                    set(diagnostics["UNTIL_1545"]) != {"50", "80", "90"}))):
+            raise ValueError("projected IR010 forecast schema mismatch")
         key = (row["model"], row["day"], row["minute"], row["side"])
         if key in forecast:
             raise ValueError("duplicate forecast row identity")
@@ -318,6 +391,11 @@ def _validate_bundle(bundle, *, allow_synthetic=False):
             raise ValueError("unknown IR010 model")
         if type(row.get("selected")) is not list or type(row.get("quantiles")) is not dict:
             raise ValueError("forecast row omits selection or quantile witnesses")
+        forecast_horizons = set(HORIZONS)
+        if set(row["quantiles"]) != forecast_horizons or any(
+                type(levels) is not dict or set(levels) != {"50", "80", "90"}
+                for levels in row["quantiles"].values()):
+            raise ValueError("IR010 forecast quantile horizon schema mismatch")
         forecast[key] = row
     if not forecast:
         raise ValueError("empty forecast input")
@@ -331,18 +409,25 @@ def _validate_bundle(bundle, *, allow_synthetic=False):
         if type(row) is not dict or row.get("day") not in dates or row.get("side") not in SIDES:
             raise ValueError("invalid value path row identity")
         key = _key(row)
-        if (key in values or set(row) != {"schema", "day", "minute", "side", "joint", "contract",
-                                          "source", "anchor", "anchor_status", "horizons"} or
+        expected_row_fields = VALUE_ROW_FIELDS | ({"diagnosticHorizons"} if historical_values else set())
+        diagnostics = row.get("diagnosticHorizons", {})
+        expected_diagnostics = ({"UNTIL_1545": diagnostics.get("UNTIL_1545")}
+                                if type(diagnostics) is dict else None)
+        if (key in values or set(row) != expected_row_fields or
                 row.get("schema") != "IRACS-RISK-VALUES-0.1" or
                 set(row.get("horizons", {})) != set(HORIZONS) or
+                (historical_values and (type(row.get("diagnosticHorizons")) is not dict or
+                    set(row["diagnosticHorizons"]) != {"UNTIL_1545"} or
+                    row["diagnosticHorizons"] != expected_diagnostics)) or
                 not SHA256_RE.fullmatch(row.get("joint", "")) or
                 not SHA256_RE.fullmatch(row.get("source", ""))):
             raise ValueError("duplicate or malformed joint value path")
         previous_observed = Decimal(0)
-        for horizon in HORIZONS:
-            cell = row["horizons"][horizon]
-            if set(cell) != {"state", "end", "missing", "expected", "valid", "observedMae",
-                             "mae", "bp", "timeToMae"}:
+        source_horizons = (*HORIZONS, "UNTIL_1545") if historical_values else HORIZONS
+        for horizon in source_horizons:
+            cell = (row["diagnosticHorizons"][horizon] if horizon == "UNTIL_1545"
+                    else row["horizons"][horizon])
+            if type(cell) is not dict or set(cell) != VALUE_CELL_FIELDS:
                 raise ValueError("value horizon schema mismatch")
             if cell["state"] == "COMPLETE":
                 if cell["mae"] is None or cell["observedMae"] != cell["mae"] or cell["bp"] is None:
@@ -391,10 +476,13 @@ def _validate_bundle(bundle, *, allow_synthetic=False):
             if path is None:
                 raise ValueError("selected path missing from sealed value ledger")
             identities.append(path["joint"])
-        for horizon in HORIZONS:
-            if horizon not in row["quantiles"]:
+        forecast_validation_horizons = (*HORIZONS, "UNTIL_1545") if historical_values else HORIZONS
+        for horizon in forecast_validation_horizons:
+            quantiles = (row["diagnosticQuantiles"] if horizon == "UNTIL_1545"
+                         else row["quantiles"])
+            if horizon not in quantiles:
                 raise ValueError("missing quantile horizon")
-            levels = row["quantiles"][horizon]
+            levels = quantiles[horizon]
             previous_bp = Decimal(-1)
             for level in ("50", "80", "90"):
                 witness = levels.get(level)
@@ -408,11 +496,12 @@ def _validate_bundle(bundle, *, allow_synthetic=False):
                     if type(rank) is not int or not 1 <= rank <= len(selected):
                         raise ValueError("quantile rank is outside its selected set")
                     ranked = sorted(enumerate(selected), key=lambda item: Decimal(
-                        values[(item[1][0], item[1][1], side)]["horizons"][horizon]["bp"]))
+                        _value_horizon_cell(values[(item[1][0], item[1][1], side)], horizon)["bp"]))
                     selection = selected[ranked[rank-1][0]]
                     path = values[(selection[0], selection[1], side)]
+                    path_horizon = _value_horizon_cell(path, horizon)
                     if witness.get("path") != selection or witness.get("joint") != path["joint"] or \
-                            witness.get("mae") != path["horizons"][horizon].get("mae") or \
+                            witness.get("mae") != path_horizon.get("mae") or \
                             witness.get("anchor") != path.get("anchor"):
                         raise ValueError("quantile witness differs from selected joint path")
                     bp = Decimal(witness["bp"])

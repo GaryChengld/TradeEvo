@@ -4,7 +4,10 @@ import unittest
 from pathlib import Path
 
 from iracs.artifacts import canonical, sha
-from iracs.package_c_evaluator import authenticate_artifact_binding
+from iracs.package_c_evaluator import (HORIZONS, _project_ir010_prediction_rows,
+    _project_ir010_value_rows, authenticate_artifact_binding)
+from package_c_s4_primary_windows import load_primary_calendar
+from iracs.artifacts import strict_json
 
 
 class PrimaryMultiSourceAdapterTest(unittest.TestCase):
@@ -65,6 +68,64 @@ class PrimaryMultiSourceAdapterTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "outside its declared sealed source root"):
                 authenticate_artifact_binding(entry, source_root=root / "features",
                     inventory={"files": {}}, schema="IRACS-FEATURES-0.4", key_fields=("day", "minute"))
+
+    def test_production_entry_resolves_calendar_from_repository_root(self):
+        config_path = Path(__file__).resolve().parents[2] / "config/package-c-s4-primary.json"
+        config = strict_json(config_path.read_bytes())
+        dates = load_primary_calendar(config)
+        self.assertEqual(len(dates), 148)
+        self.assertEqual(list(dates), sorted(set(dates)))
+
+    def test_original_ir010_five_horizons_project_and_preserve_until_1545(self):
+        horizons = {}
+        for index, horizon in enumerate((*HORIZONS, "UNTIL_1545")):
+            horizons[horizon] = {"state": "COMPLETE", "end": 600 + (index + 1) * 5,
+                "missing": [], "expected": index + 1, "valid": index + 1,
+                "observedMae": "1", "mae": "1", "bp": "2", "timeToMae": 5}
+        original = {"schema": "IRACS-RISK-VALUES-0.1", "day": "2026-04-01",
+            "minute": 600, "side": "PCS", "joint": "a" * 64,
+            "contract": "IRACS-DATA-0.2", "source": "b" * 64,
+            "anchor": "5000", "anchor_status": "AVAILABLE", "horizons": horizons}
+        (projected,) = _project_ir010_value_rows([original])
+        self.assertEqual(set(projected["horizons"]), set(HORIZONS))
+        self.assertEqual(projected["diagnosticHorizons"]["UNTIL_1545"], horizons["UNTIL_1545"])
+
+    def test_original_forecast_quantile_schema_projects_four_and_preserves_diagnostic(self):
+        quantiles = {h: {level: {"rank": 1, "bp": "2", "joint": "a" * 64,
+                    "path": ["2026-03-31", 600, "b" * 64], "mae": "1",
+                    "anchor": "5000", "state": "SUPPORTED"}
+                    for level in ("50", "80", "90")} for h in (*HORIZONS, "UNTIL_1545")}
+        original = {"schema": "IRACS-PREDICTION-0.1", "day": "2026-04-01",
+            "minute": 600, "side": "PCS", "inputDigest": "c" * 64, "n": 1,
+            "selected": [["2026-03-31", 600, "b" * 64]], "quantiles": quantiles,
+            "model": "R0", "pool": "SHARED", "profile": "B", "limit": "1.0",
+            "state": "SUPPORTED", "reason": None, "comparable_dates": 40}
+        (projected,) = _project_ir010_prediction_rows([original])
+        self.assertEqual(set(projected["quantiles"]), set(HORIZONS))
+        self.assertEqual(projected["diagnosticQuantiles"]["UNTIL_1545"], quantiles["UNTIL_1545"])
+
+    def test_original_forecast_schema_rejects_missing_until_1545(self):
+        row = {"schema": "IRACS-PREDICTION-0.1", "day": "2026-04-01",
+            "minute": 600, "side": "PCS", "inputDigest": "e" * 64, "n": 0,
+            "selected": [], "quantiles": {h: {lvl: {} for lvl in ("50", "80", "90")}
+                for h in HORIZONS}, "model": "R0", "pool": "SHARED", "profile": "B",
+            "limit": "1.0", "state": "UNKNOWN", "reason": "NO_SUPPORT", "comparable_dates": 0}
+        with self.assertRaisesRegex(ValueError, "original five-horizon schema"):
+            _project_ir010_prediction_rows([row])
+
+    def test_original_ir010_schema_rejects_missing_or_malformed_until_1545(self):
+        row = {"schema": "IRACS-RISK-VALUES-0.1", "day": "2026-04-01",
+            "minute": 600, "side": "PCS", "joint": "c" * 64,
+            "contract": "IRACS-DATA-0.2", "source": "d" * 64,
+            "anchor": "5000", "anchor_status": "AVAILABLE",
+            "horizons": {h: {"state": "COMPLETE", "end": 600, "missing": [],
+                "expected": 1, "valid": 1, "observedMae": "1", "mae": "1",
+                "bp": "2", "timeToMae": 5} for h in HORIZONS}}
+        with self.assertRaisesRegex(ValueError, "original five-horizon schema"):
+            _project_ir010_value_rows([row])
+        row["horizons"]["UNTIL_1545"] = {"state": "COMPLETE"}
+        with self.assertRaisesRegex(ValueError, "horizon cell schema"):
+            _project_ir010_value_rows([row])
 
 
 if __name__ == "__main__":
