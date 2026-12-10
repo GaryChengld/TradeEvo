@@ -1,5 +1,7 @@
 # C-S2 execution preparation
 
+**Current status:** The owner-authorized `PKC-C-S2-001` run stopped on WinError 5 during PRIMARY artifact publication. Do not rerun or resume it. See the [failure diagnosis and recovery proposal](ntfs-publication-diagnosis.md). Any recovery needs separate owner authorization.
+
 **Current platform:** Native Windows Standard Research Mode, owner accepted with weaker isolation. It does **not** provide OS-enforced filesystem isolation and is not equivalent to the preserved Linux backend. The Linux/bwrap receipt and command below remain historical preparation only. WSL installation is stopped. See [mode limits](native-windows-standard-mode.md).
 
 **Run:** `PKC-C-S2-001` — **Configuration:** `strategies/iracs/config/package-c-s2.json` — **Active root:** `/home/gary/iracs-data` (native Linux ext4) — **Source root:** `/mnt/c/Workspaces/sharedData/ODTE-SPX/rawdata` — **Authorization status:** `OWNER_AUTHORIZATION_REQUIRED`
