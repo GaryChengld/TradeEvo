@@ -397,7 +397,21 @@ def ntfs_publication_inventory(root):
         dirs[:] = [name for name in dirs if not (current_path / name).is_symlink()]
         all_directories.extend(current_path / name for name in dirs)
     for candidate in all_directories:
-        if ((candidate / ".iracs-commits").is_dir() or (candidate / ".iracs-attempts").is_dir()):
+        has_publication_dirs = ((candidate / ".iracs-commits").is_dir() or
+                                (candidate / ".iracs-attempts").is_dir())
+        # Legacy publication roots have no marker/attempt directories. Detect
+        # them by their content-addressed children so original date partitions
+        # and preflight artifacts remain part of the complete inventory.
+        has_legacy_artifact = False
+        try:
+            if candidate.name not in (".iracs-commits", ".iracs-attempts"):
+                for child in candidate.iterdir():
+                    if child.is_dir() and _HEX64.fullmatch(child.name):
+                        has_legacy_artifact = True
+                        break
+        except (PermissionError, OSError):
+            raise
+        if has_publication_dirs or has_legacy_artifact:
             publication_roots.append(candidate)
     for publication_root in sorted(set(publication_roots)):
         local = publication_root.relative_to(root).as_posix()
@@ -431,10 +445,25 @@ def ntfs_publication_inventory(root):
                 marker_ids.add(identity)
         # Legacy artifacts remain readable and are reported as committed.
         for child in sorted(publication_root.iterdir()):
-            if child.is_dir() and _HEX64.fullmatch(child.name) and child.name not in marker_ids:
-                if (child / "manifest.json").is_file() and (child / "records.jsonl").is_file():
-                    manifest, _ = read_verified(publication_root, child.name,
-                                                strict_json((child / "manifest.json").read_bytes())["recordSchema"])
+            if child.is_dir() and _HEX64.fullmatch(child.name):
+                manifest_path, rows_path = child / "manifest.json", child / "records.jsonl"
+                if not manifest_path.is_file() or not rows_path.is_file():
+                    raise ValueError(f"incomplete content-addressed legacy artifact at {child}")
+                legacy_manifest_raw = manifest_path.read_bytes()
+                legacy_manifest = strict_json(legacy_manifest_raw)
+                if (canonical(legacy_manifest) != legacy_manifest_raw or
+                        legacy_manifest.get("schema") != "IRACS-MANIFEST-0.1" or
+                        type(legacy_manifest.get("recordSchema")) is not str):
+                    raise ValueError(f"invalid legacy manifest at {child}")
+                manifest, _ = read_ntfs_verified(publication_root, child.name,
+                                                  legacy_manifest["recordSchema"],
+                                                  key_fields=legacy_manifest.get("keyFields"))
+                if child.name in marker_ids:
+                    for item in committed:
+                        if item["root"] == local and item["identity"] == child.name:
+                            item["protocol"] = "IRACS-MANIFEST-0.1-LEGACY+" + WINDOWS_MARKER_SCHEMA
+                            break
+                else:
                     committed.append({"root": local, "identity": child.name,
                                       "protocol": "IRACS-MANIFEST-0.1-LEGACY",
                                       "recordSchema": manifest["recordSchema"], "markerCount": 0})

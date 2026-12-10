@@ -19,7 +19,7 @@ from iracs.package_c import GEOMETRY_SCHEMA
 from iracs.package_c_census import (CONTRACTS, SIDES, compare_contracts,
                                     inventory_record, summarize_geometry,
                                     validate_geometry_rows, validate_projection)
-from iracs.package_c_s2_recovery import (ORIGINAL_EXECUTION_COMMIT, RUN_ID,
+from iracs.package_c_s2_recovery import (ORIGINAL_EXECUTION_COMMIT, ORIGINAL_RECEIPT_SHA256, RUN_ID,
     load_existing_contract, open_or_create_recovery_checkpoint,
     preserve_failed_stage, recover_primary,
     recovery_receipt_template, verify_java_geometry,
