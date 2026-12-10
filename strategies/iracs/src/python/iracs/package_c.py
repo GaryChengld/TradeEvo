@@ -711,6 +711,10 @@ def paired_two_side_relative_pinball(side_date_cells, *, identity, block=5, draw
     if set(side_date_cells) != {"PCS", "CCS"}:
         raise ValueError("combined PC estimand requires PCS and CCS")
     dates_by_side = {side: sorted(rows) for side, rows in side_date_cells.items()}
+    if any(not dates for dates in dates_by_side.values()):
+        return {"status": "INCONCLUSIVE", "reason": "INSUFFICIENT_SIDE_SUPPORT",
+                "estimate": None, "interval": None, "degenerateDraws": 0,
+                "sideDates": {side: len(dates) for side, dates in dates_by_side.items()}}
     calendar = sorted(set(dates_by_side["PCS"]) | set(dates_by_side["CCS"]))
     if len(calendar) < block:
         return {"status": "INCONCLUSIVE", "reason": "INSUFFICIENT_SUPPORT", "interval": None,
@@ -762,8 +766,12 @@ def paired_two_side_brier(side_date_pairs, *, identity, block=5, draws=DRAWS):
     Each side maps dates to (challenger, reference) date means. Side-specific
     supports are respected while shared dates receive the same block weights.
     """
-    if set(side_date_pairs) != {"PCS", "CCS"} or any(not rows for rows in side_date_pairs.values()):
-        raise ValueError("combined Brier estimand requires nonempty PCS and CCS")
+    if set(side_date_pairs) != {"PCS", "CCS"}:
+        raise ValueError("combined Brier estimand requires PCS and CCS")
+    if any(not rows for rows in side_date_pairs.values()):
+        return {"status": "INCONCLUSIVE", "reason": "INSUFFICIENT_SIDE_SUPPORT",
+                "estimate": None, "interval": None, "degenerateDraws": 0,
+                "sideDates": {side: len(rows) for side, rows in side_date_pairs.items()}}
     calendar = sorted(set().union(*(set(rows) for rows in side_date_pairs.values())))
     if len(calendar) < block:
         return {"status": "INCONCLUSIVE", "reason": "INSUFFICIENT_SUPPORT", "estimate": None,

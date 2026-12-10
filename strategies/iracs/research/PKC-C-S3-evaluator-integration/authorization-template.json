@@ -1,0 +1,16 @@
+{
+  "schema": "IRACS-PKC-C-S4-OWNER-AUTHORIZATION-0.1",
+  "status": "NOT_AUTHORIZED",
+  "owner_identity": null,
+  "authorized_at_utc": null,
+  "authorized_branch": "strategy/iracs",
+  "implementation_commit": "<OWNER-MUST-FILL-FULL-COMMIT-SHA>",
+  "configuration_sha256": "<OWNER-MUST-FILL-SHA256-OF-package-c-s4.json>",
+  "input_manifest_sha256": "<OWNER-MUST-FILL-SHA256-OF-SEALED-IR010-INPUT-MANIFEST>",
+  "ir010_prediction_seal": "2a83704639c27fa2c564fccf634062028db587faef1ab0e0561525b35fcccf17",
+  "ir010_inventory_sha256": "71971ce39c92a4f8f8a5ef70cb3f8985e16d7ef3dcf8d86c24fbac3b9e2c7c8f",
+  "ir010_d02_report": "559d1fe18e1324f586b71607ac1f161729f9b8fe1ff72ce6dc29ead75b400b79",
+  "c_s2_seal": "131c1144a291db32d1c2b33915f39694c683d94fcd3cca52c74478ae2d7c2ab9",
+  "authorized_scope": "ONE_FROZEN_PACKAGE_C_S4_EVALUATION_AND_SEALED_PUBLICATION",
+  "acknowledgement": "I authorize only the frozen C-S4 evaluation described by the exact configuration and sealed input manifest above."
+}
