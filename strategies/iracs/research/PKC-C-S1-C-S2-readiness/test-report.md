@@ -32,6 +32,19 @@ At this review, that probe is **BLOCKED / NOT RUN** because the available Ubuntu
 
 The owner subsequently chose native Windows Standard Research Mode and explicitly accepted its weaker isolation assurance. The Linux probe remains an accurate record of what was not run. Native Windows filesystem isolation is not claimed or tested. See [Standard Research Mode limits](native-windows-standard-mode.md).
 
+## Windows write-once marker publication
+
+The authorized follow-up replaces only Windows C-S2 publication; the shared publisher and Linux runner remain unchanged. Run the focused synthetic tests with:
+
+```powershell
+$env:PYTHONPATH='strategies/iracs/src/python'
+python -m unittest strategies/iracs/fixtures/synthetic/test_package_c_s2_windows.py strategies/iracs/fixtures/synthetic/test_package_c_s2.py -v
+```
+
+Result on native Windows Python 3.12 / NTFS: **13 tests passed**. The marker-specific checks cover an interrupted payload attempt (retained and inventoried as uncommitted), payload corruption rejection, concurrent identical writers, idempotent repeat publication, conflict between self-hash-valid markers, recursive committed/uncommitted inventory, and compatibility with legacy directory artifacts. The Windows runner now routes preflight, per-date geometry, summary, comparison, inventory, and seal publications through the marker publisher. No directory rename is part of this Windows route.
+
+Only invented records were used. No original run folder, receipt, raw source, historical geometry, or outcome artifact was opened or modified. No Java pricing was invoked. The tests do not prove sudden-power-loss durability or OS-level isolation and do not explain the original WinError 5 cause.
+
 ## Native Windows synthetic checks
 
 Run from the native Python 3.12 venv with the approved JDK 25 in `JAVA_HOME`:

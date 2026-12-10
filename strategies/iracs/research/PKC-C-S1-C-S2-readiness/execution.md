@@ -1,12 +1,12 @@
 # C-S2 execution preparation
 
-**Current status:** The owner-authorized `PKC-C-S2-001` run stopped on WinError 5 during PRIMARY artifact publication. Do not rerun or resume it. See the [failure diagnosis and recovery proposal](ntfs-publication-diagnosis.md). Any recovery needs separate owner authorization.
+**Current status:** The owner-authorized `PKC-C-S2-001` run stopped on WinError 5 during PRIMARY artifact publication. A Windows-only write-once marker publisher and synthetic verification have been implemented. No recovery or continuation has run. The run remains blocked pending separate owner authorization and a recovery execution implementation/command. See the [failure diagnosis](ntfs-publication-diagnosis.md) and [bounded recovery procedure](commit-marker-implementation.md).
 
 **Current platform:** Native Windows Standard Research Mode, owner accepted with weaker isolation. It does **not** provide OS-enforced filesystem isolation and is not equivalent to the preserved Linux backend. The Linux/bwrap receipt and command below remain historical preparation only. WSL installation is stopped. See [mode limits](native-windows-standard-mode.md).
 
-**Run:** `PKC-C-S2-001` — **Configuration:** `strategies/iracs/config/package-c-s2.json` — **Active root:** `/home/gary/iracs-data` (native Linux ext4) — **Source root:** `/mnt/c/Workspaces/sharedData/ODTE-SPX/rawdata` — **Authorization status:** `OWNER_AUTHORIZATION_REQUIRED`
+**Run:** `PKC-C-S2-001` — **Frozen configuration:** `strategies/iracs/config/package-c-s2.json` — **Original attempted roots:** `C:\Workspaces\sharedData\IRACS` and `C:\Workspaces\sharedData\ODTE-SPX\rawdata` — **Original execution receipt:** preserved; the authorized attempt failed during PRIMARY publication. No supplemental recovery receipt is authorized or installed.
 
-The canonical configuration SHA-256 is computed over the repository's canonical JSON representation. Generate the receipt template only after the final implementation commit exists:
+The canonical configuration SHA-256 is computed over the repository's canonical JSON representation. The old receipt and command below are historical; they are bound to the previous implementation and do not authorize recovery. After review of the marker implementation, generate only a non-authorizing supplemental recovery template:
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=strategies/iracs/src/python \
@@ -38,21 +38,10 @@ After the implementation is reviewed and committed, an owner may request a non-a
 ```powershell
 $env:PYTHONPATH='strategies/iracs/src/python'
 python strategies/iracs/tools/package_c_s2_windows.py `
-  --receipt-template (git rev-parse HEAD) `
-  > C:\Workspaces\sharedData\IRACS\authorization\PKC-C-S2-001-windows.template.json
+  --recovery-receipt-template (git rev-parse HEAD) `
+  > C:\Workspaces\sharedData\IRACS\authorization\PKC-C-S2-001-recovery.template.json
 ```
 
-Only after separate historical execution authorization, install the exact canonical owner receipt under `C:\Workspaces\sharedData\IRACS\authorization\PKC-C-S2-001-windows.json`, supply its independently provided hash, and run:
+The template is `OWNER_AUTHORIZATION_REQUIRED`; it does not authorize source access or execution. Any future owner-approved recovery must first use a dedicated reviewed recovery procedure. It must validate and reuse the 35 published PRIMARY dates and verified 7,104-row Java output without repricing, then continue DELAY5 only under separate explicit authorization. The previous execution command is intentionally not an approved recovery command.
 
-```powershell
-$env:PYTHONPATH='strategies/iracs/src/python'
-$env:JAVA_HOME='C:\Program Files\Java\jdk-25.0.4.1'
-$env:Path="$env:JAVA_HOME\bin;$env:Path"
-python -m venv C:\Workspaces\sharedData\IRACS\venvs\pkc-c-s2
-C:\Workspaces\sharedData\IRACS\venvs\pkc-c-s2\Scripts\python.exe `
-  strategies/iracs/tools/package_c_s2_windows.py `
-  --authorization C:\Workspaces\sharedData\IRACS\authorization\PKC-C-S2-001-windows.json `
-  --authorization-sha256 '<owner-supplied-sha256>'
-```
-
-The runner checks a clean `strategy/iracs` checkout, explicit receipt, pinned calendar/manifest/design/pricing identity, approved Windows roots, Java 25 and NTFS. Its Java worker receives only the strict T-only projection as an application-level boundary; Windows does not enforce that boundary against the current-user process. Execution remains unauthorized until a separate receipt and readiness review.
+No historical runner command is provided here: the recovery receipt is preparatory only and this task did not authorize recovery execution. Native Windows Standard Research Mode still lacks OS-enforced filesystem isolation.

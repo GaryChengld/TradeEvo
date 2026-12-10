@@ -463,7 +463,7 @@ Every package needs separate owner authorization. Package A received synthetic-o
 |---|---|---|
 | A — Support-only foundation (IR008-A) | ACCEPTED / CLOSED | Historical readiness accepted subject to run preflight |
 | B — Underlying risk validation | ACCEPTED / CLOSED | IR009-B; Package A and accepted IR009-S01. [Review](research/IR009-risk-prediction-validation-protocol/package-b-review.md) |
-| C — Normalized risk and economics | C-S0/C-S1 ACCEPTED / CLOSED; C-S2 BLOCKED | One authorized C-S2 run stopped during NTFS publication. Complete PRIMARY output is recoverable without repricing; DELAY5 not started. No retry or recovery authorization. C-S3/C-S4 and IR011 remain unauthorized. [Research design](research/PKC-package-c-research-design/README.md) |
+| C — Normalized risk and economics | C-S0/C-S1 ACCEPTED / CLOSED; C-S2 BLOCKED pending recovery review | Windows-only commit-marker publisher and synthetic tests complete. Original run, receipt, and partial evidence preserved; no recovery or DELAY5 continuation executed. PRIMARY output is documented as recoverable without repricing. C-S3/C-S4 and IR011 remain unauthorized. [Marker implementation](research/PKC-C-S1-C-S2-readiness/commit-marker-implementation.md) |
 
 ### Package C — C-S1 Synthetic Implementation
 

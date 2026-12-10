@@ -13,15 +13,16 @@ import sys
 import tempfile
 import xml.etree.ElementTree as ET
 
-from iracs.artifacts import canonical, publish, sha, strict_json
+from iracs.artifacts import canonical, sha, strict_json
 from iracs.calendar import CLOCKS, Session, authorized_calendar, validate_source_identity
 from iracs.data import DELAY, PRIMARY, extract_raw
-from iracs.package_c import GEOMETRY_FIELDS, publish_geometry
+from iracs.package_c import GEOMETRY_SCHEMA
 from iracs.package_c_census import (CONTRACTS, INPUT, INPUT_FIELDS, SIDES, compare_contracts,
-                                    inventory_record, publish_summary,
+                                    inventory_record,
                                     summarize_geometry, validate_geometry_rows, validate_projection)
-from iracs.windows_runtime import (assert_no_reparse_components, ntfs_inventory,
-                                   ntfs_preflight, publish_ntfs)
+from iracs.windows_runtime import (assert_no_reparse_components,
+                                   ntfs_preflight, ntfs_publication_inventory,
+                                   publish_geometry_ntfs, publish_ntfs)
 from package_c_s2 import (AMENDMENT_1_PATH, AMENDMENT_PATH, CALENDAR_PATH, GEOMETRY_DESIGN_PATH,
                           MANIFEST_PATH, PRICING_PATH, ROOT, SPEC_PATH, VALIDATION_DESIGN_PATH,
                           _projection as _linux_projection, _pinned_pricing_bytes, effective_config)
@@ -35,6 +36,7 @@ OUTPUT_SCHEMA = "IRACS-CANDIDATE-GEOMETRY-0.1"
 RUNTIME_SCHEMA = "IRACS-PKC-C-S2-WINDOWS-RUNTIME-0.1"
 RECEIPT_SCHEMA = "IRACS-OWNER-PKC-C-S2-WINDOWS-EXECUTION-0.1"
 STANDARD_MODE = "STANDARD_RESEARCH_MODE_NO_OS_ENFORCED_FILESYSTEM_ISOLATION"
+RECOVERY_RECEIPT_SCHEMA = "IRACS-OWNER-PKC-C-S2-WINDOWS-RECOVERY-AUTHORIZATION-0.1"
 ACTIVE_ROOT = Path(r"C:\Workspaces\sharedData\IRACS")
 SOURCE_ROOT = Path(r"C:\Workspaces\sharedData\ODTE-SPX\rawdata")
 
@@ -85,6 +87,31 @@ def windows_receipt(config, runtime, commit, status):
             "mode": "STANDARD_RESEARCH_MODE",
             "isolation_assurance": "NO_OS_ENFORCED_FILESYSTEM_ISOLATION",
             "owner_mode_acceptance": "ACCEPTED_IN_OWNER_INSTRUCTION"}
+
+
+def windows_recovery_receipt_template(config, runtime, commit):
+    """Return a non-authorizing, bounded recovery receipt template only."""
+    if len(commit) != 40 or any(ch not in "0123456789abcdef" for ch in commit):
+        raise ValueError("recovery receipt requires a full lowercase implementation commit")
+    return {"schema": RECOVERY_RECEIPT_SCHEMA, "status": "OWNER_AUTHORIZATION_REQUIRED",
+            "task": "PKC-C-S2-RECOVERY", "run_id": RUN_ID,
+            "recovery_implementation_commit": commit,
+            "original_execution_commit": "0ad2ced5e0db099e2ff44574145f7f05b91fb1c2",
+            "original_owner_authorization_sha256": "2e491d6b8d338cadb32417fc142f645f854e36f4361e08a4ef05e383949ebcc0",
+            "scientific_configuration_sha256": sha(canonical(config)),
+            "runtime_manifest_sha256": sha(canonical(runtime)),
+            "source_manifest_sha256": config["source_manifest_sha256"],
+            "original_partial_inventory_sha256": "210d3a645bb577c863ea4c73c882c400087aa7c2511ce0f3936a4dba241c423a",
+            "original_published_primary_dates": 35,
+            "original_published_primary_rows": 1680,
+            "failed_may_29_artifact_identity": "55136660b27f25bdc8f65b143b426845fc04336f25845439742e795f22420a1c",
+            "failed_may_29_rows_sha256": "89196494948f664762ff8bb6b901fc1056f863252288b10df12ed638e3a035ae",
+            "primary_java_output_sha256": "d5109f7103361599ccda2dd1fc5ab0112f2bf97633931a3761eaab2ac5a51222",
+            "primary_java_input_sha256": "729fa37376eee5c2259763e65a9f30c2be0fe87da17c944a56ebfb226e5619b9",
+            "original_run_root": str(ACTIVE_ROOT / "runs" / RUN_ID),
+            "active_storage_root": str(ACTIVE_ROOT),
+            "scope": "REUSE_VERIFIED_PRIMARY_OUTPUT_WITHOUT_REPRICING; RESUME_DELAY5_ONLY",
+            "outcome_access": "NONE"}
 
 
 def _git(*args):
@@ -232,6 +259,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     choice = parser.add_mutually_exclusive_group(required=True)
     choice.add_argument("--receipt-template", metavar="FULL_IMPLEMENTATION_COMMIT")
+    choice.add_argument("--recovery-receipt-template", metavar="FULL_IMPLEMENTATION_COMMIT")
     choice.add_argument("--authorization-sha256")
     parser.add_argument("--authorization", type=Path,
                         default=ACTIVE_ROOT / "authorization/PKC-C-S2-001-windows.json")
@@ -241,6 +269,10 @@ def main():
     if args.receipt_template:
         print(canonical(windows_receipt(config, runtime, args.receipt_template,
                                         "OWNER_AUTHORIZATION_REQUIRED")).decode(), end="")
+        return
+    if args.recovery_receipt_template:
+        print(canonical(windows_recovery_receipt_template(
+            config, runtime, args.recovery_receipt_template)).decode(), end="")
         return
 
     commit = _checkout()
@@ -311,12 +343,13 @@ def main():
                 day_rows = [row for row in checked if row["day"] == day]
                 if len(day_rows) != len(CLOCKS) * len(SIDES):
                     raise ValueError(f"incomplete synthetic/historical geometry population for {day}")
-                publish_geometry(run_root / "geometry" / contract_name / day, day_rows,
-                                 lineage=contract_lineage)
+                publish_geometry_ntfs(run_root / "geometry" / contract_name / day, day_rows,
+                                      lineage=contract_lineage)
             summary = summarize_geometry(checked, run_id=RUN_ID, contract=contract_name,
                                          config_identity=config_id, pricer_identity=pricer_id,
                                          vix_state_by_key=vix_state)
-            publish_summary(run_root / "summary" / contract_name, summary, lineage=contract_lineage)
+            publish_ntfs(run_root / "summary" / contract_name, [summary], schema=summary["schema"],
+                         key_fields=("run_id", "contract"), lineage=contract_lineage)
         comparison = compare_contracts(by_contract["PRIMARY"], by_contract["DELAY5"], run_id=RUN_ID)
         publish_ntfs(run_root / "comparison", [comparison], schema=comparison["schema"],
                      key_fields=("run_id",), lineage={**lineage, "comparison": "PRIMARY_VS_DELAY5"})
@@ -326,17 +359,26 @@ def main():
     else:
         shutil.rmtree(work_root)
 
-    before_inventory = ntfs_inventory(run_root)
-    inventory_row = inventory_record(RUN_ID, before_inventory)
+    before_inventory = ntfs_publication_inventory(run_root)
+    inventory_row = inventory_record(RUN_ID, before_inventory["filesystem"])
+    inventory_row.update({"publicationProtocol": before_inventory["protocol"],
+                          "committedArtifacts": before_inventory["committedArtifacts"],
+                          "uncommittedAttempts": before_inventory["uncommittedAttempts"],
+                          "publicationStateSha256": sha(canonical(before_inventory))})
     inventory_id = publish_ntfs(run_root / "inventory", [inventory_row],
                                 schema=inventory_row["schema"], key_fields=("run_id",), lineage=lineage)
-    full_inventory = ntfs_inventory(run_root)
+    full_inventory = ntfs_publication_inventory(run_root)
     seal = {"schema": "IRACS-PKC-C-S2-SEAL-0.1", "run_id": RUN_ID, "implementation_commit": commit,
             "configuration_sha256": sha(canonical(config)), "runtime_manifest_sha256": sha(canonical(runtime)),
             "authorization_sha256": args.authorization_sha256, "source_manifest_sha256": config["source_manifest_sha256"],
-            "inventory_sha256": sha(canonical(full_inventory)), "inventory_artifact_identity": inventory_id,
-            "directories": full_inventory["directories"], "files": full_inventory["files"],
-            "file_count": len(full_inventory["files"]), "inventory_scope": "ALL_PUBLISHED_FILES_BEFORE_FINAL_SEAL",
+            "inventory_sha256": sha(canonical(full_inventory["filesystem"])), "inventory_artifact_identity": inventory_id,
+            "directories": full_inventory["filesystem"]["directories"], "files": full_inventory["filesystem"]["files"],
+            "file_count": len(full_inventory["filesystem"]["files"]),
+            "publicationProtocol": full_inventory["protocol"],
+            "committedArtifacts": full_inventory["committedArtifacts"],
+            "uncommittedAttempts": full_inventory["uncommittedAttempts"],
+            "publicationStateSha256": sha(canonical(full_inventory)),
+            "inventory_scope": "ALL_FILES_AND_COMMITTED_UNCOMMITTED_PUBLICATION_STATE_BEFORE_FINAL_SEAL",
             "contracts": list(CONTRACTS), "dates": len(dates), "clocks": len(dates) * len(CLOCKS),
             "geometry_rows": len(dates) * len(CLOCKS) * len(SIDES) * len(CONTRACTS),
             "outcomeAccess": "NONE", "executionMode": "STANDARD_RESEARCH_MODE",
