@@ -30,6 +30,8 @@ python3 strategies/iracs/tools/package_c_s2_synthetic_probe.py
 
 At this review, that probe is **BLOCKED / NOT RUN** because the available Ubuntu WSL image has neither `bwrap` nor Java installed. The Windows Java test is not counted as sandbox verification.
 
+The owner subsequently directed that WSL installation stop and requested a native Windows runtime review. The above Linux probe remains an accurate record of what was not run; native Windows process/file isolation and NTFS publication have not been implemented or tested. See [native Windows runtime design](native-windows-runtime-design.md).
+
 ## Scope
 
 Only synthetic inputs were used. No raw historical files, option valuations, outcome archives or protected data were accessed. No historical pricing, ADR/NSLR evaluation, parameter tuning or backtest was executed. See the final task response for the exact pass/blocker status.

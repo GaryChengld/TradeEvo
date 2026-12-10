@@ -1,5 +1,7 @@
 # C-S2 execution preparation
 
+**Platform note:** The Linux/bwrap receipt template and command below are retained as historical preparation evidence only. The owner has stopped WSL installation and does not require WSL. Do not run this Linux command for research execution. Native Windows runtime and storage design is [proposed here](native-windows-runtime-design.md); implementation, synthetic verification, and a new platform-bound receipt require separate review/authorization.
+
 **Run:** `PKC-C-S2-001` — **Configuration:** `strategies/iracs/config/package-c-s2.json` — **Active root:** `/home/gary/iracs-data` (native Linux ext4) — **Source root:** `/mnt/c/Workspaces/sharedData/ODTE-SPX/rawdata` — **Authorization status:** `OWNER_AUTHORIZATION_REQUIRED`
 
 The canonical configuration SHA-256 is computed over the repository's canonical JSON representation. Generate the receipt template only after the final implementation commit exists:

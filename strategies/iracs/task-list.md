@@ -36,7 +36,7 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | IR010-D02 | IR010 Independent Verification | 3 | P1 | ACCEPTED / CLOSED | Independent reproduction from sealed forecast/value artifacts; exploratory same-population R0 vs REF-ALL diagnostic |
 | PKC | Package C Research Design (C-S0) | 3 | P0 | ACCEPTED / CLOSED | Design accepted; C-S1 is a separately scoped implementation stage |
 | PKC-C-S1 | Package C Synthetic Implementation | 3 | P0 | ACCEPTED / CLOSED | Owner accepted after the Bonferroni correction and geometry protocol parity follow-up |
-| PKC-C-S2 | Package C Geometry Census | 3 | P0 | BLOCKED | Runner and receipt template prepared; actual WSL bwrap/Java PID-isolation and denied-access verification is blocked because the available Ubuntu runtime lacks bwrap and Java |
+| PKC-C-S2 | Package C Geometry Census | 3 | P0 | BLOCKED | Native Windows runtime design proposed; Windows AppContainer/Job Object isolation and NTFS immutable publication are not implemented or verified. WSL is not a required dependency |
 | PKC-C-S3 | Combined-estimand resampling dependence | 3 | P1 | PLANNED — NOT AUTHORIZED | Preserve cross-side same-date dependence in combined-estimand bootstrap inference; design/implementation requires separate authorization |
 | IR011 | Sequential Entry Decision Design | 4 | P0 | PLANNED | Not authorized |
 | IR012 | Complete Strategy Specification | 4 | P0 | PLANNED | Not authorized |
@@ -295,14 +295,14 @@ Historical risk values, predictions and scoring require IR010 authorization.
 | Objective | Prepare a one-run, outcome-free geometry census for PRIMARY and DELAY5 using the exact pinned 148-date SPX/VIX population and existing Java pricer |
 | Dependencies | C-S1 accepted/closed; IR003 construction; IR006 exact arithmetic; Package A source authentication, immutable writer and storage |
 | Priority | P0 |
-| Status | BLOCKED — runtime isolation preflight |
+| Status | BLOCKED — native Windows runtime implementation and synthetic verification pending |
 | Authorization | Runner implementation and synthetic verification authorized; historical pricing/execution NOT AUTHORIZED |
 | Configuration | `PKC-C-S2-001`; 148 dates × 24 clocks × 2 sides × PRIMARY/DELAY5; native ext4 active storage |
 | Input boundary | Authenticated SPX/VIX only at each decision clock; Java pricing role receives only a typed T-only projection; bwrap denies raw roots, outcome artifacts and network |
 | Expected deliverables | Geometry states/reasons, ISD/premium and credit diagnostics, absolute risk limits only, PRIMARY/DELAY5 comparison, immutable per-day artifacts and final inventory seal |
 | Actual deliverables | [C-S1 corrections and C-S2 readiness](research/PKC-C-S1-C-S2-readiness/README.md) |
-| Blockers | Final preflight is blocked because actual WSL bwrap/Java isolation and denied-access probes could not run (both executables are absent). A separate owner receipt is required for later historical execution. VIX availability-only is accepted; numerical bands are deferred |
-| Next action | Human review of C-S2 final preflight; VIX availability-only stratification accepted, numerical bands deferred; separate owner authorization is required before any historical file access or pricing |
+| Blockers | Native Windows process/file isolation and NTFS publication are design-only and unverified. The existing bwrap config is Linux-specific; a platform-bound operational identity and separate owner receipt are required before execution. VIX availability-only is accepted; numerical bands are deferred |
+| Next action | Human review of [native Windows runtime design](research/PKC-C-S1-C-S2-readiness/native-windows-runtime-design.md), then separate implementation authorization; no historical access or pricing until verification and a new owner receipt |
 
 ## Phase 4: strategy design
 

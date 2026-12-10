@@ -97,3 +97,7 @@ Keep side-specific support denominators explicit: a valid clock on one spread si
 ## Package C C-S1 correction and C-S2 readiness
 
 For four PC1–PC4 families, the frozen one-sided Bonferroni tails are 1/80 and 79/80. Cross-language geometry parity should compare canonical decimal strings on one shared fixture, not merely numerically close outputs. A geometry census can publish absolute risk limits and VIX availability strata without converting them into realized breach rates or inventing unfrozen VIX bins. Keep historical execution behind a receipt bound to the exact implementation, configuration and source identities. [Amendment 002 and readiness record](research/PKC-C-S1-C-S2-readiness/README.md)
+
+## Native Windows storage and isolation
+
+Two publication denials on the WSL-mounted Windows volume occurred despite one passing same-volume probe; their cause was not established. A later native ext4 copy was hash-verified and preserved the original evidence. Do not generalize those WSL failures into a conclusion about native Win32/NTFS. A Windows backend needs its own AppContainer/Job Object access-denial tests, handle/reparse-point checks, same-volume no-replace publication tests, and restart recovery tests before historical execution. [Native Windows runtime design](research/PKC-C-S1-C-S2-readiness/native-windows-runtime-design.md)

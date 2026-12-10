@@ -28,4 +28,4 @@ VIX availability is reported as available/missing-or-unsupported. Numerical VIX 
 
 ## Limitations
 
-The available WSL Ubuntu runtime lacks both `bwrap` and Java, so actual isolated Java CLI execution and denied-access probes could not be run. The runner fails closed unless its Linux runtime, native ext4 storage, Java 25 and bwrap preflight succeeds. This review does not establish historical data integrity, pricer behavior on historical inputs, or C-S2 feasibility results.
+The prior WSL Ubuntu runtime lacked both `bwrap` and Java, so the Linux isolated Java CLI probe was not run. The owner has now stopped WSL installation and requested a native Windows design. Native Windows process isolation and NTFS publication are not implemented or verified; C-S2 remains blocked until a separate implementation and synthetic verification review. This review does not establish historical data integrity, pricer behavior on historical inputs, or C-S2 feasibility results. See [native Windows runtime design](native-windows-runtime-design.md).
