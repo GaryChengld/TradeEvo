@@ -1,0 +1,20 @@
+{
+  "schema": "IRACS-PKC-C-S2-WINDOWS-RUNTIME-0.1",
+  "run_id": "PKC-C-S2-001",
+  "scientific_configuration_sha256": "4813ae4ee4c5ee2bc738fa68ea900b965d35fb1c6a524113e03f2e500f7c4d4d",
+  "source_manifest_sha256": "519b556a5a65d2d13bbbb901865d4a84902c479cd9e4e6355d65efb234535fe8",
+  "source_root": "C:\\Workspaces\\sharedData\\ODTE-SPX\\rawdata",
+  "artifact_root": "C:\\Workspaces\\sharedData\\IRACS",
+  "authorization_root": "C:\\Workspaces\\sharedData\\IRACS\\authorization",
+  "execution_mode": "STANDARD_RESEARCH_MODE",
+  "isolation_assurance": "NO_OS_ENFORCED_FILESYSTEM_ISOLATION",
+  "owner_mode_acceptance": "ACCEPTED_IN_OWNER_INSTRUCTION",
+  "python": "3.12",
+  "java_major": 25,
+  "maven_wrapper": "mvnw.cmd",
+  "observation_contracts": {
+    "PRIMARY": "IRACS-DATA-0.2",
+    "DELAY5": "IRACS-DATA-0.2-DELAY5"
+  },
+  "status": "RUNTIME_ADAPTATION_AUTHORIZED_HISTORICAL_EXECUTION_NOT_AUTHORIZED"
+}

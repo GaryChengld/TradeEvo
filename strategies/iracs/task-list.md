@@ -36,7 +36,7 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | IR010-D02 | IR010 Independent Verification | 3 | P1 | ACCEPTED / CLOSED | Independent reproduction from sealed forecast/value artifacts; exploratory same-population R0 vs REF-ALL diagnostic |
 | PKC | Package C Research Design (C-S0) | 3 | P0 | ACCEPTED / CLOSED | Design accepted; C-S1 is a separately scoped implementation stage |
 | PKC-C-S1 | Package C Synthetic Implementation | 3 | P0 | ACCEPTED / CLOSED | Owner accepted after the Bonferroni correction and geometry protocol parity follow-up |
-| PKC-C-S2 | Package C Geometry Census | 3 | P0 | BLOCKED | Native Windows runtime design proposed; Windows AppContainer/Job Object isolation and NTFS immutable publication are not implemented or verified. WSL is not a required dependency |
+| PKC-C-S2 | Package C Geometry Census | 3 | P0 | READY_FOR_REVIEW | Native Windows Standard Research Mode adapter and synthetic checks prepared. Owner explicitly accepts no OS-enforced filesystem isolation; historical execution remains unauthorized |
 | PKC-C-S3 | Combined-estimand resampling dependence | 3 | P1 | PLANNED — NOT AUTHORIZED | Preserve cross-side same-date dependence in combined-estimand bootstrap inference; design/implementation requires separate authorization |
 | IR011 | Sequential Entry Decision Design | 4 | P0 | PLANNED | Not authorized |
 | IR012 | Complete Strategy Specification | 4 | P0 | PLANNED | Not authorized |
@@ -295,14 +295,14 @@ Historical risk values, predictions and scoring require IR010 authorization.
 | Objective | Prepare a one-run, outcome-free geometry census for PRIMARY and DELAY5 using the exact pinned 148-date SPX/VIX population and existing Java pricer |
 | Dependencies | C-S1 accepted/closed; IR003 construction; IR006 exact arithmetic; Package A source authentication, immutable writer and storage |
 | Priority | P0 |
-| Status | BLOCKED — native Windows runtime implementation and synthetic verification pending |
+| Status | READY_FOR_REVIEW — native Windows Standard Research Mode adapter and synthetic verification complete |
 | Authorization | Runner implementation and synthetic verification authorized; historical pricing/execution NOT AUTHORIZED |
-| Configuration | `PKC-C-S2-001`; 148 dates × 24 clocks × 2 sides × PRIMARY/DELAY5; native ext4 active storage |
-| Input boundary | Authenticated SPX/VIX only at each decision clock; Java pricing role receives only a typed T-only projection; bwrap denies raw roots, outcome artifacts and network |
+| Configuration | `PKC-C-S2-001`; 148 dates × 24 clocks × 2 sides × PRIMARY/DELAY5; native Windows local NTFS active storage |
+| Input boundary | Exact source authentication and typed decision-time SPX/VIX projection; Java receives strict T-only fields. Standard Mode does not enforce process/filesystem isolation and is not equivalent to the Linux backend |
 | Expected deliverables | Geometry states/reasons, ISD/premium and credit diagnostics, absolute risk limits only, PRIMARY/DELAY5 comparison, immutable per-day artifacts and final inventory seal |
 | Actual deliverables | [C-S1 corrections and C-S2 readiness](research/PKC-C-S1-C-S2-readiness/README.md) |
-| Blockers | Native Windows process/file isolation and NTFS publication are design-only and unverified. The existing bwrap config is Linux-specific; a platform-bound operational identity and separate owner receipt are required before execution. VIX availability-only is accepted; numerical bands are deferred |
-| Next action | Human review of [native Windows runtime design](research/PKC-C-S1-C-S2-readiness/native-windows-runtime-design.md), then separate implementation authorization; no historical access or pricing until verification and a new owner receipt |
+| Blockers | Historical execution remains unauthorized pending a separate exact owner receipt. Standard Mode has weaker assurance by explicit owner decision. VIX availability-only is accepted; numerical bands are deferred |
+| Next action | Human review of [Windows Standard Research Mode readiness](research/PKC-C-S1-C-S2-readiness/native-windows-standard-mode.md); no historical access or pricing without a separate owner receipt |
 
 ## Phase 4: strategy design
 
@@ -471,7 +471,7 @@ Accepted / closed after synthetic-only implementation and the follow-up family-t
 
 ### Package C — C-S2 Geometry Census
 
-Owner-gated outcome-free census runner prepared for review. Exact source authentication, the existing Java pricer, a typed decision-time SPX/VIX projection, bwrap isolation, immutable ext4 artifacts and a receipt bound to implementation/configuration identities are required. No historical files were accessed or priced in this implementation turn. VIX bucket thresholds remain unresolved; only available/missing strata are currently registered. [C-S2 readiness](research/PKC-C-S1-C-S2-readiness/README.md).
+Native Windows Standard Research Mode adaptation submitted READY_FOR_REVIEW. It retains the frozen Linux backend and scientific configuration, binds the Windows operational mode and paths in a separate receipt, and uses the existing Java 25 pricer with strict decision-time projections. Standard Mode has no OS-enforced filesystem isolation and is not equivalent to Linux. Synthetic verification only; no historical files were opened or priced. VIX bucket thresholds remain unresolved; only availability/missing strata are registered. [C-S2 readiness](research/PKC-C-S1-C-S2-readiness/README.md).
 
 ### IR008-A — Support-Only Research Foundation
 

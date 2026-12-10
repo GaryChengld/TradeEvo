@@ -30,7 +30,23 @@ python3 strategies/iracs/tools/package_c_s2_synthetic_probe.py
 
 At this review, that probe is **BLOCKED / NOT RUN** because the available Ubuntu WSL image has neither `bwrap` nor Java installed. The Windows Java test is not counted as sandbox verification.
 
-The owner subsequently directed that WSL installation stop and requested a native Windows runtime review. The above Linux probe remains an accurate record of what was not run; native Windows process/file isolation and NTFS publication have not been implemented or tested. See [native Windows runtime design](native-windows-runtime-design.md).
+The owner subsequently chose native Windows Standard Research Mode and explicitly accepted its weaker isolation assurance. The Linux probe remains an accurate record of what was not run. Native Windows filesystem isolation is not claimed or tested. See [Standard Research Mode limits](native-windows-standard-mode.md).
+
+## Native Windows synthetic checks
+
+Run from the native Python 3.12 venv with the approved JDK 25 in `JAVA_HOME`:
+
+```powershell
+$env:PYTHONPATH='strategies/iracs/src/python'
+python -m unittest strategies/iracs/fixtures/synthetic/test_package_c_s2_windows.py strategies/iracs/fixtures/synthetic/test_package_c_s2.py -v
+$env:JAVA_HOME='C:\Program Files\Java\jdk-25.0.4.1'
+$env:Path="$env:JAVA_HOME\bin;$env:Path"
+python strategies/iracs/tools/package_c_s2_windows_synthetic_probe.py
+```
+
+Executed in a temporary native Python 3.12 venv with Windows JDK 25: **10 focused Python tests passed** across the new Windows adapter and existing C-S2 contracts. The tests cover explicit no-isolation mode identity, receipt binding, frozen configuration identity, shared projection parity, local NTFS detection, write-once publication, inventory verification, idempotent publication retry, and corruption detection using invented values and a temporary synthetic directory.
+
+The focused existing Maven `PackageCGeometryBridgeTest` completed through the wrapper in offline mode while preparing its exact classpath. The separate probe launched the actual Java 25 geometry CLI on one invented row: **passed**. The CLI rejected an injected `future_mae` field: **passed**. The probe does not test filesystem denial because Standard Research Mode offers no OS-enforced denial. An initial classpath method required an uncached dependency plugin; the runner now reuses the focused Maven test report's classpath. No historical sources were opened.
 
 ## Scope
 
