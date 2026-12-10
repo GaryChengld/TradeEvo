@@ -148,7 +148,8 @@ def _java_classpath(work):
     return os.pathsep.join(str(p) for p in entries), entries
 
 
-def _java_geometry(input_path, output_path, classpath, runtime_paths, config, pricer_id):
+def _java_geometry(input_path, output_path, classpath, runtime_paths, config, pricer_id, *,
+                   cli_input_argument="/opt/iracs/input.jsonl"):
     bwrap = shutil.which("bwrap")
     java = shutil.which("java")
     if not bwrap or not java:
@@ -179,7 +180,7 @@ def _java_geometry(input_path, output_path, classpath, runtime_paths, config, pr
     cmd = _bwrap_prefix(bwrap) + [*binds,
            "--chdir", "/opt/iracs/out", java, "-XX:-UsePerfData", "-cp", sandbox_cp_text,
            "com.tradeevo.strategies.iracs.PackageCGeometryCli", "/opt/iracs/pricing-models.json",
-           config["pricing_config_sha256"].lower(), pricer_id, "/opt/iracs/input.jsonl",
+           config["pricing_config_sha256"].lower(), pricer_id, cli_input_argument,
            f"/opt/iracs/out/{output_path.name}"]
     subprocess.run(cmd, check=True, close_fds=True, env={"LANG": "C.UTF-8", "PATH": os.defpath})
     output_path.write_bytes(staged_output.read_bytes())

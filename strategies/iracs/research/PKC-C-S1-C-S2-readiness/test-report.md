@@ -21,6 +21,15 @@ $env:Path="$env:JAVA_HOME\bin;$env:Path"
 .\mvnw.cmd -q -pl tradeevo-app -am -Dtest=PackageCGeometryBridgeTest '-Dsurefire.failIfNoSpecifiedTests=false' test
 ```
 
+The actual sandbox probe (run only in the reviewed non-root WSL2 Ubuntu environment after JDK 25 and bubblewrap are present) exercises the real Java CLI with an invented one-row geometry input, confirms a fresh PID namespace, then points the CLI at an existing host-only temporary decoy that is not mounted into the namespace and requires access to fail:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=strategies/iracs/src/python \
+python3 strategies/iracs/tools/package_c_s2_synthetic_probe.py
+```
+
+At this review, that probe is **BLOCKED / NOT RUN** because the available Ubuntu WSL image has neither `bwrap` nor Java installed. The Windows Java test is not counted as sandbox verification.
+
 ## Scope
 
 Only synthetic inputs were used. No raw historical files, option valuations, outcome archives or protected data were accessed. No historical pricing, ADR/NSLR evaluation, parameter tuning or backtest was executed. See the final task response for the exact pass/blocker status.
