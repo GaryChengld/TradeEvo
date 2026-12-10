@@ -14,6 +14,33 @@ INPUT_FIELDS = {"schema", "day", "minute", "side", "sessionEligibility", "spot",
                 "observationContract", "pricingConfigIdentity"}
 SIDES = ("PCS", "CCS")
 CONTRACTS = ("PRIMARY", "DELAY5")
+BASELINE_TARGET_IMPOSSIBLE = Fraction(13, 120)
+CONSERVATIVE_TARGET_IMPOSSIBLE = Fraction(13, 48)
+BASELINE_STOP_UNCHANGED = (Fraction(25, 1000), Fraction(75, 1000))
+CONSERVATIVE_STOP_UNCHANGED = (Fraction(625, 10000), Fraction(375, 1000))
+
+
+def credit_flag_names(raw_credit):
+    """Apply exact IR003 valuation-amendment boundaries to a decimal credit."""
+    raw = Fraction(Decimal(str(raw_credit)))
+    flags = []
+    if raw < BASELINE_TARGET_IMPOSSIBLE:
+        flags.append("BASELINE_TARGET_STRUCTURALLY_IMPOSSIBLE")
+    if raw < CONSERVATIVE_TARGET_IMPOSSIBLE:
+        flags.append("CONSERVATIVE_TARGET_STRUCTURALLY_IMPOSSIBLE")
+    if BASELINE_STOP_UNCHANGED[0] < raw <= BASELINE_STOP_UNCHANGED[1]:
+        flags.append("BASELINE_STOP_ALREADY_MET_AT_UNCHANGED_VALUE")
+    if CONSERVATIVE_STOP_UNCHANGED[0] < raw <= CONSERVATIVE_STOP_UNCHANGED[1]:
+        flags.append("CONSERVATIVE_STOP_ALREADY_MET_AT_UNCHANGED_VALUE")
+    return tuple(flags)
+
+
+def inventory_record(run_id, snapshot):
+    """Persist a full immutable file listing; the final seal binds itself out-of-band."""
+    return {"schema": "IRACS-PKC-C-S2-INVENTORY-0.1", "run_id": run_id,
+            "inventory_sha256": digest(canonical(snapshot)), "directories": snapshot["directories"],
+            "files": snapshot["files"], "file_count": len(snapshot["files"]),
+            "scope": "ALL_PUBLISHED_FILES_BEFORE_INVENTORY_AND_FINAL_SEAL"}
 
 
 def receipt(config, commit, status):
@@ -129,14 +156,8 @@ def summarize_geometry(rows, *, run_id, contract, config_identity, pricer_identi
         vix_grouped[(row["side"], row["minute"],
                      vix_state_by_key.get((row["day"], row["minute"], row["side"]), "UNKNOWN"))].append(row)
         raw = Decimal(row["rawNetCredit"])
-        if raw < Decimal("0.1083"):
-            credit_flags[(row["side"], row["minute"], "BASELINE_TARGET_STRUCTURALLY_IMPOSSIBLE")] += 1
-        if raw < Decimal("0.2708"):
-            credit_flags[(row["side"], row["minute"], "CONSERVATIVE_TARGET_STRUCTURALLY_IMPOSSIBLE")] += 1
-        if Decimal("0.025") < raw <= Decimal("0.075"):
-            credit_flags[(row["side"], row["minute"], "BASELINE_STOP_ALREADY_MET_AT_UNCHANGED_VALUE")] += 1
-        if Decimal("0.0625") < raw <= Decimal("0.375"):
-            credit_flags[(row["side"], row["minute"], "CONSERVATIVE_STOP_ALREADY_MET_AT_UNCHANGED_VALUE")] += 1
+        for flag in credit_flag_names(raw):
+            credit_flags[(row["side"], row["minute"], flag)] += 1
         limit_records.append({"day": row["day"], "minute": row["minute"], "side": row["side"],
                               "limits": absolute_limits(row["ISD"])})
     distributions = []

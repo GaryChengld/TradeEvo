@@ -3,7 +3,7 @@
 ## Disposition
 
 - C-S1 corrections: **ACCEPTED / CLOSED** as the implementation result prepared for owner review.
-- C-S2 geometry census: **READY_FOR_REVIEW**. No owner execution receipt was installed and no historical source was read or priced.
+- C-S2 geometry census: **BLOCKED pending runtime isolation verification**. No owner execution receipt was installed and no historical source was read or priced.
 - C-S1 PC1–PC4 one-sided Bonferroni probabilities are 1/80 and 79/80.
 - Evaluator integration requirements now explicitly include NSLR horizon counts and joint path provenance, equal-side estimands, and paired date-block resampling.
 
@@ -16,6 +16,9 @@
 - Outcome-free PRIMARY and DELAY5 geometry input projection and census summary, including state/reason counts, geometry/credit diagnostics, VIX available/missing strata, absolute risk limits and cross-contract geometry comparison.
 - Owner-gated runner that requires a clean `strategy/iracs` checkout, authenticates pinned source files before use, checks runtime/storage, and runs Java with bwrap and exact staged inputs. No unrestricted fallback is present.
 - Immutable output publication and inventory seal use the existing artifact infrastructure.
+- Worker namespace now includes a PID namespace, and the seal persists the complete pre-seal file inventory (including the inventory artifact) with its hash and file identities.
+- Pricing configuration is bound to the accepted IR003 committed-byte SHA-256 `932458277ec0ab178bdc57680235cbc46d5dcce2e34372d643bf443cfe3815ce`; CRLF checkout transport is normalized to LF before hash verification and staging.
+- Credit flags use exact rational thresholds `13/120`, `13/48`, and the exact decimal stop intervals from IR003 valuation amendment 001.
 
 ## Contract boundary
 
@@ -25,4 +28,4 @@ VIX availability is reported as available/missing-or-unsupported. Numerical VIX 
 
 ## Limitations
 
-The WSL2/bwrap historical runtime has not been exercised in this synthetic-only task. The runner fails closed unless its Linux runtime, native ext4 storage, Java 25 and bwrap preflight succeeds. This review does not establish historical data integrity, pricer behavior on historical inputs, or C-S2 feasibility results.
+The available WSL Ubuntu runtime lacks both `bwrap` and Java, so actual isolated Java CLI execution and denied-access probes could not be run. The runner fails closed unless its Linux runtime, native ext4 storage, Java 25 and bwrap preflight succeeds. This review does not establish historical data integrity, pricer behavior on historical inputs, or C-S2 feasibility results.

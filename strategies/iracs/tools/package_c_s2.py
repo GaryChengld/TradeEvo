@@ -12,7 +12,7 @@ from iracs.data import DELAY, PRIMARY, extract_raw, validate
 from iracs.package_c import GEOMETRY_FIELDS
 from iracs.package_c_census import (CONTRACTS, INPUT, INPUT_FIELDS, SIDES, publish_summary,
                                     compare_contracts, receipt, summarize_geometry,
-                                    validate_geometry_rows, validate_projection)
+                                    inventory_record, validate_geometry_rows, validate_projection)
 from iracs.runtime import preflight
 from iracs.storage_recovery import inventory, native_storage, private_directory, _private_receipt
 from ir009_s01 import authenticated_payload, canonical_bytes, checked_directory
@@ -54,12 +54,13 @@ def effective_config():
         raise ValueError("unexpected C-S2 configuration schema")
     if config["run_id"] != RUN_ID or config["dates"] != 148 or config["clocks_per_date"] != len(CLOCKS):
         raise ValueError("C-S2 population identity differs")
+    if config["worker_isolation"] != "BWRAP_UNSHARE_NET_PID_EXACT_INPUTS_OUTPUT_ONLY":
+        raise ValueError("C-S2 worker isolation contract differs")
     if sha(canonical_bytes(CALENDAR_PATH)) != config["calendar_sha256"].lower():
         raise ValueError("calendar artifact hash mismatch")
     if sha(canonical_bytes(MANIFEST_PATH)) != config["source_manifest_sha256"]:
         raise ValueError("source manifest hash mismatch")
-    if sha(PRICING_PATH.read_bytes()) != config["pricing_config_sha256"].lower():
-        raise ValueError("Java pricing configuration hash mismatch")
+    _pinned_pricing_bytes(config)
     for path, field in ((SPEC_PATH, "research_spec_sha256"), (AMENDMENT_1_PATH, "amendment_001_sha256"),
                         (AMENDMENT_PATH, "amendment_002_sha256"), (GEOMETRY_DESIGN_PATH, "geometry_design_sha256"),
                         (VALIDATION_DESIGN_PATH, "validation_design_sha256"),
@@ -70,6 +71,16 @@ def effective_config():
             config["artifact_root"] != ACTIVE_ROOT.as_posix():
         raise ValueError("C-S2 roots differ from approved roots")
     return config
+
+
+def _pinned_pricing_bytes(config):
+    raw = PRICING_PATH.read_bytes()
+    # The accepted IR003 identity is the committed LF byte sequence. Permit platform
+    # checkout CRLF only as transport normalization, never as a content change.
+    pinned = raw.replace(b"\r\n", b"\n")
+    if b"\r" in pinned or sha(pinned) != config["pricing_config_sha256"].lower():
+        raise ValueError("pricing configuration does not match accepted IR003 byte identity")
+    return pinned
 
 
 def _side_geometry_record(row, result, contract, config_id, pricer_id):
@@ -150,7 +161,7 @@ def _java_geometry(input_path, output_path, classpath, runtime_paths, config, pr
     staged_output = staged_output_dir / output_path.name
     staged_input.parent.mkdir(mode=0o700, exist_ok=True)
     shutil.copyfile(input_path, staged_input)
-    shutil.copyfile(PRICING_PATH, staged_config)
+    staged_config.write_bytes(_pinned_pricing_bytes(config))
     sandbox_cp = ["/opt/iracs/classes"]
     binds = ["--ro-bind", "/usr", "/usr", "--ro-bind", "/lib", "/lib", "--ro-bind", "/etc", "/etc",
              "--ro-bind", "/bin", "/bin", "--dir", "/opt", "--dir", "/opt/iracs",
@@ -165,7 +176,7 @@ def _java_geometry(input_path, output_path, classpath, runtime_paths, config, pr
         binds += ["--ro-bind", str(dependency), mount]
         sandbox_cp.append(mount)
     sandbox_cp_text = ":".join(sandbox_cp)
-    cmd = [bwrap, "--die-with-parent", "--new-session", "--unshare-net", *binds,
+    cmd = _bwrap_prefix(bwrap) + [*binds,
            "--chdir", "/opt/iracs/out", java, "-XX:-UsePerfData", "-cp", sandbox_cp_text,
            "com.tradeevo.strategies.iracs.PackageCGeometryCli", "/opt/iracs/pricing-models.json",
            config["pricing_config_sha256"].lower(), pricer_id, "/opt/iracs/input.jsonl",
@@ -178,10 +189,14 @@ def _preflight_bwrap():
     bwrap, java = shutil.which("bwrap"), shutil.which("java")
     if not bwrap or not java:
         raise RuntimeError("C-S2 requires bwrap isolation and Java; no unrestricted fallback")
-    probe = [bwrap, "--die-with-parent", "--new-session", "--unshare-net", "--ro-bind", "/usr", "/usr",
+    probe = _bwrap_prefix(bwrap) + ["--ro-bind", "/usr", "/usr",
              "--ro-bind", "/lib", "/lib", "--ro-bind", "/etc", "/etc", "--ro-bind", "/bin", "/bin",
              "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp", "--", "/usr/bin/true"]
     subprocess.run(probe, check=True, close_fds=True, env={"LANG": "C.UTF-8", "PATH": os.defpath})
+
+
+def _bwrap_prefix(bwrap):
+    return [bwrap, "--die-with-parent", "--new-session", "--unshare-net", "--unshare-pid"]
 
 
 def main():
@@ -291,12 +306,19 @@ def main():
         from iracs.artifacts import publish
         publish(run / "comparison", [comparison], schema=comparison["schema"],
                 key_fields=("run_id",), lineage=comparison_lineage)
+    pre_inventory = inventory(run)
+    inventory_identity = publish(run / "inventory", [inventory_record(RUN_ID, pre_inventory)],
+                                  schema="IRACS-PKC-C-S2-INVENTORY-0.1", key_fields=("run_id",),
+                                  lineage={"run_id": RUN_ID, "configuration": sha(canonical(config)),
+                                           "implementation_commit": commit})
     published = inventory(run)
     seal = {"schema": "IRACS-PKC-C-S2-SEAL-0.1", "run_id": RUN_ID,
             "implementation_commit": commit, "configuration_sha256": sha(canonical(config)),
             "authorization_sha256": args.authorization_sha256,
             "source_manifest_sha256": config["source_manifest_sha256"],
-            "inventory_sha256": sha(canonical(published)), "file_count": len(published["files"]),
+            "inventory_sha256": sha(canonical(published)), "inventory_artifact_identity": inventory_identity,
+            "directories": published["directories"], "files": published["files"],
+            "file_count": len(published["files"]), "inventory_scope": "ALL_PUBLISHED_FILES_BEFORE_FINAL_SEAL",
             "contracts": list(CONTRACTS), "dates": len(dates), "clocks": len(dates) * len(CLOCKS),
             "geometry_rows": len(dates) * len(CLOCKS) * len(SIDES) * len(CONTRACTS),
             "outcomeAccess": "NONE"}

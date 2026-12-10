@@ -1,10 +1,16 @@
 """Synthetic-only C-S2 contract, isolation-envelope and output tests."""
 import unittest
 import json
+import sys
+import tempfile
 from pathlib import Path
 
 from iracs.package_c_census import (compare_contracts, receipt, summarize_geometry,
+                                    credit_flag_names, inventory_record,
                                     validate_geometry_rows, validate_projection)
+sys.path.insert(0, str(Path(__file__).parents[2] / "tools"))
+from package_c_s2 import _bwrap_prefix, effective_config
+from iracs.artifacts import publish, read_verified
 
 
 def rows(contract, config="sha256:config", pricer="sha256:pricer"):
@@ -33,6 +39,43 @@ class PackageCS2SyntheticTest(unittest.TestCase):
                          "OWNER_AUTHORIZATION_REQUIRED")
         with self.assertRaises(ValueError):
             receipt(config, "deadbeef", "OWNER_AUTHORIZED")
+
+    def test_ir003_credit_flags_use_exact_fractional_boundaries(self):
+        self.assertIn("BASELINE_TARGET_STRUCTURALLY_IMPOSSIBLE",
+                      credit_flag_names("0.1083333333333333333333333333"))
+        self.assertNotIn("BASELINE_TARGET_STRUCTURALLY_IMPOSSIBLE",
+                         credit_flag_names("0.1083333333333333333333333334"))
+        self.assertIn("CONSERVATIVE_TARGET_STRUCTURALLY_IMPOSSIBLE",
+                      credit_flag_names("0.2708333333333333333333333333"))
+        self.assertNotIn("CONSERVATIVE_TARGET_STRUCTURALLY_IMPOSSIBLE",
+                         credit_flag_names("0.2708333333333333333333333334"))
+        self.assertNotIn("BASELINE_STOP_ALREADY_MET_AT_UNCHANGED_VALUE", credit_flag_names("0.025"))
+        self.assertIn("BASELINE_STOP_ALREADY_MET_AT_UNCHANGED_VALUE", credit_flag_names("0.075"))
+        self.assertNotIn("CONSERVATIVE_STOP_ALREADY_MET_AT_UNCHANGED_VALUE", credit_flag_names("0.0625"))
+        self.assertIn("CONSERVATIVE_STOP_ALREADY_MET_AT_UNCHANGED_VALUE", credit_flag_names("0.375"))
+
+    def test_inventory_record_persists_all_listed_files_and_hash(self):
+        snapshot = {"directories": ["geometry/PRIMARY"],
+                    "files": {"geometry/PRIMARY/records.jsonl": {"bytes": 3, "sha256": "a" * 64}}}
+        record = inventory_record("PKC-C-S2-SYNTHETIC", snapshot)
+        self.assertEqual(record["files"], snapshot["files"])
+        self.assertEqual(record["file_count"], 1)
+        self.assertEqual(record["scope"], "ALL_PUBLISHED_FILES_BEFORE_INVENTORY_AND_FINAL_SEAL")
+        with tempfile.TemporaryDirectory() as temp:
+            identity = publish(Path(temp) / "inventory", [record], schema=record["schema"],
+                               key_fields=("run_id",), lineage={"fixture": "synthetic"})
+            _, loaded = read_verified(Path(temp) / "inventory", identity, record["schema"],
+                                      key_fields=("run_id",))
+            self.assertEqual(loaded[0]["files"], snapshot["files"])
+            self.assertEqual(identity, publish(Path(temp) / "inventory", [record], schema=record["schema"],
+                                               key_fields=("run_id",), lineage={"fixture": "synthetic"}))
+
+    def test_runtime_config_pins_ir003_pricer_and_pid_isolation(self):
+        config = effective_config()
+        self.assertEqual(config["pricing_config_sha256"].lower(),
+                         "932458277ec0ab178bdc57680235cbc46d5dcce2e34372d643bf443cfe3815ce")
+        self.assertIn("--unshare-pid", _bwrap_prefix("bwrap"))
+        self.assertIn("--unshare-net", _bwrap_prefix("bwrap"))
 
     def test_full_synthetic_geometry_grid_is_exact_and_outcome_blind(self):
         primary = validate_geometry_rows(rows("PRIMARY"), ("2026-04-01",), contract="PRIMARY",

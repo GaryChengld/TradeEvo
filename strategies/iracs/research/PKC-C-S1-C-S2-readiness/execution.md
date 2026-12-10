@@ -11,7 +11,7 @@ python3 strategies/iracs/tools/package_c_s2.py \
   > /home/gary/iracs-data/authorization/PKC-C-S2-001.template.json
 ```
 
-The template is non-authorizing. After separate owner approval, install the owner-authorized canonical receipt under `/home/gary/iracs-data/authorization/PKC-C-S2-001.json` with mode 0600, then use the hash supplied by the authorization:
+The template is non-authorizing. Its canonical config SHA-256 is computed by the template function and binds the accepted IR003 pricing-model byte identity `932458277ec0ab178bdc57680235cbc46d5dcce2e34372d643bf443cfe3815ce`. After separate owner approval, install the owner-authorized canonical receipt under `/home/gary/iracs-data/authorization/PKC-C-S2-001.json` with mode 0600, then use the hash supplied by the authorization:
 
 ```bash
 export IRACS_OWNER_PKC_C_S2_SHA256='<owner-supplied-receipt-sha256>'
@@ -21,6 +21,6 @@ python3 strategies/iracs/tools/package_c_s2.py \
   --authorization-sha256 "$IRACS_OWNER_PKC_C_S2_SHA256"
 ```
 
-Runner preflight requires a clean `strategy/iracs` checkout, exact pinned configuration/design/build/calendar/manifest/pricing identities, all 148 authorized source identities, reviewed Linux runtime, private ext4 storage, Java 25, and bwrap. It does not scan directories for dates or fall back to unrestricted execution. Geometry output and the final inventory are immutable. No execution occurred as part of this readiness work.
+Runner preflight requires a clean `strategy/iracs` checkout, exact pinned configuration/design/build/calendar/manifest/pricing identities, all 148 authorized source identities, reviewed Linux runtime, private ext4 storage, Java 25, and bwrap with network and PID namespaces. It does not scan directories for dates or fall back to unrestricted execution. Geometry output, a full inventory artifact and the final seal's complete pre-seal file listing are immutable. No execution occurred as part of this readiness work. The current WSL runtime lacks bwrap and Java, so actual CLI sandbox probes remain blocked and C-S2 is BLOCKED pending that verification.
 
 The VIX band thresholds remain unspecified. Current summaries retain VIX available/missing-or-unsupported groups without binning; owner review must decide whether bins are required before execution authorization.
