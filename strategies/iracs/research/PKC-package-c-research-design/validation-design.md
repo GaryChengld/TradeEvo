@@ -49,7 +49,7 @@ Two references for R0, because REF-ALL is the stronger descriptive reference (IR
 | PC3 | NSLR relative Brier improvement (per side, equal-date, scale `Λ_s` = reference mean Brier, equal side weight) on complete outcomes | R0 vs REF |
 | PC4 | same | R0 vs REF-ALL |
 
-Family of four, one-sided Bonferroni bounds at 98.75 %. Moving-block bootstrap, block 5 (10 as sensitivity). Brier contribution `(p−y)²`. Reference `n` differs (30 for REF, up to 143 for REF-ALL), so probability resolution differs; that is part of the comparison and is reported.
+Family of four, one-sided Bonferroni bounds at 98.75 %, using exact lower/upper tail probabilities `1/80` and `79/80` for PC1–PC4. Moving-block bootstrap, block 5 (10 as sensitivity). Brier contribution `(p−y)²`. Reference `n` differs (30 for REF, up to 143 for REF-ALL), so probability resolution differs; that is part of the comparison and is reported.
 
 **Verdict rules** are those of IR009: INCONCLUSIVE when support or scale fails (below); FAIL (HARM) if the upper bound is below 0; PASS only if all of: lower bound > 0; `θ ≥ δ` with `δ = 2 %` **[P]**; both Jul–Sep and Oct–Nov point estimates > 0; all-model (G5) estimate > 0; block-10 lower bound > 0; for PC1/PC2 the points-unit estimate (IR010 score on G4) has the same sign; FAIL (NO PRACTICAL BENEFIT) if the upper bound is below δ; otherwise INCONCLUSIVE. A PASS means a practical, supported gain on G4 in this development-exposed sample, nothing more.
 

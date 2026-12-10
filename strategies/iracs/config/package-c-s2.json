@@ -1,0 +1,32 @@
+{
+  "schema": "IRACS-PKC-C-S2-CONFIG-0.1",
+  "run_id": "PKC-C-S2-001",
+  "dates": 148,
+  "clocks_per_date": 24,
+  "sides": ["CCS", "PCS"],
+  "contracts": ["PRIMARY", "DELAY5"],
+  "observation_contracts": {
+    "PRIMARY": "IRACS-DATA-0.2",
+    "DELAY5": "IRACS-DATA-0.2-DELAY5"
+  },
+  "calendar_sha256": "F3744CEFD4E64643C9729CE58DD0DF54DA84062CC8E4FBBE4306436A3F830E75",
+  "source_manifest_sha256": "519b556a5a65d2d13bbbb901865d4a84902c479cd9e4e6355d65efb234535fe8",
+  "pricing_config_sha256": "BCC3033B98F9A364D744FA39B25AEEDDBE309261E07B33BA372D1C488F8159B2",
+  "research_spec_sha256": "8045B0B5E24230270169CE138682E4B01158947DE2A0CC639F601AEDC0A90342",
+  "amendment_001_sha256": "1B6E50E0ABFF6484780C5A78F1E246C79F6C34AEF811C2637EBF87AEFE2E06A2",
+  "amendment_002_sha256": "A285773D29E3DA06DABC8C778FAB10B38DDA3DFCFFF2CE2CE1C42CFB1932BE04",
+  "geometry_design_sha256": "4DAD8F4EA3916E903EB489D55BADC97CFCC07DB1319265C80F9ED090A738FF51",
+  "validation_design_sha256": "B054AFFA09615CCCF88BAFD9F02F375FBB36ADEFF233AFBB524B38DA53E7A950",
+  "root_pom_sha256": "36D8421DDA71BA44843D64E01ED9E51EF6F093D62CF678739B2A74C7DED0E19D",
+  "app_pom_sha256": "C15E0CF6DFC060A346131387BD3632E85671D81D96B5FCD69A869709045FA086",
+  "java_major": 25,
+  "worker_isolation": "BWRAP_UNSHARE_NET_EXACT_INPUTS_OUTPUT_ONLY",
+  "source_root": "/mnt/c/Workspaces/sharedData/ODTE-SPX/rawdata",
+  "artifact_root": "/home/gary/iracs-data",
+  "geometry_schema": "IRACS-CANDIDATE-GEOMETRY-0.1",
+  "output_schema": "IRACS-PKC-C-S2-SUMMARY-0.1",
+  "summary": ["state_reason_counts", "isd_by_side_clock_contract", "premium_deviation", "credit_flags",
+              "absolute_risk_limits", "primary_delay5_geometry_comparison"],
+  "prohibited_inputs": ["MAE", "ADR", "NSLR", "forecast", "selected_path", "future_bar", "P&L", "protected_data"],
+  "status": "FROZEN_CONFIGURATION_OWNER_EXECUTION_NOT_AUTHORIZED"
+}

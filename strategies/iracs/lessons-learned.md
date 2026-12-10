@@ -93,3 +93,7 @@ When the denominator of a normalized measure is known at decision time, the norm
 ## Package C implementation
 
 Keep side-specific support denominators explicit: a valid clock on one spread side cannot compensate for a missing or invalid clock on the other. Support failures should remain local INCONCLUSIVE dispositions so they do not suppress unrelated comparisons. Geometry-only limits are bounds, not realized risk-breach frequencies. Synthetic cross-language fixtures should share the same premium/tie examples and preserve Java pricer outputs rather than porting the pricing model. [C-S1 amendment and implementation](research/PKC-package-c-research-design/amendment-001.md)
+
+## Package C C-S1 correction and C-S2 readiness
+
+For four PC1–PC4 families, the frozen one-sided Bonferroni tails are 1/80 and 79/80. Cross-language geometry parity should compare canonical decimal strings on one shared fixture, not merely numerically close outputs. A geometry census can publish absolute risk limits and VIX availability strata without converting them into realized breach rates or inventing unfrozen VIX bins. Keep historical execution behind a receipt bound to the exact implementation, configuration and source identities. [Amendment 002 and readiness record](research/PKC-C-S1-C-S2-readiness/README.md)

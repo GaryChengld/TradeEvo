@@ -1,6 +1,8 @@
 """Synthetic-only C-S1 contract and independent verification fixtures."""
 import unittest
 import tempfile
+import json
+from pathlib import Path
 from datetime import date, timedelta
 from decimal import Decimal
 from fractions import Fraction
@@ -9,7 +11,7 @@ from iracs.package_c import (
     absolute_limits, adr_cell_pairs, adr_quantile, auc_discrimination_status, auc_interval, brier_bounds_by_date,
     calibration_in_large, choose_geometry, common_population, date_auc, date_weighted_auc,
     draw_indices, equal_date_brier, local_verdict,
-    nslr, nslr_brier_cell_pairs, paired_relative_pinball, p90_coverage_by_cell, p90_guard, publish_geometry,
+    nslr, nslr_brier_cell_pairs, paired_relative_pinball, p90_coverage_by_cell, p90_guard, percentile, publish_geometry,
     realized_event, reliability_table, sensitivity_status, success_rate_bounds,
     support_disposition,
 )
@@ -20,6 +22,16 @@ from iracs.artifacts import read_verified
 
 
 class PackageCSyntheticTest(unittest.TestCase):
+    def test_shared_geometry_selector_protocol_fixture(self):
+        fixture = json.loads((Path(__file__).parent / "package-c-geometry-protocol.json").read_text())
+        self.assertEqual(fixture["schema"], "IRACS-GEOMETRY-SELECTOR-FIXTURE-0.1")
+        from iracs.package_c import normalize_geometry_record
+        for case in fixture["cases"]:
+            actual = choose_geometry(case["side"], fixture["spot"], case["legs"])
+            normalized = normalize_geometry_record({"state": actual["state"], "side": actual["side"],
+                **{key: actual.get(key) for key in case["expected"] if key not in ("state", "side")}})
+            self.assertEqual(normalized, case["expected"])
+
     def test_geometry_selects_exact_nearest_and_tie_breaks_farther_otm(self):
         legs = [
             {"strike": "4995", "price": "1.00"},
@@ -260,6 +272,27 @@ class PackageCSyntheticTest(unittest.TestCase):
         self.assertEqual(paired_relative_pinball(zero, identity=identity, draws=10)["reason"],
                          "DEGENERATE_REFERENCE")
 
+    def test_pc1_pc4_family_interval_uses_one_over_80_bonferroni_tails(self):
+        start = date(2026, 4, 1)
+        observations = {}
+        for i in range(23):
+            day = (start + timedelta(days=i)).isoformat()
+            observations[day] = [(Fraction(i + 1, 20), Fraction(i + 2, 20))]
+        identity = "PKC|PRIMARY|PC1|PCS|ADR|H15-P80|5"
+        actual = paired_relative_pinball(observations, identity=identity, block=5, draws=200)
+        samples = []
+        days = sorted(observations)
+        for indexes in draw_indices(len(days), 5, identity, 200):
+            c = sum(float(observations[days[index]][0][0]) for index in indexes)
+            r = sum(float(observations[days[index]][0][1]) for index in indexes)
+            samples.append((r - c) / r)
+        ordered = sorted(samples)
+        self.assertEqual(actual["interval"],
+                         (percentile(ordered, Fraction(1, 80)),
+                          percentile(ordered, Fraction(79, 80), upper=True)))
+        independent = paired_reduction(observations, identity, 5, 200)
+        self.assertEqual(actual["interval"], independent["interval"])
+
     def test_auc_bootstrap_preserves_degenerate_draws(self):
         by_date = {f"d{i:02}": ([(Fraction(9, 10), True), (Fraction(1, 10), False)]
                                  if i == 0 else [(Fraction(1), True)]) for i in range(12)}
@@ -307,9 +340,9 @@ class PackageCSyntheticTest(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="iracs-pkc-synthetic-") as root:
             row = {"schema": "IRACS-CANDIDATE-GEOMETRY-0.1", "day": "SYNTHETIC-01", "minute": 600,
                    "side": "PCS", "sessionEligibility": "ELIGIBLE", "state": "VALID", "reason": "OK", "spot": "5000",
-                   "shortStrike": "4990", "longStrike": "4980", "shortPremium": "1.20",
-                   "longPremium": "0.20", "rawNetCredit": "1.00", "normalizedCredit": "1.00",
-                   "boundaryNormalization": "NONE", "ISD": "10", "targetDeviation": "0.10",
+                   "shortStrike": "4990", "longStrike": "4980", "shortPremium": "1.2",
+                   "longPremium": "0.2", "rawNetCredit": "1", "normalizedCredit": "1",
+                   "boundaryNormalization": "NONE", "ISD": "10", "targetDeviation": "0.1",
                    "observationContract": "SYNTHETIC", "pricingConfigIdentity": "SYNTHETIC-CONFIG",
                    "pricerIdentity": "EXISTING-JAVA-PRICER"}
             identity = publish_geometry(root, [row], lineage="SYNTHETIC-ONLY")

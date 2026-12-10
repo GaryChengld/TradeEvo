@@ -1,0 +1,26 @@
+# C-S2 execution preparation
+
+**Run:** `PKC-C-S2-001` — **Configuration:** `strategies/iracs/config/package-c-s2.json` — **Active root:** `/home/gary/iracs-data` (native Linux ext4) — **Source root:** `/mnt/c/Workspaces/sharedData/ODTE-SPX/rawdata` — **Authorization status:** `OWNER_AUTHORIZATION_REQUIRED`
+
+The canonical configuration SHA-256 is computed over the repository's canonical JSON representation. Generate the receipt template only after the final implementation commit exists:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=strategies/iracs/src/python \
+python3 strategies/iracs/tools/package_c_s2.py \
+  --receipt-template "$(git rev-parse HEAD)" \
+  > /home/gary/iracs-data/authorization/PKC-C-S2-001.template.json
+```
+
+The template is non-authorizing. After separate owner approval, install the owner-authorized canonical receipt under `/home/gary/iracs-data/authorization/PKC-C-S2-001.json` with mode 0600, then use the hash supplied by the authorization:
+
+```bash
+export IRACS_OWNER_PKC_C_S2_SHA256='<owner-supplied-receipt-sha256>'
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=strategies/iracs/src/python \
+python3 strategies/iracs/tools/package_c_s2.py \
+  --authorization /home/gary/iracs-data/authorization/PKC-C-S2-001.json \
+  --authorization-sha256 "$IRACS_OWNER_PKC_C_S2_SHA256"
+```
+
+Runner preflight requires a clean `strategy/iracs` checkout, exact pinned configuration/design/build/calendar/manifest/pricing identities, all 148 authorized source identities, reviewed Linux runtime, private ext4 storage, Java 25, and bwrap. It does not scan directories for dates or fall back to unrestricted execution. Geometry output and the final inventory are immutable. No execution occurred as part of this readiness work.
+
+The VIX band thresholds remain unspecified. Current summaries retain VIX available/missing-or-unsupported groups without binning; owner review must decide whether bins are required before execution authorization.

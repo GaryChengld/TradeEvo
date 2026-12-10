@@ -7,7 +7,6 @@ from fractions import Fraction
 from hashlib import sha256
 from decimal import Decimal
 from statistics import fmean
-from statistics import fmean
 
 PREFIX = "IRACS-VALIDATION-0.2|IRACS-IR009-20261209|"
 
@@ -150,7 +149,7 @@ def paired_reduction(data, identity, length, count):
         else:
             sampled.append(result)
     return {"estimate": estimate,
-            "interval": None if bad else (order_stat(sampled, 1, 60), order_stat(sampled, 59, 60, True)),
+            "interval": None if bad else (order_stat(sampled, 1, 80), order_stat(sampled, 79, 80, True)),
             "degenerate": bad}
 
 

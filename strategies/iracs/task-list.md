@@ -35,7 +35,8 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | IR010-D01 | IR010 Diagnosis | 3 | P1 | ACCEPTED / CLOSED | Existing-evidence diagnosis accepted; REF uses 30 selected neighbors under Profile B / 1.00 |
 | IR010-D02 | IR010 Independent Verification | 3 | P1 | ACCEPTED / CLOSED | Independent reproduction from sealed forecast/value artifacts; exploratory same-population R0 vs REF-ALL diagnostic |
 | PKC | Package C Research Design (C-S0) | 3 | P0 | ACCEPTED / CLOSED | Design accepted; C-S1 is a separately scoped implementation stage |
-| PKC-C-S1 | Package C Synthetic Implementation | 3 | P0 | READY_FOR_REVIEW | Synthetic verification complete; historical pricing/outcome work not authorized |
+| PKC-C-S1 | Package C Synthetic Implementation | 3 | P0 | ACCEPTED / CLOSED | Owner accepted after the Bonferroni correction and geometry protocol parity follow-up |
+| PKC-C-S2 | Package C Geometry Census | 3 | P0 | READY_FOR_REVIEW | Owner-gated runner, isolation plan, immutable outputs and execution receipt prepared; execution not authorized |
 | IR011 | Sequential Entry Decision Design | 4 | P0 | PLANNED | Not authorized |
 | IR012 | Complete Strategy Specification | 4 | P0 | PLANNED | Not authorized |
 | IR013 | Strategy Implementation | 5 | Not set | PLANNED | **Not authorized**; needs explicit approval |
@@ -227,7 +228,7 @@ Historical risk values, predictions and scoring require IR010 authorization.
 | Actual deliverables | [Frozen results and verification](research/IR010-risk-prediction-validation/report.md) |
 | Review decision | ACCEPTED / CLOSED (2026-12-09). Official verdicts and exploratory findings preserved |
 | Blockers | None. Independent historical reproduction is provided by IR010-D02 |
-| Next action | Human review of C-S1; C-S2+ and IR011 remain unauthorized |
+| Next action | Human review of C-S2 readiness; historical geometry execution and IR011 remain unauthorized |
 
 ### IR010-D01 — IR010 Diagnosis
 
@@ -281,10 +282,26 @@ Historical risk values, predictions and scoring require IR010 authorization.
 | Objective | Implement accepted Java geometry bridge, ADR/NSLR statistics and independent evaluation primitives on synthetic data only |
 | Dependencies | C-S0 accepted/closed; IR003/IR006/IR009/IR010 contracts |
 | Priority | P0 |
-| Status | READY_FOR_REVIEW |
+| Status | ACCEPTED / CLOSED |
 | Authorization | Owner-authorized implementation and synthetic verification only; no historical prices or outcomes |
 | Actual deliverables | [C-S1 implementation record](research/PKC-C-S1-synthetic-implementation/README.md) |
-| Blockers | Historical geometry and outcome stages require separate authorization |
+| Blockers | C-S2 geometry execution and later outcome evaluation require separate authorization |
+
+### PKC-C-S2 — Geometry Census Readiness
+
+| Field | Value |
+|---|---|
+| Objective | Prepare a one-run, outcome-free geometry census for PRIMARY and DELAY5 using the exact pinned 148-date SPX/VIX population and existing Java pricer |
+| Dependencies | C-S1 accepted/closed; IR003 construction; IR006 exact arithmetic; Package A source authentication, immutable writer and storage |
+| Priority | P0 |
+| Status | READY_FOR_REVIEW |
+| Authorization | Runner implementation and synthetic verification authorized; historical pricing/execution NOT AUTHORIZED |
+| Configuration | `PKC-C-S2-001`; 148 dates × 24 clocks × 2 sides × PRIMARY/DELAY5; native ext4 active storage |
+| Input boundary | Authenticated SPX/VIX only at each decision clock; Java pricing role receives only a typed T-only projection; bwrap denies raw roots, outcome artifacts and network |
+| Expected deliverables | Geometry states/reasons, ISD/premium and credit diagnostics, absolute risk limits only, PRIMARY/DELAY5 comparison, immutable per-day artifacts and final inventory seal |
+| Actual deliverables | [C-S1 corrections and C-S2 readiness](research/PKC-C-S1-C-S2-readiness/README.md) |
+| Blockers | Separate owner execution receipt required. VIX band boundaries are not frozen in the accepted design; current reporting preserves VIX availability strata and does not invent bins |
+| Next action | Human review of C-S2 readiness and VIX stratification; a separate owner authorization is required before any historical file access or pricing |
 
 ## Phase 4: strategy design
 
@@ -445,11 +462,15 @@ Every package needs separate owner authorization. Package A received synthetic-o
 |---|---|---|
 | A — Support-only foundation (IR008-A) | ACCEPTED / CLOSED | Historical readiness accepted subject to run preflight |
 | B — Underlying risk validation | ACCEPTED / CLOSED | IR009-B; Package A and accepted IR009-S01. [Review](research/IR009-risk-prediction-validation-protocol/package-b-review.md) |
-| C — Normalized risk and economics | C-S0 ACCEPTED / CLOSED; C-S1 READY_FOR_REVIEW | C-S1 synthetic implementation only. Historical pricing/evaluation and C-S2+ require separate authorization. [Research design](research/PKC-package-c-research-design/README.md) |
+| C — Normalized risk and economics | C-S0/C-S1 ACCEPTED / CLOSED; C-S2 READY_FOR_REVIEW | C-S2 runner ready for review; historical geometry pricing/execution requires a separate owner receipt. C-S3/C-S4 and IR011 remain unauthorized. [Research design](research/PKC-package-c-research-design/README.md) |
 
 ### Package C — C-S1 Synthetic Implementation
 
-Owner-authorized implementation scope: Java pricer bridge and candidate selector, exact-decimal ADR/NSLR primitives, frozen synthetic evaluator details, independent statistical verification, and synthetic tests only. D-C1–D-C7 and D-C9–D-C11 accepted; D-C8 deferred. Support failures are local INCONCLUSIVE; no historical prices, data, labels, or outcomes. [Design amendment](research/PKC-package-c-research-design/amendment-001.md).
+Accepted / closed after synthetic-only implementation and the follow-up family-tail correction and Java/Python selector protocol verification. See [C-S1/C-S2 readiness](research/PKC-C-S1-C-S2-readiness/README.md). D-C8 remains deferred.
+
+### Package C — C-S2 Geometry Census
+
+Owner-gated outcome-free census runner prepared for review. Exact source authentication, the existing Java pricer, a typed decision-time SPX/VIX projection, bwrap isolation, immutable ext4 artifacts and a receipt bound to implementation/configuration identities are required. No historical files were accessed or priced in this implementation turn. VIX bucket thresholds remain unresolved; only available/missing strata are currently registered. [C-S2 readiness](research/PKC-C-S1-C-S2-readiness/README.md).
 
 ### IR008-A — Support-Only Research Foundation
 

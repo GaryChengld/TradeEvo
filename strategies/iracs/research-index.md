@@ -21,7 +21,8 @@ Append-only. One line per research task.
 | IR010-D01 | 2026-12-09 | IR010 Diagnosis | Existing-evidence diagnosis: R0 gains, R1/R2 weighting and support limitations, direction separation, independent reproduction needs | READY_FOR_REVIEW | [Diagnosis](research/IR010-risk-prediction-validation/diagnosis-d01.md) |
 | IR010-D02 | 2026-12-09 | IR010 Independent Verification | Independent sealed-artifact reproduction passed; R0 beat REF-ALL descriptively on same eligible populations in four frozen conditions | READY_FOR_REVIEW | [Report](research/IR010-risk-prediction-validation/ir010-d02-report.md), [results](research/IR010-risk-prediction-validation/ir010-d02-independent-results.json) |
 | PKC | 2026-12-09 | Package C Research Design (C-S0) | Accepted and closed; D-C1–D-C7 and D-C9–D-C11 accepted, D-C8 deferred | ACCEPTED / CLOSED | [Design and amendment](research/PKC-package-c-research-design/README.md) |
-| PKC-C-S1 | 2026-12-09 | Package C Synthetic Implementation | Existing Java pricer bridge, side-specific geometry/evaluation, exact NSLR and independent statistical verifier; synthetic-only | READY_FOR_REVIEW | [Implementation record](research/PKC-C-S1-synthetic-implementation/README.md) |
+| PKC-C-S1 | 2026-12-09 | Package C Synthetic Implementation | Synthetic scope accepted/closed after 1/80 and 79/80 PC1–PC4 tail correction and Java/Python geometry protocol parity | ACCEPTED / CLOSED | [C-S1/C-S2 readiness](research/PKC-C-S1-C-S2-readiness/README.md) |
+| PKC-C-S2 | 2026-12-09 | Package C Geometry Census Readiness | Owner-gated PRIMARY/DELAY5 runner, typed T-only input, Java pricing, bwrap input boundary and immutable output prepared; no historical execution | READY_FOR_REVIEW | [Readiness record](research/PKC-C-S1-C-S2-readiness/README.md) |
 
 ## Status updates
 
@@ -57,3 +58,5 @@ Append-only. One line per research task.
 | 2026-12-09 | PKC | Package C research design authorized and submitted READY_FOR_REVIEW. Package C, pricing and IR011 NOT AUTHORIZED. |
 | 2026-12-09 | PKC / C-S1 | Owner accepted D-C1–D-C7 and D-C9–D-C11, deferred D-C8, accepted/closed C-S0 and authorized synthetic implementation only. Historical activity remains prohibited. |
 | 2026-12-09 | PKC-C-S1 | READY_FOR_REVIEW after synthetic Python tests, focused Java pricer tests and independent-process reproduction. No historical inputs opened or priced. |
+| 2026-12-09 | PKC-C-S1 | ACCEPTED / CLOSED after correcting the PC1–PC4 Bonferroni tails to 1/80 and 79/80 and verifying the shared Java/Python geometry JSONL selector fixture. |
+| 2026-12-09 | PKC-C-S2 | READY_FOR_REVIEW. Owner receipt template, pinned configuration, source authentication path, T-only Java geometry runner, bwrap isolation and immutable ext4 publication implemented. No receipt installed; no historical files accessed or priced. Numerical VIX band boundaries remain unresolved. |

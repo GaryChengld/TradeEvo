@@ -23,6 +23,12 @@ public final class PackageCGeometryBridge {
 
     private PackageCGeometryBridge() { }
 
+    /** Canonical exact decimal protocol form shared with the Python JSONL writer. */
+    public static String decimalText(BigDecimal value) {
+        if (value == null || value.signum() == 0) return value == null ? null : "0";
+        return value.stripTrailingZeros().toPlainString();
+    }
+
     /**
      * Price a synthetic strike grid with the existing pricer and apply IR003 nearest-premium construction.
      * No new pricing formula/configuration is introduced.

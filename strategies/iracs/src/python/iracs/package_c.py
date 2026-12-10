@@ -11,6 +11,7 @@ from hashlib import sha256
 from statistics import fmean
 
 from .artifacts import publish
+from .data import decimal_text
 
 LIMITS = {"H15": Decimal("0.40"), "H30": Decimal("0.50"),
           "H60": Decimal("0.80"), "H120": Decimal("1.00")}
@@ -18,6 +19,8 @@ HORIZONS = tuple(LIMITS)
 PROTOCOL = "IRACS-VALIDATION-0.2"
 SEED = "IRACS-IR009-20261209"
 DRAWS = 10_000
+PC_FAMILY_LOWER = Fraction(1, 80)
+PC_FAMILY_UPPER = Fraction(79, 80)
 MODEL_PAIRS = {"PC1": ("R0", "REF"), "PC2": ("R0", "REF-ALL"),
                "PC3": ("R0", "REF"), "PC4": ("R0", "REF-ALL")}
 GEOMETRY_SCHEMA = "IRACS-CANDIDATE-GEOMETRY-0.1"
@@ -25,6 +28,20 @@ GEOMETRY_FIELDS = {"schema", "day", "minute", "side", "sessionEligibility", "sta
                    "shortStrike", "longStrike", "shortPremium", "longPremium", "rawNetCredit",
                    "normalizedCredit", "boundaryNormalization", "ISD", "targetDeviation",
                    "observationContract", "pricingConfigIdentity", "pricerIdentity"}
+GEOMETRY_DECIMAL_FIELDS = ("spot", "shortStrike", "longStrike", "shortPremium", "longPremium",
+                           "rawNetCredit", "normalizedCredit", "ISD", "targetDeviation")
+
+
+def normalize_geometry_record(record):
+    """Normalize exact decimal fields to the Java/Python C-S2 wire representation."""
+    result = dict(record)
+    for name in GEOMETRY_DECIMAL_FIELDS:
+        if result.get(name) is not None:
+            value = Decimal(result[name])
+            if not value.is_finite():
+                raise ValueError("nonfinite geometry decimal")
+            result[name] = decimal_text(value)
+    return result
 
 
 def _fraction(value):
@@ -71,6 +88,7 @@ def publish_geometry(root, records, *, lineage):
     """Publish outcome-blind candidate geometry through the IRACS immutable writer."""
     checked = []
     for record in records:
+        record = normalize_geometry_record(record)
         if set(record) != GEOMETRY_FIELDS or record["schema"] != GEOMETRY_SCHEMA:
             raise ValueError("geometry schema mismatch or outcome field present")
         if record["side"] not in ("PCS", "CCS") or not (
@@ -605,8 +623,8 @@ def paired_relative_pinball(by_date_cells, *, identity, block=5, draws=DRAWS):
     return {"status": "ASSESSABLE" if not degenerate else "INCONCLUSIVE",
             "reason": None if not degenerate else "DEGENERATE_RESAMPLES", "estimate": point,
             "interval": (None if degenerate else
-                         (percentile(sorted(values), Fraction(1, 60)),
-                          percentile(sorted(values), Fraction(59, 60), upper=True))),
+                         (percentile(sorted(values), PC_FAMILY_LOWER),
+                          percentile(sorted(values), PC_FAMILY_UPPER, upper=True))),
             "degenerateDraws": degenerate, "identity": identity, "dates": len(dates)}
 
 
