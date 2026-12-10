@@ -20,6 +20,7 @@ Append-only. One line per research task.
 | IR010 | 2026-12-09 | Risk Prediction Validation | One frozen historical underlying-risk evaluation | READY_FOR_REVIEW | [Results](research/IR010-risk-prediction-validation/report.md) |
 | IR010-D01 | 2026-12-09 | IR010 Diagnosis | Existing-evidence diagnosis: R0 gains, R1/R2 weighting and support limitations, direction separation, independent reproduction needs | READY_FOR_REVIEW | [Diagnosis](research/IR010-risk-prediction-validation/diagnosis-d01.md) |
 | IR010-D02 | 2026-12-09 | IR010 Independent Verification | Independent sealed-artifact reproduction passed; R0 beat REF-ALL descriptively on same eligible populations in four frozen conditions | READY_FOR_REVIEW | [Report](research/IR010-risk-prediction-validation/ir010-d02-report.md), [results](research/IR010-risk-prediction-validation/ir010-d02-independent-results.json) |
+| PKC | 2026-12-09 | Package C Research Design | ADR/NSLR validation design for R0 against REF and REF-ALL: ADR is the underlying score re-weighted by 1/ISD; NSLR Brier, calibration, discrimination, geometry census and staged authorizations. Design only; nothing executed | READY_FOR_REVIEW | [Design](research/PKC-package-c-research-design/README.md) |
 
 ## Status updates
 
@@ -50,3 +51,6 @@ Append-only. One line per research task.
 | 2026-12-09 | IR010-D01 | Diagnosis-only review submitted READY_FOR_REVIEW. No calculations, predictions, or model changes; all IR010 verdicts and parameters preserved. |
 | 2026-12-09 | IR010-D01 | ACCEPTED / CLOSED. Corrected REF selected-neighbor count to 30 for Profile B / 1.00; accepted separate magnitude and direction research components. |
 | 2026-12-09 | IR010-D02 | READY_FOR_REVIEW. Independent scores, intervals, calibration, verdicts and sensitivity labels reproduced from sealed artifacts; exploratory same-population R0 versus REF-ALL results recorded. |
+| 2026-12-09 | IR010 | ACCEPTED / CLOSED by the owner. All verdicts, sensitivity labels and exploratory findings preserved. |
+| 2026-12-09 | IR010-D02 | ACCEPTED / CLOSED by the owner. |
+| 2026-12-09 | PKC | Package C research design authorized and submitted READY_FOR_REVIEW. Package C, pricing and IR011 NOT AUTHORIZED. |

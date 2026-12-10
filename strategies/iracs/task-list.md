@@ -31,9 +31,10 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | IR009-S01 | Estimator Support and Feasibility Census | 2 | P0 | ACCEPTED / CLOSED | IR009-S01-001 accepted 2026-12-09; feasibility PASS, predictive performance NOT ASSESSED |
 | IR009-S02 | DELAY5 Support Census | 2 | P0 | ACCEPTED / CLOSED | IR009-S02-001 immutable support-only evidence |
 | IR009-B | Package B underlying risk validation foundation | 2 | P0 | ACCEPTED / CLOSED | Owner accepted final integration and synthetic verification |
-| IR010 | Risk Prediction Validation | 3 | P0 | READY_FOR_REVIEW | IR010-001 completed under the frozen underlying-risk scope |
+| IR010 | Risk Prediction Validation | 3 | P0 | ACCEPTED / CLOSED | IR010-001 accepted 2026-12-09; verdicts and labels preserved |
 | IR010-D01 | IR010 Diagnosis | 3 | P1 | ACCEPTED / CLOSED | Existing-evidence diagnosis accepted; REF uses 30 selected neighbors under Profile B / 1.00 |
-| IR010-D02 | IR010 Independent Verification | 3 | P1 | READY_FOR_REVIEW | Independent reproduction from sealed forecast/value artifacts; exploratory same-population R0 vs REF-ALL diagnostic |
+| IR010-D02 | IR010 Independent Verification | 3 | P1 | ACCEPTED / CLOSED | Independent reproduction from sealed forecast/value artifacts; exploratory same-population R0 vs REF-ALL diagnostic |
+| PKC | Package C Research Design | 3 | P0 | READY_FOR_REVIEW | Design only (2026-12-09); no implementation, pricing or historical calculation |
 | IR011 | Sequential Entry Decision Design | 4 | P0 | PLANNED | Not authorized |
 | IR012 | Complete Strategy Specification | 4 | P0 | PLANNED | Not authorized |
 | IR013 | Strategy Implementation | 5 | Not set | PLANNED | **Not authorized**; needs explicit approval |
@@ -219,13 +220,13 @@ Historical risk values, predictions and scoring require IR010 authorization.
 | Objective | Determine whether existing market features provide meaningful predictive value for future directional adverse movement. A risk prediction study, not a trading backtest |
 | Dependencies | IR009; explicit human authorization |
 | Priority | P0 |
-| Status | READY_FOR_REVIEW |
+| Status | ACCEPTED / CLOSED |
 | Authorization | Owner authorized one logical run, IR010-001, at b646078 |
 | Expected deliverables | Frozen underlying-risk validation, quantile coverage, directional and temporal diagnostics, sensitivities and reproducibility evidence |
 | Actual deliverables | [Frozen results and verification](research/IR010-risk-prediction-validation/report.md) |
-| Review decision | None |
-| Blockers | Historical independent statistics adapter unavailable; report ready for owner review |
-| Next action | Owner review. IR011 and Package C remain unauthorized |
+| Review decision | ACCEPTED / CLOSED (2026-12-09). Official verdicts and exploratory findings preserved |
+| Blockers | None. Independent historical reproduction is provided by IR010-D02 |
+| Next action | None. Package C design is in PKC; IR011 and Package C implementation remain unauthorized |
 
 ### IR010-D01 — IR010 Diagnosis
 
@@ -249,13 +250,28 @@ Historical risk values, predictions and scoring require IR010 authorization.
 | Objective | Independently reproduce IR010 scores, bootstrap bounds, calibration and verdicts; provide a separate exploratory R0 versus REF-ALL comparison on identical eligible populations |
 | Dependencies | Sealed IR010-001 forecast/value envelopes and report; accepted IR010-D01 |
 | Priority | P1 |
-| Status | READY_FOR_REVIEW |
+| Status | ACCEPTED / CLOSED |
 | Authorization | Owner authorized read-only use of sealed forecast/value artifacts through an adapter to the independent synthetic oracle |
 | Expected deliverables | Independent historical reproduction record, matched-population REF-ALL diagnostic, immutable evidence identities |
 | Actual deliverables | [IR010-D02 report](research/IR010-risk-prediction-validation/ir010-d02-report.md), [independent result artifact](research/IR010-risk-prediction-validation/ir010-d02-independent-results.json), [read-only adapter](tools/verify_ir010_d02.py) |
+| Review decision | ACCEPTED / CLOSED (2026-12-09) |
+| Blockers | None. No raw-data access, matching rerun, new predictions, parameter changes, pricing, ADR/NSLR, or backtesting occurred |
+| Next action | None. Any feature attribution or model change requires separate authorization |
+
+### PKC — Package C Research Design
+
+| Field | Value |
+|---|---|
+| Objective | Design validation of ADR and NSLR (prediction, calibration, discrimination, support) and candidate spread geometry, with R0 PRIMARY B / 1.00 as the leading research candidate and REF and REF-ALL as references |
+| Dependencies | IR003, IR004, IR006, IR010 (all closed) |
+| Priority | P0 |
+| Status | READY_FOR_REVIEW |
+| Authorization | Owner authorized design only, 2026-12-09. No implementation, historical calculation, raw-data access, pricing or backtest |
+| Expected deliverables | Estimands, populations, support requirements, acceptance criteria, geometry and pricing design, staging, open decisions |
+| Actual deliverables | [Package C design](research/PKC-package-c-research-design/README.md) |
 | Review decision | None |
-| Blockers | None for D02 submission. No raw-data access, matching rerun, new predictions, parameter changes, pricing, ADR/NSLR, or backtesting |
-| Next action | Owner review; any feature attribution or model change requires separate authorization |
+| Blockers | Owner review of D-C1 to D-C11. Package C, pricing and IR011 NOT AUTHORIZED |
+| Next action | Owner review of the [validation design](research/PKC-package-c-research-design/validation-design.md) |
 
 ## Phase 4: strategy design
 
@@ -416,7 +432,7 @@ Every package needs separate owner authorization. Package A received synthetic-o
 |---|---|---|
 | A — Support-only foundation (IR008-A) | ACCEPTED / CLOSED | Historical readiness accepted subject to run preflight |
 | B — Underlying risk validation | ACCEPTED / CLOSED | IR009-B; Package A and accepted IR009-S01. [Review](research/IR009-risk-prediction-validation-protocol/package-b-review.md) |
-| C — Normalized risk and economics | PLANNED — NOT AUTHORIZED | Separate normalized-risk and pricing authorizations; not a dependency of A or the primary underlying-risk study |
+| C — Normalized risk and economics | DESIGN READY_FOR_REVIEW; implementation and pricing NOT AUTHORIZED | Separate normalized-risk and pricing authorizations. [Research design](research/PKC-package-c-research-design/README.md) |
 
 ### IR008-A — Support-Only Research Foundation
 
