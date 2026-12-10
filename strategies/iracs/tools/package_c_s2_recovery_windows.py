@@ -23,7 +23,7 @@ from iracs.package_c_s2_recovery import (ORIGINAL_EXECUTION_COMMIT, RUN_ID,
     load_existing_contract, open_or_create_recovery_checkpoint,
     preserve_failed_stage, recover_primary,
     recovery_receipt_template, verify_java_geometry,
-    verify_original_receipt,
+    verify_original_receipt, vix_availability_from_projection,
     verify_recovery_authorization,
 )
 from iracs.windows_runtime import (assert_no_reparse_components, ntfs_preflight,
@@ -163,7 +163,7 @@ def _execute_delay5(config, runtime, run_root, dates, entries, original_receipt_
 
 def _seal_complete_run(run_root, config, runtime, recovery_receipt_sha,
                        primary_rows, delay_rows, dates, pricer_identity,
-                       primary_new_dates, delay_new_dates, vix_state):
+                       primary_new_dates, delay_new_dates, primary_vix_state, delay_vix_state):
     original_lineage = {"run_id": RUN_ID, "commit": ORIGINAL_EXECUTION_COMMIT,
                         "scientific_configuration": sha(canonical(config)),
                         "runtime_manifest": sha(canonical(runtime))}
@@ -172,7 +172,8 @@ def _seal_complete_run(run_root, config, runtime, recovery_receipt_sha,
         summary = summarize_geometry(rows, run_id=RUN_ID, contract=contract,
                                      config_identity=config_identity,
                                      pricer_identity=pricer_identity,
-                                     vix_state_by_key=(vix_state if contract == "DELAY5" else None))
+                                     vix_state_by_key=(primary_vix_state if contract == "PRIMARY"
+                                                       else delay_vix_state))
         publish_ntfs(Path(run_root) / "summary" / contract, [summary], schema=summary["schema"],
                      key_fields=("run_id", "contract"),
                      lineage={**original_lineage, "contract": contract, "pricer": pricer_identity})
@@ -292,6 +293,7 @@ def main():
                                          "PRIMARY", pricer_identity)
     primary_result = recover_primary(run_root, primary_output, dates=dates,
                                      lineage=original_lineage)
+    primary_vix_state = vix_availability_from_projection(checked_inputs)
     primary_rows = load_existing_contract(run_root, "PRIMARY", dates)
     primary_rows_flat = [row for day in dates for row in primary_rows[day]]
     print(canonical({"status": "PRIMARY_RECOVERED", "run_id": RUN_ID,
@@ -317,7 +319,8 @@ def main():
         shutil.rmtree(work_root)
     seal_id = _seal_complete_run(run_root, config, runtime, args.authorization_sha256.lower(),
                                  primary_rows_flat, delay_rows, dates, pricer_identity,
-                                 primary_result["recovered_dates"], delay_new_dates, vix_state)
+                                 primary_result["recovered_dates"], delay_new_dates,
+                                 primary_vix_state, vix_state)
     print(canonical({"status": "SEALED", "run_id": RUN_ID, "seal_identity": seal_id,
                      "geometry_records": len(primary_rows_flat) + len(delay_rows),
                      "dates": len(dates), "contracts": list(CONTRACTS),

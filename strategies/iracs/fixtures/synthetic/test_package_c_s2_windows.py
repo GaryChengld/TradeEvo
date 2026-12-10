@@ -25,8 +25,12 @@ from package_c_s2_windows import (_manifest, _windows_projection, runtime_manife
                                   windows_receipt, windows_recovery_receipt_template)
 from iracs.package_c_s2_recovery import (recovery_receipt_template,
                                          open_or_create_recovery_checkpoint,
+                                         preserve_failed_stage,
                                          recover_primary,
-                                         verify_recovery_authorization)
+                                         verify_recovery_authorization,
+                                         vix_availability_from_projection,
+                                         _load_published_date)
+from iracs.package_c_census import summarize_geometry
 from test_foundation import synthetic_rows
 
 
@@ -69,6 +73,16 @@ class WindowsStandardModeTest(unittest.TestCase):
                         all_rows.append(row)
             for day, rows in zip(dates[:35], [all_rows[i * 48:(i + 1) * 48] for i in range(148)]):
                 publish_geometry_ntfs(run_root / "geometry" / "PRIMARY" / day, rows, lineage=lineage)
+            # Reproduce the failed run: a date directory exists, but contains only
+            # the legacy publisher's uncommitted .quarantine-* stage.
+            staged_day = dates[35]
+            stage = run_root / "geometry" / "PRIMARY" / staged_day / ".quarantine-synthetic"
+            stage.mkdir(parents=True)
+            staged_rows = b'{"synthetic":"uncommitted"}\n'
+            staged_manifest = canonical({"rowsSha256": sha(staged_rows)})
+            (stage / "records.jsonl").write_bytes(staged_rows)
+            (stage / "manifest.json").write_bytes(staged_manifest)
+            self.assertIsNone(_load_published_date(stage.parent, staged_day))
             before_ids = {}
             for day in dates[:35]:
                 day_root = run_root / "geometry" / "PRIMARY" / day
@@ -78,8 +92,58 @@ class WindowsStandardModeTest(unittest.TestCase):
             self.assertEqual(result["published_after"], 148)
             self.assertEqual(result["rows"], 7104)
             self.assertEqual(result["recovered_rows"], 113 * 48)
+            self.assertTrue(stage.is_dir(), "uncommitted legacy evidence must be retained")
+            self.assertEqual(len(_load_published_date(stage.parent, staged_day)), 48)
             for day, identity in before_ids.items():
                 self.assertEqual(_date_identity_for_test(run_root / "geometry" / "PRIMARY" / day), identity)
+
+    @unittest.skipUnless(os.name == "nt", "native NTFS legacy staging checks require Windows")
+    def test_exact_legacy_failed_date_stage_is_found_and_corrupt_commit_fails_closed(self):
+        root = Path(r"C:\Workspaces\sharedData\IRACS")
+        with tempfile.TemporaryDirectory(prefix="iracs-cs2-legacy-stage-synthetic-", dir=root) as temp:
+            run_root = Path(temp) / "run"
+            day_root = run_root / "geometry" / "PRIMARY" / "2026-05-29"
+            stage = day_root / ".quarantine-13f10394"
+            stage.mkdir(parents=True)
+            rows = b'{"fixture":"failed-date-stage"}\n'
+            manifest = canonical({"rowsSha256": sha(rows), "fixture": "synthetic"})
+            (stage / "records.jsonl").write_bytes(rows)
+            (stage / "manifest.json").write_bytes(manifest)
+            found = preserve_failed_stage(run_root, expected_manifest=sha(manifest),
+                                          expected_rows=sha(rows))
+            self.assertEqual(found["manifest"], stage / "manifest.json")
+            self.assertIsNone(_load_published_date(day_root, "2026-05-29"))
+
+            committed_root = run_root / "geometry" / "PRIMARY" / "2000-01-03"
+            geometry = {"schema": "IRACS-CANDIDATE-GEOMETRY-0.1", "day": "2000-01-03",
+                        "minute": 600, "side": "PCS", "sessionEligibility": "ELIGIBLE",
+                        "state": "SYNTHETIC", "reason": None, "spot": None,
+                        "shortStrike": None, "longStrike": None, "shortPremium": None,
+                        "longPremium": None, "rawNetCredit": None, "normalizedCredit": None,
+                        "boundaryNormalization": None, "ISD": None, "targetDeviation": None,
+                        "observationContract": "IRACS-DATA-0.2",
+                        "pricingConfigIdentity": "sha256:" + "a" * 64,
+                        "pricerIdentity": "sha256:" + "b" * 64}
+            identity = publish_geometry_ntfs(committed_root, [geometry], lineage={"synthetic": True})
+            records = next((committed_root / ".iracs-attempts" / identity).rglob("records.jsonl"))
+            records.write_bytes(b"corrupted\n")
+            with self.assertRaisesRegex(ValueError, "hash mismatch"):
+                _load_published_date(committed_root, "2000-01-03")
+
+    def test_primary_vix_availability_is_rebuilt_from_authenticated_projection(self):
+        rows = [{"day": "2000-01-03", "minute": 600, "side": "PCS", "vix": "17.2"},
+                {"day": "2000-01-03", "minute": 600, "side": "CCS", "vix": None}]
+        states = vix_availability_from_projection(rows)
+        self.assertEqual(states, {
+            ("2000-01-03", 600, "PCS"): "AVAILABLE",
+            ("2000-01-03", 600, "CCS"): "MISSING_OR_UNSUPPORTED"})
+        geometry = [{"day": row["day"], "minute": row["minute"], "side": row["side"],
+                     "state": "INELIGIBLE", "reason": "SYNTHETIC"} for row in rows]
+        summary = summarize_geometry(geometry, run_id="synthetic", contract="PRIMARY",
+                                     config_identity="synthetic", pricer_identity="synthetic",
+                                     vix_state_by_key=states)
+        self.assertEqual({row["vixAvailability"] for row in summary["stateReasonCounts"]},
+                         {"AVAILABLE", "MISSING_OR_UNSUPPORTED"})
 
     def test_recovery_receipt_is_bounded_and_non_authorizing(self):
         config = effective_config()

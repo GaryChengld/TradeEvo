@@ -10,7 +10,8 @@ import re
 
 from .artifacts import canonical, sha, strict_json
 from .package_c import GEOMETRY_SCHEMA
-from .windows_runtime import (assert_no_reparse_components, ntfs_inventory,
+from .windows_runtime import (UncommittedPublicationError,
+                              assert_no_reparse_components, ntfs_inventory,
                               publish_geometry_ntfs, read_ntfs_verified)
 
 RUN_ID = "PKC-C-S2-001"
@@ -145,6 +146,13 @@ def verify_java_geometry(input_path, output_path, *, dates, validate_inputs,
     return checked_inputs, checked_outputs
 
 
+def vix_availability_from_projection(rows):
+    """Recreate VIX availability summaries from authenticated T-only input rows."""
+    return {(row["day"], row["minute"], row["side"]):
+            ("AVAILABLE" if row["vix"] is not None else "MISSING_OR_UNSUPPORTED")
+            for row in rows}
+
+
 def load_published_primary(run_root, dates, *, schema=GEOMETRY_SCHEMA,
                            key_fields=("day", "minute", "side")):
     """Verify pre-existing per-date PRIMARY artifacts, never replacing them."""
@@ -152,13 +160,9 @@ def load_published_primary(run_root, dates, *, schema=GEOMETRY_SCHEMA,
     found = {}
     for day in dates:
         day_root = root / day
-        if not day_root.is_dir():
+        rows = _load_published_date(day_root, day, schema=schema, key_fields=key_fields)
+        if rows is None:
             continue
-        identities = _date_artifact_identities(day_root)
-        if len(identities) != 1:
-            raise ValueError(f"expected exactly one published PRIMARY artifact for {day}; found {len(identities)}")
-        _manifest, rows = read_ntfs_verified(day_root, identities[0], schema,
-                                             key_fields=key_fields)
         if len(rows) != 48 or any(row.get("day") != day for row in rows):
             raise ValueError(f"published PRIMARY artifact has wrong date/population: {day}")
         found[day] = rows
@@ -167,29 +171,67 @@ def load_published_primary(run_root, dates, *, schema=GEOMETRY_SCHEMA,
     return found
 
 
-def preserve_failed_stage(run_root):
+def preserve_failed_stage(run_root, *, expected_manifest=FAILED_MAY29_MANIFEST_SHA256,
+                          expected_rows=FAILED_MAY29_ROWS_SHA256):
     """Authenticate the known failed May 29 payload without publishing or altering it."""
     run_root = Path(run_root)
     manifests, rows_files = [], []
-    quarantine = run_root / "quarantine"
-    if not quarantine.is_dir():
-        raise FileNotFoundError("preserved quarantine directory is missing")
-    for path in quarantine.rglob("manifest.json"):
-        assert_no_reparse_components(path)
-        if sha(path.read_bytes()) == FAILED_MAY29_MANIFEST_SHA256:
-            manifests.append(path)
-    for path in quarantine.rglob("records.jsonl"):
-        assert_no_reparse_components(path)
-        if sha(path.read_bytes()) == FAILED_MAY29_ROWS_SHA256:
-            rows_files.append(path)
+    failed_date_dir = run_root / "geometry" / "PRIMARY" / "2026-05-29"
+    if not failed_date_dir.is_dir():
+        raise FileNotFoundError("original failed PRIMARY date directory is missing")
+    for attempt in failed_date_dir.glob(".quarantine-*"):
+        if not attempt.is_dir():
+            raise ValueError("unexpected non-directory legacy quarantine entry")
+        for path in attempt.glob("manifest.json"):
+            assert_no_reparse_components(path)
+            if sha(path.read_bytes()) == expected_manifest:
+                manifests.append(path)
+        for path in attempt.glob("records.jsonl"):
+            assert_no_reparse_components(path)
+            if sha(path.read_bytes()) == expected_rows:
+                rows_files.append(path)
     if len(manifests) != 1 or len(rows_files) != 1:
         raise ValueError("failed May 29 evidence is absent, duplicated or changed")
     manifest = strict_json(manifests[0].read_bytes())
-    if manifest.get("rowsSha256") != FAILED_MAY29_ROWS_SHA256:
+    if manifest.get("rowsSha256") != expected_rows:
         raise ValueError("failed May 29 manifest does not bind the pinned rows")
     return {"manifest": manifests[0], "rows": rows_files[0],
-            "manifest_sha256": FAILED_MAY29_MANIFEST_SHA256,
-            "rows_sha256": FAILED_MAY29_ROWS_SHA256}
+            "manifest_sha256": expected_manifest,
+            "rows_sha256": expected_rows}
+
+
+def _assert_only_uncommitted_date_entries(day_root):
+    """Accept legacy staging and incomplete marker attempts, never unknown contents."""
+    for child in Path(day_root).iterdir():
+        assert_no_reparse_components(child)
+        if child.name.startswith(".quarantine-") and child.is_dir():
+            continue
+        if child.name in (".iracs-attempts", ".iracs-commits") and child.is_dir():
+            continue
+        raise ValueError(f"unexpected entry in unpublished date directory: {child.name}")
+
+
+def _load_published_date(day_root, day, *, schema=GEOMETRY_SCHEMA,
+                         key_fields=("day", "minute", "side")):
+    day_root = Path(day_root)
+    if not day_root.exists():
+        return None
+    if not day_root.is_dir():
+        raise ValueError(f"date artifact path is not a directory: {day}")
+    identities = _date_artifact_identities(day_root)
+    if len(identities) > 1:
+        raise ValueError(f"conflicting committed identities for {day}")
+    if not identities:
+        _assert_only_uncommitted_date_entries(day_root)
+        return None
+    try:
+        _manifest, rows = read_ntfs_verified(day_root, identities[0], schema,
+                                             key_fields=key_fields)
+    except UncommittedPublicationError:
+        # No complete commit marker: preserve the attempt and treat the day as absent.
+        _assert_only_uncommitted_date_entries(day_root)
+        return None
+    return rows
 
 
 def recover_primary(run_root, outputs, *, dates, lineage, publish=publish_geometry_ntfs):
@@ -243,11 +285,9 @@ def load_existing_contract(run_root, contract, dates):
         day_root = root / day
         if not day_root.is_dir():
             continue
-        identities = _date_artifact_identities(day_root)
-        if len(identities) != 1:
-            raise ValueError(f"ambiguous committed {contract} artifacts for {day}")
-        _manifest, rows = read_ntfs_verified(day_root, identities[0], GEOMETRY_SCHEMA,
-                                             key_fields=("day", "minute", "side"))
+        rows = _load_published_date(day_root, day)
+        if rows is None:
+            continue
         if len(rows) != 48 or any(row.get("day") != day for row in rows):
             raise ValueError(f"invalid committed {contract} population for {day}")
         found[day] = rows
