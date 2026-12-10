@@ -23,3 +23,4 @@ IR012, which is planned and not authorized.
 | [IR007 walk-forward architecture](../research/IR007-walk-forward-architecture/README.md) | Calendar, release phases, population contracts and Java artifact |
 | [IR008 research isolation and reproducibility](../research/IR008-research-isolation-reproducibility/README.md) | Validator, access and parity contracts, census plan and work packages |
 | [IR008-A scope and implementation](../research/IR008-A-support-foundation/README.md) | Current DATA-0.2/DELAY5, canonical artifacts, synthetic access verification and support-only infrastructure |
+| [Package C / C-S1 design and amendment](../research/PKC-package-c-research-design/README.md) | Accepted C-S0 design; C-S1 synthetic-only implementation; side-specific support and frozen statistical details |

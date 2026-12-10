@@ -34,7 +34,7 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | IR010 | Risk Prediction Validation | 3 | P0 | ACCEPTED / CLOSED | IR010-001 accepted 2026-12-09; verdicts and labels preserved |
 | IR010-D01 | IR010 Diagnosis | 3 | P1 | ACCEPTED / CLOSED | Existing-evidence diagnosis accepted; REF uses 30 selected neighbors under Profile B / 1.00 |
 | IR010-D02 | IR010 Independent Verification | 3 | P1 | ACCEPTED / CLOSED | Independent reproduction from sealed forecast/value artifacts; exploratory same-population R0 vs REF-ALL diagnostic |
-| PKC | Package C Research Design | 3 | P0 | READY_FOR_REVIEW | Design only (2026-12-09); no implementation, pricing or historical calculation |
+| PKC | Package C / C-S1 Synthetic Implementation | 3 | P0 | AUTHORIZED | C-S0 accepted/closed; C-S1 synthetic-only implementation; historical execution not authorized |
 | IR011 | Sequential Entry Decision Design | 4 | P0 | PLANNED | Not authorized |
 | IR012 | Complete Strategy Specification | 4 | P0 | PLANNED | Not authorized |
 | IR013 | Strategy Implementation | 5 | Not set | PLANNED | **Not authorized**; needs explicit approval |
@@ -226,7 +226,7 @@ Historical risk values, predictions and scoring require IR010 authorization.
 | Actual deliverables | [Frozen results and verification](research/IR010-risk-prediction-validation/report.md) |
 | Review decision | ACCEPTED / CLOSED (2026-12-09). Official verdicts and exploratory findings preserved |
 | Blockers | None. Independent historical reproduction is provided by IR010-D02 |
-| Next action | None. Package C design is in PKC; IR011 and Package C implementation remain unauthorized |
+| Next action | Complete authorized C-S1 synthetic implementation and verification; historical C-S2+ and IR011 remain unauthorized |
 
 ### IR010-D01 — IR010 Diagnosis
 
@@ -258,7 +258,7 @@ Historical risk values, predictions and scoring require IR010 authorization.
 | Blockers | None. No raw-data access, matching rerun, new predictions, parameter changes, pricing, ADR/NSLR, or backtesting occurred |
 | Next action | None. Any feature attribution or model change requires separate authorization |
 
-### PKC — Package C Research Design
+### PKC — Package C Research Design and C-S1
 
 | Field | Value |
 |---|---|
@@ -270,7 +270,7 @@ Historical risk values, predictions and scoring require IR010 authorization.
 | Expected deliverables | Estimands, populations, support requirements, acceptance criteria, geometry and pricing design, staging, open decisions |
 | Actual deliverables | [Package C design](research/PKC-package-c-research-design/README.md) |
 | Review decision | None |
-| Blockers | Owner review of D-C1 to D-C11. Package C, pricing and IR011 NOT AUTHORIZED |
+| Blockers | C-S1 synthetic-only; historical pricing/outcome work and IR011 NOT AUTHORIZED |
 | Next action | Owner review of the [validation design](research/PKC-package-c-research-design/validation-design.md) |
 
 ## Phase 4: strategy design
@@ -432,7 +432,11 @@ Every package needs separate owner authorization. Package A received synthetic-o
 |---|---|---|
 | A — Support-only foundation (IR008-A) | ACCEPTED / CLOSED | Historical readiness accepted subject to run preflight |
 | B — Underlying risk validation | ACCEPTED / CLOSED | IR009-B; Package A and accepted IR009-S01. [Review](research/IR009-risk-prediction-validation-protocol/package-b-review.md) |
-| C — Normalized risk and economics | DESIGN READY_FOR_REVIEW; implementation and pricing NOT AUTHORIZED | Separate normalized-risk and pricing authorizations. [Research design](research/PKC-package-c-research-design/README.md) |
+| C — Normalized risk and economics | C-S0 ACCEPTED / CLOSED; C-S1 AUTHORIZED (synthetic only) | C-S1 implementation and synthetic verification only. Historical pricing/evaluation and C-S2+ require separate authorization. [Research design](research/PKC-package-c-research-design/README.md) |
+
+### Package C — C-S1 Synthetic Implementation
+
+Owner-authorized implementation scope: Java pricer bridge and candidate selector, exact-decimal ADR/NSLR primitives, frozen synthetic evaluator details, independent statistical verification, and synthetic tests only. D-C1–D-C7 and D-C9–D-C11 accepted; D-C8 deferred. Support failures are local INCONCLUSIVE; no historical prices, data, labels, or outcomes. [Design amendment](research/PKC-package-c-research-design/amendment-001.md).
 
 ### IR008-A — Support-Only Research Foundation
 
