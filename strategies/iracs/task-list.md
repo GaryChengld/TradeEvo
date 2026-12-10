@@ -34,7 +34,8 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | IR010 | Risk Prediction Validation | 3 | P0 | ACCEPTED / CLOSED | IR010-001 accepted 2026-12-09; verdicts and labels preserved |
 | IR010-D01 | IR010 Diagnosis | 3 | P1 | ACCEPTED / CLOSED | Existing-evidence diagnosis accepted; REF uses 30 selected neighbors under Profile B / 1.00 |
 | IR010-D02 | IR010 Independent Verification | 3 | P1 | ACCEPTED / CLOSED | Independent reproduction from sealed forecast/value artifacts; exploratory same-population R0 vs REF-ALL diagnostic |
-| PKC | Package C / C-S1 Synthetic Implementation | 3 | P0 | AUTHORIZED | C-S0 accepted/closed; C-S1 synthetic-only implementation; historical execution not authorized |
+| PKC | Package C Research Design (C-S0) | 3 | P0 | ACCEPTED / CLOSED | Design accepted; C-S1 is a separately scoped implementation stage |
+| PKC-C-S1 | Package C Synthetic Implementation | 3 | P0 | READY_FOR_REVIEW | Synthetic verification complete; historical pricing/outcome work not authorized |
 | IR011 | Sequential Entry Decision Design | 4 | P0 | PLANNED | Not authorized |
 | IR012 | Complete Strategy Specification | 4 | P0 | PLANNED | Not authorized |
 | IR013 | Strategy Implementation | 5 | Not set | PLANNED | **Not authorized**; needs explicit approval |
@@ -226,7 +227,7 @@ Historical risk values, predictions and scoring require IR010 authorization.
 | Actual deliverables | [Frozen results and verification](research/IR010-risk-prediction-validation/report.md) |
 | Review decision | ACCEPTED / CLOSED (2026-12-09). Official verdicts and exploratory findings preserved |
 | Blockers | None. Independent historical reproduction is provided by IR010-D02 |
-| Next action | Complete authorized C-S1 synthetic implementation and verification; historical C-S2+ and IR011 remain unauthorized |
+| Next action | Human review of C-S1; C-S2+ and IR011 remain unauthorized |
 
 ### IR010-D01 — IR010 Diagnosis
 
@@ -258,20 +259,32 @@ Historical risk values, predictions and scoring require IR010 authorization.
 | Blockers | None. No raw-data access, matching rerun, new predictions, parameter changes, pricing, ADR/NSLR, or backtesting occurred |
 | Next action | None. Any feature attribution or model change requires separate authorization |
 
-### PKC — Package C Research Design and C-S1
+### PKC — Package C Research Design (C-S0)
 
 | Field | Value |
 |---|---|
 | Objective | Design validation of ADR and NSLR (prediction, calibration, discrimination, support) and candidate spread geometry, with R0 PRIMARY B / 1.00 as the leading research candidate and REF and REF-ALL as references |
 | Dependencies | IR003, IR004, IR006, IR010 (all closed) |
 | Priority | P0 |
-| Status | READY_FOR_REVIEW |
-| Authorization | Owner authorized design only, 2026-12-09. No implementation, historical calculation, raw-data access, pricing or backtest |
+| Status | ACCEPTED / CLOSED |
+| Authorization | Owner accepted/closed C-S0 and separately authorized C-S1 synthetic implementation only |
 | Expected deliverables | Estimands, populations, support requirements, acceptance criteria, geometry and pricing design, staging, open decisions |
-| Actual deliverables | [Package C design](research/PKC-package-c-research-design/README.md) |
-| Review decision | None |
+| Actual deliverables | [Package C design and amendment](research/PKC-package-c-research-design/README.md) |
+| Review decision | Accepted C-S0; D-C8 deferred |
 | Blockers | C-S1 synthetic-only; historical pricing/outcome work and IR011 NOT AUTHORIZED |
-| Next action | Owner review of the [validation design](research/PKC-package-c-research-design/validation-design.md) |
+| Next action | None for C-S0; C-S1 is separately registered below |
+
+### PKC-C-S1 — Synthetic Package C Implementation
+
+| Field | Value |
+|---|---|
+| Objective | Implement accepted Java geometry bridge, ADR/NSLR statistics and independent evaluation primitives on synthetic data only |
+| Dependencies | C-S0 accepted/closed; IR003/IR006/IR009/IR010 contracts |
+| Priority | P0 |
+| Status | READY_FOR_REVIEW |
+| Authorization | Owner-authorized implementation and synthetic verification only; no historical prices or outcomes |
+| Actual deliverables | [C-S1 implementation record](research/PKC-C-S1-synthetic-implementation/README.md) |
+| Blockers | Historical geometry and outcome stages require separate authorization |
 
 ## Phase 4: strategy design
 
@@ -432,7 +445,7 @@ Every package needs separate owner authorization. Package A received synthetic-o
 |---|---|---|
 | A — Support-only foundation (IR008-A) | ACCEPTED / CLOSED | Historical readiness accepted subject to run preflight |
 | B — Underlying risk validation | ACCEPTED / CLOSED | IR009-B; Package A and accepted IR009-S01. [Review](research/IR009-risk-prediction-validation-protocol/package-b-review.md) |
-| C — Normalized risk and economics | C-S0 ACCEPTED / CLOSED; C-S1 AUTHORIZED (synthetic only) | C-S1 implementation and synthetic verification only. Historical pricing/evaluation and C-S2+ require separate authorization. [Research design](research/PKC-package-c-research-design/README.md) |
+| C — Normalized risk and economics | C-S0 ACCEPTED / CLOSED; C-S1 READY_FOR_REVIEW | C-S1 synthetic implementation only. Historical pricing/evaluation and C-S2+ require separate authorization. [Research design](research/PKC-package-c-research-design/README.md) |
 
 ### Package C — C-S1 Synthetic Implementation
 

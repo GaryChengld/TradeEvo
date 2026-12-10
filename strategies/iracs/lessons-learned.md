@@ -89,3 +89,7 @@ A feasibility census says nothing about precision. The accepted floors (30 dates
 ## Package C research design
 
 When the denominator of a normalized measure is known at decision time, the normalized score is the original score re-weighted, and quantile coverage is unchanged, so a normalized validation adds no independent confirmation of the forecast. Say so in the design, and put the new information (here, candidate geometry and pricer dependence) in the questions the study can actually answer. A probability calibration needs an event-rate floor, but the event rate is an outcome, so the floor is checked once at the single opening and reported, never tuned. [Package C design](research/PKC-package-c-research-design/validation-design.md)
+
+## Package C implementation
+
+Keep side-specific support denominators explicit: a valid clock on one spread side cannot compensate for a missing or invalid clock on the other. Support failures should remain local INCONCLUSIVE dispositions so they do not suppress unrelated comparisons. Geometry-only limits are bounds, not realized risk-breach frequencies. Synthetic cross-language fixtures should share the same premium/tie examples and preserve Java pricer outputs rather than porting the pricing model. [C-S1 amendment and implementation](research/PKC-package-c-research-design/amendment-001.md)

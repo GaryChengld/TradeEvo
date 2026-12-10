@@ -20,7 +20,8 @@ Append-only. One line per research task.
 | IR010 | 2026-12-09 | Risk Prediction Validation | One frozen historical underlying-risk evaluation | READY_FOR_REVIEW | [Results](research/IR010-risk-prediction-validation/report.md) |
 | IR010-D01 | 2026-12-09 | IR010 Diagnosis | Existing-evidence diagnosis: R0 gains, R1/R2 weighting and support limitations, direction separation, independent reproduction needs | READY_FOR_REVIEW | [Diagnosis](research/IR010-risk-prediction-validation/diagnosis-d01.md) |
 | IR010-D02 | 2026-12-09 | IR010 Independent Verification | Independent sealed-artifact reproduction passed; R0 beat REF-ALL descriptively on same eligible populations in four frozen conditions | READY_FOR_REVIEW | [Report](research/IR010-risk-prediction-validation/ir010-d02-report.md), [results](research/IR010-risk-prediction-validation/ir010-d02-independent-results.json) |
-| PKC | 2026-12-09 | Package C / C-S1 Synthetic Implementation | Accepted C-S0 design and authorized synthetic-only Java pricer bridge, ADR/NSLR primitives, evaluator and independent verification. No historical prices or outcomes | AUTHORIZED | [Design and amendment](research/PKC-package-c-research-design/README.md) |
+| PKC | 2026-12-09 | Package C Research Design (C-S0) | Accepted and closed; D-C1–D-C7 and D-C9–D-C11 accepted, D-C8 deferred | ACCEPTED / CLOSED | [Design and amendment](research/PKC-package-c-research-design/README.md) |
+| PKC-C-S1 | 2026-12-09 | Package C Synthetic Implementation | Existing Java pricer bridge, side-specific geometry/evaluation, exact NSLR and independent statistical verifier; synthetic-only | READY_FOR_REVIEW | [Implementation record](research/PKC-C-S1-synthetic-implementation/README.md) |
 
 ## Status updates
 
@@ -55,3 +56,4 @@ Append-only. One line per research task.
 | 2026-12-09 | IR010-D02 | ACCEPTED / CLOSED by the owner. |
 | 2026-12-09 | PKC | Package C research design authorized and submitted READY_FOR_REVIEW. Package C, pricing and IR011 NOT AUTHORIZED. |
 | 2026-12-09 | PKC / C-S1 | Owner accepted D-C1–D-C7 and D-C9–D-C11, deferred D-C8, accepted/closed C-S0 and authorized synthetic implementation only. Historical activity remains prohibited. |
+| 2026-12-09 | PKC-C-S1 | READY_FOR_REVIEW after synthetic Python tests, focused Java pricer tests and independent-process reproduction. No historical inputs opened or priced. |
