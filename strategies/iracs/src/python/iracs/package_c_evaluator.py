@@ -151,7 +151,7 @@ def load_ir010_source_bundle(*, prediction_artifacts, value_artifacts,
     from pathlib import Path
     from .calendar import authorized_calendar
     repo_iracs = Path(__file__).resolve().parents[3]
-    if list(dates) != authorized_calendar(repo_iracs / "config/authorized-calendar.json"):
+    if tuple(dates) != tuple(authorized_calendar(repo_iracs / "config/authorized-calendar.json")):
         raise ValueError("IR010 adapter calendar differs from the frozen authorized calendar")
     source_run_root, inventory_path = Path(source_run_root).resolve(), Path(inventory_path).resolve()
     inventory_bytes = inventory_path.read_bytes()
@@ -298,7 +298,7 @@ def load_cs2_geometry(root, *, seal_identity=CS2_SEAL, contract="PRIMARY"):
     if str(tools) not in sys.path:
         sys.path.insert(0, str(tools))
     import package_c_s2_seal_windows as seal_verifier
-    from package_c_census import validate_geometry_rows
+    from .package_c_census import validate_geometry_rows
     from .calendar import authorized_calendar
     repo_iracs = Path(__file__).resolve().parents[3]
     config = strict_json((repo_iracs / "config/package-c-s2.json").read_bytes())
@@ -346,7 +346,7 @@ def _validate_bundle(bundle, *, allow_synthetic=False):
         from .calendar import authorized_calendar
         frozen_dates = authorized_calendar(Path(__file__).resolve().parents[3] /
                                            "config/authorized-calendar.json")
-        if dates != frozen_dates:
+        if tuple(dates) != tuple(frozen_dates):
             raise ValueError("historical bundle differs from the frozen authorized calendar")
     bindings = bundle["artifactBindings"]
     if type(bindings) is not dict or set(bindings) != {"forecast", "value", "support"}:

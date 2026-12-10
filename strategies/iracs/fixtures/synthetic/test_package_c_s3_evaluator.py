@@ -1,14 +1,19 @@
 """Strict C-S3 evaluator adapter tests over invented production-format rows."""
 import copy
 from pathlib import Path
+import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from iracs.artifacts import publish
+from iracs.calendar import authorized_calendar
 from iracs.package_c_evaluator import (_compact_provenance, _discrimination_disposition,
-    _points_estimate, _validate_anchor_consistency, _validate_bundle, _verdict,
-    evaluate_package_c, load_ir010_official_p90, load_ir010_source_bundle)
+    BUNDLE_SCHEMA, CS2_SEAL, IR010_D02_REPORT, IR010_INVENTORY_SHA256,
+    IR010_PREDICTION_SEAL, _points_estimate, _validate_anchor_consistency,
+    _validate_bundle, _verdict, evaluate_package_c, load_ir010_official_p90,
+    load_cs2_geometry, load_ir010_source_bundle)
 from fractions import Fraction
 from package_c_s3_inputs import synthetic_bundles
 
@@ -36,6 +41,61 @@ class PackageCS3EvaluatorTest(unittest.TestCase):
             load_ir010_source_bundle(prediction_artifacts={}, value_artifacts={},
                 support_artifacts={}, prediction_seal="0" * 64,
                 inventory_sha256="0" * 64, dates=[])
+
+    @classmethod
+    def authorized_dates(cls):
+        iracs = Path(__file__).resolve().parents[2]
+        return authorized_calendar(iracs / "config/authorized-calendar.json")
+
+    def test_ir010_adapter_compares_real_calendar_tuple_exactly(self):
+        dates = list(self.authorized_dates())
+        self.assertEqual(len(dates), 148)
+        with tempfile.TemporaryDirectory() as directory:
+            missing_inventory = Path(directory) / "not-read-after-calendar-check.json"
+            with self.assertRaises(FileNotFoundError):
+                load_ir010_source_bundle(prediction_artifacts={}, value_artifacts={},
+                    support_artifacts={}, source_run_root=directory,
+                    inventory_path=missing_inventory, dates=dates)
+            changed = list(dates)
+            changed[-1] = "2026-11-25"
+            with self.assertRaisesRegex(ValueError, "calendar differs"):
+                load_ir010_source_bundle(prediction_artifacts={}, value_artifacts={},
+                    support_artifacts={}, source_run_root=directory,
+                    inventory_path=missing_inventory, dates=changed)
+
+    def test_historical_bundle_compares_real_calendar_tuple_exactly(self):
+        dates = list(self.authorized_dates())
+
+        def bundle(calendar):
+            return {"schema": BUNDLE_SCHEMA, "runId": "IR010-001",
+                "mode": "HISTORICAL", "condition": "PRIMARY",
+                "predictionSeal": IR010_PREDICTION_SEAL, "cS2Seal": CS2_SEAL,
+                "predictionInventorySha256": IR010_INVENTORY_SHA256,
+                "d02ReportIdentity": IR010_D02_REPORT, "dates": calendar,
+                "artifactBindings": {}, "forecastRows": [], "valueRows": [],
+                "supportRows": [], "officialP90Calibration": {}}
+
+        self.assertEqual(len(dates), 148)
+        with self.assertRaisesRegex(ValueError, "artifact binding fields mismatch"):
+            _validate_bundle(bundle(dates))
+        changed = list(dates)
+        changed[-1] = "2026-11-25"
+        with self.assertRaisesRegex(ValueError, "historical bundle differs"):
+            _validate_bundle(bundle(changed))
+
+    def test_c_s2_geometry_loader_uses_package_relative_census_validator(self):
+        seal_verifier = SimpleNamespace(
+            FINALIZER_IMPLEMENTATION_COMMIT="synthetic-finalizer",
+            _verify_published_seal=Mock(return_value={"geometry_records": 14208}),
+            _load_geometry=Mock(return_value={"PRIMARY": ([], "synthetic-pricer")}))
+        validated = [{"synthetic": True}]
+        with tempfile.TemporaryDirectory() as directory, \
+                patch.dict(sys.modules, {"package_c_s2_seal_windows": seal_verifier}), \
+                patch("iracs.package_c_census.validate_geometry_rows", return_value=validated) as validate:
+            observed = load_cs2_geometry(directory, contract="PRIMARY")
+        self.assertIs(observed, validated)
+        self.assertEqual(validate.call_args.kwargs["contract"], "PRIMARY")
+        self.assertEqual(len(validate.call_args.args[1]), 148)
 
     def test_official_p90_loader_reads_original_six_clock_report_schema(self):
         summary = {"status": "ADEQUATE", "dates": 5, "inclusive": "0.9",
