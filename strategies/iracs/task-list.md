@@ -1,6 +1,6 @@
 # IRACS task list
 
-The persistent task register. Updated after every material decision. Last update 2026-12-09.
+The persistent task register. Updated after every material decision. Last update 2026-12-10.
 
 ## Rules
 
@@ -36,7 +36,7 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | IR010-D02 | IR010 Independent Verification | 3 | P1 | ACCEPTED / CLOSED | Independent reproduction from sealed forecast/value artifacts; exploratory same-population R0 vs REF-ALL diagnostic |
 | PKC | Package C Research Design (C-S0) | 3 | P0 | ACCEPTED / CLOSED | Design accepted; C-S1 is a separately scoped implementation stage |
 | PKC-C-S1 | Package C Synthetic Implementation | 3 | P0 | ACCEPTED / CLOSED | Owner accepted after the Bonferroni correction and geometry protocol parity follow-up |
-| PKC-C-S2 | Package C Geometry Census | 3 | P0 | BLOCKED | One authorized run stopped on WinError 5 during NTFS directory rename; 35 PRIMARY dates published and full PRIMARY Java output preserved. No retry; see publication diagnosis |
+| PKC-C-S2 | Package C Geometry Census | 3 | P0 | ACCEPTED / CLOSED | Single authorized run completed; seal-only finalization and independent verification passed. Both 7,104-row contracts preserved; original inventory retained. [Finalization](research/PKC-C-S1-C-S2-readiness/seal-finalization.md) |
 | PKC-C-S3 | Combined-estimand resampling dependence | 3 | P1 | PLANNED — NOT AUTHORIZED | Preserve cross-side same-date dependence in combined-estimand bootstrap inference; design/implementation requires separate authorization |
 | IR011 | Sequential Entry Decision Design | 4 | P0 | PLANNED | Not authorized |
 | IR012 | Complete Strategy Specification | 4 | P0 | PLANNED | Not authorized |
@@ -229,7 +229,7 @@ Historical risk values, predictions and scoring require IR010 authorization.
 | Actual deliverables | [Frozen results and verification](research/IR010-risk-prediction-validation/report.md) |
 | Review decision | ACCEPTED / CLOSED (2026-12-09). Official verdicts and exploratory findings preserved |
 | Blockers | None. Independent historical reproduction is provided by IR010-D02 |
-| Next action | Human review of C-S2 preflight; historical geometry execution and IR011 remain unauthorized |
+| Next action | None for C-S2. C-S3 and IR011 remain separately planned/not authorized |
 
 ### IR010-D01 — IR010 Diagnosis
 
@@ -295,14 +295,14 @@ Historical risk values, predictions and scoring require IR010 authorization.
 | Objective | Prepare a one-run, outcome-free geometry census for PRIMARY and DELAY5 using the exact pinned 148-date SPX/VIX population and existing Java pricer |
 | Dependencies | C-S1 accepted/closed; IR003 construction; IR006 exact arithmetic; Package A source authentication, immutable writer and storage |
 | Priority | P0 |
-| Status | BLOCKED — authorized run interrupted by native NTFS directory rename WinError 5; diagnosis complete, resumption not authorized |
-| Authorization | One historical geometry run was owner-authorized and attempted; recovery/continuation is NOT AUTHORIZED |
+| Status | ACCEPTED / CLOSED after seal-only finalization and independent read-only verification |
+| Authorization | One logical geometry census, recovery/DELAY5 continuation, and later seal-only finalization were owner-authorized |
 | Configuration | `PKC-C-S2-001`; 148 dates × 24 clocks × 2 sides × PRIMARY/DELAY5; native Windows local NTFS active storage |
 | Input boundary | Exact source authentication and typed decision-time SPX/VIX projection; Java receives strict T-only fields. Standard Mode does not enforce process/filesystem isolation and is not equivalent to the Linux backend |
 | Expected deliverables | Geometry states/reasons, ISD/premium and credit diagnostics, absolute risk limits only, PRIMARY/DELAY5 comparison, immutable per-day artifacts and final inventory seal |
-| Actual deliverables | [C-S1 corrections/C-S2 readiness](research/PKC-C-S1-C-S2-readiness/README.md); [NTFS publication diagnosis](research/PKC-C-S1-C-S2-readiness/ntfs-publication-diagnosis.md) |
-| Blockers | WinError 5 denied directory rename at PRIMARY 2026-05-29. Cause unresolved; 100 synthetic same-publisher renames passed. Complete PRIMARY Java output is recoverable; DELAY5 not started. No run resumption is authorized |
-| Next action | Owner review of the commit-marker proposal and separate authorization for synthetic implementation, then a recovery receipt before any run continuation |
+| Actual deliverables | [C-S2 finalization and verification](research/PKC-C-S1-C-S2-readiness/seal-finalization.md); [publication diagnosis](research/PKC-C-S1-C-S2-readiness/ntfs-publication-diagnosis.md); [recovery record](research/PKC-C-S1-C-S2-readiness/recovery-runner.md) |
+| Blockers | None for C-S2 completion. Preserve the original publication failure and quarantine evidence. Native Windows Standard Mode still has no OS-enforced filesystem isolation |
+| Next action | None. C-S3 remains planned and unauthorized |
 
 ## Phase 4: strategy design
 
@@ -463,11 +463,11 @@ Every package needs separate owner authorization. Package A received synthetic-o
 |---|---|---|
 | A — Support-only foundation (IR008-A) | ACCEPTED / CLOSED | Historical readiness accepted subject to run preflight |
 | B — Underlying risk validation | ACCEPTED / CLOSED | IR009-B; Package A and accepted IR009-S01. [Review](research/IR009-risk-prediction-validation-protocol/package-b-review.md) |
-| C — Normalized risk and economics | C-S0/C-S1 ACCEPTED / CLOSED; C-S2 BLOCKED pending separately authorized recovery execution | Windows-only commit-marker publisher and dedicated recovery runner have synthetic coverage. Original run, receipt, and partial evidence remain preserved; no recovery or DELAY5 continuation executed. PRIMARY output is documented as recoverable without repricing. C-S3/C-S4 and IR011 remain unauthorized. [Recovery runner](research/PKC-C-S1-C-S2-readiness/recovery-runner.md) |
+| C — Normalized risk and economics | C-S0/C-S1/C-S2 ACCEPTED / CLOSED | Geometry census complete and independently sealed; original failure evidence and inventory remain preserved. No ADR/NSLR or outcome evaluation was performed. C-S3/C-S4 and IR011 remain unauthorized. [Finalization](research/PKC-C-S1-C-S2-readiness/seal-finalization.md) |
 
 ### Package C — C-S2-001 bounded recovery runner
 
-Implemented and synthetically verified on the accepted marker-publisher commit lineage. The dedicated recovery runner authenticates the original receipt and baseline inventory, compares the 35 existing PRIMARY date artifacts against the pinned 7,104-row Java output, publishes missing PRIMARY partitions without repricing, and gates DELAY5 source/pricing work on an explicit supplemental receipt field. No actual run artifact, source file, price or outcome was accessed. Recovery remains NOT AUTHORIZED; see [runner record and commands](research/PKC-C-S1-C-S2-readiness/recovery-runner.md).
+Implemented and synthetically verified on the accepted marker-publisher commit lineage. The dedicated recovery runner authenticates the original receipt and baseline inventory, compares the 35 existing PRIMARY date artifacts against the pinned 7,104-row Java output, publishes missing PRIMARY partitions without repricing, and gates DELAY5 source/pricing work on an explicit supplemental receipt field. The implementation was initially verified synthetically; the separately authorized recovery and DELAY5 continuation later completed. See [runner record](research/PKC-C-S1-C-S2-readiness/recovery-runner.md) and [finalization report](research/PKC-C-S1-C-S2-readiness/seal-finalization.md) for the full lineage.
 
 ### Package C — C-S1 Synthetic Implementation
 
@@ -475,7 +475,7 @@ Accepted / closed after synthetic-only implementation and the follow-up family-t
 
 ### Package C — C-S2 Geometry Census
 
-Native Windows Standard Research Mode adaptation was submitted READY_FOR_REVIEW and accepted for one owner-authorized run. The run stopped on directory-rename WinError 5 after 35 published PRIMARY dates. The complete PRIMARY Java output and failed May 29 stage verify and remain recoverable; DELAY5 did not start. Cause is unresolved after 100 successful synthetic rename publications. No retry or continuation is authorized. Standard Mode has no OS-enforced filesystem isolation and is not equivalent to Linux. [C-S2 diagnosis](research/PKC-C-S1-C-S2-readiness/ntfs-publication-diagnosis.md).
+The original NTFS publication failure and all quarantine evidence remain preserved. The authorized recovery reused the preserved PRIMARY output and completed DELAY5 once. A seal-only finalizer then verified both contracts, summaries, comparison, recovery audit, baseline evidence and receipts; the superseding inventory and final seal were independently verified read-only. The original inventory was not overwritten. Native Windows Standard Mode has no OS-enforced filesystem isolation and is not equivalent to the Linux backend. No outcome access or C-S3 work occurred. [Finalization report](research/PKC-C-S1-C-S2-readiness/seal-finalization.md).
 
 ### IR008-A — Support-Only Research Foundation
 

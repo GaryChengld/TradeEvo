@@ -25,5 +25,5 @@ IR012, which is planned and not authorized.
 | [IR008-A scope and implementation](../research/IR008-A-support-foundation/README.md) | Current DATA-0.2/DELAY5, canonical artifacts, synthetic access verification and support-only infrastructure |
 | [Package C / C-S1 design and amendment](../research/PKC-package-c-research-design/README.md) | Accepted C-S0 design; C-S1 synthetic-only implementation; side-specific support and frozen statistical details |
 | [Package C amendment 002](../research/PKC-package-c-research-design/amendment-002.md) | PC1–PC4 Bonferroni correction, NSLR horizon/path provenance, equal-side paired evaluation, canonical geometry protocol, and C-S2 execution boundary |
-| [C-S2 geometry census configuration](../config/package-c-s2.json) | Frozen owner-gated PRIMARY/DELAY5 geometry census inputs and artifact identities; execution not authorized |
-| [Native Windows Standard Research Mode](../research/PKC-C-S1-C-S2-readiness/native-windows-standard-mode.md) | Owner-accepted weaker Windows mode for C-S2 implementation; no OS-enforced filesystem isolation, not equivalent to Linux; historical execution not authorized |
+| [C-S2 geometry census configuration](../config/package-c-s2.json) | Frozen PRIMARY/DELAY5 geometry census configuration used for PKC-C-S2-001; the run is complete and sealed |
+| [Native Windows Standard Research Mode](../research/PKC-C-S1-C-S2-readiness/native-windows-standard-mode.md) | Owner-accepted weaker Windows mode used for C-S2; no OS-enforced filesystem isolation, not equivalent to Linux |
