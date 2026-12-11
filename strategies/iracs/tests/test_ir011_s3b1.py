@@ -655,7 +655,7 @@ class TestReceipts(Base):
         census = copy.deepcopy(census)
         census["bindings"]["artifact_tier"] = "HISTORICAL"
         census["receipt_identity_sha256"] = receipt_identity(census)
-        with self.assertRaisesRegex(ReceiptError, "S3-B1 does not authorize"):
+        with self.assertRaisesRegex(ReceiptError, "historical census execution is not enabled"):
             validate_receipt(census, CENSUS, dict(expected, artifact_tier="HISTORICAL"),
                              structural_identity=structural["receipt_identity_sha256"])
 

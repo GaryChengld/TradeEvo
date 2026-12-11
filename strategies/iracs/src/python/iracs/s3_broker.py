@@ -20,15 +20,17 @@ from dataclasses import dataclass
 from hashlib import sha256
 import json
 import os
+import re
 from pathlib import Path
 import secrets
 from typing import Any, Iterable, Mapping
 
 from .s3_exact import HORIZONS, ExactError, PathValue, exact_decimal
 
-CAPABILITY_CLASSES = ("STRUCTURAL_METADATA", "FORECAST_SUPPORT", "GEOMETRY",
+CAPABILITY_CLASSES = ("STRUCTURAL_METADATA", "STRUCTURAL_FIELDS", "FORECAST_SUPPORT", "GEOMETRY",
                       "RELEASED_HISTORICAL_PATH_VALUES", "GUARD_STATUS")
 KIND_TO_CLASS = {"forecast": "FORECAST_SUPPORT", "support": "FORECAST_SUPPORT", "geometry": "GEOMETRY",
+                 "control": "STRUCTURAL_FIELDS",
                  "values": "RELEASED_HISTORICAL_PATH_VALUES", "guard": "GUARD_STATUS"}
 DENIED_KINDS = frozenset({"evaluation", "delay5", "evidence"})
 CELL_FIELDS = frozenset({"state", "end", "missing", "expected", "valid", "observedMae", "mae", "bp", "timeToMae"})
@@ -44,6 +46,9 @@ class AccessDenied(PermissionError):
 
 class IntegrityError(ValueError):
     """Identity, inventory, schema or hash mismatch."""
+
+
+_DECIMAL = re.compile(r"^-?\d+(\.\d+)?$")
 
 
 def canonical(value: Any) -> bytes:
@@ -81,6 +86,7 @@ class Broker:
     def __init__(self, root: str | os.PathLike, manifest: Mapping[str, Any], grants: Iterable[str]):
         self._root = Path(root).resolve()
         self._manifest = dict(manifest)
+        self._kind_roots = dict(manifest.get("roots") or {})  # per-kind roots, relative to the base root
         if manifest.get("manifest_sha256") != manifest_identity(manifest):
             raise IntegrityError("artifact manifest identity does not match its content")
         self._grants = frozenset(grants)
@@ -95,6 +101,8 @@ class Broker:
                 raise AccessDenied(f"artifact kind {kind!r} may never appear in an S3 manifest")
             if kind not in KIND_TO_CLASS:
                 raise IntegrityError(f"unregistered artifact kind {kind!r}")
+        if manifest.get("scope") == "STRUCTURAL_INSPECTION_NON_VALUE_ARTIFACTS_ONLY" and "values" in self._inventory:
+            raise AccessDenied("a structural manifest may never list value files")
         self._release = manifest["release_index"]
         self._lineage = manifest["registered_lineage"]
         self._serial = 0
@@ -110,6 +118,7 @@ class Broker:
     # ------------------------------------------------------------------ capabilities
     def capability(self, name: str):
         classes = {"structural": (StructuralCapability, "STRUCTURAL_METADATA"),
+                   "fields": (StructuralFieldsCapability, "STRUCTURAL_FIELDS"),
                    "forecast": (ForecastCapability, "FORECAST_SUPPORT"),
                    "geometry": (GeometryCapability, "GEOMETRY"),
                    "values": (PathValueCapability, "RELEASED_HISTORICAL_PATH_VALUES"),
@@ -146,14 +155,15 @@ class Broker:
         if (not isinstance(rel, str) or rel.startswith(("/", "\\")) or ".." in Path(rel).parts or
                 ":" in rel or "\\" in rel):
             raise AccessDenied("path traversal or absolute path")
-        path = self._root / kind / rel
-        walk = self._root / kind
-        for part in Path(rel).parts:
+        kind_root = self._kind_root(kind)
+        path = kind_root / rel
+        walk = self._root
+        for part in (*Path(self._kind_roots.get(kind, kind)).parts, *Path(rel).parts):
             walk = walk / part
             if os.path.islink(walk) or _is_reparse(walk):
                 raise AccessDenied("symbolic link or reparse point in artifact path")
         real = path.resolve()
-        if self._root not in real.parents:
+        if kind_root.resolve() not in real.parents:
             raise AccessDenied("path escapes the allowed root")
         data = real.read_bytes()
         if sha256(data).hexdigest() != entry["sha256"] or len(data) != entry["bytes"]:
@@ -162,10 +172,22 @@ class Broker:
                                 "sha256": entry["sha256"]})
         return data
 
+    def _kind_root(self, kind: str) -> Path:
+        """Per-kind root declared in the hash-bound manifest, relative to the base root; never absolute."""
+        declared = self._kind_roots.get(kind, kind)
+        if (not isinstance(declared, str) or declared.startswith(("/", "\\")) or ":" in declared or
+                "\\" in declared or ".." in Path(declared).parts):
+            raise AccessDenied("artifact root must be a relative path inside the base root")
+        return self._root / declared
+
     def _file_for(self, kind: str, day: str) -> str:
-        for rel, entry in self._inventory[kind].items():
-            if entry.get("day") == day:
-                return rel
+        """The single records file of a date. Entries may carry role 'records' or 'manifest' (real layout)."""
+        found = [(rel, entry) for rel, entry in self._inventory[kind].items()
+                 if entry.get("day") == day and entry.get("role", "records") == "records"]
+        if len(found) > 1:
+            raise IntegrityError(f"more than one {kind} records file in the manifest for {day}")
+        if found:
+            return found[0][0]
         raise IntegrityError(f"no {kind} file in the manifest for {day}")
 
     def _register_forecast(self, ctx: DecisionContext, rows: list[dict], file_sha256: str) -> None:
@@ -239,6 +261,69 @@ class StructuralCapability(_Capability):
             raise AccessDenied("value files are authenticated only at their permitted access boundary")
         data = self._b._read(kind, rel, "STRUCTURAL_HASH", None)
         return sha256(data).hexdigest()
+
+
+_IDENTITY = {"day", "minute", "side", "model", "pool", "profile", "limit", "state", "reason", "schema", "inputDigest"}
+STRUCTURAL_PROJECTIONS = {
+    # kind -> the only top-level fields whose values may leave a structural read (all non-value, non-outcome)
+    "forecast": _IDENTITY | {"n", "comparable_dates"},
+    "support": {"day", "minute", "schema", "contract", "inputDigest", "eligible", "source_present", "history_complete",
+                "opening_complete"},
+    "geometry": {"day", "minute", "side", "schema", "state", "reason", "sessionEligibility", "observationContract"},
+}
+WITNESS_FIELDS = ("rank", "path", "joint", "mae", "anchor", "bp", "state")
+
+
+class StructuralFieldsCapability(_Capability):
+    """Field-projected structural reads of forecast, support and geometry records (S3-B2).
+
+    A projection returns identity fields, presence flags and format classes, never feature, quantile, path,
+    price or value content. Value files, evaluation, DELAY5 and ledger control files are not reachable here.
+    """
+
+    def read_projected(self, kind: str, day: str) -> list[dict]:
+        if kind not in STRUCTURAL_PROJECTIONS:
+            raise AccessDenied(f"{kind!r} is not a structurally inspectable artifact kind")
+        if day not in self._b._calendar:
+            raise AccessDenied("date is not in the registered calendar")
+        rel = self._b._file_for(kind, day)
+        rows = _jsonl(self._b._read(kind, rel, "STRUCTURAL_FIELDS", None))
+        allowed = STRUCTURAL_PROJECTIONS[kind]
+        out = []
+        for row in rows:
+            item = {k: row.get(k) for k in allowed if k in row}
+            item["_keys"] = sorted(row)
+            if kind == "forecast":
+                sel = row.get("selected")
+                item["selected_shape"] = {"type": type(sel).__name__, "length": len(sel) if isinstance(sel, list) else None,
+                                          "element_arity": sorted({len(e) for e in sel if isinstance(e, list)}) if isinstance(sel, list) else None,
+                                          "element_types": sorted({tuple(type(x).__name__ for x in e) for e in sel if isinstance(e, list)}, key=str) if isinstance(sel, list) else None}
+                cells = {}
+                for h, levels in (row.get("quantiles") or {}).items():
+                    for pct, cell in levels.items():
+                        cells[f"{h}/{pct}"] = {"state": cell.get("state"),
+                                               "witness_present": {f: cell.get(f) is not None for f in WITNESS_FIELDS},
+                                               "keys": sorted(cell)}
+                item["quantile_cells"] = cells
+            elif kind == "support":
+                ready = row.get("ready")
+                item["ready_keys"] = sorted(ready) if isinstance(ready, dict) else None
+                item["ready"] = {k: v for k, v in ready.items() if isinstance(v, bool)} if isinstance(ready, dict) else None
+                item["ready_types"] = sorted({type(v).__name__ for v in ready.values()}) if isinstance(ready, dict) else None
+                item["anchor_present"] = row.get("anchor") is not None
+            else:
+                for f in ("spot", "ISD"):
+                    v = row.get(f)
+                    item[f"{f}_format"] = ("null" if v is None else "decimal" if isinstance(v, str) and _DECIMAL.fullmatch(v) else type(v).__name__)
+            out.append(item)
+        return out
+
+    def read_control(self, rel: str) -> list[dict]:
+        """Ledger phase control records (identities and parent links only), exact manifest files only."""
+        if rel not in self._b._inventory.get("control", {}):
+            raise AccessDenied("control file is not in the exact manifest inventory")
+        rows = _jsonl(self._b._read("control", rel, "STRUCTURAL_FIELDS", None))
+        return [{k: row.get(k) for k in ("day", "parent", "payload", "phase", "schema")} for row in rows]
 
 
 class ForecastCapability(_Capability):

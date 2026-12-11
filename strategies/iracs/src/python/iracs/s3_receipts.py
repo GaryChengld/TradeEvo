@@ -25,15 +25,19 @@ SCHEMAS = {STRUCTURAL: "IRACS-IR011-S3-STRUCTURAL-INSPECTION-RECEIPT-0.3",
 # Three separate authorities. A receipt of one class never carries another class's authority.
 AUTHORITY = {STRUCTURAL: "STRUCTURAL_INSPECTION_ONLY", CENSUS: "RELEASED_PATH_CENSUS_ONLY",
              SCORING: "SCIENTIFIC_SCORING"}
-ALLOWED_GRANTS = {STRUCTURAL: {"STRUCTURAL_METADATA", "GUARD_STATUS"},
-                  CENSUS: set(CAPABILITY_CLASSES) - {"STRUCTURAL_METADATA"}, SCORING: set()}
+ALLOWED_GRANTS = {STRUCTURAL: {"STRUCTURAL_METADATA", "STRUCTURAL_FIELDS", "GUARD_STATUS"},
+                  CENSUS: set(CAPABILITY_CLASSES) - {"STRUCTURAL_METADATA", "STRUCTURAL_FIELDS"}, SCORING: set()}
+WRITTEN_APPROVAL = "EXPLICIT_OWNER_WRITTEN_APPROVAL"
+# Identities that must come from the trusted registration and owner-authorization records, never from the receipt.
+TRUSTED_EXPECTED = ("protocol_core_hash", "registration_hash", "authorization_record_sha256", "artifact_manifest_sha256")
 REQUIRED_BINDINGS = ("protocol_core_hash", "registration_hash", "registration_commit", "s2_implementation_commit",
                      "s3_integration_commit", "artifact_manifest_sha256", "calendar_hash", "traceability_identity",
                      "execution_environment", "artifact_tier", "amendment_id", "reason_map_identity")
 REQUIRED_RELEASE = {"earlier_dates_only": True, "strictly_before_decision_date": True,
                     "release_available_before_decision": True, "sealed_selection_membership": True,
                     "whole_value_ledger_load_forbidden": True, "chronological_processing": True}
-HISTORICAL_EXECUTION_ENABLED = False  # S3-B1 authorizes synthetic verification only
+HISTORICAL_EXECUTION_ENABLED = False  # the released-path census stays disabled
+STRUCTURAL_EXECUTION_ENABLED = True   # S3-B2: structural inspection of authorized non-value artifacts only
 _HEX40 = re.compile(r"^[0-9a-f]{40}$")
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
 _UTC = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
@@ -63,7 +67,18 @@ def validate_receipt(receipt: Mapping[str, Any], kind: str, expected: Mapping[st
     if receipt.get("status") != "AUTHORIZED":
         raise ReceiptError("receipt is not AUTHORIZED (drafts never authorize anything)")
     auth = receipt.get("authorization") or {}
-    if auth.get("authorized") is not True or not all(
+    written = kind == STRUCTURAL and auth.get("method") == WRITTEN_APPROVAL
+    if written:
+        # Written owner approval: no cryptographic signature exists, so it must be null (never invented) and the
+        # authorization-record hash must equal the one the trusted records give. The hash is an integrity check.
+        if auth.get("authorized") is not True or auth.get("signature") is not None or not all(
+                isinstance(auth.get(k), str) and auth[k].strip() for k in
+                ("owner_identity", "authorized_at_utc", "acknowledgement", "scope")):
+            raise ReceiptError("written approval needs owner identity, UTC time, scope and acknowledgement and a null signature")
+        missing = [n for n in TRUSTED_EXPECTED if n not in expected]
+        if missing:
+            raise ReceiptError(f"expected identities from the trusted records are missing: {missing}")
+    elif auth.get("authorized") is not True or not all(
             isinstance(auth.get(k), str) and auth[k].strip() for k in
             ("owner_identity", "authorized_at_utc", "signature", "acknowledgement")):
         raise ReceiptError("owner identity, time, signature and acknowledgement are all required")
@@ -92,8 +107,8 @@ def validate_receipt(receipt: Mapping[str, Any], kind: str, expected: Mapping[st
     tier = bindings["artifact_tier"]
     if tier not in ("SYNTHETIC", "HISTORICAL"):
         raise ReceiptError("artifact tier must be SYNTHETIC or HISTORICAL")
-    if tier == "HISTORICAL" and not HISTORICAL_EXECUTION_ENABLED:
-        raise ReceiptError("S3-B1 does not authorize real historical artifact execution")
+    if tier == "HISTORICAL" and not (HISTORICAL_EXECUTION_ENABLED or (kind == STRUCTURAL and STRUCTURAL_EXECUTION_ENABLED)):
+        raise ReceiptError("historical census execution is not enabled; only structural inspection may use real artifacts")
     grants = receipt.get("grants")
     if (type(grants) is not list or not grants or len(set(grants)) != len(grants) or
             not set(grants) <= ALLOWED_GRANTS[kind]):
