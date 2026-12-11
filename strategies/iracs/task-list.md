@@ -313,12 +313,12 @@ Historical risk values, predictions and scoring require IR010 authorization.
 | Objective | Develop causal PCS/CCS admission rules under the shared daily trading cap |
 | Dependencies | IR010 |
 | Priority | P0 |
-| Status | IR011-S0 ACCEPTED / CLOSED; IR011-S1 protocol preparation READY_FOR_PROTOCOL_REVIEW (protocol PROPOSED, not registered) |
+| Status | IR011-S0 ACCEPTED / CLOSED; IR011-S1 protocol revision 1 READY_FOR_PROTOCOL_REVIEW (protocol PROPOSED, not registered) |
 | Authorization | S1 protocol preparation only (documents). Final registration, S2-S6, any artifact or outcome access, implementation, scoring, bootstrap, matching, repricing and backtest NOT AUTHORIZED |
 | Expected deliverables | Absolute risk requirements; direction selection logic; opportunity admission rules; no-trade conditions; credit economics requirements; sequential decision rules |
 | Actual deliverables | [S0 design](research/IR011-S0-sequential-entry-decision-design/README.md) (closed); [S1 proposed protocol IRACS-SEQDECISION-0.1](research/IR011-S1-protocol-preparation/README.md) |
 | Review decision | None |
-| Blockers | Owner registration decisions F-01 to F-16; exact decimal underlying quantiles to be confirmed structurally (F-15); no confirmatory sample yet; Package C combined inference uncertified; PCS NSLR event support below floor |
+| Blockers | Owner registration decisions F-01 to F-17; REF-ALL (and REF per-cell) predictor guard sources unresolved; exact decimal underlying quantiles to be confirmed structurally (F-15); no confirmatory sample yet; Package C combined inference uncertified; PCS NSLR event support below floor |
 | Next action | Owner protocol review; separate approval needed to register the protocol and authorize S2 |
 
 ### IR012 — Complete Strategy Specification

@@ -5,14 +5,14 @@
 | Track | Data | Claims allowed | Label |
 |---|---|---|---|
 | Exploratory development | The existing 148 registered dates (outcomes already seen in IR010 and C-S4) | Hypothesis generation, variant ranking, descriptive and EXPLORATORY verdicts; feeds IR012-IR014 | EXPLORATORY - NOT CONFIRMED |
-| Prospective confirmation | Future sessions after policy freeze, untouched by any IR011 design choice | PASS/FAIL/INCONCLUSIVE on the four primary comparisons only | CONFIRMATORY |
+| Prospective confirmation | Future sessions after policy freeze, untouched by any IR011 design choice | PASS/FAIL/INCONCLUSIVE on the five primary comparisons only | CONFIRMATORY |
 
 Confirmation never blocks exploratory development; IR012-IR014 may proceed on exploratory evidence with the label EXPLORATORY - NOT CONFIRMED (D-S18) carried in every deliverable title block. Exploratory closure does not imply confirmatory success or production readiness. Package C limitations remain: uncertified combined inference, DELAY5 and configuration robustness NOT_ASSESSABLE, exploratory PCS/CCS differences.
 
 ## 2. Exploratory plan (S3-S4)
 
 1. S3 outcome-free census under a structural plus census receipt: policy support from causal input availability, gate admissibility rates, same-clock conflict frequency (C1 waits), evolution descriptor availability, exact-decimal `Q(p,h)` availability, preflight.
-2. One S3-informed amendment window (PRM-AMEND) for PRM-COV and the designated-primary variants only.
+2. After S3, a change to PRM-COV or to a primary-variant designation, if wanted, is a **formal protocol amendment** (PRM-AMEND): exact old and new values recorded, new `protocol_core_hash`, regenerated stream identities, separate owner approval before any scoring. It is not claimed to leave inferential decision rules unchanged.
 3. S4: score all 26 registered variants once on the 148 dates under the scoring receipt; report every variant including failures; primary family reported with EXPLORATORY labels; secondary and side/period analyses descriptive.
 4. No parameter is learned. If the owner wishes to try a new variant after S4, it is a new registered variant with an amendment and counts as exploratory only.
 
@@ -34,7 +34,7 @@ Confirmation never blocks exploratory development; IR012-IR014 may proceed on ex
 - No extension in the same registration. If floors fail at 120 sessions the verdict is INCONCLUSIVE `INSUFFICIENT_SUPPORT`; a further confirmation needs a new registration, a new freeze and fresh sessions.
 - If fewer than 120 sessions exist, no analysis is run and the status is `CONFIRMATION_PENDING`.
 
-**Statistics.** Same four primary comparisons, population = the registered 120-session calendar (full), block 5 with block-10 sensitivity, 10,000 draws, Bonferroni tail 1/80, same margins and floors. Stream identities use tier CONFIRMATORY and the confirmation calendar hash. Predictor guards (PRM-GUARD) use the sealed validation record; the confirmation-window P90 coverage is reported as a diagnostic only.
+**Statistics.** Same five primary comparisons, population = the registered 120-session calendar (full) with the mandatory common-support secondary analysis, block 5 with block-10 sensitivity, 10,000 draws (all preserved), PASS tail 1/100, FAIL tail 1/200, same margins and floors. Stream identities use tier CONFIRMATORY and the confirmation calendar hash. Predictor guards (PRM-GUARD) use the sealed validation record; the confirmation-window P90 coverage is reported as a diagnostic only.
 
 **Reporting.** The confirmation report states the freeze document, hashes, floors, verdicts and unknown-bound sensitivity, and that a PASS applies only to the frozen policies on those sessions.
 

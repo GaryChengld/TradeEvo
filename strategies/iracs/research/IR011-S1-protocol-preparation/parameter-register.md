@@ -1,6 +1,6 @@
 # IRACS-SEQDECISION-0.1 parameter register (PROPOSED)
 
-Every value is PROPOSED and needs owner approval. No value was derived from outcomes; no historical artifact was opened. Rationale is design reasoning only. Provenance classes follow D-S14: `OWNER_FIXED` (once approved), `INHERITED` (already registered in an accepted IRACS record), `GRID_REGISTERED` (finite registered grid, counted as variants), `PRIOR_SESSION_LEARNED` (none used).
+Every value is PROPOSED (revision 1) and needs owner approval. Margins and floors are exploratory design hypotheses, not economically optimal values. No value was derived from outcomes; no historical artifact was opened. Rationale is design reasoning only. Provenance classes follow D-S14: `OWNER_FIXED` (once approved), `INHERITED` (already registered in an accepted IRACS record), `GRID_REGISTERED` (finite registered grid, counted as variants), `PRIOR_SESSION_LEARNED` (none used).
 
 | ID | Parameter | Proposed value | Provenance | Rationale |
 |---|---|---|---|---|
@@ -16,22 +16,35 @@ Every value is PROPOSED and needs owner approval. No value was derived from outc
 | PRM-LB | P4 lookback | exactly 1 clock | OWNER_FIXED (on approval) | Smallest bounded lookback; no free feature search. |
 | PRM-TIE | Tie-break seed string | `IRACS-SEQDECISION-0.1\|TIEBREAK\|date\|clock` | OWNER_FIXED (on approval) | Reproducible, side-neutral in expectation, no circular hash dependency. |
 | PRM-BLK | Block length | 5 (primary), 10 (sensitivity) | OWNER direction | Owner-proposed; same as Package C precedent. |
-| PRM-DRAW | Bootstrap draws | 10,000 | OWNER direction | Owner-proposed. Gives order-statistic ranks 126 and 9,875 for a 1/80 tail. |
-| PRM-ALPHA | Primary family one-sided level | 0.05, m = 4 comparisons, per-comparison tail 1/80 | OWNER direction (small Bonferroni family) | Four primary comparisons (see comparison registry); 0.0125 per comparison. |
-| PRM-DS | Type I SafeEntryYield margin | +0.02 | OWNER_FIXED (on approval) | Two percentage points of dates (about 3 of 148 dates) is the smallest gain that is not a single-date difference; kept small because no outcome-based effect size may be used. |
-| PRM-NU | Type I UnsafeEntryYield non-inferiority bound | +0.01 | OWNER_FIXED (on approval) | The policy may add at most 1 percentage point of dates in unsafe entries; half the safe-gain margin so unsafe growth cannot offset the safe gain. |
-| PRM-DU | Type F required UnsafeEntryYield reduction | -0.02 | OWNER_FIXED (on approval) | A filter must remove at least 2 points of dates in unsafe entries (the same size as the Type I safe margin) so it cannot pass by trivial reduction. |
-| PRM-ES | Type F maximum SafeEntryYield loss | 0.03 | OWNER_FIXED (on approval) | Allows the filter to give up at most 1.5 times the unsafe reduction it must deliver in safe yield. Two separate constraints, not a weighted score. Sensitivity of this ratio is an owner decision. |
-| PRM-COV | Minimum TradeCoverage (full calendar) | 0.15 | OWNER_FIXED (on approval) | About 22 of 148 dates; avoids vacuous policies while allowing the strict gates. May be revisited only through the S3-informed amendment window (below) using outcome-free S3 results. |
-| PRM-DISC | Minimum discordant dates | 15 | OWNER_FIXED (on approval) | A paired difference is identified only by dates where the two policies' records differ; 15 matches the Package C false-event floor magnitude. |
+| PRM-DRAW | Bootstrap draws | 10,000, all draws preserved | OWNER direction | Owner-proposed. Ranks: 101 and 9,900 (tail 1/100), 51 and 9,950 (tail 1/200), 251 and 9,750 (two-sided 95%). No draw is excluded. |
+| PRM-ALPHA | Primary family level and size | 0.05 one-sided, m = 5; PASS tail 1/100; FAIL tail 1/200 | OWNER direction (small Bonferroni family) | Five primary comparisons. PASS is an intersection of two conditions (false-PASS <= 0.05 familywise); FAIL is a union of two conditions, each at 1/200 so ten FAIL tests total 0.05. A FAIL tail of 1/100 (familywise 0.10) is an owner alternative (F-03). |
+| PRM-DS | Type I SafeEntryYield margin | +0.02 | OWNER_FIXED (on approval) | Exploratory design hypothesis: two percentage points of dates (about 3 of 148) is the smallest gain that is not a single-date difference. Not economically optimal; no outcome-based effect size was used. |
+| PRM-NU | Type I UnsafeEntryYield non-inferiority bound | +0.01 | OWNER_FIXED (on approval) | Exploratory design hypothesis: the policy may add at most 1 percentage point of dates in unsafe entries, half the safe-gain margin. Not economically optimal. |
+| PRM-DU | Type F required UnsafeEntryYield reduction | -0.02 | OWNER_FIXED (on approval) | Exploratory design hypothesis: a filter-objective policy must reduce unsafe entries by at least 2 points of dates, the same size as the Type I safe margin. Not economically optimal. |
+| PRM-ES | Type F maximum SafeEntryYield loss | 0.03 | OWNER_FIXED (on approval) | Exploratory design hypothesis: safe yield may fall by at most 1.5 times the required unsafe reduction. Two separate constraints, not a weighted score; the ratio is an owner decision. Not economically optimal. |
+| PRM-COV | Minimum TradeCoverage (full calendar) | 0.15 | OWNER_FIXED (on approval) | About 22 of 148 dates; avoids vacuous policies while allowing the strict gates. A change after S3 is a formal protocol amendment (PRM-AMEND), using outcome-free S3 results only. |
+| PRM-DISC | Minimum decision-discordant dates | 15 | OWNER_FIXED (on approval) | Dates where the two policies' decision records differ. 15 matches the Package C false-event floor magnitude. A decision difference is not outcome information; the outcome-discordant floor is separate. |
+| PRM-ODISC | Minimum outcome-discordant dates | 10 | OWNER_FIXED (on approval) | Dates where outcome class vectors differ; a paired difference is identified only through them. Known at scoring only. |
 | PRM-SAFEN | Minimum SAFE entered dates per policy | 10 | OWNER_FIXED (on approval) | Prevents yields resting on a handful of dates. |
 | PRM-UNK | Maximum UNKNOWN share of entered dates | 0.10 | OWNER_FIXED (on approval) | Keeps the unknown bounds narrow enough for the adverse/favourable verdict to be informative. |
-| PRM-DEG | Maximum degenerate draw share | 0.01 | OWNER_FIXED (on approval) | A comparison with more degenerate draws is not estimable. |
+| PRM-DEG | Undefined-statistic tolerance | 0 draws; any undefined required statistic in any draw makes the dependent verdict INCONCLUSIVE `DEGENERATE`; all draws preserved | OWNER_FIXED (on approval) | Replaces the earlier 1% exclusion tolerance, which conflicted with fixed order-statistic ranks. Primary full-calendar yields are never undefined. |
 | PRM-SIDEN | Minimum entered dates per side (side-restricted secondary analyses) | 12 | OWNER_FIXED (on approval) | About half of PRM-COV's expected entries per side. |
-| PRM-GUARD | Predictor guard | Official sealed IR010-D02 six-clock P90 coverage disposition for the predictor and side must be ADEQUATE | INHERITED | Same guard as PC1/PC2; R0 is recorded ADEQUATE in the sealed Package C record. Guard status of other plug-ins is read from the sealed record in the preflight; not assumed here. |
+| PRM-GUARD | Predictor P90 guard | For each predictor and each of the eight side x horizon cells (PCS/CCS x H15/H30/H60/H120) status must be ADEQUATE (IR009 criterion) from the exact sources below; UNRESOLVED and NOT_RECORDED are not ADEQUATE | INHERITED | See the guard source table. R0's disposition is not transferred to REF or REF-ALL. |
 | PRM-NCONF | Confirmation sessions | 120 | OWNER_FIXED (on approval) | At least 24 blocks of 5; about 5.7 months of sessions. A power analysis needs outcome-derived variances and was not done; this value is a feasibility choice and may be revised only before policy freeze. |
 | PRM-MISS | Maximum share of confirmation sessions with unresolved missing data | 0.20 | OWNER_FIXED (on approval) | Above this the confirmation is INCONCLUSIVE `DATA_QUALITY`. |
-| PRM-AMEND | S3-informed amendment window | Allowed once, between S3 closure and the first outcome access, for PRM-COV and the primary-variant designation only | OWNER_FIXED (on approval) | Outcome-free S3 gives true admissibility rates; floors set blind could be vacuous or unreachable. Any amendment uses discipline control 6 and must state that inference is unchanged. |
+| PRM-AMEND | S3-informed change to a coverage floor (PRM-COV) or a primary-variant designation | Permitted only as a **formal protocol amendment** | OWNER_FIXED (on approval) | Changes the core documents, hence a new `protocol_core_hash`, new streams and a new registration record. It alters an inferential decision rule (a floor determines INCONCLUSIVE; a designation determines the primary family), so inference is NOT claimed unchanged. The amendment record states the exact old and new values and needs separate owner approval before any scoring. |
+
+## Predictor guard sources (PRM-GUARD)
+
+Source: the sealed IR010-D02 independent-reproduction result, machine-readable field `comparisons.C1.six_clock.calibration.<model>.90` (aggregate and the eight side x horizon cells), authenticated by the D02 report identity recorded in the C-S4 receipt. Population: the IR010 C1 six-clock PRIMARY B/1.00 validation population, not the 24-clock policy population (a recorded limitation: the guard speaks to calibration on that population only).
+
+| Predictor | Documented status | Handling |
+|---|---|---|
+| R0 | Aggregate P90 coverage 90.683% ADEQUATE (D02 report); all eight cells recorded PASS in the C-S4 evaluation | Guard met if the preflight re-reads the same cells. |
+| REF | Aggregate P90 coverage 90.611% ADEQUATE (D02 report). The eight side x horizon cells were not part of the C-S4 guard and were not reviewed | Aggregate ADEQUATE only; per-cell status is UNRESOLVED until the structural preflight reads the cells. Not assumed ADEQUATE. |
+| REF-ALL | No official IR010 calibration record was found in the documents reviewed (REF-ALL appears only in exploratory D02 comparisons) | NOT_RECORDED. Not ADEQUATE. Until a sealed source exists, comparisons involving REF-ALL are INCONCLUSIVE `GUARD`; this affects PCMP1 and SCMP5, and is an owner decision (F-05). |
+
+Unsupported or unresolved statuses are preserved in the report and are never replaced by another predictor's status.
 
 ## Registered grid budgets (D-S17)
 

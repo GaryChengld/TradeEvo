@@ -1,6 +1,6 @@
 # IR011-S1 - IRACS-SEQDECISION-0.1 protocol preparation
 
-**Status: READY_FOR_PROTOCOL_REVIEW. PROPOSED protocol only. Not registered, not frozen, not approved. S2 not authorized.**
+**Status: revision 1 READY_FOR_PROTOCOL_REVIEW (after CONDITIONAL ACCEPT of `15c9cb9e26a7f7348af49df4ce0648fd6c1fc88a`). PROPOSED protocol only. Not registered, not frozen, not approved. S2 not authorized.**
 
 Basis: IR011-S0 revision 1 ACCEPTED / CLOSED at `d037b3606e9cb6a5ca355b538039d303472ea121`; owner directions D-S1 to D-S18 applied. No historical artifact, outcome, scoring, bootstrap, matching, repricing, backtest or implementation was used or performed. Values rest on registered IRACS contracts and design reasoning only; no rationale cites new outcome evidence.
 
@@ -14,6 +14,7 @@ Basis: IR011-S0 revision 1 ACCEPTED / CLOSED at `d037b3606e9cb6a5ca355b538039d30
 6. [verification and traceability](verification-and-traceability.md) - synthetic requirements, traceability design, authorization classes, production preflight, deviation controls.
 7. [confirmation plan](confirmation-plan.md) - exploratory and prospective confirmation tracks.
 8. [owner decisions](owner-decisions.md) - items needing final approval.
+9. [revision record](revision-record.md) - each review finding and its resolution.
 
 ## Preserved limitations
 
