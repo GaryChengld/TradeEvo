@@ -313,13 +313,13 @@ Historical risk values, predictions and scoring require IR010 authorization.
 | Objective | Develop causal PCS/CCS admission rules under the shared daily trading cap |
 | Dependencies | IR010 |
 | Priority | P0 |
-| Status | IR011-S0 READY_FOR_REVIEW (design only) |
+| Status | IR011-S0 revision 1 READY_FOR_REVIEW (design only) |
 | Authorization | IR011-S0 research design only. S1-S6, outcome access, implementation, matching, repricing and backtest NOT AUTHORIZED |
 | Expected deliverables | Absolute risk requirements; direction selection logic; opportunity admission rules; no-trade conditions; credit economics requirements; sequential decision rules |
-| Actual deliverables | [IR011-S0 design](research/IR011-S0-sequential-entry-decision-design/README.md): specification, validation design, evidence register, owner decisions D-S1 to D-S16 |
+| Actual deliverables | [IR011-S0 design](research/IR011-S0-sequential-entry-decision-design/README.md): specification, validation design, evidence register, owner decisions D-S1 to D-S18 |
 | Review decision | None |
-| Blockers | Owner decisions D-S1 to D-S16; no agreed confirmatory sample (D-S1); Package C combined inference uncertified; PCS NSLR event support below floor |
-| Next action | Owner review of IR011-S0; decide D-S1 to D-S16 before any IR011-S1 authorization |
+| Blockers | Owner decisions D-S1 to D-S18; no agreed confirmatory sample (D-S1); Package C combined inference uncertified; PCS NSLR event support below floor |
+| Next action | Owner review of IR011-S0; decide D-S1 to D-S18 before any IR011-S1 authorization |
 
 ### IR012 — Complete Strategy Specification
 

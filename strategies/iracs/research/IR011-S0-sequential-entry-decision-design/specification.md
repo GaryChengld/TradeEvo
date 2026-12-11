@@ -1,131 +1,153 @@
-# IR011-S0 specification (PROPOSED)
+# IR011-S0 specification (PROPOSED, revision 1)
 
-All numeric values below that are not already frozen by accepted IRACS records are marked OPEN and listed in [owner-decisions.md](owner-decisions.md).
+Revision 1 incorporates the owner's CONDITIONAL ACCEPT review of `ae70a6349923b290c6f066c0b9d56e7f5761f873`; see [review response](review-response.md). All numeric values not already frozen by accepted IRACS records are OPEN and listed in [owner decisions](owner-decisions.md). Nothing here is a final protocol.
 
 ## 1. Fixed context inherited without change
 
-- Calendar: the 148-date authorized calendar; 24 scheduled clocks per session, 10:00 to 11:55 at 5-minute spacing (3,552 clocks). The registered decision window is not extended or shortened.
-- Candidates: PCS and CCS credit-spread candidates from the existing geometry (1.10 short-leg target, width 10; pricer unchanged), geometry state and reason retained per `(day, minute, side)`.
-- Risk predictions: ADR = mapped quantile divided by strike distance (ISD); NSLR = J/n with limits 0.40/0.50/0.80/1.00 at 15/30/60/120 minutes (IRACS-RLV-0.1). R0 PRIMARY B/1.00 is the leading research candidate, not an approved model. REF and REF-ALL are comparators. R1 and R2 are not redesigned.
-- Cross-side rule from Package C: ADR and NSLR are not compared across sides, because put skew in the pricer and absent call skew make strike distance differ by side for reasons unrelated to risk.
+- Calendar: the 148-date authorized calendar; 24 scheduled clocks per session, 10:00 to 11:55 at 5-minute spacing (3,552 clocks). The registered decision window and candidate geometry are not changed.
+- Candidates: PCS and CCS credit-spread candidates from the existing geometry (1.10 short-leg target, width 10; pricer unchanged), with geometry state and reason retained per `(day, minute, side)`.
+- Risk predictions: ADR = mapped quantile divided by strike distance (ISD). NSLR = J/n with limits 0.40/0.50/0.80/1.00 at 15/30/60/120 minutes (IRACS-RLV-0.1). R0 PRIMARY B/1.00 is the leading research candidate, not an approved model. REF and REF-ALL are predictor plug-ins and comparators. R1 and R2 are out of scope.
+- Package C cross-side rule: ADR, NSLR and normalized margins are not assumed comparable across sides, because put skew in the pricer and absent call skew make strike distance differ by side for reasons unrelated to risk.
 - One trade maximum per session. No forced trade. Entry only at a registered clock.
 
 ## 2. Research questions and how each is answered
 
 | # | Question | Design element |
 |---|---|---|
-| Q1 | Current risk state (ADR, NSLR) | Per-clock, per-side **risk state** record (section 3); descriptive census first (S3), no outcomes. |
-| Q2 | Sequential risk evolution across clocks | **Path features** computed only from prior and current clocks of the same session (changes, persistence, run-length of admissibility). Evolution is a state variable, not a chart pattern. |
-| Q3 | Enter now versus wait | **Stopping decision** at every clock with action set {ENTER_PCS, ENTER_CCS, WAIT}; WAIT is the only action at the last clock besides ENTER or NO_TRADE for the session. |
-| Q4 | Independent PCS and CCS evaluation | Each side has its own admissibility predicate, parameters and support accounting. No pooled side score. |
-| Q5 | Direction when both qualify | Direction rule family (section 6); any rule must avoid cross-side ADR/NSLR comparison. OPEN (D-S4). |
-| Q6 | Opportunity cost of waiting | Defined by registered descriptive quantities (section 7); credit economics are deferred to IR012. |
-| Q7 | Incremental value of NSLR beyond ADR | **Nested policy comparison**: ADR-only versus ADR+NSLR with all other components identical (validation design section 3). |
-| Q8 | Unsupported or missing predictions | **State taxonomy** and a-priori action table (section 5). |
+| Q1 | Current risk state (ADR, NSLR) | Per-clock, per-side risk state (section 3), described outcome-free first (S3). |
+| Q2 | Sequential risk evolution across clocks | Risk-evolution descriptors (section 3.2), a bounded evolution-aware family P4 (section 6), and persistence family P3. |
+| Q3 | Enter now versus wait | Per-clock action set {ENTER_PCS, ENTER_CCS, WAIT}; first-admissible P2 is the core immediate-entry policy; P3/P4 are bounded waiting rules. |
+| Q4 | Independent PCS and CCS evaluation | Side-specific admissibility, parameters and support accounting; no pooled side score. |
+| Q5 | Direction when both qualify | First-admissible plus a bounded same-clock conflict research question (section 6.2). |
+| Q6 | Opportunity cost of waiting | Registered quantities in section 7; credit economics deferred to IR012. |
+| Q7 | Incremental value of NSLR beyond ADR | Nested ADR-only versus ADR+NSLR comparison with fair registered comparison budgets (validation design section 3). |
+| Q8 | Unsupported or missing predictions | State taxonomy and a-priori action table (section 5). |
 
 ## 3. State model (causal)
 
-A decision at session date d and clock t may use only information with timestamp at or before t on date d, plus information from prior sessions that is released under the existing walk-forward rules (prior-session releases, expanding history). It must not use: outcomes of the current session after t, any later clock's prediction, any label, any realized MAE for the current session, or any statistic computed over the full calendar.
+A decision at date d and clock t may use only information timestamped at or before t on date d, plus prior-session information released under the existing walk-forward rules. It must not use outcomes, any later clock's prediction, realized MAE of the current session, or any statistic computed over the full calendar.
 
-Per `(d, t, side)` the state contains:
+### 3.1 Per `(d, t, side)` state
 
-- `geometry_state` and reason (VALID, UNPRICEABLE, early-close, missing-data and other existing states);
-- `support_state` of the prediction (supported, unsupported with reason);
-- `ADR` (and the mapped quantile and ISD behind it) for each registered model;
-- `NSLR`, `J`, `n` and the marginal passing counts for each registered model;
-- optional **evolution descriptors** from earlier clocks of the same session. Which descriptors exist is OPEN (D-S3); none is chosen here.
+- `geometry_state` and reason (existing states);
+- `support_state` of the prediction (supported, or unsupported with reason);
+- for each registered predictor: the **underlying adverse-move forecast** (the mapped quantile per horizon, before division by strike distance), the **candidate geometry** (ISD and geometry/credit flags), **ADR** (their ratio), **NSLR**, `J`, `n` and the marginal passing counts per horizon;
+- risk-evolution descriptors (3.2).
 
-Trade state: `NOT_ENTERED` or `ENTERED(side, clock)`. After entry the session is closed to further decisions.
+Trade state: `NOT_ENTERED` or `ENTERED(side, clock)`. After entry the session accepts no further decisions.
+
+### 3.2 Risk-evolution descriptors (bounded; none finalized)
+
+Evolution is described by changes between the current clock and earlier clocks of the same session, within a registered lookback measured in clocks (OPEN). Descriptors are kept separate by source so that a change in the underlying forecast is never confused with a change in geometry:
+
+| Source | Quantity tracked | Why it is separate |
+|---|---|---|
+| Underlying forecast | Mapped quantile per horizon (points or return units, before geometry). | Reflects the model's view of adverse underlying movement; independent of strikes. |
+| Candidate geometry | ISD (strike distance), geometry state and credit flags. | Changes with spot, VIX and the selector, not with the risk forecast. |
+| ADR | Ratio of the two above. | Combined effect. The change decomposes as change in log quantile minus change in log ISD, so each ADR move is attributed to forecast or geometry. Both components are always reported alongside ADR. |
+| NSLR | NSLR, J, n and the four marginal passing counts. | Probability-like state; limited dynamic range (L6) must be checked in S3. |
+
+Derived evolution concepts (definitions registered in S1, none chosen here):
+
+- **improvement / deterioration**: sign and size of recent change in each tracked quantity;
+- **persistence**: number of consecutive clocks a registered predicate has held;
+- **recovery**: predicate holds again after at least one lapse, with registered lapse length;
+- **multi-horizon consistency**: agreement of the four horizon-specific marginal states (the NSLR path counts) and of the horizon-specific forecast structure, for example whether the 15/30/60/120 minute forecasts move together or diverge;
+- **NSLR evolution**: change and persistence of NSLR and of its marginal counts.
+
+Bounds: a registered maximum number of descriptors per policy, a registered maximum lookback, descriptors computed only from the same session's earlier-or-current clocks and prior-session releases, no free-form feature search. Evolution gates and thresholds are not finalized; they are parameters with a provenance class (section 8).
 
 ## 4. Design principles as testable requirements
 
-| Principle | Testable requirement (applies to S2 verification) |
+| Principle | Testable requirement (S2) |
 |---|---|
-| Risk-first | Admissibility is defined from ADR/NSLR and geometry state only. No price-pattern classifier is a policy input. |
-| Causal, chronological | A policy is a function of the state history up to t. A truncation test (set all inputs after t to poison values) must leave the decision at t unchanged. |
-| Independent PCS/CCS | Side-specific predicate; swapping the other side's data must not change a side's admissibility. |
-| Max one trade | Property test: no policy emits two entries on any date. |
-| Registered window and geometry | Entry clocks outside the 24 registered clocks, or any geometry other than the registered one, are rejected. |
-| No forced trade | NO_TRADE is a valid session outcome with no fallback entry at the last clock. |
-| No retrospective best-entry | Policy code receives no outcome data. Outcome joins occur only in the evaluator, after policy decisions are sealed. |
-| No mandatory pattern classification | No component may require a chart-pattern label. |
-| No arbitrary scoring | No composite score with unregistered weights. Predicates are registered conjunctions/comparisons of named quantities, with each threshold's origin registered (section 8). |
+| Risk-first | Admissibility depends only on risk-state fields, geometry state and evolution descriptors. |
+| Causal, chronological | Truncation test: poisoning all inputs after t leaves the decision at t unchanged. Descriptors use only clocks at or before t. |
+| Independent PCS/CCS | Replacing the other side's data must not change a side's admissibility or its descriptors. |
+| Max one trade | Property test: at most one entry per date. |
+| Registered window and geometry | Entries outside the 24 clocks or off the registered geometry are rejected. |
+| No forced trade | NO_TRADE is valid; no fallback at the last clock. |
+| No retrospective best-entry | Policy code receives no outcome data; outcome joins occur only in the evaluator after decisions are sealed. |
+| No mandatory pattern classification | No component requires a chart-pattern label. |
+| No arbitrary scoring | No composite score or utility with unregistered weights; predicates are registered comparisons of named quantities. |
 
 ## 5. Unsupported and missing states (Q8)
 
-Taxonomy (each a distinct, reportable state; none is silently merged):
+Taxonomy (distinct, reportable, outcome-free):
 
-1. `NO_SUPPORT_POOL`: pool under the registered minimum (for example April-June, zero support under the 60-date pool).
-2. `NO_SUPPORT_NEIGHBOURS`: neighbours or comparable dates below the registered limits for that clock.
+1. `NO_SUPPORT_POOL`: pool under the registered minimum (for example April-June).
+2. `NO_SUPPORT_NEIGHBOURS`: neighbours or comparable dates below limits at that clock.
 3. `GEOMETRY_UNPRICEABLE`: geometry state not valid for that side.
-4. `DATA_MISSING_OR_CLOSED`: missing file, closed or early-close session state.
-5. `PREDICTION_UNKNOWN`: model produced no ADR or NSLR for a valid candidate.
+4. `DATA_MISSING_OR_CLOSED`: missing file, closed or early-close session.
+5. `PREDICTION_UNKNOWN`: no ADR or NSLR for a valid candidate.
+6. `EVOLUTION_UNAVAILABLE`: a descriptor needs earlier clocks that are unsupported or absent (early clocks, gaps).
 
-A-priori action table (PROPOSED default, D-S9): in any of states 1-5 the side is **not admissible at that clock**, the decision for that side is WAIT (not a fallback to another model), and the state is counted in the report. A fallback to REF or REF-ALL is a separate registered policy, never an implicit rescue. A date with no admissible clock ends NO_TRADE. The evaluation population for unsupported dates is defined in validation design section 5.
+Proposed default (D-S9): in any of these states the side is not admissible at that clock, the action is WAIT, and the state is counted. No fallback to another model is implicit; fallback is a separate registered variant. Whether an evolution descriptor with partial history is computed over the available clocks or marked unavailable is a registered rule (default: unavailable, not imputed). A date with no admissible clock ends NO_TRADE.
 
-## 6. Candidate decision-policy families (none finalized)
+## 6. Candidate decision-policy families
 
-Policies are specified by family. Each family has a registered parameter list; values are OPEN. The total number of registered variants is capped and fixed before any outcome access (validation design section 7).
+Policies are registered families with parameter lists; values are OPEN. The variant cap is fixed in S1.
 
-| Family | Idea | Role |
+| Family | Idea | Status |
 |---|---|---|
-| P0 Never trade | No entry. | Degenerate anchor. |
-| P1 Fixed-clock entry | Enter at a registered clock on every supported date, independent of risk state. | Naive comparator; defines the unconditional opportunity set. |
-| P2 First-admissible | At each clock, per side, admit if a registered risk predicate on ADR (and optionally NSLR) holds; enter at the first admissible clock. | Core immediate-entry family. |
-| P3 Confirmed-admissible | As P2, but admissibility must persist for k consecutive clocks (k OPEN). | Tests sequential risk evolution (Q2). |
-| P4 Wait-for-improvement | Enter at an admissible clock only if no better risk state is expected later, using prior-session-only estimates of within-session risk transitions; otherwise WAIT. | Opportunity-cost family (Q3, Q6). Requires S3 transition feasibility. |
-| P5 Deadline-relaxed | Predicate strictness changes by a registered schedule as the window closes. | Opportunity-cost family; highest overfitting risk. |
-| P6 Reference-model plug-ins | Any of P2-P5 evaluated with REF or REF-ALL in place of R0. | Model comparators within identical policy structure. |
+| P0 Never trade | No entry. | Anchor. |
+| P1 Fixed-clock entry | Enter at a registered clock on every date where the candidate is geometry-valid, regardless of risk. | Core comparator. |
+| P2 First-admissible | At each clock, per side, enter if the registered risk predicate holds; first admissible clock wins. | Core policy candidate. |
+| P3 Confirmed-admissible | Admissibility must persist for k clocks. | Core, tests persistence. |
+| P4 Risk-evolution-aware (bounded) | Admissibility depends on the state and a small registered set of evolution descriptors (3.2): for example enter on an admissible state only when risk is not deteriorating, or on recovery after a lapse, or when multi-horizon forecasts are consistent. | Core bounded extension. Rules are examples of the family, not chosen rules. |
+| P5 Wait-for-improvement | Wait when a better state is expected from prior-session transition estimates. | DEFERRED unless later evidence justifies the complexity. |
+| P6 Deadline-relaxed | Predicate strictness changes by schedule as the window closes. | DEFERRED. |
 
-Components that vary across families are registered separately so nested comparisons are possible:
+Predictors are a **plug-in axis**, not policy families: R0, REF and REF-ALL can each drive any of P1-P4 (P1 uses no predictor). R1 and R2 are out of scope. Risk basis is a second axis: ADR only, or ADR+NSLR. Evolution descriptors must be reported for the underlying forecast, ISD and ADR alongside any ADR-based evolution rule, so that P4 results can be attributed.
 
-- Predictor: R0, REF, REF-ALL (R1, R2 out of scope by default, D-S12).
-- Risk basis: ADR only, ADR+NSLR (Q7).
-- Direction rule when both sides qualify (see below).
-- Unsupported-state action (section 5).
+### 6.1 Independent admissibility and first-admissible
 
-**Direction rules when both sides are admissible at the same clock** (D-S4; exploratory PCS/CCS differences in sealed results are not a basis for a side preference):
+PCS and CCS keep independent admissibility predicates evaluated each clock. P2 is a core candidate: the earliest clock at which either side is admissible triggers entry on that side.
 
-- D1 Side-neutral deterministic tie rule that does not use cross-side risk comparison (for example a registered fixed order). Simple, but arbitrary; must be justified, not inferred from results.
-- D2 Within-side margin rule: choose the side with the larger margin to its own registered admissibility limit, with margins expressed in each side's own normalized units. Requires an argument that margins are comparable across sides without comparing ADR/NSLR levels; unresolved.
-- D3 No-trade-on-conflict: enter neither when both qualify at the same clock, and continue to wait.
-- D4 Earliest-first: the side that becomes admissible first wins; same-clock ties resolved by D1 or D3.
+### 6.2 Same-clock conflict (bounded research question)
 
-D1-D4 are alternatives to be restricted by the owner. None is recommended on outcome evidence.
+When both sides are admissible at the same clock, resolution is a bounded research question, not a design assumption. Option list for registration (D-S4):
+
+- **C1 No-trade-on-conflict**: neither side is entered at that clock and the policy keeps waiting. Side-neutral; discards some opportunities.
+- **C2 Registered pseudo-random tie-break**: a deterministic function of date and protocol identity chooses the side; side-neutral in expectation and reproducible; adds noise.
+- **C3 Fixed side priority**: deterministic but **not side-neutral**: it embeds a side preference. If used it is a labelled convention, never justified by the exposed Package C outcomes, and reported with the alternative.
+- **C4 Comparability-based rule** (for example comparing within-side admissibility margins): excluded by default. Cross-side ADR, NSLR and normalized margins are not assumed comparable; this option needs a registered argument for comparability, which does not currently exist.
+
+How often same-clock conflicts occur is an outcome-free S3 quantity. No side preference is introduced from observed PCS/CCS differences in Package C results, which remain exploratory.
 
 ## 7. Opportunity cost of waiting (Q6)
 
-Without credit or P&L (IR012/IR014), opportunity cost is expressed in registered, outcome-free or risk-based quantities:
+Without credit or P&L (IR012-IR014), opportunity cost is expressed by registered risk-based quantities:
 
-- distribution of entry clock among traded dates, and share of supported dates with no admissible clock;
-- trade rate relative to P1 on the same supported dates;
-- within-session risk-state transition frequencies (estimated from prior sessions only);
-- for evaluation (S4/S5 only): risk outcomes of entered trades versus the outcomes P1 would have had on the same dates.
+- distribution of entry clock among entered dates and share of dates with no admissible clock;
+- TradeCoverage relative to P1 on the same dates;
+- SafeEntryYield and UnsafeEntryYield relative to P1 (validation design section 1);
+- outcome-free within-session transition frequencies from prior sessions only (S3), informing whether deferred families P5/P6 are worth reconsidering.
 
-A retrospective best-entry benchmark is a non-executable diagnostic. By default (D-S10) it is excluded; if permitted it is labelled non-executable, computed only by the evaluator, never used for tuning, and never a comparator for any acceptance criterion.
+**Non-executable hindsight benchmark.** A separately labelled benchmark that selects, using realized outcomes, the best clock/side per date is permitted for missed-opportunity diagnosis only. It is computed only by the evaluator, never enters policy decisions, parameter or variant selection, or any primary acceptance criterion, and is reported in a separate section labelled NON-EXECUTABLE.
 
 ## 8. Threshold and parameter provenance
 
-Every numeric value is assigned one provenance class before registration:
+Every numeric value is assigned a provenance class before registration:
 
-- `OWNER_FIXED`: fixed by the owner by design reasoning, with a written rationale.
-- `PRIOR_SESSION_LEARNED`: produced by a registered procedure using only data released before the decision date (walk-forward), with the procedure frozen.
-- `GRID_REGISTERED`: one of a finite registered grid, evaluated as a counted variant under multiplicity control.
+- `OWNER_FIXED`: fixed by the owner with written rationale;
+- `PRIOR_SESSION_LEARNED`: produced by a frozen registered procedure using only data released before the decision date;
+- `GRID_REGISTERED`: a point on a finite registered grid, counted as a variant.
 
-Learning a threshold on the same dates that are then used for confirmatory inference is prohibited (see [evidence tiers](evidence-register.md#c-evidence-tiers)). No value is chosen in IR011-S0.
+Learning on dates later used for confirmatory inference is prohibited. No evolution gate or threshold is chosen in S0.
 
-## 9. Proposed research stages
+## 9. Proposed research stages (revised)
 
-All stages beyond S0 require separate owner authorization. Each stage ends in READY_FOR_REVIEW and a stop.
+All stages beyond S0 require separate owner authorization. Each ends READY_FOR_REVIEW and stops. The **exploratory development track** (S1-S4) and the **prospective confirmation track** (S5) are separate; failure to obtain a confirmatory sample does not block IR012-IR014 exploratory development, which must carry the label EXPLORATORY - NOT CONFIRMED. Exploratory closure never implies confirmatory success or production readiness.
 
 | Stage | Purpose | Data access | Outputs |
 |---|---|---|---|
-| IR011-S0 | This design. | None. | Design documents. |
-| IR011-S1 | Protocol registration: owner decisions D-S1 to D-S16 resolved; `IRACS-SEQDECISION-0.1` frozen with policy-variant list, estimand definitions, bootstrap identities, multiplicity, acceptance/rejection rules, conformance checklist and traceability matrix. | None. | Frozen protocol and amendment-control rules. |
-| IR011-S2 | Synthetic implementation and verification: policy engine, causal-truncation tests, one-trade invariant, independent re-implementation of the resampler checked against the frozen identity, state taxonomy tests. | Synthetic only. | Code, tests, parity evidence. |
-| IR011-S3 | Outcome-free state census: availability of predictions, ADR/NSLR states, admissibility rates under registered predicates, within-session transition feasibility for P4/P5. Used for support and feasibility, not for selecting outcome-optimal parameters. | Sealed forecasts and geometry artifacts only; no outcomes. Owner receipt required. | Sealed census, support decision. |
-| IR011-S4 | Exploratory development evaluation on already-exposed dates (labelled EXPLORATORY), nested walk-forward if any parameter is learned. | Outcomes; owner receipt. | Exploratory report. |
-| IR011-S5 | Confirmatory evaluation of frozen policies on dates not previously used for any IR011 design choice, if enough exist (D-S1). | Outcomes on confirmatory dates; owner receipt; single execution. | Sealed confirmatory report. |
-| IR011-S6 | Review and closure, with hand-off to IR012 (credit economics, minimum credit, complete specification). | None new. | Closure record. |
+| S0 | This design (revision 1). | None. | Design documents. |
+| S1 | Protocol registration: owner decisions resolved; protocol, variant registry, estimands, resampling method and stream identities, multiplicity, acceptance/rejection, conformance checklist and traceability design registered for the exploratory track, plus the prospective confirmation plan. Registration precedes any authorized outcome access. | None. | Registered protocol (no outcomes). |
+| S2 | Synthetic implementation and verification (causal truncation, one-trade, side independence, evolution descriptors, taxonomy, independent resampler parity). | Synthetic only. | Code, tests. |
+| S3 | Outcome-free census of actual policy support from causal input availability: predictions, ADR and NSLR states, evolution descriptor availability, admissibility rates, same-clock conflict frequency, transition feasibility. **Plus a real-artifact read-only production preflight** (identities, schemas, joins, calendars, runner path) that stops before outcome scoring and result publication. | Sealed forecast and geometry artifacts; outcome artifacts are not read. Owner receipt. | Sealed census, support decision, preflight evidence. |
+| S4 | Exploratory development evaluation on the already-exposed 148 dates (labelled EXPLORATORY), with a fresh real-artifact preflight for the outcome-reading path before scoring authorization. | Outcomes; owner receipt. | Exploratory report; input to IR012-IR014. |
+| S5 | Prospective confirmation of frozen policies on future untouched sessions accrued after policy freeze (preferred source). Calendar registered after freeze; single execution; preflight required. | Outcomes on confirmation sessions; owner receipt. | Sealed confirmation report. |
+| S6 | Review and closure; hand-off statement of what is exploratory and what is confirmed. | None new. | Closure record. |
 
-Proposed ordering rationale: S3 before S4 so that support and trade availability are known before outcomes are examined; S1 before everything so the resampling and inference choice cannot drift (the Package C failure mode).
+S3 precedes S4 so that support and trade availability are known before outcomes are examined. S1 precedes all so that resampling and inference cannot drift.

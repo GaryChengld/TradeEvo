@@ -1,8 +1,8 @@
 # IR011-S0 - Sequential entry decision research design
 
-**Status: READY_FOR_REVIEW (design only). Nothing is frozen. Every threshold, parameter, statistical choice and policy variant is PROPOSED or an OPEN owner decision.**
+**Status: revision 1 READY_FOR_REVIEW (design only), after the owner's CONDITIONAL ACCEPT of the first submission. Nothing is frozen. Every threshold, parameter, statistical choice and policy variant is PROPOSED or an OPEN owner decision. No S1 authorization.**
 
-Starting commit: `e5599efa9a893177365ccc7b17c49c71ff5bb01b` (Package C closed with protocol deviation).
+Starting commit: `e5599efa9a893177365ccc7b17c49c71ff5bb01b` (Package C closed with protocol deviation). First submission: `ae70a6349923b290c6f066c0b9d56e7f5761f873`.
 Draft protocol identifier: `IRACS-SEQDECISION-0.1` (DRAFT, not registered).
 
 ## What this is
@@ -20,7 +20,8 @@ A research plan for turning IRACS candidate-relative risk predictions (ADR and N
 1. [specification](specification.md) - research questions, design principles, estimands, state model, candidate policy families, stages.
 2. [validation design](validation-design.md) - statistical protocol proposal, bootstrap stream identities, multiplicity, missing-data handling, acceptance/rejection structure, deviation prevention.
 3. [evidence register](evidence-register.md) - inherited evidence, limitations, evidence requirements per stage, evidence tiers.
-4. [owner decisions](owner-decisions.md) - decisions D-S1 to D-S16 required before any later stage can be authorized.
+4. [owner decisions](owner-decisions.md) - decisions D-S1 to D-S18, with the review disposition and what remains open.
+5. [review response](review-response.md) - each review finding and its resolution.
 
 ## Inputs reviewed (documents only)
 
