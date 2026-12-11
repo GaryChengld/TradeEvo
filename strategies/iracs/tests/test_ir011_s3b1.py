@@ -650,14 +650,18 @@ class TestReceipts(Base):
             s3_runner.run_census(root=self.fix.root, manifest=self.fix.manifest, census_receipt=c2, structural_receipt=s2,
                                  registration=self.registration, expected=expected, binding=fx.SETTING)
 
-    def test_historical_tier_is_refused_in_s3_b1_even_when_well_formed(self):
+    def test_historical_tier_passes_only_through_the_dedicated_census_path(self):
+        import iracs.s3_receipts as rc
         structural, census, expected, _b = synthetic_receipts(self.fix, self.registration)
         census = copy.deepcopy(census)
         census["bindings"]["artifact_tier"] = "HISTORICAL"
         census["receipt_identity_sha256"] = receipt_identity(census)
-        with self.assertRaisesRegex(ReceiptError, "historical census execution is not enabled"):
-            validate_receipt(census, CENSUS, dict(expected, artifact_tier="HISTORICAL"),
-                             structural_identity=structural["receipt_identity_sha256"])
+        grants = validate_receipt(census, CENSUS, dict(expected, artifact_tier="HISTORICAL"),
+                                  structural_identity=structural["receipt_identity_sha256"])
+        self.assertIn("RELEASED_HISTORICAL_PATH_VALUES", grants)
+        self.assertFalse(rc.HISTORICAL_EXECUTION_ENABLED)  # the general historical flag stays off
+        with self.assertRaises(ReceiptError):  # scoring can never validate
+            validate_receipt(census, rc.SCORING, {})
 
     def test_runner_refuses_mismatched_identities(self):
         f = self.fresh_fix()

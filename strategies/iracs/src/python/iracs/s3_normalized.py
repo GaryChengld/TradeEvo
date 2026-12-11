@@ -172,7 +172,7 @@ def derive_record(*, ctx: DecisionContext, clock: str, side: str, predictor: str
         "forecastInputDigest": row["inputDigest"], "n": None, "J": None,
         "marginalPassingCounts": {}, "selectedPathIdentities": [],
         "quantileWitness": {}, "exactQ": {}, "quantileAvailability": "NOT_APPLICABLE",
-        "exactQDecisionUse": EXACT_Q_DECISION_USE, "sourcePathFiles": [],
+        "exactQDecisionUse": EXACT_Q_DECISION_USE, "sourcePathFiles": [], "sourceSelectedIdentities": [],
     }
     if not valid_estimate:
         record["record_sha256"] = record_identity(record)
@@ -180,6 +180,7 @@ def derive_record(*, ctx: DecisionContext, clock: str, side: str, predictor: str
     token = forecast_cap.issue_selection_token(ctx, model, binding["pool"], binding["profile"], binding["limit"],
                                                clock, side)  # F01: authority is the authenticated sealed record
     sealed = forecast_cap.sealed_selection(ctx, token)
+    record["sourceSelectedIdentities"] = forecast_cap.source_identities(ctx, token)  # original sealed triples, kept distinct
     if tuple(tuple(item) for item in row["selected"]) != sealed or \
             sha256(canonical(dict(row))).hexdigest() != token.forecast_row_sha256:
         raise IntegrityError("the supplied forecast record differs from the authenticated sealed record")

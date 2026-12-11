@@ -25,6 +25,8 @@ from pathlib import Path
 import secrets
 from typing import Any, Iterable, Mapping
 
+from .s3_adapters import (REAL_GATE_KEYS, REAL_REPRESENTATION, AdapterError, adapt_forecast, adapt_geometry,
+                          adapt_support, clock_minute, clock_text)
 from .s3_exact import HORIZONS, ExactError, PathValue, exact_decimal
 
 CAPABILITY_CLASSES = ("STRUCTURAL_METADATA", "STRUCTURAL_FIELDS", "FORECAST_SUPPORT", "GEOMETRY",
@@ -113,6 +115,11 @@ class Broker:
         if "values" in self._inventory and (type(self._value_contract) is not str or not self._value_contract):
             raise IntegrityError("the manifest must declare the value-row contract")
         self._value_cache: dict[tuple[str, str, str], PathValue] = {}
+        self._real = manifest.get("representation") == REAL_REPRESENTATION
+        self._hkeys = dict(REAL_GATE_KEYS) if self._real else dict(GATE_HORIZON_KEYS)
+        self._support_digest_cache: dict[str, dict[int, str]] = {}
+        self._source_identities: dict[tuple, list] = {}
+        self.excluded_forecast_rows = 0
         self.access_log: list[dict[str, Any]] = []
 
     # ------------------------------------------------------------------ capabilities
@@ -190,6 +197,24 @@ class Broker:
             return found[0][0]
         raise IntegrityError(f"no {kind} file in the manifest for {day}")
 
+    def _support_digest(self, ctx_day: str, day: str, minute: int) -> str:
+        """inputDigest of an EARLIER historical date and clock, from the authenticated support record."""
+        if day >= ctx_day:
+            raise IntegrityError("a selected path must be strictly earlier than the decision date")
+        table = self._support_digest_cache.get(day)
+        if table is None:
+            rows = _jsonl(self._read("support", self._file_for("support", day), "SUPPORT_DIGEST_LOOKUP", ctx_day))
+            table = {}
+            for row in rows:
+                if row.get("day") != day or row.get("minute") in table:
+                    raise IntegrityError("support record date mismatch or duplicate clock")
+                table[row["minute"]] = row["inputDigest"]
+            self._support_digest_cache[day] = table
+        digest = table.get(minute)
+        if digest is None:
+            raise IntegrityError("selected path has no authenticated support record")
+        return digest
+
     def _register_forecast(self, ctx: DecisionContext, rows: list[dict], file_sha256: str) -> None:
         """Remember the authenticated forecast records served for this context (F01)."""
         self._served = {k: v for k, v in self._served.items() if k[0] == ctx.serial}
@@ -202,6 +227,7 @@ class Broker:
                 raise IntegrityError("forecast record lacks its identity fields") from exc
             if key in self._served:
                 raise IntegrityError("duplicate forecast record identity within one decision date")
+            self._source_identities[key] = row.pop("_source_selected", None)
             self._served[key] = {"row_sha256": sha256(canonical(row)).hexdigest(), "selected": selected,
                                  "input_digest": digest, "file_sha256": file_sha256, "state": row.get("state")}
 
@@ -334,15 +360,34 @@ class ForecastCapability(_Capability):
         rel = self._b._file_for("forecast", ctx.day)
         data = self._b._read("forecast", rel, "FORECAST_DAY", ctx.day)
         rows = _jsonl(data)
+        if self._b._real:
+            binding = self._b._manifest["registered_binding"]
+            kept = [r for r in rows if r.get("model") in ("R0", "REF", "REF-ALL") and
+                    (r.get("pool"), r.get("profile"), r.get("limit")) == (binding["pool"], binding["profile"], binding["limit"])]
+            self._b.excluded_forecast_rows += len(rows) - len(kept)  # R1, R2 and other settings are never adapted or read further
+            rows = kept
+            adapted = []
+            for row in rows:
+                new, original = adapt_forecast(row, lambda d, m: self._b._support_digest(ctx.day, d, m))
+                new["_source_selected"] = original
+                adapted.append(new)
+            rows = adapted
         self._b._register_forecast(ctx, rows, sha256(data).hexdigest())
         return rows
+
+    def source_identities(self, ctx: DecisionContext, token: SelectionToken) -> list:
+        """Original sealed selected-path triples, kept distinct from the normalized clock and digest."""
+        self._b._check_context(ctx)
+        key = (ctx.serial, token.model, token.pool, token.profile, token.limit, token.minute, token.side)
+        return [list(i) for i in (self._b._source_identities.get(key) or [])]
 
     def read_support_day(self, ctx: DecisionContext, day: str) -> list[dict]:
         self._b._check_context(ctx)
         if day > ctx.day:
             raise AccessDenied("future support records are denied")
         rel = self._b._file_for("support", day)
-        return _jsonl(self._b._read("support", rel, "SUPPORT_DAY", ctx.day))
+        rows = _jsonl(self._b._read("support", rel, "SUPPORT_DAY", ctx.day))
+        return [adapt_support(r) for r in rows] if self._b._real else rows
 
     def issue_selection_token(self, ctx: DecisionContext, model: str, pool: str, profile: str, limit: str,
                               minute: str, side: str) -> SelectionToken:
@@ -362,7 +407,8 @@ class GeometryCapability(_Capability):
     def read_geometry_day(self, ctx: DecisionContext) -> list[dict]:
         self._b._check_context(ctx)
         rel = self._b._file_for("geometry", ctx.day)
-        return _jsonl(self._b._read("geometry", rel, "GEOMETRY_DAY", ctx.day))
+        rows = _jsonl(self._b._read("geometry", rel, "GEOMETRY_DAY", ctx.day))
+        return [adapt_geometry(r) for r in rows] if self._b._real else rows
 
 
 class GuardCapability(_Capability):
@@ -403,12 +449,12 @@ class PathValueCapability(_Capability):
         expected = sha256(canonical(["IRACS-RISK-VALUES-0.1", day, row["minute"], row["contract"], source])).hexdigest()
         if row["joint"] != expected:
             raise IntegrityError("value row joint identity differs from its registered derivation")
-        twins = [r for r in rows if r.get("day") == day and r.get("minute") == minute]
+        twins = [r for r in rows if r.get("day") == day and r.get("minute") == (clock_minute(minute) if self._b._real else minute)]
         if len(twins) != 2 or {r.get("side") for r in twins} != {"PCS", "CCS"} or any(
                 (r.get("anchor"), r.get("source"), r.get("joint")) != (row["anchor"], source, row["joint"]) for r in twins):
             raise IntegrityError("directional value rows of one path disagree on anchor, source or joint identity")
         previous = None
-        for key in GATE_HORIZON_KEYS.values():  # only the granted gate-horizon mae is inspected, never observedMae
+        for key in self._b._hkeys.values():  # only the granted gate-horizon mae is inspected, never observedMae
             cell = row["horizons"][key]
             if cell.get("state") == "COMPLETE":
                 magnitude = exact_decimal(cell["mae"], "mae")
@@ -429,7 +475,8 @@ class PathValueCapability(_Capability):
             return self._b._value_cache[key]
         rel = self._b._file_for("values", day)
         rows = _jsonl(self._b._read("values", rel, "RELEASED_HISTORICAL_VALUES", ctx.day))
-        found = [r for r in rows if r.get("day") == day and r.get("minute") == minute and r.get("side") == side]
+        raw_minute = clock_minute(minute) if self._b._real else minute
+        found = [r for r in rows if r.get("day") == day and r.get("minute") == raw_minute and r.get("side") == side]
         if len(found) != 1:
             raise IntegrityError("selected historical path is missing or duplicated in its released file")
         row = found[0]
@@ -437,11 +484,11 @@ class PathValueCapability(_Capability):
             raise IntegrityError("historical value row schema mismatch")
         self._check_provenance(rows, row, day, minute)
         horizons = row["horizons"]
-        if type(horizons) is not dict or set(horizons) != set(GATE_HORIZON_KEYS.values()) | {DIAGNOSTIC_HORIZON}:
+        if type(horizons) is not dict or set(horizons) != set(self._b._hkeys.values()) | {DIAGNOSTIC_HORIZON}:
             raise IntegrityError("value row does not carry the five-horizon source schema")
         mae = {}
         for h in HORIZONS:
-            cell = horizons[GATE_HORIZON_KEYS[h]]
+            cell = horizons[self._b._hkeys[h]]
             if type(cell) is not dict or set(cell) != CELL_FIELDS:
                 raise IntegrityError("value horizon cell schema mismatch")
             if cell["state"] != "COMPLETE":

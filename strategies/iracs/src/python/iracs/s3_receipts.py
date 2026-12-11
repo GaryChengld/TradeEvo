@@ -38,6 +38,7 @@ REQUIRED_RELEASE = {"earlier_dates_only": True, "strictly_before_decision_date":
                     "whole_value_ledger_load_forbidden": True, "chronological_processing": True}
 HISTORICAL_EXECUTION_ENABLED = False  # the released-path census stays disabled
 STRUCTURAL_EXECUTION_ENABLED = True   # S3-B2: structural inspection of authorized non-value artifacts only
+CENSUS_EXECUTION_ENABLED = True       # S3-C: the dedicated outcome-free census path only; scoring is never enabled
 _HEX40 = re.compile(r"^[0-9a-f]{40}$")
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
 _UTC = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
@@ -67,7 +68,7 @@ def validate_receipt(receipt: Mapping[str, Any], kind: str, expected: Mapping[st
     if receipt.get("status") != "AUTHORIZED":
         raise ReceiptError("receipt is not AUTHORIZED (drafts never authorize anything)")
     auth = receipt.get("authorization") or {}
-    written = kind == STRUCTURAL and auth.get("method") == WRITTEN_APPROVAL
+    written = kind in (STRUCTURAL, CENSUS) and auth.get("method") == WRITTEN_APPROVAL
     if written:
         # Written owner approval: no cryptographic signature exists, so it must be null (never invented) and the
         # authorization-record hash must equal the one the trusted records give. The hash is an integrity check.
@@ -107,8 +108,9 @@ def validate_receipt(receipt: Mapping[str, Any], kind: str, expected: Mapping[st
     tier = bindings["artifact_tier"]
     if tier not in ("SYNTHETIC", "HISTORICAL"):
         raise ReceiptError("artifact tier must be SYNTHETIC or HISTORICAL")
-    if tier == "HISTORICAL" and not (HISTORICAL_EXECUTION_ENABLED or (kind == STRUCTURAL and STRUCTURAL_EXECUTION_ENABLED)):
-        raise ReceiptError("historical census execution is not enabled; only structural inspection may use real artifacts")
+    if tier == "HISTORICAL" and not (HISTORICAL_EXECUTION_ENABLED or (kind == STRUCTURAL and STRUCTURAL_EXECUTION_ENABLED)
+                                     or (kind == CENSUS and CENSUS_EXECUTION_ENABLED)):
+        raise ReceiptError("historical execution is not enabled for this receipt class")
     grants = receipt.get("grants")
     if (type(grants) is not list or not grants or len(set(grants)) != len(grants) or
             not set(grants) <= ALLOWED_GRANTS[kind]):

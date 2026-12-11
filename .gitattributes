@@ -14,3 +14,5 @@ strategies/iracs/research/IR011-S1-protocol-preparation/amendment-001/registrati
 strategies/iracs/research/IR011-S1-protocol-preparation/amendment-001/core-manifest.json text eol=lf
 strategies/iracs/research/IR011-S3-historical-support-census/s3-b2-structural-inspection/*.md text eol=lf
 strategies/iracs/research/IR011-S3-historical-support-census/s3-b2-structural-inspection/*.json text eol=lf
+strategies/iracs/research/IR011-S3-historical-support-census/s3-c-historical-census/*.md text eol=lf
+strategies/iracs/research/IR011-S3-historical-support-census/s3-c-historical-census/*.json text eol=lf
