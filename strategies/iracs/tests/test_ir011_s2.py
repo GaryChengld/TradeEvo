@@ -181,6 +181,107 @@ class TestIR011S2(unittest.TestCase):
             truncated = evaluate_variant(variant_id, replace(original, states=poisoned))
             assert (truncated.action, truncated.clock, truncated.side) == (baseline.action, baseline.clock, baseline.side)
 
+    def test_repair_p4_future_quantile_truncation_and_clock_wait(self):
+        for variant_id in ("V21", "V23"):
+            day = ready_day(day_index=4)
+            baseline = evaluate_variant(variant_id, day)
+            self.assertEqual(baseline.action, "ENTER")
+            poisoned = dict(day.states)
+            for key, state in list(poisoned.items()):
+                if key[0] > baseline.clock:
+                    poisoned[key] = replace(state, quantiles_complete=False, quantiles_bp={})
+            truncated = evaluate_variant(variant_id, replace(day, states=poisoned))
+            self.assertEqual((truncated.action, truncated.clock, truncated.side),
+                             (baseline.action, baseline.clock, baseline.side))
+
+            current_missing = dict(day.states)
+            for key, state in list(current_missing.items()):
+                if key[0] == CLOCKS[1] and key[1] == "PCS" and key[2] == "R0":
+                    current_missing[key] = replace(state, quantiles_complete=False, quantiles_bp={})
+            waited = evaluate_variant(variant_id, replace(day, states=current_missing))
+            self.assertTrue(waited.clock is None or waited.clock > CLOCKS[1])
+            self.assertIn("EXACT_QUANTILE_UNAVAILABLE",
+                          {row.get("reason") for row in waited.trace} |
+                          {row.get("reason") for row in waited.evolution})
+
+        incapable = replace(ready_day(day_index=4),
+                            exact_quantile_capability={"R0":False,"REF":True,"RALL":True})
+        self.assertEqual(evaluate_variant("V21", incapable).action, "NOT_EVALUABLE")
+        self.assertEqual(evaluate_variant("V03", incapable).action, "ENTER")
+
+    def test_repair_structural_not_evaluable_propagates_to_comparison(self):
+        from iracs.seqdecision_evaluation import Comparison
+        dates=tuple(f"2026-04-{i+1:02d}" for i in range(5))
+        a=tuple(DateResult(d,"V21","NOT_EVALUABLE",None,None,"NOT_ENTERED",None,
+                           "EXACT_QUANTILE_UNAVAILABLE") for d in dates)
+        b=tuple(DateResult(d,"V03","NO_TRADE",None,None,"NOT_ENTERED",None) for d in dates)
+        result=evaluate_comparison(Comparison("REPAIR","V21","V03","F",True),
+            {"V21":a,"V03":b},dates,CORE,{"R0":{}},n_draws=10_000)
+        self.assertEqual(result["status"],"NOT_EVALUABLE")
+        self.assertEqual(result["verdict"],"NOT_EVALUABLE")
+        self.assertEqual(result["draw_count"],0)
+
+    def test_repair_point_estimates_use_registered_pair_roles(self):
+        from iracs.seqdecision_evaluation import _paired_draw_values, _point_delta
+        dates=tuple(f"2026-05-{i+1:02d}" for i in range(6))
+        labels_a=("UNKNOWN","UNKNOWN","SAFE","UNSAFE","SAFE","NOT_ENTERED")
+        labels_b=("UNKNOWN","SAFE","UNKNOWN","UNSAFE","NOT_ENTERED","SAFE")
+        def rows(variant, labels, side):
+            return tuple(DateResult(d,variant,"NO_TRADE" if label=="NOT_ENTERED" else "ENTER",
+                None if label=="NOT_ENTERED" else "10:00",None if label=="NOT_ENTERED" else side,
+                label,None if label=="NOT_ENTERED" else "20") for d,label in zip(dates,labels))
+        a,b=rows("V03",labels_a,"PCS"),rows("V01",labels_b,"CCS")
+        indexes=tuple(range(len(dates)))
+        mask=tuple(True for _ in dates)
+        paired=_paired_draw_values(a,b,indexes,mask)
+        for treatment in ("ADVERSE","FAVOURABLE"):
+            suffix=treatment.lower()
+            for metric in ("sey","uey"):
+                def independent_value(label, role):
+                    if label=="NOT_ENTERED": return 0
+                    if label=="SAFE": return int(metric=="sey")
+                    if label=="UNSAFE": return int(metric=="uey")
+                    safe=(treatment=="ADVERSE" and role=="B") or (treatment=="FAVOURABLE" and role=="A")
+                    return int((metric=="sey") == safe)
+                expected=Fraction(sum(independent_value(x,"A") for x in labels_a)-
+                                  sum(independent_value(x,"B") for x in labels_b),len(dates))
+                point=_point_delta(a,b,mask,metric,treatment)
+                self.assertEqual(point,expected)
+                self.assertEqual(paired[f"{metric}_{suffix}"],expected)
+
+    def test_repair_support_decomposition_is_outcome_free_and_p1_uses_fixed_clock(self):
+        from iracs.seqdecision_engine import _availability_decomposition, _support_mask
+        from iracs.seqdecision_evaluation import PRIMARY_COMPARISONS
+        from iracs.seqdecision_policy import DayInput
+        days=[]
+        for index in range(3):
+            base=ready_day(day_index=index)
+            states=dict(base.states)
+            if index==1:
+                for key,state in list(states.items()):
+                    if key[2]=="R0":
+                        states[key]=replace(state,causal_available=False)
+            if index==2:
+                for side in ("PCS","CCS"):
+                    for model in ("R0","REF","RALL"):
+                        key=("10:00",side,model)
+                        states[key]=replace(states[key],geometry_state="INVALID")
+            days.append(DayInput(base.day,base.calendar,states))
+        cmp=next(c for c in PRIMARY_COMPARISONS if c.id=="PCMP5")
+        self.assertEqual(_support_mask(cmp,tuple(days),"B"),(True,True,False))
+        rows_a=(DateResult(CALENDAR[0],"V03","ENTER","10:00","PCS","SAFE","20"),
+                DateResult(CALENDAR[1],"V03","NO_TRADE",None,None,"NOT_ENTERED",None),
+                DateResult(CALENDAR[2],"V03","ENTER","10:00","PCS","UNSAFE","20"))
+        rows_b=(DateResult(CALENDAR[0],"V01","ENTER","10:00","PCS","SAFE","20"),
+                DateResult(CALENDAR[1],"V01","ENTER","10:00","PCS","SAFE","20"),
+                DateResult(CALENDAR[2],"V01","NO_TRADE",None,None,"NOT_ENTERED",None))
+        out=_availability_decomposition(cmp,tuple(days),{"V03":rows_a,"V01":rows_b})
+        self.assertTrue(all(group["outcome_free_mask"] for group in out.values()))
+        self.assertEqual(out["A_UNSUPPORTED"]["count"],1)
+        self.assertEqual(out["A_UNSUPPORTED"]["share"],"1/3")
+        self.assertEqual(out["COMMON_SUPPORT"]["policy_metrics"]["V03"]["coverage"],"1/1")
+        self.assertEqual(out["COMMON_SUPPORT"]["policy_metrics"]["V03"]["sey"],"1/1")
+
 
     def test_sv02_one_entry_and_sv07_persistence_restart(self):
         random.seed(113)
@@ -284,7 +385,7 @@ class TestIR011S2(unittest.TestCase):
         prev = _state(day, paths=prev_paths, n=2)
         cur = _state(day, "10:05", paths=same_date_other_clock, n=2)
         desc = evolution_descriptor(cur, prev, "N")
-        assert desc["pathChangeClass"] == "DISJOINT" and desc["continuity"] == "0"
+        assert desc["pathChangeClass"] == "DISJOINT" and desc["continuity"] == "0/1"
         partial = replace(cur, selected_neighbors=(prev_paths[0], same_date_other_clock[1]))
         assert evolution_descriptor(partial, prev, "N")["pathChangeClass"] == "PARTIAL_OVERLAP"
         same = replace(cur, selected_neighbors=tuple(prev_paths))
@@ -452,6 +553,11 @@ class TestIR011S2(unittest.TestCase):
         first=seal_decisions(CALENDAR[:1],decisions,CORE,receipt["registration_hash"])
         second=seal_decisions(CALENDAR[:1],reversed(decisions),CORE,receipt["registration_hash"])
         assert first["payload_bytes"]==second["payload_bytes"]
+        decisions[0]=replace(decisions[0], evolution=({"horizons":{2:"b",10:"a"}},))
+        normalized=seal_decisions(CALENDAR[:1],decisions,CORE,receipt["registration_hash"])
+        published=json.loads(normalized["payload_bytes"])
+        assert normalized["payload_sha256"] == hashlib.sha256(canonical_json_bytes(published)).hexdigest()
+        assert published["records"][0]["evolution"][0]["horizons"] == {"10":"a","2":"b"}
 
 
     def test_sv20_structural_preflight_rejects_calendar_grid_mismatch(self):
@@ -500,6 +606,11 @@ class TestIR011S2(unittest.TestCase):
             assert len(result["primary_comparisons"])==5
             assert len(result["primary_block10_sensitivity"])==5
             assert len(result["secondary_comparisons"])==38
+            assert len(result["availability_decomposition"])==5
+            assert all(group["outcome_free_mask"]
+                       for value in result["availability_decomposition"].values()
+                       for group in value.values())
+            assert set(result["evolution_diagnostics"])=={"V21","V22","V23","V24","V25"}
             assert result["delay5"]==result["configuration_robustness"]=="NOT_ASSESSABLE"
             evidence_dir=Path(os.environ.get("IR011_S2_EVIDENCE_DIR", tmp))
             evidence_dir.mkdir(parents=True, exist_ok=True)
@@ -509,4 +620,28 @@ class TestIR011S2(unittest.TestCase):
             proc=subprocess.run([sys.executable,str(verifier),str(out)],capture_output=True,text=True,check=True)
             verified=json.loads(proc.stdout)
             assert verified["status"]=="PASS" and len(verified["result_sha256"])==64
+            assert verified["paired_point_estimates_independently_recomputed"]==48
             (evidence_dir/"independent-verification.json").write_bytes(canonical_json_bytes(verified))
+
+    def test_z_repair_verifier_rejects_seal_point_and_draw_corruption(self):
+        evidence_dir=Path(os.environ.get(
+            "IR011_S2_EVIDENCE_DIR",
+            ROOT/"strategies/iracs/research/IR011-S2-sequential-decision-engine/evidence"))
+        evidence=evidence_dir/"synthetic-result.json"
+        if not evidence.exists():
+            self.skipTest("full synthetic end-to-end result is generated earlier in the suite")
+        from strategies.iracs.tests.verify_ir011_synthetic_result import verify_object
+        base=json.loads(evidence.read_bytes())
+        self.assertEqual(verify_object(base)["status"],"PASS")
+        corrupt=json.loads(json.dumps(base))
+        corrupt["decision_records"][0]["action"]="CORRUPT"
+        with self.assertRaisesRegex(ValueError,"decision seal"):
+            verify_object(corrupt)
+        corrupt=json.loads(json.dumps(base))
+        corrupt["primary_comparisons"]["PCMP1"]["point_estimates"]["dSEY_adverse"]="9/9"
+        with self.assertRaisesRegex(ValueError,"paired point estimate"):
+            verify_object(corrupt)
+        corrupt=json.loads(json.dumps(base))
+        corrupt["secondary_comparisons"]["SCMP2"]["draw_count"]=9999
+        with self.assertRaisesRegex(ValueError,"draw count"):
+            verify_object(corrupt)

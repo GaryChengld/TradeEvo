@@ -90,6 +90,25 @@ def classify_outcome(entry_isd: Any, horizons: Mapping[int | str, Mapping[str, A
     return UNKNOWN
 
 
+def _canonical_decision_value(value: Any) -> Any:
+    """Normalize nested decision data before hashing and publication.
+
+    JSON object keys are strings. Explicit normalization prevents Python's
+    integer-key ordering from producing bytes that change when the records are
+    later serialized by the result writer.
+    """
+    if isinstance(value, Mapping):
+        return {str(key): _canonical_decision_value(item)
+                for key, item in value.items()}
+    if isinstance(value, (tuple, list)):
+        return [_canonical_decision_value(item) for item in value]
+    if isinstance(value, Fraction):
+        return f"{value.numerator}/{value.denominator}"
+    if isinstance(value, Decimal):
+        return str(value)
+    return value
+
+
 def decision_record_dict(decision: Any) -> dict[str, Any]:
     return {
         "day": decision.day,
@@ -100,8 +119,8 @@ def decision_record_dict(decision: Any) -> dict[str, Any]:
         "reason": decision.reason,
         "conflict_waits": decision.conflict_waits,
         "entry_isd": str(decision.entry_isd) if decision.entry_isd is not None else None,
-        "trace": list(decision.trace),
-        "evolution": list(decision.evolution),
+        "trace": _canonical_decision_value(decision.trace),
+        "evolution": _canonical_decision_value(decision.evolution),
     }
 
 
@@ -272,8 +291,8 @@ def _point_delta(rows_a: tuple[DateResult, ...], rows_b: tuple[DateResult, ...],
     indexes = [i for i, keep in enumerate(mask) if keep]
     if not indexes:
         return None
-    return sum((_rate_value(rows_a[i], metric, treatment) -
-                _rate_value(rows_b[i], metric, treatment) for i in indexes), Fraction()) / len(indexes)
+    return sum((_rate_value(rows_a[i], metric, treatment, "A") -
+                _rate_value(rows_b[i], metric, treatment, "B") for i in indexes), Fraction()) / len(indexes)
 
 
 def _guard_ok(comparison: Comparison, guards: Mapping[str, Mapping[str, str]],
@@ -380,6 +399,17 @@ def evaluate_comparison(comparison: Comparison, rows_by_variant: Mapping[str, tu
     stream_id, stream_payload = stream_identity(
         protocol_core_hash, "SYNTHETIC", comparison.id, population_id,
         calendar, block_length, n_draws)
+    not_evaluable = any(row.action == "NOT_EVALUABLE" for row in (*a, *b))
+    if not_evaluable:
+        base = {"comparison_id": comparison.id, "A": comparison.a, "B": comparison.b,
+                "type": comparison.kind, "population_id": population_id,
+                "status": "NOT_EVALUABLE", "reason": "STRUCTURAL_NOT_EVALUABLE",
+                "stream_id": stream_id, "stream_payload": stream_payload, "draw_count": 0}
+        if comparison.primary:
+            base.update({"label": "PRIMARY", "verdict": "NOT_EVALUABLE"})
+        else:
+            base.update({"label": "SECONDARY"})
+        return base
     indexes = draw_indices(len(calendar), block_length, stream_id, n_draws)
     sample_values = {key: [] for key in ("sey_adverse", "uey_adverse", "sey_favourable", "uey_favourable")}
     for draw in indexes:

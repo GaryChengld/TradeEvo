@@ -486,4 +486,8 @@ P0. Dependencies IR007 and IR008 CLOSED. [Specification](research/IR008-A-suppor
 | Task | Status | Scope |
 |---|---|---|
 | IR011-S1 protocol registration | ACCEPTED / REGISTERED at protocol-core hash `0f48fa7a496667fcf26f04c3e6a4328f3d8bb9d137ffea77e10f104f20818967` | Owner approved F-01 through F-17. Seven core documents, exact framing, registration record, and identity hierarchy frozen before S2. |
-| IR011-S2 engine | READY_FOR_REVIEW | One reusable configuration-driven engine; registered synthetic checks passed, independent resampler parity passed, traceability complete and synthetic end-to-end result separately verified. No real artifacts, historical outcomes, S3 census, S4 evaluation, or IR012. [S2 report](research/IR011-S2-sequential-decision-engine/README.md) |
+| IR011-S2 engine | READY_FOR_REVIEW | Repair-001 bounded corrections passed 29 S2 tests and relevant foundation regressions (16 run, 2 existing platform skips); independent resampler parity and separate-process verification passed. Traceability: 8/122 clauses verified, 114 unverified; 1/57 inference clauses independently mapped. Corrected synthetic result separately supersedes the prior result identity; original evidence preserved. No real artifacts, historical outcomes, S3 census, S4 evaluation, or IR012. [S2 report](research/IR011-S2-sequential-decision-engine/README.md) |
+
+## 2026-12-11 IR011-S2 repair-001 task update
+
+Status remains READY_FOR_REVIEW. Completed the authorized bounded implementation repair and synthetic verification. Corrected publication is at `research/IR011-S2-sequential-decision-engine/evidence/repair-001/`; the original S2 publication remains preserved. The traceability matrix explicitly records 8 verified mappings and 114 unverified clauses; no later stage is authorized or started.

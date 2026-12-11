@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from decimal import Decimal
+from fractions import Fraction
 from hashlib import sha256
 from typing import Mapping
 
@@ -128,12 +129,23 @@ def evolution_descriptor(current: ClockState, previous: ClockState | None,
         else:
             path_class = "DISJOINT"
         denom = min(current.n or 0, previous.n or 0)
-        continuity = Decimal(overlap) / Decimal(denom) if denom else None
+        continuity = Fraction(overlap, denom) if denom else None
         if current.n != previous.n:
             return {"status": EVOLUTION_UNAVAILABLE, "admissible": False,
                     "reason": EVOLUTION_UNAVAILABLE, "pathChangeClass": path_class,
-                    "continuity": str(continuity) if continuity is not None else None,
-                    "overlap": overlap}
+                    "continuity": (f"{continuity.numerator}/{continuity.denominator}"
+                                   if continuity is not None else None),
+                    "overlap": overlap,
+                    "pathIdentitiesCurrent": [
+                        {"historical_date": p.historical_date,
+                         "historical_clock": p.historical_clock,
+                         "inputDigest": p.input_digest}
+                        for p in sorted(current.selected_neighbors)],
+                    "pathIdentitiesPrevious": [
+                        {"historical_date": p.historical_date,
+                         "historical_clock": p.historical_clock,
+                         "inputDigest": p.input_digest}
+                        for p in sorted(previous.selected_neighbors)]}
 
     by_horizon = {}
     holds = []
@@ -144,9 +156,10 @@ def evolution_descriptor(current: ClockState, previous: ClockState | None,
             qp = previous.quantiles_bp[(level, horizon)]
             sq = _sign(qt - qp)
             sg = _sign(current.isdbp - previous.isdbp)
-            adr = qt * current.spot / (current.isd * Decimal(10000))
-            adr_prev = qp * previous.spot / (previous.isd * Decimal(10000))
-            sa = _sign(adr - adr_prev)
+            # Compare normalized ADR signs by cross multiplication; no rounded
+            # division enters the registered decision or attribution.
+            adr_cross = qt * current.spot * previous.isd - qp * previous.spot * current.isd
+            sa = _sign(adr_cross)
             if kind == "U":
                 holds.append(qt <= qp)
             else:
@@ -157,13 +170,26 @@ def evolution_descriptor(current: ClockState, previous: ClockState | None,
                 "attribution": evolution_attribution(sq, sg),
                 "Q_current": str(qt), "Q_previous": str(qp),
                 "ISDbp_current": str(current.isdbp), "ISDbp_previous": str(previous.isdbp),
+                "ADR_cross_product": str(adr_cross),
             }
     if kind == "N":
         holds.append(current.joint_pass_count >= previous.joint_pass_count)
     return {"status": "AVAILABLE", "admissible": all(holds), "reason": None,
             "kind": kind, "horizons": by_horizon if kind != "N" else {},
-            "pathChangeClass": path_class, "continuity": str(continuity) if continuity is not None else None,
-            "overlap": overlap}
+            "pathChangeClass": path_class,
+            "continuity": (f"{continuity.numerator}/{continuity.denominator}"
+                           if continuity is not None else None),
+            "overlap": overlap,
+            "pathIdentitiesCurrent": [
+                {"historical_date": p.historical_date,
+                 "historical_clock": p.historical_clock,
+                 "inputDigest": p.input_digest}
+                for p in sorted(current.selected_neighbors)] if kind == "N" else [],
+            "pathIdentitiesPrevious": [
+                {"historical_date": p.historical_date,
+                 "historical_clock": p.historical_clock,
+                 "inputDigest": p.input_digest}
+                for p in sorted(previous.selected_neighbors)] if kind == "N" else []}
 
 
 @dataclass(frozen=True)
@@ -171,6 +197,7 @@ class DayInput:
     day: str
     calendar: tuple[str, ...]
     states: Mapping[tuple[str, str, str], ClockState]
+    exact_quantile_capability: Mapping[str, bool] | None = None
 
     def state(self, clock: str, side: str, predictor: str) -> ClockState | None:
         return self.states.get((clock, side, predictor))
@@ -198,17 +225,6 @@ def conflict_tiebreak(day: str, clock: str) -> str:
     return "PCS" if sha256(payload).digest()[-1] & 1 == 0 else "CCS"
 
 
-def _variant_not_evaluable(variant: Variant, day_input: DayInput) -> bool:
-    if variant.family not in {"P4U", "P4A"}:
-        return False
-    for clock in CLOCKS:
-        for side in ("PCS", "CCS"):
-            state = day_input.state(clock, side, variant.predictor or "")
-            if state is not None and state.taxonomy_state is None and not state.quantiles_complete:
-                return True
-    return False
-
-
 def evaluate_variant(variant: Variant | str, day_input: DayInput,
                      forced_side: str | None = None) -> Decision:
     if forced_side not in {None, "PCS", "CCS"}:
@@ -222,7 +238,8 @@ def evaluate_variant(variant: Variant | str, day_input: DayInput,
         raise ValueError("day input must use its exact ordered registered calendar")
     if tuple(day_input.calendar) != tuple(sorted(set(day_input.calendar))):
         raise ValueError("calendar must contain unique ascending dates")
-    if _variant_not_evaluable(variant, day_input):
+    capability = day_input.exact_quantile_capability or {}
+    if variant.family in {"P4U", "P4A"} and capability.get(variant.predictor or "R0", True) is False:
         return Decision(day_input.day, variant.id, "NOT_EVALUABLE", None, None,
                         "EXACT_QUANTILE_UNAVAILABLE", 0, (), ())
     if variant.family == "P0":

@@ -50,9 +50,17 @@ def structural_preflight(day_inputs: Iterable[DayInput], config: Mapping[str, An
                 for model in ("R0", "REF", "RALL")}
     record_count = 0
     taxonomy_counts: dict[str, int] = {}
+    capability_by_predictor = None
     for day_input in data:
         if set(day_input.states) != expected:
             raise ValueError(f"synthetic state grid is incomplete for {day_input.day}")
+        capability = day_input.exact_quantile_capability or {"R0": True, "REF": True, "RALL": True}
+        if set(capability) != {"R0", "REF", "RALL"} or any(type(value) is not bool for value in capability.values()):
+            raise ValueError("exact-quantile artifact capability must declare each registered predictor")
+        if capability_by_predictor is None:
+            capability_by_predictor = dict(capability)
+        elif capability_by_predictor != capability:
+            raise ValueError("exact-quantile artifact capability changes within the synthetic bundle")
         for key, state in day_input.states.items():
             if (key != (state.clock, state.side, state.predictor) or state.day != day_input.day or
                     state.clock not in CLOCKS or state.side not in {"PCS", "CCS"}):
@@ -69,6 +77,7 @@ def structural_preflight(day_inputs: Iterable[DayInput], config: Mapping[str, An
         "state_records": record_count,
         "expected_state_records": len(calendar) * len(expected),
         "taxonomy_counts": dict(sorted(taxonomy_counts.items())),
+        "exact_quantile_capability": capability_by_predictor,
         "outcome_fields_opened": False,
         "scoring_started": False,
         "result_artifacts_created": False,
@@ -99,8 +108,12 @@ def _support_mask(comparison: Comparison, day_inputs: tuple[DayInput, ...], kind
     def supported(variant_id: str, day_input: DayInput) -> bool:
         variant = VARIANT_BY_ID[variant_id]
         if variant.predictor is None:
-            return any(s.geometry_valid for (clock, _side, _model), s in day_input.states.items()
-                       if clock in CLOCKS)
+            if variant.family != "P1":
+                return False
+            fixed_clock = str(variant.setting)
+            return any(state.geometry_valid
+                       for (clock, _side, _model), state in day_input.states.items()
+                       if clock == fixed_clock)
         return any(state.causal_available and state.geometry_valid
                    for (clock, _side, model), state in day_input.states.items()
                    if clock in CLOCKS and model == variant.predictor)
@@ -113,6 +126,38 @@ def _support_mask(comparison: Comparison, day_inputs: tuple[DayInput, ...], kind
     if kind == "COMMON":
         return tuple(a and b for a, b in zip(a_supported, b_supported))
     raise ValueError("unknown support population")
+
+
+def _availability_decomposition(comparison: Comparison, day_inputs: tuple[DayInput, ...],
+                                rows_by_variant: Mapping[str, tuple[DateResult, ...]]) -> dict[str, Any]:
+    support_a = _support_mask(comparison, day_inputs, "A")
+    support_b = _support_mask(comparison, day_inputs, "B")
+    common = tuple(a and b for a, b in zip(support_a, support_b))
+    groups = {
+        "A_UNSUPPORTED": tuple(not value for value in support_a),
+        "B_UNSUPPORTED": tuple(not value for value in support_b),
+        "COMMON_SUPPORT": common,
+    }
+    summary = {}
+    for group_name, mask in groups.items():
+        count = sum(mask)
+        per_policy = {}
+        for variant_id in (comparison.a, comparison.b):
+            rows = rows_by_variant[variant_id]
+            subset = tuple(row for row, keep in zip(rows, mask) if keep)
+            metrics = date_level_metrics(subset) if subset else None
+            per_policy[variant_id] = {
+                "coverage": _jsonable(metrics["coverage"]) if metrics else None,
+                "sey": _jsonable(metrics["sey"]) if metrics else None,
+                "uey": _jsonable(metrics["uey"]) if metrics else None,
+            }
+        summary[group_name] = {
+            "count": count,
+            "share": _exact_fraction(Fraction(count, len(day_inputs))),
+            "outcome_free_mask": True,
+            "policy_metrics": per_policy,
+        }
+    return summary
 
 
 def _hindsight_diagnostic(day_inputs: tuple[DayInput, ...], outcomes: Mapping,
@@ -142,6 +187,49 @@ def _hindsight_diagnostic(day_inputs: tuple[DayInput, ...], outcomes: Mapping,
     return {"label": "NON-EXECUTABLE", "used_for_policy_or_verdict": False,
             "description": "Synthetic hindsight diagnostic only; never a decision input.",
             "by_variant": dates}
+
+
+def _evolution_diagnostics(decision_records: list[dict]) -> dict[str, Any]:
+    diagnostics = {}
+    for variant in VARIANTS:
+        if variant.family not in {"P4U", "P4A", "P4N"}:
+            continue
+        records = [row for row in decision_records if row["variant_id"] == variant.id]
+        attribution: dict[str, dict[str, int]] = {}
+        sign_counts: dict[str, dict[str, int]] = {}
+        path_classes: dict[str, int] = {}
+        continuity = []
+        recoveries = []
+        for record in records:
+            for item in record["evolution"]:
+                if item.get("pathChangeClass"):
+                    key = item["pathChangeClass"]
+                    path_classes[key] = path_classes.get(key, 0) + 1
+                    if item.get("continuity") is not None:
+                        continuity.append({"date": record["day"], "clock": item["clock"],
+                                           "side": item["side"], "fraction": item["continuity"],
+                                           "overlap": item.get("overlap")})
+                for horizon, values in item.get("horizons", {}).items():
+                    bucket = attribution.setdefault(str(horizon), {})
+                    label = values["attribution"]
+                    bucket[label] = bucket.get(label, 0) + 1
+                    sign_key = f"sQ={values['sQ']},sG={values['sG']},sA={values['sA']}"
+                    signs = sign_counts.setdefault(str(horizon), {})
+                    signs[sign_key] = signs.get(sign_key, 0) + 1
+            for item in record["trace"]:
+                if item.get("recovery"):
+                    recoveries.append({"date": record["day"], "clock": item["clock"],
+                                       "side": item["side"]})
+        diagnostics[variant.id] = {
+            "family": variant.family,
+            "horizon_sign_attribution_counts": attribution,
+            "forecast_geometry_adr_sign_counts": sign_counts,
+            "nslr_path_change_class_counts": path_classes,
+            "nslr_continuity": continuity,
+            "recovery_events": recoveries,
+            "full_path_identities_in_decision_records": True,
+        }
+    return diagnostics
 
 
 def run_synthetic(
@@ -209,6 +297,7 @@ def run_synthetic(
             population_id="FULL", **eval_settings)
 
     # Side-restricted analyses are derived runs; they do not expand the 26 variants.
+    side_restricted_date_results = {}
     for variant_id in ("V03", "V06"):
         variant = VARIANT_BY_ID[variant_id]
         for side in ("PCS", "CCS"):
@@ -220,6 +309,11 @@ def run_synthetic(
                 expected_variant_ids=(variant_id, "V01"))
             derived_rows = join_outcomes(bundle, outcomes, registration["protocol_core_hash"],
                                          receipt["registration_hash"], outcome_limits)
+            side_restricted_date_results[f"{variant_id}:{side}"] = {
+                key: [{"date": row.day, "decision": row.decision_tuple,
+                       "outcome": row.outcome, "entry_isd": row.entry_isd,
+                       "reason": row.reason} for row in values]
+                for key, values in derived_rows.items()}
             comp = Comparison(f"SCMP11-{variant_id}-{side}", variant_id, "V01", "F", False)
             secondary[comp.id] = evaluate_comparison(
                 comp, derived_rows, calendar, registration["protocol_core_hash"],
@@ -274,6 +368,15 @@ def run_synthetic(
         "common_support": sum(_support_mask(comparison, data, "COMMON")),
         "full_calendar": len(calendar),
     } for comparison in PRIMARY_COMPARISONS}
+    support_flags = {comparison.id: {
+        "dates": list(calendar),
+        "supported_A": list(_support_mask(comparison, data, "A")),
+        "supported_B": list(_support_mask(comparison, data, "B")),
+        "common_support": list(_support_mask(comparison, data, "COMMON")),
+    } for comparison in PRIMARY_COMPARISONS}
+    availability_decomposition = {comparison.id:
+        _availability_decomposition(comparison, data, rows_by_variant)
+        for comparison in PRIMARY_COMPARISONS}
     date_results = {variant: [{
         "date": row.day, "decision": row.decision_tuple, "outcome": row.outcome,
         "entry_isd": row.entry_isd, "reason": row.reason,
@@ -288,11 +391,20 @@ def run_synthetic(
         "decision_seal_sha256": decision_bundle["payload_sha256"],
         "decision_record_count": len(decision_bundle["body"]["records"]),
         "decision_records": decision_records,
+        "structurally_not_evaluable": {
+            variant: [row["day"] for row in decision_records
+                      if row["variant_id"] == variant and row["action"] == "NOT_EVALUABLE"]
+            for variant in (v.id for v in variants)
+        },
         "date_results": date_results,
+        "side_restricted_date_results": side_restricted_date_results,
         "date_level_estimands": estimands,
         "entry_clock_distribution": clock_distribution,
         "taxonomy_reason_counts": taxonomy_counts,
+        "evolution_diagnostics": _evolution_diagnostics(decision_records),
         "support_population_counts": support_populations,
+        "support_population_flags": support_flags,
+        "availability_decomposition": availability_decomposition,
         "non_executable_hindsight_diagnostic": _hindsight_diagnostic(data, outcomes,
                                                                       outcome_limits, rows_by_variant),
         "primary_comparisons": _jsonable(primary),
