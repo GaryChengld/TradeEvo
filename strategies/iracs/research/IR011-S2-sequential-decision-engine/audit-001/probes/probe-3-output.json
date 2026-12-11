@@ -1,0 +1,224 @@
+﻿{
+ "P13_restricted_draw_differential": {
+  "draws_x_masks": 1200,
+  "mismatches": 0,
+  "undefined_draws_seen": 376
+ },
+ "P14_verdict_truth_table": {
+  "cases": 1250,
+  "expected_verdict_mix": {
+   "ERROR": 240,
+   "FAIL": 560,
+   "INCONCLUSIVE": 315,
+   "PASS": 135
+  },
+  "mismatches": 0
+ },
+ "P14b_independent_bootstrap_recompute": [
+  {
+   "case": "AUD-0I",
+   "impl_reason": "PRECISION",
+   "impl_verdict": "INCONCLUSIVE",
+   "intervals_equal": true,
+   "ref_reason": null,
+   "ref_verdict": "INCONCLUSIVE"
+  },
+  {
+   "case": "AUD-0F",
+   "impl_reason": "PRECISION",
+   "impl_verdict": "INCONCLUSIVE",
+   "intervals_equal": true,
+   "ref_reason": null,
+   "ref_verdict": "INCONCLUSIVE"
+  },
+  {
+   "case": "AUD-1I",
+   "impl_reason": "INSUFFICIENT_SUPPORT",
+   "impl_verdict": "INCONCLUSIVE",
+   "intervals_equal": true,
+   "ref_reason": "INSUFFICIENT_SUPPORT",
+   "ref_verdict": "INCONCLUSIVE"
+  },
+  {
+   "case": "AUD-1F",
+   "impl_reason": "INSUFFICIENT_SUPPORT",
+   "impl_verdict": "INCONCLUSIVE",
+   "intervals_equal": true,
+   "ref_reason": "INSUFFICIENT_SUPPORT",
+   "ref_verdict": "INCONCLUSIVE"
+  },
+  {
+   "case": "AUD-2I",
+   "impl_reason": null,
+   "impl_verdict": "FAIL",
+   "intervals_equal": true,
+   "ref_reason": null,
+   "ref_verdict": "FAIL"
+  },
+  {
+   "case": "AUD-2F",
+   "impl_reason": null,
+   "impl_verdict": "FAIL",
+   "intervals_equal": true,
+   "ref_reason": null,
+   "ref_verdict": "FAIL"
+  },
+  {
+   "case": "AUD-3I",
+   "impl_reason": "PRECISION",
+   "impl_verdict": "INCONCLUSIVE",
+   "intervals_equal": true,
+   "ref_reason": null,
+   "ref_verdict": "INCONCLUSIVE"
+  },
+  {
+   "case": "AUD-3F",
+   "impl_reason": "PRECISION",
+   "impl_verdict": "INCONCLUSIVE",
+   "intervals_equal": true,
+   "ref_reason": null,
+   "ref_verdict": "INCONCLUSIVE"
+  },
+  {
+   "case": "AUD-4I",
+   "impl_reason": "PRECISION",
+   "impl_verdict": "INCONCLUSIVE",
+   "intervals_equal": true,
+   "ref_reason": null,
+   "ref_verdict": "INCONCLUSIVE"
+  },
+  {
+   "case": "AUD-4F",
+   "impl_reason": "PRECISION",
+   "impl_verdict": "INCONCLUSIVE",
+   "intervals_equal": true,
+   "ref_reason": null,
+   "ref_verdict": "INCONCLUSIVE"
+  },
+  {
+   "case": "AUD-5I",
+   "impl_reason": null,
+   "impl_verdict": "FAIL",
+   "intervals_equal": true,
+   "ref_reason": null,
+   "ref_verdict": "FAIL"
+  },
+  {
+   "case": "AUD-5F",
+   "impl_reason": null,
+   "impl_verdict": "FAIL",
+   "intervals_equal": true,
+   "ref_reason": null,
+   "ref_verdict": "FAIL"
+  }
+ ],
+ "P15_floor_differential": {
+  "cases": 1500,
+  "mismatches": 0,
+  "reason_mix": {
+   "GUARD": 487,
+   "INSUFFICIENT_SUPPORT": 890,
+   "UNKNOWN_OUTCOME_SENSITIVITY": 629
+  }
+ },
+ "P16_gate6_counterexamples_AD1_implies_NS1": [
+  {
+   "AD1_attainable": true,
+   "AD1_implies_NS1": true,
+   "NS1_threshold": 8,
+   "min_feasible_J": 8,
+   "n": 9
+  },
+  {
+   "AD1_attainable": true,
+   "AD1_implies_NS1": true,
+   "NS1_threshold": 8,
+   "min_feasible_J": 9,
+   "n": 10
+  },
+  {
+   "AD1_attainable": true,
+   "AD1_implies_NS1": true,
+   "NS1_threshold": 9,
+   "min_feasible_J": 10,
+   "n": 11
+  },
+  {
+   "AD1_attainable": true,
+   "AD1_implies_NS1": true,
+   "NS1_threshold": 10,
+   "min_feasible_J": 11,
+   "n": 12
+  },
+  {
+   "AD1_attainable": true,
+   "AD1_implies_NS1": true,
+   "NS1_threshold": 11,
+   "min_feasible_J": 12,
+   "n": 13
+  },
+  {
+   "AD1_attainable": true,
+   "AD1_implies_NS1": true,
+   "NS1_threshold": 12,
+   "min_feasible_J": 12,
+   "n": 14
+  },
+  {
+   "AD1_attainable": true,
+   "AD1_implies_NS1": true,
+   "NS1_threshold": 12,
+   "min_feasible_J": 13,
+   "n": 15
+  },
+  {
+   "AD1_attainable": true,
+   "AD1_implies_NS1": true,
+   "NS1_threshold": 13,
+   "min_feasible_J": 14,
+   "n": 16
+  },
+  {
+   "AD1_attainable": true,
+   "AD1_implies_NS1": true,
+   "NS1_threshold": 14,
+   "min_feasible_J": 15,
+   "n": 17
+  },
+  {
+   "AD1_attainable": true,
+   "AD1_implies_NS1": true,
+   "NS1_threshold": 15,
+   "min_feasible_J": 16,
+   "n": 18
+  }
+ ],
+ "P17_capability_true_but_no_quantiles": {
+  "V21_action": "NO_TRADE",
+  "V21_reason": "NO_ADMISSIBLE_ENTRY",
+  "preflight": "PASS"
+ },
+ "P18_scope_exclusion_scan": {
+  "seqdecision_config.py": [
+   "target"
+  ]
+ },
+ "P19_core_docs_diff_since_registration": "NO_DIFFERENCE",
+ "P19_registration_precedes_implementation": true,
+ "P20_error_paths": {
+  "N_less_than_block": "ValueError",
+  "block_length_7": "ValueError",
+  "calendar_unsorted": "ValueError",
+  "draw_count_9999": "ValueError",
+  "short_draw_vector": "ValueError",
+  "uppercase_stream_id": "ValueError"
+ },
+ "P22_inconclusive_reason": {
+  "implementation": {
+   "reason": "PRECISION",
+   "verdict": "INCONCLUSIVE"
+  },
+  "registered_PASS_conditions_hold_under_favourable_at_1_100": true,
+  "registered_reason": "UNKNOWN_OUTCOME_SENSITIVITY"
+ }
+}

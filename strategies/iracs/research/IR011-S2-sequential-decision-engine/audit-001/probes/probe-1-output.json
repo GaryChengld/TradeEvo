@@ -1,0 +1,158 @@
+﻿{
+ "P01_core_hash_independent": "0f48fa7a496667fcf26f04c3e6a4328f3d8bb9d137ffea77e10f104f20818967",
+ "P01_matches_registered": true,
+ "P02_tiebreak_vectors": {
+  "checked": 672,
+  "mismatches": 0
+ },
+ "P03_gate_differential": {
+  "checked": 491376,
+  "mismatches": 0
+ },
+ "P04_policy_differential": {
+  "decisions": 10400,
+  "entered": 8308,
+  "entered_by_family": {
+   "P1": 797,
+   "P2": 5483,
+   "P3": 835,
+   "P4A": 423,
+   "P4N": 283,
+   "P4U": 487
+  },
+  "mismatches": 0
+ },
+ "P05_adr_exactness": {
+  "A_descriptor_admissible": true,
+  "U_descriptor_admissible": false,
+  "cross_product_reported": "0E-22",
+  "exact_ADR_t_gt_ADR_tprev": true,
+  "sA_reported_h15": 0
+ },
+ "P06_geometry_sign": {
+  "exact_sG": 1,
+  "reported_attribution_h15": "NONE",
+  "reported_sG_h15": 0
+ },
+ "P07_not_evaluable_standalone": {
+  "coverage": "0",
+  "metrics_identical_to_NO_TRADE": true,
+  "sey": "0",
+  "uey": "0"
+ },
+ "P08_guard_config": {
+  "guard_ok_with_UNRESOLVED_when_required_UNRESOLVED": true,
+  "weakened_config_accepted": true
+ },
+ "P09_verifier": {
+  "baseline": "PASS",
+  "comparison_identity_relabel": "PASS",
+  "date_results_vs_sealed_decisions": "PASS",
+  "months_in_synthetic_calendar": [
+   "01"
+  ],
+  "not_evaluable_comparisons_in_run": 0,
+  "registered_PCMP_pairs": {
+   "PCMP1": [
+    "V03",
+    "V11"
+   ],
+   "PCMP2": [
+    "V06",
+    "V03"
+   ],
+   "PCMP3": [
+    "V17",
+    "V03"
+   ],
+   "PCMP4": [
+    "V21",
+    "V03"
+   ],
+   "PCMP5": [
+    "V03",
+    "V01"
+   ]
+  },
+  "structurally_not_evaluable_nonempty": {},
+  "verdict_interval_stream_tamper": "PASS"
+ },
+ "P10_month_mask": {
+  "equal": false,
+  "production_month_point_estimates": {
+   "dSEY_adverse": "-1/4",
+   "dSEY_favourable": "1/4",
+   "dUEY_adverse": "1/4",
+   "dUEY_favourable": "-1/4"
+  },
+  "verifier_branch_point_estimates_all_true_mask": {
+   "dSEY_adverse": "-5/23",
+   "dSEY_favourable": "7/23",
+   "dUEY_adverse": "6/23",
+   "dUEY_favourable": "-6/23"
+  }
+ },
+ "P11_ranks": {
+  "1/100": [
+   101,
+   9900
+  ],
+  "1/200": [
+   51,
+   9950
+  ],
+  "1/40": [
+   251,
+   9750
+  ]
+ },
+ "P11_resampler_parity_extra_sizes": [
+  {
+   "b": 5,
+   "draws": 10000,
+   "equal": true,
+   "n": 148
+  },
+  {
+   "b": 10,
+   "draws": 10000,
+   "equal": true,
+   "n": 148
+  },
+  {
+   "b": 5,
+   "draws": 10000,
+   "equal": true,
+   "n": 13
+  },
+  {
+   "b": 5,
+   "draws": 10000,
+   "equal": true,
+   "n": 5
+  },
+  {
+   "b": 10,
+   "draws": 10000,
+   "equal": true,
+   "n": 10
+  }
+ ],
+ "P11_stream_id": {
+  "calendar_hash_independent": true,
+  "impl": "75256e58c178a4d335ee98e70dff0ec2edf3f9fc61721995341c2fe85cd1a59c",
+  "impl_hashes_trailing_LF": true,
+  "literal_no_LF": "721a6b14e87c84e602d645257d88561bce8419c9832e487c67acbd5ff3413b34"
+ },
+ "P11_uniformity_M5_counts": {
+  "1": 9825,
+  "2": 9932,
+  "3": 10119,
+  "4": 9992,
+  "5": 10132
+ },
+ "P12_outcome_differential": {
+  "checked": 20000,
+  "mismatches": 0
+ }
+}

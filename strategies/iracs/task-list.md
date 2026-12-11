@@ -38,7 +38,7 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | PKC-C-S1 | Package C Synthetic Implementation | 3 | P0 | ACCEPTED / CLOSED | Owner accepted after the Bonferroni correction and geometry protocol parity follow-up |
 | PKC-C-S2 | Package C Geometry Census | 3 | P0 | ACCEPTED / CLOSED | Single authorized run completed; seal-only finalization and independent verification passed. Both 7,104-row contracts preserved; original inventory retained. [Finalization](research/PKC-C-S1-C-S2-readiness/seal-finalization.md) |
 | PKC-C-S3 | Combined-estimand resampling dependence | 3 | P1 | PARTIAL — SYNTHETIC INTEGRATION VERIFIED | Cross-side shared date-block bootstrap, path provenance, G0-G5 reconciliation and synthetic result/seal implemented. Full evaluator assembly and C-S4 preparation remain outstanding. [Report](research/PKC-C-S3-evaluator-integration/report.md) |
-| IR011 | Sequential Entry Decision Design | 4 | P0 | S0 CLOSED; S1 REGISTERED; S2 READY_FOR_REVIEW | Owner-approved S2 synthetic implementation and verification complete; S3 not started |
+| IR011 | Sequential Entry Decision Design | 4 | P0 | S0 CLOSED; S1 REGISTERED; S2 READY_FOR_REVIEW | Owner-approved S2 synthetic implementation and verification complete; independent audit-001 AUDIT_READY_FOR_REVIEW recommends repair before closure; S3 not started |
 | IR012 | Complete Strategy Specification | 4 | P0 | PLANNED | Not authorized |
 | IR013 | Strategy Implementation | 5 | Not set | PLANNED | **Not authorized**; needs explicit approval |
 | IR014 | First Exploratory Backtest | 5 | Not set | PLANNED | **Not authorized**; needs explicit approval |
@@ -487,7 +487,12 @@ P0. Dependencies IR007 and IR008 CLOSED. [Specification](research/IR008-A-suppor
 |---|---|---|
 | IR011-S1 protocol registration | ACCEPTED / REGISTERED at protocol-core hash `0f48fa7a496667fcf26f04c3e6a4328f3d8bb9d137ffea77e10f104f20818967` | Owner approved F-01 through F-17. Seven core documents, exact framing, registration record, and identity hierarchy frozen before S2. |
 | IR011-S2 engine | READY_FOR_REVIEW | Repair-001 bounded corrections passed 29 S2 tests and relevant foundation regressions (16 run, 2 existing platform skips); independent resampler parity and separate-process verification passed. Traceability: 8/122 clauses verified, 114 unverified; 1/57 inference clauses independently mapped. Corrected synthetic result separately supersedes the prior result identity; original evidence preserved. No real artifacts, historical outcomes, S3 census, S4 evaluation, or IR012. [S2 report](research/IR011-S2-sequential-decision-engine/README.md) |
+| IR011-S2 audit-001 | AUDIT_READY_FOR_REVIEW | Independent clause-level conformance audit at commit `3271de8b8e585b9092b0ff95fde287a9307a5585`: 181 units, 126 CONFORMANT, 7 NONCONFORMANT, 35 PARTIALLY_VERIFIED, 1 UNVERIFIED, 12 DEFERRED; 2 high and 5 medium findings. Recommended disposition REPAIR_REQUIRED_BEFORE_CLOSURE. No repair, amendment, historical access or S3. [Audit](research/IR011-S2-sequential-decision-engine/audit-001/README.md) |
 
 ## 2026-12-11 IR011-S2 repair-001 task update
 
 Status remains READY_FOR_REVIEW. Completed the authorized bounded implementation repair and synthetic verification. Corrected publication is at `research/IR011-S2-sequential-decision-engine/evidence/repair-001/`; the original S2 publication remains preserved. The traceability matrix explicitly records 8 verified mappings and 114 unverified clauses; no later stage is authorized or started.
+
+## 2026-12-11 IR011-S2 audit-001 task update
+
+Status: AUDIT_READY_FOR_REVIEW. S2 remains READY_FOR_REVIEW and is not closed. The audit recommends a bounded Repair 002 (independent verifier reach, traceability matrix accuracy, structural NOT_EVALUABLE reporting, exact descriptor arithmetic, P4 diagnostics, guard configuration validation, stream-identity recomputation) followed by a re-audit of the changed clauses. No repair, protocol amendment or later stage was started. [Audit report](research/IR011-S2-sequential-decision-engine/audit-001/README.md)

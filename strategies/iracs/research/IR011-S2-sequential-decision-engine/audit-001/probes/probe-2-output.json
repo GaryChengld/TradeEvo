@@ -1,0 +1,65 @@
+﻿{
+ "C1_future_poison": {
+  "checked_entries": 6561,
+  "decision_changes": 0
+ },
+ "C2_side_independence_forced_side": {
+  "checked": 9200,
+  "decision_changes": 0
+ },
+ "D1_diagnostics_in_committed_evidence": {
+  "V21": {
+   "continuity_records": 0,
+   "horizon_attr_horizons": [
+    "120",
+    "15",
+    "30",
+    "60"
+   ],
+   "path_class_counts": {},
+   "recovery_events": 0
+  },
+  "V22": {
+   "continuity_records": 0,
+   "horizon_attr_horizons": [
+    "120",
+    "15",
+    "30",
+    "60"
+   ],
+   "path_class_counts": {},
+   "recovery_events": 0
+  },
+  "V23": {
+   "continuity_records": 0,
+   "horizon_attr_horizons": [
+    "120",
+    "15",
+    "30",
+    "60"
+   ],
+   "path_class_counts": {},
+   "recovery_events": 0
+  },
+  "V24": {
+   "continuity_records": 0,
+   "horizon_attr_horizons": [
+    "120",
+    "15",
+    "30",
+    "60"
+   ],
+   "path_class_counts": {},
+   "recovery_events": 0
+  },
+  "V25": {
+   "continuity_records": 24,
+   "horizon_attr_horizons": [],
+   "path_class_counts": {
+    "SAME_PATHS": 24
+   },
+   "recovery_events": 0
+  }
+ },
+ "D2_committed_run_not_evaluable_dates": {}
+}
