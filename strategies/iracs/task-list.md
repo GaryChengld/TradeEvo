@@ -516,3 +516,7 @@ IR011-S2 CLOSED by owner decision. Final dispositions 162 / 6 / 0 / 1 / 12 (181)
 ## 2026-12-11 IR011-S3-A artifact inventory and structural preparation
 
 Status S3_A_READY_FOR_REVIEW. Inventory of 12 artifacts, outcome-free access plan, compatibility assessment, integration plan, two unauthorized draft receipts, and owner decisions D1-D11 with blockers B1-B6. No artifact file or outcome record was opened. Main blocker B1: `J` and `m_h` are not stored and need earlier-date path values from an artifact that also holds protected outcomes. Real structural inspection, S3-B and census need separate owner authorization. [Preparation](research/IR011-S3-historical-support-census/preparation/README.md)
+
+## 2026-12-11 IR011-S3-B1 outcome-free integration
+
+Status S3_B1_READY_FOR_REVIEW. Broker, adapters, runner and receipt validation implemented and verified on invented fixtures only (49 tests, WSL isolation probe passed). SD-STA-1 amendment proposed for rational Q; P4U/P4A stay NOT_EVALUABLE. No real artifact, census or scoring. [S3-B1 report](research/IR011-S3-historical-support-census/s3-b1-implementation/README.md)

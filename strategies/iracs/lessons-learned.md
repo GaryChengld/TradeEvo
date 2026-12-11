@@ -151,3 +151,7 @@ Close a stage only against its recorded totals and derive them from the earlier 
 ## IR011-S3-A preparation
 
 Check what a sealed record actually stores before relying on a protocol clause that says "stored record": the IR010 prediction rows hold neither J nor the per-horizon pass counts, and the normalized record schema was never implemented. A float-text quantile is not an exact value even when it looks decimal; the exact inputs sit in neighbouring fields. A file format that serves both as history and as outcome source cannot be split by field, so the access boundary has to be set at artifact and date level, and an owner decision is needed on what counts as protected.
+
+## IR011-S3-B1 integration
+
+A mutation check (change one comparison, rerun) showed the date-boundary test did not isolate the date rule, because the release index also blocked the read; a test must defeat the other guards to prove one. Bind identities such as the calendar hash in code, not only in the receipt.

@@ -1,0 +1,112 @@
+{
+  "access": {
+    "denied_artifacts": [
+      "evaluation",
+      "delay5"
+    ],
+    "field_level_grants": {
+      "forecast": [
+        "schema",
+        "day",
+        "minute",
+        "side",
+        "inputDigest",
+        "n",
+        "selected",
+        "model",
+        "pool",
+        "profile",
+        "limit",
+        "state",
+        "reason",
+        "comparable_dates",
+        "quantiles.<h>.<p>.{rank,state,path,joint,bp,mae,anchor}"
+      ],
+      "geometry": [
+        "day",
+        "minute",
+        "side",
+        "state",
+        "spot",
+        "ISD"
+      ],
+      "guard": [
+        "recorded status cells per model and side x horizon"
+      ],
+      "support": [
+        "day",
+        "minute",
+        "inputDigest",
+        "eligible",
+        "source_present"
+      ],
+      "values": [
+        "day",
+        "minute",
+        "side",
+        "joint",
+        "anchor",
+        "horizons.15|30|60|120.{state,mae}"
+      ]
+    },
+    "forbidden_fields": [
+      "horizons.*.observedMae",
+      "horizons.*.bp",
+      "horizons.*.timeToMae",
+      "horizons.UNTIL_1545 in any gate or decision",
+      "rawNetCredit and credit fields",
+      "any value row of the decision date or later",
+      "calibration inputs"
+    ],
+    "release_restrictions": {
+      "chronological_processing": true,
+      "earlier_dates_only": true,
+      "release_available_before_decision": true,
+      "sealed_selection_membership": true,
+      "strictly_before_decision_date": true,
+      "whole_value_ledger_load_forbidden": true
+    }
+  },
+  "authorization": {
+    "acknowledgement": null,
+    "authorized": false,
+    "authorized_at_utc": null,
+    "owner_identity": null,
+    "signature": null
+  },
+  "bindings": {
+    "artifact_manifest_sha256": null,
+    "artifact_manifest_template_sha256": "c37993963e58db291195cbd631e5ec73dc555cd470fbbe7ecdcb2e75e734894f",
+    "artifact_tier": "HISTORICAL",
+    "calendar_hash": "c9663ba89908304fee6288cc2c06011cbfe41a529431667e3677b5cd6c2dda3f",
+    "execution_environment": {
+      "name": "WSL2 Ubuntu-22.04, Python 3.10.12, native ext4, Landlock ABI >= 3 and seccomp",
+      "note": "set to true by the owner only after the isolation test is repeated against the real manifest at S3-B2",
+      "os_isolation_tested": null,
+      "synthetic_probe_evidence_sha256": "1cb9b8e3c2e2a3109b771ec3a8a72aa87094d9a98c598f5cc24424e2ab2b951d"
+    },
+    "protocol_core_hash": "0f48fa7a496667fcf26f04c3e6a4328f3d8bb9d137ffea77e10f104f20818967",
+    "registration_commit": "75bf96dd2ed1afecad98c55992ed4686c6cefa3a",
+    "registration_hash": "1669a2fa5b40e46e9b78845c715f9ef77b48074ef0ce4933ac83c227daa6df6c",
+    "s2_implementation_commit": "4ebc55d0fcbe89be306d6f04b58e2e9b845d57de",
+    "s3_integration_commit": null,
+    "s3_integration_commit_note": "set to the S3-B1 implementation commit; the repository commit that publishes this draft cannot name itself",
+    "traceability_identity": "S2 matrix b30ba3e789961f4b1536324b9ff89386ce7e224a01cb57c4d4d60563f3bb3f16; S3-B1 supplement TO BE BOUND"
+  },
+  "class": "STRUCTURAL_INSPECTION_RECEIPT",
+  "forbidden": [
+    "released path value content",
+    "evaluation envelopes",
+    "DELAY5",
+    "calibration recomputation"
+  ],
+  "grants": [
+    "STRUCTURAL_METADATA",
+    "GUARD_STATUS"
+  ],
+  "purpose": "Metadata-only structural inspection: identities, hashes (restricted integrity hashing, D10), key sets, counts, manifest generation. No value row is opened. Guard status cells only if D6 is confirmed at receipt time.",
+  "receipt_id_prefix": "STRUCTURAL_INSPECTION_RECEIPT",
+  "receipt_identity_sha256": "9c3ad73416308115c28ceca60206dfdec8b51ce90b3ed5404f47f4cb4bcc2821",
+  "schema": "IRACS-IR011-S3-STRUCTURAL-INSPECTION-RECEIPT-0.2",
+  "status": "DRAFT_UNAUTHORIZED"
+}

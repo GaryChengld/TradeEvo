@@ -1,0 +1,304 @@
+"""IR011-S3-B1 restricted artifact broker (deny by default, software enforced).
+
+GUARANTEE (in-process): policy and census modules receive projected records, not paths or readers.
+Every file read goes through ``Broker._read``, which accepts only files named in the artifact manifest
+inventory with their SHA-256, under a granted capability, and (for released historical path values)
+only for a date strictly before the current decision context, with a registered release lineage whose
+availability date is not after the decision date, and only for paths in a sealed selection token that
+the forecast capability issued for the same decision context.
+
+LIMITS: this is Python-level enforcement inside one process. It does not stop code that bypasses the
+module, and it does not provide OS isolation. Real-artifact execution additionally requires the tested
+OS-level isolation named in the receipt (WSL2 with Landlock and seccomp), which S3-B1 does not establish.
+Windows ACLs are not used or modified. Evaluation envelopes and DELAY5 are never readable.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import secrets
+from typing import Any, Iterable, Mapping
+
+from .s3_exact import HORIZONS, ExactError, PathValue, exact_decimal
+
+CAPABILITY_CLASSES = ("STRUCTURAL_METADATA", "FORECAST_SUPPORT", "GEOMETRY",
+                      "RELEASED_HISTORICAL_PATH_VALUES", "GUARD_STATUS")
+KIND_TO_CLASS = {"forecast": "FORECAST_SUPPORT", "support": "FORECAST_SUPPORT", "geometry": "GEOMETRY",
+                 "values": "RELEASED_HISTORICAL_PATH_VALUES", "guard": "GUARD_STATUS"}
+DENIED_KINDS = frozenset({"evaluation", "delay5", "evidence"})
+CELL_FIELDS = frozenset({"state", "end", "missing", "expected", "valid", "observedMae", "mae", "bp", "timeToMae"})
+VALUE_ROW_FIELDS = frozenset({"schema", "day", "minute", "side", "joint", "contract", "source", "anchor",
+                              "anchor_status", "horizons"})
+GATE_HORIZON_KEYS = {h: str(h) for h in HORIZONS}
+DIAGNOSTIC_HORIZON = "UNTIL_1545"
+
+
+class AccessDenied(PermissionError):
+    """The request is outside the registered access boundary."""
+
+
+class IntegrityError(ValueError):
+    """Identity, inventory, schema or hash mismatch."""
+
+
+def canonical(value: Any) -> bytes:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8") + b"\n"
+
+
+def manifest_identity(manifest: Mapping[str, Any]) -> str:
+    return sha256(canonical({k: v for k, v in manifest.items() if k != "manifest_sha256"})).hexdigest()
+
+
+@dataclass(frozen=True)
+class DecisionContext:
+    day: str
+    serial: int
+
+
+@dataclass(frozen=True)
+class SelectionToken:
+    token_id: str
+    day: str
+    serial: int
+    model: str
+    minute: str
+    side: str
+
+
+class Broker:
+    """One broker per run. Capabilities are handed out per granted class."""
+
+    def __init__(self, root: str | os.PathLike, manifest: Mapping[str, Any], grants: Iterable[str]):
+        self._root = Path(root).resolve()
+        self._manifest = dict(manifest)
+        if manifest.get("manifest_sha256") != manifest_identity(manifest):
+            raise IntegrityError("artifact manifest identity does not match its content")
+        self._grants = frozenset(grants)
+        if not self._grants <= set(CAPABILITY_CLASSES):
+            raise AccessDenied("unknown capability class requested")
+        self._calendar = tuple(manifest["calendar"])
+        if self._calendar != tuple(sorted(set(self._calendar))):
+            raise IntegrityError("manifest calendar must be unique and ascending")
+        self._inventory = manifest["inventory"]
+        for kind in self._inventory:
+            if kind in DENIED_KINDS:
+                raise AccessDenied(f"artifact kind {kind!r} may never appear in an S3 manifest")
+            if kind not in KIND_TO_CLASS:
+                raise IntegrityError(f"unregistered artifact kind {kind!r}")
+        self._release = manifest["release_index"]
+        self._lineage = manifest["registered_lineage"]
+        self._serial = 0
+        self._current: DecisionContext | None = None
+        self._tokens: dict[str, tuple[SelectionToken, frozenset]] = {}
+        self._value_cache: dict[tuple[str, str, str], PathValue] = {}
+        self.access_log: list[dict[str, Any]] = []
+
+    # ------------------------------------------------------------------ capabilities
+    def capability(self, name: str):
+        classes = {"structural": (StructuralCapability, "STRUCTURAL_METADATA"),
+                   "forecast": (ForecastCapability, "FORECAST_SUPPORT"),
+                   "geometry": (GeometryCapability, "GEOMETRY"),
+                   "values": (PathValueCapability, "RELEASED_HISTORICAL_PATH_VALUES"),
+                   "guard": (GuardCapability, "GUARD_STATUS")}
+        if name not in classes:
+            raise AccessDenied("unknown capability")
+        cls, needed = classes[name]
+        if needed not in self._grants:
+            raise AccessDenied(f"capability class {needed} is not granted")
+        return cls(self)
+
+    # ------------------------------------------------------------------ chronology
+    def begin_decision(self, day: str) -> DecisionContext:
+        """Decision dates must advance strictly; an earlier or repeated date is refused."""
+        if day not in self._calendar:
+            raise AccessDenied("decision date is not in the registered calendar")
+        if self._current is not None and day <= self._current.day:
+            raise AccessDenied("decision contexts must advance chronologically")
+        self._serial += 1
+        self._current = DecisionContext(day, self._serial)
+        return self._current
+
+    def _check_context(self, ctx: DecisionContext) -> None:
+        if self._current is None or ctx != self._current:
+            raise AccessDenied("stale or foreign decision context")
+
+    # ------------------------------------------------------------------ the only file reader
+    def _read(self, kind: str, rel: str, purpose: str, ctx_day: str | None) -> bytes:
+        if kind in DENIED_KINDS or kind not in self._inventory:
+            raise AccessDenied(f"artifact kind {kind!r} is denied")
+        entry = self._inventory[kind].get(rel)
+        if entry is None:
+            raise AccessDenied("file is not in the exact manifest inventory")
+        if (not isinstance(rel, str) or rel.startswith(("/", "\\")) or ".." in Path(rel).parts or
+                ":" in rel or "\\" in rel):
+            raise AccessDenied("path traversal or absolute path")
+        path = self._root / kind / rel
+        walk = self._root / kind
+        for part in Path(rel).parts:
+            walk = walk / part
+            if os.path.islink(walk) or _is_reparse(walk):
+                raise AccessDenied("symbolic link or reparse point in artifact path")
+        real = path.resolve()
+        if self._root not in real.parents:
+            raise AccessDenied("path escapes the allowed root")
+        data = real.read_bytes()
+        if sha256(data).hexdigest() != entry["sha256"] or len(data) != entry["bytes"]:
+            raise IntegrityError(f"{kind}/{rel} does not match its inventory identity")
+        self.access_log.append({"kind": kind, "file": rel, "purpose": purpose, "ctx_day": ctx_day,
+                                "sha256": entry["sha256"]})
+        return data
+
+    def _file_for(self, kind: str, day: str) -> str:
+        for rel, entry in self._inventory[kind].items():
+            if entry.get("day") == day:
+                return rel
+        raise IntegrityError(f"no {kind} file in the manifest for {day}")
+
+    def _issue_token(self, ctx: DecisionContext, model: str, minute: str, side: str,
+                     paths: Iterable[tuple[str, str, str]]) -> SelectionToken:
+        token = SelectionToken(secrets.token_hex(16), ctx.day, ctx.serial, model, minute, side)
+        self._tokens[token.token_id] = (token, frozenset(paths))
+        return token
+
+
+def _is_reparse(path: Path) -> bool:
+    try:
+        return bool(os.lstat(path).st_file_attributes & 0x400)  # FILE_ATTRIBUTE_REPARSE_POINT (Windows only)
+    except (AttributeError, OSError):
+        return False
+
+
+def _jsonl(data: bytes) -> list[dict]:
+    rows = []
+    for line in data.decode("utf-8").split("\n"):
+        if line:
+            row = json.loads(line, parse_constant=_reject_constant)
+            if type(row) is not dict:
+                raise IntegrityError("record is not an object")
+            rows.append(row)
+    return rows
+
+
+def _reject_constant(name: str):
+    raise IntegrityError(f"non-finite JSON constant {name} is rejected")
+
+
+# ---------------------------------------------------------------------- capabilities
+class _Capability:
+    def __init__(self, broker: Broker):
+        self._b = broker
+
+
+class StructuralCapability(_Capability):
+    """Metadata only: identities, counts, key sets. No record content, no values."""
+
+    def manifest_identity(self) -> str:
+        return self._b._manifest["manifest_sha256"]
+
+    def inventory_counts(self) -> dict[str, int]:
+        return {kind: len(files) for kind, files in sorted(self._b._inventory.items())}
+
+    def verify_hash(self, kind: str, rel: str) -> str:
+        """Hash a non-value artifact file. The value ledger is authenticated only inside a decision context."""
+        if kind == "values":
+            raise AccessDenied("value files are authenticated only at their permitted access boundary")
+        data = self._b._read(kind, rel, "STRUCTURAL_HASH", None)
+        return sha256(data).hexdigest()
+
+
+class ForecastCapability(_Capability):
+    """Forecast and support records. Forecast and geometry only for the current context day."""
+
+    def read_forecast_day(self, ctx: DecisionContext) -> list[dict]:
+        self._b._check_context(ctx)
+        rel = self._b._file_for("forecast", ctx.day)
+        return _jsonl(self._b._read("forecast", rel, "FORECAST_DAY", ctx.day))
+
+    def read_support_day(self, ctx: DecisionContext, day: str) -> list[dict]:
+        self._b._check_context(ctx)
+        if day > ctx.day:
+            raise AccessDenied("future support records are denied")
+        rel = self._b._file_for("support", day)
+        return _jsonl(self._b._read("support", rel, "SUPPORT_DAY", ctx.day))
+
+    def issue_selection_token(self, ctx: DecisionContext, model: str, minute: str, side: str,
+                              selected: Iterable[tuple[str, str, str]]) -> SelectionToken:
+        self._b._check_context(ctx)
+        return self._b._issue_token(ctx, model, minute, side, selected)
+
+
+class GeometryCapability(_Capability):
+    def read_geometry_day(self, ctx: DecisionContext) -> list[dict]:
+        self._b._check_context(ctx)
+        rel = self._b._file_for("geometry", ctx.day)
+        return _jsonl(self._b._read("geometry", rel, "GEOMETRY_DAY", ctx.day))
+
+
+class GuardCapability(_Capability):
+    """Sealed recorded status cells only. No calibration inputs."""
+
+    def read_status_cells(self) -> dict:
+        rel = next(iter(self._b._inventory["guard"]))
+        data = json.loads(self._b._read("guard", rel, "GUARD_STATUS", None).decode("utf-8"))
+        return data
+
+
+class PathValueCapability(_Capability):
+    """Released historical path values, projected to state, anchor and exact MAE of the four gate horizons."""
+
+    def read_selected_paths(self, ctx: DecisionContext, token: SelectionToken,
+                            paths: Iterable[tuple[str, str, str]], side: str) -> list[PathValue]:
+        self._b._check_context(ctx)
+        registered = self._b._tokens.get(token.token_id)
+        if registered is None or registered[0] != token or token.serial != ctx.serial or token.day != ctx.day:
+            raise AccessDenied("selection token is forged, stale or issued for another decision context")
+        if side != token.side:
+            raise AccessDenied("side differs from the sealed selection")
+        wanted = list(paths)
+        if len(set(wanted)) != len(wanted) or not set(wanted) <= registered[1]:
+            raise AccessDenied("requested path is not a member of the sealed selected set")
+        out = []
+        for (day, minute, digest) in wanted:
+            out.append(self._one(ctx, day, minute, side))
+        return out
+
+    def _one(self, ctx: DecisionContext, day: str, minute: str, side: str) -> PathValue:
+        if day >= ctx.day:
+            raise AccessDenied("current-date or future-date realized values are denied")
+        release = self._b._release.get(day)
+        if release is None or release.get("lineage") != self._b._lineage:
+            raise AccessDenied("no valid registered release lineage for the historical date")
+        if release.get("available_from", "9999-12-31") > ctx.day:
+            raise AccessDenied("historical release was not available before the decision")
+        key = (day, minute, side)
+        if key in self._b._value_cache:
+            return self._b._value_cache[key]
+        rel = self._b._file_for("values", day)
+        rows = _jsonl(self._b._read("values", rel, "RELEASED_HISTORICAL_VALUES", ctx.day))
+        found = [r for r in rows if r.get("day") == day and r.get("minute") == minute and r.get("side") == side]
+        if len(found) != 1:
+            raise IntegrityError("selected historical path is missing or duplicated in its released file")
+        row = found[0]
+        if set(row) != VALUE_ROW_FIELDS or row["schema"] != "IRACS-RISK-VALUES-0.1":
+            raise IntegrityError("historical value row schema mismatch")
+        horizons = row["horizons"]
+        if type(horizons) is not dict or set(horizons) != set(GATE_HORIZON_KEYS.values()) | {DIAGNOSTIC_HORIZON}:
+            raise IntegrityError("value row does not carry the five-horizon source schema")
+        mae = {}
+        for h in HORIZONS:
+            cell = horizons[GATE_HORIZON_KEYS[h]]
+            if type(cell) is not dict or set(cell) != CELL_FIELDS:
+                raise IntegrityError("value horizon cell schema mismatch")
+            if cell["state"] != "COMPLETE":
+                raise IntegrityError("selected historical path is incomplete at a gate horizon; n is not changed")
+            mae[h] = exact_decimal(cell["mae"], "mae")
+        try:
+            value = PathValue(day, minute, side, exact_decimal(row["anchor"], "anchor"), mae, row["joint"])
+        except ExactError as exc:
+            raise IntegrityError(str(exc)) from exc
+        self._b._value_cache[key] = value
+        return value
