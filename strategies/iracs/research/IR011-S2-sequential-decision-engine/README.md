@@ -61,3 +61,11 @@ Independent verification, traceability and final synthetic evidence. Status: REP
 - A newly found Low finding (AF-14, secondary failure-reason order) was fixed. No protocol deviation; no core document changed.
 
 [Report](repair-002-B/report.md), [supersession record](repair-002-B/supersession-record.md), [remaining gaps](repair-002-B/remaining-gaps-and-deferrals.md), [matrix](repair-002-B/clause-matrix-002-B.md), [evidence](repair-002-B/evidence/).
+
+## Delta audit 001 and final SM-16 verification (2026-12-11)
+
+Codex ran an independent delta audit of the pinned implementation `4ebc55d0fcbe89be306d6f04b58e2e9b845d57de`. It accepted SV-01 to SV-23 as CONFORMANT, upgraded SD-SCO-3 to CONFORMANT and kept SM-16 PARTIALLY_VERIFIED as the only S2 evidence blocker. The six audit deliverables are published unchanged under `delta-audit-001/`.
+
+A bounded synthetic supplement then exercised SM-16 end to end. On an invented 60-date PCMP5 fixture the production run reported BLOCK_SENSITIVE: block 5 PASS (UB dUEY adverse -7/60), block 10 INCONCLUSIVE (PRECISION, UB 0). The primary verdict stayed PASS. The independent verifier and reference resampler recomputed both streams, intervals, verdicts and the flag. No production code, protocol or earlier evidence changed. Recommended disposition: SM-16 CONFORMANT for the S2 synthetic implementation, subject to the listed limits. Status FINAL_S2_VERIFICATION_READY_FOR_REVIEW; S2 is not closed and S3 is not authorized.
+
+[Audit report](delta-audit-001/final-audit-report.md), [remaining findings](delta-audit-001/remaining-findings.md), [SM-16 report](delta-audit-001/sm16-verification/report.md), [clause supplement](delta-audit-001/sm16-verification/clause-matrix-supplement.json).

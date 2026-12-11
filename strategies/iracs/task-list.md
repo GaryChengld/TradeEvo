@@ -504,3 +504,7 @@ Authorized bounded repairs R3-R9 complete; targeted synthetic verification passe
 ## 2026-12-11 IR011-S2 Repair 002-B
 
 Independent verification, traceability and final evidence complete; status REPAIR_002_B_READY_FOR_REVIEW. R1 (new independent verifier and corruption tests), R2 (181-unit AST-verified matrix: 160 CONFORMANT, 8 PARTIALLY_VERIFIED, 0 NONCONFORMANT, 1 UNVERIFIED, 12 deferred), R10 (test hardening) and R11 (reporting) are done. Final synthetic evidence is two invented fixtures with all 10,000 draws per estimable comparison, verified in a separate process. S2 remains open; the delta conformance audit and S3 are not authorized by this record. [Report](research/IR011-S2-sequential-decision-engine/repair-002-B/report.md)
+
+## 2026-12-11 IR011-S2 delta audit 001 and final SM-16 verification
+
+Delta audit deliverables published unchanged; SM-16 supplement added (invented 60-date PCMP5 fixture, production sensitivity path, independent recomputation, 8 tests). Recommended SM-16 disposition: CONFORMANT for the S2 synthetic implementation, subject to the stated limits. Status FINAL_S2_VERIFICATION_READY_FOR_REVIEW. Open non-blockers (SD-SCO-2, SM-19, VT-2, VT-5a, AF-12, 12 deferrals) are unchanged. S2 closure and S3 remain owner decisions and are not authorized by this record. [Report](research/IR011-S2-sequential-decision-engine/delta-audit-001/sm16-verification/report.md)

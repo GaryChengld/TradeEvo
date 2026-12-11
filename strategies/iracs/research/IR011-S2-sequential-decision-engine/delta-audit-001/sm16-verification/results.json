@@ -1,0 +1,47 @@
+{
+  "schema": "IRACS-S2-SM16-VERIFICATION-RESULTS-1",
+  "task": "S2 Final SM-16 Verification",
+  "pinned_implementation_commit": "4ebc55d0fcbe89be306d6f04b58e2e9b845d57de",
+  "production_files_modified": false,
+  "protocol_core_hash": "0f48fa7a496667fcf26f04c3e6a4328f3d8bb9d137ffea77e10f104f20818967",
+  "data_tier": "SYNTHETIC",
+  "historical_access": false,
+  "fixture": {
+    "dates": 60, "first_date": "2026-04-01", "last_date": "2026-05-30",
+    "comparison": "PCMP5", "A": "V03", "B": "V01", "type": "F",
+    "v03_codes": "SSSSSSSSSSUUUUUUUUUUSSSSSSSSSSSSSS-----------------------SSS",
+    "v01_codes": "SSSSSSSSSSUUUUUUUUUUSSSSSSSSSSSSSSUUUUUUUUUUUUUUUUUUUUUUUUUU",
+    "code_key": "S entered and SAFE; U entered and UNSAFE; - no entry",
+    "decision_discordant_dates": 60, "outcome_discordant_dates": 26,
+    "guards": {"R0": "ADEQUATE", "REF": "UNRESOLVED", "REF-ALL": "NOT_RECORDED"},
+    "floor_failures_block5": [], "floor_failures_block10": []
+  },
+  "registered_parameters_unchanged": {"draws_per_block_length": 10000, "primary_block": 5, "sensitivity_block": 10,
+                                      "pass_tail": "1/100", "fail_tail": "1/200", "type_F_margins": {"dUEY_adverse_ub": "-1/50", "dSEY_adverse_lb": "-3/100"}},
+  "production": {
+    "block5": {"population_id": "FULL", "stream_id": "0fb12e2faf9925dfd7ad201d985b028416514ba6b04ef61ec5d8833a4b77046b",
+               "index_sequence_sha256": "616d6bf2448228c38f9c4b7891c45cadb3e01b8405239f1ec20922301d14a405",
+               "verdict": "PASS", "reason": null,
+               "dUEY_adverse_interval_1_100": ["-3/4", "-7/60"], "dSEY_adverse_interval_1_100": ["0/1", "7/60"],
+               "dUEY_favourable_interval_1_200": ["-47/60", "-1/12"], "dSEY_favourable_interval_1_200": ["0/1", "7/60"],
+               "point_estimates": {"dUEY_adverse": "-13/30", "dSEY_adverse": "1/20"}},
+    "block10": {"population_id": "FULL_BLOCK10_SENSITIVITY", "stream_id": "3697bef4cc80247cea249803116e96636655e5642373ffc5393ccf3ccc17fbc5",
+                "index_sequence_sha256": "ae87504759d85aa48ce5c23f6a7c5de4ce9fc1c8fb4dbe1b84dd8810261f6534",
+                "verdict": "INCONCLUSIVE", "reason": "PRECISION",
+                "dUEY_adverse_interval_1_100": ["-17/20", "0/1"], "dSEY_adverse_interval_1_100": ["0/1", "1/12"],
+                "dUEY_favourable_interval_1_200": ["-11/12", "0/1"], "dSEY_favourable_interval_1_200": ["0/1", "1/10"]},
+    "block10_sensitivity_reported_by_run_synthetic": "BLOCK_SENSITIVE",
+    "primary_verdict_after_flag": "PASS",
+    "decision_seal_sha256": "cc1dc232eded611d8e2b12d31a9334c66630194373026b4ead297ee191c55249",
+    "full_result_sha256": "efbf5a92d14c4beae69af529e97ac184326acb1a9348597c55ffe8eba864a3a6",
+    "reproduced_byte_identical_on_second_run": true
+  },
+  "independent_verification": {
+    "verifier": "tests/verify_ir011_synthetic_result.py with tests/reference_jdmb.py (separate process; imports no iracs module)",
+    "status": "PASS", "bootstrap_comparisons_recomputed": 2, "bootstrap_draws_recomputed": 20000,
+    "block5_verdict": "PASS", "block10_verdict": "INCONCLUSIVE", "independent_flag": "BLOCK_SENSITIVE", "flag_agrees": true,
+    "streams_recomputed_and_matched_to_receipt_registry": 2, "decision_seal_recomputed": true
+  },
+  "test": {"file": "test_sm16_block_sensitive.py", "tests": 8, "result": "OK", "evidence": "evidence/test-output.txt"},
+  "production_defect_found": false
+}

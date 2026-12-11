@@ -1,0 +1,13 @@
+test_a_wrong_sensitivity_flag_is_detected_by_the_independent_flag_derivation (__main__.TestSM16BlockSensitive.test_a_wrong_sensitivity_flag_is_detected_by_the_independent_flag_derivation) ... ok
+test_block5_and_block10_verdicts_differ_and_floors_guards_pass (__main__.TestSM16BlockSensitive.test_block5_and_block10_verdicts_differ_and_floors_guards_pass) ... ok
+test_block_sensitive_is_reported_by_production_and_the_primary_verdict_is_unchanged (__main__.TestSM16BlockSensitive.test_block_sensitive_is_reported_by_production_and_the_primary_verdict_is_unchanged) ... ok
+test_fixture_is_invented_synthetic_and_uses_registered_parameters (__main__.TestSM16BlockSensitive.test_fixture_is_invented_synthetic_and_uses_registered_parameters) ... ok
+test_independent_verifier_in_a_separate_process_agrees (__main__.TestSM16BlockSensitive.test_independent_verifier_in_a_separate_process_agrees) ... ok
+test_interval_endpoints_decide_the_two_verdicts_against_the_registered_margins (__main__.TestSM16BlockSensitive.test_interval_endpoints_decide_the_two_verdicts_against_the_registered_margins) ... ok
+test_registered_stream_identities_and_draw_counts (__main__.TestSM16BlockSensitive.test_registered_stream_identities_and_draw_counts) ... ok
+test_verifier_rejects_corrupted_endpoints_verdicts_and_stream_identity (__main__.TestSM16BlockSensitive.test_verifier_rejects_corrupted_endpoints_verdicts_and_stream_identity) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 101.780s
+
+OK

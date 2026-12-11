@@ -1,0 +1,53 @@
+{
+  "probes": [
+    {
+      "id": "SD-SCO-3-R1",
+      "rejection": "variant must come from the registered 26-variant registry",
+      "result": "PASS"
+    },
+    {
+      "id": "SD-SCO-3-R2",
+      "rejection": "variant must come from the registered 26-variant registry",
+      "result": "PASS"
+    },
+    {
+      "id": "SD-SCO-3-comparison-variant",
+      "rejection": "comparison pair, type, or primary designation differs from registry",
+      "result": "PASS"
+    },
+    {
+      "id": "SD-SCO-3-comparison-variant",
+      "rejection": "comparison pair, type, or primary designation differs from registry",
+      "result": "PASS"
+    },
+    {
+      "cases": [
+        {
+          "block10": "FAIL",
+          "block5": "PASS",
+          "flag": "BLOCK_SENSITIVE"
+        },
+        {
+          "block10": "PASS",
+          "block5": "INCONCLUSIVE",
+          "flag": "BLOCK_SENSITIVE"
+        },
+        {
+          "block10": "FAIL",
+          "block5": "FAIL",
+          "flag": "NOT_BLOCK_SENSITIVE"
+        },
+        {
+          "block10": "NOT_EVALUABLE",
+          "block5": "NOT_EVALUABLE",
+          "flag": "NOT_BLOCK_SENSITIVE"
+        }
+      ],
+      "id": "SM-16-different-verdict-rule",
+      "limit": "Expression and flag semantics checked; no end-to-end statistical fixture produced unequal verdicts.",
+      "result": "PASS",
+      "source_expression": "'BLOCK_SENSITIVE' if verdict5 != verdict10 else 'NOT_BLOCK_SENSITIVE'"
+    }
+  ],
+  "scope": "invented inputs and source inspection only"
+}

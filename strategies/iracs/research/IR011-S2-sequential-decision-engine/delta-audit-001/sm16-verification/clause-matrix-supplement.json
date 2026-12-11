@@ -1,0 +1,20 @@
+{
+  "schema": "IRACS-S2-CLAUSE-MATRIX-SUPPLEMENT-1",
+  "supplements": ["../../repair-002-B/clause-matrix-002-B.json", "../changed-clause-dispositions.md"],
+  "supersedes_nothing": "Earlier matrices and the delta audit text are unchanged. This file only records two further dispositions.",
+  "entries": [
+    {"unit": "SD-SCO-3", "prior": "PARTIALLY_VERIFIED (Repair 002-B)",
+     "disposition": "CONFORMANT",
+     "basis": "Independently verified by the Codex delta audit (probes SD-SCO-3-R1, -R2 and -comparison-variant, all PASS; changed-clause-dispositions.md line 44). Recorded here without re-verification in this task.",
+     "verified_by": "delta-audit-001"},
+    {"unit": "SM-16", "prior": "PARTIALLY_VERIFIED (delta audit: expression and flag semantics only)",
+     "recommended_disposition": "CONFORMANT for the S2 synthetic implementation, subject to reviewer acceptance of the limits in report.md",
+     "basis": "Invented PCMP5 fixture; production run_synthetic reported BLOCK_SENSITIVE with block 5 PASS and block 10 INCONCLUSIVE (PRECISION); registered streams are distinct; primary verdict unchanged; independent verifier and reference resampler recomputed both intervals and verdicts and the flag.",
+     "evidence": "sm16-verification/results.json, evidence/, test_sm16_block_sensitive.py",
+     "limits": ["one primary comparison (PCMP5, Type F) and one flag direction (PASS vs INCONCLUSIVE)",
+                "non-PCMP5 comparisons not run in the bounded run",
+                "independent verifier does not recompute policy decisions"]}
+  ],
+  "no_other_unit_newly_verified": true,
+  "totals_note": "Totals are not recomputed here. Reviewer applies the two entries to the 002-B / delta-audit totals."
+}
