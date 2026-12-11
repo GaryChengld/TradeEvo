@@ -59,6 +59,13 @@ def main(commit: str, real_base: str | None = None) -> dict:
     check("protocol core hash recomputes to the accepted value", amend["protocol_core_hash"] == ACCEPTED["protocol_core_hash"], amend["protocol_core_hash"])
     check("registration hash equals the accepted value", reg_hash == ACCEPTED["registration_hash"], reg_hash)
     auth = sha(C / "owner-authorization-s3-c.md")
+    supp = sha(C / "owner-authorization-s3-c-supplement-2.md")
+    check("supplemental authorization record (selected-path compatibility repair) is present", len(supp) == 64, supp)
+    aborted = Path("C:/Workspaces/sharedData/IRACS/runs/IR011-S3-C-ABORTED-ATTEMPT-2/inventory.sha256")
+    aborted_alt = Path("/mnt/c/Workspaces/sharedData/IRACS/runs/IR011-S3-C-ABORTED-ATTEMPT-2/inventory.sha256")
+    aborted = aborted if aborted.exists() else aborted_alt
+    check("aborted attempt 2 partial output is preserved with an inventory (not census evidence)", aborted.exists(), sha(aborted) if aborted.exists() else None)
+    check("aborted attempts 1 and 2 are recorded", (C / "aborted-attempts.md").exists(), sha(C / "aborted-attempts.md") if (C / "aborted-attempts.md").exists() else None)
     check("owner authorization record identity", len(auth) == 64, auth)
     structural_receipt = json.loads((B2 / "structural-inspection-receipt.json").read_bytes())
     structural_expected = json.loads((B2 / "trusted-expected-identities.json").read_bytes())
@@ -128,7 +135,8 @@ def main(commit: str, real_base: str | None = None) -> dict:
     check("traceability identity recorded (S4 traceability remains outstanding)", trace == structural_receipt["bindings"]["traceability_identity"], trace)
     evidence = {"schema": "IRACS-IR011-S3-C-PREFLIGHT-0.1", "phase": "OUTCOME_FREE_PRODUCTION_PREFLIGHT", "implementation_commit": commit,
                 "identities": {"protocol_core_hash": amend["protocol_core_hash"], "registration_hash": reg_hash, "amendment_id": AMENDMENT_001_ID,
-                               "owner_authorization_record_sha256": auth, "structural_manifest": final["manifest_sha256"],
+                               "owner_authorization_record_sha256": auth, "supplement_record_sha256": supp,
+                               "aborted_attempt_2_inventory_sha256": sha(aborted), "aborted_attempts_record_sha256": sha(C / "aborted-attempts.md"), "structural_manifest": final["manifest_sha256"],
                                "structural_receipt": structural_receipt["receipt_identity_sha256"], "census_manifest": m["manifest_sha256"],
                                "calendar_hash": cal_hash, "traceability_identity": trace, "isolation_evidence_sha256": sha(C / "isolation-probe-evidence.json"),
                                "guard_projection_sha256": sha(proj_path), "reason_map_identity": reason_map_identity(), "test_output_sha256": sha(C / "test-output.txt")},

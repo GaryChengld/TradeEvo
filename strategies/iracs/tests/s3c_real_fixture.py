@@ -18,20 +18,20 @@ def _lines(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
 
 
-def _triple(item, side):
-    return [item[0], clock_minute(item[1]), side]
+def _triple(item, side, digest=False):
+    return [item[0], clock_minute(item[1]), fx.input_digest(item[0], item[1]) if digest else side]
 
 
-def to_real_forecast(row: dict) -> dict:
+def to_real_forecast(row: dict, digest: bool = False) -> dict:
     out = dict(row, minute=clock_minute(row["minute"]))
-    out["selected"] = [_triple(i, row["side"]) for i in row["selected"]]
+    out["selected"] = [_triple(i, row["side"], digest) for i in row["selected"]]
     quantiles = {}
     for key, levels in row["quantiles"].items():
         cells = {}
         for level, cell in levels.items():
             cell = dict(cell)
             if cell["path"] is not None:
-                cell["path"] = _triple(cell["path"], row["side"])
+                cell["path"] = _triple(cell["path"], row["side"], digest)
                 cell["joint"] = JOINT_MAP[cell["joint"]]
             cells[level] = cell
         quantiles[H_KEYS[key]] = cells
@@ -54,10 +54,11 @@ def to_real_value(row: dict) -> dict:
 
 
 class RealFixture(fx.Fixture):
-    def __init__(self, root):
+    def __init__(self, root, digest_days=()):
         super().__init__(root)
         for day in fx.CALENDAR:
-            for kind, convert in (("values", to_real_value), ("forecast", to_real_forecast),
+            dig = day in digest_days
+            for kind, convert in (("values", to_real_value), ("forecast", lambda r, dig=dig: to_real_forecast(r, dig)),
                                   ("support", lambda r: dict(r, minute=clock_minute(r["minute"]))),
                                   ("geometry", lambda r: dict(r, minute=clock_minute(r["minute"])))):
                 path = self.root / kind / f"{day}.jsonl"

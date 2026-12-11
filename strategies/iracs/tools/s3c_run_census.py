@@ -80,7 +80,7 @@ def main(real_base, manifest_path, census_receipt_path, structural_receipt_path,
     if problems:
         raise SystemExit(f"STOP: decision seal verification failed: {problems}")
     result = agg["result"]
-    result.update({"census_receipt_identity_sha256": census["receipt_identity_sha256"], "manifest_sha256": manifest["manifest_sha256"],
+    result.update({"run_identity": outdir.name, "census_receipt_identity_sha256": census["receipt_identity_sha256"], "manifest_sha256": manifest["manifest_sha256"],
                    "preflight_hash": census["preflight_hash"], "grants": sorted(grants), "staging_log_sha256": sha256(canonical(staging_log)).hexdigest(),
                    "staged_value_files": sum(e["kind"] == "values" for e in staging_log), "staged_files": len(staging_log)})
     write_outputs(agg, staging_log, outdir)

@@ -52,7 +52,8 @@ def process_day(broker: Broker, day: str, calendar: tuple[str, ...], binding: Ma
     geometry_rows = [dict(v) for (_c, _s), v in sorted(geometry.items())]
     body = {"schema": DAY_SCHEMA, "day": day, "records": records, "geometry": geometry_rows,
             "decisions": decision_dicts, "earlier_dates_read": earlier,
-            "excluded_forecast_rows": broker.excluded_forecast_rows, "access_log": broker.access_log}
+            "excluded_forecast_rows": broker.excluded_forecast_rows,
+            "source_representation": dict(sorted(broker.representation_tally.items())), "access_log": broker.access_log}
     body["day_sha256"] = sha256(canonical({k: v for k, v in body.items()})).hexdigest()
     return body
 
@@ -89,6 +90,16 @@ def aggregate_days(days: Iterable[Mapping[str, Any]], calendar: tuple[str, ...],
     report["architecture"] = "TRUSTED_COORDINATOR_AND_ONE_CONFINED_WORKER_PER_DECISION_DATE"
     report["worker_days"] = len(days)
     report["excluded_forecast_rows_total"] = sum(d["excluded_forecast_rows"] for d in days)
+    tally: Counter = Counter()
+    per_day = {}
+    for d in days:
+        tally.update(d["source_representation"])
+        forms = {k.split("_")[1] for k in d["source_representation"] if k.startswith(("selected_side", "selected_digest"))}
+        per_day[d["day"]] = sorted(forms)
+    report["source_representation"] = {
+        "totals": dict(sorted(tally.items())),
+        "dates_side_only": [k for k, v in per_day.items() if v == ["side"]], "dates_digest_only": [k for k, v in per_day.items() if v == ["digest"]],
+        "dates_mixed": [k for k, v in per_day.items() if len(v) > 1], "dates_without_selected_paths": [k for k, v in per_day.items() if not v]}
     return {"result": report, "decision_bundle": bundle, "records": records, "access_log": log, "day_inputs": day_inputs,
             "decisions": decisions, "flags": flags}
 

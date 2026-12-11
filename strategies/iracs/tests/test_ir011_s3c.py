@@ -39,10 +39,11 @@ class Adapters(unittest.TestCase):
             with self.assertRaises(ad.AdapterError):
                 ad.clock_text(bad)
 
-    def test_selected_identity_third_field_must_be_a_side_never_a_digest(self):
-        self.assertEqual(ad.source_identity(["2026-04-01", 600, "PCS"]), ("2026-04-01", 600, "PCS"))
-        for bad in (["2026-04-01", 600, "a" * 64], ["2026-04-01", "10:00", "PCS"], ["2026-04-01", 600], ["2026-04-01", 600, "PCS", 1],
-                    ["2026-04-01", True, "PCS"]):
+    def test_selected_identity_accepts_exactly_a_side_label_or_a_lowercase_sha256(self):
+        self.assertEqual(ad.source_identity(["2026-04-01", 600, "PCS"]), ("2026-04-01", 600, "PCS", "SIDE"))
+        self.assertEqual(ad.source_identity(["2026-04-01", 600, "a" * 64]), ("2026-04-01", 600, "a" * 64, "DIGEST"))
+        for bad in (["2026-04-01", 600, "A" * 64], ["2026-04-01", 600, "a" * 63], ["2026-04-01", "10:00", "PCS"], ["2026-04-01", 600],
+                    ["2026-04-01", 600, "PCS", 1], ["2026-04-01", True, "PCS"], ["2026-04-01", 600, None], ["2026-04-01", 600, "XYZ"]):
             with self.assertRaises(ad.AdapterError):
                 ad.source_identity(bad)
 
@@ -128,6 +129,61 @@ class RealFormatPipeline(unittest.TestCase):
         self.assertIsNotNone(ctx2)
 
 
+class DigestRepresentation(unittest.TestCase):
+    """Representation B ([date, minute, inputDigest]) and mixed dates produce the same census as representation A."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp1, cls.tmp2 = tempfile.TemporaryDirectory(), tempfile.TemporaryDirectory()
+        cls.side = RealFixture(Path(cls.tmp1.name))
+        cls.mixed = RealFixture(Path(cls.tmp2.name), digest_days=fx.CALENDAR[9:11])
+        cls.a, cls.b = run(cls.side), run(cls.mixed)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp1.cleanup()
+        cls.tmp2.cleanup()
+
+    def test_decisions_and_records_are_equivalent_across_representations(self):
+        strip = lambda r: {k: v for k, v in r.items() if k not in ("sourceSelectedIdentities", "record_sha256")}
+        for x, y in zip(self.a, self.b):
+            self.assertEqual(x["decisions"], y["decisions"])
+            self.assertEqual([strip(r) for r in x["records"]], [strip(r) for r in y["records"]])
+
+    def test_original_digest_triples_are_preserved_and_tallied(self):
+        digest_day = next(d for d in self.b if d["day"] == fx.CALENDAR[9])
+        rec = next(r for r in digest_day["records"] if r["selectedPathIdentities"])
+        for src, norm in zip(rec["sourceSelectedIdentities"], rec["selectedPathIdentities"]):
+            self.assertEqual(src[2], norm["inputDigest"])
+        t = digest_day["source_representation"]
+        self.assertGreater(t["selected_digest"], 0)
+        self.assertEqual(t["selected_digest_equality_verified"], t["selected_digest"])
+        self.assertEqual(t.get("selected_side", 0), 0)
+        self.assertGreater(t["witness_digest"], 0)
+        side_day = next(d for d in self.b if d["day"] == fx.CALENDAR[11])
+        self.assertEqual(side_day["source_representation"].get("selected_digest", 0), 0)
+
+    def test_aggregation_reports_dates_by_representation(self):
+        manifest = self.mixed.manifest
+        agg = s3_census.aggregate_days(self.b, tuple(manifest["calendar"]), manifest, CORE, REG, {}, {"artifact_tier": "SYNTHETIC"})
+        rep = agg["result"]["source_representation"]
+        self.assertEqual(rep["dates_digest_only"], list(fx.CALENDAR[9:11]))
+        self.assertTrue(set(rep["dates_side_only"]).isdisjoint(rep["dates_digest_only"]))
+        self.assertGreater(rep["totals"]["selected_side"], 0)
+        self.assertGreater(rep["totals"]["selected_digest"], 0)
+
+    def test_a_single_row_mixing_both_forms_is_accepted_and_counted(self):
+        from collections import Counter
+        digest = lambda d, m: fx.input_digest(d, ad.clock_text(m))
+        row = {"minute": 600, "selected": [["2026-04-01", 600, "PCS"], ["2026-04-02", 600, digest("2026-04-02", 600)]],
+               "quantiles": {k: {"50": {"path": None}} for k in ad.HORIZON_RENAME}}
+        tally = Counter()
+        new, original = ad.adapt_forecast(row, digest, tally)
+        self.assertEqual(original, [list(i) for i in row["selected"]])
+        self.assertEqual(tally["rows_mixed_form"], 1)
+        self.assertEqual([i[2] for i in new["selected"]], [digest("2026-04-01", 600), digest("2026-04-02", 600)])
+
+
 class RealFormatNegatives(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -143,8 +199,33 @@ class RealFormatNegatives(unittest.TestCase):
     def day_result(self, i):
         return run(self.fix, [fx.CALENDAR[i]])[0]
 
-    def test_a_digest_in_the_third_selected_field_is_refused(self):
+    def test_a_wrong_digest_in_the_third_selected_field_is_refused(self):
         self.rewrite("forecast", fx.CALENDAR[10], lambda r: dict(r, selected=[[s[0], s[1], "a" * 64] for s in r["selected"]]))
+        with self.assertRaises(ad.AdapterError):
+            self.day_result(10)
+
+    def test_a_mismatched_digest_in_a_quantile_witness_path_is_refused(self):
+        def tweak(r):
+            if r["model"] != "R0" or not r["selected"]:
+                return r
+            sel = [[s[0], s[1], fx.input_digest(s[0], ad.clock_text(s[1]))] for s in r["selected"]]
+            q = deepcopy(r["quantiles"])
+            for lv in q.values():
+                for cell in lv.values():
+                    if cell["path"] is not None:
+                        cell["path"] = [cell["path"][0], cell["path"][1], "b" * 64]
+            return dict(r, selected=sel, quantiles=q)
+        self.rewrite("forecast", fx.CALENDAR[10], tweak)
+        with self.assertRaises(ad.AdapterError):
+            self.day_result(10)
+
+    def test_duplicate_identities_after_normalization_are_refused(self):
+        def dup(r):
+            if r["model"] == "R0" and len(r["selected"]) > 1:
+                first = r["selected"][0]
+                return dict(r, selected=[first, [first[0], first[1], fx.input_digest(first[0], ad.clock_text(first[1]))]] + r["selected"][2:])
+            return r
+        self.rewrite("forecast", fx.CALENDAR[10], dup)
         with self.assertRaises(ad.AdapterError):
             self.day_result(10)
 

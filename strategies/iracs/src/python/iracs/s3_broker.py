@@ -16,6 +16,8 @@ Windows ACLs are not used or modified. Evaluation envelopes and DELAY5 are never
 
 from __future__ import annotations
 
+from collections import Counter
+
 from dataclasses import dataclass
 from hashlib import sha256
 import json
@@ -120,6 +122,7 @@ class Broker:
         self._support_digest_cache: dict[str, dict[int, str]] = {}
         self._source_identities: dict[tuple, list] = {}
         self.excluded_forecast_rows = 0
+        self.representation_tally: Counter = Counter()
         self.access_log: list[dict[str, Any]] = []
 
     # ------------------------------------------------------------------ capabilities
@@ -368,7 +371,7 @@ class ForecastCapability(_Capability):
             rows = kept
             adapted = []
             for row in rows:
-                new, original = adapt_forecast(row, lambda d, m: self._b._support_digest(ctx.day, d, m))
+                new, original = adapt_forecast(row, lambda d, m: self._b._support_digest(ctx.day, d, m), self._b.representation_tally)
                 new["_source_selected"] = original
                 adapted.append(new)
             rows = adapted
