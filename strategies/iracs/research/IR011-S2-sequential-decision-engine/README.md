@@ -45,3 +45,7 @@ The clause-level matrix contains 122 normative clause IDs. It explicitly verifie
 The original S2 evidence is preserved unchanged. Corrected synthetic output, receipt, manifest, and separate-process verification are published in `evidence/repair-001/`; `evidence/repair-001/supersession-record.md` identifies the prior and replacement result identities and scope.
 
 The registered owner guard rule remains intact: REF and REF-ALL are not presumed ADEQUATE; UNRESOLVED and NOT_RECORDED remain distinct. S2 remains `READY_FOR_REVIEW`. This work does not authorize or start S3, S4, IR012, backtesting, repricing, matching, or historical scoring.
+
+## Repair 002-A (2026-12-11)
+
+The bounded owner-approved repairs R3-R9 are implemented and eight targeted synthetic tests pass. The owner clarification directions were found compatible with the frozen clauses; no core document or scientific predicate changed. Structural `NOT_EVALUABLE`, exact rational decisions, all P4 diagnostics, strict ADEQUATE guard configuration, registered stream checks, side-stream reuse, favourable PASS-tail reason diagnosis, and comparison-registry validation are covered. Full experiment and full regression verification remain explicitly deferred to Repair 002-B. S2 remains open. [Repair 002-A report](repair-002-A/report.md), [targeted evidence](repair-002-A/evidence/).

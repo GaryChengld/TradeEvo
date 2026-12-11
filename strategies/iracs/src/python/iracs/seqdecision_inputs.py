@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date, time
 from decimal import Decimal, InvalidOperation
+from fractions import Fraction
 import re
 from typing import Any, Mapping
 
@@ -61,6 +62,7 @@ class ClockState:
     quantiles_bp: Mapping[tuple[int, int], Decimal]
     selected_neighbors: tuple[NeighborIdentity, ...]
     quantiles_complete: bool
+    quantile_missing_permitted: bool = False
 
     @property
     def taxonomy_state(self) -> str | None:
@@ -82,10 +84,10 @@ class ClockState:
         return self.session_valid and self.geometry_state == "VALID"
 
     @property
-    def isdbp(self) -> Decimal:
+    def isdbp(self) -> Fraction:
         if not self.geometry_valid or self.spot is None or self.isd is None or self.spot <= 0:
             raise ValueError("ISDbp requires valid geometry and positive spot")
-        return self.isd * Decimal(10000) / self.spot
+        return Fraction(self.isd) * 10_000 / Fraction(self.spot)
 
 
 def adapt_clock_state(
@@ -134,25 +136,37 @@ def adapt_clock_state(
             numbers = [int(part) for part in re.findall(r"\d+", key)]
             if len(numbers) == 1 and isinstance(value, Mapping):
                 horizon = numbers[0]
+                if horizon not in HORIZONS:
+                    raise ValueError(f"unregistered quantile horizon in key: {key}")
                 for probability_key, probability_value in value.items():
                     probability_digits = [int(part) for part in re.findall(r"\d+", str(probability_key))]
-                    if horizon in HORIZONS and probability_digits and probability_digits[0] in {80, 90}:
-                        quantiles[(probability_digits[0], horizon)] = _decimal(
-                            probability_value, f"Q({probability_digits[0]},{horizon})")
+                    if len(probability_digits) != 1 or probability_digits[0] not in {80, 90}:
+                        raise ValueError(f"unregistered quantile probability in key: {probability_key}")
+                    pair = (probability_digits[0], horizon)
+                    if pair in quantiles:
+                        raise ValueError(f"duplicate exact quantile record: {pair}")
+                    quantiles[pair] = _decimal(probability_value, f"Q({pair[0]},{horizon})")
                 continue
             if len(numbers) != 2:
                 raise ValueError(f"invalid quantile key: {key}")
             level = next((number for number in numbers if number in {80, 90}), None)
             horizon = next((number for number in numbers if number in HORIZONS), None)
             if level is None or horizon is None:
-                continue
+                raise ValueError(f"unregistered exact quantile key: {key}")
         else:
+            if not isinstance(key, (tuple, list)) or len(key) != 2:
+                raise ValueError(f"invalid exact quantile key: {key}")
             level, horizon = int(key[0]), int(key[1])
         if level not in {80, 90} or horizon not in HORIZONS:
-            continue
+            raise ValueError(f"unregistered exact quantile key: {key}")
+        if (level, horizon) in quantiles:
+            raise ValueError(f"duplicate exact quantile record: {(level, horizon)}")
         quantiles[(level, horizon)] = _decimal(value, f"Q({level},{horizon})")
     required = {(QUANTILE_LEVELS[h], h) for h in HORIZONS}
     quantiles_complete = required.issubset(quantiles)
+    missing_permitted = pred.get("quantileMissingPermitted", False)
+    if type(missing_permitted) is not bool:
+        raise ValueError("quantileMissingPermitted must be a boolean schema declaration")
 
     neighbors = []
     seen: dict[tuple[str, str], str] = {}
@@ -181,6 +195,7 @@ def adapt_clock_state(
         n=n, joint_pass_count=joint, marginal_pass_counts=marginal,
         quantiles_bp=quantiles, selected_neighbors=tuple(neighbors),
         quantiles_complete=quantiles_complete,
+        quantile_missing_permitted=missing_permitted,
     )
 
 

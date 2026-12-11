@@ -215,8 +215,9 @@ class TestIR011S2(unittest.TestCase):
         a=tuple(DateResult(d,"V21","NOT_EVALUABLE",None,None,"NOT_ENTERED",None,
                            "EXACT_QUANTILE_UNAVAILABLE") for d in dates)
         b=tuple(DateResult(d,"V03","NO_TRADE",None,None,"NOT_ENTERED",None) for d in dates)
-        result=evaluate_comparison(Comparison("REPAIR","V21","V03","F",True),
-            {"V21":a,"V03":b},dates,CORE,{"R0":{}},n_draws=10_000)
+        sid=stream_identity(CORE,"SYNTHETIC","PCMP4","FULL",dates,5,10_000)[0]
+        result=evaluate_comparison(Comparison("PCMP4","V21","V03","F",True),
+            {"V21":a,"V03":b},dates,CORE,{"R0":{}},n_draws=10_000,expected_stream_id=sid)
         self.assertEqual(result["status"],"NOT_EVALUABLE")
         self.assertEqual(result["verdict"],"NOT_EVALUABLE")
         self.assertEqual(result["draw_count"],0)
@@ -529,7 +530,7 @@ class TestIR011S2(unittest.TestCase):
 
     def test_sv18_decision_outcome_role_separation_and_preflight_has_no_outcomes(self):
         registration=load_and_validate_registration(ROOT)
-        receipt=make_synthetic_receipt(registration)
+        receipt=make_synthetic_receipt(registration,CALENDAR)
         day=ready_day(day_index=0)
         config=load_engine_config(ROOT)
         pre=structural_preflight([ready_day(day_index=i) for i in range(len(CALENDAR))],config,registration,receipt)
@@ -562,7 +563,7 @@ class TestIR011S2(unittest.TestCase):
 
     def test_sv20_structural_preflight_rejects_calendar_grid_mismatch(self):
         registration=load_and_validate_registration(ROOT)
-        receipt=make_synthetic_receipt(registration)
+        receipt=make_synthetic_receipt(registration,CALENDAR)
         config=load_engine_config(ROOT)
         day=ready_day(day_index=0)
         assert structural_preflight([ready_day(day_index=i) for i in range(len(CALENDAR))],config,registration,receipt)["scoring_started"] is False
@@ -575,8 +576,10 @@ class TestIR011S2(unittest.TestCase):
         a=tuple(DateResult(d,"V03","ENTER","10:00","PCS","SAFE","20") for d in dates)
         b=tuple(DateResult(d,"V01","ENTER","11:00","CCS","SAFE","20") for d in dates)
         from iracs.seqdecision_evaluation import Comparison
-        result=evaluate_comparison(Comparison("SYN", "V03","V01","F",False),
-            {"V03":a,"V01":b},dates,CORE,{"R0":{},"REF":{},"REF-ALL":{}},n_draws=10_000)
+        sid=stream_identity(CORE,"SYNTHETIC","PCMP5","FULL",dates,5,10_000)[0]
+        result=evaluate_comparison(Comparison("PCMP5", "V03","V01","F",True),
+            {"V03":a,"V01":b},dates,CORE,{"R0":{},"REF":{},"REF-ALL":{}},
+            n_draws=10_000,expected_stream_id=sid)
         assert result["decision_discordant_dates"]==5
         assert result["outcome_discordant_dates"]==0
 
@@ -594,7 +597,7 @@ class TestIR011S2(unittest.TestCase):
     def test_production_format_synthetic_end_to_end_publish_and_separate_verifier(self):
         with tempfile.TemporaryDirectory() as tmp:
             registration=load_and_validate_registration(ROOT)
-            receipt=make_synthetic_receipt(registration)
+            receipt=make_synthetic_receipt(registration,CALENDAR)
             config=load_engine_config(ROOT)
             days=[ready_day(day_index=i) for i in range(len(CALENDAR))]
             outcome=safe_outcomes(CALENDAR)
@@ -645,3 +648,200 @@ class TestIR011S2(unittest.TestCase):
         corrupt["secondary_comparisons"]["SCMP2"]["draw_count"]=9999
         with self.assertRaisesRegex(ValueError,"draw count"):
             verify_object(corrupt)
+
+    def test_repair002a_r3_structural_not_evaluable_reports_and_quantile_contract(self):
+        from iracs.seqdecision_engine import (
+            _availability_decomposition, _entry_clock_distribution,
+            _standalone_estimand_report,
+        )
+        from iracs.seqdecision_evaluation import PRIMARY_COMPARISONS
+        from iracs.seqdecision_engine import structural_preflight
+        dates=CALENDAR
+        ne=tuple(DateResult(d,"V21","NOT_EVALUABLE",None,None,"NOT_ENTERED",None,
+                            "STRUCTURAL_NOT_EVALUABLE") for d in dates)
+        metrics=date_level_metrics(ne)
+        self.assertEqual(metrics["status"],"NOT_EVALUABLE")
+        self.assertIsNone(metrics["coverage"])
+        self.assertEqual(_standalone_estimand_report(ne)["status"],"NOT_EVALUABLE")
+        self.assertIsNone(_standalone_estimand_report(ne)["safe_entries"])
+        self.assertIsNone(_entry_clock_distribution(ne)["counts"])
+        day_inputs=tuple(ready_day(day_index=i) for i in range(len(CALENDAR)))
+        decomposition=_availability_decomposition(PRIMARY_COMPARISONS[3],day_inputs,
+            {"V21":ne,
+             "V03":tuple(DateResult(d,"V03","NO_TRADE",None,None,"NOT_ENTERED",None)
+                         for d in CALENDAR)})
+        self.assertEqual(decomposition["COMMON_SUPPORT"]["policy_metrics"]["V21"]["status"],
+                         "NOT_EVALUABLE")
+
+        registration=load_and_validate_registration(ROOT)
+        receipt=make_synthetic_receipt(registration,CALENDAR)
+        config=load_engine_config(ROOT)
+        first=day_inputs[0]
+        states=dict(first.states)
+        key=(CLOCKS[2],"PCS","R0")
+        states[key]=replace(states[key],quantiles_bp={},quantiles_complete=False,
+                            quantile_missing_permitted=True)
+        permitted=(replace(first,states=states),*day_inputs[1:])
+        self.assertEqual(structural_preflight(permitted,config,registration,receipt)["status"],"PASS")
+        bad_states=dict(states)
+        bad_states[key]=replace(bad_states[key],quantile_missing_permitted=False)
+        with self.assertRaisesRegex(ValueError,"completeness contract"):
+            structural_preflight((replace(first,states=bad_states),*day_inputs[1:]),
+                                 config,registration,receipt)
+        unavailable_days=[]
+        for item in day_inputs:
+            rows=dict(item.states)
+            for key,state in list(rows.items()):
+                if key[2]=="R0":
+                    rows[key]=replace(state,quantiles_bp={},quantiles_complete=False)
+            unavailable_days.append(replace(item,states=rows,
+                exact_quantile_capability={"R0":False,"REF":True,"RALL":True}))
+        self.assertEqual(structural_preflight(unavailable_days,config,registration,receipt)["status"],"PASS")
+        self.assertEqual(evaluate_variant("V21",unavailable_days[0]).action,"NOT_EVALUABLE")
+        declared_unavailable=tuple(replace(item,exact_quantile_capability={
+            "R0":False,"REF":True,"RALL":True}) for item in day_inputs)
+        with self.assertRaisesRegex(ValueError,"conflict with declared structural capability"):
+            structural_preflight(declared_unavailable,config,registration,receipt)
+        from iracs.seqdecision_inputs import adapt_clock_state
+        raw=_admit(CALENDAR[0],CLOCKS[0],"PCS","R0")
+        raw["quantilesBp"]={"H15":{"P90":"1"},"H60":{"P90":"1"},"H120":{"P90":"1"}}
+        raw["quantileMissingPermitted"]=True
+        adapted=adapt_clock_state(day=CALENDAR[0],clock=CLOCKS[0],side="PCS",predictor="R0",
+            geometry={"state":"VALID","spot":"5000","ISD":"20"},prediction=raw)
+        self.assertTrue(adapted.quantile_missing_permitted)
+        raw["quantileMissingPermitted"]="true"
+        with self.assertRaisesRegex(ValueError,"must be a boolean"):
+            adapt_clock_state(day=CALENDAR[0],clock=CLOCKS[0],side="PCS",predictor="R0",
+                geometry={"state":"VALID","spot":"5000","ISD":"20"},prediction=raw)
+        raw["quantileMissingPermitted"]=True
+        raw["quantilesBp"]["H999"]={"P90":"1"}
+        with self.assertRaisesRegex(ValueError,"unregistered quantile horizon"):
+            adapt_clock_state(day=CALENDAR[0],clock=CLOCKS[0],side="PCS",predictor="R0",
+                geometry={"state":"VALID","spot":"5000","ISD":"20"},prediction=raw)
+
+    def test_repair002a_r4_exact_rational_counterexamples(self):
+        prev=_state(CALENDAR[0],q=Decimal("1"),isd=Decimal("1"),spot=Decimal("3"))
+        cur=replace(_state(CALENDAR[0],"10:05",q=Decimal("1.00000000000000000000000000001"),
+                           isd=Decimal("1"),spot=Decimal("3")),
+                    quantiles_bp={(90,15):Decimal("1.00000000000000000000000000001"),
+                                  (80,30):Decimal("1.00000000000000000000000000001"),
+                                  (90,60):Decimal("1.00000000000000000000000000001"),
+                                  (90,120):Decimal("1.00000000000000000000000000001")})
+        self.assertFalse(evolution_descriptor(cur,prev,"A")["admissible"])
+        geom_cur=replace(cur,quantiles_bp=prev.quantiles_bp,
+                         isd=Decimal("1.0000000000000000000000000000001"))
+        geom=evolution_descriptor(geom_cur,prev,"U")
+        self.assertEqual(geom["horizons"][15]["sG"],1)
+        self.assertEqual(classify_outcome("1.000000000000000000000000000001",
+            {15:{"status":"COMPLETE","mae":"0.400000000000000000000000000001"}}),"UNSAFE")
+
+    def test_repair002a_r5_all_descriptors_and_base_gate_recovery(self):
+        day=ready_day(day_index=0)
+        decision=evaluate_variant("V21",day)
+        diagnostics=decision.evolution
+        self.assertEqual({row["diagnostic_kind"] for row in diagnostics},{"U","A","N"})
+        for row in diagnostics:
+            if row["diagnostic_kind"]=="U" and row["status"]=="AVAILABLE":
+                self.assertEqual(set(row["horizons"]),{15,30,60,120})
+            if row["diagnostic_kind"]=="N" and row["status"]=="AVAILABLE":
+                self.assertTrue(row["pathIdentitiesCurrent"])
+
+        conflict_day=build_day(CALENDAR,0,admissions={
+            (clock,side,model):True for clock in CLOCKS for side in ("PCS","CCS")
+            for model in ("R0","REF","RALL")})
+        def sequence(gate_gap):
+            states=dict(conflict_day.states)
+            for index, q in ((0,"1"),(1,"1"),(2,"2"),(3,"1")):
+                for side in ("PCS","CCS"):
+                    key=(CLOCKS[index],side,"R0")
+                    state=states[key]
+                    quantiles={(90,15):Decimal(q),(80,30):Decimal(q),
+                               (90,60):Decimal(q),(90,120):Decimal(q)}
+                    changes={"quantiles_bp":quantiles,"quantiles_complete":True}
+                    if gate_gap and index==2:
+                        changes.update({"marginal_pass_counts":{15:0,30:0,60:0,120:0},
+                                        "joint_pass_count":0})
+                    states[key]=replace(state,**changes)
+            return evaluate_variant("V21",replace(conflict_day,states=states))
+        no_gate_gap=sequence(False)
+        recovery_row=next(row for row in no_gate_gap.trace if row["clock"]==CLOCKS[3] and row["side"]=="PCS")
+        self.assertFalse(recovery_row["recovery"])
+        with_gate_gap=sequence(True)
+        recovery_row=next(row for row in with_gate_gap.trace if row["clock"]==CLOCKS[3] and row["side"]=="PCS")
+        self.assertTrue(recovery_row["recovery"])
+
+    def test_repair002a_r6_guard_configuration_is_frozen(self):
+        from iracs.seqdecision_config import validate_engine_config
+        from iracs.seqdecision_evaluation import Comparison, _guard_ok
+        config=load_engine_config(ROOT)
+        weakened=dict(config)
+        weakened["guard_status_required"]="UNRESOLVED"
+        with self.assertRaisesRegex(ValueError,"exactly ADEQUATE"):
+            validate_engine_config(weakened,load_and_validate_registration(ROOT))
+        with self.assertRaisesRegex(ValueError,"exactly ADEQUATE"):
+            _guard_ok(Comparison("PCMP5","V03","V01","F",True),{},"UNRESOLVED")
+
+    def test_repair002a_r7_stream_lf_identity_and_fail_closed_registry(self):
+        from hashlib import sha256
+        from iracs.seqdecision_evaluation import Comparison
+        from iracs.seqdecision_engine import structural_preflight
+        from iracs.seqdecision_resampler import calendar_hash, stream_identity
+        import json as json_module
+        payload={"family":"IRACS-SEQDECISION-0.1","protocol_core_hash":CORE,
+                 "tier":"SYNTHETIC","comparison_id":"PCMP5","population_id":"FULL",
+                 "calendar_hash":calendar_hash(CALENDAR),"block_length":5,
+                 "n_draws":10000,"method_id":"IRACS-JDMB-1"}
+        expected_bytes=(json_module.dumps(payload,sort_keys=True,separators=(",",":"),
+                            ensure_ascii=False)+"\n").encode("utf-8")
+        sid,_=stream_identity(CORE,"SYNTHETIC","PCMP5","FULL",CALENDAR,5,10000)
+        self.assertEqual(sid,sha256(expected_bytes).hexdigest())
+        registration=load_and_validate_registration(ROOT)
+        receipt=make_synthetic_receipt(registration,CALENDAR)
+        receipt["stream_registry"]["PCMP5|FULL|5|10000"]="0"*64
+        with self.assertRaisesRegex(ValueError,"stream registry"):
+            structural_preflight([ready_day(day_index=i) for i in range(len(CALENDAR))],
+                                 load_engine_config(ROOT),registration,receipt)
+        rows=tuple(DateResult(d,"V03","NO_TRADE",None,None,"NOT_ENTERED",None) for d in CALENDAR[:5])
+        p1=tuple(DateResult(d,"V01","NO_TRADE",None,None,"NOT_ENTERED",None) for d in CALENDAR[:5])
+        with self.assertRaisesRegex(ValueError,"does not match registered"):
+            evaluate_comparison(Comparison("PCMP5","V03","V01","F",True),
+                {"V03":rows,"V01":p1},CALENDAR[:5],CORE,{},expected_stream_id="0"*64)
+
+    def test_repair002a_r8_side_comparison_reuses_registered_source_draws(self):
+        from iracs.seqdecision_evaluation import Comparison, _paired_draw_values
+        from iracs.seqdecision_resampler import draw_indices
+        dates=CALENDAR[:5]
+        a=tuple(DateResult(d,"V03","ENTER","10:00","PCS","SAFE","20") for d in dates)
+        b=tuple(DateResult(d,"V01","NO_TRADE",None,None,"NOT_ENTERED",None) for d in dates)
+        source,_=stream_identity(CORE,"SYNTHETIC","PCMP5","FULL",dates,5,10000)
+        side,_=stream_identity(CORE,"SYNTHETIC","SCMP11-V03-PCS","SIDE_PCS",dates,5,10000)
+        indexes=draw_indices(len(dates),5,source,10000)
+        result=evaluate_comparison(Comparison("SCMP11-V03-PCS","V03","V01","F",False),
+            {"V03":a,"V01":b},dates,CORE,{"R0":{}},population_id="SIDE_PCS",
+            expected_stream_id=side,precomputed_indexes=indexes,source_stream_id=source)
+        self.assertEqual(result["index_sequence_source_stream_id"],source)
+        expected=[_paired_draw_values(a,b,index,(True,)*len(dates))["sey_adverse"] for index in indexes]
+        self.assertEqual(result["intervals"]["sey_adverse"]["draw_count"],len(expected))
+        self.assertEqual(result["intervals"]["sey_adverse"]["interval"],
+                         (sorted(expected)[250],sorted(expected)[9749]))
+        with self.assertRaisesRegex(ValueError,"registered combined index stream"):
+            evaluate_comparison(Comparison("SCMP11-V03-PCS","V03","V01","F",False),
+                {"V03":a,"V01":b},dates,CORE,{"R0":{}},population_id="SIDE_PCS",
+                expected_stream_id=side,precomputed_indexes=indexes,source_stream_id="0"*64)
+
+    def test_repair002a_r9_pass_tail_reason_and_registered_comparison_identity(self):
+        from iracs.seqdecision_evaluation import Comparison, validate_comparison_identity
+        favourable_pass={"sey":{"status":"DEFINED","interval":(Fraction(3,100),Fraction(4,100))},
+                         "uey":{"status":"DEFINED","interval":(Fraction(0),Fraction(1,200))}}
+        intervals=_interval_set(a_sey=(Fraction(0),Fraction(0)),
+            a_uey=(Fraction(0),Fraction(1,200)),
+            f_sey=(Fraction(15,1000),Fraction(3,100)),
+            f_uey=(Fraction(0),Fraction(1,200)))
+        verdict=verdict_from_intervals("I",intervals,favourable_pass_intervals=favourable_pass)
+        self.assertEqual(verdict,{"verdict":"INCONCLUSIVE","reason":"UNKNOWN_OUTCOME_SENSITIVITY"})
+        validate_comparison_identity(Comparison("PCMP5","V03","V01","F",True))
+        for bad in (Comparison("PCMP5","V03","V01","I",True),
+                    Comparison("PCMP5","V03","V01","F",False),
+                    Comparison("SCMP2","V06","V01","F",True)):
+            with self.assertRaisesRegex(ValueError,"differs from registry"):
+                validate_comparison_identity(bad)

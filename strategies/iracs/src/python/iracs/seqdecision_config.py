@@ -60,6 +60,8 @@ def validate_engine_config(config: Mapping[str, Any], registration: Mapping[str,
                                          "outcome_discordant_dates": 10, "safe_entries_a": 10,
                                          "unknown_share": "0.10", "side_entries": 12}:
         raise ValueError("registered support floors mismatch")
+    if config.get("guard_status_required") != "ADEQUATE":
+        raise ValueError("registered guard requirement must be exactly ADEQUATE")
     if registration is not None:
         if config.get("protocol_core_hash") != registration.get("protocol_core_hash"):
             raise ValueError("config core hash mismatch")

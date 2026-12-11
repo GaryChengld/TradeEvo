@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from fractions import Fraction
 from hashlib import sha256
+import re
 from typing import Any, Iterable, Mapping
 
 from .seqdecision_inputs import HORIZONS
@@ -79,7 +80,7 @@ def classify_outcome(entry_isd: Any, horizons: Mapping[int | str, Mapping[str, A
             mae = mae_value if isinstance(mae_value, Decimal) else Decimal(str(mae_value))
             if not mae.is_finite() or mae < 0:
                 raise ValueError("outcome MAE must be finite and nonnegative")
-            if mae > limits[h] * isd:
+            if Fraction(mae) > Fraction(limits[h]) * Fraction(isd):
                 unsafe = True
         if status != "COMPLETE":
             complete_all = False
@@ -209,6 +210,13 @@ def date_level_metrics(rows: Iterable[DateResult], treatment: str = "ADVERSE") -
     data = tuple(rows)
     if not data:
         raise ValueError("estimand population cannot be empty")
+    if any(row.action == "NOT_EVALUABLE" for row in data):
+        return {
+            "status": "NOT_EVALUABLE", "reason": "STRUCTURAL_NOT_EVALUABLE",
+            "date_count": len(data), "coverage": None, "sey": None, "uey": None,
+            "unknown_yield": None, "conditional_breach": None,
+            "sey_bounds": None, "uey_bounds": None, "conditional_bounds": None,
+        }
     totals = [sum(indicators(row, treatment)[i] for row in data) for i in range(4)]
     n = len(data)
     coverage, safe, unsafe, unknown = (Fraction(v, n) for v in totals)
@@ -255,6 +263,29 @@ SECONDARY_COMPARISONS = (
 )
 
 
+def _registered_comparison(comparison_id: str) -> Comparison:
+    for item in (*PRIMARY_COMPARISONS, *SECONDARY_COMPARISONS):
+        if item.id == comparison_id:
+            return item
+    match = re.fullmatch(r"SCMP11-(V03|V06)-(PCS|CCS)", comparison_id)
+    if match:
+        return Comparison(comparison_id, match.group(1), "V01", "F", False)
+    match = re.fullmatch(r"SCMP13-(PCMP[1-5])-(SUPPORTED_A|SUPPORTED_B|COMMON_SUPPORT)", comparison_id)
+    if match:
+        source = next(item for item in PRIMARY_COMPARISONS if item.id == match.group(1))
+        return Comparison(comparison_id, source.a, source.b, source.kind, False)
+    match = re.fullmatch(r"SCMP14-(PCMP[1-5])-MONTH-(0[1-9]|1[0-2])", comparison_id)
+    if match:
+        source = next(item for item in PRIMARY_COMPARISONS if item.id == match.group(1))
+        return Comparison(comparison_id, source.a, source.b, source.kind, False)
+    raise ValueError("comparison identity is not in the registered comparison registry")
+
+
+def validate_comparison_identity(comparison: Comparison) -> None:
+    if comparison != _registered_comparison(comparison.id):
+        raise ValueError("comparison pair, type, or primary designation differs from registry")
+
+
 def _rate_value(row: DateResult, metric: str, treatment: str,
                 role: str = "A") -> Fraction:
     cov, safe, unsafe, unknown = indicators(row, treatment)
@@ -297,6 +328,8 @@ def _point_delta(rows_a: tuple[DateResult, ...], rows_b: tuple[DateResult, ...],
 
 def _guard_ok(comparison: Comparison, guards: Mapping[str, Mapping[str, str]],
               required: str = "ADEQUATE") -> bool:
+    if required != "ADEQUATE":
+        raise ValueError("registered guard requirement must be exactly ADEQUATE")
     for variant_id in (comparison.a, comparison.b):
         predictor = VARIANT_BY_ID[variant_id].predictor
         if predictor is None:
@@ -316,6 +349,8 @@ def _floor_failures(comparison: Comparison, rows_a: tuple[DateResult, ...],
     from .seqdecision_policy import VARIANT_BY_ID
     floors = floors or {"coverage":"0.15", "decision_discordant_dates":15,
         "outcome_discordant_dates":10, "safe_entries_a":10, "unknown_share":"0.10"}
+    if any(row.action == "NOT_EVALUABLE" for row in (*rows_a, *rows_b)):
+        return ["NOT_EVALUABLE"]
     failures = []
     metrics_a, metrics_b = date_level_metrics(rows_a), date_level_metrics(rows_b)
     if metrics_a["coverage"] < Fraction(str(floors["coverage"])):
@@ -341,7 +376,8 @@ def _floor_failures(comparison: Comparison, rows_a: tuple[DateResult, ...],
 
 
 def verdict_from_intervals(kind: str, intervals: Mapping[str, Mapping[str, Any]],
-                           failures: Iterable[str] = (), margins: Mapping[str, Any] | None = None) -> dict[str, str | None]:
+                           failures: Iterable[str] = (), margins: Mapping[str, Any] | None = None,
+                           favourable_pass_intervals: Mapping[str, Mapping[str, Any]] | None = None) -> dict[str, str | None]:
     """Apply the frozen Type I/Type F rules to exact order-statistic bounds."""
     failed = list(failures)
     if failed:
@@ -353,6 +389,10 @@ def verdict_from_intervals(kind: str, intervals: Mapping[str, Mapping[str, Any]]
     adv_uey = intervals["uey_adverse"]["interval"]
     fav_sey = intervals["sey_favourable"]["interval"]
     fav_uey = intervals["uey_favourable"]["interval"]
+    pass_fav_sey = ((favourable_pass_intervals or {}).get("sey", {}).get("interval")
+                    if favourable_pass_intervals else None) or fav_sey
+    pass_fav_uey = ((favourable_pass_intervals or {}).get("uey", {}).get("interval")
+                    if favourable_pass_intervals else None) or fav_uey
     margins = margins or {"type_i":{"safe_gain":"0.02","unsafe_noninferiority":"0.01"},
                           "type_f":{"unsafe_reduction":"-0.02","maximum_safe_loss":"0.03"}}
     if kind == "I":
@@ -360,13 +400,13 @@ def verdict_from_intervals(kind: str, intervals: Mapping[str, Mapping[str, Any]]
         unsafe_cap = Fraction(str(margins["type_i"]["unsafe_noninferiority"]))
         passed = adv_sey[0] > safe_gain and adv_uey[1] <= unsafe_cap
         failed_rule = fav_sey[1] < safe_gain or fav_uey[0] > unsafe_cap
-        favourable_pass = fav_sey[0] > safe_gain and fav_uey[1] <= unsafe_cap
+        favourable_pass = pass_fav_sey[0] > safe_gain and pass_fav_uey[1] <= unsafe_cap
     elif kind == "F":
         unsafe_reduction = Fraction(str(margins["type_f"]["unsafe_reduction"]))
         safe_loss = -Fraction(str(margins["type_f"]["maximum_safe_loss"]))
         passed = adv_uey[1] <= unsafe_reduction and adv_sey[0] >= safe_loss
         failed_rule = fav_uey[0] > unsafe_reduction or fav_sey[1] < safe_loss
-        favourable_pass = fav_uey[1] <= unsafe_reduction and fav_sey[0] >= safe_loss
+        favourable_pass = pass_fav_uey[1] <= unsafe_reduction and pass_fav_sey[0] >= safe_loss
     else:
         raise ValueError("comparison type must be I or F")
     if passed and failed_rule:
@@ -389,7 +429,11 @@ def evaluate_comparison(comparison: Comparison, rows_by_variant: Mapping[str, tu
                         secondary_tail: tuple[int, int] = (1,40),
                         support_floors: Mapping[str, Any] | None = None,
                         margins: Mapping[str, Any] | None = None,
-                        guard_required: str = "ADEQUATE") -> dict[str, Any]:
+                        guard_required: str = "ADEQUATE",
+                        expected_stream_id: str | None = None,
+                        precomputed_indexes: tuple[tuple[int, ...], ...] | None = None,
+                        source_stream_id: str | None = None) -> dict[str, Any]:
+    validate_comparison_identity(comparison)
     a, b = rows_by_variant[comparison.a], rows_by_variant[comparison.b]
     if tuple(r.day for r in a) != calendar or tuple(r.day for r in b) != calendar:
         raise ValueError("comparison rows do not match the registered calendar")
@@ -399,18 +443,32 @@ def evaluate_comparison(comparison: Comparison, rows_by_variant: Mapping[str, tu
     stream_id, stream_payload = stream_identity(
         protocol_core_hash, "SYNTHETIC", comparison.id, population_id,
         calendar, block_length, n_draws)
+    if expected_stream_id is None or stream_id != expected_stream_id:
+        raise ValueError("recomputed stream identity does not match registered stream identity")
+    if comparison.id.startswith("SCMP11-"):
+        source_comparison = "PCMP5" if comparison.a == "V03" else "SCMP2"
+        expected_source, _ = stream_identity(protocol_core_hash, "SYNTHETIC", source_comparison,
+                                             "FULL", calendar, block_length, n_draws)
+        if source_stream_id != expected_source or precomputed_indexes is None:
+            raise ValueError("side-restricted comparison must use its registered combined index stream")
+    elif precomputed_indexes is not None or source_stream_id is not None:
+        raise ValueError("precomputed source streams are permitted only for SCMP11")
     not_evaluable = any(row.action == "NOT_EVALUABLE" for row in (*a, *b))
     if not_evaluable:
         base = {"comparison_id": comparison.id, "A": comparison.a, "B": comparison.b,
                 "type": comparison.kind, "population_id": population_id,
                 "status": "NOT_EVALUABLE", "reason": "STRUCTURAL_NOT_EVALUABLE",
-                "stream_id": stream_id, "stream_payload": stream_payload, "draw_count": 0}
+                "stream_id": stream_id, "stream_payload": stream_payload,
+                "index_sequence_source_stream_id": source_stream_id or stream_id,
+                "draw_count": 0}
         if comparison.primary:
             base.update({"label": "PRIMARY", "verdict": "NOT_EVALUABLE"})
         else:
             base.update({"label": "SECONDARY"})
         return base
-    indexes = draw_indices(len(calendar), block_length, stream_id, n_draws)
+    indexes = precomputed_indexes or draw_indices(len(calendar), block_length, stream_id, n_draws)
+    if len(indexes) != n_draws or any(len(row) != len(calendar) for row in indexes):
+        raise ValueError("registered index sequence dimensions mismatch")
     sample_values = {key: [] for key in ("sey_adverse", "uey_adverse", "sey_favourable", "uey_favourable")}
     for draw in indexes:
         values = _paired_draw_values(a, b, draw, mask)
@@ -430,6 +488,10 @@ def evaluate_comparison(comparison: Comparison, rows_by_variant: Mapping[str, tu
         "uey_adverse": interval_from_all_draws(sample_values["uey_adverse"], pass_lo, pass_hi),
         "sey_favourable": interval_from_all_draws(sample_values["sey_favourable"], fail_lo or pass_lo, fail_hi or pass_hi),
         "uey_favourable": interval_from_all_draws(sample_values["uey_favourable"], fail_lo or pass_lo, fail_hi or pass_hi),
+    }
+    favourable_pass_intervals = {
+        "sey": interval_from_all_draws(sample_values["sey_favourable"], pass_lo, pass_hi),
+        "uey": interval_from_all_draws(sample_values["uey_favourable"], pass_lo, pass_hi),
     }
     points = {
         "dSEY_adverse": _point_delta(a, b, mask, "sey", "ADVERSE"),
@@ -459,12 +521,14 @@ def evaluate_comparison(comparison: Comparison, rows_by_variant: Mapping[str, tu
                 "decision_discordant_dates": decision_discordant,
                 "outcome_discordant_dates": outcome_discordant,
                 "stream_id": stream_id, "stream_payload": stream_payload,
+                "index_sequence_source_stream_id": source_stream_id or stream_id,
                 "draw_count": len(indexes)}
     failures = _floor_failures(comparison, a, b, guards, support_floors, guard_required)
     if any(v["status"] == "UNDEFINED" for v in intervals.values()):
         failures.append("DEGENERATE")
     reason = failures[0] if failures else None
-    disposition = verdict_from_intervals(comparison.kind, intervals, failures, margins)
+    disposition = verdict_from_intervals(comparison.kind, intervals, failures, margins,
+                                         favourable_pass_intervals)
     verdict = disposition["verdict"]
     reason = disposition["reason"]
     return {"comparison_id": comparison.id, "A": comparison.a, "B": comparison.b,
@@ -474,5 +538,6 @@ def evaluate_comparison(comparison: Comparison, rows_by_variant: Mapping[str, tu
             "outcome_discordant_dates": outcome_discordant,
             "verdict": verdict, "reason": reason, "all_failures": failures,
             "stream_id": stream_id, "stream_payload": stream_payload,
+            "index_sequence_source_stream_id": source_stream_id or stream_id,
             "draw_count": len(indexes)}
 

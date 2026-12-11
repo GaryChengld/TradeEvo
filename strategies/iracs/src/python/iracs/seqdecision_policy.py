@@ -155,16 +155,18 @@ def evolution_descriptor(current: ClockState, previous: ClockState | None,
             qt = current.quantiles_bp[(level, horizon)]
             qp = previous.quantiles_bp[(level, horizon)]
             sq = _sign(qt - qp)
-            sg = _sign(current.isdbp - previous.isdbp)
+            sg_cross = (Fraction(current.isd) * Fraction(previous.spot) -
+                        Fraction(previous.isd) * Fraction(current.spot))
+            sg = (sg_cross > 0) - (sg_cross < 0)
             # Compare normalized ADR signs by cross multiplication; no rounded
             # division enters the registered decision or attribution.
-            adr_cross = qt * current.spot * previous.isd - qp * previous.spot * current.isd
+            adr_cross = (Fraction(qt) * Fraction(current.spot) * Fraction(previous.isd) -
+                         Fraction(qp) * Fraction(previous.spot) * Fraction(current.isd))
             sa = _sign(adr_cross)
             if kind == "U":
                 holds.append(qt <= qp)
             else:
-                holds.append(qt * current.spot * previous.isd <=
-                             qp * previous.spot * current.isd)
+                holds.append(adr_cross <= 0)
             by_horizon[horizon] = {
                 "sQ": sq, "sG": sg, "sA": sa,
                 "attribution": evolution_attribution(sq, sg),
@@ -238,7 +240,8 @@ def evaluate_variant(variant: Variant | str, day_input: DayInput,
         raise ValueError("day input must use its exact ordered registered calendar")
     if tuple(day_input.calendar) != tuple(sorted(set(day_input.calendar))):
         raise ValueError("calendar must contain unique ascending dates")
-    capability = day_input.exact_quantile_capability or {}
+    capability = (day_input.exact_quantile_capability
+                  if day_input.exact_quantile_capability is not None else {})
     if variant.family in {"P4U", "P4A"} and capability.get(variant.predictor or "R0", True) is False:
         return Decision(day_input.day, variant.id, "NOT_EVALUABLE", None, None,
                         "EXACT_QUANTILE_UNAVAILABLE", 0, (), ())
@@ -270,7 +273,7 @@ def evaluate_variant(variant: Variant | str, day_input: DayInput,
         raise ValueError("risk-based registered variant lacks predictor or gate")
     trace: list[dict] = []
     evolution_rows: list[dict] = []
-    admissible_history = {side: [] for side in ("PCS", "CCS")}
+    base_admission_history = {side: [] for side in ("PCS", "CCS")}
     conflicts = 0
     for index, clock in enumerate(clocks):
         eligible: list[str] = []
@@ -283,6 +286,9 @@ def evaluate_variant(variant: Variant | str, day_input: DayInput,
                 allowed = False
                 reason = "SIDE_RESTRICTED"
             descriptor = None
+            recovered = raw and any(
+                not was_admissible and any(base_admission_history[side][:gap_index])
+                for gap_index, was_admissible in enumerate(base_admission_history[side]))
             if variant.family == "P3":
                 k = int(variant.setting or 0)
                 start = index - k + 1
@@ -295,19 +301,21 @@ def evaluate_variant(variant: Variant | str, day_input: DayInput,
             elif variant.family in {"P4U", "P4A", "P4N"}:
                 previous = day_input.state(clocks[index - 1], side, variant.predictor) if index > 0 else None
                 kind = variant.family[-1]
-                descriptor = evolution_descriptor(state, previous, kind) if state else {
-                    "status": EVOLUTION_UNAVAILABLE, "admissible": False,
-                    "reason": EVOLUTION_UNAVAILABLE}
+                all_descriptors = {}
+                for diagnostic_kind in ("U", "A", "N"):
+                    diagnostic = evolution_descriptor(state, previous, diagnostic_kind) if state else {
+                        "status": EVOLUTION_UNAVAILABLE, "admissible": False,
+                        "reason": EVOLUTION_UNAVAILABLE}
+                    all_descriptors[diagnostic_kind] = diagnostic
+                    evolution_rows.append({"clock": clock, "side": side,
+                                           "diagnostic_kind": diagnostic_kind, **diagnostic})
+                descriptor = all_descriptors[kind]
                 allowed = raw and descriptor.get("admissible", False)
                 reason = None if allowed else descriptor.get("reason") or "EVOLUTION_NOT_MET"
-                evolution_rows.append({"clock": clock, "side": side, **descriptor})
             if forced_side is not None and side != forced_side:
                 allowed = False
                 reason = "SIDE_RESTRICTED"
-            recovered = allowed and any(
-                not was_admissible and any(admissible_history[side][:gap_index])
-                for gap_index, was_admissible in enumerate(admissible_history[side]))
-            admissible_history[side].append(allowed)
+            base_admission_history[side].append(raw)
             if allowed:
                 eligible.append(side)
             trace.append({"clock": clock, "side": side, "base_admissible": raw,

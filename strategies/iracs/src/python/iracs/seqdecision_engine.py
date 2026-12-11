@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from decimal import Decimal
 from fractions import Fraction
 from typing import Any, Iterable, Mapping
 
@@ -11,15 +12,46 @@ from .seqdecision_evaluation import (
     PRIMARY_COMPARISONS, SECONDARY_COMPARISONS, Comparison, DateResult,
     classify_outcome, date_level_metrics, evaluate_comparison, join_outcomes, seal_decisions,
 )
-from .seqdecision_inputs import ClockState
+from .seqdecision_inputs import ClockState, HORIZONS, QUANTILE_LEVELS
 from .seqdecision_policy import CLOCKS, VARIANT_BY_ID, VARIANTS, DayInput, evaluate_variant
 from .seqdecision_protocol import validate_synthetic_receipt
+from .seqdecision_resampler import draw_indices, stream_identity
 
 
-def make_synthetic_receipt(registration: Mapping[str, Any]) -> dict[str, Any]:
+def stream_registry_key(comparison_id: str, population_id: str, block_length: int,
+                        n_draws: int = 10_000) -> str:
+    return f"{comparison_id}|{population_id}|{block_length}|{n_draws}"
+
+
+def build_stream_registry(protocol_core_hash: str, calendar: tuple[str, ...]) -> dict[str, str]:
+    streams: dict[str, str] = {}
+
+    def add(comparison_id: str, population_id: str, block_length: int) -> None:
+        sid, _ = stream_identity(protocol_core_hash, "SYNTHETIC", comparison_id,
+                                 population_id, calendar, block_length, 10_000)
+        streams[stream_registry_key(comparison_id, population_id, block_length)] = sid
+
+    for comparison in PRIMARY_COMPARISONS:
+        add(comparison.id, "FULL", 5)
+        add(comparison.id, "FULL_BLOCK10_SENSITIVITY", 10)
+        for population in ("SUPPORTED_A", "SUPPORTED_B", "COMMON_SUPPORT"):
+            add(f"SCMP13-{comparison.id}-{population}", population, 5)
+        for month in sorted({day[5:7] for day in calendar}):
+            add(f"SCMP14-{comparison.id}-MONTH-{month}", f"MONTH_{month}", 5)
+    for comparison in SECONDARY_COMPARISONS:
+        add(comparison.id, "FULL", 5)
+    for variant_id in ("V03", "V06"):
+        source_comparison = "PCMP5" if variant_id == "V03" else "SCMP2"
+        for side in ("PCS", "CCS"):
+            add(f"SCMP11-{variant_id}-{side}", f"SIDE_{side}", 5)
+    return streams
+
+
+def make_synthetic_receipt(registration: Mapping[str, Any],
+                           calendar: tuple[str, ...] | None = None) -> dict[str, Any]:
     from hashlib import sha256
     from .seqdecision_protocol import canonical_json_bytes
-    return {
+    receipt = {
         "schema": "IRACS-SEQDECISION-0.1-SYNTHETIC-RECEIPT-1",
         "receipt_class": "SYNTHETIC_S2",
         "data_tier": "SYNTHETIC",
@@ -31,6 +63,10 @@ def make_synthetic_receipt(registration: Mapping[str, Any]) -> dict[str, Any]:
         "owner_authorized": True,
         "authorization_source": "registered owner instruction, S2 synthetic scope",
     }
+    if calendar is not None:
+        receipt["stream_registry"] = build_stream_registry(
+            registration["protocol_core_hash"], tuple(calendar))
+    return receipt
 
 
 def structural_preflight(day_inputs: Iterable[DayInput], config: Mapping[str, Any],
@@ -46,6 +82,9 @@ def structural_preflight(day_inputs: Iterable[DayInput], config: Mapping[str, An
         raise ValueError("synthetic dates must share one unique ascending calendar")
     if tuple(item.day for item in data) != calendar:
         raise ValueError("day inputs must appear once in exact calendar order")
+    expected_stream_registry = build_stream_registry(cfg["protocol_core_hash"], calendar)
+    if receipt.get("stream_registry") != expected_stream_registry:
+        raise ValueError("receipt stream registry is absent or does not match recomputed identities")
     expected = {(clock, side, model) for clock in CLOCKS for side in ("PCS", "CCS")
                 for model in ("R0", "REF", "RALL")}
     record_count = 0
@@ -54,7 +93,8 @@ def structural_preflight(day_inputs: Iterable[DayInput], config: Mapping[str, An
     for day_input in data:
         if set(day_input.states) != expected:
             raise ValueError(f"synthetic state grid is incomplete for {day_input.day}")
-        capability = day_input.exact_quantile_capability or {"R0": True, "REF": True, "RALL": True}
+        capability = (day_input.exact_quantile_capability if day_input.exact_quantile_capability is not None
+                      else {"R0": True, "REF": True, "RALL": True})
         if set(capability) != {"R0", "REF", "RALL"} or any(type(value) is not bool for value in capability.values()):
             raise ValueError("exact-quantile artifact capability must declare each registered predictor")
         if capability_by_predictor is None:
@@ -66,6 +106,22 @@ def structural_preflight(day_inputs: Iterable[DayInput], config: Mapping[str, An
                     state.clock not in CLOCKS or state.side not in {"PCS", "CCS"}):
                 raise ValueError("state key/date/clock/side identity mismatch")
             record_count += 1
+            capable = capability[state.predictor]
+            registered_quantiles = {(level, h) for h in HORIZONS for level in (80, 90)}
+            if (type(state.quantiles_complete) is not bool or
+                    type(state.quantile_missing_permitted) is not bool or
+                    not set(state.quantiles_bp).issubset(registered_quantiles) or
+                    any(not isinstance(value, Decimal) or not value.is_finite() or value < 0
+                        for value in state.quantiles_bp.values())):
+                raise ValueError("quantile records violate the exact-decimal schema")
+            required_quantiles = {(QUANTILE_LEVELS[h], h) for h in HORIZONS}
+            if state.quantiles_complete != required_quantiles.issubset(state.quantiles_bp):
+                raise ValueError("quantile completeness flag disagrees with record fields")
+            if not capable and state.quantiles_bp:
+                raise ValueError("quantile records conflict with declared structural capability")
+            if state.estimate_status == "ESTIMATED":
+                if capable and not state.quantiles_complete and not state.quantile_missing_permitted:
+                    raise ValueError("estimated record violates exact-quantile completeness contract")
             status = state.taxonomy_state or "AVAILABLE"
             taxonomy_counts[status] = taxonomy_counts.get(status, 0) + 1
     return {
@@ -147,9 +203,14 @@ def _availability_decomposition(comparison: Comparison, day_inputs: tuple[DayInp
             subset = tuple(row for row, keep in zip(rows, mask) if keep)
             metrics = date_level_metrics(subset) if subset else None
             per_policy[variant_id] = {
+                "status": metrics.get("status", "ASSESSABLE") if metrics else "EMPTY",
+                "reason": metrics.get("reason") if metrics else None,
+                "date_count": metrics.get("date_count") if metrics else 0,
                 "coverage": _jsonable(metrics["coverage"]) if metrics else None,
                 "sey": _jsonable(metrics["sey"]) if metrics else None,
                 "uey": _jsonable(metrics["uey"]) if metrics else None,
+                "unknown_yield": _jsonable(metrics["unknown_yield"]) if metrics else None,
+                "conditional_breach": _jsonable(metrics["conditional_breach"]) if metrics else None,
             }
         summary[group_name] = {
             "count": count,
@@ -158,6 +219,34 @@ def _availability_decomposition(comparison: Comparison, day_inputs: tuple[DayInp
             "policy_metrics": per_policy,
         }
     return summary
+
+
+def _standalone_estimand_report(rows: tuple[DateResult, ...]) -> dict[str, Any]:
+    adverse = date_level_metrics(rows, "ADVERSE")
+    if adverse.get("status") == "NOT_EVALUABLE":
+        return {
+            "status": "NOT_EVALUABLE", "reason": "STRUCTURAL_NOT_EVALUABLE",
+            "adverse": _jsonable(adverse),
+            "favourable": _jsonable(date_level_metrics(rows, "FAVOURABLE")),
+            "safe_entries": None, "unsafe_entries": None, "unknown_entries": None,
+            "date_count": len(rows),
+        }
+    return {
+        "status": "ASSESSABLE", "adverse": _jsonable(adverse),
+        "favourable": _jsonable(date_level_metrics(rows, "FAVOURABLE")),
+        "safe_entries": sum(r.action == "ENTER" and r.outcome == "SAFE" for r in rows),
+        "unsafe_entries": sum(r.action == "ENTER" and r.outcome == "UNSAFE" for r in rows),
+        "unknown_entries": sum(r.action == "ENTER" and r.outcome == "UNKNOWN" for r in rows),
+        "date_count": len(rows),
+    }
+
+
+def _entry_clock_distribution(rows: tuple[DateResult, ...]) -> dict[str, Any]:
+    if any(row.action == "NOT_EVALUABLE" for row in rows):
+        return {"status": "NOT_EVALUABLE", "reason": "STRUCTURAL_NOT_EVALUABLE", "counts": None}
+    return {"status": "ASSESSABLE", "counts": {
+        clock: sum(row.action == "ENTER" and row.clock == clock for row in rows)
+        for clock in CLOCKS}}
 
 
 def _hindsight_diagnostic(day_inputs: tuple[DayInput, ...], outcomes: Mapping,
@@ -274,14 +363,16 @@ def run_synthetic(
         comparison.id: evaluate_comparison(
             comparison, rows_by_variant, calendar, registration["protocol_core_hash"],
             guard_statuses, block_length=cfg["block_lengths"]["primary"],
-            population_id="FULL", **eval_settings)
+            population_id="FULL", expected_stream_id=receipt["stream_registry"][
+                stream_registry_key(comparison.id, "FULL", cfg["block_lengths"]["primary"])], **eval_settings)
         for comparison in PRIMARY_COMPARISONS
     }
     primary_block10 = {
         comparison.id: evaluate_comparison(
             comparison, rows_by_variant, calendar, registration["protocol_core_hash"],
             guard_statuses, block_length=cfg["block_lengths"]["sensitivity"],
-            population_id="FULL_BLOCK10_SENSITIVITY", **eval_settings)
+            population_id="FULL_BLOCK10_SENSITIVITY", expected_stream_id=receipt["stream_registry"][
+                stream_registry_key(comparison.id, "FULL_BLOCK10_SENSITIVITY", cfg["block_lengths"]["sensitivity"])], **eval_settings)
         for comparison in PRIMARY_COMPARISONS
     }
     for comparison in PRIMARY_COMPARISONS:
@@ -294,7 +385,8 @@ def run_synthetic(
         secondary[comparison.id] = evaluate_comparison(
             comparison, rows_by_variant, calendar, registration["protocol_core_hash"],
             guard_statuses, block_length=cfg["block_lengths"]["primary"],
-            population_id="FULL", **eval_settings)
+            population_id="FULL", expected_stream_id=receipt["stream_registry"][
+                stream_registry_key(comparison.id, "FULL", cfg["block_lengths"]["primary"])], **eval_settings)
 
     # Side-restricted analyses are derived runs; they do not expand the 26 variants.
     side_restricted_date_results = {}
@@ -315,10 +407,17 @@ def run_synthetic(
                        "reason": row.reason} for row in values]
                 for key, values in derived_rows.items()}
             comp = Comparison(f"SCMP11-{variant_id}-{side}", variant_id, "V01", "F", False)
+            source_comparison = "PCMP5" if variant_id == "V03" else "SCMP2"
+            source_stream_id = receipt["stream_registry"][stream_registry_key(
+                source_comparison, "FULL", cfg["block_lengths"]["primary"])]
+            shared_indexes = draw_indices(len(calendar), cfg["block_lengths"]["primary"],
+                                          source_stream_id, cfg["bootstrap_draws"])
             secondary[comp.id] = evaluate_comparison(
                 comp, derived_rows, calendar, registration["protocol_core_hash"],
                 guard_statuses, block_length=cfg["block_lengths"]["primary"],
-                population_id=f"SIDE_{side}", **eval_settings)
+                population_id=f"SIDE_{side}", expected_stream_id=receipt["stream_registry"][
+                    stream_registry_key(comp.id, f"SIDE_{side}", cfg["block_lengths"]["primary"])],
+                precomputed_indexes=shared_indexes, source_stream_id=source_stream_id, **eval_settings)
 
     # Required supported and common-support views for every primary comparison.
     for comparison in PRIMARY_COMPARISONS:
@@ -329,7 +428,10 @@ def run_synthetic(
                            comparison.b, comparison.kind, False),
                 rows_by_variant, calendar, registration["protocol_core_hash"], guard_statuses,
                 block_length=cfg["block_lengths"]["primary"], population_id=pop_id,
-                population_mask=_support_mask(comparison, data, mask_kind), **eval_settings)
+                population_mask=_support_mask(comparison, data, mask_kind),
+                expected_stream_id=receipt["stream_registry"][stream_registry_key(
+                    f"SCMP13-{comparison.id}-{pop_id}", pop_id, cfg["block_lengths"]["primary"])],
+                **eval_settings)
     # Registered month splits are descriptive only.
     for comparison in PRIMARY_COMPARISONS:
         for month in sorted({day[5:7] for day in calendar}):
@@ -340,20 +442,15 @@ def run_synthetic(
                                comparison.b, comparison.kind, False),
                     rows_by_variant, calendar, registration["protocol_core_hash"], guard_statuses,
                     block_length=cfg["block_lengths"]["primary"], population_id=f"MONTH_{month}",
-                    population_mask=mask, **eval_settings)
-    estimands = {variant: {
-        "adverse": _jsonable(date_level_metrics(rows, "ADVERSE")),
-        "favourable": _jsonable(date_level_metrics(rows, "FAVOURABLE")),
-        "safe_entries": sum(r.action == "ENTER" and r.outcome == "SAFE" for r in rows),
-        "unsafe_entries": sum(r.action == "ENTER" and r.outcome == "UNSAFE" for r in rows),
-        "unknown_entries": sum(r.action == "ENTER" and r.outcome == "UNKNOWN" for r in rows),
-        "date_count": len(rows),
-    } for variant, rows in rows_by_variant.items()}
+                    population_mask=mask,
+                    expected_stream_id=receipt["stream_registry"][stream_registry_key(
+                        f"SCMP14-{comparison.id}-MONTH-{month}", f"MONTH_{month}",
+                        cfg["block_lengths"]["primary"])], **eval_settings)
+    estimands = {variant: _standalone_estimand_report(rows)
+                 for variant, rows in rows_by_variant.items()}
     decision_records = decision_bundle["body"]["records"]
-    clock_distribution = {variant: {
-        clock: sum(row.action == "ENTER" and row.clock == clock for row in rows)
-        for clock in CLOCKS
-    } for variant, rows in rows_by_variant.items()}
+    clock_distribution = {variant: _entry_clock_distribution(rows)
+                          for variant, rows in rows_by_variant.items()}
     taxonomy_counts: dict[str, dict[str, int]] = {}
     for variant in variants:
         counts: dict[str, int] = {}

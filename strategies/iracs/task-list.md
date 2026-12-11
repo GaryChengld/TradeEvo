@@ -496,3 +496,7 @@ Status remains READY_FOR_REVIEW. Completed the authorized bounded implementation
 ## 2026-12-11 IR011-S2 audit-001 task update
 
 Status: AUDIT_READY_FOR_REVIEW. S2 remains READY_FOR_REVIEW and is not closed. The audit recommends a bounded Repair 002 (independent verifier reach, traceability matrix accuracy, structural NOT_EVALUABLE reporting, exact descriptor arithmetic, P4 diagnostics, guard configuration validation, stream-identity recomputation) followed by a re-audit of the changed clauses. No repair, protocol amendment or later stage was started. [Audit report](research/IR011-S2-sequential-decision-engine/audit-001/README.md)
+
+## 2026-12-11 IR011-S2 Repair 002-A
+
+Authorized bounded repairs R3-R9 complete; targeted synthetic verification passed. Owner clarification directions were compatible with registered text and did not require amendment. Full synthetic experiment and full regression verification remain assigned to Repair 002-B. S2 remains open.
