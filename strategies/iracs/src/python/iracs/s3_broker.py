@@ -5,7 +5,8 @@ Every file read goes through ``Broker._read``, which accepts only files named in
 inventory with their SHA-256, under a granted capability, and (for released historical path values)
 only for a date strictly before the current decision context, with a registered release lineage whose
 availability date is not after the decision date, and only for paths in a sealed selection token that
-the forecast capability issued for the same decision context.
+the forecast capability issued for the same decision context. A token is issued only from a forecast record
+that this broker itself read and authenticated for that context (F01): callers never supply the selected paths.
 
 LIMITS: this is Python-level enforcement inside one process. It does not stop code that bypasses the
 module, and it does not provide OS isolation. Real-artifact execution additionally requires the tested
@@ -67,6 +68,11 @@ class SelectionToken:
     model: str
     minute: str
     side: str
+    pool: str
+    profile: str
+    limit: str
+    forecast_row_sha256: str
+    forecast_input_digest: str
 
 
 class Broker:
@@ -93,7 +99,11 @@ class Broker:
         self._lineage = manifest["registered_lineage"]
         self._serial = 0
         self._current: DecisionContext | None = None
-        self._tokens: dict[str, tuple[SelectionToken, frozenset]] = {}
+        self._tokens: dict[str, tuple[SelectionToken, tuple]] = {}
+        self._served: dict[tuple, dict[str, Any]] = {}
+        self._value_contract = manifest.get("value_contract")
+        if "values" in self._inventory and (type(self._value_contract) is not str or not self._value_contract):
+            raise IntegrityError("the manifest must declare the value-row contract")
         self._value_cache: dict[tuple[str, str, str], PathValue] = {}
         self.access_log: list[dict[str, Any]] = []
 
@@ -158,10 +168,31 @@ class Broker:
                 return rel
         raise IntegrityError(f"no {kind} file in the manifest for {day}")
 
-    def _issue_token(self, ctx: DecisionContext, model: str, minute: str, side: str,
-                     paths: Iterable[tuple[str, str, str]]) -> SelectionToken:
-        token = SelectionToken(secrets.token_hex(16), ctx.day, ctx.serial, model, minute, side)
-        self._tokens[token.token_id] = (token, frozenset(paths))
+    def _register_forecast(self, ctx: DecisionContext, rows: list[dict], file_sha256: str) -> None:
+        """Remember the authenticated forecast records served for this context (F01)."""
+        self._served = {k: v for k, v in self._served.items() if k[0] == ctx.serial}
+        for row in rows:
+            try:
+                key = (ctx.serial, row["model"], row["pool"], row["profile"], row["limit"], row["minute"], row["side"])
+                selected = tuple(tuple(item) for item in row["selected"])
+                digest = row["inputDigest"]
+            except (KeyError, TypeError) as exc:
+                raise IntegrityError("forecast record lacks its identity fields") from exc
+            if key in self._served:
+                raise IntegrityError("duplicate forecast record identity within one decision date")
+            self._served[key] = {"row_sha256": sha256(canonical(row)).hexdigest(), "selected": selected,
+                                 "input_digest": digest, "file_sha256": file_sha256, "state": row.get("state")}
+
+    def _issue_token(self, ctx: DecisionContext, model: str, pool: str, profile: str, limit: str,
+                     minute: str, side: str) -> SelectionToken:
+        record = self._served.get((ctx.serial, model, pool, profile, limit, minute, side))
+        if record is None:
+            raise AccessDenied("no authenticated sealed forecast record for this decision context and key")
+        if record["state"] != "SUPPORTED" or not record["selected"]:
+            raise AccessDenied("the sealed forecast record carries no selected paths")
+        token = SelectionToken(secrets.token_hex(16), ctx.day, ctx.serial, model, minute, side, pool, profile, limit,
+                               record["row_sha256"], record["input_digest"])
+        self._tokens[token.token_id] = (token, record["selected"])
         return token
 
 
@@ -216,7 +247,10 @@ class ForecastCapability(_Capability):
     def read_forecast_day(self, ctx: DecisionContext) -> list[dict]:
         self._b._check_context(ctx)
         rel = self._b._file_for("forecast", ctx.day)
-        return _jsonl(self._b._read("forecast", rel, "FORECAST_DAY", ctx.day))
+        data = self._b._read("forecast", rel, "FORECAST_DAY", ctx.day)
+        rows = _jsonl(data)
+        self._b._register_forecast(ctx, rows, sha256(data).hexdigest())
+        return rows
 
     def read_support_day(self, ctx: DecisionContext, day: str) -> list[dict]:
         self._b._check_context(ctx)
@@ -225,10 +259,18 @@ class ForecastCapability(_Capability):
         rel = self._b._file_for("support", day)
         return _jsonl(self._b._read("support", rel, "SUPPORT_DAY", ctx.day))
 
-    def issue_selection_token(self, ctx: DecisionContext, model: str, minute: str, side: str,
-                              selected: Iterable[tuple[str, str, str]]) -> SelectionToken:
+    def issue_selection_token(self, ctx: DecisionContext, model: str, pool: str, profile: str, limit: str,
+                              minute: str, side: str) -> SelectionToken:
+        """The selected set comes from the sealed forecast record this broker authenticated, never from the caller."""
         self._b._check_context(ctx)
-        return self._b._issue_token(ctx, model, minute, side, selected)
+        return self._b._issue_token(ctx, model, pool, profile, limit, minute, side)
+
+    def sealed_selection(self, ctx: DecisionContext, token: SelectionToken) -> tuple[tuple[str, str, str], ...]:
+        self._b._check_context(ctx)
+        registered = self._b._tokens.get(token.token_id)
+        if registered is None or registered[0] != token or token.serial != ctx.serial:
+            raise AccessDenied("selection token is forged, stale or issued for another decision context")
+        return registered[1]
 
 
 class GeometryCapability(_Capability):
@@ -250,21 +292,44 @@ class GuardCapability(_Capability):
 class PathValueCapability(_Capability):
     """Released historical path values, projected to state, anchor and exact MAE of the four gate horizons."""
 
-    def read_selected_paths(self, ctx: DecisionContext, token: SelectionToken,
-                            paths: Iterable[tuple[str, str, str]], side: str) -> list[PathValue]:
+    def read_selected_paths(self, ctx: DecisionContext, token: SelectionToken, side: str,
+                            paths: Iterable[tuple[str, str, str]] | None = None) -> list[PathValue]:
         self._b._check_context(ctx)
         registered = self._b._tokens.get(token.token_id)
         if registered is None or registered[0] != token or token.serial != ctx.serial or token.day != ctx.day:
             raise AccessDenied("selection token is forged, stale or issued for another decision context")
         if side != token.side:
             raise AccessDenied("side differs from the sealed selection")
-        wanted = list(paths)
-        if len(set(wanted)) != len(wanted) or not set(wanted) <= registered[1]:
+        wanted = list(registered[1] if paths is None else paths)
+        if len(set(wanted)) != len(wanted) or not set(wanted) <= set(registered[1]):
             raise AccessDenied("requested path is not a member of the sealed selected set")
         out = []
         for (day, minute, digest) in wanted:
             out.append(self._one(ctx, day, minute, side))
         return out
+
+    def _check_provenance(self, rows: list[dict], row: dict, day: str, minute: str) -> None:
+        """F02: registered value-row identity relation (risk_values.validate_values) checked at the boundary."""
+        source = row["source"]
+        if type(source) is not str or len(source) != 64 or not set(source) <= set("0123456789abcdef"):
+            raise IntegrityError("value row source identity is not a SHA-256 digest")
+        if row["contract"] != self._b._value_contract or row["day"] != day:
+            raise IntegrityError("value row contract or date differs from the manifest")
+        expected = sha256(canonical(["IRACS-RISK-VALUES-0.1", day, row["minute"], row["contract"], source])).hexdigest()
+        if row["joint"] != expected:
+            raise IntegrityError("value row joint identity differs from its registered derivation")
+        twins = [r for r in rows if r.get("day") == day and r.get("minute") == minute]
+        if len(twins) != 2 or {r.get("side") for r in twins} != {"PCS", "CCS"} or any(
+                (r.get("anchor"), r.get("source"), r.get("joint")) != (row["anchor"], source, row["joint"]) for r in twins):
+            raise IntegrityError("directional value rows of one path disagree on anchor, source or joint identity")
+        previous = None
+        for key in GATE_HORIZON_KEYS.values():  # only the granted gate-horizon mae is inspected, never observedMae
+            cell = row["horizons"][key]
+            if cell.get("state") == "COMPLETE":
+                magnitude = exact_decimal(cell["mae"], "mae")
+                if previous is not None and magnitude < previous:
+                    raise IntegrityError("MAE is not monotone across the gate horizons")
+                previous = magnitude
 
     def _one(self, ctx: DecisionContext, day: str, minute: str, side: str) -> PathValue:
         if day >= ctx.day:
@@ -285,6 +350,7 @@ class PathValueCapability(_Capability):
         row = found[0]
         if set(row) != VALUE_ROW_FIELDS or row["schema"] != "IRACS-RISK-VALUES-0.1":
             raise IntegrityError("historical value row schema mismatch")
+        self._check_provenance(rows, row, day, minute)
         horizons = row["horizons"]
         if type(horizons) is not dict or set(horizons) != set(GATE_HORIZON_KEYS.values()) | {DIAGNOSTIC_HORIZON}:
             raise IntegrityError("value row does not carry the five-horizon source schema")

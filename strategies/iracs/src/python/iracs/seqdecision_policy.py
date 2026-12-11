@@ -152,8 +152,10 @@ def evolution_descriptor(current: ClockState, previous: ClockState | None,
     for horizon in HORIZONS:
         level = QUANTILE_LEVELS[horizon]
         if kind in {"U", "A"}:
-            qt = current.quantiles_bp[(level, horizon)]
-            qp = previous.quantiles_bp[(level, horizon)]
+            qt_raw = current.quantiles_bp[(level, horizon)]
+            qp_raw = previous.quantiles_bp[(level, horizon)]
+            # Exact rationals (Amendment 001, SD-STA-1): a Decimal or Fraction converts without rounding.
+            qt, qp = Fraction(qt_raw), Fraction(qp_raw)
             sq = _sign(qt - qp)
             sg_cross = (Fraction(current.isd) * Fraction(previous.spot) -
                         Fraction(previous.isd) * Fraction(current.spot))
@@ -170,7 +172,7 @@ def evolution_descriptor(current: ClockState, previous: ClockState | None,
             by_horizon[horizon] = {
                 "sQ": sq, "sG": sg, "sA": sa,
                 "attribution": evolution_attribution(sq, sg),
-                "Q_current": str(qt), "Q_previous": str(qp),
+                "Q_current": str(qt_raw), "Q_previous": str(qp_raw),
                 "ISDbp_current": str(current.isdbp), "ISDbp_previous": str(previous.isdbp),
                 "ADR_cross_product": str(adr_cross),
             }

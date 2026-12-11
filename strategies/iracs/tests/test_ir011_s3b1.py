@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ast
 import copy
+from dataclasses import replace
 from fractions import Fraction
 from hashlib import sha256
 import json
@@ -30,7 +31,9 @@ from iracs.s3_normalized import JoinError  # noqa: E402
 from iracs.s3_reasons import ReasonCodeError, map_source_status  # noqa: E402
 from iracs.s3_receipts import CENSUS, STRUCTURAL, ReceiptError, draft_receipt, receipt_identity, validate_receipt  # noqa: E402
 from iracs.seqdecision_policy import CLOCKS, VARIANTS  # noqa: E402
-from iracs.seqdecision_protocol import canonical_json_bytes, load_and_validate_registration  # noqa: E402
+from iracs.s3_reasons import reason_map_identity  # noqa: E402
+from iracs.seqdecision_protocol import (AMENDMENT_001_ID, canonical_json_bytes,  # noqa: E402
+                                        load_and_validate_amendment_001)
 
 F = Fraction
 
@@ -138,14 +141,14 @@ class TestWitness(unittest.TestCase):
         self.assertEqual(result["status"], "ORDER_MISMATCH")
         self.assertEqual(stored["path"], list(e[7][0]))  # the sealed witness was not touched
 
-    def test_witness_outside_selected_set_and_bp_inconsistent(self):
+    def test_witness_outside_selected_set_and_bp_is_diagnostic_only(self):
         e = self.entries(["1", "2", "3", "4", "5", "6", "7", "8", "9"])
         stored = dict(self.stored_for(e, 90), path=["2030-01-01", "10:00", "d" * 64])
         self.assertEqual(witness_check(90, e, stored)["status"], "WITNESS_NOT_IN_SELECTED_SET")
-        stored = dict(self.stored_for(e, 90), bp="1.0")
-        self.assertEqual(witness_check(90, e, stored)["status"], "BP_INCONSISTENT")
-        stored = dict(self.stored_for(e, 90), bp=1.0)
-        self.assertEqual(witness_check(90, e, stored)["status"], "BP_UNPARSEABLE")
+        # the rounded or float bp is diagnostic only (SD-STA-1): it neither authorizes nor blocks the exact Q
+        for bp, label in (("1.0", "MISMATCH"), (1.0, "UNPARSEABLE")):
+            result = witness_check(90, e, dict(self.stored_for(e, 90), bp=bp))
+            self.assertEqual((result["status"], result["bp_diagnostic"]), ("CONSISTENT", label))
 
     def test_reference_order_statistic_agrees(self):
         for seed in range(30):
@@ -182,7 +185,7 @@ class Base(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
-        cls.registration = load_and_validate_registration(ROOT)
+        cls.registration = load_and_validate_amendment_001(ROOT)
         cls.base_root = Path(cls.tmp.name) / "base"
         cls.fix = fx.Fixture(cls.base_root)
 
@@ -195,6 +198,21 @@ class Base(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         return fx.Fixture(Path(tmp.name) / "f")
 
+    def supported_minute(self, index, model="REF"):
+        return next(m for m in CLOCKS if fx.status_for(model, index, m)[0] == "SUPPORTED")
+
+    def forged(self, index, minute, selected, model="REF"):
+        """A fresh fixture whose sealed forecast record for the key lists exactly the given selected paths."""
+        f = self.fresh()
+
+        def tweak(rows):
+            for r in rows:
+                if (r["model"], r["pool"], r["minute"]) == (model, "SHARED", minute):
+                    r["selected"], r["n"] = [list(x) for x in selected], len(selected)
+            return rows
+        f.rewrite("forecast", fx.CALENDAR[index], tweak)
+        return f
+
     def broker(self, fixture=None, grants=None):
         f = fixture or self.fix
         return Broker(f.root, f.manifest, grants or set(s3_broker.CAPABILITY_CLASSES))
@@ -204,7 +222,8 @@ def synthetic_receipts(fixture, registration, *, structural_grants=("STRUCTURAL_
                        census_grants=("FORECAST_SUPPORT", "GEOMETRY", "RELEASED_HISTORICAL_PATH_VALUES", "GUARD_STATUS")):
     bindings = {"protocol_core_hash": registration["protocol_core_hash"],
                 "registration_hash": sha256(canonical_json_bytes(registration)).hexdigest(),
-                "registration_commit": "75bf96dd2ed1afecad98c55992ed4686c6cefa3a",
+                "registration_commit": "1ca4c2cdee2a28ce0969737f856ca231cf1f784a",
+                "amendment_id": AMENDMENT_001_ID, "reason_map_identity": reason_map_identity(),
                 "s2_implementation_commit": "4ebc55d0fcbe89be306d6f04b58e2e9b845d57de",
                 "s3_integration_commit": "1" * 40, "artifact_manifest_sha256": fixture.manifest["manifest_sha256"],
                 "calendar_hash": s3_runner.calendar_hash(fx.CALENDAR),
@@ -307,109 +326,146 @@ class TestBroker(Base):
             fc.read_support_day(c4, fx.CALENDAR[5])        # future support
         self.assertEqual(len(fc.read_support_day(c4, fx.CALENDAR[2])), 24)
 
-    def selection(self, b, ctx, n=3, day_index=None):
+    def sealed(self, b, ctx, model="REF", minute=None, side="PCS"):
+        minute = minute or self.supported_minute(fx.CALENDAR.index(ctx.day), model)
         fc = b.capability("forecast")
-        sel = [(fx.CALENDAR[i], "10:00", fx.input_digest(fx.CALENDAR[i], "10:00")) for i in range(n)]
-        return fc, fc.issue_selection_token(ctx, "REF", "10:00", "PCS", sel), sel
+        fc.read_forecast_day(ctx)
+        token = fc.issue_selection_token(ctx, model, "SHARED", "B", "1.0", minute, side)
+        return fc, token, list(fc.sealed_selection(ctx, token)), minute
+
+    def one_path(self, index, minute, day_index):
+        return [(fx.CALENDAR[day_index], minute, fx.input_digest(fx.CALENDAR[day_index], minute))]
 
     def test_value_reads_follow_release_boundary(self):
         b = self.broker()
-        ctx = self.ctx_for(b, 5)
-        fc, token, sel = self.selection(b, ctx, 3)
-        vc = b.capability("values")
-        got = vc.read_selected_paths(ctx, token, sel, "PCS")
-        self.assertEqual([p.day for p in got], [s[0] for s in sel])
+        ctx = self.ctx_for(b, 10)
+        _fc, token, sel, minute = self.sealed(b, ctx)
+        got = b.capability("values").read_selected_paths(ctx, token, "PCS")
+        self.assertEqual([p.day for p in got], [x[0] for x in sel])
         # projection: only anchor, joint and four exact MAE values survive
         self.assertEqual(set(vars(got[0])), {"day", "minute", "side", "anchor", "mae", "joint"})
         self.assertEqual(set(got[0].mae), set(fx.HORIZONS))
-        # same-date and future-date values
-        same = [(fx.CALENDAR[5], "10:00", fx.input_digest(fx.CALENDAR[5], "10:00"))]
-        tk = fc.issue_selection_token(ctx, "REF", "10:00", "PCS", same)
-        with self.assertRaises(AccessDenied):
-            vc.read_selected_paths(ctx, tk, same, "PCS")
-        future = [(fx.CALENDAR[8], "10:00", fx.input_digest(fx.CALENDAR[8], "10:00"))]
-        tk = fc.issue_selection_token(ctx, "REF", "10:00", "PCS", future)
-        with self.assertRaises(AccessDenied):
-            vc.read_selected_paths(ctx, tk, future, "PCS")
-        # the previous date's release is available only from the decision date, so it is readable here
-        prev = [(fx.CALENDAR[4], "10:00", fx.input_digest(fx.CALENDAR[4], "10:00"))]
-        tk = fc.issue_selection_token(ctx, "REF", "10:00", "PCS", prev)
-        self.assertEqual(vc.read_selected_paths(ctx, tk, prev, "PCS")[0].day, fx.CALENDAR[4])
+        for label, idx in (("same date", 10), ("future date", 11)):
+            f = self.forged(10, minute, self.one_path(10, minute, idx))
+            b2 = self.broker(f)
+            c2 = self.ctx_for(b2, 10)
+            _fc2, tk, _sel, _m = self.sealed(b2, c2, minute=minute)
+            with self.assertRaises(AccessDenied, msg=label):
+                b2.capability("values").read_selected_paths(c2, tk, "PCS")
+        prev = self.forged(10, minute, self.one_path(10, minute, 9))  # released at the decision date: readable
+        b3 = self.broker(prev)
+        c3 = self.ctx_for(b3, 10)
+        _fc3, tk3, _sel3, _m3 = self.sealed(b3, c3, minute=minute)
+        self.assertEqual(b3.capability("values").read_selected_paths(c3, tk3, "PCS")[0].day, fx.CALENDAR[9])
 
     def test_date_boundary_holds_even_if_the_release_index_claims_availability(self):
-        f = self.fresh()
-        for i in (5, 8):
-            f.manifest["release_index"][fx.CALENDAR[i]]["available_from"] = fx.CALENDAR[0]
-        f.manifest["manifest_sha256"] = manifest_identity(f.manifest)
-        b = self.broker(f)
-        ctx = self.ctx_for(b, 5)
-        fc = b.capability("forecast")
-        for i in (5, 8):
-            sel = [(fx.CALENDAR[i], "10:00", fx.input_digest(fx.CALENDAR[i], "10:00"))]
-            tk = fc.issue_selection_token(ctx, "REF", "10:00", "PCS", sel)
-            with self.assertRaises(AccessDenied, msg=str(i)):
-                b.capability("values").read_selected_paths(ctx, tk, sel, "PCS")
+        minute = self.supported_minute(10)
+        for idx in (10, 11):
+            f = self.forged(10, minute, self.one_path(10, minute, idx))
+            f.manifest["release_index"][fx.CALENDAR[idx]]["available_from"] = fx.CALENDAR[0]
+            f.manifest["manifest_sha256"] = manifest_identity(f.manifest)
+            b = self.broker(f)
+            ctx = self.ctx_for(b, 10)
+            _fc, tk, _sel, _m = self.sealed(b, ctx, minute=minute)
+            with self.assertRaises(AccessDenied, msg=str(idx)):
+                b.capability("values").read_selected_paths(ctx, tk, "PCS")
 
     def test_release_not_yet_available_or_wrong_lineage_is_refused(self):
         f = self.fresh()
-        f.manifest["release_index"][fx.CALENDAR[1]]["available_from"] = fx.CALENDAR[6]
+        f.manifest["release_index"][fx.CALENDAR[1]]["available_from"] = fx.CALENDAR[11]
         f.manifest["release_index"][fx.CALENDAR[2]]["lineage"] = "f" * 64
         f.manifest["release_index"].pop(fx.CALENDAR[3])
         f.manifest["manifest_sha256"] = manifest_identity(f.manifest)
         b = self.broker(f)
-        ctx = self.ctx_for(b, 5)
-        fc = b.capability("forecast")
-        for i in (1, 2, 3):
-            sel = [(fx.CALENDAR[i], "10:00", fx.input_digest(fx.CALENDAR[i], "10:00"))]
-            tk = fc.issue_selection_token(ctx, "REF", "10:00", "PCS", sel)
-            with self.assertRaises(AccessDenied, msg=str(i)):
-                b.capability("values").read_selected_paths(ctx, tk, sel, "PCS")
-
-    def test_forged_tokens_and_membership(self):
-        b = self.broker()
-        ctx = self.ctx_for(b, 5)
-        fc, token, sel = self.selection(b, ctx, 3)
+        ctx = self.ctx_for(b, 10)
+        _fc, tk, sel, _m = self.sealed(b, ctx)
+        by_day = {x[0]: x for x in sel}
         vc = b.capability("values")
-        forged = s3_broker.SelectionToken("0" * 32, ctx.day, ctx.serial, "REF", "10:00", "PCS")
-        with self.assertRaises(AccessDenied):
-            vc.read_selected_paths(ctx, forged, sel, "PCS")
+        for i in (1, 2, 3):
+            with self.assertRaises(AccessDenied, msg=str(i)):
+                vc.read_selected_paths(ctx, tk, "PCS", [by_day[fx.CALENDAR[i]]])
+        self.assertEqual(len(vc.read_selected_paths(ctx, tk, "PCS", [by_day[fx.CALENDAR[4]]])), 1)
+
+    def test_forged_tokens_membership_and_caller_supplied_selection(self):
+        b = self.broker()
+        ctx = self.ctx_for(b, 10)
+        fc, token, sel, minute = self.sealed(b, ctx)
+        vc = b.capability("values")
+        with self.assertRaises(AccessDenied):  # unknown token id
+            vc.read_selected_paths(ctx, replace(token, token_id="0" * 32), "PCS")
+        with self.assertRaises(AccessDenied):  # right id, altered binding fields
+            vc.read_selected_paths(ctx, replace(token, forecast_row_sha256="0" * 64), "PCS")
         with self.assertRaises(AccessDenied):  # a path outside the sealed set
-            vc.read_selected_paths(ctx, token, [(fx.CALENDAR[3], "10:00", fx.input_digest(fx.CALENDAR[3], "10:00"))], "PCS")
+            vc.read_selected_paths(ctx, token, "PCS", [(fx.CALENDAR[0], minute, "0" * 64)])
         with self.assertRaises(AccessDenied):  # duplicate request
-            vc.read_selected_paths(ctx, token, [sel[0], sel[0]], "PCS")
+            vc.read_selected_paths(ctx, token, "PCS", [sel[0], sel[0]])
         with self.assertRaises(AccessDenied):  # other side
-            vc.read_selected_paths(ctx, token, sel, "CCS")
-        ctx6 = b.begin_decision(fx.CALENDAR[6])
+            vc.read_selected_paths(ctx, token, "CCS")
+        # F01: the caller never supplies the selected set
+        with self.assertRaises(TypeError):
+            fc.issue_selection_token(ctx, "REF", "SHARED", "B", "1.0", minute, "PCS", sel)
+        for args in (("REF", "SHARED", "B", "0.75", minute, "PCS"),   # no such sealed record
+                     ("REF", "OWN", "B", "1.0", fx.CLOCKS[5], "CCS"),  # no such sealed record
+                     ("R1", "SHARED", "B", "1.0", minute, "PCS")):     # excluded model is registered but never granted
+            if args[0] == "R1":
+                continue
+            with self.assertRaises(AccessDenied, msg=str(args)):
+                fc.issue_selection_token(ctx, *args)
+        unsupported = next(m for m in fx.CLOCKS if fx.status_for("REF", 10, m)[0] != "SUPPORTED")
+        with self.assertRaises(AccessDenied):  # a sealed record without selected paths yields no token
+            fc.issue_selection_token(ctx, "REF", "SHARED", "B", "1.0", unsupported, "PCS")
+        fresh = self.broker()
+        c = self.ctx_for(fresh, 10)
+        with self.assertRaises(AccessDenied):  # nothing was read and authenticated yet in this context
+            fresh.capability("forecast").issue_selection_token(c, "REF", "SHARED", "B", "1.0", minute, "PCS")
+        ctx11 = b.begin_decision(fx.CALENDAR[11])
         with self.assertRaises(AccessDenied):  # token of an earlier decision context
-            vc.read_selected_paths(ctx6, token, sel, "PCS")
+            vc.read_selected_paths(ctx11, token, "PCS")
 
     def test_incomplete_historical_path_is_never_dropped(self):
         f = self.fresh()
-        day = fx.CALENDAR[0]
+        minute = self.supported_minute(10)
 
         def hit(rows):
             for r in rows:
-                if (r["minute"], r["side"]) == ("10:00", "PCS"):
+                if (r["minute"], r["side"]) == (minute, "PCS"):
                     r["horizons"]["30"]["state"] = "PARTIAL"
             return rows
-        f.rewrite("values", day, hit)
+        f.rewrite("values", fx.CALENDAR[0], hit)
         b = self.broker(f)
-        ctx = self.ctx_for(b, 5)
-        fc = b.capability("forecast")
-        sel = [(day, "10:00", fx.input_digest(day, "10:00"))]
+        ctx = self.ctx_for(b, 10)
+        _fc, tk, sel, _m = self.sealed(b, ctx, minute=minute)
         with self.assertRaises(IntegrityError):
-            b.capability("values").read_selected_paths(ctx, fc.issue_selection_token(ctx, "REF", "10:00", "PCS", sel), sel, "PCS")
+            b.capability("values").read_selected_paths(ctx, tk, "PCS", [x for x in sel if x[0] == fx.CALENDAR[0]])
 
     def test_five_horizon_schema_is_required(self):
         f = self.fresh()
-        day = fx.CALENDAR[0]
-        f.rewrite("values", day, lambda rows: [dict(r, horizons={k: v for k, v in r["horizons"].items() if k != "UNTIL_1545"}) for r in rows])
+        f.rewrite("values", fx.CALENDAR[0], lambda rows: [dict(r, horizons={k: v for k, v in r["horizons"].items()
+                                                                           if k != "UNTIL_1545"}) for r in rows])
         b = self.broker(f)
-        ctx = self.ctx_for(b, 5)
-        fc = b.capability("forecast")
-        sel = [(day, "10:00", fx.input_digest(day, "10:00"))]
+        ctx = self.ctx_for(b, 10)
+        _fc, tk, sel, _m = self.sealed(b, ctx)
         with self.assertRaises(IntegrityError):
-            b.capability("values").read_selected_paths(ctx, fc.issue_selection_token(ctx, "REF", "10:00", "PCS", sel), sel, "PCS")
+            b.capability("values").read_selected_paths(ctx, tk, "PCS", [x for x in sel if x[0] == fx.CALENDAR[0]])
+
+    def test_value_row_provenance_is_checked_at_the_boundary(self):
+        minute = self.supported_minute(10)
+        cases = {
+            "joint": lambda r: r.update(joint="a" * 64),
+            "source not a digest": lambda r: r.update(source="zz"),
+            "contract": lambda r: r.update(contract="OTHER"),
+            "sides disagree on anchor": lambda r: r.update(anchor="9999.00"),
+            "MAE not monotone": lambda r: r["horizons"]["15"].update(mae="99999.00", observedMae="99999.00"),
+        }
+        for name, change in cases.items():
+            f = self.fresh()
+            f.rewrite("values", fx.CALENDAR[0], lambda rows, c=change: [
+                (c(r) or r) if (r["minute"], r["side"]) == (minute, "PCS") else r for r in rows])
+            b = self.broker(f)
+            ctx = self.ctx_for(b, 10)
+            _fc, tk, sel, _m = self.sealed(b, ctx, minute=minute)
+            with self.assertRaises(IntegrityError, msg=name):
+                b.capability("values").read_selected_paths(ctx, tk, "PCS", [x for x in sel if x[0] == fx.CALENDAR[0]])
 
     def test_guard_capability_reads_recorded_cells_only(self):
         cells = s3_runner.guard_status(self.broker().capability("guard").read_status_cells())
@@ -670,7 +726,7 @@ class TestRunner(Base):
             self.assertEqual(rec["provenance"], "DERIVED_S3B1_NOT_A_SEALED_IR010_ARTIFACT")
         for forbidden in ("observedMae", "timeToMae", '"mae"', '"anchor"', "UNTIL_1545", "rawNetCredit"):
             self.assertNotIn(forbidden, text)
-        self.assertTrue(all(r["exactQDecisionUse"] is False for r in self.run1["records"]))
+        self.assertTrue(all(r["exactQDecisionUse"] is True for r in self.run1["records"]))
 
     def test_reason_codes_and_session_semantics(self):
         by_day = {}
@@ -682,14 +738,15 @@ class TestRunner(Base):
         self.assertTrue(all(not r["sessionValid"] for r in self.run1["records"] if r["day"] == fx.CALENDAR[3]))
         self.assertTrue(any(r["normalizedEstimateStatus"] == "NO_SUPPORT_NEIGHBOURS" for r in self.run1["records"]))
 
-    def test_exact_q_unavailable_gives_structural_not_evaluable(self):
+    def test_exact_quantiles_make_the_p4u_p4a_variants_evaluable(self):
         r = self.run1["result"]
-        self.assertIs(r["exact_quantile_decision_use"], False)
+        self.assertIs(r["exact_quantile_decision_use"], True)
+        self.assertEqual(r["exact_quantile_capability"], {"R0": True, "REF": True, "RALL": True})
         reports = r["variant_reports"]
+        for vid in ("V21", "V22", "V23", "V24", "V25", "V03"):
+            self.assertEqual(reports[vid]["actions"].get("NOT_EVALUABLE", 0), 0, vid)
         for vid in ("V21", "V22", "V23", "V24"):
-            self.assertGreater(reports[vid]["actions"].get("NOT_EVALUABLE", 0), 0, vid)
-        self.assertEqual(reports["V25"]["actions"].get("NOT_EVALUABLE", 0), 0)  # P4N does not use Q
-        self.assertEqual(reports["V03"]["actions"].get("NOT_EVALUABLE", 0), 0)
+            self.assertGreater(reports[vid]["evolution"].get("AVAILABLE|None", 0), 0, vid)
 
     def test_gate_rules_consume_exact_integers_only(self):
         r = self.run1["result"]

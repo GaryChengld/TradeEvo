@@ -1,0 +1,4 @@
+S2 decision comparison on invented Decimal-quantile days (40 days x 26 variants = 1040 decisions with evolution rows):
+accepted S2 implementation 4ebc55d: 087e72cb3940b276b6c4378c3f4886cceef3c0c42ac0d2437d4592d92ce8fc8a
+patched implementation:             087e72cb3940b276b6c4378c3f4886cceef3c0c42ac0d2437d4592d92ce8fc8a
+IDENTICAL

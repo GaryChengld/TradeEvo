@@ -14,16 +14,22 @@ import re
 from typing import Any, Mapping
 
 from .s3_broker import CAPABILITY_CLASSES
+from .seqdecision_protocol import AMENDMENT_001_ID
 
 STRUCTURAL = "STRUCTURAL_INSPECTION_RECEIPT"
 CENSUS = "OUTCOME_FREE_CENSUS_RECEIPT"
-SCHEMAS = {STRUCTURAL: "IRACS-IR011-S3-STRUCTURAL-INSPECTION-RECEIPT-0.2",
-           CENSUS: "IRACS-IR011-S3-CENSUS-RECEIPT-0.2"}
+SCORING = "SCIENTIFIC_SCORING_RECEIPT"
+SCHEMAS = {STRUCTURAL: "IRACS-IR011-S3-STRUCTURAL-INSPECTION-RECEIPT-0.3",
+           CENSUS: "IRACS-IR011-S3-CENSUS-RECEIPT-0.3",
+           SCORING: "IRACS-IR011-S4-SCORING-RECEIPT-0.1"}
+# Three separate authorities. A receipt of one class never carries another class's authority.
+AUTHORITY = {STRUCTURAL: "STRUCTURAL_INSPECTION_ONLY", CENSUS: "RELEASED_PATH_CENSUS_ONLY",
+             SCORING: "SCIENTIFIC_SCORING"}
 ALLOWED_GRANTS = {STRUCTURAL: {"STRUCTURAL_METADATA", "GUARD_STATUS"},
-                  CENSUS: set(CAPABILITY_CLASSES) - {"STRUCTURAL_METADATA"}}
+                  CENSUS: set(CAPABILITY_CLASSES) - {"STRUCTURAL_METADATA"}, SCORING: set()}
 REQUIRED_BINDINGS = ("protocol_core_hash", "registration_hash", "registration_commit", "s2_implementation_commit",
                      "s3_integration_commit", "artifact_manifest_sha256", "calendar_hash", "traceability_identity",
-                     "execution_environment", "artifact_tier")
+                     "execution_environment", "artifact_tier", "amendment_id", "reason_map_identity")
 REQUIRED_RELEASE = {"earlier_dates_only": True, "strictly_before_decision_date": True,
                     "release_available_before_decision": True, "sealed_selection_membership": True,
                     "whole_value_ledger_load_forbidden": True, "chronological_processing": True}
@@ -48,6 +54,10 @@ def validate_receipt(receipt: Mapping[str, Any], kind: str, expected: Mapping[st
     """Return the granted capability classes or raise ReceiptError."""
     if kind not in SCHEMAS:
         raise ReceiptError("unknown receipt class")
+    if kind == SCORING:
+        raise ReceiptError("scientific scoring authority is outside S3-B1: no scoring receipt can validate here")
+    if receipt.get("authority") != AUTHORITY[kind]:
+        raise ReceiptError("receipt authority differs from its class (structural, census and scoring are separate)")
     if receipt.get("schema") != SCHEMAS[kind] or receipt.get("receipt_id_prefix") != kind or receipt.get("class") != kind:
         raise ReceiptError("receipt schema, class or identifier prefix mismatch")
     if receipt.get("status") != "AUTHORIZED":
@@ -65,6 +75,8 @@ def validate_receipt(receipt: Mapping[str, Any], kind: str, expected: Mapping[st
     for name in REQUIRED_BINDINGS:
         if bindings.get(name) in (None, "", {}):
             raise ReceiptError(f"binding {name} is missing")
+    if bindings.get("amendment_id") != AMENDMENT_001_ID:
+        raise ReceiptError("receipt is not bound to protocol Amendment 001 (superseded core hashes never validate)")
     for name, value in expected.items():
         if bindings.get(name) != value:
             raise ReceiptError(f"binding {name} differs from the expected identity")
@@ -109,6 +121,7 @@ def draft_receipt(kind: str, bindings: Mapping[str, Any], grants: list[str], **e
     """Build an UNAUTHORIZED draft. Authorization fields are null; nothing is invented."""
     receipt = {
         "schema": SCHEMAS[kind], "receipt_id_prefix": kind, "class": kind, "status": "DRAFT_UNAUTHORIZED",
+        "authority": AUTHORITY[kind],
         "authorization": {"authorized": False, "owner_identity": None, "authorized_at_utc": None,
                           "signature": None, "acknowledgement": None},
         "bindings": dict(bindings), "grants": list(grants),
@@ -117,9 +130,11 @@ def draft_receipt(kind: str, bindings: Mapping[str, Any], grants: list[str], **e
                 "forecast": ["schema", "day", "minute", "side", "inputDigest", "n", "selected", "model", "pool",
                              "profile", "limit", "state", "reason", "comparable_dates",
                              "quantiles.<h>.<p>.{rank,state,path,joint,bp,mae,anchor}"],
-                "support": ["day", "minute", "inputDigest", "eligible", "source_present"],
+                "support": ["day", "minute", "inputDigest", "eligible", "source_present", "anchor (presence only)",
+                            "ready (per model)"],
                 "geometry": ["day", "minute", "side", "state", "spot", "ISD"],
-                "values": ["day", "minute", "side", "joint", "anchor", "horizons.15|30|60|120.{state,mae}"],
+                "values": ["day", "minute", "side", "joint", "contract", "source (identity check only)", "anchor",
+                           "horizons.15|30|60|120|UNTIL_1545.state (schema check)", "horizons.15|30|60|120.mae"],
                 "guard": ["recorded status cells per model and side x horizon"]},
             "forbidden_fields": ["horizons.*.observedMae", "horizons.*.bp", "horizons.*.timeToMae",
                                  "horizons.UNTIL_1545 in any gate or decision", "rawNetCredit and credit fields",

@@ -25,7 +25,7 @@ import s3b1_fixtures as fx  # noqa: E402
 import test_ir011_s3b1 as t  # noqa: E402
 from iracs import s3_runner  # noqa: E402
 from iracs.sandbox import restrict  # noqa: E402
-from iracs.seqdecision_protocol import load_and_validate_registration  # noqa: E402
+from iracs.seqdecision_protocol import load_and_validate_amendment_001  # noqa: E402
 
 
 def attempt(label: str, fn, results: dict) -> None:
@@ -41,7 +41,7 @@ def main(work: str) -> dict:
     data, out = work_dir / "data", work_dir / "out"
     out.mkdir(parents=True)
     fixture = fx.Fixture(data)
-    registration = load_and_validate_registration(ROOT)
+    registration = load_and_validate_amendment_001(ROOT)
     structural, census, expected, _b = t.synthetic_receipts(fixture, registration)
     last = fx.CALENDAR[-1]
     granted = [str(data / kind / rel) for kind, files in fixture.manifest["inventory"].items()

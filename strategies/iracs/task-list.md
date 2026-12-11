@@ -520,3 +520,7 @@ Status S3_A_READY_FOR_REVIEW. Inventory of 12 artifacts, outcome-free access pla
 ## 2026-12-11 IR011-S3-B1 outcome-free integration
 
 Status S3_B1_READY_FOR_REVIEW. Broker, adapters, runner and receipt validation implemented and verified on invented fixtures only (49 tests, WSL isolation probe passed). SD-STA-1 amendment proposed for rational Q; P4U/P4A stay NOT_EVALUABLE. No real artifact, census or scoring. [S3-B1 report](research/IR011-S3-historical-support-census/s3-b1-implementation/README.md)
+
+## 2026-12-11 IR011 Amendment 001 and S3-B1 bounded integration completion
+
+Status S3_B1_AMENDED_READY_FOR_REVIEW. Amendment 001 registered first (core hash aa0a236a..., [amendment record](research/IR011-S1-protocol-preparation/amendment-001/amendment-record.md)): exact rational quantiles, derived normalized records, exact arithmetic. Bounded corrections F01 to F05 implemented and verified on invented fixtures (75 targeted tests, 48 S2 regression tests, WSL isolation probe). Historical execution stays disabled; no real artifact opened. [Amendment 001 and S3-B1 completion](research/IR011-S3-historical-support-census/s3-b1-amended/README.md)

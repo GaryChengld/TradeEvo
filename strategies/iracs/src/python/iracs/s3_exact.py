@@ -67,10 +67,13 @@ def derive_counts(paths: Sequence[PathValue], spot: Fraction, isd: Fraction,
 
 
 def exact_q(mae: Fraction, anchor: Fraction) -> Fraction:
-    """Q in basis points = MAE / anchor x 10000 as an exact rational (may not terminate as a decimal)."""
+    """Q in basis points = MAE x 10000 / anchor as an exact rational (SD-STA-1; may not terminate as a decimal).
+
+    Built from integers with the Fraction constructor: no rounded division and no binary float.
+    """
     if anchor <= 0 or mae < 0:
         raise ExactError("anchor must be positive and MAE nonnegative")
-    return mae * 10_000 / anchor
+    return Fraction(mae.numerator * 10_000 * anchor.denominator, mae.denominator * anchor.numerator)
 
 
 def terminates_as_decimal(value: Fraction) -> bool:
@@ -85,39 +88,53 @@ def required_rank(level: int, n: int) -> int:
     return (level * (n + 1) + 99) // 100
 
 
+VALID, LOCAL_ABSENCE, INTEGRITY = "VALID", "LOCAL_ABSENCE", "INTEGRITY_VIOLATION"
+STATUS_CLASS = {"CONSISTENT": VALID, "CONSISTENT_UNSUPPORTED": LOCAL_ABSENCE, "ORDER_MISMATCH": LOCAL_ABSENCE,
+                "RANK_MISMATCH": INTEGRITY, "WITNESS_NOT_IN_SELECTED_SET": INTEGRITY,
+                "WITNESS_STATE_MISMATCH": INTEGRITY, "WITNESS_VALUE_MISMATCH": INTEGRITY, "JOINT_MISMATCH": INTEGRITY}
+
+
+def bp_diagnostic(stored_bp: Any, target: Fraction) -> str:
+    """Rounded or float basis-point text versus the exact Q. Diagnostic only (SD-STA-1): never decides."""
+    try:
+        bp = exact_decimal(stored_bp, "stored bp")
+    except ExactError:
+        return "UNPARSEABLE"
+    return "MATCH" if abs(bp - target) <= target * BP_RELATIVE_TOLERANCE else "MISMATCH"
+
+
 def witness_check(level: int, entries: Sequence[tuple[tuple[str, str, str], Fraction]],
                   stored: Mapping[str, Any]) -> dict[str, Any]:
-    """Compare a sealed quantile witness with the exact ordering. Never replaces the witness.
+    """Compare a sealed quantile witness with the exact ordering (SD-STA-1 a, b, e). Never replaces the witness.
 
-    entries: (selected path identity, exact Q) in selection order. stored: the sealed level record with
-    rank, state, path, bp. Returns a status and the exact order-statistic value.
+    entries: (selected path identity, exact Q) in selection order. stored: the sealed level record. The result
+    carries a status, its SD-STA-7 class and the exact order-statistic value. Equal exact values share an order
+    statistic, so a witness is consistent when its exact value equals the exact value at the registered rank,
+    whichever tied path the producer picked.
     """
     n = len(entries)
     k = required_rank(level, n)
+
+    def out(status: str, target: Fraction | None = None, **extra: Any) -> dict[str, Any]:
+        return {"status": status, "class": STATUS_CLASS[status], "expected_rank": k,
+                "exact_value": None if target is None else _fx(target), **extra}
     if k > n:
         ok = stored.get("state") == "UNKNOWN" and stored.get("path") is None and stored.get("bp") is None
-        return {"status": "CONSISTENT_UNSUPPORTED" if ok else "WITNESS_STATE_MISMATCH",
-                "expected_rank": k, "exact_value": None}
+        return out("CONSISTENT_UNSUPPORTED" if ok else "WITNESS_STATE_MISMATCH")
     if stored.get("rank") != k:
-        return {"status": "RANK_MISMATCH", "expected_rank": k, "exact_value": None}
+        return out("RANK_MISMATCH")
     ordered = sorted(enumerate(entries), key=lambda item: (item[1][1], item[0]))
     target = ordered[k - 1][1][1]
     path = stored.get("path")
     witness = tuple(path) if isinstance(path, (list, tuple)) else None
     values = [q for ident, q in entries if ident == witness]
     if stored.get("state") != "SUPPORTED" or len(values) != 1:
-        return {"status": "WITNESS_NOT_IN_SELECTED_SET", "expected_rank": k, "exact_value": _fx(target)}
+        return out("WITNESS_NOT_IN_SELECTED_SET", target)
     if values[0] != target:
-        return {"status": "ORDER_MISMATCH", "expected_rank": k, "exact_value": _fx(target),
-                "witness_value": _fx(values[0])}
-    try:
-        bp = exact_decimal(stored.get("bp"), "stored bp")
-    except ExactError:
-        return {"status": "BP_UNPARSEABLE", "expected_rank": k, "exact_value": _fx(target)}
-    if abs(bp - target) > target * BP_RELATIVE_TOLERANCE:
-        return {"status": "BP_INCONSISTENT", "expected_rank": k, "exact_value": _fx(target)}
-    return {"status": "CONSISTENT", "expected_rank": k, "exact_value": _fx(target),
-            "terminating_decimal": terminates_as_decimal(target)}
+        return out("ORDER_MISMATCH", target, witness_value=_fx(values[0]))
+    return out("CONSISTENT", target, terminating_decimal=terminates_as_decimal(target),
+               bp_diagnostic=bp_diagnostic(stored.get("bp"), target),
+               tie_width=sum(1 for _i, (_ident, q) in enumerate(entries) if q == target))
 
 
 def _fx(value: Fraction) -> str:

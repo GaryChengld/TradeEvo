@@ -111,9 +111,9 @@ def structural_preflight(day_inputs: Iterable[DayInput], config: Mapping[str, An
             if (type(state.quantiles_complete) is not bool or
                     type(state.quantile_missing_permitted) is not bool or
                     not set(state.quantiles_bp).issubset(registered_quantiles) or
-                    any(not isinstance(value, Decimal) or not value.is_finite() or value < 0
-                        for value in state.quantiles_bp.values())):
-                raise ValueError("quantile records violate the exact-decimal schema")
+                    any(not (isinstance(value, Fraction) or (isinstance(value, Decimal) and value.is_finite()))
+                        or value < 0 for value in state.quantiles_bp.values())):
+                raise ValueError("quantile records violate the exact-decimal or exact-rational schema")
             required_quantiles = {(QUANTILE_LEVELS[h], h) for h in HORIZONS}
             if state.quantiles_complete != required_quantiles.issubset(state.quantiles_bp):
                 raise ValueError("quantile completeness flag disagrees with record fields")

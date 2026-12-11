@@ -1,0 +1,120 @@
+{
+  "access": {
+    "denied_artifacts": [
+      "evaluation",
+      "delay5"
+    ],
+    "field_level_grants": {
+      "forecast": [
+        "schema",
+        "day",
+        "minute",
+        "side",
+        "inputDigest",
+        "n",
+        "selected",
+        "model",
+        "pool",
+        "profile",
+        "limit",
+        "state",
+        "reason",
+        "comparable_dates",
+        "quantiles.<h>.<p>.{rank,state,path,joint,bp,mae,anchor}"
+      ],
+      "geometry": [
+        "day",
+        "minute",
+        "side",
+        "state",
+        "spot",
+        "ISD"
+      ],
+      "guard": [
+        "recorded status cells per model and side x horizon"
+      ],
+      "support": [
+        "day",
+        "minute",
+        "inputDigest",
+        "eligible",
+        "source_present",
+        "anchor (presence only)",
+        "ready (per model)"
+      ],
+      "values": [
+        "day",
+        "minute",
+        "side",
+        "joint",
+        "contract",
+        "source (identity check only)",
+        "anchor",
+        "horizons.15|30|60|120|UNTIL_1545.state (schema check)",
+        "horizons.15|30|60|120.mae"
+      ]
+    },
+    "forbidden_fields": [
+      "horizons.*.observedMae",
+      "horizons.*.bp",
+      "horizons.*.timeToMae",
+      "horizons.UNTIL_1545 in any gate or decision",
+      "rawNetCredit and credit fields",
+      "any value row of the decision date or later",
+      "calibration inputs"
+    ],
+    "release_restrictions": {
+      "chronological_processing": true,
+      "earlier_dates_only": true,
+      "release_available_before_decision": true,
+      "sealed_selection_membership": true,
+      "strictly_before_decision_date": true,
+      "whole_value_ledger_load_forbidden": true
+    }
+  },
+  "authority": "STRUCTURAL_INSPECTION_ONLY",
+  "authorization": {
+    "acknowledgement": null,
+    "authorized": false,
+    "authorized_at_utc": null,
+    "owner_identity": null,
+    "signature": null
+  },
+  "bindings": {
+    "amendment_id": "IRACS-SEQDECISION-0.1-A001",
+    "artifact_manifest_sha256": null,
+    "artifact_manifest_template_sha256": "96d63011f525213027c1a52fe390d6dfa4dbb30fc192370fce77b2f88b764944",
+    "artifact_tier": "HISTORICAL",
+    "calendar_hash": "c9663ba89908304fee6288cc2c06011cbfe41a529431667e3677b5cd6c2dda3f",
+    "execution_environment": {
+      "name": "WSL2 Ubuntu-22.04, Python 3.10.12, native ext4, Landlock ABI >= 3 and seccomp",
+      "note": "set to true only after the isolation test is repeated against the real manifest at S3-B2",
+      "os_isolation_tested": null,
+      "synthetic_probe_evidence_sha256": "d2b1237fe4a6864133ce2187f342f9e8a369354cb62996518dd7c7ebf4b0be82"
+    },
+    "protocol_core_hash": "aa0a236aeda22070db5df548eb9ad00e55330cfd27aa9e1387efdd381beda200",
+    "reason_map_identity": "ed4c6053676dcc2971c36bcc90626145085973ce88a95ca36b8f3adc1d85340e",
+    "registration_commit": "1ca4c2cdee2a28ce0969737f856ca231cf1f784a",
+    "registration_hash": "28e8ac9b7c819c2a23b3b8a97432b2283edb6dbad6aa2d944481c16e0baa9e0b",
+    "s2_implementation_commit": "4ebc55d0fcbe89be306d6f04b58e2e9b845d57de",
+    "s3_integration_commit": null,
+    "s3_integration_commit_note": "set to the final S3-B1 integration commit when the owner authorizes; a commit cannot name itself",
+    "traceability_identity": "S2 matrix b30ba3e789961f4b1536324b9ff89386ce7e224a01cb57c4d4d60563f3bb3f16 (revision 1 core); amended-core supplement TO BE GENERATED after the final integration commit"
+  },
+  "class": "STRUCTURAL_INSPECTION_RECEIPT",
+  "forbidden": [
+    "released path value content",
+    "evaluation envelopes",
+    "DELAY5",
+    "calibration recomputation"
+  ],
+  "grants": [
+    "STRUCTURAL_METADATA",
+    "GUARD_STATUS"
+  ],
+  "purpose": "Structural inspection authority only: identities, hashes, sizes, key sets, counts, schema and field availability, manifest generation. No value row content, no outcomes. Guard status cells only if the owner confirms D6.",
+  "receipt_id_prefix": "STRUCTURAL_INSPECTION_RECEIPT",
+  "receipt_identity_sha256": "561b580c5cc0812d81f44f37a4694038e5cd801d39aaaa3f450f851014d37b2e",
+  "schema": "IRACS-IR011-S3-STRUCTURAL-INSPECTION-RECEIPT-0.3",
+  "status": "DRAFT_UNAUTHORIZED"
+}

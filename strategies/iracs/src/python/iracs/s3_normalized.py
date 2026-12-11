@@ -13,8 +13,8 @@ from typing import Any, Mapping
 
 from .s3_broker import (DecisionContext, ForecastCapability, GeometryCapability, IntegrityError,
                         PathValueCapability, canonical)
-from .s3_exact import (HORIZONS, QUANTILE_LEVELS, ExactError, PathValue, derive_counts, exact_decimal,
-                       exact_q, witness_check)
+from .s3_exact import (HORIZONS, INTEGRITY, LOCAL_ABSENCE, QUANTILE_LEVELS, VALID, ExactError, PathValue,
+                       derive_counts, exact_decimal, exact_q, witness_check)
 from .s3_reasons import ESTIMATED, map_source_status
 from .seqdecision_policy import CLOCKS
 
@@ -30,8 +30,10 @@ EXCLUDED_MODELS = frozenset({"R1", "R2"})
 SIDES = ("PCS", "CCS")
 GEOMETRY_FIELDS = ("day", "minute", "side", "state", "spot", "ISD")
 HEX64 = frozenset("0123456789abcdef")
-EXACT_Q_DECISION_USE = False  # D2: stays False until a formal SD-STA-1 amendment is approved
-
+EXACT_Q_DECISION_USE = True  # Amendment 001 (SD-STA-1, SD-STA-7): exact rational Q is a decision input
+PREDICTOR_MODEL = {"R0": "R0", "REF": "REF", "RALL": "REF-ALL"}  # S2 predictor id -> forecast model name
+QUANTILE_CELL_FIELDS = frozenset({"rank", "bp", "joint", "path", "mae", "anchor", "state"})
+SCHEMA_MODELS = ("R0", "REF", "REF-ALL")
 
 class JoinError(IntegrityError):
     """Duplicate or missing join keys; the population is never shrunk silently."""
@@ -83,6 +85,7 @@ def forecast_rows_by_key(rows: list[dict], day: str, binding: Mapping[str, str])
 
 
 def support_digests(rows: list[dict], day: str) -> dict[str, dict[str, Any]]:
+    """Per-clock current-input facts from the released support (feature) records. Typed and never inferred."""
     out: dict[str, dict[str, Any]] = {}
     for row in rows:
         if row.get("day") != day:
@@ -90,8 +93,17 @@ def support_digests(rows: list[dict], day: str) -> dict[str, dict[str, Any]]:
         minute = row.get("minute")
         if minute in out:
             raise JoinError(f"duplicate support key {(day, minute)}")
-        out[minute] = {"inputDigest": _digest(row.get("inputDigest")),
-                       "eligible": row.get("eligible") is True, "source_present": row.get("source_present") is True}
+        if any(type(row.get(k)) is not bool for k in ("eligible", "source_present")):
+            raise IntegrityError("support record eligibility flags must be booleans")
+        anchor = row.get("anchor")
+        if anchor is not None and type(anchor) is not str:
+            raise IntegrityError("support record anchor must be exact decimal text or null")
+        ready = row.get("ready")
+        if type(ready) is not dict or not set(SCHEMA_MODELS) <= set(ready) or any(type(v) is not bool for v in ready.values()):
+            raise IntegrityError("support record readiness map must give one boolean per registered model")
+        out[minute] = {"inputDigest": _digest(row.get("inputDigest")), "eligible": row["eligible"],
+                       "source_present": row["source_present"], "anchor_present": anchor is not None,
+                       "ready": {m: ready[m] for m in SCHEMA_MODELS}}
     if set(out) != set(CLOCKS):
         raise JoinError(f"support coverage differs from 24 clocks for {day}")
     return out
@@ -111,13 +123,32 @@ def geometry_by_key(rows: list[dict], day: str) -> dict[tuple[str, str], dict]:
     return out
 
 
+def current_inputs_expected(support: Mapping[str, Any], model: str) -> tuple[bool, str | None]:
+    """Current inputs available (F04) and the producer reason a record without them must carry."""
+    if not support["eligible"]:
+        return False, "EARLY_CLOSE"
+    if not support["source_present"]:
+        return False, "SOURCE_MISSING"
+    if not support["anchor_present"]:
+        return False, "NO_ANCHOR"
+    if not support["ready"][model]:
+        return False, "FEATURE_UNAVAILABLE"
+    return True, None
+
+
 def derive_record(*, ctx: DecisionContext, clock: str, side: str, predictor: str, row: Mapping[str, Any],
                   geometry: Mapping[str, Any], support_today: Mapping[str, Any],
                   support_cache: Mapping[str, Mapping[str, Any]], forecast_cap: ForecastCapability,
-                  value_cap: PathValueCapability) -> dict[str, Any]:
+                  value_cap: PathValueCapability, binding: Mapping[str, str],
+                  quantile_capable: bool) -> dict[str, Any]:
     """Derive one normalized causal record. Raises rather than shrinking n or substituting paths."""
-    selected = [tuple(item) for item in row["selected"]]
-    status, reason, causal = map_source_status(row["state"], row["reason"], len(selected))
+    model = PREDICTOR_MODEL[predictor]
+    status, reason, expects_inputs = map_source_status(row["state"], row["reason"], len(row["selected"]))
+    inputs_available, required_reason = current_inputs_expected(support_today, model)
+    if inputs_available != expects_inputs or (required_reason is not None and reason_of(row) != required_reason):
+        raise IntegrityError("the forecast reason differs from the current support record; reason alone is not trusted")
+    if _digest(row["inputDigest"]) != support_today["inputDigest"]:  # F02
+        raise IntegrityError("forecast inputDigest differs from its support-record digest")
     geometry_valid = geometry["state"] == "VALID"
     spot = isd = None
     if geometry_valid:
@@ -129,20 +160,30 @@ def derive_record(*, ctx: DecisionContext, clock: str, side: str, predictor: str
             raise IntegrityError("VALID geometry requires positive spot and ISD")
     session_valid = bool(support_today["eligible"] and support_today["source_present"]) and \
         status != "DATA_MISSING_OR_CLOSED"
+    valid_estimate = status == ESTIMATED
     record: dict[str, Any] = {
         "schema": SCHEMA, "provenance": "DERIVED_S3B1_NOT_A_SEALED_IR010_ARTIFACT",
         "day": ctx.day, "clock": clock, "side": side, "predictor": predictor,
         "normalizedEstimateStatus": status, "reasonCode": reason, "sourceState": row["state"],
-        "sourceReason": row["reason"], "causalAvailable": bool(causal and session_valid),
-        "sessionValid": session_valid, "geometryState": geometry["state"],
-        "forecastInputDigest": _digest(row["inputDigest"]), "n": None, "J": None,
+        "sourceReason": row["reason"], "sessionValid": session_valid, "geometryState": geometry["state"],
+        # F04: four separate facts. The registered supported-population flag is the valid estimate with its inputs.
+        "currentInputsAvailable": bool(inputs_available and session_valid), "validEstimateAvailable": valid_estimate,
+        "geometryAvailable": geometry_valid, "causalAvailable": bool(valid_estimate and inputs_available and session_valid),
+        "forecastInputDigest": row["inputDigest"], "n": None, "J": None,
         "marginalPassingCounts": {}, "selectedPathIdentities": [],
-        "quantileWitness": {}, "exactQDecisionUse": EXACT_Q_DECISION_USE, "diagnosticExactQ": {},
-        "sourcePathFiles": [],
+        "quantileWitness": {}, "exactQ": {}, "quantileAvailability": "NOT_APPLICABLE",
+        "exactQDecisionUse": EXACT_Q_DECISION_USE, "sourcePathFiles": [],
     }
-    if status != ESTIMATED:
+    if not valid_estimate:
         record["record_sha256"] = record_identity(record)
         return record
+    token = forecast_cap.issue_selection_token(ctx, model, binding["pool"], binding["profile"], binding["limit"],
+                                               clock, side)  # F01: authority is the authenticated sealed record
+    sealed = forecast_cap.sealed_selection(ctx, token)
+    if tuple(tuple(item) for item in row["selected"]) != sealed or \
+            sha256(canonical(dict(row))).hexdigest() != token.forecast_row_sha256:
+        raise IntegrityError("the supplied forecast record differs from the authenticated sealed record")
+    selected = list(sealed)
     n = row["n"]
     if type(n) is not int or n != len(selected):
         raise IntegrityError("n differs from the sealed selected-path count")
@@ -160,29 +201,49 @@ def derive_record(*, ctx: DecisionContext, clock: str, side: str, predictor: str
     record["n"] = n
     record["selectedPathIdentities"] = [{"date": e, "clock": m, "inputDigest": d} for e, m, d in selected]
     if not geometry_valid:
+        record["quantileAvailability"] = "LOCAL_ABSENCE_GEOMETRY_NOT_VALID" if quantile_capable else "STRUCTURAL_ABSENCE"
         record["record_sha256"] = record_identity(record)
         return record
-    token = forecast_cap.issue_selection_token(ctx, predictor, clock, side, selected)
-    paths = value_cap.read_selected_paths(ctx, token, selected, side)
+    paths = value_cap.read_selected_paths(ctx, token, side)
     _n, marginal, joint = derive_counts(paths, spot, isd, n)
     record["J"], record["marginalPassingCounts"] = joint, {str(h): marginal[h] for h in HORIZONS}
+    record["sourcePathFiles"] = sorted({p.day for p in paths})
+    if not quantile_capable:
+        record["quantileAvailability"] = "STRUCTURAL_ABSENCE"
+        record["record_sha256"] = record_identity(record)
+        return record
     by_path = {(p.day, p.minute): p for p in paths}
+    absent = []
     for h in HORIZONS:
         level = QUANTILE_LEVELS[h]
         stored = row["quantiles"][str(h)][str(level)]
-        entries = []
-        for ident in selected:
-            p = by_path[(ident[0], ident[1])]
-            entries.append((ident, exact_q(p.mae[h], p.anchor)))
+        if type(stored) is not dict or set(stored) != QUANTILE_CELL_FIELDS:
+            raise IntegrityError("stored quantile cell does not carry the exact witness fields")
+        entries = [((e, m, d), exact_q(by_path[(e, m)].mae[h], by_path[(e, m)].anchor)) for (e, m, d) in selected]
         result = witness_check(level, entries, stored)
-        if result["status"] == "CONSISTENT":
+        if result["status"] in ("CONSISTENT", "ORDER_MISMATCH"):
             witness = by_path[(stored["path"][0], stored["path"][1])]
-            if stored.get("joint") != witness.joint:
-                result = {**result, "status": "JOINT_MISMATCH"}
+            try:
+                same = (exact_decimal(stored["mae"], "witness mae") == witness.mae[h] and
+                        exact_decimal(stored["anchor"], "witness anchor") == witness.anchor)
+            except ExactError as exc:
+                raise IntegrityError(str(exc)) from exc
+            if not same:
+                result = {**result, "status": "WITNESS_VALUE_MISMATCH", "class": INTEGRITY}
+            elif stored["joint"] != witness.joint:
+                result = {**result, "status": "JOINT_MISMATCH", "class": INTEGRITY}
+        if result["class"] == INTEGRITY:
+            raise IntegrityError(f"quantile witness integrity violation at h={h}: {result['status']}")
         record["quantileWitness"][str(h)] = {"level": level, **result}
-        if result.get("exact_value") is not None:
-            record["diagnosticExactQ"][str(h)] = {"level": level, "rational": result["exact_value"],
-                                                   "use": "NOT_A_DECISION_INPUT_PENDING_SD_STA_1_AMENDMENT"}
-    record["sourcePathFiles"] = sorted({p.day for p in paths})
+        if result["class"] == VALID:
+            record["exactQ"][str(h)] = result["exact_value"]
+        else:
+            absent.append(h)
+    record["quantileAvailability"] = "COMPLETE" if not absent else "LOCAL_ABSENCE"
+    record["quantileLocalAbsentHorizons"] = absent
     record["record_sha256"] = record_identity(record)
     return record
+
+
+def reason_of(row: Mapping[str, Any]) -> str | None:
+    return row["reason"]

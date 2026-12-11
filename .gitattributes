@@ -9,3 +9,6 @@ strategies/iracs/research/PKC-C-S3-evaluator-integration/evidence/** -text
 strategies/iracs/config/authorized-calendar.json text eol=lf
 strategies/iracs/config/package-c-s4-primary.json text eol=lf
 strategies/iracs/research/PKC-package-c-research-design/amendment-003-primary-only.md text eol=lf
+
+strategies/iracs/research/IR011-S1-protocol-preparation/amendment-001/registration_record.json text eol=lf
+strategies/iracs/research/IR011-S1-protocol-preparation/amendment-001/core-manifest.json text eol=lf

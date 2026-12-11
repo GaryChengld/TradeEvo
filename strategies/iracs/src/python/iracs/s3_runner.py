@@ -9,16 +9,19 @@ decisions and reports outcome-free census counts.
 from __future__ import annotations
 
 from collections import Counter
+from dataclasses import replace
 from decimal import Decimal
+from fractions import Fraction
 from hashlib import sha256
 from pathlib import Path
 from typing import Any, Mapping
 
 from .s3_broker import Broker, IntegrityError, canonical
+from .s3_exact import QUANTILE_LEVELS
 from .s3_normalized import (EXACT_Q_DECISION_USE, MODEL_IDS, derive_record, forecast_rows_by_key,
                             geometry_by_key, support_digests)
 from .s3_receipts import CENSUS, STRUCTURAL, validate_receipt
-from .seqdecision_evaluation import seal_decisions
+from .seqdecision_evaluation import PRIMARY_COMPARISONS, seal_decisions
 from .seqdecision_inputs import ClockState, NeighborIdentity, adapt_clock_state
 from .seqdecision_policy import CLOCKS, VARIANTS, DayInput, evaluate_variant, gate_admissible
 
@@ -51,7 +54,15 @@ def guard_status(data: Mapping[str, Any] | None) -> dict[str, dict[str, str]]:
     return out
 
 
-def clock_state(record: Mapping[str, Any], geometry: Mapping[str, Any]) -> ClockState:
+def exact_quantile_capability(manifest: Mapping[str, Any]) -> dict[str, bool]:
+    """Structural capability per predictor, declared in the hash-bound manifest (SD-STA-7 class 1)."""
+    declared = manifest.get("exact_quantile_capability")
+    if type(declared) is not dict or set(declared) != set(PREDICTORS) or any(type(v) is not bool for v in declared.values()):
+        raise IntegrityError("the manifest must declare exact-quantile capability for R0, REF and RALL")
+    return dict(declared)
+
+
+def clock_state(record: Mapping[str, Any], geometry: Mapping[str, Any], capable: bool) -> ClockState:
     session_valid = bool(record["sessionValid"])
     geo = {"session_valid": session_valid, "state": geometry["state"],
            "spot": geometry["spot"], "ISD": geometry["ISD"]}
@@ -61,16 +72,21 @@ def clock_state(record: Mapping[str, Any], geometry: Mapping[str, Any]) -> Clock
                           geometry["state"], None, None, status, None, bool(record["causalAvailable"]),
                           record["n"], None, {}, {}, tuple(
                               NeighborIdentity(i["date"], i["clock"], i["inputDigest"])
-                              for i in record["selectedPathIdentities"]), False)
+                              for i in record["selectedPathIdentities"]), False, capable)
     prediction = {"normalizedEstimateStatus": status, "reason": record["reasonCode"], "n": record["n"],
                   "J": record["J"], "marginalPassingCounts": {int(h): v for h, v in record["marginalPassingCounts"].items()},
-                  "quantilesBp": {},  # exact Q is not a decision input until SD-STA-1 is amended (D2)
-                  "selectedPathIdentities": record["selectedPathIdentities"],
+                  "quantilesBp": {}, "selectedPathIdentities": record["selectedPathIdentities"],
                   "causalAvailable": bool(record["causalAvailable"])}
     if geometry["state"] != "VALID":
         geo["spot"] = geo["ISD"] = None
-    return adapt_clock_state(day=record["day"], clock=record["clock"], side=record["side"],
-                             predictor=record["predictor"], geometry=geo, prediction=prediction)
+    state = adapt_clock_state(day=record["day"], clock=record["clock"], side=record["side"],
+                              predictor=record["predictor"], geometry=geo, prediction=prediction)
+    if status == "ESTIMATED" and capable and geometry["state"] == "VALID":
+        quantiles = {(QUANTILE_LEVELS[int(h)], int(h)): Fraction(text) for h, text in record["exactQ"].items()}
+        complete = len(quantiles) == len(QUANTILE_LEVELS)
+        state = replace(state, quantiles_bp=quantiles, quantiles_complete=complete,
+                        quantile_missing_permitted=not complete)  # SD-STA-7 class 2: local absence, clock WAITs
+    return state
 
 
 def _variant_supported(variant, day_input: DayInput) -> bool:
@@ -95,6 +111,7 @@ def run_census(*, root: str | Path, manifest: Mapping[str, Any], census_receipt:
             structural_receipt["bindings"]["calendar_hash"] != census_receipt["bindings"]["calendar_hash"]:
         raise IntegrityError("receipt calendar identity differs from the manifest calendar")
     broker = Broker(root, manifest, grants | (structural_grants & {"GUARD_STATUS"}))
+    capability = exact_quantile_capability(manifest)
     forecast_cap, geometry_cap = broker.capability("forecast"), broker.capability("geometry")
     value_cap = broker.capability("values")
     guards = guard_status(broker.capability("guard").read_status_cells()) if "GUARD_STATUS" in grants else \
@@ -111,19 +128,52 @@ def run_census(*, root: str | Path, manifest: Mapping[str, Any], census_receipt:
         for (clock, side, predictor), row in sorted(forecast.items()):
             record = derive_record(ctx=ctx, clock=clock, side=side, predictor=predictor, row=row,
                                    geometry=geometry[(clock, side)], support_today=support_cache[day][clock],
-                                   support_cache=support_cache, forecast_cap=forecast_cap, value_cap=value_cap)
+                                   support_cache=support_cache, forecast_cap=forecast_cap, value_cap=value_cap,
+                                   binding=binding, quantile_capable=capability[predictor])
             records.append(record)
-            states[(clock, side, predictor)] = clock_state(record, geometry[(clock, side)])
-        day_inputs.append(DayInput(day, calendar, states, {m: EXACT_Q_DECISION_USE for m in PREDICTORS}))
+            states[(clock, side, predictor)] = clock_state(record, geometry[(clock, side)], capability[predictor])
+        day_inputs.append(DayInput(day, calendar, states, dict(capability)))
     decisions = [evaluate_variant(v, item) for item in day_inputs for v in VARIANTS]
     flags = {(item.day, v.id): _variant_supported(v, item) for item in day_inputs for v in VARIANTS}
     bundle = seal_decisions(calendar, decisions, registration["protocol_core_hash"],
                             census_receipt["bindings"]["registration_hash"], support_flags=flags)
-    result = census_report(day_inputs, decisions, flags, records, bundle, guards, broker, expected)
+    result = census_report(day_inputs, decisions, flags, records, bundle, guards, broker, expected, capability)
     return {"result": result, "decision_bundle": bundle, "records": records}
 
 
-def census_report(day_inputs, decisions, flags, records, bundle, guards, broker, expected) -> dict[str, Any]:
+def pairwise_populations(day_inputs, flags) -> dict[str, dict[str, Any]]:
+    """F05: supported A, supported B, common support and unsupported counts for each registered primary comparison."""
+    out = {}
+    dates = [item.day for item in day_inputs]
+    for c in PRIMARY_COMPARISONS:
+        a = {d for d in dates if flags[(d, c.a)]}
+        b = {d for d in dates if flags[(d, c.b)]}
+        out[c.id] = {"variant_a": c.a, "variant_b": c.b, "calendar_dates": len(dates), "supported_a": len(a),
+                     "supported_b": len(b), "common_support": len(a & b), "unsupported_a": len(dates) - len(a),
+                     "unsupported_b": len(dates) - len(b), "unsupported_either": len(dates) - len(a & b),
+                     "unsupported_both": len(dates) - len(a | b)}
+    return out
+
+
+def availability_counts(records) -> dict[str, dict[str, int]]:
+    """F04: four separate facts per predictor, counted over clock-side records."""
+    out: dict[str, Counter] = {p: Counter() for p in PREDICTORS}
+    for r in records:
+        c = out[r["predictor"]]
+        c["records"] += 1
+        c["current_inputs_available"] += int(r["currentInputsAvailable"])
+        c["valid_estimate_available"] += int(r["validEstimateAvailable"])
+        c["geometry_available"] += int(r["geometryAvailable"])
+        c["registered_supported_flag"] += int(r["causalAvailable"])
+        c["quantile_" + r["quantileAvailability"].lower()] += 1
+        for h, w in r["quantileWitness"].items():
+            c["witness_" + w["status"].lower()] += 1
+            c["witness_tied_values"] += int(w.get("tie_width", 1) > 1)
+            c["bp_diagnostic_" + str(w.get("bp_diagnostic", "none")).lower()] += 1
+    return {p: dict(sorted(c.items())) for p, c in out.items()}
+
+
+def census_report(day_inputs, decisions, flags, records, bundle, guards, broker, expected, capability) -> dict[str, Any]:
     taxonomy: dict[str, Counter] = {p: Counter() for p in PREDICTORS}
     gate_counts: dict[str, dict] = {}
     for item in day_inputs:
@@ -166,7 +216,8 @@ def census_report(day_inputs, decisions, flags, records, bundle, guards, broker,
         "variant_reports": {k: {kk: (dict(sorted(vv.items())) if isinstance(vv, Counter) else vv)
                                 for kk, vv in v.items()} for k, v in sorted(variants.items())},
         "guard_status_recorded": guards,
-        "exact_quantile_decision_use": EXACT_Q_DECISION_USE,
+        "exact_quantile_decision_use": EXACT_Q_DECISION_USE, "exact_quantile_capability": dict(capability),
+        "availability_counts": availability_counts(records), "pairwise_populations": pairwise_populations(day_inputs, flags),
         "access_log_sha256": sha256(canonical(log)).hexdigest(), "access_log_entries": len(log),
         "outcome_fields_opened": False, "evaluation_artifacts_opened": False,
         "safe_unsafe_classified": False, "bootstrap_run": False, "scoring_started": False,

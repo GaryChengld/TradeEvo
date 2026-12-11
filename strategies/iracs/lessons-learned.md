@@ -155,3 +155,7 @@ Check what a sealed record actually stores before relying on a protocol clause t
 ## IR011-S3-B1 integration
 
 A mutation check (change one comparison, rerun) showed the date-boundary test did not isolate the date rule, because the release index also blocked the read; a test must defeat the other guards to prove one. Bind identities such as the calendar hash in code, not only in the receipt.
+
+## IR011 Amendment 001 and S3-B1 completion
+
+When a proposed mapping would change which dates count as supported, check it against the protocol's own worked example before implementing it; here the registry's April to June example ruled out counting history-starved dates as available. Keep four availability facts separate (current inputs, valid estimate, geometry, gate success) and cross-check each reason code against the record it describes. Preserve the superseded revision in place and register an amendment beside it, so earlier evidence keeps verifying.
