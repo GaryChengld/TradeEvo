@@ -1,4 +1,4 @@
-# IRACS-SEQDECISION-0.1 verification, traceability, preflight and authorization (PROPOSED)
+# IRACS-SEQDECISION-0.1 verification, traceability, preflight and authorization (REGISTERED revision 1)
 
 ## 1. Synthetic verification requirements (S2, synthetic data only)
 

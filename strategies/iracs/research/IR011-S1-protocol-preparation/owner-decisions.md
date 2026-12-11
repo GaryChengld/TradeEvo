@@ -1,6 +1,6 @@
-# IR011-S1 decisions requiring final owner approval
+# IR011-S1 owner decision register
 
-Nothing below is approved. Approving the protocol means a separate owner act that registers `IRACS-SEQDECISION-0.1` (computing `protocol_core_hash`) and authorizes no further stage by itself.
+The decision proposals below are preserved as reviewed. The owner explicitly approved F-01 through F-17 and authorized registration plus S2 synthetic implementation and verification under the scope and clarifications in `registration_record.json`. This authorization does not extend to S3 or any historical access or scoring.
 
 | ID | Decision | Proposed | Where |
 |---|---|---|---|

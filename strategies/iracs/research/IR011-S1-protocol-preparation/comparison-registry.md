@@ -1,4 +1,4 @@
-# IRACS-SEQDECISION-0.1 comparison registry and verdict rules (PROPOSED, revision 1)
+# IRACS-SEQDECISION-0.1 comparison registry and verdict rules (REGISTERED revision 1)
 
 Estimands are the date-level quantities of [protocol section 8](protocol.md#8-date-level-estimands-sd-est). Values come from the [parameter register](parameter-register.md). Computation is in the [statistical method](statistical-method.md). Revision 1 follows the owner's CONDITIONAL ACCEPT of `15c9cb9e26a7f7348af49df4ce0648fd6c1fc88a`; see the [revision record](revision-record.md).
 

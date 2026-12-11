@@ -20,3 +20,9 @@ Reviewed commit: `15c9cb9e26a7f7348af49df4ce0648fd6c1fc88a`. Disposition: CONDIT
 ## Package C limitations preserved
 
 Uncertified combined inference, DELAY5 and configuration robustness NOT_ASSESSABLE, exploratory PCS/CCS differences, PCS NSLR event support below floor, no cross-side comparability, 120-minute coverage only, untested credit economics, exploratory 148 dates, no confirmatory sample yet.
+
+## Revision 2 — owner registration and mechanical clarifications
+
+At the owner's explicit instruction, F-01 through F-17 are approved, including the 26-variant registry; all gates, persistence/evolution/conflict rules, comparisons, margins, floors, tails and bootstrap settings. REF and REF-ALL are not presumed ADEQUATE; UNRESOLVED and NOT_RECORDED guard states remain unchanged, do not block S2, and cause affected S3 comparisons to be INCONCLUSIVE `GUARD` if qualifying evidence is unavailable. The 120-session plan remains a feasibility target. The owner authorized protocol registration and S2 synthetic implementation and verification only.
+
+Two mechanical clarifications were made before registration, with no scientific behaviour change: (1) the confirmation analysis runs once after the UTC outcome-availability deadline recorded before the confirmation window opens, retaining still-unavailable entered outcomes as UNKNOWN rather than waiting indefinitely; (2) seven core documents use a fixed order, canonical UTF-8/LF bytes, an explicit domain prefix, and length-prefixed paths and contents for unambiguous hashing. These do not select or alter a threshold, estimator, population, statistic, margin, or verdict rule.

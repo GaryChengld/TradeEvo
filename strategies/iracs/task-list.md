@@ -480,3 +480,10 @@ The original NTFS publication failure and all quarantine evidence remain preserv
 ### IR008-A — Support-Only Research Foundation
 
 P0. Dependencies IR007 and IR008 CLOSED. [Specification](research/IR008-A-support-foundation/specification.md), [implementation report](research/IR008-A-support-foundation/report.md), [test report](research/IR008-A-support-foundation/test-report.md). Core and reported synthetic verification accepted at fe2f513. [Historical readiness follow-up](research/IR008-A-support-foundation/readiness-report.md) is accepted and CLOSED at 661ec64. [IR009-S01-001](research/IR009-S01-estimator-support-census/specification.md) is separately authorized subject to the run preflight.
+
+## IR011 sequential decision engine
+
+| Task | Status | Scope |
+|---|---|---|
+| IR011-S1 protocol registration | ACCEPTED / REGISTERED at protocol-core hash `0f48fa7a496667fcf26f04c3e6a4328f3d8bb9d137ffea77e10f104f20818967` | Owner approved F-01 through F-17. Seven core documents, exact framing, registration record, and identity hierarchy frozen before S2. |
+| IR011-S2 engine | AUTHORIZED | Synthetic-only implementation and complete registered verification. No real artifacts, historical outcomes, S3 census, S4 evaluation, or IR012. Stop at READY_FOR_REVIEW. |

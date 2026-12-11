@@ -1,4 +1,4 @@
-# IRACS-SEQDECISION-0.1 statistical method (PROPOSED, revision 1, normative once registered)
+# IRACS-SEQDECISION-0.1 statistical method (REGISTERED revision 1)
 
 Method identifier: `IRACS-JDMB-1` (joint date-level moving-block bootstrap, version 1). This text is the normative specification; an implementation that differs in any clause is NONCONFORMANT (see [verification](verification-and-traceability.md)). Revision 1 changes: exact rejection sampling (SM-5), all draws preserved with INCONCLUSIVE handling of undefined statistics (SM-8, SM-9), ranks for m = 5 (SM-13), PASS/FAIL multiplicity structure (SM-14), and the hash binding (SM-17 to SM-21).
 
@@ -37,13 +37,12 @@ Method identifier: `IRACS-JDMB-1` (joint date-level moving-block bootstrap, vers
 
 - SM-17. `calendar_hash = SHA-256` of the UTF-8 text of the ordered ISO dates, one per line, LF-terminated.
 - SM-18. `stream_id = SHA-256` of the canonical JSON (sorted keys, compact separators, UTF-8) of `{"family":"IRACS-SEQDECISION-0.1","protocol_core_hash":...,"tier":"EXPLORATORY"|"CONFIRMATORY","comparison_id":...,"population_id":...,"calendar_hash":...,"block_length":...,"n_draws":...,"method_id":"IRACS-JDMB-1"}`.
-- SM-19. **Hash layers (each depends only on earlier layers):**
-  1. `protocol_core_hash`: SHA-256 over the canonical bytes of the **core documents**: protocol, statistical method, variant registry, parameter register, comparison registry, verification requirements and confirmation plan. It excludes every derived identity (stream identities, traceability matrix, receipts), the owner approval record and non-normative files (README, owner-decisions, revision record).
-  2. `stream-registry` (generated): all `stream_id` values, derived from layer 1. `stream_registry_hash`.
-  3. `traceability_matrix_hash` (generated from the core documents and the code), referencing layer 1.
-  4. `registration_record`: the explicit owner approval text, timestamp and signature, containing `protocol_core_hash`; `registration_hash = SHA-256(registration_record)`. It may also list layers 2 and 3.
-  5. Receipts bind `registration_hash`, `protocol_core_hash`, `stream_registry_hash`, `traceability_matrix_hash`, the implementation commit and the preflight evidence hash.
-  No core document contains a value from layers 2 to 5, so there is no circular dependency.
+- SM-19. **Acyclic hash hierarchy:**
+  1. `protocol_core_hash`: SHA-256 over the framed canonical bytes of the **core documents**, in the exact order, path set, canonicalization, and length-prefix framing specified in protocol clause SD-HASH-1. It excludes every derived identity (stream identities, traceability matrix, receipts), the owner approval record and non-normative files (README, owner-decisions, revision record).
+  2. Two independent branches derive from layer 1: (a) `registration_record`, containing explicit owner approval, identity, UTC timestamp, scope and `protocol_core_hash`; and (b) a generated stream registry, whose `stream_id` values use the core hash and registered calendar identity. Registration-record bytes are UTF-8 JSON serialized with lexicographically sorted keys, compact separators `(',', ':')`, `ensure_ascii=false`, no BOM, and exactly one final LF; `registration_hash` is SHA-256 over those exact bytes. The registration is committed before implementation, so it contains no implementation-derived hashes.
+  3. `traceability_matrix_hash` is generated from the core documents and the implementation/tests, referencing layer 1. It is a later branch and does not feed back into the registration record.
+  4. Later receipts bind `registration_hash`, `protocol_core_hash`, `stream_registry_hash`, `traceability_matrix_hash`, implementation commit and preflight evidence hash. The registration record may list already available stream or matrix hashes but is not mutated to add later identities.
+  No core document contains a value derived from layers 2 to 4, and no branch feeds an earlier layer, so the graph is acyclic and registration can precede implementation.
 - SM-20. The evaluator recomputes every `stream_id` from the core hash and stops on any mismatch with the receipt.
 - SM-21. Exploratory and confirmatory identities differ by `tier` and `calendar_hash`; a confirmatory identity is never reused for exploration. An amendment changes the core documents, so a new `protocol_core_hash`, new streams, a new registration record and new owner approval are required (see [verification](verification-and-traceability.md) section 5).
 

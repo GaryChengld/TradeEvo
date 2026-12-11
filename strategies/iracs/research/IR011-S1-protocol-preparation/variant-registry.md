@@ -1,6 +1,6 @@
-# IRACS-SEQDECISION-0.1 policy-variant registry (PROPOSED)
+# IRACS-SEQDECISION-0.1 policy-variant registry (REGISTERED revision 1)
 
-Cap proposed: **26 variants**. A variant is added only by amendment before outcome access. Naming: `P<family>-<predictor>-<gate>-<conflict or k>`. Predictors: R0, REF, RALL. Gates: see [protocol SD-GATE](protocol.md#3-admission-gates-sd-gate). Conflict default C1.
+Registered cap: **26 variants**. A variant is added only by amendment before outcome access. Naming: `P<family>-<predictor>-<gate>-<conflict or k>`. Predictors: R0, REF, RALL. Gates: see [protocol SD-GATE](protocol.md#3-admission-gates-sd-gate). Conflict default C1.
 
 | ID | Family | Predictor | Gate | Setting | Role |
 |---|---|---|---|---|---|

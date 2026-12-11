@@ -1,4 +1,4 @@
-# IRACS-SEQDECISION-0.1 exploratory and prospective confirmation plans (PROPOSED)
+# IRACS-SEQDECISION-0.1 exploratory and prospective confirmation plans (REGISTERED revision 1)
 
 ## 1. Tracks
 
@@ -18,7 +18,7 @@ Confirmation never blocks exploratory development; IR012-IR014 may proceed on ex
 
 ## 3. Prospective confirmation plan (S5)
 
-**Policy freeze.** The owner records a freeze document naming, for each primary comparison, one registered variant for A and one for B (default: the designated variants), the commit of the implementation, `protocol_core_hash`, the estimator profile (B/1.00), RLV-0.1, geometry and pricer identities, and the freeze timestamp `F`. Nothing may change after `F`: no retuning, no estimator profile change, no new variants for the confirmation family.
+**Policy freeze.** The owner records a freeze document naming, for each primary comparison, one registered variant for A and one for B (default: the designated variants), the commit of the implementation, `protocol_core_hash`, the estimator profile (B/1.00), RLV-0.1, geometry and pricer identities, the freeze timestamp `F`, and a fixed UTC outcome-availability deadline after the final calendar session. The deadline is registered before the confirmation window opens. Nothing may change after `F`: no retuning, no estimator profile change, no new variants for the confirmation family.
 
 **Sample definition.** The confirmation calendar is the first `N_conf = 120` regular trading sessions with date strictly after the calendar date of `F`, in ascending order, collected by the owner outside the engine in the same raw-data format. Rules fixed now:
 
@@ -28,7 +28,7 @@ Confirmation never blocks exploratory development; IR012-IR014 may proceed on ex
 
 **Stopping and analysis rules.**
 
-- Fixed-sample, single analysis. The analysis is run once, when all 120 sessions and their outcome labels are complete.
+- Fixed-sample, single analysis. Analyze the fixed 120-session calendar once, after the pre-registered UTC outcome-availability deadline. At that deadline, retain every session and classify any entered candidate whose outcome label is still unavailable as UNKNOWN under SD-EST-4; do not wait for complete labels or extend the deadline. This is the sole analysis time and is not outcome-dependent.
 - No interim outcome access and no interim analysis. Interim structural inspections (identities, counts, data quality) are allowed only under a structural receipt and may not expose any outcome-dependent value.
 - No early stopping for success or futility. The only early stop is a data failure (for example more than PRM-MISS = 20% of sessions with unresolved missing data), which makes the confirmation INCONCLUSIVE with reason `DATA_QUALITY`.
 - No extension in the same registration. If floors fail at 120 sessions the verdict is INCONCLUSIVE `INSUFFICIENT_SUPPORT`; a further confirmation needs a new registration, a new freeze and fresh sessions.

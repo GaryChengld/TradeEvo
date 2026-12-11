@@ -1,8 +1,8 @@
-# IRACS-SEQDECISION-0.1 parameter register (PROPOSED)
+# IRACS-SEQDECISION-0.1 parameter register (REGISTERED revision 1)
 
-Every value is PROPOSED (revision 1) and needs owner approval. Margins and floors are exploratory design hypotheses, not economically optimal values. No value was derived from outcomes; no historical artifact was opened. Rationale is design reasoning only. Provenance classes follow D-S14: `OWNER_FIXED` (once approved), `INHERITED` (already registered in an accepted IRACS record), `GRID_REGISTERED` (finite registered grid, counted as variants), `PRIOR_SESSION_LEARNED` (none used).
+Every value in this revision is owner-approved. Type I and Type F margins remain exploratory design hypotheses, not economically optimal values. No value was derived from outcomes; no historical artifact was opened. Rationale is design reasoning only. Provenance classes follow D-S14: `OWNER_FIXED`, `INHERITED` (already registered in an accepted IRACS record), `GRID_REGISTERED` (finite registered grid, counted as variants), `PRIOR_SESSION_LEARNED` (none used).
 
-| ID | Parameter | Proposed value | Provenance | Rationale |
+| ID | Parameter | Registered value | Provenance | Rationale |
 |---|---|---|---|---|
 | PRM-CLK | Decision clocks | 24 clocks, 10:00 to 11:55, 5-minute spacing | INHERITED (authorized calendar; D-S13) | Registered window not changed. |
 | PRM-RLV | Limit vector a (15/30/60/120) | 0.40, 0.50, 0.80, 1.00 | INHERITED (IRACS-RLV-0.1, owner research hypotheses) | Reuses the registered limits for gates and for the SAFE label, so admission and outcome use one definition. |
@@ -45,6 +45,8 @@ Source: the sealed IR010-D02 independent-reproduction result, machine-readable f
 | REF-ALL | No official IR010 calibration record was found in the documents reviewed (REF-ALL appears only in exploratory D02 comparisons) | NOT_RECORDED. Not ADEQUATE. Until a sealed source exists, comparisons involving REF-ALL are INCONCLUSIVE `GUARD`; this affects PCMP1 and SCMP5, and is an owner decision (F-05). |
 
 Unsupported or unresolved statuses are preserved in the report and are never replaced by another predictor's status.
+
+Owner clarification: do not assume REF or REF-ALL is ADEQUATE. Preserve REF per-cell UNRESOLVED and REF-ALL NOT_RECORDED unless qualifying sealed evidence is available at S3. Missing guard evidence does not block S2 synthetic implementation. If qualifying evidence is still absent at S3, affected comparisons remain INCONCLUSIVE with reason `GUARD`. Synthetic fixtures cannot upgrade guard status.
 
 ## Registered grid budgets (D-S17)
 
