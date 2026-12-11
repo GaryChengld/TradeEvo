@@ -38,7 +38,7 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | PKC-C-S1 | Package C Synthetic Implementation | 3 | P0 | ACCEPTED / CLOSED | Owner accepted after the Bonferroni correction and geometry protocol parity follow-up |
 | PKC-C-S2 | Package C Geometry Census | 3 | P0 | ACCEPTED / CLOSED | Single authorized run completed; seal-only finalization and independent verification passed. Both 7,104-row contracts preserved; original inventory retained. [Finalization](research/PKC-C-S1-C-S2-readiness/seal-finalization.md) |
 | PKC-C-S3 | Combined-estimand resampling dependence | 3 | P1 | PARTIAL — SYNTHETIC INTEGRATION VERIFIED | Cross-side shared date-block bootstrap, path provenance, G0-G5 reconciliation and synthetic result/seal implemented. Full evaluator assembly and C-S4 preparation remain outstanding. [Report](research/PKC-C-S3-evaluator-integration/report.md) |
-| IR011 | Sequential Entry Decision Design | 4 | P0 | S0 READY_FOR_REVIEW | S0 design only; S1+ not authorized |
+| IR011 | Sequential Entry Decision Design | 4 | P0 | S0 CLOSED; S1 READY_FOR_PROTOCOL_REVIEW | S1 protocol preparation only |
 | IR012 | Complete Strategy Specification | 4 | P0 | PLANNED | Not authorized |
 | IR013 | Strategy Implementation | 5 | Not set | PLANNED | **Not authorized**; needs explicit approval |
 | IR014 | First Exploratory Backtest | 5 | Not set | PLANNED | **Not authorized**; needs explicit approval |
@@ -313,13 +313,13 @@ Historical risk values, predictions and scoring require IR010 authorization.
 | Objective | Develop causal PCS/CCS admission rules under the shared daily trading cap |
 | Dependencies | IR010 |
 | Priority | P0 |
-| Status | IR011-S0 revision 1 READY_FOR_REVIEW (design only) |
-| Authorization | IR011-S0 research design only. S1-S6, outcome access, implementation, matching, repricing and backtest NOT AUTHORIZED |
+| Status | IR011-S0 ACCEPTED / CLOSED; IR011-S1 protocol preparation READY_FOR_PROTOCOL_REVIEW (protocol PROPOSED, not registered) |
+| Authorization | S1 protocol preparation only (documents). Final registration, S2-S6, any artifact or outcome access, implementation, scoring, bootstrap, matching, repricing and backtest NOT AUTHORIZED |
 | Expected deliverables | Absolute risk requirements; direction selection logic; opportunity admission rules; no-trade conditions; credit economics requirements; sequential decision rules |
-| Actual deliverables | [IR011-S0 design](research/IR011-S0-sequential-entry-decision-design/README.md): specification, validation design, evidence register, owner decisions D-S1 to D-S18 |
+| Actual deliverables | [S0 design](research/IR011-S0-sequential-entry-decision-design/README.md) (closed); [S1 proposed protocol IRACS-SEQDECISION-0.1](research/IR011-S1-protocol-preparation/README.md) |
 | Review decision | None |
-| Blockers | Owner decisions D-S1 to D-S18; no agreed confirmatory sample (D-S1); Package C combined inference uncertified; PCS NSLR event support below floor |
-| Next action | Owner review of IR011-S0; decide D-S1 to D-S18 before any IR011-S1 authorization |
+| Blockers | Owner registration decisions F-01 to F-16; exact decimal underlying quantiles to be confirmed structurally (F-15); no confirmatory sample yet; Package C combined inference uncertified; PCS NSLR event support below floor |
+| Next action | Owner protocol review; separate approval needed to register the protocol and authorize S2 |
 
 ### IR012 — Complete Strategy Specification
 

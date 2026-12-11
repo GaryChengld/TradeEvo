@@ -1,6 +1,6 @@
 # IR011-S0 - Sequential entry decision research design
 
-**Status: revision 1 READY_FOR_REVIEW (design only), after the owner's CONDITIONAL ACCEPT of the first submission. Nothing is frozen. Every threshold, parameter, statistical choice and policy variant is PROPOSED or an OPEN owner decision. No S1 authorization.**
+**Status: IR011-S0 ACCEPTED / CLOSED by the owner (revision 1, reviewed commit `d037b3606e9cb6a5ca355b538039d303472ea121`). Closed record: revision 1 was READY_FOR_REVIEW (design only), after the owner's CONDITIONAL ACCEPT of the first submission. Nothing is frozen. Every threshold, parameter, statistical choice and policy variant is PROPOSED or an OPEN owner decision. S1 protocol preparation was authorized afterwards as a separate task.**
 
 Starting commit: `e5599efa9a893177365ccc7b17c49c71ff5bb01b` (Package C closed with protocol deviation). First submission: `ae70a6349923b290c6f066c0b9d56e7f5761f873`.
 Draft protocol identifier: `IRACS-SEQDECISION-0.1` (DRAFT, not registered).
@@ -29,4 +29,8 @@ IRACS architecture, IR003-IR010 and IR010-D01/D02 records, Package C design (C-S
 
 ## Gate
 
-IR011-S1 and every later stage is NOT AUTHORIZED. The owner decisions in [owner-decisions.md](owner-decisions.md) are prerequisites.
+At closure, only S1 protocol preparation (documents) was authorized; registration and S2 onward need separate owner authorization. The owner decisions in [owner-decisions.md](owner-decisions.md) were the prerequisites.
+
+## Closure
+
+IR011-S0 revision 1 is ACCEPTED / CLOSED. Owner directions D-S1 to D-S18 are recorded in the [S1 protocol preparation](../IR011-S1-protocol-preparation/README.md). The S0 documents are preserved unchanged as the design basis.

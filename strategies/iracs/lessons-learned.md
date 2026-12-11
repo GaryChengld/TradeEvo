@@ -113,3 +113,7 @@ Legacy-only publication roots must be included in recursive publication inventor
 ## IR011-S0 design
 
 A statistical protocol should describe the resampling method at the level of what is drawn, from which index set and how pairing across sides and policies is kept, not only by name, and the owner receipt should bind the method identifier, stream identities and a protocol-to-code traceability hash. A scope amendment must say clause by clause whether inference changes. For sequential policies the date, not the clock or the side, is the inference unit, and an estimand must penalize abstention so a policy cannot improve by trading less. Outcomes already seen for the registered calendar make that calendar exploratory for any policy informed by them, so a confirmatory sample must be decided before design freeze.
+
+## IR011-S1 protocol preparation
+
+SafeEntryYield is non-decreasing in the number of entries, so any filter applied to a parent policy cannot improve it. Nested or filter comparisons need a separate registered comparison type (unsafe reduction with a bounded safe loss), fixed before outcomes. Registered limit vectors can drive both admission gates (through exact integer path counts) and outcome labels, which avoids new parameters. A protocol hash must not depend on identities derived from it: stream identities belong in a generated registry bound by the receipt. Structural inspection and scientific scoring need different receipt classes so a preflight can never authorize scoring.

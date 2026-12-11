@@ -1,0 +1,103 @@
+# IRACS-SEQDECISION-0.1 - normative protocol text (PROPOSED)
+
+**PROPOSED - NOT REGISTERED - NOT FROZEN.** Final registration needs separate owner approval. Every clause has an ID (`SD-...`) used by the [traceability design](verification-and-traceability.md). Numeric values are named parameters (`PRM-...`) whose values and rationale are in the [parameter register](parameter-register.md). The text uses no historical outcome knowledge.
+
+## 1. Scope and inherited contracts (SD-SCO)
+
+- SD-SCO-1. The protocol governs date-level sequential entry decisions for PCS and CCS candidates on the registered ordered calendar, using the 24 registered clocks 10:00, 10:05, ..., 11:55 (D-S13).
+- SD-SCO-2. Inherited without change: candidate geometry and pricer (IRACS-CONSTRUCTION, 1.10 short-leg target, width 10), estimator IRACS-ESTIMATOR-0.2 with Profile B/1.00, risk limit vector `IRACS-RLV-0.1` (a = 0.40, 0.50, 0.80, 1.00 at 15, 30, 60, 120 minutes), ADR mapped definition `IRACS-ADR-MAPPED-0.1`, NSLR contract `IRACS-NSLR-0.1`, label contract `IRACS-RISK-LABEL-0.1`. Provenance of the limits: owner research hypotheses (`proposed-risk-limit-vectors.md`), not approved for trading.
+- SD-SCO-3. Predictor plug-ins: `R0` (R0 PRIMARY B/1.00), `REF`, `RALL` (REF-ALL). R1 and R2 are excluded (D-S12). No predictor, geometry or limit is redesigned.
+- SD-SCO-4. Out of scope: credit economics, minimum credit, premium deviation, stops, targets, costs, P&L, holding beyond 120 minutes (IR012-IR014).
+
+## 2. Per-clock inputs and states (SD-STA)
+
+For date d, clock t, side s in {PCS, CCS}, predictor m, the **state record** `X(d,t,s,m)` contains only fields known at t:
+
+- `geo`: geometry state (VALID or a reason), `S` (spot), `ISD` (exact decimal, points), `ISDbp = ISD x 10000 / S` (derived, exact rational);
+- `est`: `normalizedEstimateStatus` and reason; when ESTIMATED: `n`, `J`, `m15, m30, m60, m120` (exact integers), the selected path identities (dates), and the underlying quantiles `Q(p,h)` in basis points (exact decimals) for p in {80, 90}, h in {15, 30, 60, 120}.
+- SD-STA-1. Dependency to confirm in S3 structural inspection: exact decimal `Q(p,h)` must be available in the underlying prediction record. If unavailable, P4U and P4A variants are marked NOT_EVALUABLE; no approximation from floating ADR is permitted.
+- SD-STA-2. `ADR(p,h) = Q(p,h) / ISDbp` (exact rational). Decisions never use binary ADR values.
+- SD-STA-3. Unsupported/missing state taxonomy, evaluated in this priority order, each recorded outcome-free:
+  1. `DATA_MISSING_OR_CLOSED` (missing file, closed or early-close session);
+  2. `GEOMETRY_UNPRICEABLE` (geo not VALID);
+  3. `NO_SUPPORT_POOL`, 4. `NO_SUPPORT_NEIGHBOURS` (estimator support reasons);
+  5. `PREDICTION_UNKNOWN` (est not ESTIMATED for another reason).
+  `EVOLUTION_UNAVAILABLE` (P4 only) is separate (SD-EVO-6).
+- SD-STA-4. P1 requires `geo = VALID` and a valid session only; a missing or unsupported risk prediction does not affect P1.
+- SD-STA-5. Any of states 1-5 makes a side **not admissible** for every risk-based policy at that clock (action WAIT for that side). There is no implicit fallback to another predictor; missing evolution history is never imputed (D-S9).
+
+## 3. Admission gates (SD-GATE)
+
+Required count function: `r(p, n) = (p x (n + 1) + 99) // 100` (integer division). Horizon quantile levels of RLV-0.1: `p15 = 90, p30 = 80, p60 = 90, p120 = 90`.
+
+- SD-GATE-1 **AD1 (ADR-only, registered limits).** Admissible iff est ESTIMATED and for all h in {15, 30, 60, 120}: `m_h >= r(p_h, n)`. This is exactly "ADR quantile at level p_h at horizon h is at most a_h" (quantile-gate identity, `proposed-risk-gate-architecture.md`). At n = 30: m15 >= 28, m30 >= 25, m60 >= 28, m120 >= 28.
+- SD-GATE-2 **AD2 (ADR-only, uniform P90).** As AD1 with p30 = 90: at n = 30, m30 >= 28.
+- SD-GATE-3 **NS1 (ADR+NSLR, baseline).** AD1 and `J >= ceil(0.80 x n)`, computed as `(4n + 4) // 5`; at n = 30, J >= 24.
+- SD-GATE-4 **NS2 (ADR+NSLR, stricter).** AD1 and `J >= ceil(0.90 x n)`, computed as `(9n + 9) // 10`; at n = 30, J >= 27.
+- SD-GATE-5. Gates use only exact integers from the stored record (PRM-GATE-*). They are never evaluated from floating ADR or J/n.
+- SD-GATE-6. Non-redundancy: at n = 30 the NSLR condition of NS1 and NS2 does not imply AD1 (J >= 27 gives m15 >= 27 only, AD1 needs 28), and AD1 does not imply the NSLR condition (J can be as low as 19). The ADR+NSLR arm therefore differs from the ADR-only arm for every n.
+- SD-GATE-7. Side independence: admissibility for side s is a function of `X(d,t,s,m)` and earlier clocks of the same session for side s only.
+
+## 4. Policy algorithms (SD-POL)
+
+For each date the policy iterates the 24 clocks in order. At clock t it computes `adm(PCS,t)` and `adm(CCS,t)` for the variant's predictor and gate. Entry terminates the date.
+
+- SD-POL-0 **P0**: never enter.
+- SD-POL-1 **P1(c)** fixed-clock comparator, c in {10:00, 11:00}: at clock c only. Let V = {s : geo VALID at c and the session is valid}. If V is empty, NO_TRADE. If |V| = 1 enter that side. If |V| = 2, side chosen by the tie-break SD-CON-2. Predictor-free; unsupported predictions do not matter.
+- SD-POL-2 **P2 first-admissible**: at the first clock where exactly one side is admissible enter that side; where both are admissible apply the conflict rule (SD-CON). If no clock qualifies, NO_TRADE.
+- SD-POL-3 **P3(k) confirmed-admissible**, k in {2, 3}: a side is *confirmed* at t iff it is admissible at each of the k clocks t-(k-1)*5min, ..., t, all within the session. Same selection as P2 on confirmed sides. Clocks before the k-th clock cannot confirm. A non-admissible state breaks the run (no imputation).
+- SD-POL-4 **P4 bounded risk evolution** (SD-EVO): a side is *evolution-admissible* at t iff it is admissible at t under its base gate and its descriptor condition (SD-EVO-2..4) holds with lookback exactly one clock (t - 5 min). Same selection as P2.
+
+## 5. Conflict resolution (SD-CON)
+
+- SD-CON-1 **C1 conflict-WAIT** (default): if both sides are admissible at the same clock, take no action at that clock and continue to the next clock.
+- SD-CON-2 **C2 reproducible pseudo-random tie-break**: for date d and clock t (written `YYYY-MM-DD` and `HH:MM`), let `h = SHA-256(UTF-8("IRACS-SEQDECISION-0.1|TIEBREAK|" + d + "|" + t))`. If the least significant bit of the last byte of h is 0 choose PCS, else CCS. The input contains the fixed family string only, not the protocol hash (no circular dependency, SD-HASH-1).
+- SD-CON-3. Fixed side priority and cross-side margin ranking are not registered (D-S4). The fixed preference they would embed is not side-neutral.
+
+## 6. Risk evolution descriptors (SD-EVO)
+
+One-clock lookback; `t-` is the previous registered clock (t - 5 minutes) of the same session for the same side and predictor.
+
+- SD-EVO-1. All descriptors are computed from stored exact values only, never with division or logarithms. Zero quantiles are handled by sign comparison.
+- SD-EVO-2 **U (underlying-forecast non-deterioration)**: for all h in {15, 30, 60, 120}: `Q(p_h,h)(t) <= Q(p_h,h)(t-)`. Equality, including 0 = 0, is non-deterioration; 0 to positive is deterioration.
+- SD-EVO-3 **A (ADR non-deterioration)**: for all h: `ADR(p_h,h)(t) <= ADR(p_h,h)(t-)`, evaluated exactly as `Q_t x S_t x ISD_{t-} <= Q_{t-} x S_{t-} x ISD_t` (ISD > 0 for VALID geometry; both sides multiplied by positive quantities). A zero quantile needs no special case in this form.
+- SD-EVO-4 **N (NSLR non-deterioration)**: requires `n_t = n_{t-}`; then `J_t >= J_{t-}`. If `n_t != n_{t-}` the descriptor is EVOLUTION_UNAVAILABLE for this variant (it does not compare J/n across different n).
+- SD-EVO-5 **Always-stored diagnostics (no gate)**, per horizon and side:
+  - `sQ = sign(Q_t - Q_{t-})`, `sG = sign(ISDbp_t - ISDbp_{t-})`, `sA = sign(ADR_t - ADR_{t-})` (exact);
+  - `attribution`: NONE if sQ = 0 and sG = 0; FORECAST if sQ != 0 and sG = 0; GEOMETRY if sQ = 0 and sG != 0; ALIGNED if sQ != 0, sG != 0 and sQ = -sG (both push ADR the same way); OFFSETTING if sQ != 0, sG != 0 and sQ = sG. The ADR direction `sA` is always the exact comparison, never inferred from the attribution.
+  - NSLR change class: `SAMPLE_SIZE` if n changed; else `SAME_PATHS` if the sets of selected dates are identical, `PARTIAL_OVERLAP` if they intersect, `DISJOINT` otherwise; continuity `|D_t intersect D_{t-}| / n` stored; `RECOVERY` flag = admissible at t and not admissible at some earlier clock of the session that was itself preceded by an admissible clock.
+  These diagnostics support attribution tables and secondary strata; they are not gates.
+- SD-EVO-6. `EVOLUTION_UNAVAILABLE` applies **only to P4 variants**. It occurs when the previous clock record is absent, unsupported, geometry-invalid, or (for N) n differs. At 10:00 no previous clock exists, so a P4 side is never admissible at 10:00. P1, P2 and P3 are never affected by it.
+- SD-EVO-7. Multi-horizon consistency is operationalised by requiring the descriptor to hold at all four horizons (U, A) and by the four marginal counts of the gate. No other consistency statistic is registered.
+
+## 7. Outcome classification (SD-OUT)
+
+Applies to the entered candidate `(d, t_d, s_d)` using its own future path and own distance, exactly as the NSLR calibration target E_j.
+
+- SD-OUT-1. `UNSAFE` iff some horizon h has `observedMae_h > a_h x ISD_j` (also from a PARTIAL horizon, which proves failure). Exact decimal test, inclusive limits (`mae <= a x ISD` passes).
+- SD-OUT-2. `SAFE` iff all four horizons are COMPLETE and every horizon satisfies `mae_h <= a_h x ISD_j`.
+- SD-OUT-3. Otherwise `UNKNOWN`. Never converted to SAFE or UNSAFE and never imputed.
+- SD-OUT-4. SAFE means passing the registered risk limits of RLV-0.1 over 120 minutes. It does not mean profitable, stop-loss avoidance, target hit, or safe beyond 120 minutes. UNSAFE means failing those limits.
+
+## 8. Date-level estimands (SD-EST)
+
+Population P (ordered dates, size N). Per date: `E = [action != NO_TRADE]`, `S = E x [SAFE]`, `U = E x [UNSAFE]`, `K = E x [UNKNOWN]`.
+
+- SD-EST-1 TradeCoverage = sum E / N.
+- SD-EST-2 SafeEntryYield (SEY) = sum S / N; UnsafeEntryYield (UEY) = sum U / N; UnknownEntryYield = sum K / N. TradeCoverage = SEY + UEY + unknown yield.
+- SD-EST-3 Conditional risk-breach rate = sum U / sum E if sum E > 0, else undefined (DEGENERATE). Reported separately, never a primary criterion.
+- SD-EST-4 Unknown-outcome bounds: SEY in [sum S / N, sum (S + K) / N]; UEY in [sum U / N, sum (U + K) / N]; conditional rate in [sum U / sum E, sum (U + K) / sum E].
+- SD-EST-5 Paired differences between policy A and comparator B on the same dates: `dSEY = SEY_A - SEY_B`, `dUEY = UEY_A - UEY_B`. **Adverse treatment**: A's unknowns are unsafe and not safe (S_A lower, U_A upper), B's unknowns are favourable to B (S_B upper, U_B lower). **Favourable treatment** is the reverse. Verdicts use both (see [comparison registry](comparison-registry.md)).
+- SD-EST-6. Primary population = full registered ordered calendar (D-S5). Supported and common populations are secondary: supported = dates with at least one clock where the variant's predictor has causal input availability (outcome-free, from S3); common = dates supported for every compared predictor.
+- SD-EST-7. Unsupported dates stay in the calendar as NO_TRADE for risk-based policies. P1 trades on them if geometry is valid.
+- SD-EST-8. No composite utility, no weights across SEY, UEY and coverage.
+
+## 9. Hindsight diagnostic (SD-HIND)
+
+- SD-HIND-1. Missed-opportunity diagnostic only, in a separate section labelled NON-EXECUTABLE: for dates where a policy is NO_TRADE, the number of dates with at least one geometry-valid (clock, side) candidate labelled SAFE, and the earliest such clock.
+- SD-HIND-2. Computed by the evaluator after decisions are sealed. Never used in policy decisions, parameter or variant selection, or any acceptance criterion.
+
+## 10. Hashing and identity (SD-HASH)
+
+- SD-HASH-1. `protocol_core_hash = SHA-256` of the canonical bytes of: this protocol, the variant registry, the comparison registry, the parameter register and the statistical-method text, **excluding** all derived stream identities, receipts and generated manifests. The tie-break string and the resampling seed rule reference only the fixed family string and `stream_id`, never `protocol_core_hash`.
+- SD-HASH-2. `stream_id` is derived from `protocol_core_hash` (see [statistical method](statistical-method.md) section 5) and is written only to a generated `stream-registry` artifact. The registry's hash is bound by the receipt together with `protocol_core_hash`. No document that contributes to `protocol_core_hash` contains a value derived from it.
