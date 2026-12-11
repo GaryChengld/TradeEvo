@@ -143,3 +143,7 @@ A verifier is only independent if it reads the registry from the frozen document
 ## IR011-S2 SM-16 verification
 
 A flag computed from two verdicts needs a fixture where the verdicts really differ, and the cheapest way to find one is a screen with the independent verifier's integer code before any production run. Contiguous episodes of unsafe dates make block 10 wider than block 5, so a one-sided margin can pass at block 5 and fail at block 10. To run an unmodified end-to-end function at bounded cost, wrap the expensive callee for that process only, delegate the comparison under test to the real function and log what it returned, so the evidence still comes from production code. A verifier whose flag check runs only on full recomputation needs the flag derived separately when it is run on a subset.
+
+## IR011-S2 closure
+
+Close a stage only against its recorded totals and derive them from the earlier matrix plus named supplements, so each upgrade traces to evidence. Keep frozen-text inconsistencies and later-stage gaps listed as binding items in the closure record, so closing a stage does not quietly waive them for the next one.

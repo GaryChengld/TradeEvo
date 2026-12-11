@@ -1,6 +1,6 @@
 # IR011 S2 — Sequential decision engine
 
-**Status: READY_FOR_REVIEW — synthetic implementation and verification only**
+**Status: CLOSED (2026-12-11) — synthetic implementation and verification only. See the [closure record](s2-closure-record.md). S3 is not authorized.**
 
 ## Registered identity and boundary
 
@@ -69,3 +69,7 @@ Codex ran an independent delta audit of the pinned implementation `4ebc55d0fcbe8
 A bounded synthetic supplement then exercised SM-16 end to end. On an invented 60-date PCMP5 fixture the production run reported BLOCK_SENSITIVE: block 5 PASS (UB dUEY adverse -7/60), block 10 INCONCLUSIVE (PRECISION, UB 0). The primary verdict stayed PASS. The independent verifier and reference resampler recomputed both streams, intervals, verdicts and the flag. No production code, protocol or earlier evidence changed. Recommended disposition: SM-16 CONFORMANT for the S2 synthetic implementation, subject to the listed limits. Status FINAL_S2_VERIFICATION_READY_FOR_REVIEW; S2 is not closed and S3 is not authorized.
 
 [Audit report](delta-audit-001/final-audit-report.md), [remaining findings](delta-audit-001/remaining-findings.md), [SM-16 report](delta-audit-001/sm16-verification/report.md), [clause supplement](delta-audit-001/sm16-verification/clause-matrix-supplement.json).
+
+## Formal closure (2026-12-11)
+
+Owner closed IR011-S2 after accepting the final review, Delta Audit 001 and the SM-16 verification. Accepted implementation `4ebc55d0fcbe89be306d6f04b58e2e9b845d57de`. Final dispositions: 162 CONFORMANT, 6 PARTIALLY_VERIFIED, 0 NONCONFORMANT, 1 UNVERIFIED, 12 DEFERRED (181). Later-stage gaps (SD-SCO-2, SM-19, VT-2, VT-5a), the 12 deferrals and the S4 completeness requirements stay binding; S3 prerequisites are carried forward. No historical scoring authorization exists. [Closure record](s2-closure-record.md).

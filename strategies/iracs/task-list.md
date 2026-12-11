@@ -38,7 +38,7 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | PKC-C-S1 | Package C Synthetic Implementation | 3 | P0 | ACCEPTED / CLOSED | Owner accepted after the Bonferroni correction and geometry protocol parity follow-up |
 | PKC-C-S2 | Package C Geometry Census | 3 | P0 | ACCEPTED / CLOSED | Single authorized run completed; seal-only finalization and independent verification passed. Both 7,104-row contracts preserved; original inventory retained. [Finalization](research/PKC-C-S1-C-S2-readiness/seal-finalization.md) |
 | PKC-C-S3 | Combined-estimand resampling dependence | 3 | P1 | PARTIAL — SYNTHETIC INTEGRATION VERIFIED | Cross-side shared date-block bootstrap, path provenance, G0-G5 reconciliation and synthetic result/seal implemented. Full evaluator assembly and C-S4 preparation remain outstanding. [Report](research/PKC-C-S3-evaluator-integration/report.md) |
-| IR011 | Sequential Entry Decision Design | 4 | P0 | S0 CLOSED; S1 REGISTERED; S2 READY_FOR_REVIEW | Owner-approved S2 synthetic implementation and verification complete; independent audit-001 AUDIT_READY_FOR_REVIEW recommends repair before closure; S3 not started |
+| IR011 | Sequential Entry Decision Design | 4 | P0 | S0 CLOSED; S1 REGISTERED; S2 CLOSED | S2 synthetic implementation formally closed 2026-12-11 (162 CONFORMANT, 6 PARTIALLY_VERIFIED, 0 NONCONFORMANT, 1 UNVERIFIED, 12 DEFERRED); S3 not authorized and needs separate owner authorization. [Closure](research/IR011-S2-sequential-decision-engine/s2-closure-record.md) |
 | IR012 | Complete Strategy Specification | 4 | P0 | PLANNED | Not authorized |
 | IR013 | Strategy Implementation | 5 | Not set | PLANNED | **Not authorized**; needs explicit approval |
 | IR014 | First Exploratory Backtest | 5 | Not set | PLANNED | **Not authorized**; needs explicit approval |
@@ -508,3 +508,7 @@ Independent verification, traceability and final evidence complete; status REPAI
 ## 2026-12-11 IR011-S2 delta audit 001 and final SM-16 verification
 
 Delta audit deliverables published unchanged; SM-16 supplement added (invented 60-date PCMP5 fixture, production sensitivity path, independent recomputation, 8 tests). Recommended SM-16 disposition: CONFORMANT for the S2 synthetic implementation, subject to the stated limits. Status FINAL_S2_VERIFICATION_READY_FOR_REVIEW. Open non-blockers (SD-SCO-2, SM-19, VT-2, VT-5a, AF-12, 12 deferrals) are unchanged. S2 closure and S3 remain owner decisions and are not authorized by this record. [Report](research/IR011-S2-sequential-decision-engine/delta-audit-001/sm16-verification/report.md)
+
+## 2026-12-11 IR011-S2 formal closure
+
+IR011-S2 CLOSED by owner decision. Final dispositions 162 / 6 / 0 / 1 / 12 (181). SD-SCO-2, SM-19, VT-2, VT-5a, the 12 deferrals and the S4 completeness requirements remain open and binding. S3 prerequisites are recorded; S3 and any historical scoring are not authorized. [Closure record](research/IR011-S2-sequential-decision-engine/s2-closure-record.md)
