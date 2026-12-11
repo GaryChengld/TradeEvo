@@ -325,6 +325,17 @@ class Coordinator(unittest.TestCase):
         self.assertEqual(verdict["mismatch_counts"], {}, verdict)
         self.assertEqual(verdict["result"], "PASS")
 
+    def test_decision_seal_verification_returns_the_calendar_and_raises_on_tampering(self):
+        from iracs.seqdecision_evaluation import verify_decision_seal
+        manifest = self.fix.manifest
+        agg = s3_census.aggregate_days(self.days, tuple(manifest["calendar"]), manifest, CORE, REG, {}, {"artifact_tier": "SYNTHETIC"})
+        self.assertEqual(tuple(verify_decision_seal(agg["decision_bundle"], CORE, REG)), tuple(manifest["calendar"]))
+        with self.assertRaises(PermissionError):
+            verify_decision_seal(agg["decision_bundle"], "0" * 64, REG)
+        src = (Path(__file__).resolve().parents[1] / "tools" / "s3c_run_census.py").read_text(encoding="utf-8")
+        self.assertIn("tuple(verified) != calendar", src)
+        self.assertNotIn("if problems", src)
+
     def test_summary_reports_a_to_e_without_outcomes(self):
         import importlib.util
         spec = importlib.util.spec_from_file_location("s3c_sum", Path(__file__).resolve().parents[1] / "tools" / "s3c_summarize.py")

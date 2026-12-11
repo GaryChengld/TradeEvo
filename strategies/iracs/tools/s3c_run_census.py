@@ -76,9 +76,10 @@ def main(real_base, manifest_path, census_receipt_path, structural_receipt_path,
     calendar = tuple(manifest["calendar"])
     agg = aggregate_days(days, calendar, manifest, census["bindings"]["protocol_core_hash"], census["bindings"]["registration_hash"],
                          guards, {"artifact_tier": "HISTORICAL"})
-    problems = verify_decision_seal(agg["decision_bundle"], census["bindings"]["protocol_core_hash"], census["bindings"]["registration_hash"])
-    if problems:
-        raise SystemExit(f"STOP: decision seal verification failed: {problems}")
+    # verify_decision_seal raises on any defect and returns the verified calendar on success
+    verified = verify_decision_seal(agg["decision_bundle"], census["bindings"]["protocol_core_hash"], census["bindings"]["registration_hash"])
+    if tuple(verified) != calendar:
+        raise SystemExit("STOP: the verified decision seal calendar differs from the registered calendar")
     result = agg["result"]
     result.update({"run_identity": outdir.name, "census_receipt_identity_sha256": census["receipt_identity_sha256"], "manifest_sha256": manifest["manifest_sha256"],
                    "preflight_hash": census["preflight_hash"], "grants": sorted(grants), "staging_log_sha256": sha256(canonical(staging_log)).hexdigest(),
