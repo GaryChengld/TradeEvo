@@ -67,9 +67,8 @@ The limited paired AUC date counts reflect dates where both per-date AUCs were e
 
 ## Implications for subsequent research design
 
-This result may inform descriptive planning only. Its combined bootstrap intervals should not be presented as confirmation under the Amendment 002 inference rule. Before any future IR011 outcomes are accessed, the protocol should explicitly specify whether the inferential target is independent side-specific resampling or cross-side paired resampling, state the exact date support and stream identity rules, and reconcile that choice with the equal-side estimand. Any change to the frozen Package C method requires prospective owner approval; this review grants none. No IR011 work was started.
+The owner has decided that these results may inform descriptive and exploratory IR011 planning. Their combined bootstrap intervals are not certified as conforming to Amendment 002. Before any IR011 outcomes are accessed, a separately registered and owner-approved protocol must specify the preferred cross-side paired date-block method, its exact date support and stream identity rules, and its relationship to the equal-side estimand. This prospective direction does not approve the C-S4 implementation retroactively. No IR011 work was started.
 
-## Owner decisions required
+## Owner closure decision
 
-1. Decide whether to close C-S4 PRIMARY with the result and verdicts preserved but the combined bootstrap inference formally recorded as nonconformant, or keep final closure pending a separately authorized resolution. This review does not amend or replace the result.
-2. Before IR011 outcome access, approve a prospective resampling protocol and its exact implementation identity. No retroactive approval of the C-S4 shared-stream method is requested or recorded here.
+At HEAD `41b0d592704aafce531678d54195f466c4cab900`, the owner directed: **Close C-S4 PRIMARY as CLOSED WITH PROTOCOL DEVIATION.** The owner accepts the completed research and sealed evidence without rerunning Package C. Preserve all original estimates, verdicts, seals, receipts, and verification evidence. Retain the NONCONFORMANT bootstrap finding; do not retroactively approve the executed method. DELAY5 and configuration robustness remain `NOT_ASSESSABLE`. The combined inference remains uncertified as conforming to Amendment 002. Cross-side paired date-block resampling is the preferred prospective direction for IR011, subject to a separately registered and owner-approved statistical protocol.
