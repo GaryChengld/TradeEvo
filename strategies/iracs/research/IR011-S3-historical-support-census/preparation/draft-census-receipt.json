@@ -1,0 +1,111 @@
+{
+  "artifact_roots": {
+    "allowed": [
+      "C:\\Workspaces\\sharedData\\IRACS\\inputs",
+      "C:\\Workspaces\\sharedData\\IRACS\\runs",
+      "C:\\Workspaces\\sharedData\\IRACS\\archives",
+      "C:\\Workspaces\\TradeEvo\\strategies\\iracs\\config",
+      "C:\\Workspaces\\TradeEvo\\strategies\\iracs\\research"
+    ],
+    "forbidden": [
+      "C:\\Workspaces\\sharedData\\IRACS\\inputs\\IR010-001\\evaluation",
+      "C:\\Workspaces\\sharedData\\IRACS\\inputs\\IR010-001\\ledgers\\DELAY5",
+      "value ledger files for dates >= the decision date (see access plan)",
+      "any path outside the allowed roots"
+    ]
+  },
+  "authorization": {
+    "acknowledgement": null,
+    "authorized": false,
+    "authorized_at_utc": null,
+    "note": "Not approved. Unsigned. A structural receipt can never authorize scoring.",
+    "owner_identity": null,
+    "signature": null
+  },
+  "bindings": {
+    "artifact_inventory_file": "artifact-inventory.json",
+    "artifact_inventory_sha256": "b504f613454908a994a6e60a4603eb2c3d9b6c5e046370dafc6ed898d4118c3e",
+    "calendar_config_sha256": "f3744cefd4e64643c9729ce58dd0df54da84062cc8e4fbbe4306436a3f830e75",
+    "calendar_sd_hash": "c9663ba89908304fee6288cc2c06011cbfe41a529431667e3677b5cd6c2dda3f",
+    "protocol_core_hash": "0f48fa7a496667fcf26f04c3e6a4328f3d8bb9d137ffea77e10f104f20818967",
+    "registration_commit": "75bf96dd2ed1afecad98c55992ed4686c6cefa3a",
+    "registration_hash": "1669a2fa5b40e46e9b78845c715f9ef77b48074ef0ce4933ac83c227daa6df6c",
+    "s2_accepted_implementation_commit": "4ebc55d0fcbe89be306d6f04b58e2e9b845d57de",
+    "s2_closure_commit": "dff958f12979b1b887c12d45147fe4381100b670",
+    "s3_adapter_implementation_commit": null,
+    "s3_adapter_note": "TO BE BOUND after the owner authorizes S3-B integration; the receipt must not be approved before it is set",
+    "traceability_matrix_sha256": null
+  },
+  "class": "OUTCOME_FREE_CENSUS",
+  "clocks": 24,
+  "dates": 148,
+  "draft_identity_sha256": "68f0f1117e5faf00680a5181049af8c32fd47840ebd884cb0c2b5c5276fa3f59",
+  "excluded_predictors": [
+    "R1",
+    "R2"
+  ],
+  "execution_boundaries": {
+    "environment": "to be named by the owner (D11)",
+    "outputs": "sealed decision records, outcome-free census counts, receipt validation evidence",
+    "runner": "dedicated outcome-free runner (not run_synthetic)"
+  },
+  "forbidden": [
+    "open any outcome label or value row for the decision date or later",
+    "SAFE, UNSAFE, SEY, UEY",
+    "bootstrap, intervals, verdicts",
+    "discordance counts that need outcomes (PRM-ODISC)",
+    "any scientific scoring",
+    "write result-like files"
+  ],
+  "guard_handling": {
+    "R0": "re-read cells if D6 approved, else UNRESOLVED",
+    "REF": "UNRESOLVED per cell",
+    "REF-ALL": "NOT_RECORDED",
+    "effect": "affected comparisons remain INCONCLUSIVE with reason GUARD; no predictor inherits another's status"
+  },
+  "inherited_limitations": [
+    "Package C combined inference uncertified",
+    "DELAY5 NOT_ASSESSABLE",
+    "configuration robustness NOT_ASSESSABLE",
+    "REF per-cell guard UNRESOLVED",
+    "REF-ALL guard NOT_RECORDED",
+    "exact-decimal Q availability unresolved until structural inspection"
+  ],
+  "not_authorized_by_this_receipt": [
+    "S3 scoring",
+    "S4",
+    "any historical scoring"
+  ],
+  "permitted": [
+    "generate sealed decisions for all 26 registered variants on the 148-date calendar from causal fields only",
+    "policy support, gate admissibility rates, same-clock conflict (C1 waits), evolution descriptor availability, exact Q availability",
+    "outcome-free population construction (FULL, supported, common)",
+    "decision sealing"
+  ],
+  "predictors": [
+    "R0",
+    "REF",
+    "RALL"
+  ],
+  "receipt_id_prefix": "OUTCOME_FREE_CENSUS_RECEIPT",
+  "requires": {
+    "outcome_free_production_preflight_hash": null,
+    "owner_decisions": [
+      "D1",
+      "D2",
+      "D3",
+      "D4",
+      "D5",
+      "D6",
+      "D11"
+    ],
+    "passed_structural_inspection_receipt_identity": null
+  },
+  "schema": "IRACS-IR011-S3-CENSUS-RECEIPT-0.1-DRAFT",
+  "sides": [
+    "PCS",
+    "CCS"
+  ],
+  "status": "DRAFT_UNAUTHORIZED",
+  "variants": 26
+}

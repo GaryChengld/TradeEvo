@@ -1,0 +1,322 @@
+{
+  "allowed_roots": [
+    "C:\\Workspaces\\sharedData\\IRACS\\inputs",
+    "C:\\Workspaces\\sharedData\\IRACS\\runs",
+    "C:\\Workspaces\\sharedData\\IRACS\\archives",
+    "C:\\Workspaces\\TradeEvo\\strategies\\iracs\\config",
+    "C:\\Workspaces\\TradeEvo\\strategies\\iracs\\research"
+  ],
+  "artifacts": [
+    {
+      "causal_fields": [],
+      "forbidden_fields": [],
+      "id": "A01",
+      "identity": {
+        "protocol_core_hash": "0f48fa7a496667fcf26f04c3e6a4328f3d8bb9d137ffea77e10f104f20818967",
+        "registration_commit": "75bf96dd2ed1afecad98c55992ed4686c6cefa3a",
+        "registration_hash": "1669a2fa5b40e46e9b78845c715f9ef77b48074ef0ce4933ac83c227daa6df6c"
+      },
+      "name": "IRACS-SEQDECISION-0.1 core documents and registration",
+      "path": "strategies/iracs/research/IR011-S1-protocol-preparation/",
+      "role": "registered rules, floors, guards",
+      "schema": "7 normative documents, core-manifest.json",
+      "status": "RECORDED_IN_REPO"
+    },
+    {
+      "causal_fields": [],
+      "forbidden_fields": [],
+      "id": "A02",
+      "identity": {
+        "closure_commit": "dff958f12979b1b887c12d45147fe4381100b670",
+        "engine_config_sha256": "ce32e0a230edecc97c845c125f796cc183538065a21541493f206e74ef2ca49a",
+        "implementation_commit": "4ebc55d0fcbe89be306d6f04b58e2e9b845d57de",
+        "traceability_matrix_sha256": "b30ba3e789961f4b1536324b9ff89386ce7e224a01cb57c4d4d60563f3bb3f16"
+      },
+      "name": "S2 implementation, closure and traceability",
+      "note": "Closure matrix is 162 CONFORMANT of 181; S4 needs 100% (see integration-plan.md).",
+      "path": "strategies/iracs/src/python/iracs/seqdecision_*.py",
+      "role": "policy engine for 26 variants",
+      "schema": "IRACS-SEQDECISION-0.1-ENGINE-CONFIG-1",
+      "status": "RECORDED_IN_REPO"
+    },
+    {
+      "causal_fields": [
+        "dates"
+      ],
+      "coverage": "148 dates, equals the C-S4 manifest calendar (checked)",
+      "forbidden_fields": [],
+      "id": "A03",
+      "identity": {
+        "sd_hash_calendar": "c9663ba89908304fee6288cc2c06011cbfe41a529431667e3677b5cd6c2dda3f",
+        "sha256": "f3744cefd4e64643c9729ce58dd0df54da84062cc8e4fbbe4306436a3f830e75"
+      },
+      "name": "Authorized 148-date calendar",
+      "path": "strategies/iracs/config/authorized-calendar.json",
+      "role": "registered ordered calendar",
+      "schema": "dates list",
+      "status": "RECORDED_IN_REPO"
+    },
+    {
+      "alternate": "C:\\Workspaces\\sharedData\\IRACS\\archives\\IR009-S01-001-completed.zip",
+      "causal_fields": [
+        "day",
+        "minute",
+        "inputDigest",
+        "eligible",
+        "source_present",
+        "anchor",
+        "availability",
+        "opening_complete"
+      ],
+      "config": "Profile B / limit 1.00, SHARED and OWN pools (support-only, no MAE)",
+      "forbidden_fields": [
+        "any MAE, bp, or value-ledger field",
+        "VIX values are inputs to matching only; not read by S3"
+      ],
+      "id": "A04",
+      "identity": {
+        "archive_zip_sha256": "feb03d91a530cd3c382844117a31e15274d26a99bcd800c71f4da66f5bdab123",
+        "completion_inventory_sha256": "97f87247b914bbfaabb77034ce369d896d4837a31be77199820c62e0455aed78",
+        "execution_commit": "682f0468f56bf4c2f711b216abc8885119345906",
+        "lineage": "4d80ae6234f93ce94dd342bf9893d34c3e03e4a0187e8c92b1a15929e93f1f28",
+        "release_tip": "e228210f4c87040250e88b53bda710a356df3786ed4431973c24ebb8d532ba96",
+        "source_manifest_sha256": "519b556a5a65d2d13bbbb901865d4a84902c479cd9e4e6355d65efb234535fe8",
+        "summary_manifest": "ebc2e8d779a6149de43320a82c80b84ad2d3195dee2a0efbd602776d184f4127"
+      },
+      "name": "IR009-S01-001 support census (features and support journal)",
+      "path": "C:\\Workspaces\\sharedData\\IRACS\\inputs\\IR009-S01-001\\run",
+      "per_date_roots": "run\\journal\\<lineage>\\<date>\\features\\<identity> (148 of 148 directories present)",
+      "role": "historical support flags, matching features, release lineage",
+      "schema": "IRACS-DATA-0.2 / features IRACS-FEATURES-0.4",
+      "status": "RECORDED_IN_REPO; per-date features dirs PATH_PRESENT_CONTENT_NOT_VERIFIED"
+    },
+    {
+      "causal_fields": [
+        "schema",
+        "day",
+        "minute",
+        "side",
+        "inputDigest",
+        "n",
+        "selected",
+        "model",
+        "pool",
+        "profile",
+        "limit",
+        "state",
+        "reason",
+        "comparable_dates",
+        "quantiles.<h>.<p>.{rank, state, path, joint}"
+      ],
+      "coverage": "SHARED B/1.00 per IR010 report: 142,080 forecast rows over 3,552 clocks; R1 and R2 rows exist and must be filtered out",
+      "forbidden_fields": [
+        "UNTIL_1545 horizon (diagnostic only)",
+        "levels not used by the policy are not read (50)"
+      ],
+      "id": "A05",
+      "identity": {
+        "archive_zip_sha256": "3bf12dceff42e2116dcf97c0bf5c6d3c3b93c380b87c6e5cb4ea869543db7aac",
+        "completion_inventory_sha256": "71971ce39c92a4f8f8a5ef70cb3f8985e16d7ef3dcf8d86c24fbac3b9e2c7c8f",
+        "configuration_sha256": "50310301ff3f57de6e7840e4f9de0aeed423b39b28fc42e58802a732844440d8",
+        "execution_commit": "b646078154b7105ea92f15d32f6073207ea2e7ac",
+        "ledger_lineage": "2fb4fa6164a5d4164a2044e60b005961c0cfe225a31486faebf850f1c64d33c2",
+        "owner_receipt_sha256": "9e9081b51bca4016add62b10b1b238d6a7db7945d9bae6fa5f4313a53026fb23",
+        "per_date_identities": "config input manifest (A09) lists all 148",
+        "prediction_seal": "2a83704639c27fa2c564fccf634062028db587faef1ab0e0561525b35fcccf17",
+        "report_identity": "559d1fe18e1324f586b71607ac1f161729f9b8fe1ff72ce6dc29ead75b400b79"
+      },
+      "mixed_fields": [
+        "quantiles.<h>.<p>.{bp, mae, anchor}: realized values of EARLIER selected paths (historical, released); needed for exact Q (decision D2)"
+      ],
+      "name": "IR010-001 PRIMARY forecast ledger (IRACS-PREDICTION-0.1)",
+      "path": "C:\\Workspaces\\sharedData\\IRACS\\inputs\\IR010-001\\ledgers\\PRIMARY\\2fb4fa6164a5d4164a2044e60b005961c0cfe225a31486faebf850f1c64d33c2\\<date>\\predictions\\<identity>",
+      "role": "n, selected paths, Q levels 50/80/90 per horizon, state and reason",
+      "schema": "IRACS-PREDICTION-0.1 with five horizons (UNTIL_1545 diagnostic only)",
+      "status": "RECORDED_IN_REPO; per-date dirs PATH_PRESENT_CONTENT_NOT_VERIFIED"
+    },
+    {
+      "access": "DENIED by default (see structural-access-plan.md)",
+      "causal_fields": [],
+      "forbidden_fields": [
+        "horizons.<h>.{observedMae, mae, bp, timeToMae, end, missing, expected, valid, state} for the decision date and later dates",
+        "whole files for dates >= decision date"
+      ],
+      "id": "A06",
+      "identity": {
+        "lineage": "2fb4fa6164a5d4164a2044e60b005961c0cfe225a31486faebf850f1c64d33c2",
+        "per_date_value_identities": "config input manifest (A09) lists all 148",
+        "same_completion_inventory_and_seal_as": "A05"
+      },
+      "mixed_fields": [
+        "Rows of dates strictly earlier than the decision date are the historical paths behind J and m_h (decision D1). The same file format carries the decision date's own outcomes."
+      ],
+      "name": "IR010-001 value ledger (IRACS-RISK-VALUES-0.1)",
+      "path": "C:\\Workspaces\\sharedData\\IRACS\\inputs\\IR010-001\\ledgers\\PRIMARY\\2fb4fa6164a5d4164a2044e60b005961c0cfe225a31486faebf850f1c64d33c2\\<date>\\values\\<identity>",
+      "role": "REALIZED path values per (day, minute, side): the protected outcome source for SAFE/UNSAFE",
+      "schema": "IRACS-RISK-VALUES-0.1",
+      "status": "RECORDED_IN_REPO; per-date dirs PATH_PRESENT_CONTENT_NOT_VERIFIED"
+    },
+    {
+      "access": "DENIED",
+      "causal_fields": [],
+      "forbidden_fields": [
+        "entire artifact"
+      ],
+      "id": "A07",
+      "identity": {
+        "report": "559d1fe18e1324f586b71607ac1f161729f9b8fe1ff72ce6dc29ead75b400b79"
+      },
+      "name": "IR010-001 evaluation envelopes and report",
+      "path": "C:\\Workspaces\\sharedData\\IRACS\\inputs\\IR010-001\\evaluation\\559d1fe18e1324f586b71607ac1f161729f9b8fe1ff72ce6dc29ead75b400b79",
+      "role": "outcome-derived evaluation of predictions",
+      "schema": "evaluation manifest and records.jsonl",
+      "status": "RECORDED_IN_REPO; PATH_PRESENT_CONTENT_NOT_VERIFIED"
+    },
+    {
+      "causal_fields": [
+        "day",
+        "minute",
+        "side",
+        "state",
+        "spot",
+        "ISD"
+      ],
+      "coverage": "PRIMARY 148 dates, 7,104 records; DELAY5 7,104 records not used",
+      "forbidden_fields": [
+        "rawNetCredit and other credit fields (SD-SCO-4 out of scope)",
+        "DELAY5 contract (NOT_ASSESSABLE)"
+      ],
+      "id": "A08",
+      "identity": {
+        "corrected_inventory": "7356143e23739221d1d239377ff74eec05b5e0c6397a55ecedfa815b67e2ee23",
+        "execution_commit": "0ad2ced5e0db099e2ff44574145f7f05b91fb1c2",
+        "final_seal": "131c1144a291db32d1c2b33915f39694c683d94fcd3cca52c74478ae2d7c2ab9",
+        "finalizer_commit": "c861442a7f66e4aa8d284604fe8671d8daa2efd2",
+        "original_inventory_preserved": "0651085d3bf1d6c2e11b5d2360eced90fbeec0a9b5a4762894a23ef34e428086",
+        "package_c_s2_config_sha256": "62a6d4540f8fe0d6a7ce3935fd77937cac470f4daf33cbe0ea8f52f6f3bf305b",
+        "recovery_commit": "232876a2492edb401d70dac54552269bbc49e1b9",
+        "verifier_commit": "bd53ad3779580291b5f7beb51466d0c7e36bc0f3"
+      },
+      "name": "C-S2 PRIMARY geometry census",
+      "path": "C:\\Workspaces\\sharedData\\IRACS\\runs\\PKC-C-S2-001\\geometry\\PRIMARY",
+      "role": "causal geometry: state, spot S, ISD",
+      "schema": "IRACS-CENSUS geometry rows; verified by the existing seal verifier",
+      "status": "RECORDED_IN_REPO; PATH_PRESENT_CONTENT_NOT_VERIFIED"
+    },
+    {
+      "causal_fields": [
+        "calendar",
+        "forecast",
+        "support"
+      ],
+      "forbidden_fields": [
+        "value roots for decision use"
+      ],
+      "id": "A09",
+      "identity": {
+        "amendment_sha256": "14530a2fb447552cffd9f9fb05d8e12e63e0f68b939e363e101631b1dc874918",
+        "sha256": "15e7058748208e07783bf9e72a3da28d7b6408701763a4fa67eb011bd254b791"
+      },
+      "name": "C-S4 PRIMARY input manifest (binding precedent)",
+      "note": "A new S3 manifest must be generated under the structural receipt; this one is C-S4 scope.",
+      "path": "C:\\Workspaces\\sharedData\\IRACS\\inputs\\PKC-C-S4-PRIMARY-001\\input-manifest.json",
+      "role": "per-date roots and identities for A04, A05, A06",
+      "schema": "IRACS-PKC-C-S4-PRIMARY-INPUT-MANIFEST-0.1",
+      "status": "RECORDED_IN_REPO; file read for identities only (calendar, forecast/support/value roots and identities, 148 each)"
+    },
+    {
+      "causal_fields": [],
+      "forbidden_fields": [
+        "outcome-derived coverage values until a structural receipt names them"
+      ],
+      "guard_status": {
+        "R0": "ADEQUATE documented (eight cells PASS in C-S4); to be re-read",
+        "REF": "aggregate ADEQUATE, per-cell UNRESOLVED",
+        "REF-ALL": "NOT_RECORDED; no sealed source found"
+      },
+      "id": "A10",
+      "identity": {
+        "d02_report": "559d1fe18e1324f586b71607ac1f161729f9b8fe1ff72ce6dc29ead75b400b79",
+        "sha256": "dad5a69258d17d2c37ef6d097bce637d3766f88f27bbc099f301b8295c272734"
+      },
+      "name": "IR010-D02 predictor guard source",
+      "path": "strategies/iracs/research/IR010-risk-prediction-validation/ir010-d02-independent-results.json",
+      "role": "PRM-GUARD evidence",
+      "schema": "field comparisons.C1.six_clock.calibration.<model>.90",
+      "status": "RECORDED_IN_REPO; contents NOT opened in S3-A"
+    },
+    {
+      "causal_fields": [],
+      "forbidden_fields": [],
+      "id": "A11",
+      "identity": {},
+      "name": "IR006 normalized risk records (IRACS-NORMRISK-0.1)",
+      "note": "No sealed normalized-record artifact exists. IR010 reports no ADR/NSLR. Nothing is regenerated here. n, J, m_h, status must be derived by an S3 adapter (decision D1, D3).",
+      "path": "strategies/iracs/research/IR006-adr-nslr-specification/normalized-risk-output-schema.md",
+      "role": "would carry normalizedEstimateStatus, J, ISD-normalized ADR",
+      "schema": "IRACS-NORMRISK-0.1 (PROPOSED, NOT IMPLEMENTED)",
+      "status": "NOT_PRESENT_OR_NOT_SEALED"
+    },
+    {
+      "causal_fields": [],
+      "forbidden_fields": [
+        "entire artifact"
+      ],
+      "id": "A12",
+      "identity": {
+        "ledger_lineage": "f3c6914c21a1c4a048dc9cf1f9a6635377daf645b1a0a92a38ff94e186c27dcd"
+      },
+      "name": "IR010 DELAY5 ledgers",
+      "note": "DELAY5 stays NOT_ASSESSABLE (original sealed census dependency missing).",
+      "path": "C:\\Workspaces\\sharedData\\IRACS\\inputs\\IR010-001\\ledgers\\DELAY5",
+      "role": "not used",
+      "schema": "IRACS-PREDICTION-0.1 / VALUES",
+      "status": "RECORDED_IN_REPO; PATH_PRESENT_CONTENT_NOT_VERIFIED"
+    }
+  ],
+  "calendar": {
+    "calendar_hash_sd_hash": "c9663ba89908304fee6288cc2c06011cbfe41a529431667e3677b5cd6c2dda3f",
+    "clocks_per_date": 24,
+    "config_file": "config/authorized-calendar.json",
+    "config_sha256": "f3744cefd4e64643c9729ce58dd0df54da84062cc8e4fbbe4306436a3f830e75",
+    "dates": 148,
+    "equals_c_s4_manifest_calendar": true,
+    "first": "2026-04-01",
+    "last": "2026-11-24",
+    "records_per_model_and_side_set": 7104,
+    "sides": [
+      "PCS",
+      "CCS"
+    ]
+  },
+  "join_coverage_expected": {
+    "geometry_join": "A08 on (day, minute, side)",
+    "keys": [
+      "day",
+      "minute",
+      "side",
+      "model"
+    ],
+    "per_model": "148 dates x 24 clocks x 2 sides = 7,104 forecast rows, models R0, REF, REF-ALL (RALL), SHARED pool, Profile B, limit 1.00",
+    "selected_path_join": "(selected day, minute, inputDigest) must be a strictly earlier date and match A04 inputDigest",
+    "status": "EXPECTED_NOT_INSPECTED",
+    "support_join": "A04 on (day, minute) via inputDigest"
+  },
+  "method": "Existing repository records, the owner-authorized C-S4 PRIMARY input manifest (identities and paths only), directory-name existence checks and repository config hashes. No artifact file was opened, hashed or decoded. No outcome record was opened.",
+  "protocol": {
+    "core_hash": "0f48fa7a496667fcf26f04c3e6a4328f3d8bb9d137ffea77e10f104f20818967",
+    "family": "IRACS-SEQDECISION-0.1",
+    "registration_commit": "75bf96dd2ed1afecad98c55992ed4686c6cefa3a",
+    "registration_hash": "1669a2fa5b40e46e9b78845c715f9ef77b48074ef0ce4933ac83c227daa6df6c",
+    "revision": 1,
+    "s2_closure_commit": "dff958f12979b1b887c12d45147fe4381100b670",
+    "s2_implementation_commit": "4ebc55d0fcbe89be306d6f04b58e2e9b845d57de"
+  },
+  "schema": "IRACS-IR011-S3A-ARTIFACT-INVENTORY-1",
+  "status": "DRAFT_FOR_OWNER_REVIEW",
+  "status_legend": {
+    "NOT_PRESENT_OR_NOT_SEALED": "no sealed artifact exists",
+    "PATH_PRESENT_CONTENT_NOT_VERIFIED": "directory exists; content, hash and seal not re-verified",
+    "RECORDED_IN_REPO": "identity taken from a sealed repository record; not re-verified in S3-A"
+  }
+}

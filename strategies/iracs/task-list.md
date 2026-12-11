@@ -38,7 +38,7 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | PKC-C-S1 | Package C Synthetic Implementation | 3 | P0 | ACCEPTED / CLOSED | Owner accepted after the Bonferroni correction and geometry protocol parity follow-up |
 | PKC-C-S2 | Package C Geometry Census | 3 | P0 | ACCEPTED / CLOSED | Single authorized run completed; seal-only finalization and independent verification passed. Both 7,104-row contracts preserved; original inventory retained. [Finalization](research/PKC-C-S1-C-S2-readiness/seal-finalization.md) |
 | PKC-C-S3 | Combined-estimand resampling dependence | 3 | P1 | PARTIAL — SYNTHETIC INTEGRATION VERIFIED | Cross-side shared date-block bootstrap, path provenance, G0-G5 reconciliation and synthetic result/seal implemented. Full evaluator assembly and C-S4 preparation remain outstanding. [Report](research/PKC-C-S3-evaluator-integration/report.md) |
-| IR011 | Sequential Entry Decision Design | 4 | P0 | S0 CLOSED; S1 REGISTERED; S2 CLOSED | S2 synthetic implementation formally closed 2026-12-11 (162 CONFORMANT, 6 PARTIALLY_VERIFIED, 0 NONCONFORMANT, 1 UNVERIFIED, 12 DEFERRED); S3 not authorized and needs separate owner authorization. [Closure](research/IR011-S2-sequential-decision-engine/s2-closure-record.md) |
+| IR011 | Sequential Entry Decision Design | 4 | P0 | S0 CLOSED; S1 REGISTERED; S2 CLOSED; S3-A READY_FOR_REVIEW | S3-A artifact inventory and structural preparation complete ([README](research/IR011-S3-historical-support-census/preparation/README.md)); no inspection, census or scoring authorized. S2 synthetic implementation formally closed 2026-12-11 (162 CONFORMANT, 6 PARTIALLY_VERIFIED, 0 NONCONFORMANT, 1 UNVERIFIED, 12 DEFERRED); S3 not authorized and needs separate owner authorization. [Closure](research/IR011-S2-sequential-decision-engine/s2-closure-record.md) |
 | IR012 | Complete Strategy Specification | 4 | P0 | PLANNED | Not authorized |
 | IR013 | Strategy Implementation | 5 | Not set | PLANNED | **Not authorized**; needs explicit approval |
 | IR014 | First Exploratory Backtest | 5 | Not set | PLANNED | **Not authorized**; needs explicit approval |
@@ -512,3 +512,7 @@ Delta audit deliverables published unchanged; SM-16 supplement added (invented 6
 ## 2026-12-11 IR011-S2 formal closure
 
 IR011-S2 CLOSED by owner decision. Final dispositions 162 / 6 / 0 / 1 / 12 (181). SD-SCO-2, SM-19, VT-2, VT-5a, the 12 deferrals and the S4 completeness requirements remain open and binding. S3 prerequisites are recorded; S3 and any historical scoring are not authorized. [Closure record](research/IR011-S2-sequential-decision-engine/s2-closure-record.md)
+
+## 2026-12-11 IR011-S3-A artifact inventory and structural preparation
+
+Status S3_A_READY_FOR_REVIEW. Inventory of 12 artifacts, outcome-free access plan, compatibility assessment, integration plan, two unauthorized draft receipts, and owner decisions D1-D11 with blockers B1-B6. No artifact file or outcome record was opened. Main blocker B1: `J` and `m_h` are not stored and need earlier-date path values from an artifact that also holds protected outcomes. Real structural inspection, S3-B and census need separate owner authorization. [Preparation](research/IR011-S3-historical-support-census/preparation/README.md)

@@ -147,3 +147,7 @@ A flag computed from two verdicts needs a fixture where the verdicts really diff
 ## IR011-S2 closure
 
 Close a stage only against its recorded totals and derive them from the earlier matrix plus named supplements, so each upgrade traces to evidence. Keep frozen-text inconsistencies and later-stage gaps listed as binding items in the closure record, so closing a stage does not quietly waive them for the next one.
+
+## IR011-S3-A preparation
+
+Check what a sealed record actually stores before relying on a protocol clause that says "stored record": the IR010 prediction rows hold neither J nor the per-horizon pass counts, and the normalized record schema was never implemented. A float-text quantile is not an exact value even when it looks decimal; the exact inputs sit in neighbouring fields. A file format that serves both as history and as outcome source cannot be split by field, so the access boundary has to be set at artifact and date level, and an owner decision is needed on what counts as protected.

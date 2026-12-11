@@ -1,0 +1,125 @@
+{
+  "artifact_roots": {
+    "allowed": [
+      "C:\\Workspaces\\sharedData\\IRACS\\inputs",
+      "C:\\Workspaces\\sharedData\\IRACS\\runs",
+      "C:\\Workspaces\\sharedData\\IRACS\\archives",
+      "C:\\Workspaces\\TradeEvo\\strategies\\iracs\\config",
+      "C:\\Workspaces\\TradeEvo\\strategies\\iracs\\research"
+    ],
+    "forbidden": [
+      "C:\\Workspaces\\sharedData\\IRACS\\inputs\\IR010-001\\evaluation",
+      "C:\\Workspaces\\sharedData\\IRACS\\inputs\\IR010-001\\ledgers\\DELAY5",
+      "value ledger files for dates >= the decision date (see access plan)",
+      "any path outside the allowed roots"
+    ]
+  },
+  "authorization": {
+    "acknowledgement": null,
+    "authorized": false,
+    "authorized_at_utc": null,
+    "note": "Not approved. Unsigned. A structural receipt can never authorize scoring.",
+    "owner_identity": null,
+    "signature": null
+  },
+  "bindings": {
+    "artifact_inventory_file": "artifact-inventory.json",
+    "artifact_inventory_sha256": "b504f613454908a994a6e60a4603eb2c3d9b6c5e046370dafc6ed898d4118c3e",
+    "calendar_config_sha256": "f3744cefd4e64643c9729ce58dd0df54da84062cc8e4fbbe4306436a3f830e75",
+    "calendar_sd_hash": "c9663ba89908304fee6288cc2c06011cbfe41a529431667e3677b5cd6c2dda3f",
+    "protocol_core_hash": "0f48fa7a496667fcf26f04c3e6a4328f3d8bb9d137ffea77e10f104f20818967",
+    "registration_commit": "75bf96dd2ed1afecad98c55992ed4686c6cefa3a",
+    "registration_hash": "1669a2fa5b40e46e9b78845c715f9ef77b48074ef0ce4933ac83c227daa6df6c",
+    "s2_accepted_implementation_commit": "4ebc55d0fcbe89be306d6f04b58e2e9b845d57de",
+    "s2_closure_commit": "dff958f12979b1b887c12d45147fe4381100b670",
+    "s3_adapter_implementation_commit": null,
+    "s3_adapter_note": "TO BE BOUND after the owner authorizes S3-B integration; the receipt must not be approved before it is set",
+    "traceability_matrix_sha256": null
+  },
+  "class": "STRUCTURAL_INSPECTION",
+  "draft_identity_sha256": "d2fa793f3b9e67f1e37c0123b15e7a34db826d9ac89fce145671ca908f5c99d0",
+  "execution_boundaries": {
+    "environment": "to be named by the owner (decision D11)",
+    "network": "none",
+    "outputs": "identities, schemas, counts, booleans, failure evidence only"
+  },
+  "expected_outputs": [
+    "structural-inspection-report.md",
+    "field-availability table",
+    "reason-code inventory",
+    "join-coverage counts"
+  ],
+  "forbidden": [
+    "open A06 or A07 value or evaluation content for any computation",
+    "compute SAFE, UNSAFE, SEY, UEY, any interval or verdict",
+    "write result-like artifacts",
+    "publish scientific artifacts",
+    "matching, repricing, backtest",
+    "read DELAY5"
+  ],
+  "inherited_limitations": [
+    "Package C combined inference uncertified",
+    "DELAY5 NOT_ASSESSABLE",
+    "configuration robustness NOT_ASSESSABLE",
+    "REF per-cell guard UNRESOLVED",
+    "REF-ALL guard NOT_RECORDED",
+    "exact-decimal Q availability unresolved until structural inspection"
+  ],
+  "permitted": [
+    "read identities, hashes, seals, manifests, schemas, key sets",
+    "row and file counts",
+    "calendar membership and join-key coverage",
+    "outcome-free support flags (A04)",
+    "field availability for n, J inputs, m_h inputs, exact Q inputs, inputDigest, S, ISD",
+    "confirm numeric text form of quantile mae and anchor fields (type and format only, no value used)",
+    "re-read PRM-GUARD cells only if decision D6 is approved",
+    "run the S3 adapter in structural mode up to joins and population construction"
+  ],
+  "permitted_fields": {
+    "A04": [
+      "day",
+      "minute",
+      "inputDigest",
+      "eligible",
+      "source_present",
+      "availability",
+      "opening_complete"
+    ],
+    "A05": [
+      "schema",
+      "day",
+      "minute",
+      "side",
+      "inputDigest",
+      "n",
+      "selected",
+      "model",
+      "pool",
+      "profile",
+      "limit",
+      "state",
+      "reason",
+      "comparable_dates",
+      "quantiles (key sets and text format only)"
+    ],
+    "A08": [
+      "day",
+      "minute",
+      "side",
+      "state",
+      "spot",
+      "ISD"
+    ]
+  },
+  "receipt_id_prefix": "STRUCTURAL_INSPECTION_RECEIPT",
+  "schema": "IRACS-IR011-S3-STRUCTURAL-INSPECTION-RECEIPT-0.1-DRAFT",
+  "status": "DRAFT_UNAUTHORIZED",
+  "stop_conditions": [
+    "any identity mismatch",
+    "any path outside the allowed roots",
+    "any attempt to read a forbidden artifact",
+    "exact Q inputs missing or inexact",
+    "quantile bp text not equal to the registered float representation of mae/anchor"
+  ],
+  "value_ledger_policy": "A06 is not opened in structural inspection. Existence and per-file hashes only, if the owner approves hashing (decision D1)."
+}

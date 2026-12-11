@@ -73,3 +73,7 @@ A bounded synthetic supplement then exercised SM-16 end to end. On an invented 6
 ## Formal closure (2026-12-11)
 
 Owner closed IR011-S2 after accepting the final review, Delta Audit 001 and the SM-16 verification. Accepted implementation `4ebc55d0fcbe89be306d6f04b58e2e9b845d57de`. Final dispositions: 162 CONFORMANT, 6 PARTIALLY_VERIFIED, 0 NONCONFORMANT, 1 UNVERIFIED, 12 DEFERRED (181). Later-stage gaps (SD-SCO-2, SM-19, VT-2, VT-5a), the 12 deferrals and the S4 completeness requirements stay binding; S3 prerequisites are carried forward. No historical scoring authorization exists. [Closure record](s2-closure-record.md).
+
+## Next stage (2026-12-11)
+
+S3-A preparation is published under `research/IR011-S3-historical-support-census/preparation/`. S2 stays CLOSED. [S3-A README](../IR011-S3-historical-support-census/preparation/README.md).
