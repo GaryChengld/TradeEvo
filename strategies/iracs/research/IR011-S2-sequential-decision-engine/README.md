@@ -49,3 +49,15 @@ The registered owner guard rule remains intact: REF and REF-ALL are not presumed
 ## Repair 002-A (2026-12-11)
 
 The bounded owner-approved repairs R3-R9 are implemented and eight targeted synthetic tests pass. The owner clarification directions were found compatible with the frozen clauses; no core document or scientific predicate changed. Structural `NOT_EVALUABLE`, exact rational decisions, all P4 diagnostics, strict ADEQUATE guard configuration, registered stream checks, side-stream reuse, favourable PASS-tail reason diagnosis, and comparison-registry validation are covered. Full experiment and full regression verification remain explicitly deferred to Repair 002-B. S2 remains open. [Repair 002-A report](repair-002-A/report.md), [targeted evidence](repair-002-A/evidence/).
+
+## Repair 002-B (2026-12-11)
+
+Independent verification, traceability and final synthetic evidence. Status: REPAIR_002_B_READY_FOR_REVIEW. S2 stays open; the delta conformance audit and S3 are not started.
+
+- **Independent verifier** (`tests/verify_ir011_synthetic_result.py`, schema `-RESULT-2`) imports no `iracs` module, reads the registered inventory and constants from the frozen documents, and recomputes the decision seal, joins, support populations, availability decompositions, stream identities, side-restricted index sequences, estimands, paired points, interval endpoints and ranks, floors, guards, verdicts, block-10 flags and monthly populations. It lists what it does not recompute. 19 corruption tests cover the Audit 001 counterexamples.
+- **Final synthetic experiment:** a 28-date, three-month fixture (evaluable P4 branch, 728 decisions, 58 comparisons, all 10,000 draws kept) and a 12-date fixture (structural NOT_EVALUABLE P4 branch, 312 decisions, 53 comparison entries). Both pass independent verification in a separate process. Main result `8c2ddbca0aa1b8005b1820f4bb4843ee39a943d73b01b5baaba0e424afb79dfb`, decision seal `62f57505f1a76f5ba9cbdd057395b2802fce2e95bb0c0a816b234b37a851046a`; small result `4c9fcb822f0265555cbad27a6cbd33032985c7c5b9dfa5be964a292997597b2a`, decision seal `17693b5b367a9ccb78c0c9a346d231e00f584af22359391b61932ebf7ec5e465`.
+- **Traceability:** a 181-unit matrix with AST-verified function and test references. 160 CONFORMANT, 8 PARTIALLY_VERIFIED, 0 NONCONFORMANT, 1 UNVERIFIED, 12 deferred (Audit 001: 126, 35, 7, 1, 12). Not 100% by design; see the remaining gaps record.
+- **Tests:** 13 R10 unit tests, 22 corruption and designed-verdict tests and 6 end-to-end tests pass (41 new). `test_ir011_s2.py` 35 pass. Foundation regression: 16 run, 2 skipped by existing platform guards.
+- A newly found Low finding (AF-14, secondary failure-reason order) was fixed. No protocol deviation; no core document changed.
+
+[Report](repair-002-B/report.md), [supersession record](repair-002-B/supersession-record.md), [remaining gaps](repair-002-B/remaining-gaps-and-deferrals.md), [matrix](repair-002-B/clause-matrix-002-B.md), [evidence](repair-002-B/evidence/).

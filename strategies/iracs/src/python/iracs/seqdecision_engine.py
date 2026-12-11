@@ -9,7 +9,7 @@ from typing import Any, Iterable, Mapping
 
 from .seqdecision_config import validate_engine_config
 from .seqdecision_evaluation import (
-    PRIMARY_COMPARISONS, SECONDARY_COMPARISONS, Comparison, DateResult,
+    COMBINED_EFFECT_LABEL, PRIMARY_COMPARISONS, SECONDARY_COMPARISONS, Comparison, DateResult,
     classify_outcome, date_level_metrics, evaluate_comparison, join_outcomes, seal_decisions,
 )
 from .seqdecision_inputs import ClockState, HORIZONS, QUANTILE_LEVELS
@@ -160,19 +160,23 @@ def _jsonable(value: Any) -> Any:
     return value
 
 
+def variant_supported(variant_id: str, day_input: DayInput) -> bool:
+    """Outcome-free per-date support flag of one variant (SD-EST-6, SD-EST-7)."""
+    variant = VARIANT_BY_ID[variant_id]
+    if variant.predictor is None:
+        if variant.family != "P1":
+            return False
+        fixed_clock = str(variant.setting)
+        return any(state.geometry_valid
+                   for (clock, _side, _model), state in day_input.states.items()
+                   if clock == fixed_clock)
+    return any(state.causal_available and state.geometry_valid
+               for (clock, _side, model), state in day_input.states.items()
+               if clock in CLOCKS and model == variant.predictor)
+
+
 def _support_mask(comparison: Comparison, day_inputs: tuple[DayInput, ...], kind: str) -> tuple[bool, ...]:
-    def supported(variant_id: str, day_input: DayInput) -> bool:
-        variant = VARIANT_BY_ID[variant_id]
-        if variant.predictor is None:
-            if variant.family != "P1":
-                return False
-            fixed_clock = str(variant.setting)
-            return any(state.geometry_valid
-                       for (clock, _side, _model), state in day_input.states.items()
-                       if clock == fixed_clock)
-        return any(state.causal_available and state.geometry_valid
-                   for (clock, _side, model), state in day_input.states.items()
-                   if clock in CLOCKS and model == variant.predictor)
+    supported = variant_supported
     a_supported = tuple(supported(comparison.a, d) for d in day_inputs)
     b_supported = tuple(supported(comparison.b, d) for d in day_inputs)
     if kind == "A":
@@ -205,7 +209,7 @@ def _availability_decomposition(comparison: Comparison, day_inputs: tuple[DayInp
             per_policy[variant_id] = {
                 "status": metrics.get("status", "ASSESSABLE") if metrics else "EMPTY",
                 "reason": metrics.get("reason") if metrics else None,
-                "date_count": metrics.get("date_count") if metrics else 0,
+                "date_count": len(subset),
                 "coverage": _jsonable(metrics["coverage"]) if metrics else None,
                 "sey": _jsonable(metrics["sey"]) if metrics else None,
                 "uey": _jsonable(metrics["uey"]) if metrics else None,
@@ -273,52 +277,176 @@ def _hindsight_diagnostic(day_inputs: tuple[DayInput, ...], outcomes: Mapping,
             missed.append({"date": row.day, "safe_geometry_candidates": len(safe_candidates),
                            "earliest_safe_clock": safe_candidates[0][0] if safe_candidates else None})
         dates[variant_id] = missed
+    summary = {
+        variant_id: {
+            "no_trade_dates": len(missed),
+            "dates_with_safe_geometry_candidate": sum(m["safe_geometry_candidates"] > 0 for m in missed),
+            "total_safe_geometry_candidates": sum(m["safe_geometry_candidates"] for m in missed),
+        } for variant_id, missed in dates.items()}
     return {"label": "NON-EXECUTABLE", "used_for_policy_or_verdict": False,
             "description": "Synthetic hindsight diagnostic only; never a decision input.",
+            "summary_by_variant": summary,
             "by_variant": dates}
 
 
+def _tally(counter: dict[str, int], key: Any) -> None:
+    counter[str(key)] = counter.get(str(key), 0) + 1
+
+
+def _sorted_counts(counter: Mapping[str, int]) -> dict[str, int]:
+    return {key: counter[key] for key in sorted(counter)}
+
+
 def _evolution_diagnostics(decision_records: list[dict]) -> dict[str, Any]:
+    """Complete SD-EVO-5 summaries, aggregated separately per descriptor kind.
+
+    Every P4 variant stores U, A and N rows at each evaluated clock, so each
+    kind is summarised on its own (summing kinds would count a horizon twice).
+    """
     diagnostics = {}
     for variant in VARIANTS:
         if variant.family not in {"P4U", "P4A", "P4N"}:
             continue
         records = [row for row in decision_records if row["variant_id"] == variant.id]
-        attribution: dict[str, dict[str, int]] = {}
-        sign_counts: dict[str, dict[str, int]] = {}
-        path_classes: dict[str, int] = {}
-        continuity = []
-        recoveries = []
-        for record in records:
-            for item in record["evolution"]:
-                if item.get("pathChangeClass"):
-                    key = item["pathChangeClass"]
-                    path_classes[key] = path_classes.get(key, 0) + 1
-                    if item.get("continuity") is not None:
+        by_kind: dict[str, Any] = {}
+        for kind in ("U", "A", "N"):
+            status_counts: dict[str, int] = {}
+            reason_counts: dict[str, int] = {}
+            admissible = 0
+            rows_seen = 0
+            attribution: dict[str, dict[str, int]] = {}
+            pair_counts: dict[str, dict[str, int]] = {}
+            adr_sign_counts: dict[str, dict[str, int]] = {}
+            path_classes: dict[str, int] = {}
+            continuity = []
+            for record in records:
+                for item in record["evolution"]:
+                    if item.get("diagnostic_kind") != kind:
+                        continue
+                    rows_seen += 1
+                    _tally(status_counts, item.get("status"))
+                    if item.get("reason"):
+                        _tally(reason_counts, item["reason"])
+                    admissible += bool(item.get("admissible"))
+                    if kind == "N" and item.get("pathChangeClass"):
+                        _tally(path_classes, item["pathChangeClass"])
                         continuity.append({"date": record["day"], "clock": item["clock"],
-                                           "side": item["side"], "fraction": item["continuity"],
+                                           "side": item["side"], "fraction": item.get("continuity"),
                                            "overlap": item.get("overlap")})
-                for horizon, values in item.get("horizons", {}).items():
-                    bucket = attribution.setdefault(str(horizon), {})
-                    label = values["attribution"]
-                    bucket[label] = bucket.get(label, 0) + 1
-                    sign_key = f"sQ={values['sQ']},sG={values['sG']},sA={values['sA']}"
-                    signs = sign_counts.setdefault(str(horizon), {})
-                    signs[sign_key] = signs.get(sign_key, 0) + 1
-            for item in record["trace"]:
-                if item.get("recovery"):
-                    recoveries.append({"date": record["day"], "clock": item["clock"],
-                                       "side": item["side"]})
+                    for horizon, values in item.get("horizons", {}).items():
+                        _tally(attribution.setdefault(str(horizon), {}), values["attribution"])
+                        _tally(pair_counts.setdefault(str(horizon), {}),
+                               f"sQ={values['sQ']},sG={values['sG']}")
+                        _tally(adr_sign_counts.setdefault(str(horizon), {}), f"sA={values['sA']}")
+            summary: dict[str, Any] = {
+                "rows": rows_seen, "status_counts": _sorted_counts(status_counts),
+                "reason_counts": _sorted_counts(reason_counts), "admissible_rows": admissible,
+            }
+            if kind == "N":
+                summary.update({"nslr_path_change_class_counts": _sorted_counts(path_classes),
+                                "nslr_continuity": continuity})
+            else:
+                summary.update({
+                    "horizon_sign_attribution_counts": {h: _sorted_counts(v) for h, v in sorted(attribution.items())},
+                    "forecast_geometry_sign_pair_counts": {h: _sorted_counts(v) for h, v in sorted(pair_counts.items())},
+                    "adr_sign_counts": {h: _sorted_counts(v) for h, v in sorted(adr_sign_counts.items())},
+                })
+            by_kind[kind] = summary
+        recoveries = [{"date": record["day"], "clock": item["clock"], "side": item["side"]}
+                      for record in records for item in record["trace"] if item.get("recovery")]
+        not_evaluable_dates = sum(record["action"] == "NOT_EVALUABLE" for record in records)
         diagnostics[variant.id] = {
             "family": variant.family,
-            "horizon_sign_attribution_counts": attribution,
-            "forecast_geometry_adr_sign_counts": sign_counts,
-            "nslr_path_change_class_counts": path_classes,
-            "nslr_continuity": continuity,
+            "status": ("NOT_EVALUABLE" if records and not_evaluable_dates == len(records)
+                       else "EVALUATED"),
+            "dates": len(records), "not_evaluable_dates": not_evaluable_dates,
+            "by_kind": by_kind,
             "recovery_events": recoveries,
+            "recovery_event_count": len(recoveries),
             "full_path_identities_in_decision_records": True,
         }
     return diagnostics
+
+
+GUARD_SOURCE_REGISTER = {
+    "R0": ("Sealed IR010-D02 independent-reproduction result, "
+           "comparisons.C1.six_clock.calibration.R0.90, authenticated by the C-S4 receipt; "
+           "documented aggregate P90 coverage 90.683% ADEQUATE, eight cells PASS."),
+    "REF": ("Same D02 source. Aggregate P90 coverage 90.611% ADEQUATE; the eight side x "
+            "horizon cells were not reviewed, so per-cell status is UNRESOLVED."),
+    "REF-ALL": ("No official IR010 calibration record found; status NOT_RECORDED "
+                "(owner decision F-05)."),
+}
+GUARD_LIMITATIONS = (
+    "Guard statuses are caller-supplied S2 inputs. S2 reads no real guard evidence.",
+    "A synthetic fixture cannot upgrade a guard status; UNRESOLVED and NOT_RECORDED are never ADEQUATE.",
+    "The D02 source speaks only to the IR010 C1 six-clock PRIMARY B/1.00 validation population, "
+    "not the 24-clock policy population.",
+    "Real guard evidence is read and checked at the S3 structural preflight.",
+)
+
+
+def _guard_evidence(guard_statuses: Mapping[str, Mapping[str, str]]) -> dict[str, Any]:
+    return {
+        "statuses": {key: dict(value) for key, value in guard_statuses.items()},
+        "registered_sources": dict(GUARD_SOURCE_REGISTER),
+        "limitations": list(GUARD_LIMITATIONS),
+        "synthetic_fixture_upgrade_permitted": False,
+    }
+
+
+def _conflict_wait_aggregates(decision_records: list[dict]) -> dict[str, Any]:
+    """Aggregate C1 same-clock conflict WAIT counts per variant (comparison registry section 7)."""
+    out = {}
+    for variant in VARIANTS:
+        records = [row for row in decision_records if row["variant_id"] == variant.id]
+        histogram: dict[str, int] = {}
+        for record in records:
+            _tally(histogram, record["conflict_waits"])
+        waits = [row["conflict_waits"] for row in records]
+        out[variant.id] = {
+            "conflict_rule": variant.conflict,
+            "dates": len(records),
+            "total_waits": sum(waits),
+            "dates_with_wait": sum(value > 0 for value in waits),
+            "entered_after_wait": sum(row["conflict_waits"] > 0 and row["action"] == "ENTER"
+                                      for row in records),
+            "no_entry_after_wait": sum(row["conflict_waits"] > 0 and row["action"] != "ENTER"
+                                       for row in records),
+            "wait_count_histogram": _sorted_counts(histogram),
+        }
+    return out
+
+
+def _taxonomy_state_counts(day_inputs: tuple[DayInput, ...]) -> dict[str, Any]:
+    """Outcome-free state counts by predictor, in the registered taxonomy priority."""
+    by_predictor: dict[str, dict[str, int]] = {}
+    for item in day_inputs:
+        for (_clock, _side, predictor), state in item.states.items():
+            _tally(by_predictor.setdefault(predictor, {}), state.taxonomy_state or "AVAILABLE")
+    total: dict[str, int] = {}
+    for counts in by_predictor.values():
+        for key, value in counts.items():
+            total[key] = total.get(key, 0) + value
+    return {"by_predictor": {k: _sorted_counts(v) for k, v in sorted(by_predictor.items())},
+            "total": _sorted_counts(total)}
+
+
+def _structural_not_evaluable_reporting(decision_records: list[dict],
+                                        comparisons: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
+    variants: dict[str, Any] = {}
+    for row in decision_records:
+        if row["action"] == "NOT_EVALUABLE":
+            entry = variants.setdefault(row["variant_id"], {"dates": [], "reasons": {}})
+            entry["dates"].append(row["day"])
+            _tally(entry["reasons"], row["reason"])
+    for entry in variants.values():
+        entry["date_count"] = len(entry["dates"])
+        entry["reasons"] = _sorted_counts(entry["reasons"])
+    return {"variants": dict(sorted(variants.items())),
+            "affected_comparison_ids": sorted(c["comparison_id"] for c in comparisons
+                                              if c.get("status") == "NOT_EVALUABLE"),
+            "treated_as_NO_TRADE": False}
 
 
 def run_synthetic(
@@ -351,9 +479,11 @@ def run_synthetic(
     for item in data:
         for variant in variants:
             decisions.append(evaluate_variant(variant, item))
+    support_flags = {(item.day, variant.id): variant_supported(variant.id, item)
+                     for item in data for variant in variants}
     decision_bundle = seal_decisions(
         calendar, decisions, registration["protocol_core_hash"],
-        receipt["registration_hash"],
+        receipt["registration_hash"], support_flags=support_flags,
     )
     rows_by_variant = join_outcomes(
         decision_bundle, outcomes, registration["protocol_core_hash"],
@@ -390,6 +520,7 @@ def run_synthetic(
 
     # Side-restricted analyses are derived runs; they do not expand the 26 variants.
     side_restricted_date_results = {}
+    side_restricted_decision_seals = {}
     for variant_id in ("V03", "V06"):
         variant = VARIANT_BY_ID[variant_id]
         for side in ("PCS", "CCS"):
@@ -401,6 +532,7 @@ def run_synthetic(
                 expected_variant_ids=(variant_id, "V01"))
             derived_rows = join_outcomes(bundle, outcomes, registration["protocol_core_hash"],
                                          receipt["registration_hash"], outcome_limits)
+            side_restricted_decision_seals[f"{variant_id}:{side}"] = bundle["payload_sha256"]
             side_restricted_date_results[f"{variant_id}:{side}"] = {
                 key: [{"date": row.day, "decision": row.decision_tuple,
                        "outcome": row.outcome, "entry_isd": row.entry_isd,
@@ -478,8 +610,9 @@ def run_synthetic(
         "date": row.day, "decision": row.decision_tuple, "outcome": row.outcome,
         "entry_isd": row.entry_isd, "reason": row.reason,
     } for row in rows] for variant, rows in rows_by_variant.items()}
+    all_comparisons = [*primary.values(), *primary_block10.values(), *secondary.values()]
     return _jsonable({
-        "schema": "IRACS-SEQDECISION-0.1-SYNTHETIC-RESULT-1",
+        "schema": "IRACS-SEQDECISION-0.1-SYNTHETIC-RESULT-2",
         "data_tier": "SYNTHETIC",
         "protocol_core_hash": registration["protocol_core_hash"],
         "registration_hash": receipt["registration_hash"],
@@ -495,9 +628,15 @@ def run_synthetic(
         },
         "date_results": date_results,
         "side_restricted_date_results": side_restricted_date_results,
+        "side_restricted_decision_seals": side_restricted_decision_seals,
         "date_level_estimands": estimands,
         "entry_clock_distribution": clock_distribution,
         "taxonomy_reason_counts": taxonomy_counts,
+        "taxonomy_state_counts": _taxonomy_state_counts(data),
+        "c1_conflict_wait_aggregates": _conflict_wait_aggregates(decision_records),
+        "structural_not_evaluable_reporting": _structural_not_evaluable_reporting(
+            decision_records, all_comparisons),
+        "primary_result_label": COMBINED_EFFECT_LABEL,
         "evolution_diagnostics": _evolution_diagnostics(decision_records),
         "support_population_counts": support_populations,
         "support_population_flags": support_flags,
@@ -508,6 +647,7 @@ def run_synthetic(
         "primary_block10_sensitivity": _jsonable(primary_block10),
         "secondary_comparisons": _jsonable(secondary),
         "guard_statuses": {k: dict(v) for k, v in guard_statuses.items()},
+        "guard_evidence": _guard_evidence(guard_statuses),
         "delay5": "NOT_ASSESSABLE",
         "configuration_robustness": "NOT_ASSESSABLE",
         "historical_access": False,

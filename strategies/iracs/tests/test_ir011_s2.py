@@ -623,31 +623,13 @@ class TestIR011S2(unittest.TestCase):
             proc=subprocess.run([sys.executable,str(verifier),str(out)],capture_output=True,text=True,check=True)
             verified=json.loads(proc.stdout)
             assert verified["status"]=="PASS" and len(verified["result_sha256"])==64
-            assert verified["paired_point_estimates_independently_recomputed"]==48
+            assert verified["checks_performed"]["bootstrap_comparisons_recomputed"]==48  # 5 primary + 5 block-10 + 38 secondary
+            assert verified["checks_performed"]["decision_seal_recomputed"]==1
             (evidence_dir/"independent-verification.json").write_bytes(canonical_json_bytes(verified))
 
-    def test_z_repair_verifier_rejects_seal_point_and_draw_corruption(self):
-        evidence_dir=Path(os.environ.get(
-            "IR011_S2_EVIDENCE_DIR",
-            ROOT/"strategies/iracs/research/IR011-S2-sequential-decision-engine/evidence"))
-        evidence=evidence_dir/"synthetic-result.json"
-        if not evidence.exists():
-            self.skipTest("full synthetic end-to-end result is generated earlier in the suite")
-        from strategies.iracs.tests.verify_ir011_synthetic_result import verify_object
-        base=json.loads(evidence.read_bytes())
-        self.assertEqual(verify_object(base)["status"],"PASS")
-        corrupt=json.loads(json.dumps(base))
-        corrupt["decision_records"][0]["action"]="CORRUPT"
-        with self.assertRaisesRegex(ValueError,"decision seal"):
-            verify_object(corrupt)
-        corrupt=json.loads(json.dumps(base))
-        corrupt["primary_comparisons"]["PCMP1"]["point_estimates"]["dSEY_adverse"]="9/9"
-        with self.assertRaisesRegex(ValueError,"paired point estimate"):
-            verify_object(corrupt)
-        corrupt=json.loads(json.dumps(base))
-        corrupt["secondary_comparisons"]["SCMP2"]["draw_count"]=9999
-        with self.assertRaisesRegex(ValueError,"draw count"):
-            verify_object(corrupt)
+    # The Repair 001 corruption test lived here and exercised the Repair 001 verifier (schema RESULT-1).
+    # Its replacement, covering the Audit 001 counterexamples, is
+    # tests/test_ir011_s2_repair002b.py::TestRepair002BCorruption (verifier schema RESULT-2).
 
     def test_repair002a_r3_structural_not_evaluable_reports_and_quantile_contract(self):
         from iracs.seqdecision_engine import (

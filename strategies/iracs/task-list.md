@@ -500,3 +500,7 @@ Status: AUDIT_READY_FOR_REVIEW. S2 remains READY_FOR_REVIEW and is not closed. T
 ## 2026-12-11 IR011-S2 Repair 002-A
 
 Authorized bounded repairs R3-R9 complete; targeted synthetic verification passed. Owner clarification directions were compatible with registered text and did not require amendment. Full synthetic experiment and full regression verification remain assigned to Repair 002-B. S2 remains open.
+
+## 2026-12-11 IR011-S2 Repair 002-B
+
+Independent verification, traceability and final evidence complete; status REPAIR_002_B_READY_FOR_REVIEW. R1 (new independent verifier and corruption tests), R2 (181-unit AST-verified matrix: 160 CONFORMANT, 8 PARTIALLY_VERIFIED, 0 NONCONFORMANT, 1 UNVERIFIED, 12 deferred), R10 (test hardening) and R11 (reporting) are done. Final synthetic evidence is two invented fixtures with all 10,000 draws per estimable comparison, verified in a separate process. S2 remains open; the delta conformance audit and S3 are not authorized by this record. [Report](research/IR011-S2-sequential-decision-engine/repair-002-B/report.md)

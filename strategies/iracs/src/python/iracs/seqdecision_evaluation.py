@@ -110,8 +110,8 @@ def _canonical_decision_value(value: Any) -> Any:
     return value
 
 
-def decision_record_dict(decision: Any) -> dict[str, Any]:
-    return {
+def decision_record_dict(decision: Any, supported: bool | None = None) -> dict[str, Any]:
+    record = {
         "day": decision.day,
         "variant_id": decision.variant_id,
         "action": decision.action,
@@ -123,13 +123,24 @@ def decision_record_dict(decision: Any) -> dict[str, Any]:
         "trace": _canonical_decision_value(decision.trace),
         "evolution": _canonical_decision_value(decision.evolution),
     }
+    if supported is not None:
+        # Outcome-free per-date support flag (SD-EST-6); sealed with the decision so
+        # an independent verifier derives every support population from sealed bytes.
+        record["supported"] = bool(supported)
+    return record
 
 
 def seal_decisions(calendar: Iterable[str], decisions: Iterable[Any],
                    protocol_core_hash: str, registration_hash: str,
-                   expected_variant_ids: Iterable[str] | None = None) -> dict[str, Any]:
+                   expected_variant_ids: Iterable[str] | None = None,
+                   support_flags: Mapping[tuple[str, str], bool] | None = None) -> dict[str, Any]:
     dates = tuple(calendar)
-    rows = sorted((decision_record_dict(d) for d in decisions),
+    decisions = tuple(decisions)
+    if support_flags is not None and {(d.day, d.variant_id) for d in decisions} != set(support_flags):
+        raise ValueError("support flags must cover exactly the sealed variant/date records")
+    rows = sorted((decision_record_dict(
+                       d, None if support_flags is None else support_flags[(d.day, d.variant_id)])
+                   for d in decisions),
                   key=lambda d: (d["day"], d["variant_id"]))
     variants = tuple(expected_variant_ids) if expected_variant_ids is not None else tuple(VARIANT_BY_ID)
     if len(set(variants)) != len(variants) or any(v not in VARIANT_BY_ID for v in variants):
@@ -261,6 +272,14 @@ SECONDARY_COMPARISONS = (
     Comparison("SCMP10a", "V15", "V03", "I", False),
     Comparison("SCMP10b", "V16", "V06", "I", False),
 )
+
+
+COMBINED_EFFECT_LABEL = "COMBINED_EFFECT_OPERATIONAL_AVAILABILITY_AND_DECISION_QUALITY"
+
+
+def index_sequence_digest(indexes: Iterable[Iterable[int]]) -> str:
+    """SHA-256 of the exact index sequences a comparison used (canonical JSON, one LF)."""
+    return sha256(canonical_json_bytes([[int(i) for i in row] for row in indexes])).hexdigest()
 
 
 def _registered_comparison(comparison_id: str) -> Comparison:
@@ -451,6 +470,9 @@ def evaluate_comparison(comparison: Comparison, rows_by_variant: Mapping[str, tu
                                              "FULL", calendar, block_length, n_draws)
         if source_stream_id != expected_source or precomputed_indexes is None:
             raise ValueError("side-restricted comparison must use its registered combined index stream")
+        registered_indexes = draw_indices(len(calendar), block_length, expected_source, n_draws)
+        if tuple(tuple(row) for row in precomputed_indexes) != registered_indexes:
+            raise ValueError("precomputed side-restricted indices do not match the registered source stream")
     elif precomputed_indexes is not None or source_stream_id is not None:
         raise ValueError("precomputed source streams are permitted only for SCMP11")
     not_evaluable = any(row.action == "NOT_EVALUABLE" for row in (*a, *b))
@@ -460,9 +482,11 @@ def evaluate_comparison(comparison: Comparison, rows_by_variant: Mapping[str, tu
                 "status": "NOT_EVALUABLE", "reason": "STRUCTURAL_NOT_EVALUABLE",
                 "stream_id": stream_id, "stream_payload": stream_payload,
                 "index_sequence_source_stream_id": source_stream_id or stream_id,
+                "index_sequence_sha256": None,
                 "draw_count": 0}
         if comparison.primary:
-            base.update({"label": "PRIMARY", "verdict": "NOT_EVALUABLE"})
+            base.update({"label": "PRIMARY", "verdict": "NOT_EVALUABLE",
+                         "result_label": COMBINED_EFFECT_LABEL})
         else:
             base.update({"label": "SECONDARY"})
         return base
@@ -511,17 +535,22 @@ def evaluate_comparison(comparison: Comparison, rows_by_variant: Mapping[str, tu
         side_floor = (population_id.startswith("SIDE_") and
                       (sum(r.action == "ENTER" for r in a) < int((support_floors or {}).get("side_entries",12)) or
                        sum(r.action == "ENTER" for r in b) < int((support_floors or {}).get("side_entries",12))))
-        status = "INCONCLUSIVE" if (not guard_ok or degenerate or side_floor) else "ASSESSABLE"
-        reason = ("INSUFFICIENT_SUPPORT" if side_floor else
-                  "DEGENERATE" if degenerate else (None if guard_ok else "GUARD"))
+        # Comparison registry section 4: failed checks follow the table order
+        # (guard, undefined statistic, side floor); the first is primary, all are listed.
+        secondary_failures = [reason_name for failed, reason_name in (
+            (not guard_ok, "GUARD"), (degenerate, "DEGENERATE"),
+            (side_floor, "INSUFFICIENT_SUPPORT")) if failed]
+        status = "INCONCLUSIVE" if secondary_failures else "ASSESSABLE"
+        reason = secondary_failures[0] if secondary_failures else None
         return {"comparison_id": comparison.id, "A": comparison.a, "B": comparison.b,
                 "type": comparison.kind, "label": "SECONDARY", "population_id": population_id,
-                "status": status, "reason": reason,
+                "status": status, "reason": reason, "all_failures": secondary_failures,
                 "point_estimates": points, "intervals": intervals,
                 "decision_discordant_dates": decision_discordant,
                 "outcome_discordant_dates": outcome_discordant,
                 "stream_id": stream_id, "stream_payload": stream_payload,
                 "index_sequence_source_stream_id": source_stream_id or stream_id,
+                "index_sequence_sha256": index_sequence_digest(indexes),
                 "draw_count": len(indexes)}
     failures = _floor_failures(comparison, a, b, guards, support_floors, guard_required)
     if any(v["status"] == "UNDEFINED" for v in intervals.values()):
@@ -537,7 +566,9 @@ def evaluate_comparison(comparison: Comparison, rows_by_variant: Mapping[str, tu
             "decision_discordant_dates": decision_discordant,
             "outcome_discordant_dates": outcome_discordant,
             "verdict": verdict, "reason": reason, "all_failures": failures,
+            "result_label": COMBINED_EFFECT_LABEL,
             "stream_id": stream_id, "stream_payload": stream_payload,
             "index_sequence_source_stream_id": source_stream_id or stream_id,
+            "index_sequence_sha256": index_sequence_digest(indexes),
             "draw_count": len(indexes)}
 

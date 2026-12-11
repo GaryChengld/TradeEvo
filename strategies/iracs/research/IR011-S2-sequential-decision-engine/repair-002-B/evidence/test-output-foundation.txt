@@ -1,0 +1,21 @@
+test_authorized_calendar (test_foundation.CalendarAndData.test_authorized_calendar) ... ok
+test_candle_availability_invalid_and_duplicates (test_foundation.CalendarAndData.test_candle_availability_invalid_and_duplicates) ... ok
+test_digest_reference_fixture (test_foundation.CalendarAndData.test_digest_reference_fixture) ... ok
+test_features_and_intermediate_gaps (test_foundation.CalendarAndData.test_features_and_intermediate_gaps) ... ok
+test_prefix_invariance (test_foundation.CalendarAndData.test_prefix_invariance) ... ok
+test_source_identity_and_decoder (test_foundation.CalendarAndData.test_source_identity_and_decoder) ... ok
+test_timezone_and_early_close (test_foundation.CalendarAndData.test_timezone_and_early_close) ... skipped 'IANA tzdata unavailable in this Python; run in WSL'
+test_vix_exact_reset_and_delay (test_foundation.CalendarAndData.test_vix_exact_reset_and_delay) ... ok
+test_canonical_and_atomic_publication (test_foundation.PublicationAndAccess.test_canonical_and_atomic_publication) ... ok
+test_os_isolated_role (test_foundation.PublicationAndAccess.test_os_isolated_role) ... skipped 'run explicit Linux role isolation verification'
+test_projection_access_and_decoys (test_foundation.PublicationAndAccess.test_projection_access_and_decoys) ... ok
+test_exact_distance_boundary_and_label_free_scales (test_foundation.SupportAndMatching.test_exact_distance_boundary_and_label_free_scales) ... ok
+test_horizons_and_projection (test_foundation.SupportAndMatching.test_horizons_and_projection) ... ok
+test_own_shared_and_zero_scale (test_foundation.SupportAndMatching.test_own_shared_and_zero_scale) ... ok
+test_support_and_ties (test_foundation.SupportAndMatching.test_support_and_ties) ... ok
+test_typed_projection_rejects_field_version_and_date (test_foundation.SupportAndMatching.test_typed_projection_rejects_field_version_and_date) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.198s
+
+OK (skipped=2)
