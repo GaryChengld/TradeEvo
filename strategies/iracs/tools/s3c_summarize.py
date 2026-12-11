@@ -1,5 +1,7 @@
 """IR011-S3-C outcome-free census summary (reports A to E) from the persisted census outputs. No outcome is read.
 
+Streaming: one record / one decision at a time; only compact counters are retained.
+
 Usage: python s3c_summarize.py CENSUS_OUT_DIR SUMMARY_JSON
 """
 from __future__ import annotations
@@ -10,8 +12,10 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
-sys.path[:0] = [str(REPO / "strategies/iracs/src/python")]
+sys.path[:0] = [str(REPO / "strategies/iracs/src/python"), str(Path(__file__).resolve().parent)]
 from iracs.seqdecision_evaluation import PRIMARY_COMPARISONS  # noqa: E402
+from iracs.s3_resources import peak_rss_mb  # noqa: E402  (operational only)
+from s3c_streamutil import iter_jsonl, read_seal  # noqa: E402
 
 PRED = ("R0", "REF", "RALL")
 GATES = ("AD1", "AD2", "NS1", "NS2")
@@ -38,109 +42,150 @@ def admissible(r, gate):
 
 def main(out_dir, summary_path):
     out = Path(out_dir)
-    records = [json.loads(x) for x in (out / "normalized-records.jsonl").read_text(encoding="utf-8").splitlines() if x]
-    seal = json.loads((out / "decision-seal.json").read_bytes())
     result = json.loads((out / "census-result.json").read_bytes())
-    calendar = seal["calendar"]
-    A = {}  # predictor availability
-    for p in PRED:
-        rs = [r for r in records if r["predictor"] == p]
-        month = defaultdict(Counter)
-        for r in rs:
-            m = r["day"][:7]
-            month[m]["records"] += 1
-            month[m]["valid_estimate"] += r["validEstimateAvailable"]
-            month[m]["supported_flag"] += r["causalAvailable"]
-            month[m]["geometry_available"] += r["geometryAvailable"]
-        dates_supported = {d: any(r["causalAvailable"] and r["geometryAvailable"] for r in rs if r["day"] == d) for d in calendar}
-        A[p] = {"records": len(rs), "current_inputs_available": sum(r["currentInputsAvailable"] for r in rs),
-                "valid_estimate": sum(r["validEstimateAvailable"] for r in rs), "geometry_available": sum(r["geometryAvailable"] for r in rs),
-                "registered_supported_flag": sum(r["causalAvailable"] for r in rs),
-                "taxonomy_by_status": dict(Counter(r["normalizedEstimateStatus"] for r in rs)),
-                "reasons": dict(Counter(str(r["reasonCode"]) for r in rs)),
-                "source_state_reason": dict(Counter(f"{r['sourceState']}/{r['sourceReason']}" for r in rs)),
-                "geometry_state": dict(Counter(r["geometryState"] for r in rs)),
-                "dates_with_any_supported_clock": sum(dates_supported.values()), "full_calendar_dates": len(calendar),
-                "monthly": {m: dict(c) for m, c in sorted(month.items())},
-                "monthly_dates_supported": {m: sum(v for d, v in dates_supported.items() if d[:7] == m) for m in sorted({d[:7] for d in calendar})}}
-    B = {}
-    for p in PRED:
-        for side in ("PCS", "CCS"):
-            rs = [r for r in records if r["predictor"] == p and r["side"] == side]
-            estimated = [r for r in rs if r["validEstimateAvailable"] and r["geometryAvailable"] and r["sessionValid"] and r["n"] is not None and r["J"] is not None]
-            cell = {"full_clock_denominator": len(rs), "supported_clock_denominator": len(estimated)}
+    header, seal_iter, _trailer = read_seal(out / "decision-seal.json")
+    calendar = header["calendar"]
+    months = sorted({d[:7] for d in calendar})
+    # ---- one pass over the normalized records
+    a = {p: {"records": 0, "cur": 0, "valid": 0, "geom": 0, "flag": 0, "status": Counter(), "reasons": Counter(), "state": Counter(),
+             "geometry_state": Counter(), "month": defaultdict(Counter), "dates_supported": dict.fromkeys(calendar, False)} for p in PRED}
+    b = {(p, s): {"full": 0, "est": 0, "adm": Counter(), "ad1": 0, "ad1_ad2": 0, "ad1_ns1": 0, "ad1_ns2": 0, "ns2_not_ns1": 0}
+         for p in PRED for s in ("PCS", "CCS")}
+    e = {p: {"qa": Counter(), "wit": Counter(), "structural": 0, "tied": 0} for p in PRED}
+    n_records = 0
+    for r in iter_jsonl(out / "normalized-records.jsonl"):
+        n_records += 1
+        p = r["predictor"]
+        x = a[p]
+        x["records"] += 1
+        x["cur"] += r["currentInputsAvailable"]
+        x["valid"] += r["validEstimateAvailable"]
+        x["geom"] += r["geometryAvailable"]
+        x["flag"] += r["causalAvailable"]
+        x["status"][r["normalizedEstimateStatus"]] += 1
+        x["reasons"][str(r["reasonCode"])] += 1
+        x["state"][f"{r['sourceState']}/{r['sourceReason']}"] += 1
+        x["geometry_state"][r["geometryState"]] += 1
+        m = x["month"][r["day"][:7]]
+        m["records"] += 1
+        m["valid_estimate"] += r["validEstimateAvailable"]
+        m["supported_flag"] += r["causalAvailable"]
+        m["geometry_available"] += r["geometryAvailable"]
+        if r["causalAvailable"] and r["geometryAvailable"]:
+            x["dates_supported"][r["day"]] = True
+        cell = b[(p, r["side"])]
+        cell["full"] += 1
+        if r["validEstimateAvailable"] and r["geometryAvailable"] and r["sessionValid"] and r["n"] is not None and r["J"] is not None:
+            cell["est"] += 1
+            adm = {g: admissible(r, g) for g in GATES}
             for g in GATES:
-                n_adm = sum(admissible(r, g) for r in estimated)
-                cell[g] = {"admissible": n_adm, "share_of_full": n_adm / len(rs), "share_of_supported": (n_adm / len(estimated)) if estimated else None}
-            # incremental NSLR filtering: AD1 -> AD1 and AD2 -> AD2 and NS1 -> AD2 and NS2 ...
-            ad1 = [r for r in estimated if admissible(r, "AD1")]
-            cell["incremental"] = {"AD1": len(ad1), "AD1_and_AD2": sum(admissible(r, "AD2") for r in ad1),
-                                   "AD1_and_NS1": sum(admissible(r, "NS1") for r in ad1), "AD1_and_NS2": sum(admissible(r, "NS2") for r in ad1),
-                                   "NS1_not_NS2_impossible_check": sum(admissible(r, "NS2") and not admissible(r, "NS1") for r in estimated)}
-            B[f"{p}|{side}"] = cell
-    by_variant = defaultdict(list)
-    for d in seal["records"]:
-        by_variant[d["variant_id"]].append(d)
-    C = {}
-    for vid, ds in sorted(by_variant.items()):
-        ent = [d for d in ds if d["action"] == "ENTER"]
-        trace = [t for d in ds for t in d["trace"]]
-        evo = [e for d in ds for e in d["evolution"]]
-        c = {"dates": len(ds), "supported_dates": sum(d["supported"] for d in ds), "actions": dict(Counter(d["action"] for d in ds)),
-             "entry_count": len(ent), "coverage_full_calendar": len(ent) / len(ds),
-             "coverage_of_supported_dates": (len(ent) / sum(d["supported"] for d in ds)) if sum(d["supported"] for d in ds) else None,
-             "no_trade_reasons": dict(Counter(d["reason"] for d in ds if d["action"] == "NO_TRADE")),
-             "not_evaluable_dates": sum(d["action"] == "NOT_EVALUABLE" for d in ds),
-             "entry_clock": dict(sorted(Counter(d["clock"] for d in ent).items())), "entry_side": dict(Counter(d["side"] for d in ent)),
-             "conflict_waits": sum(d["conflict_waits"] for d in ds), "dates_with_conflict_wait": sum(d["conflict_waits"] > 0 for d in ds),
-             "persistence_not_met_clock_sides": sum(1 for t in trace if t["base_admissible"] and t["reason"] == "PERSISTENCE_NOT_MET"),
-             "evolution_status": dict(Counter(f"{e['diagnostic_kind']}:{e['status']}" for e in evo)) if evo else {},
-             "evolution_attribution": dict(Counter(f"{e['diagnostic_kind']}:{h.get('attribution')}" for e in evo if e["diagnostic_kind"] in "UA"
-                                                   for h in (e.get("horizons") or {}).values())) if evo else {}}
-        if vid in ("V15", "V16"):
-            both = 0
-            for d in ent:
+                cell["adm"][g] += adm[g]
+            if adm["AD1"]:
+                cell["ad1"] += 1
+                cell["ad1_ad2"] += adm["AD2"]
+                cell["ad1_ns1"] += adm["NS1"]
+                cell["ad1_ns2"] += adm["NS2"]
+            cell["ns2_not_ns1"] += adm["NS2"] and not adm["NS1"]
+        y = e[p]
+        y["qa"][r["quantileAvailability"]] += 1
+        y["structural"] += r["quantileAvailability"] == "STRUCTURAL_ABSENCE"
+        for w in r["quantileWitness"].values():
+            y["wit"][w["status"]] += 1
+            y["tied"] += w.get("tie_width", 1) > 1
+    A = {}
+    for p in PRED:
+        x = a[p]
+        A[p] = {"records": x["records"], "current_inputs_available": x["cur"], "valid_estimate": x["valid"], "geometry_available": x["geom"],
+                "registered_supported_flag": x["flag"], "taxonomy_by_status": dict(x["status"]), "reasons": dict(x["reasons"]),
+                "source_state_reason": dict(x["state"]), "geometry_state": dict(x["geometry_state"]),
+                "dates_with_any_supported_clock": sum(x["dates_supported"].values()), "full_calendar_dates": len(calendar),
+                "monthly": {mo: dict(c) for mo, c in sorted(x["month"].items())},
+                "monthly_dates_supported": {mo: sum(v for d, v in x["dates_supported"].items() if d[:7] == mo) for mo in months}}
+    B = {}
+    for (p, side), c in b.items():
+        cell = {"full_clock_denominator": c["full"], "supported_clock_denominator": c["est"]}
+        for g in GATES:
+            cell[g] = {"admissible": c["adm"][g], "share_of_full": c["adm"][g] / c["full"],
+                       "share_of_supported": (c["adm"][g] / c["est"]) if c["est"] else None}
+        cell["incremental"] = {"AD1": c["ad1"], "AD1_and_AD2": c["ad1_ad2"], "AD1_and_NS1": c["ad1_ns1"], "AD1_and_NS2": c["ad1_ns2"],
+                               "NS1_not_NS2_impossible_check": c["ns2_not_ns1"]}
+        B[f"{p}|{side}"] = cell
+    # ---- one pass over the sealed decisions
+    V = defaultdict(lambda: {"dates": 0, "supported": 0, "actions": Counter(), "entries": 0, "no_trade": Counter(), "not_eval": 0, "clock": Counter(),
+                             "side": Counter(), "waits": 0, "wait_dates": 0, "pnm": 0, "evo_status": Counter(), "evo_attr": Counter(), "evo": False, "c2": 0})
+    compact = defaultdict(dict)  # variant -> day -> (action, clock, side, supported)
+    n_decisions = 0
+    for d in seal_iter:
+        n_decisions += 1
+        v = V[d["variant_id"]]
+        v["dates"] += 1
+        v["supported"] += d["supported"]
+        v["actions"][d["action"]] += 1
+        if d["action"] == "ENTER":
+            v["entries"] += 1
+            v["clock"][d["clock"]] += 1
+            v["side"][d["side"]] += 1
+            if d["variant_id"] in ("V15", "V16"):
                 at_clock = [t for t in d["trace"] if t["clock"] == d["clock"]]
-                both += all(t["admissible"] for t in at_clock) and len(at_clock) == 2
-            c["c2_tiebreaks_applied"] = both
+                v["c2"] += all(t["admissible"] for t in at_clock) and len(at_clock) == 2
+        if d["action"] == "NO_TRADE":
+            v["no_trade"][d["reason"]] += 1
+        v["not_eval"] += d["action"] == "NOT_EVALUABLE"
+        v["waits"] += d["conflict_waits"]
+        v["wait_dates"] += d["conflict_waits"] > 0
+        v["pnm"] += sum(1 for t in d["trace"] if t["base_admissible"] and t["reason"] == "PERSISTENCE_NOT_MET")
+        for ev in d["evolution"]:
+            v["evo"] = True
+            v["evo_status"][f"{ev['diagnostic_kind']}:{ev['status']}"] += 1
+            if ev["diagnostic_kind"] in "UA":
+                for h in (ev.get("horizons") or {}).values():
+                    v["evo_attr"][f"{ev['diagnostic_kind']}:{h.get('attribution')}"] += 1
+        compact[d["variant_id"]][d["day"]] = (d["action"], d["clock"], d["side"], d["supported"])
+    C = {}
+    for vid, v in sorted(V.items()):
+        c = {"dates": v["dates"], "supported_dates": v["supported"], "actions": dict(v["actions"]), "entry_count": v["entries"],
+             "coverage_full_calendar": v["entries"] / v["dates"], "coverage_of_supported_dates": (v["entries"] / v["supported"]) if v["supported"] else None,
+             "no_trade_reasons": dict(v["no_trade"]), "not_evaluable_dates": v["not_eval"], "entry_clock": dict(sorted(v["clock"].items())),
+             "entry_side": dict(v["side"]), "conflict_waits": v["waits"], "dates_with_conflict_wait": v["wait_dates"],
+             "persistence_not_met_clock_sides": v["pnm"], "evolution_status": dict(v["evo_status"]) if v["evo"] else {},
+             "evolution_attribution": dict(v["evo_attr"]) if v["evo"] else {}}
+        if vid in ("V15", "V16"):
+            c["c2_tiebreaks_applied"] = v["c2"]
         C[vid] = c
     D = {}
     for comp in PRIMARY_COMPARISONS:
-        da = {d["day"]: d for d in by_variant[comp.a]}
-        db = {d["day"]: d for d in by_variant[comp.b]}
-        sa = {k for k, d in da.items() if d["supported"]}
-        sb = {k for k, d in db.items() if d["supported"]}
+        da, db = compact[comp.a], compact[comp.b]
+        sa = {k for k, t in da.items() if t[3]}
+        sb = {k for k, t in db.items() if t[3]}
         common = sorted(sa & sb)
-        disc = [k for k in common if (da[k]["action"], da[k]["clock"], da[k]["side"]) != (db[k]["action"], db[k]["clock"], db[k]["side"])]
-        disc_full = [k for k in calendar if (da[k]["action"], da[k]["clock"], da[k]["side"]) != (db[k]["action"], db[k]["clock"], db[k]["side"])]
-        cov_a = sum(da[k]["action"] == "ENTER" for k in common) / len(common) if common else None
-        cov_b = sum(db[k]["action"] == "ENTER" for k in common) / len(common) if common else None
+        disc = [k for k in common if da[k][:3] != db[k][:3]]
+        disc_full = [k for k in calendar if da[k][:3] != db[k][:3]]
+        cov_a = sum(da[k][0] == "ENTER" for k in common) / len(common) if common else None
+        cov_b = sum(db[k][0] == "ENTER" for k in common) / len(common) if common else None
         D[comp.id] = {"a": comp.a, "b": comp.b, "calendar": len(calendar), "supported_a": len(sa), "supported_b": len(sb), "common_support": len(common),
                       "unsupported_either": len(calendar) - len(common), "decision_discordant_dates_common_support": len(disc),
-                      "decision_discordant_dates_full_calendar": len(disc_full), "entries_a_common": sum(da[k]["action"] == "ENTER" for k in common),
-                      "entries_b_common": sum(db[k]["action"] == "ENTER" for k in common),
+                      "decision_discordant_dates_full_calendar": len(disc_full), "entries_a_common": sum(da[k][0] == "ENTER" for k in common),
+                      "entries_b_common": sum(db[k][0] == "ENTER" for k in common),
                       "observable_coverage_floor_0.15": {"a": cov_a, "a_status": None if cov_a is None else ("MET" if cov_a >= 0.15 else "NOT_MET"),
                                                           "b": cov_b, "b_status": None if cov_b is None else ("MET" if cov_b >= 0.15 else "NOT_MET")},
                       "observable_decision_discordance_floor_15": "MET" if len(disc) >= 15 else "NOT_MET",
                       "not_reported": "outcome-discordance floor, SAFE entries, UNKNOWN outcome share and any verdict (outcome-dependent; unauthorized)"}
     E = {}
     for p in PRED:
-        rs = [r for r in records if r["predictor"] == p]
-        wit = Counter()
-        for r in rs:
-            for w in r["quantileWitness"].values():
-                wit[w["status"]] += 1
-        E[p] = {"capability": result["exact_quantile_capability"][p], "quantile_availability": dict(Counter(r["quantileAvailability"] for r in rs)),
-                "witness_status": dict(wit), "valid_witnesses": wit.get("CONSISTENT", 0), "permitted_local_absence": sum(v for k, v in wit.items() if k in ("CONSISTENT_UNSUPPORTED", "ORDER_MISMATCH")),
+        y = e[p]
+        wit = y["wit"]
+        E[p] = {"capability": result["exact_quantile_capability"][p], "quantile_availability": dict(y["qa"]), "witness_status": dict(wit),
+                "valid_witnesses": wit.get("CONSISTENT", 0),
+                "permitted_local_absence": sum(v for k, v in wit.items() if k in ("CONSISTENT_UNSUPPORTED", "ORDER_MISMATCH")),
                 "exact_order_mismatch": wit.get("ORDER_MISMATCH", 0), "unsupported_rank": wit.get("CONSISTENT_UNSUPPORTED", 0),
-                "structural_absence": sum(r["quantileAvailability"] == "STRUCTURAL_ABSENCE" for r in rs),
+                "structural_absence": y["structural"],
                 "integrity_failures_in_a_completed_run": 0,  # an integrity violation stops the run, so a completed run has none by construction; the access audit is verified separately
-                 "tied_exact_values": sum(1 for r in rs for w in r["quantileWitness"].values() if w.get("tie_width", 1) > 1)}
-    summary = {"schema": "IRACS-IR011-S3-C-CENSUS-SUMMARY-0.1", "dates": len(calendar), "normalized_records": len(records), "decision_records": len(seal["records"]),
+                "tied_exact_values": y["tied"]}
+    summary = {"schema": "IRACS-IR011-S3-C-CENSUS-SUMMARY-0.1", "dates": len(calendar), "normalized_records": n_records, "decision_records": n_decisions,
                "decision_seal_sha256": result["decision_seal_sha256"], "A_predictor_availability": A, "B_risk_admission": B, "C_sequential_policies": C,
                "D_primary_comparisons": D, "E_exact_q_diagnostics": E, "outcome_fields_used": False}
     Path(summary_path).write_bytes(json.dumps(summary, sort_keys=True, indent=1, default=str).encode() + b"\n")
-    return {"records": len(records), "decisions": len(seal["records"])}
+    return {"records": n_records, "decisions": n_decisions, "peak_rss_mb": peak_rss_mb()}
 
 
 if __name__ == "__main__":

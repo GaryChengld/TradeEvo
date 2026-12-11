@@ -21,10 +21,11 @@ REPO = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(REPO / "strategies/iracs/src/python")]
 
 from iracs.s3_broker import canonical  # noqa: E402
-from iracs.s3_census import aggregate_days, guards_from_projection, write_outputs  # noqa: E402
+from iracs.s3_census import guards_from_projection  # noqa: E402
+from iracs.s3_resources import peak_rss_mb  # noqa: E402
+from iracs.s3_stream import aggregate_stream, file_meta, verify_seal_file  # noqa: E402
 from iracs.s3_coordinator import Stager, run_days  # noqa: E402
 from iracs.s3_receipts import CENSUS, STRUCTURAL, validate_receipt  # noqa: E402
-from iracs.seqdecision_evaluation import verify_decision_seal  # noqa: E402
 
 WORKER = REPO / "strategies/iracs/tools/s3c_worker.py"
 BINDING = {"pool": "SHARED", "profile": "B", "limit": "1.0"}
@@ -68,27 +69,36 @@ def main(real_base, manifest_path, census_receipt_path, structural_receipt_path,
                               capture_output=True, text=True)
         if proc.returncode:
             raise SystemExit(f"STOP: worker for {day} failed: {proc.stderr[-1200:]}")
-        return json.loads((Path(workdir) / f"day-{day}.json").read_bytes())
+        return {"day": day, **file_meta(Path(workdir) / f"day-{day}.json")}  # compact metadata only; the body stays on disk
 
     stager = Stager(real_base, stagedir, manifest)
-    days, staging_log = run_days(manifest, stager, outdir / "workers", launch)
+    day_meta, staging_log = run_days(manifest, stager, outdir / "workers", launch)
+    coordinator_rss = peak_rss_mb()
     guards = guards_from_projection(json.loads(Path(projection_path).read_bytes()))
     calendar = tuple(manifest["calendar"])
-    agg = aggregate_days(days, calendar, manifest, census["bindings"]["protocol_core_hash"], census["bindings"]["registration_hash"],
-                         guards, {"artifact_tier": "HISTORICAL"})
-    # verify_decision_seal raises on any defect and returns the verified calendar on success
-    verified = verify_decision_seal(agg["decision_bundle"], census["bindings"]["protocol_core_hash"], census["bindings"]["registration_hash"])
-    if tuple(verified) != calendar:
-        raise SystemExit("STOP: the verified decision seal calendar differs from the registered calendar")
+    for name, data in (("staging-log.json", canonical(staging_log)), ("worker-grants.json", canonical(stager.grant_log))):
+        with open(outdir / name, "xb") as handle:
+            handle.write(data)
+    extra = {"run_identity": outdir.name, "census_receipt_identity_sha256": census["receipt_identity_sha256"], "manifest_sha256": manifest["manifest_sha256"],
+             "preflight_hash": census["preflight_hash"], "grants": sorted(grants), "staging_log_sha256": sha256(canonical(staging_log)).hexdigest(),
+             "staged_value_files": sum(e["kind"] == "values" for e in staging_log), "staged_files": len(staging_log)}
+    agg = aggregate_stream(day_meta, calendar, manifest, census["bindings"]["protocol_core_hash"], census["bindings"]["registration_hash"],
+                           guards, {"artifact_tier": "HISTORICAL"}, outdir, extra_result=extra, extra_files=("staging-log.json", "worker-grants.json"))
+    verify_seal_file(outdir / "decision-seal.json", census["bindings"]["protocol_core_hash"], census["bindings"]["registration_hash"], calendar,
+                     agg["decision_seal_sha256"])
+    worker_rss = []
+    for d in calendar:
+        m = json.loads((outdir / "workers" / f"worker-{d}" / "worker-metrics.json").read_bytes())
+        worker_rss.append(m["peak_rss_mb"])
+    metrics = {"schema": "IRACS-IR011-S3-C-OPERATIONAL-METRICS-0.1", "operational_only": True, "run_identity": outdir.name,
+               "coordinator_peak_rss_mb_after_workers": coordinator_rss, "aggregator_peak_rss_mb": agg["peak_rss_mb"],
+               "worker_peak_rss_mb_max": max(worker_rss), "worker_peak_rss_mb_median": sorted(worker_rss)[len(worker_rss) // 2],
+               "workers": len(worker_rss), "output_sizes_bytes": agg["sizes"]}
+    with open(outdir / "operational-metrics.json", "xb") as handle:
+        handle.write(canonical(metrics))
     result = agg["result"]
-    result.update({"run_identity": outdir.name, "census_receipt_identity_sha256": census["receipt_identity_sha256"], "manifest_sha256": manifest["manifest_sha256"],
-                   "preflight_hash": census["preflight_hash"], "grants": sorted(grants), "staging_log_sha256": sha256(canonical(staging_log)).hexdigest(),
-                   "staged_value_files": sum(e["kind"] == "values" for e in staging_log), "staged_files": len(staging_log)})
-    write_outputs(agg, staging_log, outdir)
-    with open(outdir / "worker-grants.json", "xb") as handle:
-        handle.write(canonical(stager.grant_log))
     return {"normalized_records": result["normalized_record_count"], "decisions": result["decision_record_count"],
-            "decision_seal_sha256": result["decision_seal_sha256"], "access_log_entries": result["access_log_entries"]}
+            "decision_seal_sha256": result["decision_seal_sha256"], "access_log_entries": result["access_log_entries"], "metrics": metrics}
 
 
 if __name__ == "__main__":

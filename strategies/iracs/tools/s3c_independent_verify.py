@@ -1,4 +1,4 @@
-"""IR011-S3-C independent exact verification (stdlib only: json, hashlib, fractions, decimal).
+"""IR011-S3-C independent exact verification (stdlib only: json, hashlib, fractions, decimal). Streaming: bounded memory.
 
 It does NOT use the broker, the adapters, derive_record, clock_state, the policy engine or the census runner. It reads the
 sealed real files directly (forecast, support, geometry, and value files of STRICTLY EARLIER dates only), re-derives every
@@ -19,9 +19,11 @@ from hashlib import sha256
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
-sys.path[:0] = [str(REPO / "strategies/iracs/src/python")]
+sys.path[:0] = [str(REPO / "strategies/iracs/src/python"), str(Path(__file__).resolve().parent)]
 from iracs.s3_reasons import REASON_MAP  # noqa: E402  (registered data table)
 from iracs.seqdecision_evaluation import PRIMARY_COMPARISONS  # noqa: E402  (registered comparison identities)
+from iracs.s3_resources import peak_rss_mb  # noqa: E402  (operational only)
+from s3c_streamutil import file_sha256, iter_jsonl, read_seal  # noqa: E402
 
 CLOCKS = [f"{m // 60:02d}:{m % 60:02d}" for m in range(600, 720, 5)]
 SIDES = ("PCS", "CCS")
@@ -237,109 +239,168 @@ def supported(variant, st):
     return any(s["causal"] and s["geom_valid"] for (_c, _sd, p), s in st.items() if p == pred)
 
 
+MAX_EXAMPLES = 5
+
+
+class Mismatches:
+    """Bounded diagnostics: exact counts, at most MAX_EXAMPLES retained per category."""
+
+    def __init__(self):
+        self.counts, self.examples = Counter(), defaultdict(list)
+
+    def add(self, name, example):
+        self.counts[name] += 1
+        if len(self.examples[name]) < MAX_EXAMPLES:
+            self.examples[name].append(example)
+
+    def __bool__(self):
+        return bool(self.counts)
+
+
+def verify_day(real, day, st, group, dec_by, mism, checked, flags, gate_counts):
+    """Compare one date's persisted records and sealed decisions with the independent derivation."""
+    seen = set()
+    for r in group:
+        key = (r["clock"], r["side"], r["predictor"])
+        s = st.get(key)
+        checked["records_compared"] += 1
+        if s is None or key in seen:
+            mism.add("unexpected_or_duplicate_record", (day, *key))
+            continue
+        seen.add(key)
+        clock, side, pred = key
+
+        def eq(name, a, b):
+            if a != b:
+                mism.add(name, (day, clock, side, pred, str(a)[:60], str(b)[:60]))
+        eq("n", r["n"], s["n"])
+        eq("J", r["J"], s["J"])
+        eq("marginal", {int(h): v for h, v in r["marginalPassingCounts"].items()}, s["m"])
+        eq("causalAvailable", bool(r["causalAvailable"]), s["causal"])
+        eq("sessionValid", bool(r["sessionValid"]), s["session_valid"])
+        eq("estimated", r["normalizedEstimateStatus"] == "ESTIMATED", s["status"] == "ESTIMATED")
+        eq("quantileAvailability", r["quantileAvailability"], s["q_avail"] if s["status"] == "ESTIMATED" else "NOT_APPLICABLE")
+        eq("exactQ", {int(h): Fraction(t) for h, t in r["exactQ"].items()}, s["q"])
+        eq("selected_paths", [(i["date"], i["clock"]) for i in r["selectedPathIdentities"]],
+           [(d, f"{m // 60:02d}:{m % 60:02d}") for d, m in s["selected"]])
+        checked["witness_cells"] += len(s["q"])
+    for key in st:
+        if key not in seen:
+            mism.add("missing_record", (day, *key))
+    for clock in CLOCKS:
+        for pred in MODEL:
+            checked["pcs_ccs_pairs"] += 1
+            if st[(clock, "PCS", pred)]["selected"] != st[(clock, "CCS", pred)]["selected"]:
+                mism.add("pcs_ccs_selection", (day, clock, pred))
+    for v in VARIANTS:
+        d = dec_by.get((day, v[0]))
+        checked["decisions_compared"] += 1
+        if d is None:
+            mism.add("missing_decision", (day, v[0]))
+            continue
+        got = decide(v, day, st)
+        want = d[:6]
+        if got != want:
+            mism.add("decision", (day, v[0], got, want))
+        sup = supported(v, st)
+        flags[(day, v[0])] = sup
+        if bool(d[6]) != sup:
+            mism.add("support_flag", (day, v[0], sup, d[6]))
+    for (clock, side, pred), s in st.items():
+        if s["available"] and s["n"] is not None and s["J"] is not None:
+            for g in GATES:
+                gate_counts[f"{pred}|{g}|{side}|estimated"] += 1
+                gate_counts[f"{pred}|{g}|{side}|admissible"] += admissible(s, g)
+
+
 def main(real_base, manifest_path, out_dir, report_path, max_dates=None):
     manifest = json.loads(Path(manifest_path).read_bytes())
     real = Real(real_base, manifest, int(max_dates) if max_dates else None)
     out = Path(out_dir)
-    records = [json.loads(x) for x in (out / "normalized-records.jsonl").read_text(encoding="utf-8").splitlines() if x]
-    seal_bytes = (out / "decision-seal.json").read_bytes()
-    seal = json.loads(seal_bytes)
+    mism, checked, flags, gate_counts = Mismatches(), Counter(), {}, Counter()
     result = json.loads((out / "census-result.json").read_bytes())
-    rec_by = {(r["day"], r["clock"], r["side"], r["predictor"]): r for r in records}
-    dec_by = {(d["day"], d["variant_id"]): d for d in seal["records"]}
-    mism = defaultdict(list)
-    checked = Counter()
-    flags, states_by_day = {}, {}
+    # sealed decisions: only compact tuples are retained
+    header, records_iter, trailer = read_seal(out / "decision-seal.json")
+    dec_by, n_decisions = {}, 0
+    for d in records_iter:
+        dec_by[(d["day"], d["variant_id"])] = (d["action"], d["clock"], d["side"], d["reason"], d["conflict_waits"], d["entry_isd"], d["supported"])
+        n_decisions += 1
+    if header.get("calendar") != manifest["calendar"] or header.get("phase") != "DECISIONS_ONLY" or trailer.get("registration_hash") is None:
+        mism.add("seal_header", (str(header.get("calendar"))[:40],))
+    # normalized records: stream, grouped by contiguous date, one date at a time
+    n_records, verified_days, group, current = 0, set(), [], None
+
+    def flush():
+        nonlocal group, current
+        if current is not None:
+            if current in verified_days or current not in real.cal:
+                mism.add("unexpected_or_repeated_day_group", (current,))
+            else:
+                verified_days.add(current)
+                verify_day(real, current, derive_day(real, current), group, dec_by, mism, checked, flags, gate_counts)
+        group, current = [], None
+
+    for r in iter_jsonl(out / "normalized-records.jsonl"):
+        n_records += 1
+        if r["day"] != current:
+            flush()
+            current = r["day"]
+        group.append(r)
+    flush()
     for day in real.cal:
-        st = derive_day(real, day)
-        states_by_day[day] = st
-        for (clock, side, pred), s in st.items():
-            r = rec_by.get((day, clock, side, pred))
-            checked["records_compared"] += 1
-            if r is None:
-                mism["missing_record"].append((day, clock, side, pred))
-                continue
-            def eq(name, a, b):
-                if a != b:
-                    mism[name].append((day, clock, side, pred, str(a)[:60], str(b)[:60]))
-            eq("n", r["n"], s["n"])
-            eq("J", r["J"], s["J"])
-            eq("marginal", {int(h): v for h, v in r["marginalPassingCounts"].items()}, s["m"])
-            eq("causalAvailable", bool(r["causalAvailable"]), s["causal"])
-            eq("sessionValid", bool(r["sessionValid"]), s["session_valid"])
-            eq("estimated", r["normalizedEstimateStatus"] == "ESTIMATED", s["status"] == "ESTIMATED")
-            eq("quantileAvailability", r["quantileAvailability"], s["q_avail"] if s["status"] == "ESTIMATED" else "NOT_APPLICABLE")
-            eq("exactQ", {int(h): Fraction(t) for h, t in r["exactQ"].items()}, s["q"])
-            eq("selected_paths", [(i["date"], i["clock"]) for i in r["selectedPathIdentities"]],
-               [(d, f"{m // 60:02d}:{m % 60:02d}") for d, m in s["selected"]])
-            checked["witness_cells"] += len(s["q"])
-        # PCS/CCS selected-path consistency per clock and predictor
-        for clock in CLOCKS:
-            for pred in MODEL:
-                a, b = st[(clock, "PCS", pred)]["selected"], st[(clock, "CCS", pred)]["selected"]
-                checked["pcs_ccs_pairs"] += 1
-                if a != b:
-                    mism["pcs_ccs_selection"].append((day, clock, pred))
-        for v in VARIANTS:
-            d = dec_by.get((day, v[0]))
-            checked["decisions_compared"] += 1
-            if d is None:
-                mism["missing_decision"].append((day, v[0]))
-                continue
-            got = decide(v, day, st)
-            want = (d["action"], d["clock"], d["side"], d["reason"], d["conflict_waits"], d["entry_isd"])
-            if got != want:
-                mism["decision"].append((day, v[0], got, want))
-            sup = supported(v, st)
-            flags[(day, v[0])] = sup
-            if bool(d["supported"]) != sup:
-                mism["support_flag"].append((day, v[0], sup, d["supported"]))
-    # totals, seal and pairwise populations recomputed independently
+        if day not in verified_days:
+            mism.add("missing_day_records", (day,))
     dates = len(real.cal)
-    totals = {"normalized_records": len(records), "decisions": len(seal["records"]),
-              "expected_records": dates * 24 * 2 * 3, "expected_decisions": dates * 26}
+    totals = {"normalized_records": n_records, "decisions": n_decisions, "expected_records": dates * 24 * 2 * 3, "expected_decisions": dates * 26}
     pairwise = {}
     for c in PRIMARY_COMPARISONS:
-        a = {d for d in real.cal if flags[(d, c.a)]}
-        b = {d for d in real.cal if flags[(d, c.b)]}
+        a = {d for d in real.cal if flags.get((d, c.a))}
+        b = {d for d in real.cal if flags.get((d, c.b))}
         pairwise[c.id] = {"supported_a": len(a), "supported_b": len(b), "common_support": len(a & b)}
         sealed = result["pairwise_populations"][c.id]
         for k, v in pairwise[c.id].items():
             if sealed[k] != v:
-                mism["pairwise_population"].append((c.id, k, v, sealed[k]))
-    seal_sha = sha256(seal_bytes).hexdigest()
+                mism.add("pairwise_population", (c.id, k, v, sealed[k]))
+    seal_sha, _size = file_sha256(out / "decision-seal.json")
     if seal_sha != result["decision_seal_sha256"]:
-        mism["seal_hash"].append((seal_sha, result["decision_seal_sha256"]))
-    gate_counts = Counter()
-    for day, st in states_by_day.items():
-        for (clock, side, pred), s in st.items():
-            if s["available"] and s["n"] is not None and s["J"] is not None:
-                for g in GATES:
-                    gate_counts[f"{pred}|{g}|{side}|estimated"] += 1
-                    gate_counts[f"{pred}|{g}|{side}|admissible"] += admissible(s, g)
+        mism.add("seal_hash", (seal_sha, result["decision_seal_sha256"]))
     for key, cell in result["gate_admissibility"].items():
         if cell["estimated"] != gate_counts[key + "|estimated"] or cell["admissible"] != gate_counts[key + "|admissible"]:
-            mism["gate_counts"].append((key, cell, gate_counts[key + "|estimated"], gate_counts[key + "|admissible"]))
-    # access-audit analysis from the complete retained log
-    audit = [json.loads(x) for x in (out / "access-audit-log.jsonl").read_text(encoding="utf-8").splitlines() if x]
-    kinds = Counter(e["kind"] for e in audit)
-    bad_kind = sorted(set(kinds) - {"forecast", "support", "geometry", "values"})
+            mism.add("gate_counts", (key, str(cell), gate_counts[key + "|estimated"], gate_counts[key + "|admissible"]))
+    # complete access audit, streamed
     staging = json.loads((out / "staging-log.json").read_bytes())
+    stage_day = {e["relative_path"]: e["day"] for e in staging}
+    kinds, n_audit, value_log_late = Counter(), 0, 0
+    for e in iter_jsonl(out / "access-audit-log.jsonl"):
+        n_audit += 1
+        kinds[e["kind"]] += 1
+        if e["kind"] == "values" and stage_day.get(e["file"], "9999") >= e["worker_day"]:
+            value_log_late += 1
+    bad_kind = sorted(set(kinds) - {"forecast", "support", "geometry", "values"})
     late_staging = [e for e in staging if e["kind"] == "values" and e["day"] >= e["staged_for_decision_date"]]
-    value_log_late = [e for e in audit if e["kind"] == "values" and
-                      next(x for x in staging if x["relative_path"] == e["file"])["day"] >= e["worker_day"]]
-    report = {"schema": "IRACS-IR011-S3-C-INDEPENDENT-VERIFICATION-0.1", "dates_verified": dates, "scope": "FULL_CALENDAR" if not max_dates else f"FIRST_{max_dates}_DATES",
+    # completion marker
+    marker_ok = None
+    if (out / "census-complete.json").exists():
+        marker = json.loads((out / "census-complete.json").read_bytes())
+        marker_ok = all(file_sha256(out / n)[0] == m["sha256"] for n, m in marker["files"].items()) and \
+            all(file_sha256(out / n)[0] == m["sha256"] for n, m in marker["extra_files"].items())
+        if not marker_ok:
+            mism.add("completion_marker", ("hash differs",))
+    report = {"schema": "IRACS-IR011-S3-C-INDEPENDENT-VERIFICATION-0.2", "dates_verified": dates,
+              "scope": "FULL_CALENDAR" if not max_dates else f"FIRST_{max_dates}_DATES",
               "checked": dict(checked), "totals": totals, "totals_match_expected": totals["normalized_records"] == totals["expected_records"] and
               totals["decisions"] == totals["expected_decisions"], "pairwise_recomputed": pairwise,
               "verifier_value_reads": {"files": len({e for _d, e in real.value_days_read}), "all_strictly_earlier_than_decision": all(e < d for d, e in real.value_days_read)},
-              "census_audit_log": {"entries": len(audit), "by_kind": dict(kinds), "unauthorized_kinds": bad_kind,
-                                   "value_reads_not_strictly_earlier": len(value_log_late), "late_staged_value_files": len(late_staging)},
-              "mismatch_counts": {k: len(v) for k, v in mism.items()}, "mismatch_examples": {k: v[:5] for k, v in mism.items()},
+              "census_audit_log": {"entries": n_audit, "by_kind": dict(kinds), "unauthorized_kinds": bad_kind,
+                                   "value_reads_not_strictly_earlier": value_log_late, "late_staged_value_files": len(late_staging)},
+              "completion_marker_verified": marker_ok,
+              "mismatch_counts": dict(mism.counts), "mismatch_examples": {k: v for k, v in mism.examples.items()},
               "result": "PASS" if not mism and not bad_kind and not value_log_late and not late_staging and totals["normalized_records"] == totals["expected_records"] and
-              totals["decisions"] == totals["expected_decisions"] else "FAIL",
+              totals["decisions"] == totals["expected_decisions"] and marker_ok is not False else "FAIL",
               "independence": ["no broker, adapters, derive_record, clock_state, policy engine or census runner code is used",
                                "registered constant tables only: the reason map and the primary comparison ids",
-                               "exact rationals throughout; no float"]}
+                               "exact rationals throughout; no float", "streaming: records, decisions and the audit log are processed incrementally"],
+              "operational": {"peak_rss_mb": peak_rss_mb(), "retained": "one date of records, compact decision tuples, value rows of earlier dates, counters"}}
     Path(report_path).write_bytes(json.dumps(report, sort_keys=True, indent=1, default=str).encode() + b"\n")
     return {"result": report["result"], "mismatch_counts": report["mismatch_counts"], "checked": report["checked"]}
 

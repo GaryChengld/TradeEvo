@@ -47,6 +47,9 @@ def main(commit):
     supp_sha = sha(C / "owner-authorization-s3-c-supplement-2.md")
     if pre["identities"]["supplement_record_sha256"] != supp_sha:
         raise SystemExit("STOP: the preflight does not bind the supplemental authorization record")
+    supp3_sha = sha(C / "owner-authorization-s3-c-supplement-3.md")
+    if pre["identities"]["supplement_3_record_sha256"] != supp3_sha:
+        raise SystemExit("STOP: the preflight does not bind the streaming-repair authorization record")
     env = iso["environment"]
     bindings = {
         "protocol_core_hash": amend["protocol_core_hash"], "registration_hash": reg_hash,
@@ -79,7 +82,7 @@ def main(commit):
         "authorized_at_utc": APPROVAL_TIME, "signature": None,
         "acknowledgement": "Explicit owner written approval (IR011-S3-C instruction and supplement); conditional on every preflight check passing",
         "scope": "OUTCOME_FREE_CENSUS_ONLY", "authorization_record_sha256": auth_sha, "supplement_record_sha256": supp_sha,
-        "supplement_approval_time": None,
+        "supplement_3_record_sha256": supp3_sha, "supplement_approval_time": None, "supplement_3_approval_time": None,
         "note": "the record hash is an integrity check, not independent authentication of the owner; the approval time precedes the S3-B2 approval and is recorded as supplied"}
     receipt["conditions_verified"] = {"preflight_hash": receipt["preflight_hash"], "isolation": iso["all_expectations_met"], "implementation_commit": commit,
                                       "scoring": "not authorized and not reachable"}

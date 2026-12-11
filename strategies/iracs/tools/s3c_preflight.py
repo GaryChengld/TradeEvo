@@ -58,9 +58,19 @@ def main(commit: str, real_base: str | None = None) -> dict:
     reg_hash = (REPO / AMENDMENT_001_RELATIVE_DIR / "registration_record.sha256").read_text().strip()
     check("protocol core hash recomputes to the accepted value", amend["protocol_core_hash"] == ACCEPTED["protocol_core_hash"], amend["protocol_core_hash"])
     check("registration hash equals the accepted value", reg_hash == ACCEPTED["registration_hash"], reg_hash)
+    aborted_invs: dict = {}
     auth = sha(C / "owner-authorization-s3-c.md")
     supp = sha(C / "owner-authorization-s3-c-supplement-2.md")
     check("supplemental authorization record (selected-path compatibility repair) is present", len(supp) == 64, supp)
+    supp3 = sha(C / "owner-authorization-s3-c-supplement-3.md")
+    check("supplemental authorization record 3 (streaming aggregation repair and RUN-006) is present", len(supp3) == 64, supp3)
+    for run in ("IR011-S3-C-CENSUS-RUN-003-ABORTED_RESOURCE_EXHAUSTION", "IR011-S3-C-CENSUS-RUN-004-ABORTED_TOOL_DEFECT_SEAL_CHECK",
+                "IR011-S3-C-CENSUS-RUN-005-ABORTED_RESOURCE_EXHAUSTION"):
+        inv = Path("C:/Workspaces/sharedData/IRACS/runs") / run / "inventory.sha256"
+        inv = inv if inv.exists() else Path("/mnt/c/Workspaces/sharedData/IRACS/runs") / run / "inventory.sha256"
+        check(f"aborted {run.split('-ABORTED')[0].split('CENSUS-')[1]} partial output is preserved with an inventory (not census evidence)", inv.exists(),
+              sha(inv) if inv.exists() else None)
+        aborted_invs[run] = sha(inv) if inv.exists() else None
     aborted = Path("C:/Workspaces/sharedData/IRACS/runs/IR011-S3-C-ABORTED-ATTEMPT-2/inventory.sha256")
     aborted_alt = Path("/mnt/c/Workspaces/sharedData/IRACS/runs/IR011-S3-C-ABORTED-ATTEMPT-2/inventory.sha256")
     aborted = aborted if aborted.exists() else aborted_alt
@@ -136,6 +146,7 @@ def main(commit: str, real_base: str | None = None) -> dict:
     evidence = {"schema": "IRACS-IR011-S3-C-PREFLIGHT-0.1", "phase": "OUTCOME_FREE_PRODUCTION_PREFLIGHT", "implementation_commit": commit,
                 "identities": {"protocol_core_hash": amend["protocol_core_hash"], "registration_hash": reg_hash, "amendment_id": AMENDMENT_001_ID,
                                "owner_authorization_record_sha256": auth, "supplement_record_sha256": supp,
+                               "supplement_3_record_sha256": supp3, "aborted_run_inventories_sha256": aborted_invs,
                                "aborted_attempt_2_inventory_sha256": sha(aborted), "aborted_attempts_record_sha256": sha(C / "aborted-attempts.md"), "structural_manifest": final["manifest_sha256"],
                                "structural_receipt": structural_receipt["receipt_identity_sha256"], "census_manifest": m["manifest_sha256"],
                                "calendar_hash": cal_hash, "traceability_identity": trace, "isolation_evidence_sha256": sha(C / "isolation-probe-evidence.json"),

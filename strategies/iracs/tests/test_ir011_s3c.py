@@ -1,5 +1,6 @@
 """IR011-S3-C targeted synthetic tests: real-schema adapters and the per-date census pipeline. Invented data only."""
 import json
+import shutil
 import tempfile
 import unittest
 from copy import deepcopy
@@ -9,7 +10,8 @@ import s3b1_fixtures as fx
 from s3c_real_fixture import RealFixture
 from iracs import s3_adapters as ad
 from iracs import s3_receipts as rc
-from iracs import s3_census
+from iracs import s3_census, s3_stream
+from iracs.s3_broker import canonical
 from iracs.s3_coordinator import Stager, run_days
 from iracs.s3_worker import run_worker
 from iracs.s3_broker import AccessDenied, Broker, IntegrityError, manifest_identity
@@ -281,7 +283,8 @@ class Coordinator(unittest.TestCase):
             return run_worker(str(mpath), str(cls.base / "stage"), grants, str(outdir), day, fx.SETTING, None)
 
         cls.stager = Stager(cls.fix.root, cls.base / "stage", cls.fix.manifest)
-        cls.days, cls.log = run_days(cls.fix.manifest, cls.stager, cls.base / "out", launch)
+        cls.meta, cls.log = run_days(cls.fix.manifest, cls.stager, cls.base / "out", launch)
+        cls.days = [json.loads(Path(m["path"]).read_bytes()) for m in cls.meta]  # full bodies, for the in-memory reference only
 
     @classmethod
     def tearDownClass(cls):
@@ -333,7 +336,7 @@ class Coordinator(unittest.TestCase):
         with self.assertRaises(PermissionError):
             verify_decision_seal(agg["decision_bundle"], "0" * 64, REG)
         src = (Path(__file__).resolve().parents[1] / "tools" / "s3c_run_census.py").read_text(encoding="utf-8")
-        self.assertIn("tuple(verified) != calendar", src)
+        self.assertIn("verify_seal_file(", src)  # the run tool checks the streamed seal file; the bundle check above covers the in-memory contract
         self.assertNotIn("if problems", src)
 
     def test_summary_reports_a_to_e_without_outcomes(self):
@@ -471,3 +474,186 @@ class CensusAuthorization(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StreamingEquivalence(unittest.TestCase):
+    """The streaming aggregator must reproduce the accepted in-memory reference byte for byte (invented synthetic data only)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.base = Path(cls.tmp.name)
+        cls.fix = RealFixture(cls.base / "real")
+        mpath = cls.base / "manifest.json"
+        mpath.write_text(json.dumps(cls.fix.manifest))
+
+        def launch(day, grants, outdir):
+            return run_worker(str(mpath), str(cls.base / "stage"), grants, str(outdir), day, fx.SETTING, None)
+
+        cls.stager = Stager(cls.fix.root, cls.base / "stage", cls.fix.manifest)
+        cls.meta, cls.log = run_days(cls.fix.manifest, cls.stager, cls.base / "workers", launch)
+        cls.bodies = [json.loads(Path(m["path"]).read_bytes()) for m in cls.meta]
+        manifest = cls.fix.manifest
+        cls.calendar = tuple(manifest["calendar"])
+        cls.agg = s3_census.aggregate_days(cls.bodies, cls.calendar, manifest, CORE, REG, {}, {"artifact_tier": "SYNTHETIC"})
+        cls.ref = cls.base / "ref"
+        cls.ref.mkdir()
+        s3_census.write_outputs(cls.agg, cls.log, cls.ref)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def stream(self, name, meta=None, **kw):
+        out = self.base / name
+        out.mkdir()
+        return out, s3_stream.aggregate_stream(meta or self.meta, self.calendar, self.fix.manifest, CORE, REG, {}, {"artifact_tier": "SYNTHETIC"}, out, **kw)
+
+    def test_outputs_are_byte_identical_to_the_in_memory_reference(self):
+        out, got = self.stream("s1")
+        for name in ("normalized-records.jsonl", "access-audit-log.jsonl", "decision-seal.json", "census-result.json"):
+            self.assertEqual((out / name).read_bytes(), (self.ref / name).read_bytes(), name)
+        self.assertEqual(got["decision_seal_sha256"], self.agg["decision_bundle"]["payload_sha256"])
+        self.assertEqual(got["result"]["normalized_record_chain_sha256"], self.agg["result"]["normalized_record_chain_sha256"])
+        self.assertEqual(got["flags"], self.agg["flags"])
+        self.assertTrue((out / "census-complete.json").exists())
+        self.assertFalse(list(out.glob("*.tmp")))
+
+    def test_the_streamed_seal_verifies_as_a_file(self):
+        out, got = self.stream("s2")
+        s3_stream.verify_seal_file(out / "decision-seal.json", CORE, REG, self.calendar, got["decision_seal_sha256"])
+        with self.assertRaises(PermissionError):
+            s3_stream.verify_seal_file(out / "decision-seal.json", "0" * 64, REG, self.calendar, got["decision_seal_sha256"])
+
+    def test_interrupted_finalization_leaves_no_final_names_and_no_marker(self):
+        out = self.base / "s3"
+        out.mkdir()
+        with self.assertRaises(RuntimeError):
+            s3_stream.aggregate_stream(self.meta, self.calendar, self.fix.manifest, CORE, REG, {}, {"artifact_tier": "SYNTHETIC"}, out, fail_after=5)
+        names = {p.name for p in out.iterdir()}
+        self.assertFalse(names & {"census-complete.json", "census-result.json", "decision-seal.json", "normalized-records.jsonl", "access-audit-log.jsonl"})
+        self.assertTrue(names)  # only *.tmp remain
+
+    def test_final_names_are_exclusive(self):
+        out, _ = self.stream("s4")
+        with self.assertRaises(FileExistsError):
+            s3_stream.aggregate_stream(self.meta, self.calendar, self.fix.manifest, CORE, REG, {}, {"artifact_tier": "SYNTHETIC"}, out)
+
+    def test_missing_corrupted_swapped_or_misordered_daily_files_are_rejected(self):
+        def fresh(name):
+            out = self.base / name
+            out.mkdir()
+            return out
+        cal, man, kw = self.calendar, self.fix.manifest, {"artifact_tier": "SYNTHETIC"}
+        missing = [dict(m) for m in self.meta]
+        missing[3]["path"] = str(self.base / "does-not-exist.json")
+        with self.assertRaises(IntegrityError):
+            s3_stream.aggregate_stream(missing, cal, man, CORE, REG, {}, kw, fresh("m1"))
+        corrupted = self.base / "corrupt.json"
+        data = bytearray(Path(self.meta[4]["path"]).read_bytes())
+        data[40] ^= 1
+        corrupted.write_bytes(bytes(data))
+        bad = [dict(m) for m in self.meta]
+        bad[4]["path"] = str(corrupted)
+        with self.assertRaises(IntegrityError):
+            s3_stream.aggregate_stream(bad, cal, man, CORE, REG, {}, kw, fresh("m2"))
+        swapped = [dict(m) for m in self.meta]
+        swapped[1], swapped[2] = swapped[2], swapped[1]
+        with self.assertRaises(IntegrityError):
+            s3_stream.aggregate_stream(swapped, cal, man, CORE, REG, {}, kw, fresh("m3"))
+        forged = self.base / "forged.json"
+        body = dict(self.bodies[6])
+        body["excluded_forecast_rows"] = body["excluded_forecast_rows"] + 1  # identity no longer matches
+        forged.write_bytes(canonical(body))
+        fm = [dict(m) for m in self.meta]
+        fm[6] = {"day": fm[6]["day"], **s3_stream.file_meta(forged)}
+        with self.assertRaises(IntegrityError):
+            s3_stream.aggregate_stream(fm, cal, man, CORE, REG, {}, kw, fresh("m4"))
+
+    def test_streaming_verifier_and_summary_match_the_reference_outputs(self):
+        import importlib.util
+        tools = Path(__file__).resolve().parents[1] / "tools"
+        out, _ = self.stream("s6")
+        shutil.copy(self.ref / "staging-log.json", out / "staging-log.json")
+        spec = importlib.util.spec_from_file_location("s3c_verify_stream", tools / "s3c_independent_verify.py")
+        verify = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(verify)
+        mpath = self.base / "vm.json"
+        mpath.write_text(json.dumps(self.fix.manifest))
+        verdict = verify.main(str(self.fix.root), str(mpath), str(out), str(self.base / "vr.json"))
+        self.assertEqual(verdict["mismatch_counts"], {}, verdict)
+        self.assertEqual(verdict["result"], "PASS")
+        spec = importlib.util.spec_from_file_location("s3c_sum_stream", tools / "s3c_summarize.py")
+        summ = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(summ)
+        summ.main(str(out), str(self.base / "sum-stream.json"))
+        summ.main(str(self.ref), str(self.base / "sum-ref.json"))
+        self.assertEqual((self.base / "sum-stream.json").read_bytes(), (self.base / "sum-ref.json").read_bytes())
+        spec = importlib.util.spec_from_file_location("s3c_sum_reference", Path(__file__).resolve().parent / "s3c_summarize_reference.py")
+        old = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(old)
+        old.main(str(self.ref), str(self.base / "sum-old.json"))  # the accepted all-in-memory summarizer
+        self.assertEqual((self.base / "sum-stream.json").read_bytes(), (self.base / "sum-old.json").read_bytes())
+
+
+class StreamingStress(unittest.TestCase):
+    """Peak memory must not grow with the total retained daily volume (separate processes; invented data)."""
+
+    HARNESS = Path(__file__).resolve().parent / "s3c_stress.py"
+
+    def run_stage(self, *args):
+        import subprocess
+        import sys
+        proc = subprocess.run([sys.executable, "-B", "-X", "utf8", str(self.HARNESS), *map(str, args)], capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 0, proc.stderr[-1500:])
+        return json.loads(proc.stdout.strip().splitlines()[-1])
+
+    def test_aggregation_and_summary_memory_is_flat_while_volume_quadruples(self):
+        measured = {}
+        with tempfile.TemporaryDirectory() as tmp:
+            for n in (16, 64):
+                base = Path(tmp) / f"n{n}"
+                self.run_stage("gen", base, n, 256)
+                agg = self.run_stage("agg", base)
+                summ = self.run_stage("sum", base)
+                measured[n] = (agg, summ)
+        small, large = measured[16], measured[64]
+        self.assertEqual(large[0]["decisions"], 64 * 26)
+        self.assertEqual(large[0]["records"], 64 * 144)
+        self.assertGreater(large[0]["input_bytes"], 3.5 * small[0]["input_bytes"])
+        self.assertLess(large[0]["peak_rss_mb"], small[0]["peak_rss_mb"] * 1.2 + 6)
+        self.assertLess(large[1]["peak_rss_mb"], small[1]["peak_rss_mb"] * 1.2 + 6)
+
+    def test_bounded_readers_equal_whole_file_parsing_and_do_not_grow_with_file_size(self):
+        import sys
+        import tracemalloc
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+        from s3c_streamutil import iter_jsonl, read_seal
+        peaks = {}
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            for count in (4000, 16000):
+                rows = [{"day": f"2030-01-{i % 28 + 1:02d}", "variant_id": f"V{i % 26:02d}", "blob": "y" * 2000, "n": i} for i in range(count)]
+                body = {"calendar": ["2030-01-01"], "phase": "DECISIONS_ONLY", "protocol_core_hash": CORE, "records": rows, "registration_hash": REG, "schema": "S"}
+                seal = base / f"seal{count}.json"
+                seal.write_bytes(canonical(body))
+                lines = base / f"rows{count}.jsonl"
+                lines.write_bytes(b"".join(canonical(r) + b"\n" for r in rows))
+                tracemalloc.start()
+                header, it, trailer = read_seal(seal)
+                got = sum(1 for _ in it)
+                seal_peak = tracemalloc.get_traced_memory()[1]
+                tracemalloc.reset_peak()
+                n_lines = sum(1 for _ in iter_jsonl(lines))
+                line_peak = tracemalloc.get_traced_memory()[1]
+                tracemalloc.stop()
+                self.assertEqual((got, n_lines), (count, count))
+                self.assertEqual((header["phase"], trailer["registration_hash"], trailer["schema"]), ("DECISIONS_ONLY", REG, "S"))
+                if count == 4000:
+                    self.assertEqual(list(read_seal(seal)[1]), rows)
+                peaks[count] = (seal_peak, line_peak, seal.stat().st_size)
+                del rows, body
+        self.assertGreater(peaks[16000][2], 3.5 * peaks[4000][2])
+        self.assertLess(peaks[16000][0], peaks[4000][0] * 1.3 + 1_000_000)
+        self.assertLess(peaks[16000][1], peaks[4000][1] * 1.3 + 100_000)
+        self.assertLess(peaks[16000][0], peaks[16000][2] / 5)
