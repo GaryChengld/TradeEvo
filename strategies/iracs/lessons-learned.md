@@ -159,3 +159,7 @@ A mutation check (change one comparison, rerun) showed the date-boundary test di
 ## IR011 Amendment 001 and S3-B1 completion
 
 When a proposed mapping would change which dates count as supported, check it against the protocol's own worked example before implementing it; here the registry's April to June example ruled out counting history-starved dates as available. Keep four availability facts separate (current inputs, valid estimate, geometry, gate success) and cross-check each reason code against the record it describes. Preserve the superseded revision in place and register an amendment beside it, so earlier evidence keeps verifying.
+
+## IR011-S3-B2 structural inspection
+
+Kernel confinement should be checked on the filesystem where the artifacts really live before the design is fixed: Landlock file grants failed closed on the NTFS mount, which forced a staging step. Read a protocol's own handling clause before reporting a guard status as a conflict: the register said REF cells stay UNRESOLVED only until the preflight reads them, so the real finding is that the read succeeded and needs owner confirmation, not that the register was wrong.

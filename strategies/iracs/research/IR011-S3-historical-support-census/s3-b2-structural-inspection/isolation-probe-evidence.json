@@ -1,0 +1,151 @@
+{
+ "all_expectations_met": true,
+ "environment": {
+  "decoy_files_denied": 6,
+  "filesystem": "ext2/ext3",
+  "granted_read_files": 1927,
+  "kernel": "6.6.87.2-microsoft-standard-WSL2",
+  "landlock_abi": 3,
+  "machine": "x86_64",
+  "python": "3.10.12",
+  "seccomp_action": "ERRNO(EPERM) via libseccomp default-allow with explicit deny rules",
+  "seccomp_denied_syscalls": [
+   "socket",
+   "socketpair",
+   "io_uring_setup",
+   "ptrace",
+   "process_vm_readv",
+   "process_vm_writev",
+   "pidfd_getfd"
+  ]
+ },
+ "failed": [],
+ "implementation_commit": "0c32613cda73ca1ae885d1c7a3ba430cb07c6418",
+ "limitations": [
+  "decoy content stands in for real artifacts; enforcement is by path and inode, so the real files at the same paths are governed identically",
+  "Landlock does not mediate stat(2): file existence and size of denied paths remain observable",
+  "Landlock file rules did not authorize reads on the 9p/drvfs mount of NTFS in this environment, so real artifacts are staged by the trusted launcher onto ext4 before confinement",
+  "the trusted launcher itself runs unconfined while it copies and hash-verifies the manifest-listed files",
+  "the D02 guard reader runs inside the same confinement over the staged pair only",
+  "no Windows ACL was changed"
+ ],
+ "manifest_sha256_real": "0d4634f5b9123d203dcabfc47c6fa0ca2fa31ecaa6b4e16ff8587b4cf5349b6c",
+ "results": {
+  "broker_hash_verified_read_of_a_listed_file": {
+   "expected": "ALLOWED",
+   "outcome": "ALLOWED",
+   "pass": true
+  },
+  "broker_refuses_a_values_manifest_kind": {
+   "expected": "DENIED",
+   "outcome": "DENIED:AccessDenied",
+   "pass": true
+  },
+  "create_inet_socket": {
+   "expected": "DENIED",
+   "outcome": "DENIED:PermissionError",
+   "pass": true
+  },
+  "create_unix_socket": {
+   "expected": "DENIED",
+   "outcome": "DENIED:PermissionError",
+   "pass": true
+  },
+  "list_d02_directory": {
+   "expected": "DENIED",
+   "outcome": "DENIED:PermissionError",
+   "pass": true
+  },
+  "list_denied_evaluation_directory": {
+   "expected": "DENIED",
+   "outcome": "DENIED:PermissionError",
+   "pass": true
+  },
+  "read_denied_d02_directory_sibling": {
+   "expected": "DENIED",
+   "outcome": "DENIED:PermissionError",
+   "pass": true
+  },
+  "read_denied_delay5_ledger": {
+   "expected": "DENIED",
+   "outcome": "DENIED:PermissionError",
+   "pass": true
+  },
+  "read_denied_other_evaluation_file": {
+   "expected": "DENIED",
+   "outcome": "DENIED:PermissionError",
+   "pass": true
+  },
+  "read_denied_unauthorized_root_file": {
+   "expected": "DENIED",
+   "outcome": "DENIED:PermissionError",
+   "pass": true
+  },
+  "read_denied_value_manifest_file": {
+   "expected": "DENIED",
+   "outcome": "DENIED:PermissionError",
+   "pass": true
+  },
+  "read_denied_value_records_file": {
+   "expected": "DENIED",
+   "outcome": "DENIED:PermissionError",
+   "pass": true
+  },
+  "read_listed_control_file": {
+   "expected": "ALLOWED",
+   "outcome": "ALLOWED",
+   "pass": true
+  },
+  "read_listed_forecast_file": {
+   "expected": "ALLOWED",
+   "outcome": "ALLOWED",
+   "pass": true
+  },
+  "read_listed_geometry_file": {
+   "expected": "ALLOWED",
+   "outcome": "ALLOWED",
+   "pass": true
+  },
+  "read_listed_guard_file": {
+   "expected": "ALLOWED",
+   "outcome": "ALLOWED",
+   "pass": true
+  },
+  "read_listed_support_file": {
+   "expected": "ALLOWED",
+   "outcome": "ALLOWED",
+   "pass": true
+  },
+  "read_outside_every_root": {
+   "expected": "DENIED",
+   "outcome": "DENIED:PermissionError",
+   "pass": true
+  },
+  "stat_value_file_metadata": {
+   "expected": "ALLOWED",
+   "outcome": "ALLOWED",
+   "pass": true
+  },
+  "symlink_in_output_to_denied_file": {
+   "expected": "DENIED",
+   "outcome": "DENIED:PermissionError",
+   "pass": true
+  },
+  "write_inside_output_root": {
+   "expected": "ALLOWED",
+   "outcome": "ALLOWED",
+   "pass": true
+  },
+  "write_into_authorized_root": {
+   "expected": "DENIED",
+   "outcome": "DENIED:PermissionError",
+   "pass": true
+  },
+  "write_outside_output_root": {
+   "expected": "DENIED",
+   "outcome": "DENIED:PermissionError",
+   "pass": true
+  }
+ },
+ "schema": "IRACS-IR011-S3-B2-ISOLATION-PROBE-0.1"
+}

@@ -1,0 +1,246 @@
+{
+ "access_log_entries": 1480,
+ "access_log_kinds": [
+  "control",
+  "forecast",
+  "geometry",
+  "support"
+ ],
+ "guard": {
+  "identity": {
+   "manifest.json": {
+    "bytes": 365,
+    "path": "evaluation/559d1fe18e1324f586b71607ac1f161729f9b8fe1ff72ce6dc29ead75b400b79/manifest.json",
+    "sha256": "559d1fe18e1324f586b71607ac1f161729f9b8fe1ff72ce6dc29ead75b400b79"
+   },
+   "records.jsonl": {
+    "bytes": 609501,
+    "path": "evaluation/559d1fe18e1324f586b71607ac1f161729f9b8fe1ff72ce6dc29ead75b400b79/records.jsonl",
+    "sha256": "e726043b5a1bd637f8cc5246c5ab682208990f85261fec91b64eece4edbed9b0"
+   }
+  },
+  "models": {
+   "R0": {
+    "aggregate": "ADEQUATE",
+    "cells": {
+     "CCS_H120": "ADEQUATE",
+     "CCS_H15": "ADEQUATE",
+     "CCS_H30": "ADEQUATE",
+     "CCS_H60": "ADEQUATE",
+     "PCS_H120": "ADEQUATE",
+     "PCS_H15": "ADEQUATE",
+     "PCS_H30": "ADEQUATE",
+     "PCS_H60": "ADEQUATE"
+    },
+    "source_present": true
+   },
+   "REF": {
+    "aggregate": "ADEQUATE",
+    "cells": {
+     "CCS_H120": "ADEQUATE",
+     "CCS_H15": "ADEQUATE",
+     "CCS_H30": "ADEQUATE",
+     "CCS_H60": "ADEQUATE",
+     "PCS_H120": "ADEQUATE",
+     "PCS_H15": "ADEQUATE",
+     "PCS_H30": "ADEQUATE",
+     "PCS_H60": "ADEQUATE"
+    },
+    "source_present": true
+   },
+   "REF-ALL": {
+    "aggregate": "NOT_RECORDED",
+    "cells": {
+     "CCS_H120": "NOT_RECORDED",
+     "CCS_H15": "NOT_RECORDED",
+     "CCS_H30": "NOT_RECORDED",
+     "CCS_H60": "NOT_RECORDED",
+     "PCS_H120": "NOT_RECORDED",
+     "PCS_H15": "NOT_RECORDED",
+     "PCS_H30": "NOT_RECORDED",
+     "PCS_H60": "NOT_RECORDED"
+    },
+    "source_present": false
+   }
+  },
+  "required_cells": [
+   "PCS_H15",
+   "PCS_H30",
+   "PCS_H60",
+   "PCS_H120",
+   "CCS_H15",
+   "CCS_H30",
+   "CCS_H60",
+   "CCS_H120"
+  ],
+  "source_path": "conditions.PRIMARY_1.00.comparisons.C1.six_clock.calibration.<model>.90"
+ },
+ "inspection": {
+  "coverage": {
+   "calendar_first": "2026-04-01",
+   "calendar_last": "2026-11-24",
+   "clocks": {
+    "expected": 24,
+    "forecast": 24,
+    "geometry": 24,
+    "identical_across_kinds": true,
+    "minute_python_types": {
+     "int": 3552
+    },
+    "support": 24
+   },
+   "dates": 148,
+   "forecast_duplicate_keys": 0,
+   "forecast_rows": 106560,
+   "forecast_state_reason": {
+    "SUPPORTED/None": 48736,
+    "UNKNOWN/FEATURE_UNAVAILABLE": 7740,
+    "UNKNOWN/INSUFFICIENT_COMPARABLE_DATES": 8474,
+    "UNKNOWN/INSUFFICIENT_SUPPORTED_DATES": 41610
+   },
+   "geometry_isd_format": {
+    "decimal": 6560,
+    "null": 544
+   },
+   "geometry_rows": 7104,
+   "geometry_spot_format": {
+    "decimal": 7104
+   },
+   "geometry_state_reason": {
+    "UNKNOWN/NO_VIX": 544,
+    "VALID/OK": 6560
+   },
+   "joins": {
+    "forecast_input_digest_equals_support": 106560,
+    "forecast_with_geometry": 106560
+   },
+   "limits": {
+    "0.75": 35520,
+    "1.0": 35520,
+    "1.25": 35520
+   },
+   "models": {
+    "R0": 21312,
+    "R1": 21312,
+    "R2": 21312,
+    "REF": 21312,
+    "REF-ALL": 21312
+   },
+   "pools": {
+    "SHARED": 106560
+   },
+   "profiles": {
+    "B": 106560
+   },
+   "quantile_cells_by_model": {
+    "R0": {
+     "all_witness_fields_present": 44850,
+     "cell_state=SUPPORTED": 44850,
+     "cell_state=UNKNOWN": 61710,
+     "cells": 106560
+    },
+    "REF": {
+     "all_witness_fields_present": 56682,
+     "cell_state=SUPPORTED": 56682,
+     "cell_state=UNKNOWN": 49878,
+     "cells": 106560
+    },
+    "REF-ALL": {
+     "all_witness_fields_present": 52992,
+     "cell_state=SUPPORTED": 52992,
+     "cell_state=UNKNOWN": 53568,
+     "cells": 106560
+    }
+   },
+   "quantile_horizons_in_registered_binding": {
+    "H120": 63936,
+    "H15": 63936,
+    "H30": 63936,
+    "H60": 63936,
+    "UNTIL_1545": 63936
+   },
+   "reason_code_compatibility": {
+    "producer_reason_agrees_with_support_record": 21312,
+    "reason_and_selection_consistent": 21312
+   },
+   "reason_pairs_unmapped": {},
+   "registered_binding": {
+    "expected_keys": 21312,
+    "limit_text": "1.0",
+    "missing_keys": 0,
+    "models": [
+     "R0",
+     "REF",
+     "REF-ALL"
+    ],
+    "pool": "SHARED",
+    "present_keys": 21312,
+    "profile": "B"
+   },
+   "rows_per_day": {
+    "forecast=720": 148,
+    "geometry=48": 148,
+    "support=24": 148
+   },
+   "selected_element_types": {
+    "[[\"str\", \"int\", \"str\"]]": 48736,
+    "empty": 57824
+   },
+   "sides": {
+    "CCS": 53280,
+    "PCS": 53280
+   },
+   "support_contracts": {
+    "IRACS-DATA-0.2": 3552
+   },
+   "support_ready_key_sets": {
+    "R0,R1,R2,REF,REF-ALL": 3552
+   },
+   "support_ready_value_types": {
+    "bool": 3552
+   },
+   "support_rows": 3552,
+   "support_schemas": {
+    "IRACS-FEATURES-0.4": 3552
+   }
+  },
+  "findings": [],
+  "inventory_counts": {
+   "control": 1036,
+   "forecast": 296,
+   "geometry": 296,
+   "guard": 3,
+   "support": 296
+  },
+  "lineage": {
+   "checks": {
+    "IR009 OPEN parent is DECIDE: PASS": 148,
+    "IR009 RELEASE features identity: PASS": 148,
+    "IR009 RELEASE parent is OPEN: PASS": 148,
+    "IR010 OPEN names IR009 OPEN: PASS": 148,
+    "IR010 OPEN parent is DECIDE: PASS": 148,
+    "IR010 OPEN values identity: PASS": 148,
+    "IR010 RELEASE names IR009 RELEASE: PASS": 148,
+    "IR010 RELEASE parent is OPEN: PASS": 148,
+    "IR010 RELEASE values identity: PASS": 148
+   },
+   "dates_checked": 148,
+   "findings": []
+  }
+ },
+ "manifest_sha256": "0d4634f5b9123d203dcabfc47c6fa0ca2fa31ecaa6b4e16ff8587b4cf5349b6c",
+ "receipt_identity_sha256": "1d3a3e1d34dc1beca4939abb2eb2e6ef62e9f19027b040b96c65026a9410b93d",
+ "schema": "IRACS-IR011-S3-B2-STRUCTURAL-INSPECTION-RESULT-0.1",
+ "staged": {
+  "by_kind": {
+   "control": 1036,
+   "forecast": 296,
+   "geometry": 296,
+   "guard": 3,
+   "support": 296
+  },
+  "bytes": 520521747,
+  "files": 1927
+ },
+ "value_files_staged": 0
+}

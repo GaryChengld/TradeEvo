@@ -1,0 +1,183 @@
+{
+ "cell_key_sets": {
+  "R0": [
+   {
+    "cells": 319680,
+    "fields": [
+     "anchor",
+     "bp",
+     "joint",
+     "mae",
+     "path",
+     "rank",
+     "state"
+    ]
+   }
+  ],
+  "REF": [
+   {
+    "cells": 319680,
+    "fields": [
+     "anchor",
+     "bp",
+     "joint",
+     "mae",
+     "path",
+     "rank",
+     "state"
+    ]
+   }
+  ],
+  "REF-ALL": [
+   {
+    "cells": 319680,
+    "fields": [
+     "anchor",
+     "bp",
+     "joint",
+     "mae",
+     "path",
+     "rank",
+     "state"
+    ]
+   }
+  ]
+ },
+ "counts": {
+  "R0|limit=0.75": {
+   "anchor_format=decimal": 34350,
+   "anchor_format=null": 72210,
+   "bp_format=decimal": 34350,
+   "bp_format=null": 72210,
+   "cell_state=SUPPORTED": 34350,
+   "cell_state=UNKNOWN": 72210,
+   "cells": 106560,
+   "cells_all_witness_fields_non_null": 34350,
+   "mae_format=decimal": 34350,
+   "mae_format=null": 72210,
+   "row_state=SUPPORTED": 2378,
+   "row_state=UNKNOWN": 4726,
+   "rows": 7104
+  },
+  "R0|limit=1.0": {
+   "anchor_format=decimal": 44850,
+   "anchor_format=null": 61710,
+   "bp_format=decimal": 44850,
+   "bp_format=null": 61710,
+   "cell_state=SUPPORTED": 44850,
+   "cell_state=UNKNOWN": 61710,
+   "cells": 106560,
+   "cells_all_witness_fields_non_null": 44850,
+   "mae_format=decimal": 44850,
+   "mae_format=null": 61710,
+   "row_state=SUPPORTED": 3098,
+   "row_state=UNKNOWN": 4006,
+   "rows": 7104
+  },
+  "R0|limit=1.25": {
+   "anchor_format=decimal": 50004,
+   "anchor_format=null": 56556,
+   "bp_format=decimal": 50004,
+   "bp_format=null": 56556,
+   "cell_state=SUPPORTED": 50004,
+   "cell_state=UNKNOWN": 56556,
+   "cells": 106560,
+   "cells_all_witness_fields_non_null": 50004,
+   "mae_format=decimal": 50004,
+   "mae_format=null": 56556,
+   "row_state=SUPPORTED": 3450,
+   "row_state=UNKNOWN": 3654,
+   "rows": 7104
+  },
+  "REF-ALL|limit=0.75": {
+   "anchor_format=decimal": 52992,
+   "anchor_format=null": 53568,
+   "bp_format=decimal": 52992,
+   "bp_format=null": 53568,
+   "cell_state=SUPPORTED": 52992,
+   "cell_state=UNKNOWN": 53568,
+   "cells": 106560,
+   "cells_all_witness_fields_non_null": 52992,
+   "mae_format=decimal": 52992,
+   "mae_format=null": 53568,
+   "row_state=SUPPORTED": 4004,
+   "row_state=UNKNOWN": 3100,
+   "rows": 7104
+  },
+  "REF-ALL|limit=1.0": {
+   "anchor_format=decimal": 52992,
+   "anchor_format=null": 53568,
+   "bp_format=decimal": 52992,
+   "bp_format=null": 53568,
+   "cell_state=SUPPORTED": 52992,
+   "cell_state=UNKNOWN": 53568,
+   "cells": 106560,
+   "cells_all_witness_fields_non_null": 52992,
+   "mae_format=decimal": 52992,
+   "mae_format=null": 53568,
+   "row_state=SUPPORTED": 4004,
+   "row_state=UNKNOWN": 3100,
+   "rows": 7104
+  },
+  "REF-ALL|limit=1.25": {
+   "anchor_format=decimal": 52992,
+   "anchor_format=null": 53568,
+   "bp_format=decimal": 52992,
+   "bp_format=null": 53568,
+   "cell_state=SUPPORTED": 52992,
+   "cell_state=UNKNOWN": 53568,
+   "cells": 106560,
+   "cells_all_witness_fields_non_null": 52992,
+   "mae_format=decimal": 52992,
+   "mae_format=null": 53568,
+   "row_state=SUPPORTED": 4004,
+   "row_state=UNKNOWN": 3100,
+   "rows": 7104
+  },
+  "REF|limit=0.75": {
+   "anchor_format=decimal": 56682,
+   "anchor_format=null": 49878,
+   "bp_format=decimal": 56682,
+   "bp_format=null": 49878,
+   "cell_state=SUPPORTED": 56682,
+   "cell_state=UNKNOWN": 49878,
+   "cells": 106560,
+   "cells_all_witness_fields_non_null": 56682,
+   "mae_format=decimal": 56682,
+   "mae_format=null": 49878,
+   "row_state=SUPPORTED": 4004,
+   "row_state=UNKNOWN": 3100,
+   "rows": 7104
+  },
+  "REF|limit=1.0": {
+   "anchor_format=decimal": 56682,
+   "anchor_format=null": 49878,
+   "bp_format=decimal": 56682,
+   "bp_format=null": 49878,
+   "cell_state=SUPPORTED": 56682,
+   "cell_state=UNKNOWN": 49878,
+   "cells": 106560,
+   "cells_all_witness_fields_non_null": 56682,
+   "mae_format=decimal": 56682,
+   "mae_format=null": 49878,
+   "row_state=SUPPORTED": 4004,
+   "row_state=UNKNOWN": 3100,
+   "rows": 7104
+  },
+  "REF|limit=1.25": {
+   "anchor_format=decimal": 56682,
+   "anchor_format=null": 49878,
+   "bp_format=decimal": 56682,
+   "bp_format=null": 49878,
+   "cell_state=SUPPORTED": 56682,
+   "cell_state=UNKNOWN": 49878,
+   "cells": 106560,
+   "cells_all_witness_fields_non_null": 56682,
+   "mae_format=decimal": 56682,
+   "mae_format=null": 49878,
+   "row_state=SUPPORTED": 4004,
+   "row_state=UNKNOWN": 3100,
+   "rows": 7104
+  }
+ }
+}

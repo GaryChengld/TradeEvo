@@ -1,0 +1,1038 @@
+{
+ "forecast": {
+  "files": 148,
+  "identity_failures": [],
+  "label": "forecast",
+  "paths": [
+   {
+    "path": "comparable_dates:int",
+    "rows": 106560
+   },
+   {
+    "path": "day:str",
+    "rows": 106560
+   },
+   {
+    "path": "inputDigest:str",
+    "rows": 106560
+   },
+   {
+    "path": "limit:str",
+    "rows": 106560
+   },
+   {
+    "path": "minute:int",
+    "rows": 106560
+   },
+   {
+    "path": "model:str",
+    "rows": 106560
+   },
+   {
+    "path": "n:int",
+    "rows": 106560
+   },
+   {
+    "path": "pool:str",
+    "rows": 106560
+   },
+   {
+    "path": "profile:str",
+    "rows": 106560
+   },
+   {
+    "path": "quantiles.H120.50{}",
+    "rows": 106560
+   },
+   {
+    "path": "quantiles.H120.80{}",
+    "rows": 106560
+   },
+   {
+    "path": "quantiles.H120.90{}",
+    "rows": 106560
+   },
+   {
+    "path": "quantiles.H120.<key>.anchor:NoneType",
+    "rows": 173472
+   },
+   {
+    "path": "quantiles.H120.<key>.anchor:str",
+    "rows": 146208
+   },
+   {
+    "path": "quantiles.H120.<key>.bp:NoneType",
+    "rows": 173472
+   },
+   {
+    "path": "quantiles.H120.<key>.bp:str",
+    "rows": 146208
+   },
+   {
+    "path": "quantiles.H120.<key>.joint:NoneType",
+    "rows": 173472
+   },
+   {
+    "path": "quantiles.H120.<key>.joint:str",
+    "rows": 146208
+   },
+   {
+    "path": "quantiles.H120.<key>.mae:NoneType",
+    "rows": 173472
+   },
+   {
+    "path": "quantiles.H120.<key>.mae:str",
+    "rows": 146208
+   },
+   {
+    "path": "quantiles.H120.<key>.path:NoneType",
+    "rows": 173472
+   },
+   {
+    "path": "quantiles.H120.<key>.path[]",
+    "rows": 146208
+   },
+   {
+    "path": "quantiles.H120.<key>.path[]:int",
+    "rows": 146208
+   },
+   {
+    "path": "quantiles.H120.<key>.path[]:str",
+    "rows": 146208
+   },
+   {
+    "path": "quantiles.H120.<key>.rank:NoneType",
+    "rows": 173472
+   },
+   {
+    "path": "quantiles.H120.<key>.rank:int",
+    "rows": 146208
+   },
+   {
+    "path": "quantiles.H120.<key>.state:str",
+    "rows": 319680
+   },
+   {
+    "path": "quantiles.H120{}",
+    "rows": 106560
+   },
+   {
+    "path": "quantiles.H15.50{}",
+    "rows": 106560
+   },
+   {
+    "path": "quantiles.H15.80{}",
+    "rows": 106560
+   },
+   {
+    "path": "quantiles.H15.90{}",
+    "rows": 106560
+   },
+   {
+    "path": "quantiles.H15.<key>.anchor:NoneType",
+    "rows": 173472
+   },
+   {
+    "path": "quantiles.H15.<key>.anchor:str",
+    "rows": 146208
+   },
+   {
+    "path": "quantiles.H15.<key>.bp:NoneType",
+    "rows": 173472
+   },
+   {
+    "path": "quantiles.H15.<key>.bp:str",
+    "rows": 146208
+   },
+   {
+    "path": "quantiles.H15.<key>.joint:NoneType",
+    "rows": 173472
+   },
+   {
+    "path": "quantiles.H15.<key>.joint:str",
+    "rows": 146208
+   },
+   {
+    "path": "quantiles.H15.<key>.mae:NoneType",
+    "rows": 173472
+   },
+   {
+    "path": "quantiles.H15.<key>.mae:str",
+    "rows": 146208
+   },
+   {
+    "path": "quantiles.H15.<key>.path:NoneType",
+    "rows": 173472
+   },
+   {
+    "path": "quantiles.H15.<key>.path[]",
+    "rows": 146208
+   },
+   {
+    "path": "quantiles.H15.<key>.path[]:int",
+    "rows": 146208
+   },
+   {
+    "path": "quantiles.H15.<key>.path[]:str",
+    "rows": 146208
+   },
+   {
+    "path": "quantiles.H15.<key>.rank:NoneType",
+    "rows": 173472
+   },
+   {
+    "path": "quantiles.H15.<key>.rank:int",
+    "rows": 146208
+   },
+   {
+    "path": "quantiles.H15.<key>.state:str",
+    "rows": 319680
+   },
+   {
+    "path": "quantiles.H15{}",
+    "rows": 106560
+   },
+   {
+    "path": "quantiles.H30.50{}",
+    "rows": 106560
+   },
+   {
+    "path": "quantiles.H30.80{}",
+    "rows": 106560
+   },
+   {
+    "path": "quantiles.H30.90{}",
+    "rows": 106560
+   },
+   {
+    "path": "quantiles.H30.<key>.anchor:NoneType",
+    "rows": 173472
+   },
+   {
+    "path": "quantiles.H30.<key>.anchor:str",
+    "rows": 146208
+   },
+   {
+    "path": "quantiles.H30.<key>.bp:NoneType",
+    "rows": 173472
+   },
+   {
+    "path": "quantiles.H30.<key>.bp:str",
+    "rows": 146208
+   },
+   {
+    "path": "quantiles.H30.<key>.joint:NoneType",
+    "rows": 173472
+   },
+   {
+    "path": "quantiles.H30.<key>.joint:str",
+    "rows": 146208
+   },
+   {
+    "path": "quantiles.H30.<key>.mae:NoneType",
+    "rows": 173472
+   },
+   {
+    "path": "quantiles.H30.<key>.mae:str",
+    "rows": 146208
+   },
+   {
+    "path": "quantiles.H30.<key>.path:NoneType",
+    "rows": 173472
+   },
+   {
+    "path": "quantiles.H30.<key>.path[]",
+    "rows": 146208
+   },
+   {
+    "path": "quantiles.H30.<key>.path[]:int",
+    "rows": 146208
+   },
+   {
+    "path": "quantiles.H30.<key>.path[]:str",
+    "rows": 146208
+   },
+   {
+    "path": "quantiles.H30.<key>.rank:NoneType",
+    "rows": 173472
+   },
+   {
+    "path": "quantiles.H30.<key>.rank:int",
+    "rows": 146208
+   },
+   {
+    "path": "quantiles.H30.<key>.state:str",
+    "rows": 319680
+   },
+   {
+    "path": "quantiles.H30{}",
+    "rows": 106560
+   },
+   {
+    "path": "quantiles.H60.50{}",
+    "rows": 106560
+   },
+   {
+    "path": "quantiles.H60.80{}",
+    "rows": 106560
+   },
+   {
+    "path": "quantiles.H60.90{}",
+    "rows": 106560
+   },
+   {
+    "path": "quantiles.H60.<key>.anchor:NoneType",
+    "rows": 173472
+   },
+   {
+    "path": "quantiles.H60.<key>.anchor:str",
+    "rows": 146208
+   },
+   {
+    "path": "quantiles.H60.<key>.bp:NoneType",
+    "rows": 173472
+   },
+   {
+    "path": "quantiles.H60.<key>.bp:str",
+    "rows": 146208
+   },
+   {
+    "path": "quantiles.H60.<key>.joint:NoneType",
+    "rows": 173472
+   },
+   {
+    "path": "quantiles.H60.<key>.joint:str",
+    "rows": 146208
+   },
+   {
+    "path": "quantiles.H60.<key>.mae:NoneType",
+    "rows": 173472
+   },
+   {
+    "path": "quantiles.H60.<key>.mae:str",
+    "rows": 146208
+   },
+   {
+    "path": "quantiles.H60.<key>.path:NoneType",
+    "rows": 173472
+   },
+   {
+    "path": "quantiles.H60.<key>.path[]",
+    "rows": 146208
+   },
+   {
+    "path": "quantiles.H60.<key>.path[]:int",
+    "rows": 146208
+   },
+   {
+    "path": "quantiles.H60.<key>.path[]:str",
+    "rows": 146208
+   },
+   {
+    "path": "quantiles.H60.<key>.rank:NoneType",
+    "rows": 173472
+   },
+   {
+    "path": "quantiles.H60.<key>.rank:int",
+    "rows": 146208
+   },
+   {
+    "path": "quantiles.H60.<key>.state:str",
+    "rows": 319680
+   },
+   {
+    "path": "quantiles.H60{}",
+    "rows": 106560
+   },
+   {
+    "path": "quantiles.UNTIL_1545.50{}",
+    "rows": 106560
+   },
+   {
+    "path": "quantiles.UNTIL_1545.80{}",
+    "rows": 106560
+   },
+   {
+    "path": "quantiles.UNTIL_1545.90{}",
+    "rows": 106560
+   },
+   {
+    "path": "quantiles.UNTIL_1545.<key>.anchor:NoneType",
+    "rows": 218004
+   },
+   {
+    "path": "quantiles.UNTIL_1545.<key>.anchor:str",
+    "rows": 101676
+   },
+   {
+    "path": "quantiles.UNTIL_1545.<key>.bp:NoneType",
+    "rows": 218004
+   },
+   {
+    "path": "quantiles.UNTIL_1545.<key>.bp:str",
+    "rows": 101676
+   },
+   {
+    "path": "quantiles.UNTIL_1545.<key>.joint:NoneType",
+    "rows": 218004
+   },
+   {
+    "path": "quantiles.UNTIL_1545.<key>.joint:str",
+    "rows": 101676
+   },
+   {
+    "path": "quantiles.UNTIL_1545.<key>.mae:NoneType",
+    "rows": 218004
+   },
+   {
+    "path": "quantiles.UNTIL_1545.<key>.mae:str",
+    "rows": 101676
+   },
+   {
+    "path": "quantiles.UNTIL_1545.<key>.path:NoneType",
+    "rows": 218004
+   },
+   {
+    "path": "quantiles.UNTIL_1545.<key>.path[]",
+    "rows": 101676
+   },
+   {
+    "path": "quantiles.UNTIL_1545.<key>.path[]:int",
+    "rows": 101676
+   },
+   {
+    "path": "quantiles.UNTIL_1545.<key>.path[]:str",
+    "rows": 101676
+   },
+   {
+    "path": "quantiles.UNTIL_1545.<key>.rank:NoneType",
+    "rows": 173472
+   },
+   {
+    "path": "quantiles.UNTIL_1545.<key>.rank:int",
+    "rows": 146208
+   },
+   {
+    "path": "quantiles.UNTIL_1545.<key>.state:str",
+    "rows": 319680
+   },
+   {
+    "path": "quantiles.UNTIL_1545{}",
+    "rows": 106560
+   },
+   {
+    "path": "quantiles{}",
+    "rows": 106560
+   },
+   {
+    "path": "reason:NoneType",
+    "rows": 48736
+   },
+   {
+    "path": "reason:str",
+    "rows": 57824
+   },
+   {
+    "path": "schema:str",
+    "rows": 106560
+   },
+   {
+    "path": "selected[]",
+    "rows": 106560
+   },
+   {
+    "path": "selected[][]",
+    "rows": 48736
+   },
+   {
+    "path": "selected[][]:int",
+    "rows": 48736
+   },
+   {
+    "path": "selected[][]:str",
+    "rows": 48736
+   },
+   {
+    "path": "side:str",
+    "rows": 106560
+   },
+   {
+    "path": "state:str",
+    "rows": 106560
+   },
+   {
+    "path": "{}",
+    "rows": 106560
+   }
+  ],
+  "paths_total": 115,
+  "rows": 106560,
+  "vocabulary": {
+   "limit": {
+    "0.75": 35520,
+    "1.0": 35520,
+    "1.25": 35520
+   },
+   "model": {
+    "R0": 21312,
+    "R1": 21312,
+    "R2": 21312,
+    "REF": 21312,
+    "REF-ALL": 21312
+   },
+   "pool": {
+    "SHARED": 106560
+   },
+   "profile": {
+    "B": 106560
+   },
+   "reason": {
+    "FEATURE_UNAVAILABLE": 7740,
+    "INSUFFICIENT_COMPARABLE_DATES": 8474,
+    "INSUFFICIENT_SUPPORTED_DATES": 41610
+   },
+   "schema": {
+    "IRACS-PREDICTION-0.1": 106560
+   },
+   "side": {
+    "CCS": 53280,
+    "PCS": 53280
+   },
+   "state": {
+    "SUPPORTED": 735244,
+    "UNKNOWN": 969716
+   }
+  }
+ },
+ "geometry": {
+  "files": 148,
+  "identity_failures": [],
+  "label": "geometry",
+  "paths": [
+   {
+    "path": "ISD:NoneType",
+    "rows": 544
+   },
+   {
+    "path": "ISD:str",
+    "rows": 6560
+   },
+   {
+    "path": "boundaryNormalization:NoneType",
+    "rows": 544
+   },
+   {
+    "path": "boundaryNormalization:str",
+    "rows": 6560
+   },
+   {
+    "path": "day:str",
+    "rows": 7104
+   },
+   {
+    "path": "longPremium:NoneType",
+    "rows": 544
+   },
+   {
+    "path": "longPremium:str",
+    "rows": 6560
+   },
+   {
+    "path": "longStrike:NoneType",
+    "rows": 544
+   },
+   {
+    "path": "longStrike:str",
+    "rows": 6560
+   },
+   {
+    "path": "minute:int",
+    "rows": 7104
+   },
+   {
+    "path": "normalizedCredit:NoneType",
+    "rows": 544
+   },
+   {
+    "path": "normalizedCredit:str",
+    "rows": 6560
+   },
+   {
+    "path": "observationContract:str",
+    "rows": 7104
+   },
+   {
+    "path": "pricerIdentity:str",
+    "rows": 7104
+   },
+   {
+    "path": "pricingConfigIdentity:str",
+    "rows": 7104
+   },
+   {
+    "path": "rawNetCredit:NoneType",
+    "rows": 544
+   },
+   {
+    "path": "rawNetCredit:str",
+    "rows": 6560
+   },
+   {
+    "path": "reason:str",
+    "rows": 7104
+   },
+   {
+    "path": "schema:str",
+    "rows": 7104
+   },
+   {
+    "path": "sessionEligibility:str",
+    "rows": 7104
+   },
+   {
+    "path": "shortPremium:NoneType",
+    "rows": 544
+   },
+   {
+    "path": "shortPremium:str",
+    "rows": 6560
+   },
+   {
+    "path": "shortStrike:NoneType",
+    "rows": 544
+   },
+   {
+    "path": "shortStrike:str",
+    "rows": 6560
+   },
+   {
+    "path": "side:str",
+    "rows": 7104
+   },
+   {
+    "path": "spot:str",
+    "rows": 7104
+   },
+   {
+    "path": "state:str",
+    "rows": 7104
+   },
+   {
+    "path": "targetDeviation:NoneType",
+    "rows": 544
+   },
+   {
+    "path": "targetDeviation:str",
+    "rows": 6560
+   },
+   {
+    "path": "{}",
+    "rows": 7104
+   }
+  ],
+  "paths_total": 30,
+  "rows": 7104,
+  "vocabulary": {
+   "reason": {
+    "NO_VIX": 544,
+    "OK": 6560
+   },
+   "schema": {
+    "IRACS-CANDIDATE-GEOMETRY-0.1": 7104
+   },
+   "side": {
+    "CCS": 3552,
+    "PCS": 3552
+   },
+   "state": {
+    "UNKNOWN": 544,
+    "VALID": 6560
+   }
+  }
+ },
+ "support": {
+  "files": 148,
+  "identity_failures": [],
+  "label": "support",
+  "paths": [
+   {
+    "path": "actual_vix_time:NoneType",
+    "rows": 272
+   },
+   {
+    "path": "actual_vix_time:int",
+    "rows": 3280
+   },
+   {
+    "path": "anchor:str",
+    "rows": 3552
+   },
+   {
+    "path": "contract:str",
+    "rows": 3552
+   },
+   {
+    "path": "day:str",
+    "rows": 3552
+   },
+   {
+    "path": "eligible:bool",
+    "rows": 3552
+   },
+   {
+    "path": "feature_reasons.B1:str",
+    "rows": 225
+   },
+   {
+    "path": "feature_reasons.B2:str",
+    "rows": 225
+   },
+   {
+    "path": "feature_reasons.Displacement30m:str",
+    "rows": 225
+   },
+   {
+    "path": "feature_reasons.Range30m:str",
+    "rows": 77
+   },
+   {
+    "path": "feature_reasons.RangeEvolution:str",
+    "rows": 77
+   },
+   {
+    "path": "feature_reasons.Segment1:str",
+    "rows": 225
+   },
+   {
+    "path": "feature_reasons.Segment2:str",
+    "rows": 225
+   },
+   {
+    "path": "feature_reasons.Segment3:str",
+    "rows": 225
+   },
+   {
+    "path": "feature_reasons.VIXLevel:str",
+    "rows": 272
+   },
+   {
+    "path": "feature_reasons{}",
+    "rows": 3552
+   },
+   {
+    "path": "history_complete:bool",
+    "rows": 3552
+   },
+   {
+    "path": "inputDigest:str",
+    "rows": 3552
+   },
+   {
+    "path": "intermediate_missing.Displacement15m:int",
+    "rows": 3552
+   },
+   {
+    "path": "intermediate_missing.Displacement30m:int",
+    "rows": 3552
+   },
+   {
+    "path": "intermediate_missing.Segment1:int",
+    "rows": 3552
+   },
+   {
+    "path": "intermediate_missing.Segment2:int",
+    "rows": 3552
+   },
+   {
+    "path": "intermediate_missing.Segment3:int",
+    "rows": 3552
+   },
+   {
+    "path": "intermediate_missing{}",
+    "rows": 3552
+   },
+   {
+    "path": "minute:int",
+    "rows": 3552
+   },
+   {
+    "path": "missing_slots[]",
+    "rows": 3552
+   },
+   {
+    "path": "missing_slots[]:int",
+    "rows": 1848
+   },
+   {
+    "path": "opening_complete:bool",
+    "rows": 3552
+   },
+   {
+    "path": "raw.B1:NoneType",
+    "rows": 225
+   },
+   {
+    "path": "raw.B1:str",
+    "rows": 3327
+   },
+   {
+    "path": "raw.B2:NoneType",
+    "rows": 225
+   },
+   {
+    "path": "raw.B2:str",
+    "rows": 3327
+   },
+   {
+    "path": "raw.Displacement15m:str",
+    "rows": 3552
+   },
+   {
+    "path": "raw.Displacement30m:NoneType",
+    "rows": 225
+   },
+   {
+    "path": "raw.Displacement30m:str",
+    "rows": 3327
+   },
+   {
+    "path": "raw.HighExtension15m:str",
+    "rows": 3552
+   },
+   {
+    "path": "raw.LowExtension15m:str",
+    "rows": 3552
+   },
+   {
+    "path": "raw.MinutesSinceHigh:int",
+    "rows": 3552
+   },
+   {
+    "path": "raw.MinutesSinceLow:int",
+    "rows": 3552
+   },
+   {
+    "path": "raw.Range15m:str",
+    "rows": 3552
+   },
+   {
+    "path": "raw.Range30m:NoneType",
+    "rows": 77
+   },
+   {
+    "path": "raw.Range30m:str",
+    "rows": 3475
+   },
+   {
+    "path": "raw.RangeEvolution:NoneType",
+    "rows": 77
+   },
+   {
+    "path": "raw.RangeEvolution:str",
+    "rows": 3475
+   },
+   {
+    "path": "raw.Segment1:NoneType",
+    "rows": 225
+   },
+   {
+    "path": "raw.Segment1:str",
+    "rows": 3327
+   },
+   {
+    "path": "raw.Segment2:NoneType",
+    "rows": 225
+   },
+   {
+    "path": "raw.Segment2:str",
+    "rows": 3327
+   },
+   {
+    "path": "raw.Segment3:NoneType",
+    "rows": 225
+   },
+   {
+    "path": "raw.Segment3:str",
+    "rows": 3327
+   },
+   {
+    "path": "raw.SessionLocationObserved:str",
+    "rows": 3552
+   },
+   {
+    "path": "raw.TimeOfDay:int",
+    "rows": 3552
+   },
+   {
+    "path": "raw.VIXLevel:NoneType",
+    "rows": 272
+   },
+   {
+    "path": "raw.VIXLevel:str",
+    "rows": 3280
+   },
+   {
+    "path": "raw{}",
+    "rows": 3552
+   },
+   {
+    "path": "ready.R0:bool",
+    "rows": 3552
+   },
+   {
+    "path": "ready.R1:bool",
+    "rows": 3552
+   },
+   {
+    "path": "ready.R2:bool",
+    "rows": 3552
+   },
+   {
+    "path": "ready.REF-ALL:bool",
+    "rows": 3552
+   },
+   {
+    "path": "ready.REF:bool",
+    "rows": 3552
+   },
+   {
+    "path": "ready{}",
+    "rows": 3552
+   },
+   {
+    "path": "representation.B1:NoneType",
+    "rows": 225
+   },
+   {
+    "path": "representation.B1:str",
+    "rows": 3327
+   },
+   {
+    "path": "representation.B2:NoneType",
+    "rows": 225
+   },
+   {
+    "path": "representation.B2:str",
+    "rows": 3327
+   },
+   {
+    "path": "representation.Displacement15m:str",
+    "rows": 3552
+   },
+   {
+    "path": "representation.Displacement30m:NoneType",
+    "rows": 225
+   },
+   {
+    "path": "representation.Displacement30m:str",
+    "rows": 3327
+   },
+   {
+    "path": "representation.HighExtension15m:str",
+    "rows": 3552
+   },
+   {
+    "path": "representation.LowExtension15m:str",
+    "rows": 3552
+   },
+   {
+    "path": "representation.MinutesSinceHigh:str",
+    "rows": 3552
+   },
+   {
+    "path": "representation.MinutesSinceLow:str",
+    "rows": 3552
+   },
+   {
+    "path": "representation.Range15m:str",
+    "rows": 3552
+   },
+   {
+    "path": "representation.Range30m:NoneType",
+    "rows": 77
+   },
+   {
+    "path": "representation.Range30m:str",
+    "rows": 3475
+   },
+   {
+    "path": "representation.RangeEvolution:NoneType",
+    "rows": 77
+   },
+   {
+    "path": "representation.RangeEvolution:str",
+    "rows": 3475
+   },
+   {
+    "path": "representation.Segment1:NoneType",
+    "rows": 225
+   },
+   {
+    "path": "representation.Segment1:str",
+    "rows": 3327
+   },
+   {
+    "path": "representation.Segment2:NoneType",
+    "rows": 225
+   },
+   {
+    "path": "representation.Segment2:str",
+    "rows": 3327
+   },
+   {
+    "path": "representation.Segment3:NoneType",
+    "rows": 225
+   },
+   {
+    "path": "representation.Segment3:str",
+    "rows": 3327
+   },
+   {
+    "path": "representation.SessionLocationObserved:str",
+    "rows": 3552
+   },
+   {
+    "path": "representation.TimeOfDay:str",
+    "rows": 3552
+   },
+   {
+    "path": "representation.VIXLevel:NoneType",
+    "rows": 272
+   },
+   {
+    "path": "representation.VIXLevel:str",
+    "rows": 3280
+   },
+   {
+    "path": "representation{}",
+    "rows": 3552
+   },
+   {
+    "path": "required_vix_time:int",
+    "rows": 3552
+   },
+   {
+    "path": "schema:str",
+    "rows": 3552
+   },
+   {
+    "path": "source_present:bool",
+    "rows": 3552
+   },
+   {
+    "path": "{}",
+    "rows": 3552
+   }
+  ],
+  "paths_total": 92,
+  "rows": 3552,
+  "vocabulary": {
+   "contract": {
+    "IRACS-DATA-0.2": 3552
+   },
+   "schema": {
+    "IRACS-FEATURES-0.4": 3552
+   }
+  }
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "amendment_id": "IRACS-SEQDECISION-0.1-A001",
+ "artifact_manifest_sha256": "0d4634f5b9123d203dcabfc47c6fa0ca2fa31ecaa6b4e16ff8587b4cf5349b6c",
+ "authorization_record_sha256": "6f0d6ef2027fbb5ac38ba15b87ad76be9603739d0e456ce2806987a85571e325",
+ "calendar_hash": "c9663ba89908304fee6288cc2c06011cbfe41a529431667e3677b5cd6c2dda3f",
+ "protocol_core_hash": "aa0a236aeda22070db5df548eb9ad00e55330cfd27aa9e1387efdd381beda200",
+ "reason_map_identity": "ed4c6053676dcc2971c36bcc90626145085973ce88a95ca36b8f3adc1d85340e",
+ "registration_hash": "28e8ac9b7c819c2a23b3b8a97432b2283edb6dbad6aa2d944481c16e0baa9e0b",
+ "s3_integration_commit": "0c32613cda73ca1ae885d1c7a3ba430cb07c6418"
+}

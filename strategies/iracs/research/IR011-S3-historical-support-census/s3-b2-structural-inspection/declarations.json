@@ -1,0 +1,6 @@
+{"value_contract": null,
+ "value_contract_status": "DEFERRED_TO_THE_CENSUS_RECEIPT: the row-level contract can only be read from value rows, which S3-B2 may not open",
+ "exact_quantile_capability": {"R0": true, "REF": true, "RALL": true},
+ "exact_quantile_capability_evidence": {"basis": "SCHEMA_INSPECTION_NAMES_AND_COUNTS_ONLY",
+   "finding": "every quantile cell of R0, REF and REF-ALL carries the witness fields rank, path, joint, mae, anchor, bp and state; mae and anchor are decimal strings where present; null cells are permitted local absence",
+   "evidence_files": ["schema-probe-names-only.json", "quantile-capability-counts.json"]}}

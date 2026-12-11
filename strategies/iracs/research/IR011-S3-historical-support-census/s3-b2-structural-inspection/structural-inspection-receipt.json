@@ -1,0 +1,139 @@
+{
+ "access": {
+  "denied_artifacts": [
+   "evaluation",
+   "delay5",
+   "values"
+  ],
+  "field_level_grants": {
+   "control": [
+    "day",
+    "parent",
+    "payload",
+    "phase",
+    "schema of ledger phase records"
+   ],
+   "forecast": [
+    "day",
+    "minute",
+    "side",
+    "model",
+    "pool",
+    "profile",
+    "limit",
+    "state",
+    "reason",
+    "schema",
+    "inputDigest",
+    "n",
+    "comparable_dates",
+    "selected (shape and arity only)",
+    "quantile cells (witness presence flags and state only)"
+   ],
+   "geometry": [
+    "day",
+    "minute",
+    "side",
+    "schema",
+    "state",
+    "reason",
+    "sessionEligibility",
+    "observationContract",
+    "spot and ISD (format class only)"
+   ],
+   "guard": [
+    "registered D02 status strings for R0, REF and REF-ALL aggregate and eight side x horizon cells"
+   ],
+   "support": [
+    "day",
+    "minute",
+    "schema",
+    "contract",
+    "inputDigest",
+    "eligible",
+    "source_present",
+    "history_complete",
+    "opening_complete",
+    "ready (booleans)",
+    "anchor (presence only)"
+   ]
+  },
+  "forbidden_fields": [
+   "any value file or value row",
+   "quantile numeric values, paths and joints",
+   "feature raw values",
+   "rawNetCredit and any credit field",
+   "calibration inputs and every other evaluation artifact",
+   "DELAY5"
+  ],
+  "release_restrictions": {
+   "chronological_processing": true,
+   "earlier_dates_only": true,
+   "release_available_before_decision": true,
+   "sealed_selection_membership": true,
+   "strictly_before_decision_date": true,
+   "whole_value_ledger_load_forbidden": true
+  }
+ },
+ "authority": "STRUCTURAL_INSPECTION_ONLY",
+ "authorization": {
+  "acknowledgement": "Explicit owner written approval (S3-B2 authorization and continuation); effective only after conditions A to G of continuation section 3 were met",
+  "authority": "Project Owner",
+  "authorization_record_sha256": "6f0d6ef2027fbb5ac38ba15b87ad76be9603739d0e456ce2806987a85571e325",
+  "authorized": true,
+  "authorized_at_utc": "2026-12-11T19:43:00Z",
+  "continuation_record_sha256": "bbd70de44c77cd9a1fc94685771be1f124c465c43077d770e41f2a5b47cc3a5b",
+  "method": "EXPLICIT_OWNER_WRITTEN_APPROVAL",
+  "note": "the record hash is an integrity check, not independent authentication of the owner",
+  "owner_identity": "Gary Cheng",
+  "preparation_record_sha256": "cff3c738b72643b351fee861fbc31e36ad4e283772f983926a6d068f6a3ddcee",
+  "scope": "STRUCTURAL_INSPECTION_ONLY",
+  "signature": null
+ },
+ "bindings": {
+  "amendment_id": "IRACS-SEQDECISION-0.1-A001",
+  "artifact_manifest_sha256": "0d4634f5b9123d203dcabfc47c6fa0ca2fa31ecaa6b4e16ff8587b4cf5349b6c",
+  "artifact_tier": "HISTORICAL",
+  "authorization_record_sha256": "6f0d6ef2027fbb5ac38ba15b87ad76be9603739d0e456ce2806987a85571e325",
+  "calendar_hash": "c9663ba89908304fee6288cc2c06011cbfe41a529431667e3677b5cd6c2dda3f",
+  "execution_environment": {
+   "filesystem": "ext2/ext3",
+   "isolation_evidence_sha256": "b0c06a19ced58ae29337e2177b8b104dfe8b6bc64e7ac28f71aad018938e972c",
+   "kernel": "6.6.87.2-microsoft-standard-WSL2",
+   "landlock_abi": 3,
+   "name": "WSL2 Ubuntu-22.04, native ext4 staging, Landlock and seccomp",
+   "os_isolation_tested": true,
+   "python": "3.10.12"
+  },
+  "protocol_core_hash": "aa0a236aeda22070db5df548eb9ad00e55330cfd27aa9e1387efdd381beda200",
+  "reason_map_identity": "ed4c6053676dcc2971c36bcc90626145085973ce88a95ca36b8f3adc1d85340e",
+  "registration_commit": "1ca4c2cdee2a28ce0969737f856ca231cf1f784a",
+  "registration_hash": "28e8ac9b7c819c2a23b3b8a97432b2283edb6dbad6aa2d944481c16e0baa9e0b",
+  "s2_implementation_commit": "4ebc55d0fcbe89be306d6f04b58e2e9b845d57de",
+  "s3_integration_commit": "0c32613cda73ca1ae885d1c7a3ba430cb07c6418",
+  "traceability_identity": "33d4c7370a409bf26db66549769e1b0a2d13cf905a97a701310a170f3d979709"
+ },
+ "class": "STRUCTURAL_INSPECTION_RECEIPT",
+ "conditions_verified": {
+  "A_final_manifest_complete": "0d4634f5b9123d203dcabfc47c6fa0ca2fa31ecaa6b4e16ff8587b4cf5349b6c",
+  "B_source_identities_verified": "sealed inventories, S4 input manifest, C-S2 seal and D02 identity pinned and checked by the builders and the runner",
+  "C_real_manifest_isolation_passed": true,
+  "D_committed_implementation": "0c32613cda73ca1ae885d1c7a3ba430cb07c6418",
+  "E_protocol_identities_match": [
+   "aa0a236aeda22070db5df548eb9ad00e55330cfd27aa9e1387efdd381beda200",
+   "28e8ac9b7c819c2a23b3b8a97432b2283edb6dbad6aa2d944481c16e0baa9e0b"
+  ],
+  "F_field_boundaries_enforced": "projection tests and isolation probe",
+  "G_other_conditions": "signature null; census, scoring and value access not granted"
+ },
+ "grants": [
+  "STRUCTURAL_METADATA",
+  "STRUCTURAL_FIELDS",
+  "GUARD_STATUS"
+ ],
+ "purpose": "Structural inspection of authorized non-value artifacts only. Historical census and scientific scoring are not authorized.",
+ "receipt_id_prefix": "STRUCTURAL_INSPECTION_RECEIPT",
+ "receipt_identity_sha256": "1d3a3e1d34dc1beca4939abb2eb2e6ef62e9f19027b040b96c65026a9410b93d",
+ "schema": "IRACS-IR011-S3-STRUCTURAL-INSPECTION-RECEIPT-0.3",
+ "status": "AUTHORIZED"
+}

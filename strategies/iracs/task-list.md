@@ -524,3 +524,7 @@ Status S3_B1_READY_FOR_REVIEW. Broker, adapters, runner and receipt validation i
 ## 2026-12-11 IR011 Amendment 001 and S3-B1 bounded integration completion
 
 Status S3_B1_AMENDED_READY_FOR_REVIEW. Amendment 001 registered first (core hash aa0a236a..., [amendment record](research/IR011-S1-protocol-preparation/amendment-001/amendment-record.md)): exact rational quantiles, derived normalized records, exact arithmetic. Bounded corrections F01 to F05 implemented and verified on invented fixtures (75 targeted tests, 48 S2 regression tests, WSL isolation probe). Historical execution stays disabled; no real artifact opened. [Amendment 001 and S3-B1 completion](research/IR011-S3-historical-support-census/s3-b1-amended/README.md)
+
+## 2026-12-11 IR011-S3-B2 authorized structural inspection
+
+Status S3_B2_READY_FOR_REVIEW. Final manifest 0d4634f5..., formal structural receipt 1d3a3e1d..., 148 dates, 24 clocks, all joins and lineage checks clean, 23 of 23 real-manifest isolation expectations met. Census and scoring remain unauthorized. [S3-B2 structural inspection](research/IR011-S3-historical-support-census/s3-b2-structural-inspection/README.md)

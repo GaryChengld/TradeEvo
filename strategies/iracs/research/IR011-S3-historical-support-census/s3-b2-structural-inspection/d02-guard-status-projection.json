@@ -1,0 +1,69 @@
+{
+ "identity": {
+  "manifest.json": {
+   "bytes": 365,
+   "path": "evaluation/559d1fe18e1324f586b71607ac1f161729f9b8fe1ff72ce6dc29ead75b400b79/manifest.json",
+   "sha256": "559d1fe18e1324f586b71607ac1f161729f9b8fe1ff72ce6dc29ead75b400b79"
+  },
+  "records.jsonl": {
+   "bytes": 609501,
+   "path": "evaluation/559d1fe18e1324f586b71607ac1f161729f9b8fe1ff72ce6dc29ead75b400b79/records.jsonl",
+   "sha256": "e726043b5a1bd637f8cc5246c5ab682208990f85261fec91b64eece4edbed9b0"
+  }
+ },
+ "models": {
+  "R0": {
+   "aggregate": "ADEQUATE",
+   "cells": {
+    "CCS_H120": "ADEQUATE",
+    "CCS_H15": "ADEQUATE",
+    "CCS_H30": "ADEQUATE",
+    "CCS_H60": "ADEQUATE",
+    "PCS_H120": "ADEQUATE",
+    "PCS_H15": "ADEQUATE",
+    "PCS_H30": "ADEQUATE",
+    "PCS_H60": "ADEQUATE"
+   },
+   "source_present": true
+  },
+  "REF": {
+   "aggregate": "ADEQUATE",
+   "cells": {
+    "CCS_H120": "ADEQUATE",
+    "CCS_H15": "ADEQUATE",
+    "CCS_H30": "ADEQUATE",
+    "CCS_H60": "ADEQUATE",
+    "PCS_H120": "ADEQUATE",
+    "PCS_H15": "ADEQUATE",
+    "PCS_H30": "ADEQUATE",
+    "PCS_H60": "ADEQUATE"
+   },
+   "source_present": true
+  },
+  "REF-ALL": {
+   "aggregate": "NOT_RECORDED",
+   "cells": {
+    "CCS_H120": "NOT_RECORDED",
+    "CCS_H15": "NOT_RECORDED",
+    "CCS_H30": "NOT_RECORDED",
+    "CCS_H60": "NOT_RECORDED",
+    "PCS_H120": "NOT_RECORDED",
+    "PCS_H15": "NOT_RECORDED",
+    "PCS_H30": "NOT_RECORDED",
+    "PCS_H60": "NOT_RECORDED"
+   },
+   "source_present": false
+  }
+ },
+ "required_cells": [
+  "PCS_H15",
+  "PCS_H30",
+  "PCS_H60",
+  "PCS_H120",
+  "CCS_H15",
+  "CCS_H30",
+  "CCS_H60",
+  "CCS_H120"
+ ],
+ "source_path": "conditions.PRIMARY_1.00.comparisons.C1.six_clock.calibration.<model>.90"
+}

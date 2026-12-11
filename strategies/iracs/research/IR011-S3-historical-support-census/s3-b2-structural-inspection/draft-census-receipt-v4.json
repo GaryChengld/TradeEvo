@@ -1,0 +1,123 @@
+{
+ "access": {
+  "denied_artifacts": [
+   "evaluation",
+   "delay5"
+  ],
+  "field_level_grants": {
+   "forecast": [
+    "schema",
+    "day",
+    "minute",
+    "side",
+    "inputDigest",
+    "n",
+    "selected",
+    "model",
+    "pool",
+    "profile",
+    "limit",
+    "state",
+    "reason",
+    "comparable_dates",
+    "quantiles.<h>.<p>.{rank,state,path,joint,bp,mae,anchor}"
+   ],
+   "geometry": [
+    "day",
+    "minute",
+    "side",
+    "state",
+    "spot",
+    "ISD"
+   ],
+   "guard": [
+    "recorded status cells per model and side x horizon"
+   ],
+   "support": [
+    "day",
+    "minute",
+    "inputDigest",
+    "eligible",
+    "source_present",
+    "anchor (presence only)",
+    "ready (per model)"
+   ],
+   "values": [
+    "day",
+    "minute",
+    "side",
+    "joint",
+    "contract",
+    "source (identity check only)",
+    "anchor",
+    "horizons.15|30|60|120|UNTIL_1545.state (schema check)",
+    "horizons.15|30|60|120.mae"
+   ]
+  },
+  "forbidden_fields": [
+   "horizons.*.observedMae",
+   "horizons.*.bp",
+   "horizons.*.timeToMae",
+   "horizons.UNTIL_1545 in any gate or decision",
+   "rawNetCredit and credit fields",
+   "any value row of the decision date or later",
+   "calibration inputs"
+  ],
+  "release_restrictions": {
+   "chronological_processing": true,
+   "earlier_dates_only": true,
+   "release_available_before_decision": true,
+   "sealed_selection_membership": true,
+   "strictly_before_decision_date": true,
+   "whole_value_ledger_load_forbidden": true
+  }
+ },
+ "authority": "RELEASED_PATH_CENSUS_ONLY",
+ "authorization": {
+  "acknowledgement": null,
+  "authorized": false,
+  "authorized_at_utc": null,
+  "owner_identity": null,
+  "signature": null
+ },
+ "bindings": {
+  "amendment_id": "IRACS-SEQDECISION-0.1-A001",
+  "artifact_manifest_sha256": null,
+  "artifact_tier": "HISTORICAL",
+  "authorization_record_sha256": "6f0d6ef2027fbb5ac38ba15b87ad76be9603739d0e456ce2806987a85571e325",
+  "calendar_hash": "c9663ba89908304fee6288cc2c06011cbfe41a529431667e3677b5cd6c2dda3f",
+  "execution_environment": {
+   "name": "WSL2 Ubuntu-22.04, native ext4 staging, Landlock and seccomp",
+   "note": "the census manifest adds value files per date; its isolation test must be run and passed before this receipt can validate",
+   "os_isolation_tested": null
+  },
+  "protocol_core_hash": "aa0a236aeda22070db5df548eb9ad00e55330cfd27aa9e1387efdd381beda200",
+  "reason_map_identity": "ed4c6053676dcc2971c36bcc90626145085973ce88a95ca36b8f3adc1d85340e",
+  "registration_commit": "1ca4c2cdee2a28ce0969737f856ca231cf1f784a",
+  "registration_hash": "28e8ac9b7c819c2a23b3b8a97432b2283edb6dbad6aa2d944481c16e0baa9e0b",
+  "s2_implementation_commit": "4ebc55d0fcbe89be306d6f04b58e2e9b845d57de",
+  "s3_integration_commit": null,
+  "traceability_identity": "TO_BE_REGENERATED_FOR_THE_CENSUS_IMPLEMENTATION"
+ },
+ "class": "OUTCOME_FREE_CENSUS_RECEIPT",
+ "forbidden": [
+  "current-date or future-date values",
+  "evaluation envelopes",
+  "DELAY5",
+  "SAFE, UNSAFE, SEY, UEY, bootstrap, verdicts",
+  "any scoring"
+ ],
+ "grants": [
+  "FORECAST_SUPPORT",
+  "GEOMETRY",
+  "RELEASED_HISTORICAL_PATH_VALUES",
+  "GUARD_STATUS"
+ ],
+ "preflight_hash": null,
+ "purpose": "Released-path census authority only (not authorized). Requires census normalization adapters, a census manifest with value files and its isolation test, and a separate owner authorization.",
+ "receipt_id_prefix": "OUTCOME_FREE_CENSUS_RECEIPT",
+ "receipt_identity_sha256": "5607bee563bd1c6edd9255f7ae9aa5a6ea85e5b0d82c93e182ecc1a41fef74d2",
+ "schema": "IRACS-IR011-S3-CENSUS-RECEIPT-0.3",
+ "status": "DRAFT_UNAUTHORIZED",
+ "structural_receipt_identity": "1d3a3e1d34dc1beca4939abb2eb2e6ef62e9f19027b040b96c65026a9410b93d"
+}
