@@ -109,3 +109,7 @@ For a failed multi-stage census, authenticate the original inventory before appe
 ## C-S2 seal finalization
 
 Legacy-only publication roots must be included in recursive publication inventories alongside marker-backed artifacts. A corrected inventory should explicitly supersede the previous identity without replacing it. A final seal's own marker and payload must be excluded consistently from both the filesystem snapshot and publication-state comparison during post-publication verification; synthetic tests should exercise the actual verifier and confirm that extra files and corrupted payloads still fail closed. Keep the original finalizer commit embedded in the seal distinct from any later read-only verification commit. [C-S2 seal verification](research/PKC-C-S1-C-S2-readiness/seal-finalization.md)
+
+## IR011-S0 design
+
+A statistical protocol should describe the resampling method at the level of what is drawn, from which index set and how pairing across sides and policies is kept, not only by name, and the owner receipt should bind the method identifier, stream identities and a protocol-to-code traceability hash. A scope amendment must say clause by clause whether inference changes. For sequential policies the date, not the clock or the side, is the inference unit, and an estimand must penalize abstention so a policy cannot improve by trading less. Outcomes already seen for the registered calendar make that calendar exploratory for any policy informed by them, so a confirmatory sample must be decided before design freeze.

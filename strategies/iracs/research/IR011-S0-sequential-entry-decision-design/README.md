@@ -1,0 +1,31 @@
+# IR011-S0 - Sequential entry decision research design
+
+**Status: READY_FOR_REVIEW (design only). Nothing is frozen. Every threshold, parameter, statistical choice and policy variant is PROPOSED or an OPEN owner decision.**
+
+Starting commit: `e5599efa9a893177365ccc7b17c49c71ff5bb01b` (Package C closed with protocol deviation).
+Draft protocol identifier: `IRACS-SEQDECISION-0.1` (DRAFT, not registered).
+
+## What this is
+
+A research plan for turning IRACS candidate-relative risk predictions (ADR and NSLR, from R0 PRIMARY B/1.00 with REF and REF-ALL as comparators) into causal, chronological, one-trade-per-session entry decisions for PCS and CCS candidates. It replaces the static, per-clock evaluation used in IR010 and Package C with a date-level sequential decision problem.
+
+## What this is not
+
+- No historical outcome access, scoring, bootstrap recomputation, matching rerun, repricing, implementation or backtest.
+- No threshold, admission gate, direction rule, minimum credit or parameter is chosen. The Package C evidence is not turned into a trading rule.
+- The Package C combined inference is not treated as protocol-conformant confirmation (see [limitations](evidence-register.md#a-inherited-limitations)).
+
+## Reading order
+
+1. [specification](specification.md) - research questions, design principles, estimands, state model, candidate policy families, stages.
+2. [validation design](validation-design.md) - statistical protocol proposal, bootstrap stream identities, multiplicity, missing-data handling, acceptance/rejection structure, deviation prevention.
+3. [evidence register](evidence-register.md) - inherited evidence, limitations, evidence requirements per stage, evidence tiers.
+4. [owner decisions](owner-decisions.md) - decisions D-S1 to D-S16 required before any later stage can be authorized.
+
+## Inputs reviewed (documents only)
+
+IRACS architecture, IR003-IR010 and IR010-D01/D02 records, Package C design (C-S0) with amendments 001-003, the C-S4 PRIMARY sealed research report, the scientific conformance review and the owner closure at HEAD `41b0d592704aafce531678d54195f466c4cab900`. Aggregate sealed figures quoted here are copied from those reports; none was recomputed.
+
+## Gate
+
+IR011-S1 and every later stage is NOT AUTHORIZED. The owner decisions in [owner-decisions.md](owner-decisions.md) are prerequisites.
