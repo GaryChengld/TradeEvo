@@ -38,7 +38,7 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | PKC-C-S1 | Package C Synthetic Implementation | 3 | P0 | ACCEPTED / CLOSED | Owner accepted after the Bonferroni correction and geometry protocol parity follow-up |
 | PKC-C-S2 | Package C Geometry Census | 3 | P0 | ACCEPTED / CLOSED | Single authorized run completed; seal-only finalization and independent verification passed. Both 7,104-row contracts preserved; original inventory retained. [Finalization](research/PKC-C-S1-C-S2-readiness/seal-finalization.md) |
 | PKC-C-S3 | Combined-estimand resampling dependence | 3 | P1 | PARTIAL — SYNTHETIC INTEGRATION VERIFIED | Cross-side shared date-block bootstrap, path provenance, G0-G5 reconciliation and synthetic result/seal implemented. Full evaluator assembly and C-S4 preparation remain outstanding. [Report](research/PKC-C-S3-evaluator-integration/report.md) |
-| IR011 | Sequential Entry Decision Design | 4 | P0 | S0 CLOSED; S1 READY_FOR_PROTOCOL_REVIEW | S1 protocol preparation only |
+| IR011 | Sequential Entry Decision Design | 4 | P0 | S0 CLOSED; S1 REGISTERED; S2 READY_FOR_REVIEW | Owner-approved S2 synthetic implementation and verification complete; S3 not started |
 | IR012 | Complete Strategy Specification | 4 | P0 | PLANNED | Not authorized |
 | IR013 | Strategy Implementation | 5 | Not set | PLANNED | **Not authorized**; needs explicit approval |
 | IR014 | First Exploratory Backtest | 5 | Not set | PLANNED | **Not authorized**; needs explicit approval |
@@ -486,4 +486,4 @@ P0. Dependencies IR007 and IR008 CLOSED. [Specification](research/IR008-A-suppor
 | Task | Status | Scope |
 |---|---|---|
 | IR011-S1 protocol registration | ACCEPTED / REGISTERED at protocol-core hash `0f48fa7a496667fcf26f04c3e6a4328f3d8bb9d137ffea77e10f104f20818967` | Owner approved F-01 through F-17. Seven core documents, exact framing, registration record, and identity hierarchy frozen before S2. |
-| IR011-S2 engine | AUTHORIZED | Synthetic-only implementation and complete registered verification. No real artifacts, historical outcomes, S3 census, S4 evaluation, or IR012. Stop at READY_FOR_REVIEW. |
+| IR011-S2 engine | READY_FOR_REVIEW | One reusable configuration-driven engine; registered synthetic checks passed, independent resampler parity passed, traceability complete and synthetic end-to-end result separately verified. No real artifacts, historical outcomes, S3 census, S4 evaluation, or IR012. [S2 report](research/IR011-S2-sequential-decision-engine/README.md) |
