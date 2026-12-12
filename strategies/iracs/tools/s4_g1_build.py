@@ -4,7 +4,7 @@ Nothing outcome-side is opened. The manifest is taken from the sealed census man
 hashes of the IR010 value ledger), the entered keys come from the sealed RUN-006 decision seal, and the owner approval text is hashed
 as written. The owner supplied no signature and no approval time: both stay null.
 
-Usage: python s4_g1_build.py IMPLEMENTATION_COMMIT OUTDIR [ISOLATION_EVIDENCE]
+Usage: python s4_g1_build.py IMPLEMENTATION_COMMIT OUTDIR [ISOLATION_EVIDENCE [REVISION [SUPERSEDED_RECEIPT_IDENTITY]]]
 """
 from __future__ import annotations
 
@@ -60,7 +60,8 @@ def entered_keys(seal_path=SEAL_PATH) -> list:
     return sorted({(r["day"], r["clock"], r["side"]) for r in records if r["action"] == "ENTER"})
 
 
-def make_receipt(manifest: dict, keys: list, commit: str, env: dict, auth_hash: str, amend: dict, reg_hash: str, calendar: list) -> tuple[dict, dict]:
+def make_receipt(manifest: dict, keys: list, commit: str, env: dict, auth_hash: str, amend: dict, reg_hash: str, calendar: list,
+                 revision: int = 1, supersedes: str | None = None) -> tuple[dict, dict]:
     bindings = {"protocol_core_hash": amend["protocol_core_hash"], "registration_hash": reg_hash, "registration_commit": REG_COMMIT,
                 "amendment_id": AMENDMENT_001_ID, "baseline_commit": BASELINE, "implementation_commit": commit,
                 "artifact_manifest_sha256": manifest["manifest_sha256"], "authorization_record_sha256": auth_hash,
@@ -87,6 +88,7 @@ def make_receipt(manifest: dict, keys: list, commit: str, env: dict, auth_hash: 
             "denied_artifacts": ["evaluation", "delay5", "value_manifest_files", "scoring"],
             "release_restrictions": {"values_emitted_in_any_output": False, "evaluator_or_classifier_may_load": False,
                                      "report_whitelist_enforced_by": "iracs.s4_outcome_structure.assert_structural_only"}},
+        "revision": revision, "supersedes_receipt_identity_sha256": supersedes,
         "purpose": "Resolve SD-SCO-2 by real-artifact structure only. No outcome value is computed, compared, classified or reported."}
     receipt["receipt_identity_sha256"] = receipt_identity(receipt)
     expected = {k: bindings[k] for k in ("protocol_core_hash", "registration_hash", "authorization_record_sha256", "artifact_manifest_sha256",
@@ -94,7 +96,7 @@ def make_receipt(manifest: dict, keys: list, commit: str, env: dict, auth_hash: 
     return receipt, expected
 
 
-def main(commit: str, outdir: str, isolation_evidence: str | None = None) -> None:
+def main(commit: str, outdir: str, isolation_evidence: str | None = None, revision: str = "1", supersedes: str | None = None) -> None:
     head = subprocess.run(["git", "-C", str(REPO), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
     if commit != head:
         raise SystemExit(f"STOP: implementation commit {commit} is not HEAD {head}")
@@ -114,7 +116,7 @@ def main(commit: str, outdir: str, isolation_evidence: str | None = None) -> Non
                    landlock_abi=ev["environment"]["landlock_abi"], filesystem=ev["environment"]["filesystem"])
     else:
         env["os_isolation_tested"] = False
-    receipt, expected = make_receipt(manifest, keys, commit, env, auth_hash, amend, reg_hash, census["calendar"])
+    receipt, expected = make_receipt(manifest, keys, commit, env, auth_hash, amend, reg_hash, census["calendar"], int(revision), supersedes)
     if env["os_isolation_tested"]:
         validate_g1_receipt(receipt, expected)
     out = Path(outdir)
@@ -127,4 +129,4 @@ def main(commit: str, outdir: str, isolation_evidence: str | None = None) -> Non
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:6])

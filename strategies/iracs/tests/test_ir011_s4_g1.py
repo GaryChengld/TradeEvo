@@ -53,7 +53,7 @@ class OutcomeStructure(unittest.TestCase):
 
     def test_value_present_in_the_wrong_state_is_a_presence_finding(self):
         def bad(rows):
-            rows[0]["horizons"]["60"]["mae"] = "2.0"  # PARTIAL must carry no mae
+            rows[0]["horizons"]["H60"]["mae"] = "2.0"  # PARTIAL must carry no mae
         raw = {**files(), DAYS[0]: mutate(files()[DAYS[0]], bad)}
         report = inspect_outcome_structure(raw, DAYS, ENTERED, CONTRACT)
         self.assertFalse(report["outcome_field_presence_and_syntax"]["mae_present_iff_complete"])
@@ -62,8 +62,8 @@ class OutcomeStructure(unittest.TestCase):
 
     def test_binary_float_and_non_decimal_text_are_flagged_without_echoing_them(self):
         def bad(rows):
-            rows[0]["horizons"]["15"]["observedMae"] = 1.25
-            rows[1]["horizons"]["15"]["mae"] = "1,5e3"
+            rows[0]["horizons"]["H15"]["observedMae"] = 1.25
+            rows[1]["horizons"]["H15"]["mae"] = "1,5e3"
         report = inspect_outcome_structure({**files(), DAYS[0]: mutate(files()[DAYS[0]], bad)}, DAYS, ENTERED, CONTRACT)
         self.assertFalse(report["outcome_field_presence_and_syntax"]["no_binary_float_in_any_outcome_field"])
         self.assertFalse(report["outcome_field_presence_and_syntax"]["outcome_text_is_exact_decimal_syntax"])
@@ -86,6 +86,17 @@ class OutcomeStructure(unittest.TestCase):
         for flag in ("contract_equals_support_contract", "all_rows_have_the_expected_field_set", "joint_is_sha256_and_equal_across_the_two_sides"):
             self.assertFalse(report["checks"][flag], flag)
 
+    def test_producer_contract_names_are_checked(self):
+        def renamed(rows):
+            for r in rows:
+                r["horizons"]["15"] = r["horizons"].pop("H15")
+                r["schema"] = "OTHER"
+                for cell in r["horizons"].values():
+                    cell["status"] = cell.pop("state")
+        report = inspect_outcome_structure({**files(), DAYS[0]: mutate(files()[DAYS[0]], renamed)}, DAYS, ENTERED, CONTRACT)
+        for flag in ("horizon_keys_are_the_producer_set", "row_schema_is_the_producer_schema", "cells_use_state_not_status"):
+            self.assertFalse(report["checks"][flag], flag)
+
     def test_uncovered_calendar_date_is_a_finding(self):
         report = inspect_outcome_structure({DAYS[0]: files()[DAYS[0]]}, DAYS, ENTERED, CONTRACT)
         self.assertTrue(any("no value records file" in f for f in report["findings"]))
@@ -99,6 +110,52 @@ class OutcomeStructure(unittest.TestCase):
     def test_per_day_inspection_never_returns_a_value_field(self):
         day = inspect_day(DAYS[0], files()[DAYS[0]], ENTERED, CONTRACT)
         self.assertNotIn("observedMae", json.dumps({k: v for k, v in day.items() if k not in ("cell_field_names", "outcome_field_type_classes", "outcome_field_presence_and_syntax")}))
+
+
+class OutcomeAdapter(unittest.TestCase):
+    """SD-SCO-2: synthetic rows only. classify_outcome is run on invented values to prove the rename, never on real data."""
+
+    def rows(self, day, mutate_fn=None):
+        rows = [json.loads(line) for line in synthetic_rows(day, CONTRACT).decode().splitlines()]
+        if mutate_fn:
+            mutate_fn(rows)
+        return rows
+
+    def test_adapter_makes_producer_cells_reach_the_classifier_label_contract(self):
+        from decimal import Decimal
+        from iracs.s4_outcome_adapter import outcomes_from_rows
+        from iracs.seqdecision_evaluation import classify_outcome
+        rows = self.rows(DAYS[0], lambda rs: [c.update(mae="0.10", observedMae="0.10") for r in rs for c in r["horizons"].values() if c["state"] == "COMPLETE"])
+        for r in rows:  # make every gate horizon COMPLETE so a SAFE path exists
+            for h in ("H15", "H30", "H60", "H120"):
+                r["horizons"][h].update(state="COMPLETE", observedMae="0.10", mae="0.10", bp="0.01", timeToMae=5)
+        raw_cells = {row["horizons"] and (DAYS[0], f"{row['minute'] // 60:02d}:{row['minute'] % 60:02d}", row["side"]): row["horizons"] for row in rows}
+        key = (DAYS[0], "10:00", "PCS")
+        self.assertEqual(classify_outcome(Decimal("100"), raw_cells[key]), "UNKNOWN")  # without the adapter `state` is not seen
+        outcomes = outcomes_from_rows(rows, DAYS[0])
+        self.assertEqual(classify_outcome(Decimal("100"), outcomes[key]), "SAFE")
+        self.assertEqual(classify_outcome(Decimal("0.10"), outcomes[key]), "UNSAFE")  # 0.10 > 0.40 * 0.10
+
+    def test_adapter_passes_only_gate_horizons_and_fails_closed(self):
+        from iracs.s4_outcome_adapter import OutcomeContractError, cell_for_classifier, outcomes_from_rows
+        out = outcomes_from_rows(self.rows(DAYS[0]), DAYS[0])
+        self.assertEqual(len(out), 48)
+        self.assertEqual(set(next(iter(out.values()))), {"H15", "H30", "H60", "H120"})
+        bad_cases = ({"state": "MISSING", "observedMae": None, "mae": None}, {"status": "COMPLETE", "state": "COMPLETE"},
+                     {"state": "COMPLETE", "observedMae": 1.5, "mae": "1.5"}, {"nostate": 1})
+        for cell in bad_cases:
+            with self.assertRaises(OutcomeContractError):
+                cell_for_classifier(cell)
+        with self.assertRaises(OutcomeContractError):
+            outcomes_from_rows(self.rows(DAYS[0]) + self.rows(DAYS[0])[:1], DAYS[0])
+        with self.assertRaises(OutcomeContractError):
+            outcomes_from_rows(self.rows(DAYS[0]), DAYS[1])
+
+    def test_adapter_is_not_imported_by_the_structural_path(self):
+        import ast
+        tree = ast.parse((ROOT / "strategies/iracs/src/python/iracs/s4_outcome_structure.py").read_text(encoding="utf-8"))
+        imported = {n.module or "" for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)} | {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
+        self.assertEqual({m.split(".")[0] for m in imported} - {"__future__", "json", "re", "collections", "typing"}, set())
 
 
 class G1Receipt(unittest.TestCase):

@@ -17,12 +17,12 @@ from collections.abc import Iterable, Mapping
 from typing import Any
 
 SCHEMA = "IRACS-IR011-S4-G1-OUTCOME-STRUCTURAL-INSPECTION-0.1"
-VALUES_SCHEMA = "IRACS-VALUES-0.2"  # name only; the observed schema string is reported and compared, never trusted
+PRODUCER_SCHEMA = "IRACS-RISK-VALUES-0.1"  # risk_values.VALUES: the producer's row schema name (RUN-001 observed it)
 CLOCK_MINUTES = tuple(range(600, 720, 5))
-SIDES = ("PCS", "CCS")
+SIDES = ("CCS", "PCS")  # producer order of risk_values.SIDES; the registered side SET is {PCS, CCS}
 EXPECTED_ROW_FIELDS = frozenset({"schema", "day", "minute", "side", "joint", "contract", "source", "anchor", "anchor_status", "horizons"})
 EXPECTED_CELL_FIELDS = frozenset({"state", "end", "missing", "expected", "valid", "observedMae", "mae", "bp", "timeToMae"})
-GATE_HORIZONS = ("15", "30", "60", "120")
+PRODUCER_HORIZON_KEYS = frozenset({"H15", "H30", "H60", "H120", "UNTIL_1545"})  # observed in RUN-001; classify_outcome resolves H{h} itself
 OUTCOME_VALUE_FIELDS = ("observedMae", "mae", "bp", "timeToMae")
 _DECIMAL = re.compile(r"^(0|[1-9][0-9]*)(\.[0-9]+)?$")  # exact nonnegative decimal text; syntax only
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
@@ -122,6 +122,10 @@ def inspect_day(day: str, raw: bytes, entered: frozenset[tuple[str, str, str]], 
         "contract_equals_support_contract": all(r.get("contract") == support_contract for r in rows),
         "minutes_are_integers": all(type(r.get("minute")) is int for r in rows),
         "sides_are_registered": all(r.get("side") in SIDES for r in rows),
+        "key_set_equals_24_clocks_x_2_sides": sorted(grid, key=str) == sorted(expected_grid, key=str),
+        "row_schema_is_the_producer_schema": all(r.get("schema") == PRODUCER_SCHEMA for r in rows),
+        "horizon_keys_are_the_producer_set": bool(rows) and all(type(r.get("horizons")) is dict and set(r["horizons"]) == PRODUCER_HORIZON_KEYS for r in rows),
+        "cells_use_state_not_status": bool(cell_fields) and all("state" in f and "status" not in f for f in cell_fields),
         "joint_is_sha256_and_equal_across_the_two_sides": bool(joint_pairs),
         "anchor_and_source_equal_across_the_two_sides": bool(anchor_pairs and source_pairs),
         "horizon_key_sets": sorted("|".join(k) for k in horizon_keys),
@@ -144,7 +148,8 @@ def inspect_outcome_structure(files: Mapping[str, bytes], calendar: Iterable[str
         findings.append("a registered date has no value records file")
     flags = ("key_grid_equals_24_clocks_x_2_sides", "all_rows_have_the_expected_field_set", "day_field_equals_file_day",
              "contract_equals_support_contract", "minutes_are_integers", "sides_are_registered", "joint_is_sha256_and_equal_across_the_two_sides",
-             "anchor_and_source_equal_across_the_two_sides", "all_cells_have_the_expected_field_set")
+             "anchor_and_source_equal_across_the_two_sides", "all_cells_have_the_expected_field_set",
+             "key_set_equals_24_clocks_x_2_sides", "row_schema_is_the_producer_schema", "horizon_keys_are_the_producer_set", "cells_use_state_not_status")
     for flag in flags:
         bad = [d["day"] for d in days if not d[flag]]
         if bad:

@@ -31,15 +31,14 @@ def synthetic_rows(day: str, contract: str) -> bytes:
     for index, clock in enumerate(CLOCKS):
         minute = int(clock[:2]) * 60 + int(clock[3:])
         joint = sha256(f"{day}{clock}".encode()).hexdigest()
-        for side in ("PCS", "CCS"):
+        for side in ("CCS", "PCS"):
             cells = {}
-            for h, state in zip(("15", "30", "60", "120", "UNTIL_1545"), ("COMPLETE", "COMPLETE", "PARTIAL", "NOT_APPLICABLE", "COMPLETE")):
+            for h, state in zip(("H15", "H30", "H60", "H120", "UNTIL_1545"), ("COMPLETE", "COMPLETE", "PARTIAL", "PARTIAL", "COMPLETE")):
                 done = state == "COMPLETE"
-                cells[h] = {"state": state, "end": None if state == "NOT_APPLICABLE" else minute + 15, "missing": [],
-                            "expected": 0 if state == "NOT_APPLICABLE" else 3, "valid": 0 if state == "NOT_APPLICABLE" else 3,
-                            "observedMae": None if state == "NOT_APPLICABLE" else "1.5", "mae": "1.5" if done else None,
+                cells[h] = {"state": state, "end": minute + 15, "missing": [],
+                            "expected": 3, "valid": 3, "observedMae": "1.5", "mae": "1.5" if done else None,
                             "bp": "0.5" if done else None, "timeToMae": 5 if done else None}
-            lines.append(json.dumps({"schema": "IRACS-VALUES-0.2", "day": day, "minute": minute, "side": side, "joint": joint, "contract": contract,
+            lines.append(json.dumps({"schema": "IRACS-RISK-VALUES-0.1", "day": day, "minute": minute, "side": side, "joint": joint, "contract": contract,
                                      "source": "0" * 64, "anchor": "100.5", "anchor_status": "OK", "horizons": cells}, sort_keys=True))
     return ("\n".join(lines) + "\n").encode()
 
