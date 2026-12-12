@@ -1,0 +1,242 @@
+{
+ "all_passed": true,
+ "checks": [
+  {
+   "check": "implementation commit is HEAD",
+   "detail": {
+    "head": "650fb6205723ffeb7c209d981d2fe23a771ff2bf",
+    "implementation_commit": "650fb6205723ffeb7c209d981d2fe23a771ff2bf"
+   },
+   "pass": true
+  },
+  {
+   "check": "execution implementation, tools and tests are committed and unmodified",
+   "detail": "",
+   "pass": true
+  },
+  {
+   "check": "accepted structural implementation is an ancestor of the implementation commit",
+   "detail": "0c32613cda73ca1ae885d1c7a3ba430cb07c6418",
+   "pass": true
+  },
+  {
+   "check": "amendment registration is an ancestor of the implementation commit",
+   "detail": "1ca4c2cdee2a28ce0969737f856ca231cf1f784a",
+   "pass": true
+  },
+  {
+   "check": "starting commit is an ancestor of the implementation commit",
+   "detail": "e7cc13fa1f4ebb09262c6d8f264700fe4d1dcc9c",
+   "pass": true
+  },
+  {
+   "check": "protocol core hash recomputes to the accepted value",
+   "detail": "aa0a236aeda22070db5df548eb9ad00e55330cfd27aa9e1387efdd381beda200",
+   "pass": true
+  },
+  {
+   "check": "registration hash equals the accepted value",
+   "detail": "28e8ac9b7c819c2a23b3b8a97432b2283edb6dbad6aa2d944481c16e0baa9e0b",
+   "pass": true
+  },
+  {
+   "check": "supplemental authorization record (selected-path compatibility repair) is present",
+   "detail": "a5a4e2a6b5c529bf52881721a9a13dedd8250202c80b875f75e084502dc82893",
+   "pass": true
+  },
+  {
+   "check": "supplemental authorization record 3 (streaming aggregation repair and RUN-006) is present",
+   "detail": "6999df017ddba98d17d8105c44c4bfb0458cf7ca4976b32df8b48f4ef4b1b8d8",
+   "pass": true
+  },
+  {
+   "check": "aborted RUN-003 partial output is preserved with an inventory (not census evidence)",
+   "detail": "7bba0187625e6d02a9943a494389e124de1cc4643cf4c4f31d8e709950581161",
+   "pass": true
+  },
+  {
+   "check": "aborted RUN-004 partial output is preserved with an inventory (not census evidence)",
+   "detail": "8ed9c83a10580b7978773a56f1098edb480481248767ec187b71c7ff20bc7847",
+   "pass": true
+  },
+  {
+   "check": "aborted RUN-005 partial output is preserved with an inventory (not census evidence)",
+   "detail": "517a969a7697669c746500f3c6171b9c9d6a8a12c53a2044ff2978dac99bae4a",
+   "pass": true
+  },
+  {
+   "check": "aborted attempt 2 partial output is preserved with an inventory (not census evidence)",
+   "detail": "9742a5208365cdb719a12b582472f8e65c94c8164b5a534d888223753650ca9c",
+   "pass": true
+  },
+  {
+   "check": "aborted attempts 1 and 2 are recorded",
+   "detail": "c01eab676bee0d0bbd826471c94c02fd46f52018e637341480cb1fa5777ac1b1",
+   "pass": true
+  },
+  {
+   "check": "owner authorization record identity",
+   "detail": "7ae414fccb67936d4c64098c46dac15ecef9d38822d398b050adcb03ff51058a",
+   "pass": true
+  },
+  {
+   "check": "accepted structural receipt validates and has the accepted identity",
+   "detail": "1d3a3e1d34dc1beca4939abb2eb2e6ef62e9f19027b040b96c65026a9410b93d",
+   "pass": true
+  },
+  {
+   "check": "accepted structural manifest identity",
+   "detail": "0d4634f5b9123d203dcabfc47c6fa0ca2fa31ecaa6b4e16ff8587b4cf5349b6c",
+   "pass": true
+  },
+  {
+   "check": "census manifest identity recomputes",
+   "detail": "8d2668612af2db81f522da44ccb25c2fe89e62c4588817d8358cb985511769e0",
+   "pass": true
+  },
+  {
+   "check": "census manifest derives from the accepted structural manifest",
+   "detail": "0d4634f5b9123d203dcabfc47c6fa0ca2fa31ecaa6b4e16ff8587b4cf5349b6c",
+   "pass": true
+  },
+  {
+   "check": "manifest calendar equals the authorized calendar (148 dates, 2026-04-01 to 2026-11-24)",
+   "detail": 148,
+   "pass": true
+  },
+  {
+   "check": "calendar hash equals the S3-B2 receipt binding",
+   "detail": "c9663ba89908304fee6288cc2c06011cbfe41a529431667e3677b5cd6c2dda3f",
+   "pass": true
+  },
+  {
+   "check": "forecast inventory covers each of the 148 dates exactly once",
+   "detail": 148,
+   "pass": true
+  },
+  {
+   "check": "support inventory covers each of the 148 dates exactly once",
+   "detail": 148,
+   "pass": true
+  },
+  {
+   "check": "geometry inventory covers each of the 148 dates exactly once",
+   "detail": 148,
+   "pass": true
+  },
+  {
+   "check": "values inventory covers each of the 148 dates exactly once",
+   "detail": 148,
+   "pass": true
+  },
+  {
+   "check": "no control, guard, evaluation or DELAY5 kind in the census manifest",
+   "detail": [
+    "forecast",
+    "geometry",
+    "support",
+    "values"
+   ],
+   "pass": true
+  },
+  {
+   "check": "exact-quantile capability declared (R0, REF, RALL)",
+   "detail": {
+    "R0": true,
+    "RALL": true,
+    "REF": true
+   },
+   "pass": true
+  },
+  {
+   "check": "release lineage index covers every date with the registered lineage and a later availability date",
+   "detail": 148,
+   "pass": true
+  },
+  {
+   "check": "broker accepts the census manifest under the census grants only",
+   "detail": true,
+   "pass": true
+  },
+  {
+   "check": "value contract declared",
+   "detail": "IRACS-DATA-0.2",
+   "pass": true
+  },
+  {
+   "check": "every manifest file exists with its sealed size (stat only; no value file opened or hashed)",
+   "detail": {
+    "missing": [],
+    "wrong_size": []
+   },
+   "pass": true
+  },
+  {
+   "check": "sealed D02 guard projection is the owner-accepted one (R0 8/8, REF 8/8 ADEQUATE; REF-ALL NOT_RECORDED)",
+   "detail": "654e9fb7706a7b53ed83ffe03693c85335e52e45f6d6a49efa5243b484c3d0a1",
+   "pass": true
+  },
+  {
+   "check": "isolation evidence passes for this implementation commit and census manifest",
+   "detail": {
+    "checks": 29,
+    "landlock_abi": 3
+   },
+   "pass": true
+  },
+  {
+   "check": "targeted synthetic and integration tests passed at this commit",
+   "detail": "OK",
+   "pass": true
+  },
+  {
+   "check": "general historical and scoring execution stay disabled",
+   "detail": {
+    "census_path_enabled": true
+   },
+   "pass": true
+  },
+  {
+   "check": "no scoring receipt can validate",
+   "detail": "refused",
+   "pass": true
+  },
+  {
+   "check": "traceability identity recorded (S4 traceability remains outstanding)",
+   "detail": "33d4c7370a409bf26db66549769e1b0a2d13cf905a97a701310a170f3d979709",
+   "pass": true
+  }
+ ],
+ "identities": {
+  "aborted_attempt_2_inventory_sha256": "9742a5208365cdb719a12b582472f8e65c94c8164b5a534d888223753650ca9c",
+  "aborted_attempts_record_sha256": "c01eab676bee0d0bbd826471c94c02fd46f52018e637341480cb1fa5777ac1b1",
+  "aborted_run_inventories_sha256": {
+   "IR011-S3-C-CENSUS-RUN-003-ABORTED_RESOURCE_EXHAUSTION": "7bba0187625e6d02a9943a494389e124de1cc4643cf4c4f31d8e709950581161",
+   "IR011-S3-C-CENSUS-RUN-004-ABORTED_TOOL_DEFECT_SEAL_CHECK": "8ed9c83a10580b7978773a56f1098edb480481248767ec187b71c7ff20bc7847",
+   "IR011-S3-C-CENSUS-RUN-005-ABORTED_RESOURCE_EXHAUSTION": "517a969a7697669c746500f3c6171b9c9d6a8a12c53a2044ff2978dac99bae4a"
+  },
+  "amendment_id": "IRACS-SEQDECISION-0.1-A001",
+  "calendar_hash": "c9663ba89908304fee6288cc2c06011cbfe41a529431667e3677b5cd6c2dda3f",
+  "census_manifest": "8d2668612af2db81f522da44ccb25c2fe89e62c4588817d8358cb985511769e0",
+  "guard_projection_sha256": "654e9fb7706a7b53ed83ffe03693c85335e52e45f6d6a49efa5243b484c3d0a1",
+  "isolation_evidence_sha256": "db734a117fc63faca143a6dc6b979488265a697d83b690e655f5774a4a1d93f5",
+  "owner_authorization_record_sha256": "7ae414fccb67936d4c64098c46dac15ecef9d38822d398b050adcb03ff51058a",
+  "protocol_core_hash": "aa0a236aeda22070db5df548eb9ad00e55330cfd27aa9e1387efdd381beda200",
+  "reason_map_identity": "ed4c6053676dcc2971c36bcc90626145085973ce88a95ca36b8f3adc1d85340e",
+  "registration_hash": "28e8ac9b7c819c2a23b3b8a97432b2283edb6dbad6aa2d944481c16e0baa9e0b",
+  "structural_manifest": "0d4634f5b9123d203dcabfc47c6fa0ca2fa31ecaa6b4e16ff8587b4cf5349b6c",
+  "structural_receipt": "1d3a3e1d34dc1beca4939abb2eb2e6ef62e9f19027b040b96c65026a9410b93d",
+  "supplement_3_record_sha256": "6999df017ddba98d17d8105c44c4bfb0458cf7ca4976b32df8b48f4ef4b1b8d8",
+  "supplement_record_sha256": "a5a4e2a6b5c529bf52881721a9a13dedd8250202c80b875f75e084502dc82893",
+  "test_output_sha256": "31f63192b3e5de6e3401d950a93d654fb89ac60b81eb867a62b87a879da85f9d",
+  "traceability_identity": "33d4c7370a409bf26db66549769e1b0a2d13cf905a97a701310a170f3d979709"
+ },
+ "implementation_commit": "650fb6205723ffeb7c209d981d2fe23a771ff2bf",
+ "outstanding_s4_prerequisites": [
+  "100% registered traceability",
+  "independent inference-test completeness",
+  "owner review of the census"
+ ],
+ "phase": "OUTCOME_FREE_PRODUCTION_PREFLIGHT",
+ "schema": "IRACS-IR011-S3-C-PREFLIGHT-0.1"
+}

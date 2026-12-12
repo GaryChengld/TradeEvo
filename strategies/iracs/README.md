@@ -68,6 +68,7 @@ await decision.
 | [research-index.md](research-index.md) | Index of research tasks and documents |
 | [specifications/](specifications/) | Strategy specifications; none frozen yet |
 | [research/](research/) | One folder per research task |
+| [research/IR011-S3-historical-support-census/s3-c-historical-census/](research/IR011-S3-historical-support-census/s3-c-historical-census/) | IR011-S3-C outcome-free historical census evidence (READY_FOR_REVIEW) |
 
 ## Location
 

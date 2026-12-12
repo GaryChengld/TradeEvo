@@ -163,3 +163,8 @@ When a proposed mapping would change which dates count as supported, check it ag
 ## IR011-S3-B2 structural inspection
 
 Kernel confinement should be checked on the filesystem where the artifacts really live before the design is fixed: Landlock file grants failed closed on the NTFS mount, which forced a staging step. Read a protocol's own handling clause before reporting a guard status as a conflict: the register said REF cells stay UNRESOLVED only until the preflight reads them, so the real finding is that the read succeeded and needs owner confirmation, not that the register was wrong.
+
+## IR011-S3-C historical census
+
+Run the independent verifier on real-format data before the census, not after: its first real-data use failed on the digest form the census adapter already handled. Measure peak memory per stage on a stress fixture before the first real run; an aggregation that holds every daily result cost two aborted runs, while the streaming form stayed under 120 MB at every stage. Check the memory gate continuously, not only at start (Windows free memory dipped about 2.5 GB during the run). Keep telemetry scripts in files, not inline shell strings: a quoting defect silently emptied the WSL columns of an earlier sampler.
+

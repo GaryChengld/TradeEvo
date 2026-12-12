@@ -38,7 +38,7 @@ Statuses: PLANNED, AUTHORIZED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, ACCEPTED,
 | PKC-C-S1 | Package C Synthetic Implementation | 3 | P0 | ACCEPTED / CLOSED | Owner accepted after the Bonferroni correction and geometry protocol parity follow-up |
 | PKC-C-S2 | Package C Geometry Census | 3 | P0 | ACCEPTED / CLOSED | Single authorized run completed; seal-only finalization and independent verification passed. Both 7,104-row contracts preserved; original inventory retained. [Finalization](research/PKC-C-S1-C-S2-readiness/seal-finalization.md) |
 | PKC-C-S3 | Combined-estimand resampling dependence | 3 | P1 | PARTIAL — SYNTHETIC INTEGRATION VERIFIED | Cross-side shared date-block bootstrap, path provenance, G0-G5 reconciliation and synthetic result/seal implemented. Full evaluator assembly and C-S4 preparation remain outstanding. [Report](research/PKC-C-S3-evaluator-integration/report.md) |
-| IR011 | Sequential Entry Decision Design | 4 | P0 | S0 CLOSED; S1 REGISTERED; S2 CLOSED; S3-A READY_FOR_REVIEW | S3-A artifact inventory and structural preparation complete ([README](research/IR011-S3-historical-support-census/preparation/README.md)); no inspection, census or scoring authorized. S2 synthetic implementation formally closed 2026-12-11 (162 CONFORMANT, 6 PARTIALLY_VERIFIED, 0 NONCONFORMANT, 1 UNVERIFIED, 12 DEFERRED); S3 not authorized and needs separate owner authorization. [Closure](research/IR011-S2-sequential-decision-engine/s2-closure-record.md) |
+| IR011 | Sequential Entry Decision Design | 4 | P0 | S0 CLOSED; S1 REGISTERED; S2 CLOSED; S3-C READY_FOR_REVIEW | S3-A artifact inventory and structural preparation complete ([README](research/IR011-S3-historical-support-census/preparation/README.md)); no inspection, census or scoring authorized. S2 synthetic implementation formally closed 2026-12-11 (162 CONFORMANT, 6 PARTIALLY_VERIFIED, 0 NONCONFORMANT, 1 UNVERIFIED, 12 DEFERRED); S3 not authorized and needs separate owner authorization. [Closure](research/IR011-S2-sequential-decision-engine/s2-closure-record.md) |
 | IR012 | Complete Strategy Specification | 4 | P0 | PLANNED | Not authorized |
 | IR013 | Strategy Implementation | 5 | Not set | PLANNED | **Not authorized**; needs explicit approval |
 | IR014 | First Exploratory Backtest | 5 | Not set | PLANNED | **Not authorized**; needs explicit approval |
@@ -528,3 +528,7 @@ Status S3_B1_AMENDED_READY_FOR_REVIEW. Amendment 001 registered first (core hash
 ## 2026-12-11 IR011-S3-B2 authorized structural inspection
 
 Status S3_B2_READY_FOR_REVIEW. Final manifest 0d4634f5..., formal structural receipt 1d3a3e1d..., 148 dates, 24 clocks, all joins and lineage checks clean, 23 of 23 real-manifest isolation expectations met. Census and scoring remain unauthorized. [S3-B2 structural inspection](research/IR011-S3-historical-support-census/s3-b2-structural-inspection/README.md)
+
+## 2026-12-11 IR011-S3-C outcome-free historical census
+
+Status S3_C_READY_FOR_REVIEW. RUN-006 sealed 21,312 normalized records and 3,848 decisions over 148 dates; full-scope independent verification PASS; reports A to E produced; no scoring. Remaining S4 prerequisites: 100 percent registered traceability and independent inference-test completeness. [S3-C evidence](research/IR011-S3-historical-support-census/s3-c-historical-census/README.md)

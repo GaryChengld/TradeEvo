@@ -1,0 +1,75 @@
+{
+ "census_audit_log": {
+  "by_kind": {
+   "forecast": 148,
+   "geometry": 148,
+   "support": 17200,
+   "values": 348940
+  },
+  "entries": 366436,
+  "late_staged_value_files": 0,
+  "unauthorized_kinds": [],
+  "value_reads_not_strictly_earlier": 0
+ },
+ "checked": {
+  "decisions_compared": 3848,
+  "pcs_ccs_pairs": 10656,
+  "records_compared": 21312,
+  "witness_cells": 43336
+ },
+ "completion_marker_verified": true,
+ "dates_verified": 148,
+ "independence": [
+  "no broker, adapters, derive_record, clock_state, policy engine or census runner code is used",
+  "registered constant tables only: the reason map and the primary comparison ids",
+  "exact rationals throughout; no float",
+  "streaming: records, decisions and the audit log are processed incrementally"
+ ],
+ "mismatch_counts": {},
+ "mismatch_examples": {},
+ "operational": {
+  "peak_rss_mb": 115.8,
+  "retained": "one date of records, compact decision tuples, value rows of earlier dates, counters"
+ },
+ "pairwise_recomputed": {
+  "PCMP1": {
+   "common_support": 79,
+   "supported_a": 79,
+   "supported_b": 84
+  },
+  "PCMP2": {
+   "common_support": 79,
+   "supported_a": 79,
+   "supported_b": 79
+  },
+  "PCMP3": {
+   "common_support": 79,
+   "supported_a": 79,
+   "supported_b": 79
+  },
+  "PCMP4": {
+   "common_support": 79,
+   "supported_a": 79,
+   "supported_b": 79
+  },
+  "PCMP5": {
+   "common_support": 76,
+   "supported_a": 79,
+   "supported_b": 132
+  }
+ },
+ "result": "PASS",
+ "schema": "IRACS-IR011-S3-C-INDEPENDENT-VERIFICATION-0.2",
+ "scope": "FULL_CALENDAR",
+ "totals": {
+  "decisions": 3848,
+  "expected_decisions": 3848,
+  "expected_records": 21312,
+  "normalized_records": 21312
+ },
+ "totals_match_expected": true,
+ "verifier_value_reads": {
+  "all_strictly_earlier_than_decision": true,
+  "files": 143
+ }
+}
