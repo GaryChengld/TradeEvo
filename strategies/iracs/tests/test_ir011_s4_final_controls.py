@@ -190,7 +190,7 @@ def synthetic_matrix(tree: Path, *, fail_a_test=False, lose_linux=False, blocker
 
     def record(platform, state):
         body = {"platform": platform, "head": "a" * 40, "implementation_paths_modified_since_head": False,
-                "totals": {"PASS": 2, "FAIL": 1 if state != "PASS" else 0, "ERROR": 0, "SKIP": 0},
+                "seconds": 1.5, "totals": {"PASS": 2, "FAIL": 1 if state != "PASS" else 0, "ERROR": 0, "SKIP": 0},
                 "tests": {"t.py::C::good": "PASS", "t.py::C::other": state}}
         raw = canonical(body)
         (final / "test-records" / f"{platform}.json").write_bytes(raw)
@@ -235,6 +235,15 @@ class FC3TrustedEvidence(unittest.TestCase):
         raw, pins = synthetic_matrix(self.tree)
         summary = s4_trust.validate_matrix(raw, ir=self.tree, pins=pins)
         self.assertEqual((summary["rows"], summary["mapped"], summary["independent_verified"], summary["deferred_later_rows"]), (3, 2, 2, 1))
+
+    def test_a_test_record_may_carry_its_wall_clock_seconds_but_an_identity_document_may_not_carry_a_float(self):
+        raw, pins = synthetic_matrix(self.tree)                                  # the synthetic records hold "seconds": 1.5
+        s4_trust.validate_matrix(raw, ir=self.tree, pins=pins)
+        with self.assertRaises(s4_trust.TrustError):
+            s4_trust._json(b'{"x": 1.5}', "identity document")
+        with self.assertRaises(s4_trust.TrustError):
+            s4_trust._json(b'{"seconds": NaN}', "test record", exact=False)
+        self.assertEqual(s4_trust._json(b'{"seconds": 1.5}', "test record", exact=False), {"seconds": 1.5})
 
     def test_a_matrix_with_a_failed_recorded_test_a_blocker_or_a_wrong_count_is_refused(self):
         for kind in ({"fail_a_test": True}, {"blocker": True}, {"wrong_counts": True}, {"unmapped_row": True}, {"lose_linux": True}):

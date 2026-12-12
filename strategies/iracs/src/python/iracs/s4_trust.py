@@ -42,11 +42,13 @@ def _sha(data: bytes) -> str:
     return sha256(data).hexdigest()
 
 
-def _json(raw: bytes, what: str) -> Any:
+def _json(raw: bytes, what: str, *, exact: bool = True) -> Any:
+    """Strict JSON. ``exact`` (every scientific or identity document) refuses any non-integer number; a test record's only such field is its
+    wall-clock ``seconds``, which no decision uses, so test records are read with ``exact=False`` (non-finite constants are still refused)."""
     def refuse(value):
         raise TrustError(f"{what}: non-exact JSON number {value!r}")
     try:
-        return json.loads(raw.decode("utf-8"), parse_float=refuse, parse_constant=refuse)
+        return json.loads(raw.decode("utf-8"), parse_float=None if not exact else refuse, parse_constant=refuse)
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise TrustError(f"{what} is not valid JSON: {exc}") from None
 
@@ -114,7 +116,7 @@ def _locate_test_records(matrix: Mapping[str, Any], ir: Path) -> list[dict[str, 
         path = by_hash.get(entry.get("sha256"))
         if path is None:
             raise TrustError("a test record named by the matrix is not in the retained test-records directory")
-        record = _json(path.read_bytes(), "test record")
+        record = _json(path.read_bytes(), "test record", exact=False)
         totals = record.get("totals", {})
         if totals.get("FAIL") or totals.get("ERROR") or record.get("implementation_paths_modified_since_head") is True and \
                 record.get("platform") != "linux":
