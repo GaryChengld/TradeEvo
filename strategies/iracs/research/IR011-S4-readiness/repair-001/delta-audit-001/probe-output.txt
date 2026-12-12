@@ -1,0 +1,17 @@
+METADATA: draft v6 refused; matrix, preflight, manifest, inventory, projection and test-record hashes reproduced; Stage B 11/11 recorded.
+MATRIX: 197 rows, 179/179 recorded mappings, 77 required = 11 named + 66 carried; three extra named units: CR-R, SV-15, VT-5a
+RECORDS: Windows {'PASS': 329, 'SKIP': 1} Linux {'PASS': 31}
+SPLITS: CP-1, CP-2, CR-T, VT-3, VT-4, VT-5d
+D2: independent expected-value check agrees for duplicate positions, UNKNOWN bounds, zero denominator and ranks.
+A07: loader rejected a changed fifth-horizon magnitude with unchanged state; diagnostic isolation does not imply state-only inspection.
+A06: standalone completion check accepted a self-consistent invented directory with no receipt, verifier report, or run binding.
+
+Independent rerun: approved Python 3.12 venv, six focused unittest classes, 164.514 s.
+A02ConditionalBreachAndPopulationReport 4/4
+A07LabelsAndFifthHorizon 4/4
+A08GuardPrecedence 5/5
+A04AdapterIntegrity 3/3
+A01A03ReceiptAndTrust 6/6
+A06PublicationAndVerification 5/6 (1 ERROR)
+test_pass_publishes_an_authenticated_completion_seal: PermissionError [WinError 5] Access is denied, s4_launcher.py:645, os.rename(staging, final).
+The test ran on invented Temp artifacts in this sandbox. No claim about the cause beyond the observed denial, or about whether the selected production environment reproduces it.
