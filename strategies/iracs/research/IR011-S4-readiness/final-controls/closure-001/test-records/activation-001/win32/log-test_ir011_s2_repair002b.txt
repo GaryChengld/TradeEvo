@@ -1,0 +1,6 @@
+............................
+----------------------------------------------------------------------
+Ran 28 tests in 1337.973s
+
+OK
+{"out": "C:/Workspaces/TradeEvo/strategies/iracs/research/IR011-S4-readiness/final-controls/closure-001/test-records/activation-001/win32/record-test_ir011_s2_repair002b.json", "totals": {"PASS": 28, "FAIL": 0, "ERROR": 0, "SKIP": 0}, "seconds": 1338.2}

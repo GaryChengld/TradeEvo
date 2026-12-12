@@ -1,0 +1,6 @@
+.........sssssssssssss............s......................sssssssss
+----------------------------------------------------------------------
+Ran 66 tests in 194.411s
+
+OK (skipped=23)
+{"out": "C:/Workspaces/TradeEvo/strategies/iracs/research/IR011-S4-readiness/final-controls/closure-001/test-records/activation-001/win32/record-test_ir011_s4_final_controls.json", "totals": {"PASS": 43, "FAIL": 0, "ERROR": 0, "SKIP": 23}, "seconds": 195.3}

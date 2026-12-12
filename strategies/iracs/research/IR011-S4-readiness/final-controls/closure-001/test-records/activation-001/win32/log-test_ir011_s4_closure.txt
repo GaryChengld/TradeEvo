@@ -1,0 +1,6 @@
+..................s.......ss...ssssssssssssssssssssss..
+----------------------------------------------------------------------
+Ran 55 tests in 638.503s
+
+OK (skipped=25)
+{"out": "C:/Workspaces/TradeEvo/strategies/iracs/research/IR011-S4-readiness/final-controls/closure-001/test-records/activation-001/win32/record-test_ir011_s4_closure.json", "totals": {"PASS": 30, "FAIL": 0, "ERROR": 0, "SKIP": 25}, "seconds": 640.2}

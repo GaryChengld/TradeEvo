@@ -1,0 +1,6 @@
+..................................................................
+----------------------------------------------------------------------
+Ran 66 tests in 985.483s
+
+OK
+{"out": "/home/gary/s4fc/act001-records/record-test_ir011_s4_final_controls.json", "totals": {"PASS": 66, "FAIL": 0, "ERROR": 0, "SKIP": 0}, "seconds": 986.5}
