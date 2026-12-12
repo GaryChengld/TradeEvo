@@ -1,0 +1,8 @@
+{
+ "filesystem": "ext4",
+ "run006": "/home/gary/IR011-S4-FIXED-ROOTS/run006",
+ "runs": "/home/gary/IR011-S4-FIXED-ROOTS/runs",
+ "schema": "IRACS-IR011-S4-PRODUCTION-ROOTS-1",
+ "values": "/home/gary/IR011-S4-FIXED-ROOTS/values",
+ "work": "/home/gary/IR011-S4-FIXED-ROOTS/work"
+}

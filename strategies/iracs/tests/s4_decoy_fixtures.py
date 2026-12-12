@@ -81,6 +81,8 @@ def _sha(data: bytes) -> str:
 def make_writable(root: Path) -> None:
     """Published files are read-only; tests call this before their temporary directory is removed."""
     for dirpath, _dirs, files in os.walk(root):
+        if os.name != "nt":
+            os.chmod(dirpath, 0o700)                      # a published run directory is 0500 on POSIX
         for name in files:
             os.chmod(Path(dirpath) / name, stat.S_IWRITE | stat.S_IREAD)
 
@@ -134,7 +136,9 @@ class DecoyRoot:
         self.spec = {"pins": pins, "files": {"registry": "registry.json", "census_manifest": "census-manifest.json",
                                              "scoring_manifest": "scoring-manifest.json", "owner_authorization": "owner-authorization.md"}}
         self.write("decoy-trust.json", canonical(self.spec))
-        self.roots = L.Roots(run006=run006, values=self.base / "values", runs=self.base / "runs", decoy=self.base)
+        self.roots = L.Roots(run006=run006, values=self.base / "values", runs=self.base / "runs", decoy=self.base, work=self.base / "work")
+        for private in (self.roots.runs, self.roots.work):
+            private.mkdir(mode=0o700, exist_ok=True)
 
     def write(self, rel: str, data: bytes) -> None:
         (self.base / rel).write_bytes(data)
@@ -151,8 +155,8 @@ class DecoyRoot:
         """After a test deliberately changes a decoy artifact, re-pin it (so the test exercises a later check, not the pin)."""
         self.write("decoy-trust.json", canonical(self.spec))
 
-    def receipt(self, run_id: str, **override) -> dict:
-        trusted = L.derive_trusted("DECOY", self.roots)
+    def receipt(self, run_id: str, locked: bool = False, **override) -> dict:
+        trusted = L.derive_trusted("DECOY", self.roots, locked=locked)
         bindings = L.public_trusted(trusted)
         receipt = {"schema": L.RECEIPT_SCHEMA, "class": L.RECEIPT_CLASS["DECOY"], "status": "AUTHORIZED", "run_id": run_id,
                    "authorization": {"authorized": True, "role": "PROJECT_OWNER", "approval": "EXPLICIT_OWNER_WRITTEN_APPROVAL",

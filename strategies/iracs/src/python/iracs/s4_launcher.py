@@ -27,11 +27,16 @@ Order of a launch (each step stops the run on failure; nothing below step 7 runs
   9. publication: private staging, separate-process pinned independent verification with every check, then an authenticated completion
      seal; a failure keeps its evidence without a seal (A06).
 
-Python has no unforgeable capability objects. The boundary is that no public function mints a launch context except ``launch`` after
-steps 1-3, the evaluator accepts ``historical=True`` only with a PRODUCTION context, and real values can be read only after steps 1-6.
+Python has no unforgeable capability objects, and this module does not rely on the launch-context tag as a security boundary (delta audit
+001, A01). The boundary is the operating system (``s4_locked``): a PRODUCTION launch runs only through the locked path, in which the trusted
+parent authenticates every identity and receipt before reserving a run id, stages exactly the authenticated bytes into a private work area,
+and runs the evaluator and the verifier as separate children under distinct Landlock and seccomp policies that grant read-only access to
+those staged copies and nothing else. Steps 1-9 above are unchanged; step 1 (reservation) now follows steps 2-6 so that a refused or
+invalid launch changes no output.
 """
 from __future__ import annotations
 
+import errno
 import hmac
 import json
 import os
@@ -45,8 +50,10 @@ from hashlib import sha256
 from pathlib import Path
 from typing import Any, Callable, Mapping
 
+from . import s4_fsafe as _fsafe
 from .s3_broker import canonical
 from .s3_receipts import SCORING, ReceiptError, receipt_identity
+from .s3_stream import _publish as _publish_exclusive   # the existing write-once publisher: exclusive hard link, never overwrite
 from .s4_outcome_adapter import OutcomeContractError, split_day, validate_value_rows
 
 IR = Path(__file__).resolve().parents[3]          # strategies/iracs
@@ -61,6 +68,22 @@ RESULT_SCHEMA = "IRACS-SEQDECISION-0.1-HISTORICAL-RESULT-1"
 STREAM_TIER = "EXPLORATORY"
 RUN_ID = re.compile(r"S4-RUN-\d{3}")
 GRANTS = ("OUTCOME_VALUE_READ_FOR_THE_REGISTERED_S4_SCORING_RUN",)
+UNTIL_1545_INTEGRITY = {
+    "performed_by": "the confined evaluator process only (Landlock and seccomp, read-only staged inputs, no network)",
+    "fields_inspected": ["state", "end", "missing", "expected", "valid", "observedMae", "mae", "bp", "timeToMae"],
+    "released": ["state"],
+    "never_released_or_used": ["end", "missing", "expected", "valid", "observedMae", "mae", "bp", "timeToMae"],
+    "purpose": "producer-contract integrity only: field set, state consistency, grid, monotone observed MAE across the five horizons",
+    "never_an_input_of": ["gate", "label", "classification", "estimator", "bootstrap", "verdict"],
+}
+HINDSIGHT_SCOPE = {
+    "diagnostic": "SD-HIND-1/2 registered full-grid hindsight diagnostic",
+    "executable": False,
+    "after": "the decision seal and the first outcome lookup",
+    "rows": "FULL_GRID_24_CLOCKS_X_2_SIDES_ON_EVERY_REGISTERED_DATE",
+    "fields_by_horizon": {"H15": ["state", "observedMae", "mae"], "H30": ["state", "observedMae", "mae"],
+                          "H60": ["state", "observedMae", "mae"], "H120": ["state", "observedMae", "mae"], "UNTIL_1545": ["state"]},
+}
 FIELD_SCOPE = {
     "rows": "FULL_GRID_24_CLOCKS_X_2_SIDES_ON_EVERY_REGISTERED_DATE",
     "rows_reason": "entered decisions, forced-side SCMP11 runs and the registered full-grid NON-EXECUTABLE hindsight diagnostic (SD-HIND-1/2)",
@@ -69,14 +92,27 @@ FIELD_SCOPE = {
     "diagnostic_only_horizons": ["UNTIL_1545"],
     "diagnostic_fields_used": ["state"],
     "integrity_fields_checked_not_reported": ["end", "missing", "expected", "valid", "bp", "timeToMae", "joint", "source", "anchor"],
+    "until_1545_integrity_inspection": UNTIL_1545_INTEGRITY,
+    "hindsight_diagnostic": HINDSIGHT_SCOPE,
     "until_1545_rule": "never a gate, label or verdict input",
 }
+FIELD_SCOPE_SHA256 = sha256(canonical(FIELD_SCOPE)).hexdigest()
+# The exact file set of a completed run. Anything else in the directory, or anything missing, makes the run incomplete (delta audit A06).
+MANDATORY_FILES = ("COMPLETION-SEAL.json", "launch-manifest.json", "receipt.json", "result.json", "verification-report.json",
+                   "verifier-inputs.json", "verifier-outcomes.json")
+SEALED_FILES = tuple(f for f in MANDATORY_FILES if f != "COMPLETION-SEAL.json")
+# Protected verification exports: verifier-outcomes.json holds the per-key gate-horizon outcome cells (historical outcome magnitudes). It stays
+# in the private run directory (0700 directory, 0400 files) for the owner and the independent audit, is never copied into the repository or
+# any research publication, and only its SHA-256 (in the seal and the verification report) may be cited. verifier-inputs.json holds only
+# outcome-free decision inputs. result.json holds aggregates and decisions: it is publishable research evidence after owner review.
+PROTECTED_FILES = ("verifier-outcomes.json",)
 BINDING_KEYS = (
     "protocol_core_hash", "registration_hash", "amendment_id", "method_id", "calendar_hash", "calendar_dates", "stream_registry_hash",
     "census_decision_seal_sha256", "normalized_record_chain_sha256", "normalized_record_count", "decision_record_count",
     "census_receipt_identity_sha256", "run006_inventory_sha256", "value_inventory_sha256", "value_contract", "guard_projection_sha256",
     "g1_receipt_identity_sha256", "config_sha256", "verifier_sha256", "reference_resampler_sha256", "implementation_commit",
     "traceability_matrix_sha256", "preflight_sha256", "scoring_manifest_sha256", "owner_authorization_record_sha256",
+    "execution_package_sha256", "execution_environment_sha256", "execution_roots_sha256", "field_scope_sha256",
 )
 # Sealed upstream identities (code constants, bound through the implementation commit). The launcher authenticates bytes against these.
 PRODUCTION_PINS = {
@@ -108,9 +144,10 @@ REPO_PATHS = {
     "g1_receipt": "research/IR011-S4-readiness/g1-outcome-structural/r2/g1-structural-receipt.json",
     "verifier": "tests/verify_ir011_synthetic_result.py",
     "reference_resampler": "tests/reference_jdmb.py",
-    "traceability_matrix": "research/IR011-S4-readiness/repair-001/final/amended-core-traceability-matrix.json",
-    "preflight": "research/IR011-S4-readiness/repair-001/final/dry-launch-preflight-production.json",
-    "scoring_manifest": "research/IR011-S4-readiness/repair-001/final/scoring-artifact-manifest-repair-001-unauthorized.json",
+    "traceability_matrix": "research/IR011-S4-readiness/final-controls/final/amended-core-traceability-matrix-r5.json",
+    "preflight": "research/IR011-S4-readiness/final-controls/final/locked-preflight-production.json",
+    "scoring_manifest": "research/IR011-S4-readiness/final-controls/final/scoring-artifact-manifest-final-controls-unauthorized.json",
+    "production_roots": "config/ir011-s4-production-roots.json",
     "owner_authorization": "research/IR011-S4-readiness/scoring-authorization/owner-scoring-authorization.md",
 }
 DECOY_MARKER = "DECOY-ROOT-INVENTED-DATA-ONLY"
@@ -124,6 +161,7 @@ _ISO_DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
 _REPARSE_POINT = 0x400
 _SECRET = secrets.token_bytes(32)
 _VALUE_READS = [0]
+_CONFINED = [False]       # set by the locked evaluator child after its Landlock and seccomp policy is in force
 
 
 class LaunchError(RuntimeError):
@@ -136,6 +174,11 @@ class LaunchError(RuntimeError):
 
 class IntegrityFailure(LaunchError):
     """An authenticated input is missing, changed, malformed or inconsistent. Never a legitimate UNKNOWN outcome."""
+
+
+def mark_confined() -> None:
+    """Called by the locked evaluator child once its OS policy is loaded. Production value validation refuses to run without it."""
+    _CONFINED[0] = True
 
 
 def value_reads() -> int:
@@ -175,11 +218,26 @@ def require_launch_context(ctx: Any, mode: str) -> LaunchContext:
 
 
 # ---------------------------------------------------------------------------------------------------------------- contained file access
-def _contained(root: Path, rel: str) -> tuple[Path, os.stat_result]:
-    """Resolve ``rel`` strictly below ``root``: plain relative parts, no traversal, no symbolic link or reparse point anywhere."""
+def _plain_relative(rel: str) -> None:
     if (type(rel) is not str or not rel or rel.startswith("/") or "\\" in rel or ":" in rel
             or any(part in ("", ".", "..") or not _SAFE_PART.fullmatch(part) for part in rel.split("/"))):
         raise IntegrityFailure("containment", f"path is not a plain relative path: {rel!r}")
+
+
+def _contained(root: Path, rel: str) -> tuple[Path, os.stat_result]:
+    """Resolve ``rel`` strictly below ``root``: plain relative parts, no traversal, no symbolic link or reparse point anywhere.
+
+    On Linux the object is resolved by the kernel in one step below a pinned root descriptor (``s4_fsafe``), so nothing can be substituted
+    between the check and the use. Elsewhere (decoy tests on Windows) the ``lstat`` walk is kept."""
+    _plain_relative(rel)
+    if _fsafe.available():
+        try:
+            st = _fsafe.stat_beneath(Path(root), rel)
+        except OSError as exc:
+            raise IntegrityFailure("containment", f"{rel}: {exc.strerror or exc}") from None
+        if not stat.S_ISREG(st.st_mode):
+            raise IntegrityFailure("containment", f"not a regular file: {rel}")
+        return Path(root) / rel, st
     path = Path(root)
     for node in (path, *(path / "/".join(rel.split("/")[:i + 1]) for i in range(len(rel.split("/"))))):
         try:
@@ -194,18 +252,24 @@ def _contained(root: Path, rel: str) -> tuple[Path, os.stat_result]:
 
 
 def _read_authenticated(root: Path, rel: str, sha256_hex: str | None = None, length: int | None = None) -> bytes:
-    path, st = _contained(root, rel)
-    if length is not None and st.st_size != length:
-        raise IntegrityFailure("length", f"{rel} has {st.st_size} bytes, expected {length}")
-    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
-    fd = os.open(path, flags)
-    try:
-        chunks = []
-        while chunk := os.read(fd, 1 << 20):
-            chunks.append(chunk)
-    finally:
-        os.close(fd)
-    data = b"".join(chunks)
+    _plain_relative(rel)
+    if _fsafe.available():                         # one resolved descriptor: size check and read on the same object
+        try:
+            data = _fsafe.read_beneath(Path(root), rel, length=length)
+        except OSError as exc:
+            raise IntegrityFailure("containment" if exc.errno != errno.EIO else "length", f"{rel}: {exc.strerror or exc}") from None
+    else:
+        path, st = _contained(root, rel)
+        if length is not None and st.st_size != length:
+            raise IntegrityFailure("length", f"{rel} has {st.st_size} bytes, expected {length}")
+        fd = os.open(path, os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0))
+        try:
+            chunks = []
+            while chunk := os.read(fd, 1 << 20):
+                chunks.append(chunk)
+        finally:
+            os.close(fd)
+        data = b"".join(chunks)
     if (length is not None and len(data) != length) or (sha256_hex is not None and _sha(data) != sha256_hex):
         raise IntegrityFailure("hash", f"{rel} does not have its authenticated identity")
     return data
@@ -225,6 +289,7 @@ class Roots:
     values: Path
     runs: Path
     decoy: Path | None = None
+    work: Path | None = None          # private work area for the locked path (must share a native ext4 filesystem with ``runs`` in practice)
 
 
 def _repo_file(rel: str) -> Path:
@@ -271,13 +336,18 @@ def _decoy_spec(roots: Roots) -> dict[str, Any]:
     return spec
 
 
-def derive_trusted(mode: str, roots: Roots) -> dict[str, Any]:
-    """Every expected identity, from pinned constants, fixed repository files and recomputation. Opens no value file."""
+def derive_trusted(mode: str, roots: Roots, *, locked: bool | None = None, evidence: str = "enforce", measure: bool = True) -> dict[str, Any]:
+    """Every expected identity, from pinned constants, fixed repository files and recomputation. Opens no value file.
+
+    ``evidence="enforce"`` (every launch) refuses any evidence item that is absent or invalid; ``"report"`` (dry launch and the preflight tool)
+    records each item's status instead, so the outcome-free steps can still run and produce the preflight that later evidence needs. PRODUCTION
+    is always locked."""
     from .seqdecision_engine import build_stream_registry
     from .seqdecision_protocol import canonical_json_bytes, load_and_validate_amendment_001
     from .seqdecision_resampler import calendar_hash
     if mode not in MODES:
         raise LaunchError("mode", "unknown launch mode")
+    locked = True if mode == "PRODUCTION" else bool(locked)
     files = dict(REPO_PATHS)
     if mode == "PRODUCTION":
         pins = dict(PRODUCTION_PINS)
@@ -308,25 +378,108 @@ def derive_trusted(mode: str, roots: Roots) -> dict[str, Any]:
         real = json.loads(_repo_file(REPO_PATHS["census_manifest"]).read_bytes())["inventory"]["values"]
         if {e["sha256"] for e in inventory} & {v["sha256"] for v in real.values()}:
             raise LaunchError("decoy", "a decoy inventory lists a real value file")
-    for key in ("config", "verifier", "reference_resampler", "traceability_matrix", "preflight", "scoring_manifest", "guard_projection",
-                "owner_authorization"):
+    file_digests: dict[str, str] = {}
+    for key, trusted_key in (("config", "config_sha256"), ("verifier", "verifier_sha256"), ("reference_resampler", "reference_resampler_sha256"),
+                             ("traceability_matrix", "traceability_matrix_sha256"), ("preflight", "preflight_sha256"),
+                             ("scoring_manifest", "scoring_manifest_sha256"), ("guard_projection", "guard_projection_sha256"),
+                             ("owner_authorization", "owner_authorization_record_sha256")):
         path = locate(files[key])
-        trusted_key = {"config": "config_sha256", "verifier": "verifier_sha256", "reference_resampler": "reference_resampler_sha256",
-                       "traceability_matrix": "traceability_matrix_sha256", "preflight": "preflight_sha256",
-                       "scoring_manifest": "scoring_manifest_sha256", "guard_projection": "guard_projection_sha256",
-                       "owner_authorization": "owner_authorization_record_sha256"}[key]
         digest = _sha(path.read_bytes()) if path.is_file() else "ABSENT"
         if key == "guard_projection" and digest != pins["guard_projection_sha256"]:
             raise LaunchError("trusted", "guard projection differs from its pinned identity")
         trusted[trusted_key] = digest
+        file_digests[key] = digest
+    for key in ("registry", "census_manifest"):
+        file_digests[key] = _sha(locate(files[key]).read_bytes())
+    roots_path = locate(files["production_roots"])
+    file_digests["production_roots"] = _sha(roots_path.read_bytes()) if roots_path.is_file() else "ABSENT"
     g1 = json.loads(_repo_file(REPO_PATHS["g1_receipt"]).read_bytes())
     if g1.get("receipt_identity_sha256") != PRODUCTION_PINS["g1_receipt_identity_sha256"]:
         raise LaunchError("trusted", "G1 receipt identity differs from its pinned identity")
     trusted["implementation_commit"] = implementation_identity(mode)
+    trusted["field_scope_sha256"] = FIELD_SCOPE_SHA256
     trusted["_calendar"] = list(calendar)
     trusted["_files"] = {k: str(v) for k, v in files.items()}
+    trusted["_file_sha256"] = file_digests
     trusted["_mode"] = mode
+    trusted["_locked"] = locked
+    _execution_identities(mode, roots, locked, trusted, measure)
+    trusted["_evidence"] = _validate_evidence(mode, trusted, locate, inventory, pins, evidence)
     return trusted
+
+
+def _execution_identities(mode: str, roots: Roots, locked: bool, trusted: dict[str, Any], measure: bool = True) -> None:
+    """Package, environment and fixed-roots identities (the locked path). Unlocked DECOY runs carry an explicit not-applicable marker."""
+    from . import s4_trust
+    na = "NOT_APPLICABLE_UNLOCKED_DECOY"
+    if not locked:
+        trusted.update(execution_package_sha256=na, execution_environment_sha256=na, execution_roots_sha256=na)
+        return
+    if not measure:                                        # expectations only (tools that never launch, e.g. the Stage B receipt refusals)
+        nm = "NOT_MEASURED"
+        trusted.update(execution_package_sha256=nm, execution_environment_sha256=nm, execution_roots_sha256=nm)
+        return
+    try:
+        commit = trusted["implementation_commit"] if mode == "PRODUCTION" else None
+        trusted["execution_package_sha256"], trusted["_package_files"] = s4_trust.package_identity(IR, commit)
+        if roots.work is None:
+            raise s4_trust.TrustError("a locked launch needs its private work area")
+        environment = s4_trust.measure_environment(runs=Path(roots.runs), work=Path(roots.work))
+        trusted["execution_environment_sha256"] = s4_trust.environment_identity(environment)
+        trusted["_environment"] = environment
+    except s4_trust.TrustError as exc:
+        raise LaunchError("environment", str(exc)) from None
+    if mode == "PRODUCTION":
+        trusted["execution_roots_sha256"] = trusted["_file_sha256"].get("production_roots", "ABSENT")
+    else:
+        trusted["execution_roots_sha256"] = _sha(canonical({"decoy_roots": ["run006", "values", "runs", "work"]}))
+
+
+def production_roots() -> Roots:
+    """The fixed production roots, from the registered configuration file only. A caller cannot supply or change them."""
+    config = json.loads(_repo_file(REPO_PATHS["production_roots"]).read_bytes())
+    if config.get("schema") != "IRACS-IR011-S4-PRODUCTION-ROOTS-1" or set(config) != {"schema", "run006", "values", "runs", "work", "filesystem"}:
+        raise LaunchError("roots", "production roots configuration differs from its schema")
+    for key in ("run006", "values", "runs", "work"):
+        if not str(config[key]).startswith("/") or ".." in Path(config[key]).parts:
+            raise LaunchError("roots", f"production root {key} is not an absolute path")
+    return Roots(Path(config["run006"]), Path(config["values"]), Path(config["runs"]), None, Path(config["work"]))
+
+
+def _validate_evidence(mode: str, trusted: dict[str, Any], locate, inventory, pins, how: str) -> dict[str, Any]:
+    """Parse and recompute the matrix, preflight, G1 lineage and owner record; do not accept them for being present or hashing."""
+    from . import s4_trust
+    status: dict[str, Any] = {}
+    if mode == "DECOY":
+        for name in ("traceability_matrix", "preflight", "g1_lineage", "owner_authorization"):
+            status[name] = {"status": "NOT_APPLICABLE_DECOY"}
+        return status
+    files = trusted["_files"]
+
+    def run(name, absent, fn):
+        if absent:
+            status[name] = {"status": "ABSENT"}
+            return
+        try:
+            status[name] = {"status": "VALID", **fn()}
+        except (s4_trust.TrustError, KeyError, TypeError, ValueError, OSError) as exc:
+            status[name] = {"status": "INVALID", "reason": str(exc)[:300] or type(exc).__name__}
+    matrix_path, preflight_path = locate(files["traceability_matrix"]), locate(files["preflight"])
+    run("traceability_matrix", trusted["traceability_matrix_sha256"] == "ABSENT",
+        lambda: s4_trust.validate_matrix(matrix_path.read_bytes(), ir=IR, pins=pins))
+    run("preflight", trusted["preflight_sha256"] == "ABSENT",
+        lambda: s4_trust.validate_preflight(preflight_path.read_bytes(), trusted_public=trusted,
+                                            environment_sha256=trusted["execution_environment_sha256"],
+                                            package_sha256=trusted["execution_package_sha256"]))
+    run("g1_lineage", False, lambda: s4_trust.validate_g1_lineage(
+        IR, pins=pins, inventory=inventory, paths={"g1_dir": "research/IR011-S4-readiness/g1-outcome-structural/r2",
+                                                   "g1_result": "run-002/outcome-structural-result.json"}))
+    run("owner_authorization", trusted["owner_authorization_record_sha256"] == "ABSENT", lambda: {"checked_at_the_receipt_gate": True})
+    if how == "enforce":
+        bad = {k: v for k, v in status.items() if v["status"] != "VALID"}
+        if bad:
+            raise LaunchError("evidence", "trusted evidence is not complete and passed: " + json.dumps(bad, sort_keys=True)[:400])
+    return status
 
 
 def value_inventory(census_manifest: Mapping[str, Any], calendar: tuple[str, ...]) -> list[dict[str, Any]]:
@@ -344,8 +497,12 @@ def public_trusted(trusted: Mapping[str, Any]) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------------------------------------------- 3. receipt
-def authenticate_receipt(mode: str, receipt: Mapping[str, Any], trusted: Mapping[str, Any], run_id: str) -> LaunchContext:
-    """Validate a scoring receipt against the trusted expectations; mint the launch context only if everything holds."""
+def authenticate_receipt(mode: str, receipt: Mapping[str, Any], trusted: Mapping[str, Any], run_id: str,
+                         implementation_ok: Callable[[str], bool] | None = None) -> LaunchContext:
+    """Validate a scoring receipt against the trusted expectations; mint the launch context only if everything holds.
+
+    ``implementation_ok`` is for the locked evaluator child, which has no repository: it accepts only the commit the trusted parent already
+    matched against the running implementation (the parent passes it in the work order)."""
     if receipt.get("class") != RECEIPT_CLASS[mode]:
         raise ReceiptError(f"receipt class is not {RECEIPT_CLASS[mode]}")
     if receipt.get("schema") != RECEIPT_SCHEMA:
@@ -369,13 +526,20 @@ def authenticate_receipt(mode: str, receipt: Mapping[str, Any], trusted: Mapping
         raise ReceiptError("receipt binding set differs")
     for key in BINDING_KEYS:
         if key == "implementation_commit":
-            if not _implementation_matches(bindings[key], mode):
+            matches = implementation_ok(bindings[key]) if implementation_ok else _implementation_matches(bindings[key], mode)
+            if not matches:
                 raise ReceiptError("receipt implementation commit is not the running implementation")
         elif bindings[key] != trusted[key]:
             raise ReceiptError(f"receipt binding {key} differs from the trusted expectation")
     if mode == "PRODUCTION":
         if not SCORING_EXECUTION_ENABLED:
             raise ReceiptError("scientific scoring execution is not enabled in this repository state")
+        from . import s4_trust
+        try:                                                  # the owner's record is parsed and cross-checked, not only hashed
+            s4_trust.validate_owner_authorization(_locate_trusted(trusted, "owner_authorization").read_bytes(), trusted=trusted, run_id=run_id,
+                                                  field_scope_sha256=FIELD_SCOPE_SHA256, grants=list(GRANTS))
+        except (s4_trust.TrustError, OSError) as exc:
+            raise ReceiptError(f"owner scoring authorization record is not valid: {exc}") from None
         from .s4_receipts import require_scoring_authority
         require_scoring_authority(receipt, trusted)   # the S3 scoring-class validator: refuses in this repository state
     return _mint(mode, run_id, receipt["receipt_identity_sha256"], trusted)
@@ -410,15 +574,19 @@ def authenticate_decision_inputs(trusted: Mapping[str, Any], run006: Path) -> di
     """Authenticated RUN-006 bytes: inventory, seal, census result and every worker file. Returns rebuilt day inputs and sealed records."""
     from .s4_runner import rebuild_day_inputs
     inv_raw = _read_authenticated(run006, "inventory.sha256", trusted["run006_inventory_sha256"])
+    captured: dict[str, bytes] = {"inventory.sha256": inv_raw}      # exactly the authenticated bytes, for staging (no second read, no TOCTOU)
     listed = {}
     for line in inv_raw.decode("ascii").splitlines():
         digest, name = line.split(" *./", 1)
         listed[name] = digest
     seal_raw = _read_authenticated(run006, "decision-seal.json", trusted["census_decision_seal_sha256"])
+    captured["decision-seal.json"] = seal_raw
     if listed.get("decision-seal.json") != trusted["census_decision_seal_sha256"]:
         raise IntegrityFailure("run006", "inventory does not list the pinned decision seal")
     seal = _strict_json(seal_raw)
-    result = _strict_json(_read_authenticated(run006, "census-result.json", listed.get("census-result.json", "MISSING")))
+    result_raw = _read_authenticated(run006, "census-result.json", listed.get("census-result.json", "MISSING"))
+    captured["census-result.json"] = result_raw
+    result = _strict_json(result_raw)
     if (result.get("decision_seal_sha256") != trusted["census_decision_seal_sha256"]
             or result.get("census_receipt_identity_sha256") != trusted["census_receipt_identity_sha256"]
             or result.get("normalized_record_chain_sha256") != trusted["normalized_record_chain_sha256"]):
@@ -429,7 +597,9 @@ def authenticate_decision_inputs(trusted: Mapping[str, Any], run006: Path) -> di
     chain, count, bodies = sha256(), 0, []
     for day in calendar:
         rel = f"workers/worker-{day}/day-{day}.json"
-        body = _strict_json(_read_authenticated(run006, rel, listed.get(rel, "MISSING")))
+        body_raw = _read_authenticated(run006, rel, listed.get(rel, "MISSING"))
+        captured[rel] = body_raw
+        body = _strict_json(body_raw)
         if _sha(canonical({k: v for k, v in body.items() if k != "day_sha256"})) != body.get("day_sha256") or body.get("day") != day:
             raise IntegrityFailure("run006", f"worker body for {day} does not match its identity")
         for record in body["records"]:
@@ -443,7 +613,8 @@ def authenticate_decision_inputs(trusted: Mapping[str, Any], run006: Path) -> di
         raise IntegrityFailure("run006", "sealed decision record count differs")
     data = rebuild_day_inputs(bodies, calendar, result["exact_quantile_capability"])
     return {"data": data, "calendar": calendar, "sealed_records": records, "seal_raw_sha256": _sha(seal_raw),
-            "capability": result["exact_quantile_capability"], "worker_files": len(bodies), "records_in_chain": count}
+            "capability": result["exact_quantile_capability"], "worker_files": len(bodies), "records_in_chain": count,
+            "captured": captured}
 
 
 def decision_gate(sealed_records: list[Mapping[str, Any]], calendar: tuple[str, ...]) -> Callable[[Mapping[str, Any]], None]:
@@ -533,6 +704,8 @@ def load_values(ctx: LaunchContext, entries: list[Mapping[str, Any]], values: Pa
                 calendar: tuple[str, ...]) -> tuple[dict, dict]:
     """Read each authenticated value file once; producer contract and full grid; integrity failures stop the run."""
     require_launch_context(ctx, ctx.mode)
+    if ctx.mode == "PRODUCTION" and not _CONFINED[0]:
+        raise LaunchError("values", "production values are read only inside the confined evaluator process")
     gate: dict = {}
     diagnostic: dict = {}
     for entry in entries:
@@ -573,19 +746,57 @@ def export_outcomes(gate: Mapping, diagnostic: Mapping) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------------------------------------------- 9. publication
+def _fsync_dir(path: Path) -> None:
+    if sys.platform == "win32":
+        return
+    fd = os.open(path, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
 def _write_create_only(path: Path, data: bytes) -> str:
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0))
+    """Write-once publication through the repository's existing exclusive publisher: a private temporary file, fsync, then an exclusive
+    hard link to the final name (it fails if the name exists, so nothing is ever overwritten), then read-only and a directory fsync."""
+    tmp = path.with_name(f".{path.name}.tmp-{os.getpid()}")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0), 0o600)
     try:
         os.write(fd, data)
         os.fsync(fd)
     finally:
         os.close(fd)
+    try:
+        _publish_exclusive(tmp, path)
+    except BaseException:
+        if os.path.lexists(tmp):
+            os.unlink(tmp)
+        raise
     os.chmod(path, stat.S_IREAD)
+    _fsync_dir(path.parent)
     return _sha(data)
 
 
+def _rename_directory(source: Path, target: Path) -> None:
+    """Publish by renaming a private directory on the same filesystem. On Windows a sharing violation by an indexer or scanner is
+    transient, so the rename is retried briefly; a persistent denial is raised unchanged (the audit's WinError 5 evidence is preserved).
+    The intended execution filesystem is native ext4, where rename is atomic."""
+    import time
+    delay = 0.0
+    for attempt in range(6 if sys.platform == "win32" else 1):
+        try:
+            os.rename(source, target)
+            return
+        except PermissionError:
+            if sys.platform != "win32" or attempt == 5:
+                raise
+            delay += 0.2
+            time.sleep(delay)
+
+
 def run_independent_verifier(staging: Path, mode: str, trusted: Mapping[str, Any], roots: Roots) -> dict[str, Any]:
-    """The pinned verifier in a separate isolated process over the staged bytes, every check enabled."""
+    """The pinned verifier in a separate isolated process over the staged bytes, every check enabled (unlocked DECOY path only; the locked
+    path runs the same verifier under its own read-only Landlock policy)."""
     verifier = _locate_trusted(trusted, "verifier")
     if _sha(verifier.read_bytes()) != trusted["verifier_sha256"] or \
             _sha(_locate_trusted(trusted, "reference_resampler").read_bytes()) != trusted["reference_resampler_sha256"]:
@@ -596,12 +807,16 @@ def run_independent_verifier(staging: Path, mode: str, trusted: Mapping[str, Any
                "--projection", str(_locate_trusted(trusted, "guard_projection")),
                "--sealed-decisions", str(Path(roots.run006) / "decision-seal.json")]
     out = subprocess.run(command, capture_output=True, text=True, check=False)
-    lines = [line for line in out.stdout.splitlines() if line.strip()]
+    return parse_verifier_output(out.returncode, out.stdout, out.stderr)
+
+
+def parse_verifier_output(returncode: int, stdout: str, stderr: str) -> dict[str, Any]:
+    lines = [line for line in stdout.splitlines() if line.strip()]
     try:
         report = json.loads(lines[-1])
     except (IndexError, json.JSONDecodeError):
-        report = {"status": "FAIL", "error": f"no verifier report (exit {out.returncode}): {out.stderr[-300:]}"}
-    return {"exit_code": out.returncode, "report": report}
+        report = {"status": "FAIL", "error": f"no verifier report (exit {returncode}): {stderr[-300:]}"}
+    return {"exit_code": returncode, "report": report}
 
 
 # The verifier's standing, owner-accepted limitations (VT-5a). Any other entry means a check was skipped or an input was missing.
@@ -618,60 +833,205 @@ def _verification_passed(verification: Mapping[str, Any], result_sha: str) -> bo
             and report.get("checks_not_performed") == STANDING_VERIFIER_LIMITATIONS)
 
 
-def publish_and_verify(ctx: LaunchContext, roots: Roots, trusted: Mapping[str, Any], receipt: Mapping[str, Any],
-                       files: Mapping[str, bytes], verify: Callable[..., dict[str, Any]] = run_independent_verifier) -> dict[str, Any]:
-    """Private staging, verification, then publication with a completion seal; or failure evidence without a seal."""
-    require_launch_context(ctx, ctx.mode)
-    runs = Path(roots.runs)
-    staging = runs / f".staging-{ctx.run_id}"
-    os.mkdir(staging)                                                    # fails if it exists
-    digests = {name: _write_create_only(staging / name, data) for name, data in files.items()}
+def launch_manifest(ctx: LaunchContext, trusted: Mapping[str, Any], receipt: Mapping[str, Any], confinement: str) -> dict[str, Any]:
+    """Written by the trusted parent (never by a child): what this run is bound to, from the independently derived expectations."""
+    return {"schema": "IRACS-IR011-S4-LAUNCH-MANIFEST-1", "run_id": ctx.run_id, "mode": ctx.mode, "confinement": confinement,
+            "receipt_identity_sha256": ctx.receipt_identity_sha256, "bindings": public_trusted(trusted),
+            "bindings_sha256": _sha(canonical(public_trusted(trusted))), "mandatory_files": list(MANDATORY_FILES),
+            "protected_files": list(PROTECTED_FILES), "field_scope_sha256": FIELD_SCOPE_SHA256}
+
+
+def stage_outputs(ctx: LaunchContext, roots: Roots, trusted: Mapping[str, Any], receipt: Mapping[str, Any],
+                  files: Mapping[str, bytes], confinement: str) -> tuple[Path, dict[str, str]]:
+    """Private ``.staging-<run>`` directory (0700) with the run's files, each written create-only. Exactly the evaluator's three outputs plus
+    the receipt are accepted from the caller; the launch manifest is the parent's."""
+    expected = {"result.json", "verifier-outcomes.json", "verifier-inputs.json", "receipt.json"}
+    if set(files) != expected:
+        raise LaunchError("publish", f"staged file set differs from the evaluator contract: {sorted(set(files) ^ expected)}")
+    staging = Path(roots.runs) / f".staging-{ctx.run_id}"
+    os.mkdir(staging, 0o700)                                              # fails if it exists
+    payload = {**files, "launch-manifest.json": canonical(launch_manifest(ctx, trusted, receipt, confinement))}
+    return staging, {name: _write_create_only(staging / name, data) for name, data in sorted(payload.items())}
+
+
+def _strict_load(raw: bytes, what: str) -> Any:
     try:
-        verification = verify(staging, ctx.mode, trusted, roots)
-        passed = _verification_passed(verification, digests["result.json"])
-    except Exception as exc:                                             # interruption or verifier crash: keep the evidence
-        verification, passed = {"exit_code": None, "report": {"status": "FAIL", "error": repr(exc)[:300]}}, False
-    report_bytes = canonical(verification)
+        return _strict_json(raw)
+    except (ValueError, UnicodeDecodeError, IntegrityFailure) as exc:
+        raise IntegrityFailure("seal", f"{what} is not strict JSON: {exc}") from None
+
+
+def cross_check_run(files: Mapping[str, bytes], trusted: Mapping[str, Any], run_id: str, mode: str, confinement: str | None = None) -> dict[str, Any]:
+    """Independent cross-check of one run's bytes against expectations the checker derived itself: receipt, run id, launch manifest, result
+    and verification report must all name the same run, receipt, bindings, implementation and verifier. Used before sealing and when a
+    published run is audited. A set of files that agree with each other but not with these expectations is rejected."""
+    receipt = _strict_load(files["receipt.json"], "receipt.json")
+    manifest = _strict_load(files["launch-manifest.json"], "launch-manifest.json")
+    result = _strict_load(files["result.json"], "result.json")
+    report = _strict_load(files["verification-report.json"], "verification-report.json")
+    expected_public = public_trusted(trusted)
+    if receipt.get("receipt_identity_sha256") != receipt_identity(receipt) or receipt.get("class") != RECEIPT_CLASS[mode] \
+            or receipt.get("schema") != RECEIPT_SCHEMA or receipt.get("status") != "AUTHORIZED":
+        raise IntegrityFailure("cross_check", "receipt is not an authorized receipt of the expected class with a recomputing identity")
+    if receipt.get("run_id") != run_id or not RUN_ID.fullmatch(run_id):
+        raise IntegrityFailure("cross_check", "receipt names another run")
+    bindings = receipt.get("bindings", {})
+    if set(bindings) != set(BINDING_KEYS):
+        raise IntegrityFailure("cross_check", "receipt bindings differ from the registered binding set")
+    for key in BINDING_KEYS:
+        if key == "implementation_commit":
+            if not _implementation_matches(bindings[key], mode):
+                raise IntegrityFailure("cross_check", "receipt implementation commit is not the checking implementation")
+        elif bindings[key] != expected_public[key]:
+            raise IntegrityFailure("cross_check", f"receipt binding {key} differs from the independently derived expectation")
+    if (manifest.get("run_id") != run_id or manifest.get("mode") != mode or manifest.get("receipt_identity_sha256") != receipt["receipt_identity_sha256"]
+            or manifest.get("bindings_sha256") != _sha(canonical(bindings)) or manifest.get("mandatory_files") != list(MANDATORY_FILES)
+            or manifest.get("field_scope_sha256") != FIELD_SCOPE_SHA256 or manifest.get("protected_files") != list(PROTECTED_FILES)
+            or (confinement is not None and manifest.get("confinement") != confinement)):
+        raise IntegrityFailure("cross_check", "launch manifest differs from the receipt, run or registered file set")
+    if (result.get("run_id") != run_id or result.get("launch_mode") != mode or result.get("schema") != RESULT_SCHEMA
+            or result.get("scoring_receipt_identity_sha256") != receipt["receipt_identity_sha256"]
+            or result.get("receipt_bindings") != bindings or result.get("data_tier") != DATA_TIER[mode]):
+        raise IntegrityFailure("cross_check", "result does not name this run, receipt, bindings and data tier")
+    reuse = result.get("sealed_decision_reuse", {})
+    if reuse.get("decisions_equal_sealed") is not True or reuse.get("records") != trusted["decision_record_count"] \
+            or reuse.get("dates") != len(trusted["_calendar"]):
+        raise IntegrityFailure("cross_check", "result does not record equality with the sealed decisions")
+    verification = report if "exit_code" in report else {"exit_code": None, "report": report}
+    if not _verification_passed(verification, _sha(files["result.json"])):
+        raise IntegrityFailure("cross_check", "verification report is not a PASS over this result with only the standing limitations")
+    if (report.get("verifier_sha256") != trusted["verifier_sha256"] or report.get("profile") != VERIFIER_PROFILE[mode]
+            or report.get("run_id") != run_id or report.get("receipt_identity_sha256") != receipt["receipt_identity_sha256"]
+            or report.get("outcomes_sha256") != _sha(files["verifier-outcomes.json"])
+            or report.get("inputs_sha256") != _sha(files["verifier-inputs.json"])):
+        raise IntegrityFailure("cross_check", "verification report is not bound to the pinned verifier, profile, run, receipt and inputs")
+    return {"receipt_identity_sha256": receipt["receipt_identity_sha256"], "bindings_sha256": manifest["bindings_sha256"]}
+
+
+def _classify_run_dir(path: Path, names: tuple[str, ...]) -> dict[str, bytes]:
+    """Read exactly ``names`` from a run directory; the directory must hold those regular files and nothing else."""
+    if not path.is_dir() or path.is_symlink():
+        raise IntegrityFailure("seal", f"run directory missing: {path.name}")
+    present = {p.name for p in path.iterdir()}
+    if present != set(names):
+        raise IntegrityFailure("seal", f"run directory file set differs from the mandatory set: {sorted(present ^ set(names))}")
+    out = {}
+    for name in names:
+        st = os.lstat(path / name)
+        if not stat.S_ISREG(st.st_mode) or stat.S_ISLNK(st.st_mode):
+            raise IntegrityFailure("seal", f"{name} is not a regular file")
+        out[name] = (path / name).read_bytes()
+    return out
+
+
+def finalize_publication(ctx: LaunchContext, roots: Roots, trusted: Mapping[str, Any], receipt: Mapping[str, Any], staging: Path,
+                         digests: dict[str, str], verification: Mapping[str, Any], confinement: str) -> dict[str, Any]:
+    """Verified publication. The verification report is written, every staged byte is re-authenticated against what was written, the run is
+    cross-checked against independent expectations, the directory is renamed and re-authenticated again, and only then is the seal written."""
+    runs = Path(roots.runs)
+    names_before_report = tuple(sorted(digests))
+    report_bytes = canonical({**verification, "verifier_sha256": trusted["verifier_sha256"], "profile": VERIFIER_PROFILE[ctx.mode],
+                              "run_id": ctx.run_id, "receipt_identity_sha256": ctx.receipt_identity_sha256,
+                              "outcomes_sha256": digests["verifier-outcomes.json"], "inputs_sha256": digests["verifier-inputs.json"]})
+    passed = _verification_passed(verification, digests["result.json"])
     digests["verification-report.json"] = _write_create_only(staging / "verification-report.json", report_bytes)
-    if not passed:
-        failure = {"schema": "IRACS-IR011-S4-RUN-FAILURE-1", "run_id": ctx.run_id, "mode": ctx.mode, "completed": False,
-                   "files": digests, "reason": "independent verification did not PASS; owner action is required before any retry"}
-        _write_create_only(staging / "FAILURE.json", canonical(failure))
-        os.rename(staging, runs / f"{ctx.run_id}.FAILED")
-        raise LaunchError("verify", f"independent verification did not pass: {verification['report'].get('error', '')[:200]}")
-    final = runs / ctx.run_id
-    if os.path.lexists(final):
-        raise LaunchError("publish", "final run directory appeared during the run")
-    os.rename(staging, final)
-    seal_body = {"schema": "IRACS-IR011-S4-RUN-COMPLETION-SEAL-1", "run_id": ctx.run_id, "mode": ctx.mode,
+    try:
+        if not passed:
+            raise LaunchError("verify", f"independent verification did not pass: {str(verification['report'].get('error', ''))[:200]}")
+        staged = _classify_run_dir(staging, tuple(sorted(SEALED_FILES)))
+        for name, data in staged.items():                                           # re-authenticate staged bytes before completion
+            if _sha(data) != digests[name]:
+                raise IntegrityFailure("seal", f"{name} changed between writing and sealing")
+        cross_check_run(staged, trusted, ctx.run_id, ctx.mode, confinement)
+        final = runs / ctx.run_id
+        if os.path.lexists(final):
+            raise LaunchError("publish", "final run directory appeared during the run")
+        _rename_directory(staging, final)
+        _fsync_dir(runs)
+        for name, data in _classify_run_dir(final, tuple(sorted(SEALED_FILES))).items():       # and again after the rename
+            if _sha(data) != digests[name]:
+                raise IntegrityFailure("seal", f"{name} changed during publication")
+    except BaseException as exc:
+        _record_failure(runs, ctx.run_id, ctx.mode, exc)
+        raise
+    seal_body = {"schema": "IRACS-IR011-S4-RUN-COMPLETION-SEAL-2", "run_id": ctx.run_id, "mode": ctx.mode, "confinement": confinement,
                  "receipt_identity_sha256": ctx.receipt_identity_sha256, "bindings_sha256": _sha(canonical(receipt["bindings"])),
                  "implementation_commit": receipt["bindings"]["implementation_commit"], "verifier_sha256": trusted["verifier_sha256"],
-                 "scoring_manifest_sha256": trusted["scoring_manifest_sha256"], "files": dict(sorted(digests.items())),
+                 "scoring_manifest_sha256": trusted["scoring_manifest_sha256"], "execution_package_sha256": trusted["execution_package_sha256"],
+                 "execution_environment_sha256": trusted["execution_environment_sha256"], "files": dict(sorted(digests.items())),
                  "result_sha256": digests["result.json"], "verification_report_sha256": digests["verification-report.json"],
-                 "verification_status": "PASS"}
+                 "verification_status": "PASS", "protected_files": list(PROTECTED_FILES)}
     seal = {**seal_body, "seal_identity_sha256": _sha(canonical(seal_body))}
     _write_create_only(final / "COMPLETION-SEAL.json", canonical(seal))
+    os.chmod(final, 0o500 if sys.platform != "win32" else stat.S_IREAD | stat.S_IWRITE | stat.S_IEXEC)
     return {"run_dir": str(final), "seal": seal}
 
 
-def verify_completed_run(run_dir: Path) -> dict[str, Any]:
-    """Authenticate a published run: the seal recomputes and every sealed file still has its sealed bytes."""
+def verify_completed_run(run_dir: Path, *, trusted: Mapping[str, Any], run_id: str, mode: str, confinement: str | None = None) -> dict[str, Any]:
+    """Authenticate a published run against independently derived expectations: the exact mandatory file set, the seal recomputed, every
+    sealed file's bytes, then the full cross-check. A seal that is complete and self-consistent but not bound to ``trusted``, the named run
+    or the pinned verifier is rejected."""
     run_dir = Path(run_dir)
-    seal = json.loads((run_dir / "COMPLETION-SEAL.json").read_bytes())
+    if run_dir.name != run_id or not RUN_ID.fullmatch(run_id):
+        raise IntegrityFailure("seal", "run directory name is not the named run id")
+    files = _classify_run_dir(run_dir, MANDATORY_FILES)
+    seal = _strict_load(files["COMPLETION-SEAL.json"], "COMPLETION-SEAL.json")
     body = {k: v for k, v in seal.items() if k != "seal_identity_sha256"}
-    if seal.get("seal_identity_sha256") != _sha(canonical(body)) or seal.get("verification_status") != "PASS":
-        raise IntegrityFailure("seal", "completion seal does not recompute")
-    for name, digest in seal["files"].items():
-        if _sha((run_dir / name).read_bytes()) != digest:
-            raise IntegrityFailure("seal", f"{name} differs from its sealed identity")
-    if set(p.name for p in run_dir.iterdir()) != set(seal["files"]) | {"COMPLETION-SEAL.json"}:
-        raise IntegrityFailure("seal", "run directory holds unsealed files")
+    if (seal.get("schema") != "IRACS-IR011-S4-RUN-COMPLETION-SEAL-2" or seal.get("seal_identity_sha256") != _sha(canonical(body))
+            or seal.get("verification_status") != "PASS" or seal.get("run_id") != run_id or seal.get("mode") != mode):
+        raise IntegrityFailure("seal", "completion seal does not recompute or does not name this run")
+    if set(seal.get("files", {})) != set(SEALED_FILES) or any(_sha(files[n]) != d for n, d in seal["files"].items()):
+        raise IntegrityFailure("seal", "a sealed file differs from its sealed identity, or the sealed set is not the mandatory set")
+    for key, expected in (("verifier_sha256", trusted["verifier_sha256"]), ("scoring_manifest_sha256", trusted["scoring_manifest_sha256"]),
+                          ("execution_package_sha256", trusted["execution_package_sha256"]),
+                          ("execution_environment_sha256", trusted["execution_environment_sha256"])):
+        if seal.get(key) != expected:
+            raise IntegrityFailure("seal", f"seal {key} differs from the independently derived expectation")
+    cross_check_run({n: files[n] for n in SEALED_FILES}, trusted, run_id, mode, confinement)
+    if seal["result_sha256"] != _sha(files["result.json"]) or seal["verification_report_sha256"] != _sha(files["verification-report.json"]):
+        raise IntegrityFailure("seal", "seal does not name the result and verification report it holds")
     return seal
 
 
+def verify_published_run(mode: str, roots: Roots, run_id: str) -> dict[str, Any]:
+    """Audit a published run by deriving the expectations independently of the run (no input from the run directory)."""
+    trusted = _load_context_and_trusted(mode, roots, locked=True if mode == "PRODUCTION" else None, evidence="report")
+    return verify_completed_run(Path(roots.runs) / run_id, trusted=trusted, run_id=run_id, mode=mode)
+
+
+def run_state(runs: Path, run_id: str) -> str:
+    """COMPLETE only for a run directory with a seal that recomputes; absence of the completion marker is decisive for everything else."""
+    runs = Path(runs)
+    if os.path.lexists(runs / run_id):
+        return "COMPLETE_CANDIDATE" if os.path.lexists(runs / run_id / "COMPLETION-SEAL.json") else "INCOMPLETE_NO_COMPLETION_MARKER"
+    if os.path.lexists(runs / f"{run_id}.FAILED"):
+        return "FAILED"
+    if os.path.lexists(runs / f".staging-{run_id}") or os.path.lexists(runs / f".reserved-{run_id}"):
+        return "INTERRUPTED_RESERVED"
+    return "UNUSED"
+
+
+def publish_and_verify(ctx: LaunchContext, roots: Roots, trusted: Mapping[str, Any], receipt: Mapping[str, Any],
+                       files: Mapping[str, bytes], verify: Callable[..., dict[str, Any]] | None = None) -> dict[str, Any]:
+    """Unlocked DECOY publication. ``verify`` may replace the verifier only for an unlocked DECOY launch (a test hook); the PRODUCTION
+    path has no such parameter and ``launch`` refuses it unconditionally."""
+    require_launch_context(ctx, ctx.mode)
+    if verify is not None and (ctx.mode != "DECOY" or trusted.get("_locked")):
+        raise LaunchError("verifier", "the verifier cannot be substituted outside an unlocked DECOY test")
+    staging, digests = stage_outputs(ctx, roots, trusted, receipt, files, "NONE")
+    try:
+        verification = (verify or run_independent_verifier)(staging, ctx.mode, trusted, roots)
+    except Exception as exc:                                             # a verifier crash keeps its evidence
+        verification = {"exit_code": None, "report": {"status": "FAIL", "error": repr(exc)[:300]}}
+    except BaseException as exc:                                         # an interruption keeps its evidence and writes no seal
+        _record_failure(Path(roots.runs), ctx.run_id, ctx.mode, exc)
+        raise
+    return finalize_publication(ctx, roots, trusted, receipt, staging, digests, verification, "NONE")
+
+
 # ---------------------------------------------------------------------------------------------------------------- entry points
-def _load_context_and_trusted(mode: str, roots: Roots) -> dict[str, Any]:
-    trusted = derive_trusted(mode, roots)
+def _load_context_and_trusted(mode: str, roots: Roots, locked: bool | None = None, evidence: str = "enforce") -> dict[str, Any]:
+    trusted = derive_trusted(mode, roots, locked=locked, evidence=evidence)
     if mode == "DECOY":
         trusted["_decoy_root"] = str(roots.decoy)
     return trusted
@@ -695,12 +1055,15 @@ def _outcome_free_steps(mode: str, roots: Roots, trusted: Mapping[str, Any]) -> 
             "entries": entries, "guards": guards, "guard_provenance": provenance, "registry": registry, "preflight": preflight}
 
 
-def dry_launch(mode: str, receipt: Mapping[str, Any] | None, run_id: str, roots: Roots) -> dict[str, Any]:
+def dry_launch(mode: str, receipt: Mapping[str, Any] | None, run_id: str, roots: Roots | None = None, *,
+               locked: bool | None = None) -> dict[str, Any]:
     """Every authentication step that needs no value byte, then stop. The receipt verdict is recorded; refusal does not stop the
-    outcome-free checks, and acceptance does not read values. Raises on any integrity failure."""
+    outcome-free checks, and acceptance does not read values. Raises on any integrity failure. Evidence statuses are reported, not
+    enforced, so the preflight that later evidence needs can be produced."""
+    roots = roots or production_roots()
     reads_before = value_reads()
     conflicts = _reservation_conflicts(Path(roots.runs), run_id) if Path(roots.runs).exists() else []
-    trusted = _load_context_and_trusted(mode, roots)
+    trusted = _load_context_and_trusted(mode, roots, locked, evidence="report")
     try:
         authenticate_receipt(mode, receipt or {}, trusted, run_id)
         receipt_verdict = "ACCEPTED"
@@ -711,9 +1074,10 @@ def dry_launch(mode: str, receipt: Mapping[str, Any] | None, run_id: str, roots:
     if value_reads() != reads_before:
         raise LaunchError("dry_launch", "a value file was read")
     return {
-        "schema": "IRACS-IR011-S4-DRY-LAUNCH-1", "mode": mode, "run_id": run_id, "run_id_conflicts": conflicts,
+        "schema": "IRACS-IR011-S4-DRY-LAUNCH-2", "mode": mode, "run_id": run_id, "run_id_conflicts": conflicts,
         "stopped": "BEFORE_THE_FIRST_VALUE_READ", "value_files_read": 0, "receipt": receipt_verdict,
-        "trusted_expectations": public_trusted(trusted),
+        "trusted_expectations": public_trusted(trusted), "evidence_status": trusted["_evidence"],
+        "environment": trusted.get("_environment"),
         "decision_inputs": {"dates": len(decisions["calendar"]), "worker_files_authenticated": decisions["worker_files"],
                             "normalized_records_in_chain": decisions["records_in_chain"],
                             "sealed_decision_records": len(decisions["sealed_records"]),
@@ -729,41 +1093,122 @@ def dry_launch(mode: str, receipt: Mapping[str, Any] | None, run_id: str, roots:
     }
 
 
-def launch(mode: str, receipt: Mapping[str, Any], run_id: str, roots: Roots,
-           verify: Callable[..., dict[str, Any]] = run_independent_verifier) -> dict[str, Any]:
-    """The only path that reads values. PRODUCTION stops at the receipt gate in this repository state."""
-    reserve_run(Path(roots.runs), run_id)                                         # 1
+def launch(mode: str, receipt: Mapping[str, Any], run_id: str, roots: Roots | None = None, *, confinement: str | None = None,
+           verify: Callable[..., dict[str, Any]] | None = None) -> dict[str, Any]:
+    """The only path that reads values. PRODUCTION: fixed roots from the registered configuration, locked execution, the pinned verifier and
+    nothing else, always; the parameters that would change any of those are refused here. In this repository state it stops at the receipt
+    gate, before any value read and before any output exists."""
+    if mode == "PRODUCTION":
+        if verify is not None:
+            raise LaunchError("verifier", "the production verifier cannot be substituted")
+        if roots is not None or confinement not in (None, "LOCKED"):
+            raise LaunchError("roots", "production roots and the locked confinement are fixed by the registered configuration")
+        roots, confinement = production_roots(), "LOCKED"
+    else:
+        confinement = confinement or "NONE"
+        if roots is None or confinement not in ("NONE", "LOCKED") or (verify is not None and confinement != "NONE"):
+            raise LaunchError("mode", "a DECOY launch needs decoy roots; a verifier hook is allowed only without confinement")
+    if not RUN_ID.fullmatch(str(run_id)):
+        raise LaunchError("run_id", "run id is not S4-RUN-nnn")
+    locked = confinement == "LOCKED"
+    if locked:
+        _check_fixed_roots(roots)
+    trusted = _load_context_and_trusted(mode, roots, locked)                      # 2: trusted expectations and evidence (no mutation)
+    ctx = authenticate_receipt(mode, receipt, trusted, run_id)                    # 3: receipt gate
+    steps = _outcome_free_steps(mode, roots, trusted)                             # 4-6: every identity before any outcome load
+    conflicts = _reservation_conflicts(Path(roots.runs), run_id) if Path(roots.runs).exists() else []
+    if conflicts:
+        raise LaunchError("run_id", f"run id already used: {conflicts}")          # refused before any output is created or changed
+    reserve_run(Path(roots.runs), run_id)                                         # 1: the first mutation, after every authentication
     try:
-        return _launch_reserved(mode, receipt, run_id, roots, verify)
-    except (LaunchError, ReceiptError, OutcomeContractError) as exc:
-        failed = Path(roots.runs) / f"{run_id}.FAILED"
-        if not os.path.lexists(failed):                                           # verification failures already kept their evidence
-            os.mkdir(failed)
-            _write_create_only(failed / "FAILURE.json", canonical({
-                "schema": "IRACS-IR011-S4-RUN-FAILURE-1", "run_id": run_id, "mode": mode, "completed": False,
-                "stage": getattr(exc, "stage", type(exc).__name__), "error": str(exc)[:500], "value_files_read_in_process": value_reads(),
-                "reason": "the launch stopped; owner action is required before any retry (a new run id)"}))
+        if locked:
+            from .s4_locked import run_locked
+            return run_locked(ctx, receipt, trusted, steps, roots)
+        return _run_unlocked(ctx, receipt, trusted, steps, roots, verify)
+    except BaseException as exc:                                                  # interruption, OS error or integrity failure
+        _record_failure(Path(roots.runs), run_id, mode, exc)
         raise
 
 
-def _launch_reserved(mode: str, receipt: Mapping[str, Any], run_id: str, roots: Roots,
-                     verify: Callable[..., dict[str, Any]]) -> dict[str, Any]:
+def _check_fixed_roots(roots: Roots) -> None:
+    """The fixed roots exist before the launch and are private to the operator (owned by them, not group or world writable)."""
+    for name in ("run006", "values", "runs", "work"):
+        path = getattr(roots, name)
+        try:
+            if path is None:
+                raise OSError(f"{name} root is not set")
+            _fsafe.check_private_root(Path(path))
+        except OSError as exc:
+            raise LaunchError("roots", f"fixed root {name} is not an existing private directory: {exc}") from None
+
+
+def recover_interrupted(roots: Roots, run_id: str) -> dict[str, Any]:
+    """Audited recovery after a crash or kill left a reservation: the run stays unusable and unsealed. Preserve whatever staging exists as
+    ``<run>.FAILED`` with an explicit FAILURE.json, and remove the private work area (it holds staged copies of the inputs). Refuses any
+    run that is not in the interrupted state, and never creates a completion marker."""
+    runs = Path(roots.runs)
+    state = run_state(runs, run_id)
+    if state != "INTERRUPTED_RESERVED":
+        raise LaunchError("recover", f"run {run_id} is {state}, not an interrupted reservation")
+    staging, failed = runs / f".staging-{run_id}", runs / f"{run_id}.FAILED"
+    if os.path.lexists(staging):
+        os.rename(staging, failed)
+    else:
+        os.mkdir(failed)
+    _write_create_only(failed / "FAILURE.json", canonical({
+        "schema": "IRACS-IR011-S4-RUN-FAILURE-1", "run_id": run_id, "completed": False, "stage": "INTERRUPTED_RECOVERED",
+        "reason": "the launch was killed or lost; this directory preserves what existed; no completion marker was or will be written"}))
+    work = Path(roots.work) / run_id if roots.work else None
+    if work is not None and work.exists():
+        for dirpath, _dirs, _files in os.walk(work):
+            os.chmod(dirpath, 0o700)
+        import shutil
+        shutil.rmtree(work)
+    return {"run_id": run_id, "state": run_state(runs, run_id), "work_area_removed": work is not None and not work.exists()}
+
+
+def _record_failure(runs: Path, run_id: str, mode: str, exc: BaseException) -> None:
+    """Failed or interrupted run: keep the evidence, write FAILURE.json, never a completion seal. Best effort; marker absence stays decisive."""
+    try:
+        failed, staging = runs / f"{run_id}.FAILED", runs / f".staging-{run_id}"
+        if os.path.lexists(staging) and not os.path.lexists(failed):
+            os.rename(staging, failed)
+        if not os.path.lexists(failed):
+            os.mkdir(failed)
+        if not os.path.lexists(failed / "FAILURE.json"):
+            _write_create_only(failed / "FAILURE.json", canonical({
+                "schema": "IRACS-IR011-S4-RUN-FAILURE-1", "run_id": run_id, "mode": mode, "completed": False,
+                "stage": getattr(exc, "stage", type(exc).__name__), "error_type": type(exc).__name__, "error": str(exc)[:500],
+                "value_files_read_in_process": value_reads(),
+                "reason": "the launch stopped or was interrupted; owner action is required before any retry (a new run id)"}))
+    except OSError:
+        pass
+
+
+def _run_unlocked(ctx: LaunchContext, receipt: Mapping[str, Any], trusted: Mapping[str, Any], steps: Mapping[str, Any], roots: Roots,
+                  verify: Callable[..., dict[str, Any]] | None) -> dict[str, Any]:
+    """In-process evaluation for unlocked DECOY launches only (test regression on any platform). It never runs for PRODUCTION."""
     from .seqdecision_engine import run_evaluation
-    trusted = _load_context_and_trusted(mode, roots)                              # 2
-    ctx = authenticate_receipt(mode, receipt, trusted, run_id)                    # 3
-    steps = _outcome_free_steps(mode, roots, trusted)                             # 4-6 (+ decision gate, preflight)
+    if ctx.mode != "DECOY":
+        raise LaunchError("mode", "unlocked execution is never used for PRODUCTION")
     decisions = steps["decisions"]
-    gate_cells, diag_cells = load_values(ctx, steps["entries"], Path(roots.values), trusted["value_contract"],
-                                         decisions["calendar"])                   # 7
-    result = run_evaluation(                                                      # 8
+    gate_cells, diag_cells = load_values(ctx, steps["entries"], Path(roots.values), trusted["value_contract"], decisions["calendar"])
+    result = evaluate_run(ctx, receipt, steps, gate_cells, diag_cells, trusted)
+    files = {"result.json": canonical(result), "verifier-outcomes.json": canonical(export_outcomes(gate_cells, diag_cells)),
+             "verifier-inputs.json": canonical(export_inputs(decisions["data"])), "receipt.json": canonical(dict(receipt))}
+    return publish_and_verify(ctx, roots, trusted, receipt, files, verify)
+
+
+def evaluate_run(ctx: LaunchContext, receipt: Mapping[str, Any], steps: Mapping[str, Any], gate_cells, diag_cells,
+                 trusted: Mapping[str, Any]) -> dict[str, Any]:
+    from .seqdecision_engine import run_evaluation
+    decisions = steps["decisions"]
+    return run_evaluation(
         decisions["data"], gate_cells, steps["cfg"], steps["registration"], steps["registration_hash"], steps["registry"]["streams"],
-        steps["guards"], preflight=steps["preflight"], tier=STREAM_TIER, schema=RESULT_SCHEMA, data_tier=DATA_TIER[mode],
-        historical=mode == "PRODUCTION", launch_context=ctx, decision_gate=steps["gate"], until_1545_cells=diag_cells,
+        steps["guards"], preflight=steps["preflight"], tier=STREAM_TIER, schema=RESULT_SCHEMA, data_tier=DATA_TIER[ctx.mode],
+        historical=ctx.mode == "PRODUCTION", launch_context=ctx, decision_gate=steps["gate"], until_1545_cells=diag_cells,
         guard_provenance=steps["guard_provenance"],
-        extra={"run_id": run_id, "launch_mode": mode, "scoring_receipt_identity_sha256": ctx.receipt_identity_sha256,
+        extra={"run_id": ctx.run_id, "launch_mode": ctx.mode, "scoring_receipt_identity_sha256": ctx.receipt_identity_sha256,
                "receipt_bindings": dict(receipt["bindings"]),
                "sealed_decision_reuse": {"seal_file_sha256": decisions["seal_raw_sha256"], "records": len(decisions["sealed_records"]),
                                          "decisions_equal_sealed": True, "dates": len(decisions["calendar"])}})
-    files = {"result.json": canonical(result), "verifier-outcomes.json": canonical(export_outcomes(gate_cells, diag_cells)),
-             "verifier-inputs.json": canonical(export_inputs(decisions["data"])), "receipt.json": canonical(dict(receipt))}
-    return publish_and_verify(ctx, roots, trusted, receipt, files, verify)       # 9

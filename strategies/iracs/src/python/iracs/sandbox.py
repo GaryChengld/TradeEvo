@@ -83,3 +83,46 @@ def restrict(input_files, output):
         _checked(LIBC.syscall(RESTRICT, fd, 0))
     finally:
         os.close(fd)
+
+
+READ_DIR = 1 << 3
+CREATE_ONLY_DIR_RIGHTS = WRITE_FILE | MAKE_REG | TRUNCATE   # no remove, rename, link, mkdir or symlink right is ever granted
+
+
+def restrict_policy(*, read_files=(), read_dirs=(), write_dirs=()):
+    """Landlock (ABI 3) plus the network policy for one locked child (Final Execution Controls).
+
+    ``read_files`` are readable single files, ``read_dirs`` readable directory trees (read and list only), ``write_dirs`` directory trees in
+    which files may be created and written but never removed, renamed, linked or replaced by a directory or symbolic link. Every right not
+    named is denied, so the child can open nothing else. Rules attach to the opened inode (``O_PATH`` + ``O_NOFOLLOW``), not to a path
+    string, so replacing a path afterwards does not move the rule. Call after every import the child needs; imports are file reads.
+    """
+    if sys_platform() != "linux" or platform.machine() != "x86_64":
+        raise RuntimeError("reviewed locked-execution confinement requires Linux x86-64")
+    if _checked(LIBC.syscall(CREATE, 0, 0, 1)) < 3:
+        raise RuntimeError("Landlock ABI 3 required")
+    rules = [(p, READ_FILE, False) for p in read_files] + [(p, READ_FILE | READ_DIR, True) for p in read_dirs] + \
+            [(p, CREATE_ONLY_DIR_RIGHTS | READ_DIR, True) for p in write_dirs]
+    for path, _rights, directory in rules:
+        if directory and not Path(path).is_dir() or not directory and not Path(path).is_file():
+            raise ValueError(f"locked policy path is not the expected kind: {path}")
+    attr = Ruleset(FS_ABI3)
+    fd = _checked(LIBC.syscall(CREATE, c.byref(attr), c.sizeof(attr), 0))
+    try:
+        for path, rights, _directory in rules:
+            parent = os.open(path, os.O_PATH | os.O_CLOEXEC | os.O_NOFOLLOW)
+            try:
+                rule = PathRule(rights, parent)
+                _checked(LIBC.syscall(ADD, fd, 1, c.byref(rule), 0))
+            finally:
+                os.close(parent)
+        _checked(LIBC.prctl(38, 1, 0, 0, 0))  # PR_SET_NO_NEW_PRIVS
+        _network_policy()
+        _checked(LIBC.syscall(RESTRICT, fd, 0))
+    finally:
+        os.close(fd)
+
+
+def sys_platform() -> str:
+    import sys
+    return sys.platform

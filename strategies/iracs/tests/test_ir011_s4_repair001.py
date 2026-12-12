@@ -312,6 +312,8 @@ class DecoyCase(unittest.TestCase):
             L.launch(mode, receipt, run_id, self.decoy.roots)
         self.assertEqual(L.value_reads(), self.reads, "a value file was read")
         self.assertFalse((self.decoy.roots.runs / run_id).exists(), "a completed run directory exists")
+        if self.decoy.roots.runs.exists():                      # authenticate first, mutate later: a refusal leaves no trace and spends no run id
+            self.assertEqual(L._reservation_conflicts(self.decoy.roots.runs, run_id), [], "a refused launch reserved or failed the run id")
         return caught.exception
 
 
@@ -326,9 +328,7 @@ class A01A03ReceiptAndTrust(DecoyCase):
             receipt = self.decoy.receipt(run_id, **{key: bad})
             err = self.assertRefusedWithoutValueReads(receipt, run_id)
             self.assertIsInstance(err, ReceiptError, key)
-            self.assertTrue((self.decoy.roots.runs / f"{run_id}.FAILED" / "FAILURE.json").is_file())
-            with self.assertRaises(L.LaunchError):                 # the id cannot be retried after a refusal
-                L.reserve_run(self.decoy.roots.runs, run_id)
+            self.assertFalse((self.decoy.roots.runs / f"{run_id}.FAILED").exists())    # refused before any output exists
 
     def test_receipt_structure_class_identity_authorization_and_run_id_are_enforced(self):
         good = self.decoy.receipt("S4-RUN-002")
@@ -353,11 +353,19 @@ class A01A03ReceiptAndTrust(DecoyCase):
         production_looking["receipt_identity_sha256"] = receipt_identity(production_looking)
         draft = json.loads((IR / "research/IR011-S4-readiness/final/draft-scoring-receipt-v5-unauthorized.json").read_bytes())
         roots = L.Roots(run006=self.decoy.roots.run006, values=self.decoy.roots.values, runs=self.decoy.roots.runs)
+        with mock.patch.object(L, "implementation_identity", return_value=L._git("rev-parse", "HEAD")):       # a development tree is dirty
+            trusted = L.derive_trusted("PRODUCTION", roots, evidence="report", measure=False)    # expectations only; never launches
         for i, receipt in enumerate((decoy_receipt, production_looking, draft, {})):
             run_id = f"S4-RUN-0{50 + i}"
-            with self.assertRaises((ReceiptError, L.LaunchError)):
+            with self.assertRaises(ReceiptError):                  # the receipt gate itself refuses every one
+                L.authenticate_receipt("PRODUCTION", receipt, trusted, run_id)
+            with self.assertRaises((ReceiptError, L.LaunchError)):  # and the launcher takes no caller roots, verifier or confinement option
                 L.launch("PRODUCTION", receipt, run_id, roots)
             self.assertEqual(L.value_reads(), self.reads)
+        with self.assertRaises(L.LaunchError):
+            L.launch("PRODUCTION", draft, "S4-RUN-060", None, verify=lambda *a: {})
+        with self.assertRaises(L.LaunchError):
+            L.launch("PRODUCTION", draft, "S4-RUN-061", None, confinement="NONE")
         self.assertFalse(L.SCORING_EXECUTION_ENABLED)
 
     def test_trusted_expectations_do_not_come_from_the_receipt(self):
@@ -491,7 +499,12 @@ class A06PublicationAndVerification(DecoyCase):
         self.trusted = L._load_context_and_trusted("DECOY", self.decoy.roots)
         self.receipt = self.decoy.receipt("S4-RUN-020")
         self.ctx = L._mint("DECOY", "S4-RUN-020", self.receipt["receipt_identity_sha256"], self.trusted)
-        self.files = {"result.json": b'{"invented":true}\n', "receipt.json": canonical(self.receipt)}
+        result = {"run_id": "S4-RUN-020", "launch_mode": "DECOY", "schema": L.RESULT_SCHEMA, "data_tier": L.DATA_TIER["DECOY"],
+                  "scoring_receipt_identity_sha256": self.receipt["receipt_identity_sha256"], "receipt_bindings": self.receipt["bindings"],
+                  "sealed_decision_reuse": {"decisions_equal_sealed": True, "records": self.trusted["decision_record_count"],
+                                            "dates": len(self.trusted["_calendar"])}, "invented": True}
+        self.files = {"result.json": canonical(result), "verifier-outcomes.json": b'{"invented":true}\n',
+                      "verifier-inputs.json": b'{"invented":true}\n', "receipt.json": canonical(self.receipt)}
         L.reserve_run(self.decoy.roots.runs, "S4-RUN-020")
 
     def stub(self, status="PASS", sha=None, exit_code=0, limitations=None, crash=False):
@@ -526,13 +539,13 @@ class A06PublicationAndVerification(DecoyCase):
 
     def test_pass_publishes_an_authenticated_completion_seal(self):
         out = L.publish_and_verify(self.ctx, self.decoy.roots, self.trusted, self.receipt, self.files, self.stub())
-        seal = L.verify_completed_run(Path(out["run_dir"]))
+        seal = L.verify_completed_run(Path(out["run_dir"]), trusted=self.trusted, run_id="S4-RUN-020", mode="DECOY")
         self.assertEqual(seal["result_sha256"], L._sha(self.files["result.json"]))
         self.assertFalse(any(p.name.startswith(".staging") for p in self.decoy.roots.runs.iterdir()))
         D.make_writable(Path(out["run_dir"]))
         (Path(out["run_dir"]) / "result.json").write_bytes(b'{"invented":false}\n')
         with self.assertRaises(L.IntegrityFailure):
-            L.verify_completed_run(Path(out["run_dir"]))
+            L.verify_completed_run(Path(out["run_dir"]), trusted=self.trusted, run_id="S4-RUN-020", mode="DECOY")
 
     def test_run_id_collisions_and_interrupted_staging_are_refused(self):
         with self.assertRaises(L.LaunchError):
@@ -565,7 +578,8 @@ class EndToEndDecoyLaunch(unittest.TestCase):
         cls._tmp.cleanup()
 
     def test_published_run_is_sealed_after_a_full_separate_process_pass(self):
-        seal = L.verify_completed_run(self.run_dir)
+        trusted = L._load_context_and_trusted("DECOY", self.decoy.roots)
+        seal = L.verify_completed_run(self.run_dir, trusted=trusted, run_id="S4-RUN-001", mode="DECOY")
         report = json.loads((self.run_dir / "verification-report.json").read_bytes())
         self.assertEqual((report["exit_code"], report["report"]["status"]), (0, "PASS"))
         self.assertEqual(report["report"]["checks_not_performed"], L.STANDING_VERIFIER_LIMITATIONS)

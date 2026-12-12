@@ -129,7 +129,7 @@ def main(run_dir: str, g1_result_path: str, out_path: str, run_label: str = "STA
                   "s3_c_census_receipt": S3 / "s3-c-historical-census/census-receipt.json"}
     for extra in extra_receipts:
         candidates[Path(extra).stem] = Path(extra)
-    trusted = s4_launcher.derive_trusted("PRODUCTION", s4_launcher.Roots(run006=run, values=Path("."), runs=Path(".")))
+    trusted = s4_launcher.derive_trusted("PRODUCTION", s4_launcher.Roots(run006=run, values=Path("."), runs=Path(".")), evidence="report", measure=False)
     reads, refused = s4_launcher.value_reads(), {}
     for name, path in candidates.items():
         try:

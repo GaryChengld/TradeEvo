@@ -17,3 +17,4 @@ strategies/iracs/research/IR011-S3-historical-support-census/s3-b2-structural-in
 strategies/iracs/research/IR011-S3-historical-support-census/s3-c-historical-census/*.md text eol=lf
 strategies/iracs/research/IR011-S3-historical-support-census/s3-c-historical-census/*.json text eol=lf
 strategies/iracs/research/IR011-S4-readiness/repair-001/** -text
+strategies/iracs/research/IR011-S4-readiness/final-controls/** -text
