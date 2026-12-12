@@ -97,7 +97,8 @@ def run(real_base: str, manifest_path: str, receipt_path: str, expected_path: st
     if loaded:
         raise SystemExit(f"STOP: a forbidden module is loaded: {loaded}")
     (outdir / "outcome-structural-result.json").write_bytes(json.dumps(result, sort_keys=True, indent=1).encode() + b"\n")
-    return {"findings": report["findings"], "files": len(granted)}
+    return {"findings": report["findings"], "files": len(granted), "forbidden_modules_loaded": loaded,
+            "outcome_values_emitted": report["outcome_values_emitted"]}
 
 
 if __name__ == "__main__":

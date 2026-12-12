@@ -119,11 +119,10 @@ def child(base: str, work: str, denied_json: str, root_rel: str) -> None:
     launched = launcher.run(base, str(work_dir / "in/manifest.json"), str(work_dir / "in/receipt.json"), str(work_dir / "in/expected.json"),
                             str(work_dir / "in/entered.json"), str(work_dir / "stage"), str(out), enforce_git_gate=False)
     res: dict = {}
-    result = json.loads((out / "outcome-structural-result.json").read_bytes())
-    res["forbidden_modules_loaded_is_empty"] = {"outcome": "OK" if result["forbidden_modules_loaded"] == [] else "LOADED", "expected": "OK",
-                                                "pass": result["forbidden_modules_loaded"] == []}
-    res["report_has_no_value_fields"] = {"outcome": "OK" if result["inspection"]["outcome_values_emitted"] is False else "BAD", "expected": "OK",
-                                         "pass": result["inspection"]["outcome_values_emitted"] is False}
+    res["forbidden_modules_loaded_is_empty"] = {"outcome": "OK" if launched["forbidden_modules_loaded"] == [] else "LOADED", "expected": "OK",
+                                                "pass": launched["forbidden_modules_loaded"] == []}
+    res["report_has_no_value_fields"] = {"outcome": "OK" if launched["outcome_values_emitted"] is False else "BAD", "expected": "OK",
+                                         "pass": launched["outcome_values_emitted"] is False}
     staged = next(Path(work, "stage").rglob("records.jsonl"))
     attempt(res, "read_listed_staged_value_file", lambda: staged.read_bytes(), "ALLOWED")
     for label, path in denied.items():
