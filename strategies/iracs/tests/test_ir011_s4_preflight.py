@@ -96,5 +96,43 @@ class Manifest(unittest.TestCase):
                 pf.validate_scoring_manifest_draft(dict(self.draft(), **edit))
 
 
+class InventoriedManifest(unittest.TestCase):
+    @staticmethod
+    def manifest():
+        def files(n, role):
+            return [{"path": f"p/{i}.jsonl", "day": f"2026-04-{i + 1:02d}", "sha256": H("a"), "length_bytes": 10 + i, "role": role} for i in range(n)]
+        return {"status": "INVENTORIED_UNAUTHORIZED_NO_SCORING_ACCESS", "authorization": None, "calendar_dates": 3,
+                "decision_inputs": {"files": files(3, "WORKER_DAY")},
+                "outcome_inputs": {"files": files(3, "VALUE_RECORDS"), "value_access": "NOT_GRANTED", "inventory_sha256": H("b"),
+                                   "scoring_receipt_required": "SCIENTIFIC_SCORING_RECEIPT"}}
+
+    def test_a_complete_inventory_without_authorization_passes(self):
+        pf.validate_scoring_manifest_inventoried(self.manifest())
+
+    def test_incomplete_granted_or_authorized_inventories_are_refused(self):
+        def edit(fn):
+            m = self.manifest()
+            fn(m)
+            with self.assertRaises(pf.PreflightError):
+                pf.validate_scoring_manifest_inventoried(m)
+        edit(lambda m: m.update(status="DRAFT_UNAUTHORIZED_NOT_INVENTORIED"))
+        edit(lambda m: m.update(authorization={"owner": "x"}))
+        edit(lambda m: m["outcome_inputs"].update(value_access="GRANTED"))
+        edit(lambda m: m["outcome_inputs"].pop("scoring_receipt_required"))
+        edit(lambda m: m["outcome_inputs"].pop("inventory_sha256"))
+        edit(lambda m: m["outcome_inputs"]["files"].pop())  # does not cover the calendar
+        edit(lambda m: m["outcome_inputs"]["files"][0].update(sha256="short"))
+        edit(lambda m: m["outcome_inputs"]["files"][1].update(day="2026-04-01"))  # duplicated date
+        edit(lambda m: m["decision_inputs"]["files"][0].update(length_bytes=0))
+        edit(lambda m: m["decision_inputs"].update(files=[]))
+
+    def test_a_manifest_with_every_binding_filled_still_cannot_authorize_scoring(self):
+        bindings = dict(GOOD)
+        self.assertEqual(pf.binding_mismatches(bindings, EXPECTED), [])
+        draft = rc.draft_receipt(rc.SCORING, bindings, [])
+        with self.assertRaises(rc.ReceiptError):
+            rc.validate_receipt(draft, rc.SCORING, EXPECTED)
+
+
 if __name__ == "__main__":
     unittest.main()

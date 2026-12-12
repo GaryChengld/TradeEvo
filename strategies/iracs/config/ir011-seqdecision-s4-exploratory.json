@@ -1,0 +1,105 @@
+{
+  "block_lengths": {
+    "primary": 5,
+    "sensitivity": 10
+  },
+  "bootstrap_draws": 10000,
+  "clock_end": "11:55",
+  "clock_start": "10:00",
+  "clock_step_minutes": 5,
+  "confirmation_sample_size_power_validated": false,
+  "confirmation_sessions_feasibility_target": 120,
+  "exclude_or_replace_draws": false,
+  "execution_scope": "S4_EXPLORATORY_HISTORICAL_SCORING",
+  "fail_tail": "1/200",
+  "gate_ids": [
+    "AD1",
+    "AD2",
+    "NS1",
+    "NS2"
+  ],
+  "guard_status_required": "ADEQUATE",
+  "historical_access": true,
+  "historical_scoring": true,
+  "horizons_minutes": [
+    15,
+    30,
+    60,
+    120
+  ],
+  "nslr_fractions": {
+    "NS1": "0.80",
+    "NS2": "0.90"
+  },
+  "outcome_deadline_behavior": "ANALYZE_ONCE_AFTER_REGISTERED_DEADLINE_KEEP_UNAVAILABLE_LABELS_UNKNOWN",
+  "pass_tail": "1/100",
+  "preserve_all_draws": true,
+  "primary_comparison_ids": [
+    "PCMP1",
+    "PCMP2",
+    "PCMP3",
+    "PCMP4",
+    "PCMP5"
+  ],
+  "primary_type_f_margins": {
+    "maximum_safe_loss": "0.03",
+    "unsafe_reduction": "-0.02"
+  },
+  "primary_type_i_margins": {
+    "safe_gain": "0.02",
+    "unsafe_noninferiority": "0.01"
+  },
+  "protocol_core_hash": "aa0a236aeda22070db5df548eb9ad00e55330cfd27aa9e1387efdd381beda200",
+  "protocol_family": "IRACS-SEQDECISION-0.1",
+  "quantile_levels": {
+    "120": 90,
+    "15": 90,
+    "30": 80,
+    "60": 90
+  },
+  "registration_hash": "28e8ac9b7c819c2a23b3b8a97432b2283edb6dbad6aa2d944481c16e0baa9e0b",
+  "risk_limits": {
+    "120": "1.00",
+    "15": "0.40",
+    "30": "0.50",
+    "60": "0.80"
+  },
+  "schema": "IRACS-SEQDECISION-0.1-ENGINE-CONFIG-1",
+  "secondary_two_sided_tail": "1/40",
+  "support_floors": {
+    "coverage": "0.15",
+    "decision_discordant_dates": 15,
+    "outcome_discordant_dates": 10,
+    "safe_entries_a": 10,
+    "side_entries": 12,
+    "unknown_share": "0.10"
+  },
+  "variant_ids": [
+    "V00",
+    "V01",
+    "V02",
+    "V03",
+    "V04",
+    "V05",
+    "V06",
+    "V07",
+    "V08",
+    "V09",
+    "V10",
+    "V11",
+    "V12",
+    "V13",
+    "V14",
+    "V15",
+    "V16",
+    "V17",
+    "V18",
+    "V19",
+    "V20",
+    "V21",
+    "V22",
+    "V23",
+    "V24",
+    "V25"
+  ]
+}

@@ -285,7 +285,7 @@ def generate() -> dict:
     coverage["s4_completeness_rule_blockers"] = len(blockers)
     coverage["s4_completeness_rule_satisfied"] = not blockers
     return {
-        "schema": "IRACS-IR011-A001-TRACEABILITY-MATRIX-2",
+        "schema": "IRACS-IR011-A001-TRACEABILITY-MATRIX-3",
         "protocol_core_hash": core_hash, "superseded_revision_1_core_hash": rev1_hash,
         "amendment_registration_record_sha256": hashlib.sha256((ROOT / AMENDMENT_001_RELATIVE_DIR / "registration_record.json").read_bytes()).hexdigest(),
         "amendment_id": amended["amendment_id"],

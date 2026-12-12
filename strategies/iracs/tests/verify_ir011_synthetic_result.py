@@ -47,6 +47,16 @@ CLOCKS = tuple(f"{h:02d}:{m:02d}" for h in (10, 11) for m in range(0, 60, 5))
 COMBINED_LABEL = "COMBINED_EFFECT_OPERATIONAL_AVAILABILITY_AND_DECISION_QUALITY"
 # Registered documented guard state (parameter-register.md, predictor guard sources).
 REGISTERED_GUARDS = {"R0": "ADEQUATE", "REF": "UNRESOLVED", "REF-ALL": "NOT_RECORDED"}
+# Profiles. SYNTHETIC is the S2 profile. EXPLORATORY is the S4 production result over the historical exploratory calendar: the guard states are
+# the owner-accepted sealed projection (R0 and REF 8/8 ADEQUATE, REF-ALL NOT_RECORDED); stream identities use the EXPLORATORY tier.
+_CORE_REL = "strategies/iracs/research/IR011-S1-protocol-preparation"  # revision 1 core; the EXPLORATORY profile switches it to Amendment 001
+AMENDED_CORE_REL = "strategies/iracs/research/IR011-S1-protocol-preparation/amendment-001"
+PROFILES = {
+    "SYNTHETIC": {"core_rel": _CORE_REL, "schema": RESULT_SCHEMA, "data_tier": "SYNTHETIC", "stream_tier": "SYNTHETIC", "historical": False,
+                  "guards": REGISTERED_GUARDS},
+    "EXPLORATORY": {"core_rel": AMENDED_CORE_REL, "schema": "IRACS-SEQDECISION-0.1-HISTORICAL-RESULT-1", "data_tier": "EXPLORATORY_HISTORICAL", "stream_tier": "EXPLORATORY",
+                    "historical": True, "guards": {"R0": "ADEQUATE", "REF": "ADEQUATE", "REF-ALL": "NOT_RECORDED"}},
+}
 
 
 class VerificationError(ValueError):
@@ -93,14 +103,14 @@ def recompute_core_hash(root: Path = ROOT) -> str:
     frame = bytearray(b"IRACS-SEQDECISION-0.1\x00CORE\x00v1\x00")
     frame += struct.pack(">I", len(CORE_DOCS))
     for name in CORE_DOCS:
-        content = _core_bytes(name, root / "strategies/iracs/research/IR011-S1-protocol-preparation")
+        content = _core_bytes(name, root / _CORE_REL)
         encoded = name.encode("utf-8")
         frame += struct.pack(">I", len(encoded)) + encoded + struct.pack(">Q", len(content)) + content
     return sha(bytes(frame))
 
 
 def _doc(name: str, root: Path) -> str:
-    return _core_bytes(name, root / "strategies/iracs/research/IR011-S1-protocol-preparation").decode("utf-8")
+    return _core_bytes(name, root / _CORE_REL).decode("utf-8")
 
 
 def parse_variants(root: Path = ROOT) -> dict[str, dict]:
@@ -314,6 +324,7 @@ class Context:
     def __init__(self, result, variants, consts, inventory, outcomes, inputs):
         self.result, self.variants, self.consts, self.inventory = result, variants, consts, inventory
         self.outcomes, self.inputs = outcomes, inputs
+        self.stream_tier, self.profile = "SYNTHETIC", "SYNTHETIC"  # verify_object sets the profile; direct unit use stays synthetic
         self.calendar = result["calendar"]
         self.performed: dict[str, int] = {}
         self.not_performed = [
@@ -328,15 +339,16 @@ class Context:
         self.performed[name] = self.performed.get(name, 0) + amount
 
 
-def _verify_identity(result, root, ctx_info):
-    if result.get("schema") != RESULT_SCHEMA:
+def _verify_identity(result, root, ctx_info, profile="SYNTHETIC"):
+    prof = PROFILES[profile]
+    if result.get("schema") != prof["schema"]:
         fail("identity", "wrong result schema")
-    if result.get("data_tier") != "SYNTHETIC":
-        fail("identity", "result tier is not synthetic")
+    if result.get("data_tier") != prof["data_tier"]:
+        fail("identity", f"result tier is not {prof['data_tier']}")
     core = recompute_core_hash(root)
     if result.get("protocol_core_hash") != core:
         fail("identity", "protocol core hash does not match the recomputed hash of the seven core documents")
-    record_path = root / "strategies/iracs/research/IR011-S1-protocol-preparation/registration_record.json"
+    record_path = root / _CORE_REL / "registration_record.json"
     record = json.loads(record_path.read_bytes().decode("utf-8"))
     if record_path.read_bytes() != canon(record):
         fail("identity", "registration record is not canonical")
@@ -344,8 +356,10 @@ def _verify_identity(result, root, ctx_info):
         fail("identity", "registration record is bound to a different core")
     if result.get("registration_hash") != sha(canon(record)):
         fail("identity", "registration hash mismatch")
-    if result.get("historical_access") is not False or result.get("historical_scoring") is not False:
-        fail("identity", "result claims historical access or scoring")
+    if result.get("historical_access") is not prof["historical"] or result.get("historical_scoring") is not prof["historical"]:
+        fail("identity", "historical access or scoring flags differ from the result profile")
+    if prof["historical"] and not re.fullmatch(r"[0-9a-f]{64}", str(result.get("scoring_receipt_identity_sha256", ""))):
+        fail("identity", "historical result does not carry a scoring receipt identity")
     if result.get("delay5") != "NOT_ASSESSABLE" or result.get("configuration_robustness") != "NOT_ASSESSABLE":
         fail("identity", "registered scope limitations were not preserved")
     pre = result.get("preflight", {})
@@ -353,11 +367,11 @@ def _verify_identity(result, root, ctx_info):
             pre.get("result_artifacts_created") is not False:
         fail("identity", "preflight role boundary mismatch")
     guards = result.get("guard_statuses", {})
-    for predictor, status in REGISTERED_GUARDS.items():
+    for predictor, status in prof["guards"].items():
         cells = guards.get(predictor, {})
         if set(cells) != {f"{s}:H{h}" for s in SIDES for h in HORIZONS} or set(cells.values()) != {status}:
             fail("guard", f"{predictor} guard status differs from the registered documented status {status}")
-    if result.get("guard_evidence", {}).get("synthetic_fixture_upgrade_permitted") is not False:
+    if result.get("guard_evidence", {}).get("synthetic_fixture_upgrade_permitted") is not False:  # holds for every tier
         fail("guard", "guard evidence permits a synthetic upgrade")
     if result.get("primary_result_label") != COMBINED_LABEL:
         fail("report", "primary result is not labelled as the combined effect")
@@ -737,8 +751,8 @@ def _verify_availability(ctx: Context, masks, by_variant, rows):
 
 
 # ---- comparison recomputation -------------------------------------------------------
-def stream_payload(core: str, comparison_id: str, population_id: str, calendar, block: int):
-    return {"family": "IRACS-SEQDECISION-0.1", "protocol_core_hash": core, "tier": "SYNTHETIC",
+def stream_payload(core: str, comparison_id: str, population_id: str, calendar, block: int, tier: str = "SYNTHETIC"):
+    return {"family": "IRACS-SEQDECISION-0.1", "protocol_core_hash": core, "tier": tier,
             "comparison_id": comparison_id, "population_id": population_id,
             "calendar_hash": sha(("\n".join(calendar) + "\n").encode("utf-8")),
             "block_length": block, "n_draws": DRAWS, "method_id": "IRACS-JDMB-1"}
@@ -809,7 +823,7 @@ def recompute_comparison(ctx: Context, comparison_id: str, spec: dict, populatio
     """Return the expected result block for one comparison, or a NOT_EVALUABLE block."""
     core = ctx.result["protocol_core_hash"]
     calendar = ctx.calendar
-    payload = stream_payload(core, comparison_id, population_id, calendar, block)
+    payload = stream_payload(core, comparison_id, population_id, calendar, block, ctx.stream_tier)
     sid = sha(canon(payload))
     primary = comparison_id.startswith("PCMP")
     out = {"comparison_id": comparison_id, "A": spec["A"], "B": spec["B"], "type": spec["type"],
@@ -818,7 +832,7 @@ def recompute_comparison(ctx: Context, comparison_id: str, spec: dict, populatio
     source_id = sid
     if comparison_id.startswith("SCMP11-"):
         src_comparison = "PCMP5" if spec["A"] == "V03" else "SCMP2"
-        source_id = sha(canon(stream_payload(core, src_comparison, "FULL", calendar, block)))
+        source_id = sha(canon(stream_payload(core, src_comparison, "FULL", calendar, block, ctx.stream_tier)))
     out["index_sequence_source_stream_id"] = source_id
     a_var, b_var = ctx.variants[spec["A"]], ctx.variants[spec["B"]]
     if any(r["decision"][0] == "NOT_EVALUABLE" for r in (*a_rows, *b_rows)):
@@ -1047,9 +1061,18 @@ def _verify_taxonomy_state_counts(ctx: Context):
 
 def verify_object(result: dict, *, outcomes: dict | None = None, inputs: dict | None = None,
                   receipt: dict | None = None, only_comparisons=None, skip_bootstrap: bool = False,
-                  root: Path = ROOT) -> dict:
+                  root: Path = ROOT, profile: str = "SYNTHETIC") -> dict:
     """Verify one parsed result; raises ``VerificationError`` on the first failed check."""
-    core = _verify_identity(result, root, None)
+    global _CORE_REL
+    previous, _CORE_REL = _CORE_REL, PROFILES[profile]["core_rel"]
+    try:
+        return _verify_object(result, outcomes, inputs, receipt, only_comparisons, skip_bootstrap, root, profile)
+    finally:
+        _CORE_REL = previous
+
+
+def _verify_object(result, outcomes, inputs, receipt, only_comparisons, skip_bootstrap, root, profile) -> dict:
+    core = _verify_identity(result, root, None, profile)
     variants = parse_variants(root)
     consts = parse_constants(root)
     calendar = result.get("calendar")
@@ -1058,6 +1081,8 @@ def verify_object(result: dict, *, outcomes: dict | None = None, inputs: dict | 
     inventory = parse_comparison_inventory(variants, calendar, root)
     ctx = Context(result, variants, consts, inventory, outcomes, inputs)
     ctx.receipt = receipt
+    ctx.stream_tier = PROFILES[profile]["stream_tier"]
+    ctx.profile = profile
     if receipt is None:
         ctx.not_performed.append("receipt not supplied: stream registry was not compared with a receipt")
     ctx.count("core_hash_recomputed")
@@ -1108,13 +1133,14 @@ def _load(path):
 
 def main() -> None:
     parser = argparse.ArgumentParser()
+    parser.add_argument("--profile", choices=sorted(PROFILES), default="SYNTHETIC")
     parser.add_argument("result", type=Path)
     parser.add_argument("--outcomes", type=Path)
     parser.add_argument("--inputs", type=Path)
     parser.add_argument("--receipt", type=Path)
     args = parser.parse_args()
     summary = verify(args.result, outcomes=_load(args.outcomes), inputs=_load(args.inputs),
-                     receipt=_load(args.receipt))
+                     receipt=_load(args.receipt), profile=args.profile)
     print(json.dumps(summary, sort_keys=True, separators=(",", ":")))
 
 

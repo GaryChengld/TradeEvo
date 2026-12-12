@@ -451,7 +451,7 @@ def evaluate_comparison(comparison: Comparison, rows_by_variant: Mapping[str, tu
                         guard_required: str = "ADEQUATE",
                         expected_stream_id: str | None = None,
                         precomputed_indexes: tuple[tuple[int, ...], ...] | None = None,
-                        source_stream_id: str | None = None) -> dict[str, Any]:
+                        source_stream_id: str | None = None, tier: str = "SYNTHETIC") -> dict[str, Any]:
     validate_comparison_identity(comparison)
     a, b = rows_by_variant[comparison.a], rows_by_variant[comparison.b]
     if tuple(r.day for r in a) != calendar or tuple(r.day for r in b) != calendar:
@@ -460,13 +460,13 @@ def evaluate_comparison(comparison: Comparison, rows_by_variant: Mapping[str, tu
     if len(mask) != len(calendar):
         raise ValueError("population mask length mismatch")
     stream_id, stream_payload = stream_identity(
-        protocol_core_hash, "SYNTHETIC", comparison.id, population_id,
+        protocol_core_hash, tier, comparison.id, population_id,
         calendar, block_length, n_draws)
     if expected_stream_id is None or stream_id != expected_stream_id:
         raise ValueError("recomputed stream identity does not match registered stream identity")
     if comparison.id.startswith("SCMP11-"):
         source_comparison = "PCMP5" if comparison.a == "V03" else "SCMP2"
-        expected_source, _ = stream_identity(protocol_core_hash, "SYNTHETIC", source_comparison,
+        expected_source, _ = stream_identity(protocol_core_hash, tier, source_comparison,
                                              "FULL", calendar, block_length, n_draws)
         if source_stream_id != expected_source or precomputed_indexes is None:
             raise ValueError("side-restricted comparison must use its registered combined index stream")

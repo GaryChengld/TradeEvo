@@ -95,3 +95,32 @@ def validate_scoring_manifest_draft(manifest: Mapping[str, Any]) -> None:
             raise PreflightError(f"outcome input {item.get('role')} does not name its required owner grant")
     if manifest.get("authorization") not in (None, {}):
         raise PreflightError("a draft manifest carries no authorization")
+
+
+def validate_scoring_manifest_inventoried(manifest: Mapping[str, Any]) -> None:
+    """An inventoried manifest names the exact outcome artifacts (path, SHA-256, length, date) but grants nothing: value access stays NOT_GRANTED,
+    there is no authorization, and every outcome input still names the scoring receipt it needs."""
+    if manifest.get("status") != "INVENTORIED_UNAUTHORIZED_NO_SCORING_ACCESS":
+        raise PreflightError("scoring manifest is not an inventoried, unauthorized manifest")
+    if manifest.get("authorization") not in (None, {}):
+        raise PreflightError("an inventoried manifest carries no authorization")
+    calendar = manifest.get("calendar_dates")
+    for section in ("decision_inputs", "outcome_inputs"):
+        files = (manifest.get(section) or {}).get("files")
+        if not isinstance(files, list) or not files:
+            raise PreflightError(f"{section} lists no files")
+        days = []
+        for entry in files:
+            if not (isinstance(entry.get("sha256"), str) and HEX64.match(entry["sha256"]) and isinstance(entry.get("length_bytes"), int)
+                    and entry["length_bytes"] > 0 and entry.get("path") and entry.get("day")):
+                raise PreflightError(f"{section} entry without path, date, SHA-256 and length: {entry.get('path')}")
+            days.append(entry["day"])
+        if len(set(days)) != len(days):
+            raise PreflightError(f"{section} lists a date twice")
+        if section == "outcome_inputs" and len(days) != calendar:
+            raise PreflightError("outcome inputs do not cover the registered calendar exactly once")
+    outcome = manifest["outcome_inputs"]
+    if outcome.get("value_access") != "NOT_GRANTED" or not outcome.get("scoring_receipt_required"):
+        raise PreflightError("outcome inputs must state value access NOT_GRANTED and the scoring receipt they require")
+    if not HEX64.match(str(outcome.get("inventory_sha256", ""))):
+        raise PreflightError("outcome inventory identity is missing")

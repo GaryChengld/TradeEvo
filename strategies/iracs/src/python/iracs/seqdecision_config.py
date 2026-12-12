@@ -13,21 +13,37 @@ from .seqdecision_protocol import PROTOCOL_FAMILY, canonical_json_bytes
 CONFIG_PATH = Path("strategies/iracs/config/ir011-seqdecision-s2-synthetic.json")
 
 
+S4_CONFIG_PATH = Path("strategies/iracs/config/ir011-seqdecision-s4-exploratory.json")
+
+
+def load_s4_engine_config(repo_root: str | Path) -> dict[str, Any]:
+    """The S4 configuration: identical to the S2 one except the execution scope, the two historical flags and the Amendment 001 identities."""
+    return validate_engine_config(json.loads((Path(repo_root) / S4_CONFIG_PATH).read_text(encoding="utf-8")), scope="S4")
+
+
 def load_engine_config(repo_root: str | Path) -> dict[str, Any]:
     path = Path(repo_root) / CONFIG_PATH
     config = json.loads(path.read_text(encoding="utf-8"))
     return validate_engine_config(config)
 
 
-def validate_engine_config(config: Mapping[str, Any], registration: Mapping[str, Any] | None = None) -> dict[str, Any]:
+S4_SCOPE = "S4_EXPLORATORY_HISTORICAL_SCORING"
+
+
+def validate_engine_config(config: Mapping[str, Any], registration: Mapping[str, Any] | None = None, *, scope: str = "S2") -> dict[str, Any]:
+    """scope "S2" is the synthetic-only configuration. scope "S4" differs ONLY in the execution scope and the two historical flags;
+    every scientific parameter below is checked identically for both."""
+    if scope not in {"S2", "S4"}:
+        raise ValueError("unknown engine config scope")
+    historical = scope == "S4"
     if config.get("schema") != "IRACS-SEQDECISION-0.1-ENGINE-CONFIG-1":
         raise ValueError("wrong sequential decision engine config schema")
     if config.get("protocol_family") != PROTOCOL_FAMILY:
         raise ValueError("wrong protocol family")
     expected = {
-        "execution_scope": "S2_SYNTHETIC_ONLY",
-        "historical_access": False,
-        "historical_scoring": False,
+        "execution_scope": S4_SCOPE if historical else "S2_SYNTHETIC_ONLY",
+        "historical_access": historical,
+        "historical_scoring": historical,
         "clock_start": "10:00",
         "clock_end": "11:55",
         "clock_step_minutes": 5,

@@ -56,7 +56,7 @@ class Readiness(unittest.TestCase):
         self.assertEqual(len(deferred), 12)
         self.assertFalse(any(u["state"]["code_and_test_mapped"] or u["state"]["independent_inference_verified"] for u in deferred))
 
-    def test_completeness_is_computed_not_asserted_and_one_owner_grant_blocker_remains(self):
+    def test_completeness_is_computed_not_asserted_and_no_blocker_remains_after_g1(self):
         c = self.matrix["coverage"]
         mapped = sum(u["requires"]["production_code_mapping"] and u["state"]["code_and_test_mapped"] for u in self.matrix["units"])
         required = sum(u["requires"]["production_code_mapping"] for u in self.matrix["units"])
@@ -64,9 +64,14 @@ class Readiness(unittest.TestCase):
         self.assertEqual(c["units"], 191)
         self.assertEqual(c["applicable_to_s4_pre_scoring_stage"], 191 - 12)
         self.assertEqual(c["traceability_100_percent_established"], mapped == required)
-        # the S4 completeness rule is stricter than mapping: SD-SCO-2 needs an owner grant for the outcome label-contract schema
-        self.assertFalse(c["s4_completeness_rule_satisfied"])
-        self.assertEqual([b["unit"] for b in self.matrix["completeness_blockers"]], ["SD-SCO-2"])
+        # the S4 completeness rule is stricter than mapping; SD-SCO-2 was its last blocker and G1 structural evidence resolved it
+        self.assertTrue(c["s4_completeness_rule_satisfied"])
+        self.assertEqual(self.matrix["completeness_blockers"], [])
+        self.assertEqual(c["owner_grant_required"], 0)
+        sco2 = self.units["SD-SCO-2"]
+        self.assertEqual(sco2["resolution_class"], "MAPPED_REAL_ARTIFACT_STRUCTURE_VERIFIED_UNDER_G1")
+        self.assertIsNone(sco2["owner_grant_required"])
+        self.assertTrue(any("RUN-002" in e for e in sco2["real_artifact_evidence"]))
         self.assertEqual(self.matrix["unmarked_amended_text_requiring_markers_or_owner_decision"], [])
         self.assertEqual(set(self.matrix["amended_text_units_mapped_through_the_amendment_record"]),
                          {"HEADER-1", "HEADER-2", "SD-STA-0", "VER-STRUCT", "VER-FIELDS", "CONF-1"})
@@ -86,7 +91,8 @@ class Readiness(unittest.TestCase):
             self.assertFalse(draft["authorization"]["authorized"])
             self.assertEqual(draft["status"], "DRAFT_UNAUTHORIZED")
             self.assertIsNone(draft["bindings"]["s4_implementation_commit"])
-            self.assertFalse(draft["bindings"]["s4_completeness_rule_satisfied"])
+            self.assertTrue(draft["bindings"]["s4_completeness_rule_satisfied"])
+            self.assertEqual(draft["bindings"]["s4_completeness_rule_blockers"], [])
             self.assertEqual(draft["access"]["outcome_artifacts"], "NOT_GRANTED")
             manifest = json.loads((out / "o/scoring-artifact-manifest-draft-unauthorized.json").read_text())
             self.assertEqual(manifest["status"], "DRAFT_UNAUTHORIZED_NOT_INVENTORIED")

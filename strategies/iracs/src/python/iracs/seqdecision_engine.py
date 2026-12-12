@@ -23,11 +23,11 @@ def stream_registry_key(comparison_id: str, population_id: str, block_length: in
     return f"{comparison_id}|{population_id}|{block_length}|{n_draws}"
 
 
-def build_stream_registry(protocol_core_hash: str, calendar: tuple[str, ...]) -> dict[str, str]:
+def build_stream_registry(protocol_core_hash: str, calendar: tuple[str, ...], tier: str = "SYNTHETIC") -> dict[str, str]:
     streams: dict[str, str] = {}
 
     def add(comparison_id: str, population_id: str, block_length: int) -> None:
-        sid, _ = stream_identity(protocol_core_hash, "SYNTHETIC", comparison_id,
+        sid, _ = stream_identity(protocol_core_hash, tier, comparison_id,
                                  population_id, calendar, block_length, 10_000)
         streams[stream_registry_key(comparison_id, population_id, block_length)] = sid
 
@@ -74,7 +74,12 @@ def structural_preflight(day_inputs: Iterable[DayInput], config: Mapping[str, An
     """Validate only synthetic identities and schemas; this function has no outcomes argument."""
     cfg = validate_engine_config(config, registration)
     validate_synthetic_receipt(receipt, registration)
-    data = tuple(day_inputs)
+    return preflight_day_inputs(tuple(day_inputs), cfg, receipt.get("stream_registry"), "SYNTHETIC")
+
+
+def preflight_day_inputs(data: tuple[DayInput, ...], cfg: Mapping[str, Any], stream_registry: Mapping[str, str] | None,
+                         tier: str) -> dict[str, Any]:
+    """Structural grid, identity and quantile-schema checks. No outcomes argument. Shared by the synthetic S2 path and the S4 path."""
     if not data:
         raise ValueError("synthetic preflight requires at least one invented date")
     calendar = data[0].calendar
@@ -82,8 +87,8 @@ def structural_preflight(day_inputs: Iterable[DayInput], config: Mapping[str, An
         raise ValueError("synthetic dates must share one unique ascending calendar")
     if tuple(item.day for item in data) != calendar:
         raise ValueError("day inputs must appear once in exact calendar order")
-    expected_stream_registry = build_stream_registry(cfg["protocol_core_hash"], calendar)
-    if receipt.get("stream_registry") != expected_stream_registry:
+    expected_stream_registry = build_stream_registry(cfg["protocol_core_hash"], calendar, tier)
+    if stream_registry != expected_stream_registry:
         raise ValueError("receipt stream registry is absent or does not match recomputed identities")
     expected = {(clock, side, model) for clock in CLOCKS for side in ("PCS", "CCS")
                 for model in ("R0", "REF", "RALL")}
@@ -126,7 +131,7 @@ def structural_preflight(day_inputs: Iterable[DayInput], config: Mapping[str, An
             taxonomy_counts[status] = taxonomy_counts.get(status, 0) + 1
     return {
         "status": "PASS",
-        "tier": "SYNTHETIC",
+        "tier": tier,
         "protocol_core_hash": cfg["protocol_core_hash"],
         "registration_hash": cfg["registration_hash"],
         "calendar_dates": len(calendar),
@@ -461,6 +466,23 @@ def run_synthetic(
     data = tuple(day_inputs)
     cfg = validate_engine_config(config, registration)
     preflight = structural_preflight(data, cfg, registration, receipt)
+    return run_evaluation(data, outcomes, cfg, registration, receipt["registration_hash"], receipt["stream_registry"],
+                          guard_statuses, preflight=preflight, tier="SYNTHETIC", schema="IRACS-SEQDECISION-0.1-SYNTHETIC-RESULT-2",
+                          data_tier="SYNTHETIC", historical=False)
+
+
+def run_evaluation(
+    data: tuple[DayInput, ...],
+    outcomes: Mapping[tuple[str, str, str], Any],
+    cfg: Mapping[str, Any],
+    registration: Mapping[str, Any],
+    registration_hash: str,
+    stream_registry: Mapping[str, str],
+    guard_statuses: Mapping[str, Mapping[str, str]],
+    *, preflight: Mapping[str, Any], tier: str, schema: str, data_tier: str, historical: bool,
+    extra: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """The one shared evaluator body. Synthetic S2 runs and the receipt-gated S4 production path both call it; only the labels differ."""
     variants = tuple(VARIANT_BY_ID[variant_id] for variant_id in cfg["variant_ids"])
     outcome_limits = {int(h): value for h, value in cfg["risk_limits"].items()}
     pass_tail = tuple(int(x) for x in cfg["pass_tail"].split("/"))
@@ -472,7 +494,7 @@ def run_synthetic(
         "n_draws": cfg["bootstrap_draws"], "pass_tail": pass_tail,
         "fail_tail": fail_tail, "secondary_tail": secondary_tail,
         "support_floors": cfg["support_floors"], "margins": margins,
-        "guard_required": cfg["guard_status_required"],
+        "guard_required": cfg["guard_status_required"], "tier": tier,
     }
     calendar = data[0].calendar
     decisions = []
@@ -483,17 +505,17 @@ def run_synthetic(
                      for item in data for variant in variants}
     decision_bundle = seal_decisions(
         calendar, decisions, registration["protocol_core_hash"],
-        receipt["registration_hash"], support_flags=support_flags,
+        registration_hash, support_flags=support_flags,
     )
     rows_by_variant = join_outcomes(
         decision_bundle, outcomes, registration["protocol_core_hash"],
-        receipt["registration_hash"], outcome_limits,
+        registration_hash, outcome_limits,
     )
     primary = {
         comparison.id: evaluate_comparison(
             comparison, rows_by_variant, calendar, registration["protocol_core_hash"],
             guard_statuses, block_length=cfg["block_lengths"]["primary"],
-            population_id="FULL", expected_stream_id=receipt["stream_registry"][
+            population_id="FULL", expected_stream_id=stream_registry[
                 stream_registry_key(comparison.id, "FULL", cfg["block_lengths"]["primary"])], **eval_settings)
         for comparison in PRIMARY_COMPARISONS
     }
@@ -501,7 +523,7 @@ def run_synthetic(
         comparison.id: evaluate_comparison(
             comparison, rows_by_variant, calendar, registration["protocol_core_hash"],
             guard_statuses, block_length=cfg["block_lengths"]["sensitivity"],
-            population_id="FULL_BLOCK10_SENSITIVITY", expected_stream_id=receipt["stream_registry"][
+            population_id="FULL_BLOCK10_SENSITIVITY", expected_stream_id=stream_registry[
                 stream_registry_key(comparison.id, "FULL_BLOCK10_SENSITIVITY", cfg["block_lengths"]["sensitivity"])], **eval_settings)
         for comparison in PRIMARY_COMPARISONS
     }
@@ -515,7 +537,7 @@ def run_synthetic(
         secondary[comparison.id] = evaluate_comparison(
             comparison, rows_by_variant, calendar, registration["protocol_core_hash"],
             guard_statuses, block_length=cfg["block_lengths"]["primary"],
-            population_id="FULL", expected_stream_id=receipt["stream_registry"][
+            population_id="FULL", expected_stream_id=stream_registry[
                 stream_registry_key(comparison.id, "FULL", cfg["block_lengths"]["primary"])], **eval_settings)
 
     # Side-restricted analyses are derived runs; they do not expand the 26 variants.
@@ -528,10 +550,10 @@ def run_synthetic(
             p1 = [evaluate_variant(VARIANT_BY_ID["V01"], item, forced_side=side) for item in data]
             combined = [*restricted, *p1]
             bundle = seal_decisions(
-                calendar, combined, registration["protocol_core_hash"], receipt["registration_hash"],
+                calendar, combined, registration["protocol_core_hash"], registration_hash,
                 expected_variant_ids=(variant_id, "V01"))
             derived_rows = join_outcomes(bundle, outcomes, registration["protocol_core_hash"],
-                                         receipt["registration_hash"], outcome_limits)
+                                         registration_hash, outcome_limits)
             side_restricted_decision_seals[f"{variant_id}:{side}"] = bundle["payload_sha256"]
             side_restricted_date_results[f"{variant_id}:{side}"] = {
                 key: [{"date": row.day, "decision": row.decision_tuple,
@@ -540,14 +562,14 @@ def run_synthetic(
                 for key, values in derived_rows.items()}
             comp = Comparison(f"SCMP11-{variant_id}-{side}", variant_id, "V01", "F", False)
             source_comparison = "PCMP5" if variant_id == "V03" else "SCMP2"
-            source_stream_id = receipt["stream_registry"][stream_registry_key(
+            source_stream_id = stream_registry[stream_registry_key(
                 source_comparison, "FULL", cfg["block_lengths"]["primary"])]
             shared_indexes = draw_indices(len(calendar), cfg["block_lengths"]["primary"],
                                           source_stream_id, cfg["bootstrap_draws"])
             secondary[comp.id] = evaluate_comparison(
                 comp, derived_rows, calendar, registration["protocol_core_hash"],
                 guard_statuses, block_length=cfg["block_lengths"]["primary"],
-                population_id=f"SIDE_{side}", expected_stream_id=receipt["stream_registry"][
+                population_id=f"SIDE_{side}", expected_stream_id=stream_registry[
                     stream_registry_key(comp.id, f"SIDE_{side}", cfg["block_lengths"]["primary"])],
                 precomputed_indexes=shared_indexes, source_stream_id=source_stream_id, **eval_settings)
 
@@ -561,7 +583,7 @@ def run_synthetic(
                 rows_by_variant, calendar, registration["protocol_core_hash"], guard_statuses,
                 block_length=cfg["block_lengths"]["primary"], population_id=pop_id,
                 population_mask=_support_mask(comparison, data, mask_kind),
-                expected_stream_id=receipt["stream_registry"][stream_registry_key(
+                expected_stream_id=stream_registry[stream_registry_key(
                     f"SCMP13-{comparison.id}-{pop_id}", pop_id, cfg["block_lengths"]["primary"])],
                 **eval_settings)
     # Registered month splits are descriptive only.
@@ -575,7 +597,7 @@ def run_synthetic(
                     rows_by_variant, calendar, registration["protocol_core_hash"], guard_statuses,
                     block_length=cfg["block_lengths"]["primary"], population_id=f"MONTH_{month}",
                     population_mask=mask,
-                    expected_stream_id=receipt["stream_registry"][stream_registry_key(
+                    expected_stream_id=stream_registry[stream_registry_key(
                         f"SCMP14-{comparison.id}-MONTH-{month}", f"MONTH_{month}",
                         cfg["block_lengths"]["primary"])], **eval_settings)
     estimands = {variant: _standalone_estimand_report(rows)
@@ -612,10 +634,10 @@ def run_synthetic(
     } for row in rows] for variant, rows in rows_by_variant.items()}
     all_comparisons = [*primary.values(), *primary_block10.values(), *secondary.values()]
     return _jsonable({
-        "schema": "IRACS-SEQDECISION-0.1-SYNTHETIC-RESULT-2",
-        "data_tier": "SYNTHETIC",
+        "schema": schema,
+        "data_tier": data_tier,
         "protocol_core_hash": registration["protocol_core_hash"],
-        "registration_hash": receipt["registration_hash"],
+        "registration_hash": registration_hash,
         "calendar": list(calendar),
         "preflight": preflight,
         "decision_seal_sha256": decision_bundle["payload_sha256"],
@@ -650,7 +672,8 @@ def run_synthetic(
         "guard_evidence": _guard_evidence(guard_statuses),
         "delay5": "NOT_ASSESSABLE",
         "configuration_robustness": "NOT_ASSESSABLE",
-        "historical_access": False,
-        "historical_scoring": False,
+        "historical_access": historical,
+        "historical_scoring": historical,
+        **dict(extra or {}),
     })
 
