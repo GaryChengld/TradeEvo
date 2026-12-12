@@ -246,7 +246,9 @@ class CL2DeploymentBinding(unittest.TestCase):
             with self.assertRaises(L.LaunchError) as caught:
                 L.derive_trusted("PRODUCTION", roots, evidence="report")
         self.assertEqual(caught.exception.stage, "environment")
-        self.assertIn("deployment admission refused", str(caught.exception))
+        # from any checkout other than the deployed immutable one, or from any account but the service account, the launch is refused
+        self.assertTrue(any(text in str(caught.exception) for text in ("deployment admission refused", "not the immutable deployed checkout")),
+                        str(caught.exception))
 
     def test_the_accepted_g1_result_is_pinned_by_its_bytes_and_its_exact_check_set(self):
         census = json.loads((IR / L.REPO_PATHS["census_manifest"]).read_bytes())
