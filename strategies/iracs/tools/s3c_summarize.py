@@ -20,6 +20,9 @@ from s3c_streamutil import iter_jsonl, read_seal  # noqa: E402
 PRED = ("R0", "REF", "RALL")
 GATES = ("AD1", "AD2", "NS1", "NS2")
 LEVEL = {15: 90, 30: 80, 60: 90, 120: 90}
+PRM_COV = 0.15  # minimum full-calendar TradeCoverage
+PRM_DISC = 15  # minimum decision-discordant dates
+FIXED_CLOCK_VARIANTS = ("V00", "V01", "V02")  # P0 and P1 variants: exempt as the B side of the coverage floor
 
 
 def req(level, n):
@@ -38,6 +41,45 @@ def admissible(r, gate):
     if gate == "NS2" and r["J"] < (9 * r["n"] + 9) // 10:
         return False
     return True
+
+
+def comparison_report(compact, calendar):
+    """Registered primary-comparison floors (full-calendar TradeCoverage and decision discordance) plus common-support diagnostics."""
+    D = {}
+    for comp in PRIMARY_COMPARISONS:
+        da, db = compact[comp.a], compact[comp.b]
+        sa = {k for k, t in da.items() if t[3]}
+        sb = {k for k, t in db.items() if t[3]}
+        common = sorted(sa & sb)
+        disc = [k for k in common if da[k][:3] != db[k][:3]]
+        disc_full = [k for k in calendar if da[k][:3] != db[k][:3]]
+        n_cal = len(calendar)
+        entries_a_full = sum(da[k][0] == "ENTER" for k in calendar)
+        entries_b_full = sum(db[k][0] == "ENTER" for k in calendar)
+        cov_a_full, cov_b_full = entries_a_full / n_cal, entries_b_full / n_cal  # PRM-COV: TradeCoverage = entry_count / full-calendar dates
+        b_exempt = comp.b in FIXED_CLOCK_VARIANTS  # the floor applies to B unless B is P0 or P1
+        cov_a = sum(da[k][0] == "ENTER" for k in common) / len(common) if common else None
+        cov_b = sum(db[k][0] == "ENTER" for k in common) / len(common) if common else None
+        status = lambda v: None if v is None else ("MET" if v >= PRM_COV else "NOT_MET")  # noqa: E731
+        a_stat = status(cov_a_full)
+        b_stat = "EXEMPT_P0_P1" if b_exempt else status(cov_b_full)
+        D[comp.id] = {"a": comp.a, "b": comp.b, "calendar": n_cal, "supported_a": len(sa), "supported_b": len(sb), "common_support": len(common),
+                      "unsupported_either": n_cal - len(common),
+                      "registered_coverage_floor_0.15_full_calendar": {
+                          "definition": "TradeCoverage = entry_count / full-calendar dates (PRM-COV)", "entries_a": entries_a_full, "a": cov_a_full,
+                          "a_status": a_stat, "entries_b": entries_b_full, "b": cov_b_full,
+                          "b_status": b_stat},
+                      "common_support_coverage_diagnostic": {
+                          "note": "entries / common-support dates; a diagnostic only, not the registered PRM-COV measure",
+                          "entries_a_common": sum(da[k][0] == "ENTER" for k in common), "entries_b_common": sum(db[k][0] == "ENTER" for k in common),
+                          "a": cov_a, "b": cov_b},
+                      "decision_discordant_dates_full_calendar": len(disc_full),
+                      "decision_discordant_dates_common_support": len(disc),
+                      "registered_decision_discordance_floor_15_full_calendar": "MET" if len(disc_full) >= PRM_DISC else "NOT_MET",
+                      "common_support_decision_discordance_diagnostic_floor_15": "MET" if len(disc) >= PRM_DISC else "NOT_MET",
+                      "observable_floors_all_met_registered_basis": (a_stat == "MET" and b_stat in ("MET", "EXEMPT_P0_P1") and len(disc_full) >= PRM_DISC),
+                      "not_reported": "outcome-discordance floor, SAFE entries, UNKNOWN outcome share and any verdict (outcome-dependent; unauthorized)"}
+    return D
 
 
 def main(out_dir, summary_path):
@@ -152,24 +194,7 @@ def main(out_dir, summary_path):
         if vid in ("V15", "V16"):
             c["c2_tiebreaks_applied"] = v["c2"]
         C[vid] = c
-    D = {}
-    for comp in PRIMARY_COMPARISONS:
-        da, db = compact[comp.a], compact[comp.b]
-        sa = {k for k, t in da.items() if t[3]}
-        sb = {k for k, t in db.items() if t[3]}
-        common = sorted(sa & sb)
-        disc = [k for k in common if da[k][:3] != db[k][:3]]
-        disc_full = [k for k in calendar if da[k][:3] != db[k][:3]]
-        cov_a = sum(da[k][0] == "ENTER" for k in common) / len(common) if common else None
-        cov_b = sum(db[k][0] == "ENTER" for k in common) / len(common) if common else None
-        D[comp.id] = {"a": comp.a, "b": comp.b, "calendar": len(calendar), "supported_a": len(sa), "supported_b": len(sb), "common_support": len(common),
-                      "unsupported_either": len(calendar) - len(common), "decision_discordant_dates_common_support": len(disc),
-                      "decision_discordant_dates_full_calendar": len(disc_full), "entries_a_common": sum(da[k][0] == "ENTER" for k in common),
-                      "entries_b_common": sum(db[k][0] == "ENTER" for k in common),
-                      "observable_coverage_floor_0.15": {"a": cov_a, "a_status": None if cov_a is None else ("MET" if cov_a >= 0.15 else "NOT_MET"),
-                                                          "b": cov_b, "b_status": None if cov_b is None else ("MET" if cov_b >= 0.15 else "NOT_MET")},
-                      "observable_decision_discordance_floor_15": "MET" if len(disc) >= 15 else "NOT_MET",
-                      "not_reported": "outcome-discordance floor, SAFE entries, UNKNOWN outcome share and any verdict (outcome-dependent; unauthorized)"}
+    D = comparison_report(compact, calendar)
     E = {}
     for p in PRED:
         y = e[p]
@@ -181,7 +206,7 @@ def main(out_dir, summary_path):
                 "structural_absence": y["structural"],
                 "integrity_failures_in_a_completed_run": 0,  # an integrity violation stops the run, so a completed run has none by construction; the access audit is verified separately
                 "tied_exact_values": y["tied"]}
-    summary = {"schema": "IRACS-IR011-S3-C-CENSUS-SUMMARY-0.1", "dates": len(calendar), "normalized_records": n_records, "decision_records": n_decisions,
+    summary = {"schema": "IRACS-IR011-S3-C-CENSUS-SUMMARY-0.2", "dates": len(calendar), "normalized_records": n_records, "decision_records": n_decisions,
                "decision_seal_sha256": result["decision_seal_sha256"], "A_predictor_availability": A, "B_risk_admission": B, "C_sequential_policies": C,
                "D_primary_comparisons": D, "E_exact_q_diagnostics": E, "outcome_fields_used": False}
     Path(summary_path).write_bytes(json.dumps(summary, sort_keys=True, indent=1, default=str).encode() + b"\n")

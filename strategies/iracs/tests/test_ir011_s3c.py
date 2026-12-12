@@ -593,7 +593,16 @@ class StreamingEquivalence(unittest.TestCase):
         old = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(old)
         old.main(str(self.ref), str(self.base / "sum-old.json"))  # the accepted all-in-memory summarizer
-        self.assertEqual((self.base / "sum-stream.json").read_bytes(), (self.base / "sum-old.json").read_bytes())
+        # the corrected summary differs from the original ONLY in the registered-floor block D and the schema version
+        got, was = (json.loads((self.base / n).read_bytes()) for n in ("sum-stream.json", "sum-old.json"))
+        self.assertEqual({k: v for k, v in got.items() if k not in ("D_primary_comparisons", "schema")},
+                         {k: v for k, v in was.items() if k not in ("D_primary_comparisons", "schema")})
+        for cid, old_d in was["D_primary_comparisons"].items():
+            new_d = got["D_primary_comparisons"][cid]
+            self.assertEqual(new_d["decision_discordant_dates_common_support"], old_d["decision_discordant_dates_common_support"])
+            self.assertEqual(new_d["decision_discordant_dates_full_calendar"], old_d["decision_discordant_dates_full_calendar"])
+            self.assertEqual(new_d["common_support_coverage_diagnostic"]["a"], old_d["observable_coverage_floor_0.15"]["a"])
+            self.assertEqual(new_d["common_support_coverage_diagnostic"]["b"], old_d["observable_coverage_floor_0.15"]["b"])
 
 
 class StreamingStress(unittest.TestCase):
@@ -700,11 +709,92 @@ class VerifierDigestForm(unittest.TestCase):
 
     def test_a_wrong_digest_is_refused_by_the_verifier(self):
         fix, mpath, out = self.build("bad", fx.CALENDAR[9:11])
-        # corrupt the earlier date's authenticated support digest after the census: the sealed digest no longer equals it
+        # the earlier date's support file is altered AND re-inventoried, so its identity still matches the (new) manifest:
+        # only the digest equality can catch it
         sup = fix.root / "support" / f"{fx.CALENDAR[0]}.jsonl"
         rows = [json.loads(x) for x in sup.read_text(encoding="utf-8").splitlines() if x]
         for r in rows:
             r["inputDigest"] = "0" * 64
         sup.write_bytes(b"".join(canonical(r) for r in rows))
+        fix.reinventory()
+        mpath.write_text(json.dumps(fix.manifest))
         with self.assertRaises(AssertionError):
             self.verify(fix, mpath, out, "bad")
+
+    def test_a_file_altered_after_sealing_is_refused_by_identity(self):
+        fix, mpath, out = self.build("ident", fx.CALENDAR[9:11])
+        sup = fix.root / "support" / f"{fx.CALENDAR[0]}.jsonl"
+        sup.write_bytes(sup.read_bytes() + b" \n")
+        with self.assertRaises(SystemExit):
+            self.verify(fix, mpath, out, "ident")
+
+    def test_a_manifest_that_does_not_match_its_identity_is_flagged(self):
+        fix, mpath, out = self.build("manid", fx.CALENDAR[9:11])
+        m = json.loads(mpath.read_text())
+        m["scope"] = "ALTERED"
+        mpath.write_text(json.dumps(m))
+        verdict = self.verify(fix, mpath, out, "manid")
+        self.assertIn("manifest_identity", verdict["mismatch_counts"])
+        self.assertEqual(verdict["result"], "FAIL")
+
+    def test_value_files_without_the_registered_lineage_or_availability_are_refused(self):
+        fix, mpath, out = self.build("lineage", fx.CALENDAR[9:11])
+        m = json.loads(mpath.read_text())
+        m["release_index"][fx.CALENDAR[0]]["lineage"] = "f" * 64
+        mpath.write_text(json.dumps(m))
+        with self.assertRaises(SystemExit):
+            self.verify(fix, mpath, out, "lineage")
+        m = json.loads(mpath.read_text())
+        m["release_index"][fx.CALENDAR[0]]["lineage"] = m["registered_lineage"]
+        m["release_index"][fx.CALENDAR[0]]["available_from"] = fx.CALENDAR[10]  # not yet available to the first digest-form decision
+        mpath.write_text(json.dumps(m))
+        with self.assertRaises(SystemExit):
+            self.verify(fix, mpath, out, "lineage2")
+
+    def test_reports_projection_cache_and_audit_completeness(self):
+        fix, mpath, out = self.build("report", fx.CALENDAR[9:11])
+        verdict = self.verify(fix, mpath, out, "report")
+        self.assertEqual(verdict["result"], "PASS", verdict)
+        report = json.loads((out.parent / "report.json").read_text())
+        access = report["access_control"]
+        self.assertTrue(access["manifest_identity_recomputed_and_matched"])
+        self.assertEqual(access["audit"]["issues"], {})
+        self.assertTrue(access["audit"]["value_file_sets_equal_to_verifier_derivation_per_date"])
+        self.assertIn("compact only", access["value_rows_retained"])
+        self.assertGreater(access["authenticated_reads_by_kind"]["values"], 0)
+
+    def test_an_audit_log_missing_a_value_read_or_reading_beyond_the_boundary_is_flagged(self):
+        fix, mpath, out = self.build("audit", fx.CALENDAR[9:11])
+        log = out / "access-audit-log.jsonl"
+        entries = [json.loads(x) for x in log.read_text(encoding="utf-8").splitlines() if x]
+        first = next(e for e in entries if e["kind"] == "values")
+        log.write_bytes(b"".join(canonical(e) for e in entries
+                                 if not (e["kind"] == "values" and e["file"] == first["file"] and e["worker_day"] == first["worker_day"])))
+        verdict = self.verify(fix, mpath, out, "audit")
+        self.assertIn("audit_value_files", verdict["mismatch_counts"])
+        # a value read of the decision date itself is outside the boundary
+        entries.append(dict(next(e for e in entries if e["kind"] == "values"), worker_day=fx.CALENDAR[0], ctx_day=fx.CALENDAR[0]))
+        log.write_bytes(b"".join(canonical(e) for e in entries))
+        verdict = self.verify(fix, mpath, out, "audit2")
+        self.assertIn("audit_boundary", verdict["mismatch_counts"])
+        self.assertEqual(verdict["result"], "FAIL")
+
+    def test_the_projected_load_drops_unlisted_fields_and_keeps_names_only(self):
+        fix, mpath, out = self.build("proj", fx.CALENDAR[9:11])
+        geo = fix.root / "geometry" / f"{fx.CALENDAR[9]}.jsonl"
+        rows = [json.loads(x) for x in geo.read_text(encoding="utf-8").splitlines() if x]
+        for r in rows:
+            r["rawNetCredit"] = "123.45"
+        geo.write_bytes(b"".join(canonical(r) for r in rows))
+        fix.reinventory()
+        mpath.write_text(json.dumps(fix.manifest))
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("s3c_verify_proj", Path(__file__).resolve().parents[1] / "tools" / "s3c_independent_verify.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        real = mod.Real(str(fix.root), fix.manifest)
+        loaded = real.rows("geometry", fx.CALENDAR[9])
+        self.assertTrue(all("rawNetCredit" not in r for r in loaded))
+        self.assertEqual(real.dropped["geometry"]["rawNetCredit"], len(rows))
+        with self.assertRaises(SystemExit):
+            real.rows("values", fx.CALENDAR[0])  # complete value rows are never loadable through the generic reader

@@ -54,32 +54,129 @@ def req(level, n):
     return (level * (n + 1) + 99) // 100
 
 
+VALUE_ROW_FIELDS = frozenset({"schema", "day", "minute", "side", "joint", "contract", "source", "anchor", "anchor_status", "horizons"})
+VALUE_CELL_FIELDS = frozenset({"state", "end", "missing", "expected", "valid", "observedMae", "mae", "bp", "timeToMae"})
+GATE_HK = ("H15", "H30", "H60", "H120")
+# Top-level fields the verifier is permitted to keep from each non-value artifact. Everything else is dropped on load (names only are tallied).
+PERMITTED = {
+    "forecast": frozenset({"day", "minute", "side", "model", "pool", "profile", "limit", "state", "reason", "inputDigest", "n", "selected", "quantiles"}),
+    "support": frozenset({"day", "minute", "inputDigest", "eligible", "source_present", "ready", "anchor"}),
+    "geometry": frozenset({"day", "minute", "side", "state", "spot", "ISD"}),
+}
+
+
+def canonical_bytes(value):
+    return (json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n").encode("utf-8")
+
+
+def need(condition, message):
+    if not condition:
+        raise AssertionError(message)
+
+
 class Real:
+    """Authenticated, projected, release-checked access to the sealed artifacts. Hash verification, field projection and the
+    chronological release rule are implemented here independently of the production broker."""
+
     def __init__(self, base, manifest, max_dates=None):
         self.base, self.m = Path(base), manifest
         self.cal = manifest["calendar"][:max_dates] if max_dates else manifest["calendar"]
         self.files = {k: {e["day"]: rel for rel, e in v.items()} for k, v in manifest["inventory"].items()}
         self.value_days_read = []
-        self._values = {}
+        self._values = {}  # earlier date -> compact projected rows only (never complete value rows)
+        self.dropped = {k: Counter() for k in PERMITTED}  # names of fields discarded on load
+        self.authenticated_reads = Counter()
+        self.expected_values, self.expected_support = {}, {}
 
     def path(self, kind, day):
         return self.base / (self.m.get("roots") or {}).get(kind, kind) / self.files[kind][day]
 
-    def rows(self, kind, day):
-        return jl(self.path(kind, day))
+    def _authenticated(self, kind, day):
+        meta = self.m["inventory"][kind][self.files[kind][day]]
+        data = self.path(kind, day).read_bytes()
+        if len(data) != meta["bytes"] or sha256(data).hexdigest() != meta["sha256"]:
+            raise SystemExit(f"VERIFIER STOP: the {kind} file for {day} differs from its sealed manifest identity")
+        self.authenticated_reads[kind] += 1
+        return data
 
-    def values(self, decision_day, earlier):
+    def rows(self, kind, day):
+        if kind not in PERMITTED:
+            raise SystemExit("VERIFIER STOP: value files are reachable only through path_value")
+        keep = PERMITTED[kind]
+        out = []
+        for line in self._authenticated(kind, day).decode("utf-8").splitlines():
+            if not line:
+                continue
+            row = json.loads(line)
+            self.dropped[kind].update(k for k in row if k not in keep)
+            item = {k: row[k] for k in keep if k in row}
+            if kind == "support" and "anchor" in item:
+                item["anchor"] = True if item["anchor"] is not None else None  # only anchor presence is needed
+            out.append(item)
+        return out
+
+    def release_ok(self, earlier, decision_day):
+        rel = self.m["release_index"].get(earlier)
+        return (rel is not None and rel.get("lineage") == self.m["registered_lineage"] and earlier < decision_day
+                and rel.get("available_from", "9999-12-31") <= decision_day)
+
+    def _value_day(self, decision_day, earlier):
         if earlier >= decision_day:
             raise SystemExit("VERIFIER STOP: value file of the current or a later date requested")
+        if not self.release_ok(earlier, decision_day):
+            raise SystemExit("VERIFIER STOP: the historical release has no registered lineage or was not available before this decision")
         if earlier not in self._values:
             self.value_days_read.append((decision_day, earlier))
-            self._values[earlier] = {(r["minute"], r["side"]): r for r in self.rows("values", earlier)}
+            table, by_minute = {}, defaultdict(list)
+            for line in self._authenticated("values", earlier).decode("utf-8").splitlines():
+                if not line:
+                    continue
+                row = json.loads(line)
+                hz = row.get("horizons") if isinstance(row.get("horizons"), dict) else {}
+                cells = {}
+                for k in GATE_HK:
+                    cell = hz.get(k)
+                    if isinstance(cell, dict):
+                        cells[k] = (cell.get("state"), cell.get("mae"), set(cell) == VALUE_CELL_FIELDS)  # observedMae etc. are never retained
+                key = (row.get("minute"), row.get("side"))
+                item = {"duplicate": key in table, "shape": set(row) == VALUE_ROW_FIELDS and row.get("schema") == "IRACS-RISK-VALUES-0.1",
+                        "day": row.get("day"), "minute": row.get("minute"), "anchor": row.get("anchor"), "source": row.get("source"),
+                        "joint": row.get("joint"), "contract": row.get("contract"), "horizon_keys": frozenset(hz), "cells": cells}
+                table[key] = item
+                by_minute[row.get("minute")].append(key)
+            self._values[earlier] = (table, by_minute)
         return self._values[earlier]
+
+    def path_value(self, decision_day, earlier, minute, side):
+        """One selected historical path, checked against the registered value-row identity relation; returns anchor and gate MAE only."""
+        table, by_minute = self._value_day(decision_day, earlier)
+        row = table.get((minute, side))
+        need(row is not None and not row["duplicate"], "selected historical path is missing or duplicated in its released file")
+        need(row["shape"] and row["day"] == earlier, "historical value row schema or date mismatch")
+        need(row["contract"] == self.m["value_contract"], "value row contract differs from the manifest")
+        source = row["source"]
+        need(isinstance(source, str) and len(source) == 64 and all(c in "0123456789abcdef" for c in source), "value source identity is not a SHA-256 digest")
+        need(row["joint"] == sha256(canonical_bytes(["IRACS-RISK-VALUES-0.1", earlier, row["minute"], row["contract"], source])).hexdigest(),
+             "value row joint identity differs from its registered derivation")
+        twins = [table[k] for k in by_minute[minute]]
+        need(len(twins) == 2 and {k[1] for k in by_minute[minute]} == {"PCS", "CCS"} and
+             all((t["anchor"], t["source"], t["joint"]) == (row["anchor"], source, row["joint"]) for t in twins),
+             "directional value rows of one path disagree on anchor, source or joint identity")
+        need(row["horizon_keys"] == frozenset(GATE_HK) | {"UNTIL_1545"}, "value row does not carry the five-horizon schema")
+        previous, horizons = None, {}
+        for k in GATE_HK:
+            state, mae, shaped = row["cells"][k]
+            need(shaped and state == "COMPLETE", "selected historical path is incomplete at a gate horizon")
+            magnitude = frac(mae)
+            need(previous is None or magnitude >= previous, "MAE is not monotone across the gate horizons")
+            previous = magnitude
+            horizons[k] = {"mae": mae}
+        return {"anchor": row["anchor"], "horizons": horizons}
 
 
 def support_digest(real, day, minute):
     """inputDigest of an earlier date's support record (independent read of the released support file; bounded cache)."""
-    cache = real.__dict__.setdefault("_digest_cache", {})
+    cache = real.__dict__.setdefault("_digest_cache", {})  # earlier date -> {minute: inputDigest}; compact
     table = cache.get(day)
     if table is None:
         table = {r["minute"]: r["inputDigest"] for r in real.rows("support", day)}
@@ -128,9 +225,11 @@ def derive_day(real, day):
                         for d, m, third in sel:
                             assert d < day, "selected path is not strictly earlier than the decision date"
                             if third != side:  # sealed digest form: lowercase SHA-256 equal to the earlier date's authenticated support inputDigest
+                                real.expected_support.setdefault(day, set()).add(d)
                                 assert isinstance(third, str) and len(third) == 64 and all(c in "0123456789abcdef" for c in third), "selected third element is neither side nor digest"
                                 assert third == support_digest(real, d, m), "selected digest differs from the authenticated support inputDigest"
-                            v = real.values(day, d)[(m, side)]
+                            real.expected_values.setdefault(day, set()).add(d)
+                            v = real.path_value(day, d, m, side)
                             paths.append((d, m, v))
                         spot, isd = st["spot"], st["isd"]
                         m = {h: 0 for h in A}
@@ -326,12 +425,46 @@ def verify_day(real, day, st, group, dec_by, mism, checked, flags, gate_counts):
                 gate_counts[f"{pred}|{g}|{side}|admissible"] += admissible(s, g)
 
 
-def main(real_base, manifest_path, out_dir, report_path, max_dates=None):
+def manifest_identity(manifest):
+    return sha256(canonical_bytes({k: v for k, v in manifest.items() if k != "manifest_sha256"})).hexdigest()
+
+
+def confine_process(real_base, out, report_dir, manifest, mism):
+    """OS-level read confinement (Landlock): only the staged authenticated artifacts, the census outputs and a write directory remain."""
+    from iracs import sandbox  # imported before the restriction; ctypes/libc handles are loaded now
+    root = Path(real_base)
+    grants = []
+    for kind, files in manifest["inventory"].items():
+        base = root / (manifest.get("roots") or {}).get(kind, kind)
+        grants += [str(base / rel) for rel in files if (base / rel).is_file()]
+    grants += [str(f) for f in sorted(Path(out).iterdir()) if f.is_file()]
+    sandbox.restrict(grants, str(report_dir))
+    probes = []
+    for label, target in (("same-run daily worker file (not granted)", Path(out) / "workers" / f"worker-{manifest['calendar'][0]}" / f"day-{manifest['calendar'][0]}.json"),
+                          ("system file outside the grants", Path("/etc/passwd")),
+                          ("repository file outside the grants", Path(__file__).resolve().parents[1] / "README.md")):
+        try:
+            with open(target, "rb") as handle:
+                handle.read(1)
+            probes.append({"probe": label, "result": "READ_ALLOWED"})
+            mism.add("confinement_probe", (label,))
+        except (PermissionError, OSError) as exc:
+            probes.append({"probe": label, "result": "DENIED", "errno": getattr(exc, "errno", None)})
+    return {"landlock": True, "read_grants": len(grants), "write_directory": str(report_dir), "probes": probes}
+
+
+def main(real_base, manifest_path, out_dir, report_path, max_dates=None, confine=False):
     manifest = json.loads(Path(manifest_path).read_bytes())
     real = Real(real_base, manifest, int(max_dates) if max_dates else None)
     out = Path(out_dir)
     mism, checked, flags, gate_counts = Mismatches(), Counter(), {}, Counter()
+    confinement = {"landlock": False}
+    if confine:
+        confinement = confine_process(real_base, out, Path(report_path).parent, manifest, mism)
     result = json.loads((out / "census-result.json").read_bytes())
+    identity = manifest_identity(manifest)
+    if identity != manifest.get("manifest_sha256") or result.get("manifest_sha256") not in (None, identity):
+        mism.add("manifest_identity", (identity, manifest.get("manifest_sha256"), result.get("manifest_sha256")))
     # sealed decisions: only compact tuples are retained
     header, records_iter, trailer = read_seal(out / "decision-seal.json")
     dec_by, n_decisions = {}, 0
@@ -380,15 +513,43 @@ def main(real_base, manifest_path, out_dir, report_path, max_dates=None):
     for key, cell in result["gate_admissibility"].items():
         if cell["estimated"] != gate_counts[key + "|estimated"] or cell["admissible"] != gate_counts[key + "|admissible"]:
             mism.add("gate_counts", (key, str(cell), gate_counts[key + "|estimated"], gate_counts[key + "|admissible"]))
-    # complete access audit, streamed
+    # complete access audit, streamed: identity, boundary and completeness against the verifier's own derivation
     staging = json.loads((out / "staging-log.json").read_bytes())
-    stage_day = {e["relative_path"]: e["day"] for e in staging}
-    kinds, n_audit, value_log_late = Counter(), 0, 0
+    inventory = manifest["inventory"]
+    kinds, n_audit, per_day = Counter(), 0, defaultdict(lambda: defaultdict(set))
+    audit_issues = Counter()
     for e in iter_jsonl(out / "access-audit-log.jsonl"):
         n_audit += 1
-        kinds[e["kind"]] += 1
-        if e["kind"] == "values" and stage_day.get(e["file"], "9999") >= e["worker_day"]:
-            value_log_late += 1
+        kind, rel, wd = e["kind"], e["file"], e["worker_day"]
+        kinds[kind] += 1
+        meta = inventory.get(kind, {}).get(rel)
+        if meta is None or meta["sha256"] != e.get("sha256"):
+            audit_issues["identity"] += 1
+            mism.add("audit_file_identity", (wd, kind, rel[-48:]))
+            continue
+        if e.get("ctx_day") != wd:
+            audit_issues["context"] += 1
+            mism.add("audit_context_day", (wd, e.get("ctx_day")))
+        fd = meta["day"]
+        inside = ((kind in ("forecast", "geometry") and fd == wd) or (kind == "support" and fd <= wd) or (kind == "values" and real.release_ok(fd, wd)))
+        if not inside:
+            audit_issues["boundary"] += 1
+            mism.add("audit_boundary", (wd, kind, fd))
+        per_day[wd][kind].add(fd)
+    support_extra = 0
+    for day in sorted(verified_days):
+        got = per_day[day]
+        if got["forecast"] != {day} or got["geometry"] != {day}:
+            audit_issues["own_day_files"] += 1
+            mism.add("audit_own_day_files", (day, sorted(got["forecast"]), sorted(got["geometry"])))
+        if real.expected_values.get(day, set()) != got["values"]:
+            audit_issues["value_files"] += 1
+            mism.add("audit_value_files", (day, len(real.expected_values.get(day, set())), len(got["values"])))
+        expected_support = {day} | real.expected_support.get(day, set())
+        if not expected_support <= got["support"]:
+            audit_issues["support_missing"] += 1
+            mism.add("audit_support_missing", (day, sorted(expected_support - got["support"])[:3]))
+        support_extra += len(got["support"] - expected_support)
     bad_kind = sorted(set(kinds) - {"forecast", "support", "geometry", "values"})
     late_staging = [e for e in staging if e["kind"] == "values" and e["day"] >= e["staged_for_decision_date"]]
     # completion marker
@@ -399,24 +560,40 @@ def main(real_base, manifest_path, out_dir, report_path, max_dates=None):
             all(file_sha256(out / n)[0] == m["sha256"] for n, m in marker["extra_files"].items())
         if not marker_ok:
             mism.add("completion_marker", ("hash differs",))
-    report = {"schema": "IRACS-IR011-S3-C-INDEPENDENT-VERIFICATION-0.2", "dates_verified": dates,
+    value_dates = len({e for _d, e in real.value_days_read})
+    access = {
+        "manifest_identity_recomputed_and_matched": identity == manifest.get("manifest_sha256") and result.get("manifest_sha256") in (None, identity),
+        "census_result_binds_manifest": result.get("manifest_sha256") == identity,
+        "authenticated_reads_by_kind": dict(real.authenticated_reads),
+        "file_identity": "every read file was length- and SHA-256-verified against the sealed manifest before parsing",
+        "release_rule": "value files only for strictly earlier dates with the registered lineage and available_from not after the decision date",
+        "fields_dropped_on_load_names_and_counts": {k: dict(sorted(v.items())) for k, v in real.dropped.items()},
+        "value_rows_retained": f"compact only (anchor, source, joint, gate-horizon state and mae) for {len(real._values)} earlier dates; no complete value rows",
+        "audit": {"entries": n_audit, "issues": dict(audit_issues), "support_reads_beyond_own_day_and_digest_lookups": support_extra,
+                  "value_file_sets_equal_to_verifier_derivation_per_date": audit_issues["value_files"] == 0},
+        "confinement": confinement,
+        "limits": ["the OS grants this process all staged artifacts at once, so the chronological rule within them is enforced by this code and the audit cross-check, not by the kernel",
+                   "a strictly earlier date alone does not authenticate a file: identity, lineage and availability are checked separately above",
+                   "numerical independence (re-derivation) and access control are different properties; both are reported"]}
+    report = {"schema": "IRACS-IR011-S3-C-INDEPENDENT-VERIFICATION-0.3", "dates_verified": dates,
               "scope": "FULL_CALENDAR" if not max_dates else f"FIRST_{max_dates}_DATES",
               "checked": dict(checked), "totals": totals, "totals_match_expected": totals["normalized_records"] == totals["expected_records"] and
               totals["decisions"] == totals["expected_decisions"], "pairwise_recomputed": pairwise,
-              "verifier_value_reads": {"files": len({e for _d, e in real.value_days_read}), "all_strictly_earlier_than_decision": all(e < d for d, e in real.value_days_read)},
-              "census_audit_log": {"entries": n_audit, "by_kind": dict(kinds), "unauthorized_kinds": bad_kind,
-                                   "value_reads_not_strictly_earlier": value_log_late, "late_staged_value_files": len(late_staging)},
-              "completion_marker_verified": marker_ok,
+              "verifier_value_reads": {"files": value_dates, "all_strictly_earlier_than_decision": all(e < d for d, e in real.value_days_read)},
+              "census_audit_log": {"entries": n_audit, "by_kind": dict(kinds), "unauthorized_kinds": bad_kind, "late_staged_value_files": len(late_staging)},
+              "access_control": access, "completion_marker_verified": marker_ok,
               "mismatch_counts": dict(mism.counts), "mismatch_examples": {k: v for k, v in mism.examples.items()},
-              "result": "PASS" if not mism and not bad_kind and not value_log_late and not late_staging and totals["normalized_records"] == totals["expected_records"] and
+              "result": "PASS" if not mism and not bad_kind and not late_staging and totals["normalized_records"] == totals["expected_records"] and
               totals["decisions"] == totals["expected_decisions"] and marker_ok is not False else "FAIL",
               "independence": ["no broker, adapters, derive_record, clock_state, policy engine or census runner code is used",
-                               "registered constant tables only: the reason map and the primary comparison ids",
+                               "registered constant tables only: the reason map and the primary comparison ids; the OS sandbox helper is used for confinement only",
                                "exact rationals throughout; no float", "streaming: records, decisions and the audit log are processed incrementally"],
-              "operational": {"peak_rss_mb": peak_rss_mb(), "retained": "one date of records, compact decision tuples, value rows of earlier dates, counters"}}
+              "operational": {"peak_rss_mb": peak_rss_mb(), "retained": "one date of records, compact decision tuples, compact value rows of earlier dates, counters"}}
     Path(report_path).write_bytes(json.dumps(report, sort_keys=True, indent=1, default=str).encode() + b"\n")
     return {"result": report["result"], "mismatch_counts": report["mismatch_counts"], "checked": report["checked"]}
 
 
 if __name__ == "__main__":
-    print(json.dumps(main(*sys.argv[1:6]), default=str))
+    flags_ = [a for a in sys.argv[1:] if a.startswith("--")]
+    args_ = [a for a in sys.argv[1:] if not a.startswith("--")]
+    print(json.dumps(main(*args_[:5], confine="--confine" in flags_), default=str))
