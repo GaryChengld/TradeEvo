@@ -1,0 +1,1142 @@
+{
+ "forbidden_modules_loaded": [],
+ "git_gate": {
+  "head": "2a20b7f2350b3d8cd7ac5f3e4945418504fdffde",
+  "implementation_commit": "5c2e249a7b553491d0469222f914156f48eed6dc",
+  "pushed_to": "origin/strategy/iracs"
+ },
+ "grants": [
+  "OUTCOME_STRUCTURE_READ"
+ ],
+ "inspection": {
+  "cell_field_names": [
+   "bp",
+   "end",
+   "expected",
+   "mae",
+   "missing",
+   "observedMae",
+   "state",
+   "timeToMae",
+   "valid"
+  ],
+  "checks": {
+   "all_cells_have_the_expected_field_set": true,
+   "all_rows_have_the_expected_field_set": true,
+   "anchor_and_source_equal_across_the_two_sides": true,
+   "cells_use_state_not_status": true,
+   "contract_equals_support_contract": true,
+   "day_field_equals_file_day": true,
+   "horizon_keys_are_the_producer_set": true,
+   "joint_is_sha256_and_equal_across_the_two_sides": true,
+   "key_grid_equals_24_clocks_x_2_sides": true,
+   "key_set_equals_24_clocks_x_2_sides": true,
+   "minutes_are_integers": true,
+   "row_schema_is_the_producer_schema": true,
+   "sides_are_registered": true
+  },
+  "dates_expected": 148,
+  "dates_inspected": 148,
+  "entered_key_join_coverage_complete": true,
+  "entered_keys_total": 782,
+  "entered_keys_with_a_ledger_row": 782,
+  "evaluator_or_classifier_invoked": false,
+  "findings": [],
+  "horizon_key_sets": [
+   "H120|H15|H30|H60|UNTIL_1545"
+  ],
+  "outcome_field_presence_and_syntax": {
+   "bp_present_iff_complete": true,
+   "mae_present_iff_complete": true,
+   "no_binary_float_in_any_outcome_field": true,
+   "observed_present_iff_complete_or_partial": true,
+   "outcome_text_is_exact_decimal_syntax": true
+  },
+  "outcome_field_type_classes": {
+   "bp": [
+    "decimal_text",
+    "null"
+   ],
+   "mae": [
+    "decimal_text",
+    "null"
+   ],
+   "observedMae": [
+    "decimal_text"
+   ],
+   "timeToMae": [
+    "int",
+    "null"
+   ]
+  },
+  "outcome_values_emitted": false,
+  "per_date": [
+   {
+    "day": "2026-04-01",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-04-02",
+    "entered_keys_for_day": 1,
+    "entered_keys_with_a_ledger_row": 1,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-04-06",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-04-07",
+    "entered_keys_for_day": 0,
+    "entered_keys_with_a_ledger_row": 0,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-04-08",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-04-09",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-04-13",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-04-14",
+    "entered_keys_for_day": 0,
+    "entered_keys_with_a_ledger_row": 0,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-04-15",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-04-16",
+    "entered_keys_for_day": 1,
+    "entered_keys_with_a_ledger_row": 1,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-04-17",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-04-20",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-04-22",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-04-23",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-04-24",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-04-27",
+    "entered_keys_for_day": 1,
+    "entered_keys_with_a_ledger_row": 1,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-04-28",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-04-29",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-05-01",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-05-04",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-05-05",
+    "entered_keys_for_day": 0,
+    "entered_keys_with_a_ledger_row": 0,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-05-06",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-05-07",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-05-11",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-05-13",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-05-14",
+    "entered_keys_for_day": 1,
+    "entered_keys_with_a_ledger_row": 1,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-05-15",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-05-18",
+    "entered_keys_for_day": 0,
+    "entered_keys_with_a_ledger_row": 0,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-05-19",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-05-20",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-05-21",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-05-22",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-05-26",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-05-27",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-05-28",
+    "entered_keys_for_day": 1,
+    "entered_keys_with_a_ledger_row": 1,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-05-29",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-06-01",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-06-02",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-06-03",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-06-04",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-06-05",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-06-08",
+    "entered_keys_for_day": 1,
+    "entered_keys_with_a_ledger_row": 1,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-06-09",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-06-10",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-06-11",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-06-12",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-06-15",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-06-16",
+    "entered_keys_for_day": 1,
+    "entered_keys_with_a_ledger_row": 1,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-06-17",
+    "entered_keys_for_day": 1,
+    "entered_keys_with_a_ledger_row": 1,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-06-18",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-06-22",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-06-23",
+    "entered_keys_for_day": 1,
+    "entered_keys_with_a_ledger_row": 1,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-06-24",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-06-25",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-06-26",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-06-29",
+    "entered_keys_for_day": 1,
+    "entered_keys_with_a_ledger_row": 1,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-06-30",
+    "entered_keys_for_day": 1,
+    "entered_keys_with_a_ledger_row": 1,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-07-01",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-07-02",
+    "entered_keys_for_day": 1,
+    "entered_keys_with_a_ledger_row": 1,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-07-06",
+    "entered_keys_for_day": 1,
+    "entered_keys_with_a_ledger_row": 1,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-07-07",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-07-08",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-07-09",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-07-13",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-07-14",
+    "entered_keys_for_day": 6,
+    "entered_keys_with_a_ledger_row": 6,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-07-15",
+    "entered_keys_for_day": 6,
+    "entered_keys_with_a_ledger_row": 6,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-07-16",
+    "entered_keys_for_day": 7,
+    "entered_keys_with_a_ledger_row": 7,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-07-20",
+    "entered_keys_for_day": 10,
+    "entered_keys_with_a_ledger_row": 10,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-07-21",
+    "entered_keys_for_day": 8,
+    "entered_keys_with_a_ledger_row": 8,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-07-22",
+    "entered_keys_for_day": 9,
+    "entered_keys_with_a_ledger_row": 9,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-07-23",
+    "entered_keys_for_day": 5,
+    "entered_keys_with_a_ledger_row": 5,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-07-24",
+    "entered_keys_for_day": 10,
+    "entered_keys_with_a_ledger_row": 10,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-07-27",
+    "entered_keys_for_day": 6,
+    "entered_keys_with_a_ledger_row": 6,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-07-28",
+    "entered_keys_for_day": 8,
+    "entered_keys_with_a_ledger_row": 8,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-07-29",
+    "entered_keys_for_day": 7,
+    "entered_keys_with_a_ledger_row": 7,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-07-30",
+    "entered_keys_for_day": 10,
+    "entered_keys_with_a_ledger_row": 10,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-08-03",
+    "entered_keys_for_day": 7,
+    "entered_keys_with_a_ledger_row": 7,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-08-04",
+    "entered_keys_for_day": 7,
+    "entered_keys_with_a_ledger_row": 7,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-08-05",
+    "entered_keys_for_day": 8,
+    "entered_keys_with_a_ledger_row": 8,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-08-06",
+    "entered_keys_for_day": 8,
+    "entered_keys_with_a_ledger_row": 8,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-08-07",
+    "entered_keys_for_day": 7,
+    "entered_keys_with_a_ledger_row": 7,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-08-10",
+    "entered_keys_for_day": 8,
+    "entered_keys_with_a_ledger_row": 8,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-08-11",
+    "entered_keys_for_day": 10,
+    "entered_keys_with_a_ledger_row": 10,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-08-12",
+    "entered_keys_for_day": 7,
+    "entered_keys_with_a_ledger_row": 7,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-08-13",
+    "entered_keys_for_day": 9,
+    "entered_keys_with_a_ledger_row": 9,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-08-14",
+    "entered_keys_for_day": 7,
+    "entered_keys_with_a_ledger_row": 7,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-08-17",
+    "entered_keys_for_day": 10,
+    "entered_keys_with_a_ledger_row": 10,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-08-18",
+    "entered_keys_for_day": 8,
+    "entered_keys_with_a_ledger_row": 8,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-08-19",
+    "entered_keys_for_day": 10,
+    "entered_keys_with_a_ledger_row": 10,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-08-20",
+    "entered_keys_for_day": 7,
+    "entered_keys_with_a_ledger_row": 7,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-08-21",
+    "entered_keys_for_day": 8,
+    "entered_keys_with_a_ledger_row": 8,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-08-24",
+    "entered_keys_for_day": 10,
+    "entered_keys_with_a_ledger_row": 10,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-08-25",
+    "entered_keys_for_day": 9,
+    "entered_keys_with_a_ledger_row": 9,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-08-26",
+    "entered_keys_for_day": 11,
+    "entered_keys_with_a_ledger_row": 11,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-08-27",
+    "entered_keys_for_day": 12,
+    "entered_keys_with_a_ledger_row": 12,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-08-28",
+    "entered_keys_for_day": 6,
+    "entered_keys_with_a_ledger_row": 6,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-08-31",
+    "entered_keys_for_day": 9,
+    "entered_keys_with_a_ledger_row": 9,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-09-01",
+    "entered_keys_for_day": 10,
+    "entered_keys_with_a_ledger_row": 10,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-09-02",
+    "entered_keys_for_day": 9,
+    "entered_keys_with_a_ledger_row": 9,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-09-03",
+    "entered_keys_for_day": 9,
+    "entered_keys_with_a_ledger_row": 9,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-09-04",
+    "entered_keys_for_day": 10,
+    "entered_keys_with_a_ledger_row": 10,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-09-08",
+    "entered_keys_for_day": 11,
+    "entered_keys_with_a_ledger_row": 11,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-09-09",
+    "entered_keys_for_day": 9,
+    "entered_keys_with_a_ledger_row": 9,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-09-10",
+    "entered_keys_for_day": 7,
+    "entered_keys_with_a_ledger_row": 7,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-09-11",
+    "entered_keys_for_day": 10,
+    "entered_keys_with_a_ledger_row": 10,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-09-14",
+    "entered_keys_for_day": 8,
+    "entered_keys_with_a_ledger_row": 8,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-09-15",
+    "entered_keys_for_day": 6,
+    "entered_keys_with_a_ledger_row": 6,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-09-16",
+    "entered_keys_for_day": 7,
+    "entered_keys_with_a_ledger_row": 7,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-09-17",
+    "entered_keys_for_day": 9,
+    "entered_keys_with_a_ledger_row": 9,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-09-18",
+    "entered_keys_for_day": 12,
+    "entered_keys_with_a_ledger_row": 12,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-09-21",
+    "entered_keys_for_day": 10,
+    "entered_keys_with_a_ledger_row": 10,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-09-22",
+    "entered_keys_for_day": 7,
+    "entered_keys_with_a_ledger_row": 7,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-09-23",
+    "entered_keys_for_day": 8,
+    "entered_keys_with_a_ledger_row": 8,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-09-24",
+    "entered_keys_for_day": 9,
+    "entered_keys_with_a_ledger_row": 9,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-09-25",
+    "entered_keys_for_day": 6,
+    "entered_keys_with_a_ledger_row": 6,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-09-28",
+    "entered_keys_for_day": 10,
+    "entered_keys_with_a_ledger_row": 10,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-09-29",
+    "entered_keys_for_day": 9,
+    "entered_keys_with_a_ledger_row": 9,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-09-30",
+    "entered_keys_for_day": 7,
+    "entered_keys_with_a_ledger_row": 7,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-10-01",
+    "entered_keys_for_day": 10,
+    "entered_keys_with_a_ledger_row": 10,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-10-02",
+    "entered_keys_for_day": 10,
+    "entered_keys_with_a_ledger_row": 10,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-10-05",
+    "entered_keys_for_day": 10,
+    "entered_keys_with_a_ledger_row": 10,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-10-06",
+    "entered_keys_for_day": 10,
+    "entered_keys_with_a_ledger_row": 10,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-10-07",
+    "entered_keys_for_day": 7,
+    "entered_keys_with_a_ledger_row": 7,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-10-08",
+    "entered_keys_for_day": 7,
+    "entered_keys_with_a_ledger_row": 7,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-10-09",
+    "entered_keys_for_day": 7,
+    "entered_keys_with_a_ledger_row": 7,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-10-12",
+    "entered_keys_for_day": 9,
+    "entered_keys_with_a_ledger_row": 9,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-10-13",
+    "entered_keys_for_day": 7,
+    "entered_keys_with_a_ledger_row": 7,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-10-14",
+    "entered_keys_for_day": 8,
+    "entered_keys_with_a_ledger_row": 8,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-10-15",
+    "entered_keys_for_day": 11,
+    "entered_keys_with_a_ledger_row": 11,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-10-16",
+    "entered_keys_for_day": 10,
+    "entered_keys_with_a_ledger_row": 10,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-10-19",
+    "entered_keys_for_day": 9,
+    "entered_keys_with_a_ledger_row": 9,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-10-20",
+    "entered_keys_for_day": 7,
+    "entered_keys_with_a_ledger_row": 7,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-10-21",
+    "entered_keys_for_day": 10,
+    "entered_keys_with_a_ledger_row": 10,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-10-22",
+    "entered_keys_for_day": 9,
+    "entered_keys_with_a_ledger_row": 9,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-10-23",
+    "entered_keys_for_day": 8,
+    "entered_keys_with_a_ledger_row": 8,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-10-26",
+    "entered_keys_for_day": 9,
+    "entered_keys_with_a_ledger_row": 9,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-10-27",
+    "entered_keys_for_day": 8,
+    "entered_keys_with_a_ledger_row": 8,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-10-28",
+    "entered_keys_for_day": 8,
+    "entered_keys_with_a_ledger_row": 8,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-10-29",
+    "entered_keys_for_day": 11,
+    "entered_keys_with_a_ledger_row": 11,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-10-30",
+    "entered_keys_for_day": 7,
+    "entered_keys_with_a_ledger_row": 7,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-11-02",
+    "entered_keys_for_day": 8,
+    "entered_keys_with_a_ledger_row": 8,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-11-03",
+    "entered_keys_for_day": 3,
+    "entered_keys_with_a_ledger_row": 3,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-11-04",
+    "entered_keys_for_day": 10,
+    "entered_keys_with_a_ledger_row": 10,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-11-05",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-11-06",
+    "entered_keys_for_day": 1,
+    "entered_keys_with_a_ledger_row": 1,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-11-09",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-11-23",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   },
+   {
+    "day": "2026-11-24",
+    "entered_keys_for_day": 2,
+    "entered_keys_with_a_ledger_row": 2,
+    "key_grid_equals_24_clocks_x_2_sides": true,
+    "rows": 48
+   }
+  ],
+  "row_field_names": [
+   "anchor",
+   "anchor_status",
+   "contract",
+   "day",
+   "horizons",
+   "joint",
+   "minute",
+   "schema",
+   "side",
+   "source"
+  ],
+  "row_schema_names": [
+   "IRACS-RISK-VALUES-0.1"
+  ],
+  "rows_total": 7104,
+  "schema": "IRACS-IR011-S4-G1-OUTCOME-STRUCTURAL-INSPECTION-0.1",
+  "scope": "STRUCTURE_ONLY",
+  "state_vocabulary": [
+   "COMPLETE",
+   "PARTIAL"
+  ]
+ },
+ "manifest_sha256": "3f9594405a606d87f9d749f0bc660875481eff2e5cb6c522d77f2b2e857401fc",
+ "other_files_staged": 0,
+ "receipt_identity_sha256": "0130dd54a038bb05b61c7063faff0acd4abd9c8c437ccf8e163f0c0c7efa5dde",
+ "schema": "IRACS-IR011-S4-G1-OUTCOME-STRUCTURAL-RESULT-0.1",
+ "staged": {
+  "bytes": 7614421,
+  "files": 148
+ }
+}

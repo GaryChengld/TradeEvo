@@ -78,3 +78,9 @@ How the former gaps were closed:
 ## Independent audit handoff
 
 An auditor with no access to this conversation should: (1) recompute the amended core hash from `amendment-001/*.md` with the SD-HASH-1 framing (`tools/ir011_s4_readiness.py::independent_core_hash`); (2) rerun `tools/generate_ir011_a001_matrix.py` and `tools/ir011_s4_readiness.py` and compare the file hashes above; (3) read `unit-resolutions.json` against the clause text and confirm each named function and test supports its clause (the generator proves existence, not adequacy); (4) run `tools/ir011_s4_run_referenced_tests.py` on the matrix and compare with `unit-evidence-test-run.txt`; (5) confirm the sealed S3 artifacts are unchanged against `run-006/census-complete.json` and `confined-census-artifact-hashes-after.txt`; (6) confirm the confined verification report binds verifier commit `5b29e77d`. Handoff location: this directory, with the S3 side in `../IR011-S3-historical-support-census/s3-closure/`.
+
+## Status note, S4 readiness completion (appended)
+
+Sections 3 and 5 above describe the state at the first readiness round. They are superseded by `final/README.md`: G1 was granted and used for a structural-only
+inspection (RUN-001, RUN-002), SD-SCO-2 is resolved, the matrix is revision 3 with no completeness blocker, the scoring manifest is inventoried, Stage B passed and
+the S4 production runner is complete and gated. Scientific scoring remains unauthorized. Earlier files in this directory are preserved unchanged.

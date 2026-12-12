@@ -1,0 +1,92 @@
+{
+ "all_passed": true,
+ "boundary": {
+  "bootstrap_run": false,
+  "census_rerun": false,
+  "outcome_value_files_opened_by_this_preflight": 0,
+  "outcome_values_computed": false,
+  "safe_unsafe_classified": false,
+  "scoring_started": false,
+  "sealed_run_006_artifacts_modified": false
+ },
+ "checks": {
+  "calendar_identity": {
+   "calendar_hash": "c9663ba89908304fee6288cc2c06011cbfe41a529431667e3677b5cd6c2dda3f",
+   "dates": 148,
+   "pass": true
+  },
+  "census_receipt_identity": {
+   "pass": true
+  },
+  "decision_seal_identity": {
+   "expected": "da0df322c4c259c5da568eeba74325fefd5a8e5e75869497061b95d8530c5154",
+   "file": "da0df322c4c259c5da568eeba74325fefd5a8e5e75869497061b95d8530c5154",
+   "pass": true,
+   "result": "da0df322c4c259c5da568eeba74325fefd5a8e5e75869497061b95d8530c5154"
+  },
+  "guard_handling": {
+   "PCMP1_B_is_V11_which_uses_REF_ALL": true,
+   "R0_and_REF_all_cells_ADEQUATE": true,
+   "REF-ALL_all_cells_NOT_RECORDED": true,
+   "consequence": "PCMP1 can only end INCONCLUSIVE with reason GUARD (registered; not altered)",
+   "pass": true
+  },
+  "inventory_hashes_match_every_top_level_file": {
+   "files": 15,
+   "mismatched": [],
+   "pass": true
+  },
+  "joins": {
+   "entered_keys_from_sealed_decisions": 782,
+   "equals_registered_g1_list": true,
+   "g1_findings": [],
+   "g1_join_coverage_complete": true,
+   "g1_manifest_equals_the_sealed_value_inventory": true,
+   "g1_receipt_binds_this_manifest": true,
+   "g1_run_entered_keys_with_a_ledger_row": 782,
+   "pass": true
+  },
+  "normalized_record_chain": {
+   "chain": "ba148810b0da6cec27b0555d7b258be05085b2769eeacdbd74439b13eb8313f0",
+   "pass": true,
+   "records": 21312
+  },
+  "populations_equal_the_sealed_census": {
+   "pairwise_populations": true,
+   "pass": true,
+   "supported_dates_by_variant": true
+  },
+  "receipt_rejection": {
+   "outcome_loader_calls": 0,
+   "pass": true,
+   "receipts": {
+    "draft_scoring_receipt": "REFUSED: scientific scoring authority is outside S3-B1: no scoring receipt can validate here",
+    "g1_outcome_structural_receipt": "REFUSED: scoring requires a SCIENTIFIC_SCORING_RECEIPT; a 'S4_G1_OUTCOME_STRUCTURAL_RECEIPT' receipt carries no scoring",
+    "s3_b2_structural_receipt": "REFUSED: scoring requires a SCIENTIFIC_SCORING_RECEIPT; a 'STRUCTURAL_INSPECTION_RECEIPT' receipt carries no scoring au",
+    "s3_c_census_receipt": "REFUSED: scoring requires a SCIENTIFIC_SCORING_RECEIPT; a 'OUTCOME_FREE_CENSUS_RECEIPT' receipt carries no scoring auth"
+   },
+   "scoring_execution_enabled": false
+  },
+  "sealed_decision_reuse": {
+   "dates": 148,
+   "decisions_equal_sealed": true,
+   "pass": true,
+   "records": 3848,
+   "seal_file_sha256": "da0df322c4c259c5da568eeba74325fefd5a8e5e75869497061b95d8530c5154",
+   "variants": 26
+  },
+  "stream_registry": {
+   "equals_registered_registry": true,
+   "independent_verification_passed": true,
+   "pass": true,
+   "registered_secondary_ids_without_a_stream": [],
+   "registered_streams": 83,
+   "registry_hash_matches_verification": true,
+   "streams": 83
+  }
+ },
+ "protocol_core_hash": "aa0a236aeda22070db5df548eb9ad00e55330cfd27aa9e1387efdd381beda200",
+ "run": "STAGE-B-RUN-001",
+ "run_006_dir_name": "IR011-S3-C-CENSUS-RUN-006",
+ "schema": "IRACS-IR011-S4-STAGE-B-PREFLIGHT-0.1"
+}

@@ -1,0 +1,1 @@
+validate_receipt(draft, SCORING) refused: scientific scoring authority is outside S3-B1: no scoring receipt can validate here
