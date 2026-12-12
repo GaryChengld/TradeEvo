@@ -275,7 +275,7 @@ def stage_inputs(ctx, trusted: Mapping[str, Any], steps: Mapping[str, Any], root
         source = L._locate_trusted(trusted, key)
         if not source.is_file():
             continue                                                       # ABSENT evidence (the owner record) stays absent in the stage
-        data = source.read_bytes()
+        data = L.staged_source_bytes(trusted, key, source)               # the evidence files: the authenticated snapshot, not a second read
         expected = trusted["_file_sha256"].get(key)
         if key == "guard_projection":
             data = L.sealed_form(data, trusted["guard_projection_sha256"])
@@ -411,7 +411,7 @@ def run_locked(ctx, receipt: Mapping[str, Any], trusted: Mapping[str, Any], step
         os.mkdir(run_work, 0o700)
         info = stage_inputs(ctx, trusted, steps, roots, run_work)
         before = _tree_digest(*(run_work / t for t in ("repo", "run006", "values", "verify-in") if (run_work / t).is_dir()))
-        order = {"stage": str(run_work), "mode": ctx.mode, "run_id": ctx.run_id, "receipt": dict(receipt), "trusted": _json_safe(trusted),
+        order = {"stage": str(run_work), "mode": ctx.mode, "run_id": ctx.run_id, "receipt": dict(receipt), "trusted": _json_safe({k: v for k, v in trusted.items() if k != "_evidence_bytes"}),
                  "implementation_commit": receipt["bindings"]["implementation_commit"]}
         done = run_child("evaluator", run_work, order, EVALUATOR_TIMEOUT_S)
         if done.returncode != 0:

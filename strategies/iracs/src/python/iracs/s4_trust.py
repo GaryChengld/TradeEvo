@@ -258,14 +258,23 @@ def _same_implementation(bound: Any, trusted: Mapping[str, Any], implementation_
     return bound == trusted.get("implementation_commit") or bool(implementation_ok and isinstance(bound, str) and implementation_ok(bound))
 
 
+PROTECTED_ROOTS = ("run006", "values", "runs", "work")
+
+
 def validate_preflight(raw: bytes, *, trusted_public: Mapping[str, Any], environment_sha256: str, package_sha256: str,
-                       scoring_execution_enabled: bool, implementation_ok: Callable[[str], bool] | None = None) -> dict[str, Any]:
+                       scoring_execution_enabled: bool, registered_run_id: str, spec: Mapping[str, Any],
+                       implementation_ok: Callable[[str], bool] | None = None) -> dict[str, Any]:
     """A locked, outcome-free production dry launch that PASSED every step and is bound to this package and environment. It does not bind
     the matrix: the receipt binds both.
 
     The preflight must record the scoring-flag state of the implementation that validates it (``scoring_execution_enabled``, the running
     launcher's value, passed by the caller). The flag is part of the bound package, so a preflight of another build is refused twice. What the
-    preflight must always show is that it read no outcome: zero value files read, zero opened, and no scoring started."""
+    preflight must always show is that it read no outcome: zero value files read, zero opened, and no scoring started.
+
+    Closeout AC-A2: it is admission evidence for the one registered run only. It must name ``registered_run_id``, record that no bootstrap and no
+    census rerun happened, record the operator's denial for every protected root, and its measured environment (which carries the measured
+    deployment) must hash to the identity the launcher measured itself, name the registered service account, and agree with the bound
+    ``execution_environment_sha256`` and the package block."""
     report = _json(raw, "preflight")
     if report.get("schema") != PREFLIGHT_SCHEMA or report.get("status") != "PASS":
         raise TrustError("preflight is not a PASSed locked preflight")
@@ -276,6 +285,10 @@ def validate_preflight(raw: bytes, *, trusted_public: Mapping[str, Any], environ
         raise TrustError("preflight is not an outcome-free production dry launch (no value read, no scoring started)")
     if type(scoring_execution_enabled) is not bool or report.get("scoring_execution_enabled") is not scoring_execution_enabled:
         raise TrustError("preflight records another scoring-flag state than the implementation that validates it")
+    if report.get("run_id_checked") != registered_run_id or not isinstance(registered_run_id, str):
+        raise TrustError("preflight is not for the registered run")
+    if boundary.get("bootstrap_run") is not False or boundary.get("census_rerun") is not False:
+        raise TrustError("preflight records a bootstrap run or a census rerun inside the dry boundary")
     if report.get("admission") != "FIXED_ROOTS" or (report.get("checks", {}).get("environment", {}).get("measured") or {}).get("admission") != "FIXED_ROOTS":
         raise TrustError("preflight is a diagnostic override run, not fixed-root admission under the dedicated account")
     for step in ("trusted_expectations", "decision_inputs", "value_manifest", "guard_projection", "g1_lineage", "confinement_probes",
@@ -301,6 +314,24 @@ def validate_preflight(raw: bytes, *, trusted_public: Mapping[str, Any], environ
     deployment = report["checks"].get("deployment")
     if not isinstance(deployment, dict) or deployment.get("passed") is not True or deployment.get("operator_denied") is not True:
         raise TrustError("preflight does not record the dedicated-account deployment admission and the operator denial")
+    account = spec["service_account"]
+    denial = deployment.get("denial")
+    paths = denial.get("paths") if isinstance(denial, dict) else None
+    if (deployment.get("admission") != "FIXED_ROOTS" or deployment.get("service_account") != account["name"] or not isinstance(paths, list)
+            or denial.get("all_denied") is not True or sorted(str(row.get("root")) for row in paths) != sorted(PROTECTED_ROOTS)
+            or any(row.get("denied") is not True for row in paths)
+            or type(denial.get("operator_uid")) is not int or denial["operator_uid"] in (0, account["uid"])):
+        raise TrustError("preflight does not record the denial of a named non-service operator for every protected root")
+    environment = report["checks"]["environment"]
+    measured = environment.get("measured")
+    if not isinstance(measured, dict) or environment_identity(measured) != environment_sha256 \
+            or environment.get("identity_sha256") != environment_sha256 or bound.get("execution_environment_sha256") != environment_sha256:
+        raise TrustError("the preflight's measured environment is not the environment the launcher measured and the report binds")
+    measured_account = (measured.get("deployment") or {}).get("service_account") or {}
+    if any(measured_account.get(k) != account[k] for k in ("name", "uid", "gid")):
+        raise TrustError("the measured deployment does not name the registered service account")
+    if report["checks"]["package"].get("identity_sha256") != package_sha256:
+        raise TrustError("the preflight's package block is not the package the launcher measured")
     return {"checks": len(report["checks"]), "denied_probe_accesses": probes["denied"]}
 
 

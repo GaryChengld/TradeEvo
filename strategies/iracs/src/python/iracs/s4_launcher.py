@@ -36,9 +36,16 @@ parent authenticates every identity and receipt before reserving a run id, stage
 and runs the evaluator and the verifier as separate children under distinct Landlock and seccomp policies that grant read-only access to
 those staged copies and nothing else. Steps 1-9 above are unchanged; step 1 (reservation) now follows steps 2-6 so that a refused or
 invalid launch changes no output.
+
+Closeout 001 (audit AC-A1..AC-A5): the matrix, the preflight and the owner record are read ONCE in ``derive_trusted``; the bytes that are hashed are
+the bytes that are parsed (``_evidence_bytes``) and the bytes that are staged (``staged_source_bytes``), re-hashed at every use, so a file that
+changes after authentication is refused, never parsed. The owner record must be the file one reviewed approval commit introduced and never edited
+(``_owner_record_provenance``). Preflight, launch, recovery and the owner's checkout refresh exclude one another through the shared operations
+lock (``s4_oplock``) whenever this code is the deployed checkout. Receipt assembly and the one restricted service entry are in ``s4_authorize``.
 """
 from __future__ import annotations
 
+import contextlib
 import errno
 import hmac
 import json
@@ -58,7 +65,7 @@ try:                                    # Linux only: the reservation marker dou
 except ImportError:                     # pragma: no cover (Windows decoy tests)
     fcntl = None
 
-from . import s4_deploy, s4_fsafe as _fsafe
+from . import s4_deploy, s4_fsafe as _fsafe, s4_oplock
 from .s3_broker import canonical
 from .s3_receipts import SCORING, ReceiptError, receipt_identity
 from .s3_stream import _publish as _publish_exclusive   # the existing write-once publisher: exclusive hard link, never overwrite
@@ -75,6 +82,10 @@ VERIFIER_PROFILE = {"PRODUCTION": "EXPLORATORY", "DECOY": "DECOY"}
 RESULT_SCHEMA = "IRACS-SEQDECISION-0.1-HISTORICAL-RESULT-1"
 STREAM_TIER = "EXPLORATORY"
 RUN_ID = re.compile(r"S4-RUN-\d{3}")
+REGISTERED_RUN_ID = "S4-RUN-001"       # the one registered scoring run: the preflight, the receipt assembler and the service entry bind it
+# Evidence parsed by the launcher. Its exact bytes are read once in derive_trusted, hashed, kept and parsed (closeout AC-A1): no second read.
+EVIDENCE_SNAPSHOT_KEYS = {"traceability_matrix": "traceability_matrix_sha256", "preflight": "preflight_sha256",
+                          "owner_authorization": "owner_authorization_record_sha256"}
 GRANTS = ("OUTCOME_VALUE_READ_FOR_THE_REGISTERED_S4_SCORING_RUN",)
 UNTIL_1545_INTEGRITY = {
     "performed_by": "the confined evaluator process only (Landlock and seccomp, read-only staged inputs, no network)",
@@ -173,7 +184,7 @@ REPO_PATHS = {
     "g1_receipt": "research/IR011-S4-readiness/g1-outcome-structural/r2/g1-structural-receipt.json",
     "verifier": "tests/verify_ir011_synthetic_result.py",
     "reference_resampler": "tests/reference_jdmb.py",
-    "traceability_matrix": "research/IR011-S4-readiness/final-controls/closure-001/final/amended-core-traceability-matrix-r7.json",
+    "traceability_matrix": "research/IR011-S4-readiness/final-controls/closure-001/final/amended-core-traceability-matrix-r8.json",
     # the committed copy of the FIXED_ROOTS preflight. The preflight itself is written by the service account into its own home (the deployed
     # checkout is read-only to it) and the owner copies it here (diagnostic override preflights are never admission evidence)
     "preflight": "research/IR011-S4-readiness/final-controls/closure-001/deployment/fixed-roots-preflight.json",
@@ -251,7 +262,7 @@ def _context_tag(mode: str, run_id: str, receipt_id: str, trusted_sha: str) -> s
 
 
 def _mint(mode: str, run_id: str, receipt_id: str, trusted: Mapping[str, Any]) -> LaunchContext:
-    trusted_sha = _sha(canonical(dict(trusted)))
+    trusted_sha = _sha(canonical({k: v for k, v in trusted.items() if k != "_evidence_bytes"}))   # the snapshot bytes are identified by their digests
     return LaunchContext(mode, run_id, receipt_id, trusted_sha, _context_tag(mode, run_id, receipt_id, trusted_sha))
 
 
@@ -425,16 +436,23 @@ def derive_trusted(mode: str, roots: Roots, *, locked: bool | None = None, evide
         if {e["sha256"] for e in inventory} & {v["sha256"] for v in real.values()}:
             raise LaunchError("decoy", "a decoy inventory lists a real value file")
     file_digests: dict[str, str] = {}
+    snapshot: dict[str, bytes] = {}
     for key, trusted_key in (("config", "config_sha256"), ("verifier", "verifier_sha256"), ("reference_resampler", "reference_resampler_sha256"),
                              ("traceability_matrix", "traceability_matrix_sha256"), ("preflight", "preflight_sha256"),
                              ("scoring_manifest", "scoring_manifest_sha256"), ("guard_projection", "guard_projection_sha256"),
                              ("owner_authorization", "owner_authorization_record_sha256")):
         path = locate(files[key])
-        digest = _sha(path.read_bytes()) if path.is_file() else "ABSENT"
+        try:
+            raw = path.read_bytes()                                  # the one read: these bytes are hashed, kept (evidence) and later parsed
+        except FileNotFoundError:
+            raw = None
+        digest = _sha(raw) if raw is not None else "ABSENT"
+        if key in EVIDENCE_SNAPSHOT_KEYS and raw is not None:
+            snapshot[key] = raw
         if key == "guard_projection":
-            if path.is_file() and sealed_form(path.read_bytes(), pins["guard_projection_sha256"]) is None:
+            if raw is not None and sealed_form(raw, pins["guard_projection_sha256"]) is None:
                 raise LaunchError("trusted", "guard projection differs from its pinned identity")
-            digest = pins["guard_projection_sha256"] if path.is_file() else "ABSENT"
+            digest = pins["guard_projection_sha256"] if raw is not None else "ABSENT"
         trusted[trusted_key] = digest
         file_digests[key] = digest
     for key in ("registry", "census_manifest"):
@@ -449,6 +467,7 @@ def derive_trusted(mode: str, roots: Roots, *, locked: bool | None = None, evide
     trusted["_calendar"] = list(calendar)
     trusted["_files"] = {k: str(v) for k, v in files.items()}
     trusted["_file_sha256"] = file_digests
+    trusted["_evidence_bytes"] = snapshot                            # in-process only (never sent to the confined child)
     trusted["_mode"] = mode
     trusted["_locked"] = locked
     _execution_identities(mode, roots, locked, trusted, measure)
@@ -495,6 +514,31 @@ def _execution_identities(mode: str, roots: Roots, locked: bool, trusted: dict[s
         trusted["execution_roots_sha256"] = _sha(canonical({"decoy_roots": ["run006", "values", "runs", "work"]}))
 
 
+def _is_deployed_checkout() -> bool:
+    """True when this code is the registered immutable deployed checkout. Only that tree can be refreshed under a running operation."""
+    try:
+        return Path(IR).resolve() == Path(production_spec()["code"]) / "strategies/iracs"
+    except LaunchError:
+        return False
+
+
+def _operation_lock(mode: str, purpose: str):
+    """The shared operations lock for the deployed checkout (refresh, preflight, launch, recovery exclude one another). A busy, missing or
+    untrusted lock refuses the operation before it starts. Development trees and DECOY runs have no refresh to exclude and take no lock."""
+    if mode != "PRODUCTION" or not _is_deployed_checkout():
+        return contextlib.nullcontext()
+    return _LockAsLaunchError(purpose)
+
+
+@contextlib.contextmanager
+def _LockAsLaunchError(purpose: str):
+    try:
+        with s4_oplock.operations_lock(purpose, require_root_owner=s4_oplock.REQUIRE_ROOT_OWNER):
+            yield
+    except s4_oplock.OperationsLockError as exc:
+        raise LaunchError("lock", str(exc)) from None
+
+
 def production_spec() -> dict[str, Any]:
     """The registered deployment (dedicated account and fixed-root layout), from the registered configuration file only."""
     try:
@@ -514,6 +558,28 @@ def _is_fixed(roots: Roots) -> bool:
     return all(getattr(roots, key) is not None and Path(getattr(roots, key)) == Path(getattr(fixed, key)) for key in ("run006", "values", "runs", "work"))
 
 
+def _evidence_bytes(trusted: Mapping[str, Any], key: str) -> bytes:
+    """The exact bytes of an evidence file that the trusted digest was computed from. In the parent these are the snapshot bytes read once in
+    ``derive_trusted``; the confined child has no snapshot and reads its staged copy. Either way the bytes are re-hashed against the trusted
+    digest before anyone parses them, so a file that changed after authentication is refused, never parsed."""
+    snapshot = trusted.get("_evidence_bytes") or {}
+    try:
+        data = snapshot[key] if key in snapshot else _locate_trusted(trusted, key).read_bytes()
+    except OSError as exc:
+        raise IntegrityFailure("evidence", f"{key} cannot be read: {exc.strerror or exc}") from None
+    expected = trusted.get(EVIDENCE_SNAPSHOT_KEYS[key])
+    if expected in (None, "ABSENT") or _sha(data) != expected:
+        raise IntegrityFailure("evidence", f"{key} does not have the digest the trusted expectations were derived from")
+    return data
+
+
+def staged_source_bytes(trusted: Mapping[str, Any], key: str, source: Path) -> bytes:
+    """The bytes to stage for a trusted file: the authenticated snapshot for the three evidence files, otherwise a read of the source
+    (``stage_inputs`` re-hashes either against the trusted digest)."""
+    snapshot = trusted.get("_evidence_bytes") or {}
+    return snapshot[key] if key in snapshot else source.read_bytes()
+
+
 def _validate_evidence(mode: str, trusted: dict[str, Any], locate, inventory, pins, how: str) -> dict[str, Any]:
     """Parse and recompute the matrix, preflight, G1 lineage and owner record; do not accept them for being present or hashing."""
     from . import s4_trust
@@ -530,19 +596,19 @@ def _validate_evidence(mode: str, trusted: dict[str, Any], locate, inventory, pi
             return
         try:
             status[name] = {"status": "VALID", **fn()}
-        except (s4_trust.TrustError, KeyError, TypeError, ValueError, OSError) as exc:
+        except (s4_trust.TrustError, IntegrityFailure, KeyError, TypeError, ValueError, OSError) as exc:
             status[name] = {"status": "INVALID", "reason": str(exc)[:300] or type(exc).__name__}
-    matrix_path, preflight_path = locate(files["traceability_matrix"]), locate(files["preflight"])
     def matrix_check():
         reviewed = s4_trust.load_reviewed(IR, REVIEWED_EVIDENCE_PATH, REVIEWED_EVIDENCE_SHA256)
-        return s4_trust.validate_matrix(matrix_path.read_bytes(), ir=IR, pins=pins, reviewed=reviewed,
+        return s4_trust.validate_matrix(_evidence_bytes(trusted, "traceability_matrix"), ir=IR, pins=pins, reviewed=reviewed,
                                         implementation_ok=lambda commit: commit == trusted["implementation_commit"] or _implementation_matches(commit, mode))
     run("traceability_matrix", trusted["traceability_matrix_sha256"] == "ABSENT", matrix_check)
     run("preflight", trusted["preflight_sha256"] == "ABSENT",
-        lambda: s4_trust.validate_preflight(preflight_path.read_bytes(), trusted_public=trusted,
+        lambda: s4_trust.validate_preflight(_evidence_bytes(trusted, "preflight"), trusted_public=trusted,
                                             environment_sha256=trusted["execution_environment_sha256"],
                                             package_sha256=trusted["execution_package_sha256"],
-                                            scoring_execution_enabled=SCORING_EXECUTION_ENABLED,
+                                            scoring_execution_enabled=SCORING_EXECUTION_ENABLED, registered_run_id=REGISTERED_RUN_ID,
+                                            spec=production_spec(),
                                             implementation_ok=lambda commit: _implementation_matches(commit, mode)))
     run("g1_lineage", False, lambda: s4_trust.validate_g1_lineage(
         IR, pins=pins, inventory=inventory, paths={"g1_dir": "research/IR011-S4-readiness/g1-outcome-structural/r2",
@@ -570,6 +636,41 @@ def public_trusted(trusted: Mapping[str, Any]) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------------------------------------------- 3. receipt
+def _owner_record_provenance(raw: bytes, record: Mapping[str, Any]) -> dict[str, str]:
+    """The owner record is the file one separately reviewed approval commit introduced, and the deployed checkout holds exactly that.
+
+    Required: the record path is tracked and unmodified in the deployed tree; exactly one commit adds or modifies it (it was never edited after
+    its approval); that commit has a parent, changes no implementation path (src, tools, tests, config), is a descendant of the implementation
+    commit the record binds, and its blob equals the authenticated bytes (line endings normalised). An untracked, edited or amended record, or one
+    whose introducing commit also changed the implementation, is refused. Root and the owner's escalation stay trusted: this proves what the
+    deployed history says, it is not a defence against a hostile root."""
+    from . import s4_trust
+    rel = REPO_PATHS["owner_authorization"]
+
+    def git(*args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["git", "-C", str(IR), *args], capture_output=True)
+    if git("ls-files", "--error-unmatch", "--", rel).returncode or git("status", "--porcelain", "--", rel).stdout.strip():
+        raise s4_trust.TrustError("the owner record is not a tracked, unmodified file of the deployed checkout")
+    log = git("log", "--format=%H", "--diff-filter=AM", "HEAD", "--", rel)
+    commits = log.stdout.decode().split()
+    if log.returncode or len(commits) != 1:
+        raise s4_trust.TrustError(f"the owner record must be introduced by exactly one approval commit and never edited ({len(commits)} found)")
+    approval = commits[0]
+    changed = git("diff", "--name-only", "--relative", f"{approval}^", approval, "--")
+    if changed.returncode:
+        raise s4_trust.TrustError("the approval commit has no parent to compare with")
+    names = changed.stdout.decode().split("\n")
+    if rel not in names or [n for n in names if n.split("/")[0] in ("src", "tools", "tests", "config")]:
+        raise s4_trust.TrustError("the approval commit must add the owner record and change no implementation path")
+    bound = str(record.get("implementation_commit"))
+    if not re.fullmatch(r"[0-9a-f]{40}", bound) or git("merge-base", "--is-ancestor", bound, approval).returncode:
+        raise s4_trust.TrustError("the approval commit is not a descendant of the implementation commit the record binds")
+    blob = git("show", f"{approval}:./{rel}")
+    if blob.returncode or blob.stdout.replace(b"\r\n", b"\n") != raw.replace(b"\r\n", b"\n"):
+        raise s4_trust.TrustError("the owner record bytes are not the bytes the approval commit introduced")
+    return {"approval_commit": approval}
+
+
 def authenticate_receipt(mode: str, receipt: Mapping[str, Any], trusted: Mapping[str, Any], run_id: str,
                          implementation_ok: Callable[[str], bool] | None = None) -> LaunchContext:
     """Validate a scoring receipt against the trusted expectations; mint the launch context only if everything holds.
@@ -608,12 +709,15 @@ def authenticate_receipt(mode: str, receipt: Mapping[str, Any], trusted: Mapping
         if not SCORING_EXECUTION_ENABLED:
             raise ReceiptError("scientific scoring execution is not enabled in this repository state")
         from . import s4_trust
-        try:                                                  # the owner's record is parsed and cross-checked, not only hashed
-            s4_trust.validate_owner_authorization(_locate_trusted(trusted, "owner_authorization").read_bytes(), trusted=trusted, run_id=run_id,
-                                                  field_scope_sha256=FIELD_SCOPE_SHA256, grants=list(GRANTS),
-                                                  implementation_ok=implementation_ok or (lambda commit: _implementation_matches(commit, mode)),
-                                                  bound_keys=tuple(k for k in BINDING_KEYS if k != "owner_authorization_record_sha256"))
-        except (s4_trust.TrustError, OSError) as exc:
+        try:                                                  # the owner's record: the exact bytes the trusted hash covers, parsed and cross-checked
+            owner_raw = _evidence_bytes(trusted, "owner_authorization")
+            record = s4_trust.validate_owner_authorization(owner_raw, trusted=trusted, run_id=run_id,
+                                                           field_scope_sha256=FIELD_SCOPE_SHA256, grants=list(GRANTS),
+                                                           implementation_ok=implementation_ok or (lambda commit: _implementation_matches(commit, mode)),
+                                                           bound_keys=tuple(k for k in BINDING_KEYS if k != "owner_authorization_record_sha256"))
+            if not _CONFINED[0]:                              # the confined child has no repository; the parent proved this before staging
+                _owner_record_provenance(owner_raw, record)
+        except (s4_trust.TrustError, IntegrityFailure, OSError) as exc:
             raise ReceiptError(f"owner scoring authorization record is not valid: {exc}") from None
         from .s4_receipts import require_scoring_authority
         require_scoring_authority(receipt, trusted, run_id=run_id, schema=RECEIPT_SCHEMA, grants=list(GRANTS), field_scope=FIELD_SCOPE,
@@ -1329,6 +1433,11 @@ def dry_launch(mode: str, receipt: Mapping[str, Any] | None, run_id: str, roots:
     """Every authentication step that needs no value byte, then stop. The receipt verdict is recorded; refusal does not stop the
     outcome-free checks, and acceptance does not read values. Raises on any integrity failure. Evidence statuses are reported, not
     enforced, so the preflight that later evidence needs can be produced."""
+    with _operation_lock(mode, "dry launch"):
+        return _dry_launch(mode, receipt, run_id, roots, locked)
+
+
+def _dry_launch(mode: str, receipt: Mapping[str, Any] | None, run_id: str, roots: Roots | None, locked: bool | None) -> dict[str, Any]:
     roots = roots or production_roots()
     reads_before = value_reads()
     conflicts = _reservation_conflicts(Path(roots.runs), run_id) if Path(roots.runs).exists() else []
@@ -1366,7 +1475,14 @@ def launch(mode: str, receipt: Mapping[str, Any], run_id: str, roots: Roots | No
            verify: Callable[..., dict[str, Any]] | None = None) -> dict[str, Any]:
     """The only path that reads values. PRODUCTION: fixed roots from the registered configuration, locked execution, the pinned verifier and
     nothing else, always; the parameters that would change any of those are refused here. Without the registered owner record and an
-    AUTHORIZED receipt bound to it, it stops at the evidence or receipt gate, before any value read and before any run is reserved."""
+    AUTHORIZED receipt bound to it, it stops at the evidence or receipt gate, before any value read and before any run is reserved. A PRODUCTION
+    launch on the deployed checkout holds the shared operations lock for its whole duration (a refresh or another operation is refused)."""
+    with _operation_lock(mode, "launch"):
+        return _launch(mode, receipt, run_id, roots, confinement, verify)
+
+
+def _launch(mode: str, receipt: Mapping[str, Any], run_id: str, roots: Roots | None, confinement: str | None,
+            verify: Callable[..., dict[str, Any]] | None) -> dict[str, Any]:
     if mode == "PRODUCTION":
         if verify is not None:
             raise LaunchError("verifier", "the production verifier cannot be substituted")
@@ -1430,6 +1546,11 @@ def recover_interrupted(roots: Roots, run_id: str, *, mode: str | None = None) -
 
     The reservation marker and every failure artifact stay; protected exports stay private; there is no automatic retry and no completion marker
     is ever created for a run that did not finish and verify."""
+    with _operation_lock(mode or ("DECOY" if roots.decoy is not None else "PRODUCTION"), "recovery"):
+        return _recover_interrupted(roots, run_id, mode)
+
+
+def _recover_interrupted(roots: Roots, run_id: str, mode: str | None) -> dict[str, Any]:
     runs = Path(roots.runs)
     phase = run_phase(runs, run_id)
     if phase in ("UNUSED", "COMPLETE", "FAILED"):

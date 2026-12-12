@@ -16,9 +16,16 @@ read-only to that account, so the output goes to the account's own registered ho
 at the registered preflight path. With any other roots it is a DIAGNOSTIC_OVERRIDE run: it shows that the code paths work but is never
 admission evidence (the launcher refuses it) and is written to the closure deployment folder.
 
-Order after the implementation commit:  manifest (done, pinned) -> preflight -> receipt draft. The matrix is not bound by the preflight.
+Order after the implementation commit:  manifest (done, pinned) -> preflight -> receipt draft. Amendment 001 (verification and traceability) requires
+this production-path preflight before BOTH S4 and S5 authorization: it is the S4 admission evidence, not a later-stage item. The matrix does not
+cite it (a matrix reference would change the launcher, hence the package, and so invalidate the preflight); the receipt binds both hashes.
+
+Closeout AC-A2/A4: a FIXED_ROOTS report is published as admission evidence only after the launcher's own admission predicate
+(``s4_trust.validate_preflight``: registered run, zero activity, operator denial, deployment identity) accepts the completed bytes. A report
+that fails it is kept under a NOT-ADMISSION name, create-only, and the tool exits non-zero. The tool holds the shared operations lock throughout.
 
 Usage: python s4_final_controls.py ROOT_RUN006 ROOT_VALUES ROOT_RUNS ROOT_WORK manifest|preflight|receipt
+       python s4_final_controls.py ROOT_RUN006 ROOT_VALUES ROOT_RUNS ROOT_WORK emit-preflight SHA256   (service-authority transfer of the report)
   Non-fixed ``runs`` and ``work`` roots are created empty with mode 0700 if absent.
 """
 from __future__ import annotations
@@ -39,7 +46,7 @@ from iracs.s3_receipts import ReceiptError, receipt_identity  # noqa: E402
 CLOSURE = IR / "research/IR011-S4-readiness/final-controls/closure-001"
 FINAL = CLOSURE / "final"
 DEPLOYMENT = CLOSURE / "deployment"
-RUN_ID = "S4-RUN-001"
+RUN_ID = L.REGISTERED_RUN_ID
 DRAFT_VERSION = "v9"
 PREFLIGHT_NAME = "fixed-roots-preflight.json"
 NOT_MEASURED = ("NOT_MEASURED", "NOT_APPLICABLE_UNLOCKED_DECOY", "", None)
@@ -140,13 +147,32 @@ def deployment_block(roots: L.Roots, fixed: bool, env: dict) -> dict:
     import pwd
     entry = pwd.getpwnam(name)
     denial = s4_deploy.denial_report(spec, entry.pw_uid, entry.pw_gid, name)
-    return {"passed": bool(env.get("admission") == "FIXED_ROOTS" and env.get("deployment")), "operator_denied": denial["all_denied"],
+    operator_denied = denial["all_denied"] is True
+    return {"passed": bool(env.get("admission") == "FIXED_ROOTS" and env.get("deployment") and operator_denied), "operator_denied": operator_denied,
             "admission": "FIXED_ROOTS", "denial": denial, "service_account": spec["service_account"]["name"]}
 
 
 def preflight(roots: L.Roots) -> dict:
     if sys.platform != "linux":
         raise SystemExit("STOP: the locked preflight is produced on Linux ext4")
+    with L._operation_lock("PRODUCTION", "preflight"):
+        return _preflight(roots)
+
+
+def admission_verdict(raw: bytes, trusted: dict) -> str | None:
+    """None when the launcher's own admission predicate accepts the completed report bytes; otherwise the refusal text."""
+    from iracs import s4_trust
+    try:
+        s4_trust.validate_preflight(raw, trusted_public=trusted, environment_sha256=trusted["execution_environment_sha256"],
+                                    package_sha256=trusted["execution_package_sha256"], scoring_execution_enabled=L.SCORING_EXECUTION_ENABLED,
+                                    registered_run_id=L.REGISTERED_RUN_ID, spec=L.production_spec(),
+                                    implementation_ok=lambda commit: L._implementation_matches(commit, "PRODUCTION"))
+    except s4_trust.TrustError as exc:
+        return str(exc)
+    return None
+
+
+def _preflight(roots: L.Roots) -> dict:
     reads_before = L.value_reads()
     dry = L.dry_launch("PRODUCTION", None, RUN_ID, roots, locked=True)
     if dry["value_files_read"] or L.value_reads() != reads_before:
@@ -177,17 +203,28 @@ def preflight(roots: L.Roots) -> dict:
                            "outcomes_classified": False, "bootstrap_run": False, "scoring_started": False, "census_rerun": False,
                            "roots": ("the registered fixed roots under the dedicated service account" if fixed else
                                      "DIAGNOSTIC OVERRIDE: roots named by the operator; not admission evidence, refused by the launcher"),
-                           "note": "the matrix is not bound here: it cites this preflight; the draft receipt binds both"}}
+                           "note": "the matrix does not cite this preflight (circular: the package would change); the receipt binds both hashes"}}
     if not ok:
         raise SystemExit("STOP: the locked preflight did not pass: " + json.dumps({k: v["passed"] for k, v in checks.items()}))
+    body = json.dumps(report, sort_keys=True, indent=1).encode() + b"\n"
+    if fixed:
+        refusal = admission_verdict(body, trusted)
+        if refusal is not None:                                   # a report that would be refused as admission evidence is never published as such
+            kept = write_new(service_home() / f"fixed-roots-preflight-NOT-ADMISSION-{sha256(body).hexdigest()[:16]}.json", body)
+            raise SystemExit(f"STOP: the completed report is not admission evidence ({refusal}); kept as NOT-ADMISSION (sha256 {kept}); nothing published")
     target = service_home() / PREFLIGHT_NAME if fixed else DEPLOYMENT / "diagnostic-preflight-override.json"
-    digest = write_new(target, json.dumps(report, sort_keys=True, indent=1).encode() + b"\n")
+    digest = write_new(target, body)
     return {"admission": report["admission"], "written": str(target), "copy_to_repository_path": L.REPO_PATHS["preflight"] if fixed else None,
             "preflight_sha256": digest, "denied_probe_accesses": checks["confinement_probes"]["denied"],
             "environment_sha256": trusted["execution_environment_sha256"], "package_sha256": package}
 
 
 def receipt(roots: L.Roots) -> dict:
+    with L._operation_lock("PRODUCTION", "draft receipt"):
+        return _receipt(roots)
+
+
+def _receipt(roots: L.Roots) -> dict:
     """The draft receipt, never an authorized one: status DRAFT_UNAUTHORIZED, authorization null, no grants. Both receipt gates must refuse it
     (the launcher's own check and the scoring-class validator), which this builder proves before writing anything."""
     from iracs.s4_receipts import require_scoring_authority
@@ -223,7 +260,45 @@ def receipt(roots: L.Roots) -> dict:
             "written_to": str(out), "absent_bindings": absent, "evidence_status": trusted["_evidence"]}
 
 
+MAX_REPORT_BYTES = 4 << 20
+
+
+def emit_preflight(expected_sha256: str) -> None:
+    """Service-authority transfer (closeout AC-A4): stream the service-home report to standard output, after opening it WITHOUT following links
+    and checking that it is a regular file with one name that this account owns and nobody else can write, and that its bytes have the digest the
+    preflight printed. The owner's root script captures standard output; root never opens the service-writable path."""
+    import re
+    import stat
+    if not re.fullmatch(r"[0-9a-f]{64}", expected_sha256):
+        raise SystemExit("STOP: the expected digest is not a SHA-256")
+    path = service_home() / PREFLIGHT_NAME
+    try:
+        fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0))
+    except OSError as exc:
+        raise SystemExit(f"STOP: the report cannot be opened: {exc.strerror or exc}")
+    try:
+        info = os.fstat(fd)
+        if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid() or info.st_nlink != 1 or info.st_mode & 0o022
+                or info.st_size > MAX_REPORT_BYTES):
+            raise SystemExit("STOP: the report is not a single-name regular file this account owns and only it can write")
+        data = b""
+        while len(data) <= MAX_REPORT_BYTES:
+            chunk = os.read(fd, 65536)
+            if not chunk:
+                break
+            data += chunk
+    finally:
+        os.close(fd)
+    if sha256(data).hexdigest() != expected_sha256:
+        raise SystemExit("STOP: the report bytes do not have the expected digest")
+    sys.stdout.buffer.write(data)
+    sys.stdout.buffer.flush()
+
+
 if __name__ == "__main__":
+    if len(sys.argv) == 7 and sys.argv[5] == "emit-preflight":
+        emit_preflight(sys.argv[6])
+        raise SystemExit(0)
     if len(sys.argv) != 6 or sys.argv[5] not in ("manifest", "preflight", "receipt"):
         raise SystemExit(__doc__)
     chosen = roots_from(*sys.argv[1:5])

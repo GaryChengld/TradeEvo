@@ -309,19 +309,29 @@ class FC3TrustedEvidence(unittest.TestCase):
         trusted["implementation_commit"] = "b" * 40
         steps = ("trusted_expectations", "decision_inputs", "value_manifest", "guard_projection", "g1_lineage", "confinement_probes",
                  "environment", "package", "deployment")
+        spec = L.production_spec()
+        account = spec["service_account"]
+        measured = {"admission": "FIXED_ROOTS", "deployment": {"service_account": {k: account[k] for k in ("name", "uid", "gid")}}}
+        env_id = s4_trust.environment_identity(measured)
         report = {"schema": s4_trust.PREFLIGHT_SCHEMA, "status": "PASS", "mode": "PRODUCTION", "value_files_read": 0,
-                  "scoring_execution_enabled": L.SCORING_EXECUTION_ENABLED,
-                  "boundary": {"value_files_opened": 0, "outcomes_classified": False, "scoring_started": False},
+                  "run_id_checked": L.REGISTERED_RUN_ID, "scoring_execution_enabled": L.SCORING_EXECUTION_ENABLED,
+                  "boundary": {"value_files_opened": 0, "outcomes_classified": False, "scoring_started": False, "bootstrap_run": False,
+                               "census_rerun": False},
                   "admission": "FIXED_ROOTS", "checks": {s: {"passed": True} for s in steps},
-                  "bindings": {**trusted, "execution_environment_sha256": "e" * 64, "execution_package_sha256": "f" * 64}}
+                  "bindings": {**trusted, "execution_environment_sha256": env_id, "execution_package_sha256": "f" * 64}}
         report["checks"]["confinement_probes"].update(decoy_only=True, unexpected_allowed=0, denied=40, failed=0)
-        report["checks"]["environment"]["measured"] = {"admission": "FIXED_ROOTS"}
-        report["checks"]["deployment"]["operator_denied"] = True
+        report["checks"]["environment"].update(measured=measured, identity_sha256=env_id)
+        report["checks"]["package"]["identity_sha256"] = "f" * 64
+        report["checks"]["deployment"].update(
+            operator_denied=True, admission="FIXED_ROOTS", service_account=account["name"],
+            denial={"operator_uid": 1000, "all_denied": True, "paths": [{"root": r, "denied": True} for r in s4_trust.PROTECTED_ROOTS]})
         return report, trusted
 
     def preflight_check(self, report, trusted, **over):
-        args = dict(trusted_public=trusted, environment_sha256="e" * 64, package_sha256="f" * 64,
-                    scoring_execution_enabled=L.SCORING_EXECUTION_ENABLED)
+        env_id = s4_trust.environment_identity({"admission": "FIXED_ROOTS", "deployment": {"service_account": {
+            k: L.production_spec()["service_account"][k] for k in ("name", "uid", "gid")}}})
+        args = dict(trusted_public=trusted, environment_sha256=env_id, package_sha256="f" * 64,
+                    scoring_execution_enabled=L.SCORING_EXECUTION_ENABLED, registered_run_id=L.REGISTERED_RUN_ID, spec=L.production_spec())
         args.update(over)
         return s4_trust.validate_preflight(canonical(report), **args)
 
@@ -380,6 +390,24 @@ class FC3TrustedEvidence(unittest.TestCase):
             "other environment": lambda r: r["bindings"].update(execution_environment_sha256="0" * 64),
             "other commit": lambda r: r["bindings"].update(implementation_commit="0" * 40),
             "schema": lambda r: r.update(schema="IRACS-IR011-S4-DRY-LAUNCH-2"),
+            # closeout AC-A2
+            "another run": lambda r: r.update(run_id_checked="S4-RUN-999"),
+            "run missing": lambda r: r.pop("run_id_checked"),
+            "bootstrap run recorded": lambda r: r["boundary"].update(bootstrap_run=True),
+            "census rerun recorded": lambda r: r["boundary"].update(census_rerun=True),
+            "bootstrap flag missing": lambda r: r["boundary"].pop("bootstrap_run"),
+            "operator denial not recorded": lambda r: r["checks"]["deployment"].pop("denial"),
+            "operator denial incomplete": lambda r: r["checks"]["deployment"]["denial"]["paths"].pop(),
+            "one root not denied": lambda r: r["checks"]["deployment"]["denial"]["paths"][0].update(denied=False),
+            "denial summary false": lambda r: r["checks"]["deployment"]["denial"].update(all_denied=False),
+            "operator is root": lambda r: r["checks"]["deployment"]["denial"].update(operator_uid=0),
+            "operator is the service account": lambda r: r["checks"]["deployment"]["denial"].update(operator_uid=62411),
+            "deployment admission not fixed": lambda r: r["checks"]["deployment"].update(admission="NONE"),
+            "another service account": lambda r: r["checks"]["deployment"].update(service_account="gary"),
+            "measured environment edited": lambda r: r["checks"]["environment"]["measured"].update(machine="arm64"),
+            "environment identity edited": lambda r: r["checks"]["environment"].update(identity_sha256="0" * 64),
+            "measured deployment names another account": lambda r: r["checks"]["environment"]["measured"]["deployment"]["service_account"].update(uid=1000),
+            "package block differs": lambda r: r["checks"]["package"].update(identity_sha256="0" * 64),
         }
         for name, change in cases.items():
             report, trusted = mutated(change)
@@ -1002,7 +1030,8 @@ class AC1ActivatedScoringGate(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.root, True)
         self.reads = L.value_reads()
         self.trusted, self.record = self.make_trusted()
-        self.patches = [mock.patch.object(L, "_implementation_matches", lambda bound, mode: bound == self.IMPL)]
+        self.patches = [mock.patch.object(L, "_implementation_matches", lambda bound, mode: bound == self.IMPL),
+                        mock.patch.object(L, "_owner_record_provenance", lambda raw, record: {"approval_commit": "c" * 40})]
         for patch in self.patches:
             patch.start()
             self.addCleanup(patch.stop)
@@ -1243,3 +1272,1139 @@ class AC1ActivatedScoringGate(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             builder.write_new(home / builder.PREFLIGHT_NAME, b"{}\n")
         self.assertNotIn(str(IR), str(home))                                           # never inside the read-only deployed checkout
+
+
+
+# ====================================================================================================================================
+# Closeout 001 (audit AC-A1 .. AC-A5). Invented data only: no historical file is named, opened or read.
+# ====================================================================================================================================
+import subprocess  # noqa: E402
+
+from iracs import s4_authorize, s4_oplock  # noqa: E402
+
+POSIX = os.name == "posix"
+needs_posix = unittest.skipUnless(POSIX and sys.platform == "linux", "LINUX: file ownership, modes and flock")
+
+
+def make_git_repo(base: Path):
+    """An invented repository standing in for the deployed checkout: commit I (implementation), then the owner's record in its own commit A."""
+    repo = Path(base) / "repo"
+    repo.mkdir()
+
+    def git(*args, check=True):
+        return subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.autocrlf=false", *args],
+                              capture_output=True, check=check)
+    git("init", "-q")
+    (repo / "src").mkdir()
+    (repo / "src/x.py").write_bytes(b"print(1)\n")
+    git("add", "-A")
+    git("commit", "-q", "-m", "implementation")
+    impl = git("rev-parse", "HEAD").stdout.decode().strip()
+    return repo, git, impl
+
+
+class CO1EvidenceBytes(unittest.TestCase):
+    """AC-A1: the bytes that are hashed are the bytes that are parsed, and the record is the file one reviewed approval commit introduced."""
+
+    def setUp(self):
+        self.ac = AC1ActivatedScoringGate()
+        self.ac.setUp()
+        self.addCleanup(self.ac.doCleanups)
+        self.reads = L.value_reads()
+
+    def test_probe_one_an_owner_record_changed_after_the_trusted_hash_is_refused_not_parsed(self):
+        receipt = self.ac.receipt()
+        owner = self.ac.root / L.REPO_PATHS["owner_authorization"]
+        owner.write_bytes(owner.read_bytes() + b"\n")                            # the audit's probe: a byte change after derivation
+        self.assertNotEqual(sha(owner.read_bytes()), self.ac.trusted["owner_authorization_record_sha256"])
+        with mock.patch.object(L, "load_values", side_effect=AssertionError("value access")):
+            with self.assertRaises(ReceiptError) as raised:
+                L.authenticate_receipt("PRODUCTION", receipt, self.ac.trusted, self.ac.RUN)
+        self.assertIn("owner scoring authorization record is not valid", str(raised.exception))
+        self.assertEqual(L.value_reads(), self.reads)
+
+    def test_the_authenticated_snapshot_is_what_is_parsed_and_staged_even_if_the_file_changes_later(self):
+        trusted, owner = self.ac.trusted, self.ac.root / L.REPO_PATHS["owner_authorization"]
+        original = owner.read_bytes()
+        trusted["_evidence_bytes"] = {"owner_authorization": original}            # the single read made in derive_trusted
+        owner.write_bytes(original + b"\n")                                        # changed afterwards
+        self.assertEqual(L._evidence_bytes(trusted, "owner_authorization"), original)
+        self.assertEqual(L.staged_source_bytes(trusted, "owner_authorization", owner), original)
+        L.authenticate_receipt("PRODUCTION", self.ac.receipt(), trusted, self.ac.RUN)          # the gate judged the authenticated bytes
+        trusted["_evidence_bytes"] = {"owner_authorization": original + b"\n"}      # snapshot bytes that do not carry the trusted digest
+        with self.assertRaises(L.IntegrityFailure):
+            L._evidence_bytes(trusted, "owner_authorization")
+        with self.assertRaises(ReceiptError):
+            L.authenticate_receipt("PRODUCTION", self.ac.receipt(), trusted, self.ac.RUN)
+        self.assertEqual(L.value_reads(), self.reads)
+
+    def test_the_gate_requires_the_approval_commit_provenance_in_the_parent_and_not_in_the_confined_child(self):
+        calls = []
+
+        def refuse(raw, record):
+            calls.append(record["implementation_commit"])
+            raise s4_trust.TrustError("not introduced by an approval commit")
+        with mock.patch.object(L, "_owner_record_provenance", refuse):
+            with self.assertRaises(ReceiptError) as raised:
+                L.authenticate_receipt("PRODUCTION", self.ac.receipt(), self.ac.trusted, self.ac.RUN)
+            self.assertIn("approval commit", str(raised.exception))
+            self.assertEqual(calls, [self.ac.IMPL])
+            with mock.patch.object(L, "_CONFINED", [True]):                         # the evaluator child has no repository; the parent proved it
+                L.authenticate_receipt("PRODUCTION", self.ac.receipt(), self.ac.trusted, self.ac.RUN)
+            self.assertEqual(len(calls), 1)
+        self.assertEqual(L.value_reads(), self.reads)
+
+    def test_an_absent_or_unreadable_evidence_file_is_refused_never_parsed(self):
+        trusted = dict(self.ac.trusted, owner_authorization_record_sha256="ABSENT")
+        with self.assertRaises(L.IntegrityFailure):
+            L._evidence_bytes(trusted, "owner_authorization")
+        (self.ac.root / L.REPO_PATHS["owner_authorization"]).unlink()
+        with self.assertRaises(L.IntegrityFailure):
+            L._evidence_bytes(self.ac.trusted, "owner_authorization")
+
+    def test_derive_trusted_reads_each_evidence_file_once_and_parses_the_same_bytes(self):
+        earlier = "research/IR011-S4-readiness/final-controls/closure-001/final/amended-core-traceability-matrix-r7.json"   # committed, independent of the later evidence
+        matrix = IR / earlier
+        real, seen = Path.read_bytes, []
+
+        def counting(path):
+            if Path(path).name == matrix.name:
+                seen.append(str(path))
+            return real(path)
+        with mock.patch.object(Path, "read_bytes", counting), mock.patch.object(L, "implementation_identity", lambda mode: "a" * 40), \
+                mock.patch.object(L, "_implementation_matches", lambda bound, mode: True), mock.patch.dict(L.REPO_PATHS, {"traceability_matrix": earlier}):
+            trusted = L.derive_trusted("PRODUCTION", L.production_roots(), locked=True, evidence="report", measure=False)
+        self.assertEqual(len(seen), 1, "the matrix was read more than once")
+        self.assertEqual(trusted["_evidence_bytes"]["traceability_matrix"], real(matrix))
+        self.assertEqual(sha(trusted["_evidence_bytes"]["traceability_matrix"]), trusted["traceability_matrix_sha256"])
+        self.assertEqual(trusted["_evidence"]["traceability_matrix"]["status"], "VALID")      # parsed from that snapshot
+        self.assertNotIn("preflight", trusted["_evidence_bytes"])                              # absent evidence has no bytes
+        self.assertEqual(L._mint("PRODUCTION", "S4-RUN-001", "0" * 64, trusted).trusted_sha256,
+                         L._mint("PRODUCTION", "S4-RUN-001", "0" * 64, {k: v for k, v in trusted.items() if k != "_evidence_bytes"}).trusted_sha256)
+
+    def test_the_snapshot_is_never_sent_to_the_confined_child(self):
+        trusted = {**self.ac.trusted, "_evidence_bytes": {"owner_authorization": b"x"}}
+        sent = s4_locked._json_safe({k: v for k, v in trusted.items() if k != "_evidence_bytes"})
+        self.assertNotIn("_evidence_bytes", sent)
+
+
+class CO1ApprovalProvenance(unittest.TestCase):
+    """The owner record must be the file one separately reviewed approval commit added, unmodified, descending from the implementation commit."""
+
+    def setUp(self):
+        self.base = Path(tempfile.mkdtemp(prefix="co1prov-"))
+        self.addCleanup(shutil.rmtree, self.base, True)
+        self.repo, self.git, self.impl = make_git_repo(self.base)
+        self.rel = L.REPO_PATHS["owner_authorization"]
+        self.path = self.repo / self.rel
+        self.raw = FC3TrustedEvidence.owner_md({"schema": s4_trust.OWNER_RECORD_SCHEMA, "implementation_commit": self.impl})
+        patch = mock.patch.object(L, "IR", self.repo)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def approve(self, extra=None):
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.path.write_bytes(self.raw)
+        for rel, data in (extra or {}).items():
+            (self.repo / rel).parent.mkdir(parents=True, exist_ok=True)
+            (self.repo / rel).write_bytes(data)
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "owner approval")
+        return self.git("rev-parse", "HEAD").stdout.decode().strip()
+
+    def provenance(self, raw=None, impl=None):
+        return L._owner_record_provenance(raw if raw is not None else self.raw, {"implementation_commit": impl or self.impl})
+
+    def test_the_record_introduced_by_one_approval_commit_is_accepted(self):
+        approval = self.approve()
+        self.assertEqual(self.provenance(), {"approval_commit": approval})
+        self.assertEqual(self.provenance(self.raw.replace(b"\n", b"\r\n")), {"approval_commit": approval})   # checkout line endings do not matter
+
+    def test_an_untracked_edited_amended_or_foreign_record_is_refused(self):
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.path.write_bytes(self.raw)                                               # present on disk but never committed
+        with self.assertRaises(s4_trust.TrustError):
+            self.provenance()
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "owner approval")
+        self.provenance()
+        self.path.write_bytes(self.raw + b"edit\n")                                    # edited in the working tree after approval
+        with self.assertRaises(s4_trust.TrustError):
+            self.provenance(self.raw + b"edit\n")
+        self.git("checkout", "--", self.rel)
+        self.provenance()
+        with self.assertRaises(s4_trust.TrustError):                                  # bytes that are not the approved blob
+            self.provenance(self.raw + b"x")
+        self.path.write_bytes(self.raw + b"amend\n")                                   # amended in a later commit: two commits touched it
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "amend the approved record")
+        with self.assertRaises(s4_trust.TrustError):
+            self.provenance(self.raw + b"amend\n")
+
+    def test_an_approval_commit_that_also_changes_the_implementation_is_refused(self):
+        self.approve(extra={"src/y.py": b"print(2)\n"})
+        with self.assertRaises(s4_trust.TrustError):
+            self.provenance()
+
+    def test_a_record_binding_a_commit_that_the_approval_does_not_descend_from_is_refused(self):
+        approval = self.approve()
+        (self.repo / "src/z.py").write_bytes(b"print(3)\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "later implementation")
+        later = self.git("rev-parse", "HEAD").stdout.decode().strip()
+        self.assertNotEqual(approval, later)
+        for bound in (later, "0" * 40, "not-a-commit"):
+            with self.assertRaises(s4_trust.TrustError, msg=bound):
+                self.provenance(impl=bound)
+
+
+class CO1OperationsLock(unittest.TestCase):
+    """AC-A1/AC-A3: refresh, preflight, launch and recovery exclude one another through one trusted kernel lock."""
+
+    def setUp(self):
+        self.base = Path(tempfile.mkdtemp(prefix="co1lock-"))
+        self.addCleanup(shutil.rmtree, self.base, True)
+        self.lock = self.base / "operations.lock"
+        self.lock.write_bytes(b"")
+        self.lock.chmod(0o644)
+
+    def holder(self):
+        code = ("import fcntl,sys,time; f=open(sys.argv[1]); fcntl.flock(f, fcntl.LOCK_EX); print('held', flush=True); "
+                "sys.stdin.readline()")
+        proc = subprocess.Popen([sys.executable, "-c", code, str(self.lock)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        self.assertEqual(proc.stdout.readline().strip(), "held")
+        self.addCleanup(lambda: (proc.stdin.close(), proc.wait(10), proc.stdout.close()))
+        return proc
+
+    @needs_posix
+    def test_a_second_operation_is_refused_while_the_lock_is_held_and_released_after(self):
+        with s4_oplock.operations_lock("first", path=str(self.lock), require_root_owner=False):
+            with self.assertRaises(s4_oplock.OperationsLockError):                    # another process cannot take it
+                self._other_process_takes_it()
+        with s4_oplock.operations_lock("after release", path=str(self.lock), require_root_owner=False):
+            pass
+
+    def _other_process_takes_it(self):
+        code = ("import sys; sys.path[:0]=[sys.argv[2]]; from iracs import s4_oplock as o\n"
+                "try:\n    with o.operations_lock('other', path=sys.argv[1], require_root_owner=False): print('GOT')\n"
+                "except o.OperationsLockError as e: print('REFUSED', e)\n")
+        out = subprocess.run([sys.executable, "-c", code, str(self.lock), str(IR / "src/python")], capture_output=True, text=True).stdout
+        if out.startswith("REFUSED"):
+            raise s4_oplock.OperationsLockError(out)
+        self.fail(f"another process took the lock: {out}")
+
+    @needs_posix
+    def test_the_same_operation_may_nest_but_a_foreign_holder_refuses_it(self):
+        with s4_oplock.operations_lock("outer", path=str(self.lock), require_root_owner=False):
+            with s4_oplock.operations_lock("inner step of the same operation", path=str(self.lock), require_root_owner=False):
+                pass
+        self.holder()
+        with self.assertRaises(s4_oplock.OperationsLockError) as raised:
+            with s4_oplock.operations_lock("preflight", path=str(self.lock), require_root_owner=False):
+                self.fail("entered while a foreign operation held the lock")
+        self.assertIn("another operation", str(raised.exception))
+        self.assertFalse(s4_oplock._HELD)
+
+    @needs_posix
+    def test_a_missing_foreign_group_writable_or_linked_lock_is_not_trusted(self):
+        with self.assertRaises(s4_oplock.OperationsLockError):
+            with s4_oplock.operations_lock("x", path=str(self.base / "absent.lock"), require_root_owner=False):
+                pass
+        self.lock.chmod(0o664)                                                       # writable by the group
+        with self.assertRaises(s4_oplock.OperationsLockError):
+            with s4_oplock.operations_lock("x", path=str(self.lock), require_root_owner=False):
+                pass
+        self.lock.chmod(0o644)
+        with self.assertRaises(s4_oplock.OperationsLockError):                       # owned by this user, not root (the production rule)
+            with s4_oplock.operations_lock("x", path=str(self.lock)):
+                pass
+        link = self.base / "link.lock"
+        link.symlink_to(self.lock)
+        with self.assertRaises(s4_oplock.OperationsLockError):
+            with s4_oplock.operations_lock("x", path=str(link), require_root_owner=False):
+                pass
+
+    @needs_posix
+    def test_launch_dry_launch_and_recovery_on_the_deployed_checkout_refuse_while_another_operation_holds_the_lock(self):
+        self.holder()
+        reads = L.value_reads()
+        with mock.patch.object(s4_authorize, "_IN_ENTRY", [True]), mock.patch.object(L, "_is_deployed_checkout", return_value=True), mock.patch.object(s4_oplock, "LOCK_PATH", str(self.lock)), \
+                mock.patch.object(s4_oplock, "REQUIRE_ROOT_OWNER", False), \
+                mock.patch.object(L, "derive_trusted", side_effect=AssertionError("derived while another operation held the lock")), \
+                mock.patch.object(L, "reserve_run", side_effect=AssertionError("reserved while another operation held the lock")), \
+                mock.patch.object(L, "load_values", side_effect=AssertionError("value access")):
+            for name, call in (("launch", lambda: L.launch("PRODUCTION", {}, "S4-RUN-001")),
+                               ("dry launch", lambda: L.dry_launch("PRODUCTION", None, "S4-RUN-001")),
+                               ("recovery", lambda: L.recover_interrupted(L.production_roots(), "S4-RUN-001", mode="PRODUCTION")),
+                               ("receipt assembly", lambda: s4_authorize.assemble_authorized_receipt("S4-RUN-001")),
+                               ("authorized launch", lambda: s4_authorize.launch_authorized("S4-RUN-001"))):
+                with self.assertRaises(L.LaunchError, msg=name) as raised:
+                    call()
+                self.assertEqual(raised.exception.stage, "lock", name)
+        self.assertEqual(L.value_reads(), reads)
+
+    def test_a_development_tree_and_a_decoy_take_no_lock(self):
+        with mock.patch.object(s4_oplock, "operations_lock", side_effect=AssertionError("lock requested")):
+            with L._operation_lock("DECOY", "launch"):
+                pass
+            with mock.patch.object(L, "_is_deployed_checkout", return_value=False):
+                with L._operation_lock("PRODUCTION", "launch"):
+                    pass
+
+
+class CO2PreflightAdmission(unittest.TestCase):
+    """AC-A2: the registered run, the zero-activity boundary, the operator denial and the deployment identity are admission rules, and the producer
+    cannot publish a report as admission evidence unless the launcher's own predicate accepts the completed bytes."""
+
+    def setUp(self):
+        self.ac = AC1ActivatedScoringGate()
+        self.ac.setUp()
+        self.addCleanup(self.ac.doCleanups)
+        self.builder = self.ac.load_builder()
+        self.fc = FC3TrustedEvidence()
+
+    def verdict_inputs(self):
+        report, trusted = self.fc.good_preflight()
+        trusted = {**trusted, "execution_environment_sha256": report["bindings"]["execution_environment_sha256"], "execution_package_sha256": "f" * 64}
+        return report, trusted
+
+    def test_probe_two_a_report_for_another_run_with_computation_outside_the_dry_boundary_is_refused(self):
+        report, trusted = self.fc.good_preflight()
+        report["run_id_checked"] = "S4-RUN-999"
+        report["boundary"]["bootstrap_run"] = True
+        report["boundary"]["census_rerun"] = True
+        with self.assertRaises(s4_trust.TrustError):                                     # the audit's invented report, refused after the repair
+            self.fc.preflight_check(report, trusted)
+        for name, change in (("run", lambda r: r.update(run_id_checked="S4-RUN-999")),
+                             ("bootstrap", lambda r: r["boundary"].update(bootstrap_run=True)),
+                             ("census", lambda r: r["boundary"].update(census_rerun=True))):
+            report, trusted = self.fc.good_preflight()
+            change(report)
+            with self.assertRaises(s4_trust.TrustError, msg=name):
+                self.fc.preflight_check(report, trusted)
+
+    def test_the_producer_applies_the_launchers_admission_predicate_to_the_completed_bytes(self):
+        report, trusted = self.verdict_inputs()
+        self.assertIsNone(self.builder.admission_verdict(canonical(report), trusted))
+        report["checks"]["deployment"]["denial"]["paths"][0]["denied"] = False
+        refusal = self.builder.admission_verdict(canonical(report), trusted)
+        self.assertIn("operator", refusal)
+        report, trusted = self.verdict_inputs()
+        report["run_id_checked"] = "S4-RUN-999"
+        self.assertIn("registered run", self.builder.admission_verdict(canonical(report), trusted))
+
+    def test_the_producers_deployment_pass_includes_the_operator_denial(self):
+        import types
+        fake_pwd = types.SimpleNamespace(getpwnam=lambda name: types.SimpleNamespace(pw_uid=1000, pw_gid=1000))
+        roots = L.Roots(Path("/a"), Path("/b"), Path("/c"), None, Path("/d"))
+        env = {"admission": "FIXED_ROOTS", "deployment": {"service_account": {"name": "iracs-s4"}}}
+        for denied, expected in ((True, True), (False, False)):
+            with mock.patch.dict(sys.modules, {"pwd": fake_pwd}), mock.patch.dict(os.environ, {"IRACS_OPERATOR": "gary"}), \
+                    mock.patch("iracs.s4_deploy.denial_report", return_value={"all_denied": denied, "paths": []}):
+                block = self.builder.deployment_block(roots, True, env)
+            self.assertIs(block["operator_denied"], denied)
+            self.assertIs(block["passed"], expected, "a PASS deployment block must include the operator denial")
+
+    @needs_posix
+    def test_the_service_authority_transfer_streams_only_a_private_regular_file_with_the_printed_digest(self):
+        import io
+        import types
+        home = self.ac.root / "svc-home"
+        home.mkdir(mode=0o700)
+        body = b'{"status":"PASS"}\n'
+        target = home / self.builder.PREFLIGHT_NAME
+        target.write_bytes(body)
+        target.chmod(0o600)
+
+        def emit(expected):
+            buffer = io.BytesIO()
+            with mock.patch.object(self.builder, "service_home", return_value=home), \
+                    mock.patch.object(self.builder.sys, "stdout", types.SimpleNamespace(buffer=buffer)):
+                self.builder.emit_preflight(expected)
+            return buffer.getvalue()
+        self.assertEqual(emit(sha(body)), body)
+        with self.assertRaises(SystemExit):
+            emit("0" * 64)                                                               # not the digest the preflight printed
+        with self.assertRaises(SystemExit):
+            emit("not-a-digest")
+        target.chmod(0o664)                                                              # writable by the group
+        with self.assertRaises(SystemExit):
+            emit(sha(body))
+        target.chmod(0o600)
+        os.link(target, home / "second-name")                                            # two names
+        with self.assertRaises(SystemExit):
+            emit(sha(body))
+        os.unlink(home / "second-name")
+        moved = home / "real.json"
+        target.rename(moved)
+        target.symlink_to(moved)                                                         # a link is never followed
+        with self.assertRaises(SystemExit):
+            emit(sha(body))
+        target.unlink()
+        with self.assertRaises(SystemExit):
+            emit(sha(body))                                                              # missing
+
+    def test_a_completed_report_that_the_launcher_would_refuse_is_kept_as_not_admission_and_never_published(self):
+        import types
+        home = self.ac.root / "svc-home"
+        home.mkdir(mode=0o700)
+        trusted = {**self.ac.trusted, "execution_environment_sha256": "e" * 64, "execution_package_sha256": "f" * 64, "_package_files": [],
+                   "_evidence": {}, "value_contract": "x"}
+        status = {"g1_lineage": {"status": "VALID"}}
+        dry = {"value_files_read": 0, "evidence_status": status, "environment": {"admission": "FIXED_ROOTS"},
+               "trusted_expectations": {}, "decision_inputs": {"evaluator_decision_phase_equals_the_authenticated_seal": True},
+               "value_manifest": {"bytes_read": 0, "ordered_calendar": True}, "guard_projection": {"statuses": {"R0": ["ADEQUATE"]}}}
+        probes = {"passed": True, "denied": 3, "unexpected_allowed": 0, "failed": 0, "decoy_only": True}
+        deployment = {"passed": True, "operator_denied": True, "admission": "FIXED_ROOTS"}
+        roots = L.Roots(Path("/a"), Path("/b"), Path("/c"), None, Path("/d"))
+        import contextlib
+        for verdict, published in ((None, True), ("a contradictory field", False)):
+            run_home = home / ("ok" if published else "refused")
+            run_home.mkdir()
+            with mock.patch.object(self.builder.sys, "platform", "linux"), mock.patch.object(L, "_operation_lock", lambda *a: contextlib.nullcontext()), \
+                    mock.patch.object(L, "dry_launch", return_value=dry), mock.patch.object(L, "derive_trusted", return_value=trusted), \
+                    mock.patch.object(L, "_is_fixed", return_value=True), mock.patch.object(self.builder, "probes", return_value=probes), \
+                    mock.patch.object(self.builder, "deployment_block", return_value=deployment), \
+                    mock.patch.object(self.builder, "service_home", return_value=run_home), \
+                    mock.patch.object(self.builder, "admission_verdict", return_value=verdict):
+                if published:
+                    out = self.builder.preflight(roots)
+                    self.assertEqual(out["admission"], "FIXED_ROOTS")
+                    self.assertTrue((run_home / self.builder.PREFLIGHT_NAME).is_file())
+                else:
+                    with self.assertRaises(SystemExit) as raised:
+                        self.builder.preflight(roots)
+                    self.assertIn("not admission evidence", str(raised.exception))
+                    names = sorted(p.name for p in run_home.iterdir())
+                    self.assertEqual(len(names), 1)
+                    self.assertTrue(names[0].startswith("fixed-roots-preflight-NOT-ADMISSION-"), names)
+                    self.assertFalse((run_home / self.builder.PREFLIGHT_NAME).exists())
+        del types
+
+
+class CO5ServiceEntry(unittest.TestCase):
+    """AC-A5: the one restricted invocation. Pure checks on invented arguments; nothing is launched."""
+
+    def setUp(self):
+        self.spec = L.production_spec()
+        account = self.spec["service_account"]
+        self.good = dict(spec=self.spec, euid=account["uid"], egid=account["gid"], stdin_is_tty=False, isolated=True, realpath=lambda p: p,
+                         entry_file=Path(self.spec["code"]) / "strategies/iracs/tools/s4_service_entry.py")
+        self.env = {"HOME": account["home"], "PATH": "/usr/bin", "LANG": "C"}
+
+    def check(self, argv=None, env=None, **over):
+        args = {**self.good, **over}
+        return s4_authorize.check_entry(argv or ["entry", "assemble", L.REGISTERED_RUN_ID], env if env is not None else self.env, **args)
+
+    def test_exactly_one_command_for_the_registered_run_from_the_deployed_checkout_as_the_service_account_is_accepted(self):
+        self.assertEqual(self.check(), ("assemble", "S4-RUN-001"))
+        self.assertEqual(self.check(["entry", "launch", "S4-RUN-001"]), ("launch", "S4-RUN-001"))
+        self.assertEqual(self.check(["entry", "bindings", "S4-RUN-001"]), ("bindings", "S4-RUN-001"))
+
+    def test_every_other_invocation_is_refused(self):
+        account = self.spec["service_account"]
+        cases = {
+            "no command": dict(argv=["entry"]), "unknown command": dict(argv=["entry", "reserve", "S4-RUN-001"]),
+            "another run": dict(argv=["entry", "launch", "S4-RUN-002"]), "extra argument": dict(argv=["entry", "launch", "S4-RUN-001", "--roots=/x"]),
+            "a roots argument": dict(argv=["entry", "launch", "/tmp/runs"]), "a receipt path": dict(argv=["entry", "launch", "S4-RUN-001", "/tmp/r.json"]),
+            "root": dict(euid=0, egid=0), "another account": dict(euid=1000, egid=1000), "wrong group": dict(egid=1000),
+            "not the deployed code": dict(entry_file=Path("/home/gary/repo/strategies/iracs/tools/s4_service_entry.py")),
+            "a link into the code": dict(realpath=lambda p: Path("/elsewhere/s4_service_entry.py")),
+            "a terminal": dict(stdin_is_tty=True), "not isolated": dict(isolated=False),
+            "other home": dict(env={**self.env, "HOME": "/home/gary"}),
+            "python path": dict(env={**self.env, "PYTHONPATH": "/tmp/evil"}), "python startup": dict(env={**self.env, "PYTHONSTARTUP": "/tmp/s.py"}),
+            "loader": dict(env={**self.env, "LD_PRELOAD": "/tmp/x.so"}), "git config": dict(env={**self.env, "GIT_CONFIG_GLOBAL": "/tmp/g"}),
+            "operator variable": dict(env={**self.env, "IRACS_OPERATOR": "gary"}), "roots variable": dict(env={**self.env, "IRACS_ROOTS": "/tmp"}),
+        }
+        for name, over in cases.items():
+            with self.assertRaises(s4_authorize.AuthorizeError, msg=name):
+                self.check(**over)
+        self.assertEqual(account["name"], "iracs-s4")
+
+    def test_the_production_helpers_refuse_direct_invocation_outside_the_entry(self):
+        with mock.patch.object(L, "derive_trusted", side_effect=AssertionError("derived")), mock.patch.object(L, "launch", side_effect=AssertionError("launched")):
+            for name, call in (("bindings", lambda: s4_authorize.report_bindings("S4-RUN-001")),
+                               ("assemble", lambda: s4_authorize.assemble_authorized_receipt("S4-RUN-001")),
+                               ("launch", lambda: s4_authorize.launch_authorized("S4-RUN-001"))):
+                with self.assertRaises(s4_authorize.AuthorizeError, msg=name) as raised:
+                    call()
+                self.assertIn("restricted service entry", str(raised.exception))
+        self.assertFalse(s4_authorize._IN_ENTRY[0])
+        with mock.patch.object(s4_authorize, "assemble_authorized_receipt", lambda run: {"in_entry": s4_authorize._IN_ENTRY[0]}):
+            self.assertTrue(s4_authorize.run_entry(["entry", "assemble", "S4-RUN-001"], self.env, **self.good)["in_entry"])
+        self.assertFalse(s4_authorize._IN_ENTRY[0])                                       # reset even though the command raised or returned
+
+    def test_the_entry_runs_the_one_command_and_reports_outcome_free_identities_only(self):
+        seen = []
+        with mock.patch.object(s4_authorize, "report_bindings", lambda run: seen.append(("bindings", run)) or {"bindings": {"k": "v"}}), \
+                mock.patch.object(s4_authorize, "assemble_authorized_receipt", lambda run: seen.append(("assemble", run)) or {"receipt_sha256": "1" * 64}), \
+                mock.patch.object(s4_authorize, "launch_authorized", lambda run: seen.append(("launch", run)) or
+                                  {"run_dir": "/srv/iracs-s4/runs/S4-RUN-001", "seal": {"seal_identity_sha256": "2" * 64, "outcome": "SECRET"},
+                                   "result": {"verdict": "SECRET"}}):
+            first = s4_authorize.run_entry(["entry", "assemble", "S4-RUN-001"], self.env, **self.good)
+            second = s4_authorize.run_entry(["entry", "launch", "S4-RUN-001"], self.env, **self.good)
+            report = s4_authorize.run_entry(["entry", "bindings", "S4-RUN-001"], self.env, **self.good)
+            with self.assertRaises(s4_authorize.AuthorizeError):
+                s4_authorize.run_entry(["entry", "launch", "S4-RUN-009"], self.env, **self.good)
+        self.assertEqual(seen, [("assemble", "S4-RUN-001"), ("launch", "S4-RUN-001"), ("bindings", "S4-RUN-001")])
+        self.assertEqual(report, {"command": "bindings", "run_id": "S4-RUN-001", "bindings": {"k": "v"}})
+        self.assertEqual(second, {"command": "launch", "run_id": "S4-RUN-001", "run_dir": "/srv/iracs-s4/runs/S4-RUN-001", "seal_identity_sha256": "2" * 64})
+        self.assertNotIn("SECRET", json.dumps([first, second]))
+
+
+class CO5SyntheticHandoff(unittest.TestCase):
+    """AC-A5 and AC-A1 together, end to end on invented material: an approval commit, the record, independently derived expectations, the assembled
+    canonical receipt, its private delivery to the service home, and the launcher's own receipt gate. The authorization is invented here and
+    authorizes nothing: no deployment, no value file and no run exists."""
+
+    RUN = "S4-RUN-001"
+
+    def setUp(self):
+        self.base = Path(tempfile.mkdtemp(prefix="co5-"))
+        self.addCleanup(shutil.rmtree, self.base, True)
+        self.repo, self.git, self.impl = make_git_repo(self.base)
+        self.home = self.base / "home"
+        self.home.mkdir(mode=0o700)
+        self.reads = L.value_reads()
+        for patch in (mock.patch.object(s4_authorize, "_IN_ENTRY", [True]), mock.patch.object(L, "IR", self.repo), mock.patch.object(L, "_implementation_matches", lambda bound, mode: bound == self.impl),
+                      mock.patch.object(L, "reserve_run", side_effect=AssertionError("a run was reserved")),
+                      mock.patch.object(L, "load_values", side_effect=AssertionError("a value file was read"))):
+            patch.start()
+            self.addCleanup(patch.stop)
+        self.trusted = {key: f"{i + 1:064x}" for i, key in enumerate(L.BINDING_KEYS)}
+        self.trusted.update(implementation_commit=self.impl, field_scope_sha256=L.FIELD_SCOPE_SHA256, _files={"owner_authorization": L.REPO_PATHS["owner_authorization"]})
+        self.ok = lambda commit: commit == self.impl
+
+    def fresh(self):
+        """A new repository (new implementation commit) for a case that needs its own approval history."""
+        def writable(func, path, _exc):
+            os.chmod(path, 0o700)
+            func(path)
+        shutil.rmtree(self.repo, onerror=writable)
+        for leftover in list(self.home.iterdir()):
+            leftover.unlink()
+        self.repo, self.git, self.impl = make_git_repo(self.base)
+        self.trusted["implementation_commit"] = self.impl
+
+    def approve(self, **over):
+        bound = {k: self.trusted[k] for k in L.BINDING_KEYS if k != "owner_authorization_record_sha256"}
+        record = {"schema": s4_trust.OWNER_RECORD_SCHEMA, "authority": "PROJECT_OWNER", "approval": "EXPLICIT_OWNER_WRITTEN_APPROVAL",
+                  "run_id": self.RUN, "single_run": True, "grants": list(L.GRANTS), "field_scope_sha256": L.FIELD_SCOPE_SHA256, **bound}
+        record.update(over)
+        raw = FC3TrustedEvidence.owner_md(record)
+        path = self.repo / L.REPO_PATHS["owner_authorization"]
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(raw)
+        self.trusted["owner_authorization_record_sha256"] = sha(raw)
+        return raw
+
+    def commit_approval(self):
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "owner approval")
+
+    def assemble(self, trusted=None, run=None):
+        return s4_authorize.assemble_from_trusted(trusted or self.trusted, run or self.RUN, self.home, implementation_ok=self.ok)
+
+    @needs_posix
+    def test_the_complete_handoff_from_the_approval_commit_to_the_launchers_receipt_gate(self):
+        self.approve()
+        self.commit_approval()
+        done = self.assemble()
+        target = s4_authorize.receipt_path(self.home, self.RUN)
+        self.assertEqual(done["receipt"], str(target))
+        self.assertEqual(target.stat().st_mode & 0o777, 0o600)
+        receipt = s4_authorize.load_receipt(self.home, self.RUN)
+        self.assertEqual((receipt["status"], receipt["run_id"], receipt["grants"]), ("AUTHORIZED", self.RUN, list(L.GRANTS)))
+        self.assertEqual(receipt["authorization"]["authorization_record_sha256"], self.trusted["owner_authorization_record_sha256"])
+        self.assertEqual(target.read_bytes(), canonical(receipt))
+        gate = []
+
+        def launcher(mode, receipt, run_id):
+            gate.append(L.authenticate_receipt(mode, receipt, self.trusted, run_id, implementation_ok=self.ok))      # the launcher's real gate
+            return {"run_dir": "invented", "seal": {"seal_identity_sha256": "9" * 64}}
+        with mock.patch.object(L, "_is_deployed_checkout", return_value=False):
+            out = s4_authorize.launch_authorized(self.RUN, launcher=launcher, home=self.home)
+        self.assertEqual(out["run_dir"], "invented")
+        self.assertEqual((gate[0].mode, gate[0].run_id), ("PRODUCTION", self.RUN))
+        self.assertEqual(L.value_reads(), self.reads)
+
+    def test_without_the_owners_record_or_with_an_unreviewed_one_nothing_is_assembled(self):
+        absent = {**self.trusted, "owner_authorization_record_sha256": "ABSENT"}
+        with self.assertRaises(s4_authorize.AuthorizeError):
+            self.assemble(absent)
+        self.approve()                                                                     # on disk, never committed: no approval commit
+        with self.assertRaises(s4_authorize.AuthorizeError):
+            self.assemble()
+        self.commit_approval()
+        self.assemble()
+        self.assertEqual([p.name for p in self.home.iterdir()], [f"authorized-receipt-{self.RUN}.json"])
+        self.assertEqual(L.value_reads(), self.reads)
+
+    def test_a_record_for_another_run_scope_or_binding_and_an_unregistered_run_are_refused(self):
+        cases = {"another run": {"run_id": "S4-RUN-002"}, "not single run": {"single_run": False}, "widened grants": {"grants": [*L.GRANTS, "ALL"]},
+                 "another scope": {"field_scope_sha256": "0" * 64}, "not the owner": {"authority": "REVIEWER"},
+                 "implied approval": {"approval": "IMPLIED"}, "another package": {"execution_package_sha256": "9" * 64},
+                 "another matrix": {"traceability_matrix_sha256": "9" * 64}}
+        for name, over in cases.items():
+            self.fresh()
+            self.approve(**over)
+            self.commit_approval()
+            with self.assertRaises(s4_authorize.AuthorizeError, msg=name):
+                self.assemble()
+            self.assertEqual(list(self.home.iterdir()), [], name)
+        self.fresh()
+        self.approve()
+        self.commit_approval()
+        self.assemble()                                                                    # the control: the same fixture, unaltered, is accepted
+        with self.assertRaises(s4_authorize.AuthorizeError):
+            self.assemble(run="S4-RUN-002")
+
+    def test_a_record_whose_bytes_changed_after_the_expectations_were_derived_assembles_nothing(self):
+        self.approve()
+        self.commit_approval()
+        path = self.repo / L.REPO_PATHS["owner_authorization"]
+        path.write_bytes(path.read_bytes() + b"\n")
+        with self.assertRaises(s4_authorize.AuthorizeError):
+            self.assemble()
+        self.assertEqual(list(self.home.iterdir()), [])
+
+    @needs_posix
+    def test_the_assembled_receipt_is_create_only_private_canonical_and_authenticated_on_load(self):
+        self.approve()
+        self.commit_approval()
+        self.assemble()
+        target = s4_authorize.receipt_path(self.home, self.RUN)
+        before = target.read_bytes()
+        with self.assertRaises(s4_authorize.AuthorizeError):
+            self.assemble()                                                                # never replaced
+        self.assertEqual(target.read_bytes(), before)
+        receipt = json.loads(before)
+        target.chmod(0o644)
+        with self.assertRaises(s4_authorize.AuthorizeError):                              # readable by others
+            s4_authorize.load_receipt(self.home, self.RUN)
+        target.chmod(0o600)
+        target.write_bytes(json.dumps(receipt, indent=2).encode())                         # not the canonical bytes
+        with self.assertRaises(s4_authorize.AuthorizeError):
+            s4_authorize.load_receipt(self.home, self.RUN)
+        edited = json.loads(before)
+        edited["bindings"]["preflight_sha256"] = "f" * 64                                  # canonical, but another binding: the gate refuses it
+        edited["receipt_identity_sha256"] = receipt_identity({k: v for k, v in edited.items() if k != "receipt_identity_sha256"})
+        target.write_bytes(canonical(edited))
+        loaded = s4_authorize.load_receipt(self.home, self.RUN)
+        with self.assertRaises(ReceiptError):
+            L.authenticate_receipt("PRODUCTION", loaded, self.trusted, self.RUN, implementation_ok=self.ok)
+        target.unlink()
+        other = self.base / "elsewhere.json"
+        other.write_bytes(before)
+        other.chmod(0o600)
+        target.symlink_to(other)                                                           # a link is never followed
+        with self.assertRaises(s4_authorize.AuthorizeError):
+            s4_authorize.load_receipt(self.home, self.RUN)
+        self.assertEqual(L.value_reads(), self.reads)
+
+    def test_the_bindings_report_lists_only_identities_and_the_statuses_of_the_evidence(self):
+        self.approve()
+        self.commit_approval()
+        with mock.patch.object(L, "production_roots", return_value=L.Roots(Path("/r6"), Path("/v"), Path("/r"), None, Path("/w"))), \
+                mock.patch.object(L, "_check_fixed_roots"), \
+                mock.patch.object(L, "_load_context_and_trusted", return_value={**self.trusted, "_evidence": {"preflight": {"status": "ABSENT"}}}) as derived:
+            out = s4_authorize.report_bindings(self.RUN)
+        self.assertEqual(derived.call_args.kwargs.get("evidence"), "report")                  # reported, not enforced: usable before the record exists
+        self.assertEqual(set(out["bindings"]), set(L.BINDING_KEYS))
+        self.assertEqual(out["evidence_status"], {"preflight": "ABSENT"})
+        self.assertEqual(out["grants"], list(L.GRANTS))
+        with self.assertRaises(s4_authorize.AuthorizeError):
+            s4_authorize.report_bindings("S4-RUN-002")
+        self.assertEqual(L.value_reads(), self.reads)
+
+    def test_the_launch_command_refuses_an_unregistered_run_before_it_looks_for_a_receipt(self):
+        with self.assertRaises(s4_authorize.AuthorizeError):
+            s4_authorize.launch_authorized("S4-RUN-002", launcher=lambda *a: self.fail("launched"), home=self.home)
+        with self.assertRaises(s4_authorize.AuthorizeError):                              # no receipt exists yet
+            s4_authorize.launch_authorized(self.RUN, launcher=lambda *a: self.fail("launched"), home=self.home)
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------
+# Owner-side shell scripts, rehearsed as written on an invented tree (a non-root user, no real deployment, no value file). The scripts refuse the
+# rehearsal settings as root, so the production path cannot be influenced by them.
+# ---------------------------------------------------------------------------------------------------------------------------------
+DEPLOY_DIR = IR / "research/IR011-S4-readiness/final-controls/closure-001/deployment"
+needs_shell = unittest.skipUnless(sys.platform == "linux" and shutil.which("bash") and shutil.which("git") and shutil.which("flock"),
+                                  "LINUX: bash, git and flock")
+
+
+def hold_lock(testcase, lock: Path):
+    code = "import fcntl,sys; f=open(sys.argv[1]); fcntl.flock(f, fcntl.LOCK_EX); print('held', flush=True); sys.stdin.readline()"
+    proc = subprocess.Popen([sys.executable, "-c", code, str(lock)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+    testcase.assertEqual(proc.stdout.readline().strip(), "held")
+    testcase.addCleanup(lambda: (proc.stdin.close(), proc.wait(10), proc.stdout.close()))
+    return proc
+
+
+class ShellRehearsal(unittest.TestCase):
+    """Common invented deployment: an owner clone with three commits, a deployed checkout at the first, the layout directories and a lock."""
+
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp(prefix="co3-"))
+        self.addCleanup(self.rmtree, self.root)
+        (self.root / "tmp").mkdir()
+        self.srv = self.root / "srv"
+        self.src = self.root / "owner-clone"
+        self.reports = 0
+        self.lock = self.root / "operations.lock"
+        self.make_source()
+        self.make_deployment(self.c1)
+
+    @staticmethod
+    def rmtree(path):
+        def writable(func, p, _exc):
+            os.chmod(p, 0o700)
+            func(p)
+        shutil.rmtree(path, onerror=writable)
+
+    def git(self, repo, *args):
+        done = subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.autocrlf=false", *args],
+                              capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return done.stdout.strip()
+
+    def commit(self, message, files):
+        for rel, data in files.items():
+            path = self.src / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+        self.git(self.src, "add", "-A")
+        self.git(self.src, "commit", "-q", "-m", message)
+        return self.git(self.src, "rev-parse", "HEAD")
+
+    def make_source(self):
+        self.src.mkdir()
+        self.git(self.src, "init", "-q")
+        self.c1 = self.commit("c1", {"strategies/iracs/src/a.py": b"A = 1\n", "strategies/iracs/tools/b.py": b"B = 1\n", "docs/n.md": b"one\n"})
+        self.c2 = self.commit("c2 documents only", {"docs/n.md": b"two\n"})
+        self.c3 = self.commit("c3 implementation", {"strategies/iracs/src/a.py": b"A = 2\n"})
+
+    def make_deployment(self, commit):
+        self.srv.mkdir()
+        subprocess.run(["git", "clone", "-q", "--no-local", "--no-hardlinks", str(self.src), str(self.srv / "code")], check=True, capture_output=True)
+        self.git(self.srv / "code", "-c", "advice.detachedHead=false", "checkout", "-q", "--detach", commit)
+        self.git(self.srv / "code", "remote", "remove", "origin")
+        for name in ("inputs/run006", "inputs/values", "runs", "work", "home"):
+            (self.srv / name).mkdir(parents=True)
+        for i in range(151):
+            (self.srv / "inputs/run006" / f"f{i}").write_bytes(b"x")
+        for i in range(148):
+            (self.srv / "inputs/values" / f"v{i}").write_bytes(b"x")
+        self.lock.write_bytes(b"")
+        self.lock.chmod(0o644)
+        os.chmod(self.srv / "code", 0o755)
+
+    def head(self):
+        return self.git(self.srv / "code", "rev-parse", "HEAD")
+
+    def stub(self, name, body):
+        path = self.root / name
+        path.write_text(body)
+        return path
+
+    def run_script(self, script, *args, apply=False, tool=None, extra=None):
+        self.reports += 1
+        out = self.root / f"report-{self.reports}.txt"
+        env = {"PATH": os.environ["PATH"], "IRACS_REHEARSAL_ROOT": str(self.root), "APPLY": "1" if apply else "0", **(extra or {})}
+        if tool:
+            env["IRACS_REHEARSAL_TOOL"] = str(tool)
+        done = subprocess.run(["bash", str(DEPLOY_DIR / script), str(out), *map(str, args)], env=env, capture_output=True, text=True, timeout=300)
+        text = out.read_text() if out.exists() else ""
+        return done.returncode, text, done.stdout + done.stderr
+
+
+@needs_shell
+class CO3RefreshRehearsal(ShellRehearsal):
+    """AC-A3: checked statuses, trusted source, controlled environment, shared lock, pre-mutation checks, staged swap, fail-closed rollback."""
+
+    SCRIPT = "owner-refresh-code-r2.sh"
+    PASS_TOOL = "#!/bin/bash\necho 'selftest ok'\nexit 0\n"
+
+    def refresh(self, commit, *, apply=True, tool="pass", source=None):
+        stub = self.stub("selftest.sh", self.PASS_TOOL if tool == "pass" else "#!/bin/bash\necho 'selftest FAILED'\nexit 1\n")
+        return self.run_script(self.SCRIPT, commit, source or self.src, apply=apply, tool=stub)
+
+    def refused_unchanged(self, rc, text, code=3, fragment=None):
+        self.assertEqual(rc, code, text)
+        self.assertEqual(self.head(), self.c1)
+        self.assertFalse((self.srv / ".code-new").exists())
+        self.assertEqual([p.name for p in self.root.glob("srv.*")], [])
+        self.assertNotIn("RESULT: deployed checkout refreshed", text)
+        if fragment:
+            self.assertIn(fragment, text)
+
+    def test_the_dry_run_checks_everything_and_changes_nothing(self):
+        rc, text, _ = self.refresh(self.c2, apply=False)
+        self.assertEqual(rc, 0, text)
+        self.assertIn("RESULT: dry run passed; nothing changed", text)
+        self.assertIn("IMPLEMENTATION PATHS CHANGED: no", text)
+        self.assertIn("PASS current: working tree clean", text)
+        self.assertEqual(self.head(), self.c1)
+        self.assertEqual([p.name for p in self.root.glob("srv.*")], [])
+
+    def test_a_refresh_stages_verifies_swaps_and_keeps_the_previous_tree(self):
+        rc, text, _ = self.refresh(self.c3)
+        self.assertEqual(rc, 0, text)
+        self.assertEqual(self.head(), self.c3)
+        self.assertIn("IMPLEMENTATION PATHS CHANGED: yes", text)
+        self.assertIn("RESULT: deployed checkout refreshed to", text)
+        self.assertIn("DEPLOYMENT STATE: REFRESHED", text)
+        previous = self.root / f"srv.previous-{self.c1[:12]}"
+        self.assertEqual(self.git(previous, "rev-parse", "HEAD"), self.c1)
+        self.assertEqual(sorted(p.name for p in self.srv.iterdir()), ["code", "home", "inputs", "runs", "work"])
+        self.assertFalse(self.git(self.srv / "code", "remote"))                       # the deployed checkout records no source
+        self.assertFalse(self.git(self.srv / "code", "status", "--porcelain"))
+        with open(self.lock) as handle:                                                # the lock is released afterwards
+            import fcntl
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+    def test_every_precondition_refuses_before_anything_changes(self):
+        code, srv = self.srv / "code", self.srv
+        cases = [
+            ("a dirty deployed tree", lambda: (code / "stray.txt").write_text("x"), lambda: (code / "stray.txt").unlink(), "working tree clean"),
+            ("a non-empty work area", lambda: (srv / "work/leftover").write_text("x"), lambda: (srv / "work/leftover").unlink(), "work area empty"),
+            ("a reserved run", lambda: (srv / "runs/.reserved-S4-RUN-001").write_text("x"), lambda: (srv / "runs/.reserved-S4-RUN-001").unlink(),
+             "no run reserved or present"),
+            ("an extra deployment entry", lambda: (srv / "extra").mkdir(), lambda: (srv / "extra").rmdir(), "deployment root holds only its layout"),
+            ("a group-writable source", lambda: os.chmod(self.src, 0o775), lambda: os.chmod(self.src, 0o755), "writable by group or others"),
+        ]
+        for name, setup, undo, fragment in cases:
+            with self.subTest(name):
+                setup()
+                rc, text, _ = self.refresh(self.c2)
+                self.refused_unchanged(rc, text, fragment=fragment)
+                undo()
+        with self.subTest("a stale previous directory"):
+            stale = self.root / f"srv.previous-{self.c1[:12]}"
+            stale.mkdir()
+            rc, text, _ = self.refresh(self.c2)
+            self.assertEqual(rc, 3, text)
+            self.assertEqual(self.head(), self.c1)
+            self.assertIn("no earlier previous-code directory", text)
+            stale.rmdir()
+
+    def test_a_busy_operations_lock_refuses_the_refresh_and_nothing_overlaps(self):
+        proc = hold_lock(self, self.lock)                                              # a preflight, launch or recovery is running
+        rc, text, _ = self.refresh(self.c2)
+        self.refused_unchanged(rc, text, fragment="holds the operations lock")
+        proc.stdin.write("\n")
+        proc.stdin.flush()
+        proc.wait(10)
+        rc, text, _ = self.refresh(self.c2)
+        self.assertEqual(rc, 0, text)
+
+    def test_bad_commits_and_sources_are_refused(self):
+        for name, commit, fragment in (("not hex", "main", "not a 40-hex"), ("unknown", "0" * 40, "could not be fetched"),
+                                       ("already deployed", self.c1, "already at")):
+            with self.subTest(name):
+                self.refused_unchanged(*self.refresh(commit)[:2], fragment=fragment)
+        with self.subTest("source is a link"):
+            link = self.root / "clone-link"
+            link.symlink_to(self.src)
+            self.refused_unchanged(*self.refresh(self.c2, source=link)[:2], fragment="not a real git clone")
+        with self.subTest("source is not absolute"):
+            self.refused_unchanged(*self.refresh(self.c2, source="owner-clone")[:2], fragment="not an absolute path")
+        with self.subTest("the checkout never moves backward"):
+            self.assertEqual(self.refresh(self.c2)[0], 0)
+            rc, text, _ = self.refresh(self.c1)
+            self.assertEqual(rc, 3, text)
+            self.assertRegex(text, "not an ancestor|not in the target's history")
+            self.assertEqual(self.head(), self.c2)
+
+    def test_an_existing_report_is_never_overwritten(self):
+        stub = self.stub("selftest.sh", self.PASS_TOOL)
+        out = self.root / "fixed-report.txt"
+        out.write_text("evidence")
+        done = subprocess.run(["bash", str(DEPLOY_DIR / self.SCRIPT), str(out), self.c2, str(self.src)],
+                              env={"PATH": os.environ["PATH"], "IRACS_REHEARSAL_ROOT": str(self.root), "IRACS_REHEARSAL_TOOL": str(stub)},
+                              capture_output=True, text=True)
+        self.assertEqual(done.returncode, 2)
+        self.assertEqual(out.read_text(), "evidence")
+        self.assertEqual(self.head(), self.c1)
+
+    def test_a_failing_status_command_is_a_failure_not_an_empty_clean_result(self):
+        (self.srv / "code/.git/index").write_bytes(b"not an index")                  # `git status` now fails: the old script read "no output" as clean
+        rc, text, _ = self.refresh(self.c2)
+        self.refused_unchanged(rc, text, fragment="FAIL current: working tree clean")
+        self.assertNotIn("PASS current: working tree clean", text)
+
+    def test_a_failed_self_test_rolls_back_to_the_verified_previous_tree(self):
+        rc, text, _ = self.refresh(self.c2, tool="fail")
+        self.assertEqual(rc, 3, text)
+        self.assertEqual(self.head(), self.c1)                                         # restored
+        self.assertIn(f"ROLLED BACK to {self.c1} and verified", text)
+        self.assertIn("RESULT: REFRESH FAILED", text)
+        self.assertNotIn("RESULT: deployed checkout refreshed", text)
+        self.assertEqual(self.git(self.root / f"srv.failed-refresh-{self.c2[:12]}", "rev-parse", "HEAD"), self.c2)   # the failed tree is preserved
+        self.assertEqual(sorted(p.name for p in self.srv.iterdir()), ["code", "home", "inputs", "runs", "work"])
+
+    def test_a_staged_tree_that_breaks_an_invariant_never_reaches_the_live_path(self):
+        (self.src / "strategies/iracs/src/link").symlink_to("a.py")
+        self.git(self.src, "add", "-A")
+        self.git(self.src, "commit", "-q", "-m", "c5 adds a symlink")
+        c5 = self.git(self.src, "rev-parse", "HEAD")
+        rc, text, _ = self.refresh(c5)
+        self.assertEqual(rc, 3, text)
+        self.assertIn("FAIL staged: no symlink", text)
+        self.assertEqual(self.head(), self.c1)
+        self.assertFalse((self.srv / ".code-new").exists())
+        self.assertIn("the live checkout was not touched", text)
+
+
+@needs_shell
+class CO4PreflightRehearsal(ShellRehearsal):
+    """AC-A4: service-authority transfer, strict validation, exclusive publication, and no success after a failed command or postcondition."""
+
+    SCRIPT = "owner-run-fixed-roots-preflight-r2.sh"
+
+    def report(self, **over):
+        report = {"schema": "IRACS-IR011-S4-LOCKED-PREFLIGHT-1", "status": "PASS", "mode": "PRODUCTION", "admission": "FIXED_ROOTS",
+                  "value_files_read": 0, "run_id_checked": "S4-RUN-001",
+                  "boundary": {"value_files_opened": 0, "scoring_started": False, "outcomes_classified": False, "bootstrap_run": False, "census_rerun": False},
+                  "bindings": {"implementation_commit": self.c1},
+                  "checks": {k: {"passed": True} for k in ("trusted_expectations", "decision_inputs", "value_manifest", "guard_projection", "g1_lineage",
+                                                           "confinement_probes", "environment", "package")}}
+        report["checks"]["deployment"] = {"passed": True, "operator_denied": True, "admission": "FIXED_ROOTS",
+                                          "denial": {"all_denied": True, "paths": [{"root": r, "denied": True} for r in ("run006", "values", "runs", "work")]}}
+        report.update(over)
+        return report
+
+    def tool(self, mode="ok", report=None):
+        body = json.dumps(report or self.report(), sort_keys=True, indent=1) + "\n"
+        return self.stub("tool.py", f'''# stub of tools/s4_final_controls.py for the rehearsal; mentions admission_verdict so the script's presence check passes
+import hashlib, json, os, sys
+MODE = {mode!r}
+BODY = {body!r}
+home = os.environ["HOME"]
+target = os.path.join(home, "fixed-roots-preflight.json")
+if sys.argv[5] == "preflight":
+    if MODE == "tool_fails":
+        print("STOP: the locked preflight did not pass"); sys.exit(1)
+    if MODE == "not_admission":
+        open(os.path.join(home, "fixed-roots-preflight-NOT-ADMISSION-0123456789abcdef.json"), "w").write(BODY); print("STOP: not admission evidence"); sys.exit(1)
+    open(target, "x").write(BODY)
+    os.makedirs(os.path.join(home, "preflight-probes"), exist_ok=True)
+    if MODE == "leaves_a_run":
+        os.makedirs(os.path.join(os.path.dirname(home), "runs", ".reserved-S4-RUN-001"))
+    print(json.dumps({{"admission": "FIXED_ROOTS", "preflight_sha256": hashlib.sha256(BODY.encode()).hexdigest()}}))
+elif sys.argv[5] == "emit-preflight":
+    if MODE == "emit_fails":
+        sys.exit(1)
+    data = open(target, "rb").read()
+    sys.stdout.buffer.write(data + (b"x" if MODE == "digest_mismatch" else b""))
+''')
+
+    def preflight(self, *, apply=True, dest=None, tool=None, operator="nobody-else", commit=None):
+        dest = dest or (self.root / "repo-copy" / "fixed-roots-preflight.json")
+        dest.parent.mkdir(exist_ok=True)
+        return self.run_script(self.SCRIPT, operator, commit or self.c1, dest, apply=apply, tool=tool or self.tool()), dest
+
+    def setUp(self):
+        super().setUp()
+        import pwd
+        self.me = pwd.getpwuid(os.getuid()).pw_name
+        self.other = "daemon"                                                          # an existing account other than root and the service stand-in
+
+    def test_the_dry_run_checks_the_preconditions_and_runs_nothing(self):
+        self.lock.unlink()                                                             # /run is recreated empty after a reboot: the script recreates the lock
+        (rc, text, _), dest = self.preflight(apply=False, operator=self.other)
+        self.assertEqual(rc, 0, text)
+        self.assertEqual(self.lock.stat().st_mode & 0o777, 0o644)
+        self.assertIn("RESULT: dry run passed", text)
+        self.assertFalse(dest.exists())
+        self.assertFalse((self.srv / "home/fixed-roots-preflight.json").exists())
+
+    def test_a_valid_report_is_transferred_validated_and_published_exclusively(self):
+        (rc, text, _), dest = self.preflight(operator=self.other)
+        self.assertEqual(rc, 0, text)
+        self.assertIn("RESULT: FIXED_ROOTS preflight produced, validated and published", text)
+        self.assertIn("report is valid admission evidence", text)
+        self.assertEqual(dest.read_bytes(), (self.srv / "home/fixed-roots-preflight.json").read_bytes())
+        self.assertFalse((self.srv / "home/preflight-probes").exists())               # the probe scratch was removed and checked
+        self.assertEqual(list((self.srv / "runs").iterdir()) + list((self.srv / "work").iterdir()), [])
+        (rc, text, _), _ = self.preflight(operator=self.other, dest=dest)              # a second publication to the same path is refused
+        self.assertNotEqual(rc, 0)
+        self.assertNotIn("RESULT: FIXED_ROOTS preflight produced", text)
+
+    def assert_failed_and_unpublished(self, rc, text, dest, fragment):
+        self.assertEqual(rc, 3, text)
+        self.assertIn(fragment, text)
+        self.assertFalse(dest.exists(), "nothing may be published after a failure")
+        self.assertNotIn("RESULT: FIXED_ROOTS preflight produced", text)
+
+    def test_a_failed_preflight_command_is_never_reported_as_success(self):
+        (rc, text, _), dest = self.preflight(operator=self.other, tool=self.tool("tool_fails"))
+        self.assert_failed_and_unpublished(rc, text, dest, "the preflight failed (exit 1)")
+
+    def test_a_report_the_tool_kept_as_not_admission_is_never_published(self):
+        (rc, text, _), dest = self.preflight(operator=self.other, tool=self.tool("not_admission"))
+        self.assert_failed_and_unpublished(rc, text, dest, "NOT-ADMISSION")
+        self.assertTrue(list((self.srv / "home").glob("fixed-roots-preflight-NOT-ADMISSION-*")))      # preserved, not evidence
+
+    def test_a_transfer_that_fails_or_changes_the_bytes_is_never_published(self):
+        for mode, fragment in (("emit_fails", "could not hand over the report"), ("digest_mismatch", "do not have the digest")):
+            with self.subTest(mode):
+                (rc, text, _), dest = self.preflight(operator=self.other, tool=self.tool(mode))
+                self.assert_failed_and_unpublished(rc, text, dest, fragment)
+                (self.srv / "home/fixed-roots-preflight.json").unlink()
+                shutil.rmtree(self.srv / "home/preflight-probes", ignore_errors=True)
+
+    def test_a_report_that_is_not_valid_admission_evidence_is_refused_at_publication(self):
+        bad = {"another run": self.report(run_id_checked="S4-RUN-999"), "another commit": self.report(bindings={"implementation_commit": self.c2}),
+               "diagnostic admission": self.report(admission="DIAGNOSTIC_OVERRIDE"), "value read": self.report(value_files_read=1),
+               "bootstrap": self.report(boundary={"value_files_opened": 0, "scoring_started": False, "outcomes_classified": False,
+                                                  "bootstrap_run": True, "census_rerun": False}),
+               "no denial": self.report(checks={**self.report()["checks"], "deployment": {"passed": True, "operator_denied": True}})}
+        for name, report in bad.items():
+            with self.subTest(name):
+                (rc, text, _), dest = self.preflight(operator=self.other, tool=self.tool(report=report))
+                self.assert_failed_and_unpublished(rc, text, dest, "not valid admission evidence")
+                (self.srv / "home/fixed-roots-preflight.json").unlink()
+                shutil.rmtree(self.srv / "home/preflight-probes", ignore_errors=True)
+
+    def test_a_postcondition_failure_blocks_publication(self):
+        (rc, text, _), dest = self.preflight(operator=self.other, tool=self.tool("leaves_a_run"))
+        self.assert_failed_and_unpublished(rc, text, dest, "a postcondition failed")
+        self.assertIn("FAIL runs and work are still empty", text)
+
+    def test_a_destination_that_cannot_be_created_exclusively_is_a_failure(self):
+        dest = self.root / "repo-copy" / "fixed-roots-preflight.json"
+        dest.parent.mkdir()
+        dest.parent.chmod(0o555)                                                       # the publication itself fails
+        self.addCleanup(dest.parent.chmod, 0o755)
+        (rc, text, _), _ = self.preflight(operator=self.other, dest=dest)
+        self.assertEqual(rc, 3, text)
+        self.assertIn("could not create", text)
+        self.assertNotIn("RESULT: FIXED_ROOTS preflight produced", text)
+
+    def test_every_precondition_refuses_before_the_service_account_runs_anything(self):
+        marker = self.srv / "home/fixed-roots-preflight.json"
+        cases = {
+            "an operator that is the service stand-in": dict(operator=self.me), "an operator that does not exist": dict(operator="no-such-account-xyz"),
+            "another commit": dict(commit=self.c2), "a malformed commit": dict(commit="HEAD"),
+        }
+        for name, kwargs in cases.items():
+            with self.subTest(name):
+                (rc, text, _), dest = self.preflight(**{"operator": self.other, **kwargs})
+                self.assertEqual(rc, 3, text)
+                self.assertFalse(marker.exists() or dest.exists())
+        with self.subTest("an existing destination"):
+            dest = self.root / "repo-copy" / "fixed-roots-preflight.json"
+            dest.parent.mkdir(exist_ok=True)
+            dest.write_text("evidence")
+            (rc, text, _), _ = self.preflight(operator=self.other, dest=dest)
+            self.assertEqual(rc, 3, text)
+            self.assertEqual(dest.read_text(), "evidence")
+        with self.subTest("a run exists"):
+            (self.srv / "runs/leftover").write_text("x")
+            (rc, text, _), dest = self.preflight(operator=self.other, dest=self.root / "repo-copy" / "other.json")
+            self.assertEqual(rc, 3, text)
+            self.assertFalse(marker.exists())
+            (self.srv / "runs/leftover").unlink()
+        with self.subTest("an earlier service report"):
+            marker.write_text("x")
+            (rc, text, _), dest = self.preflight(operator=self.other, dest=self.root / "repo-copy" / "third.json")
+            self.assertEqual(rc, 3, text)
+            self.assertEqual(marker.read_text(), "x")
+
+
+@needs_shell
+class CO5LaunchWrapperRehearsal(ShellRehearsal):
+    """AC-A5: the owner-side restricted invocation starts the service entry with a minimal environment, no terminal and exactly two arguments."""
+
+    SCRIPT = "owner-launch-s4.sh"
+
+    def entry(self, mode="ok"):
+        return self.stub("entry.py", f'''# stub of tools/s4_service_entry.py for the rehearsal
+import json, os, sys
+MODE = {mode!r}
+home = os.environ["HOME"]
+json.dump({{"env": sorted(os.environ), "argv": sys.argv[1:], "tty": os.isatty(0), "isolated": sys.flags.isolated, "cwd": os.getcwd()}},
+          open(os.path.join(home, "entry-observed.json"), "w"))
+if MODE == "refuses":
+    print(json.dumps({{"status": "REFUSED", "stage": "evidence", "reason": "no owner record"}})); sys.exit(3)
+if MODE == "refused_with_exit_zero":
+    print(json.dumps({{"status": "REFUSED", "stage": "lock", "reason": "busy"}})); sys.exit(0)
+if MODE == "wrong_command":
+    print(json.dumps({{"status": "OK", "command": "other", "run_id": sys.argv[2]}})); sys.exit(0)
+if sys.argv[1] == "assemble":
+    open(os.path.join(home, "authorized-receipt-" + sys.argv[2] + ".json"), "x").write("{{}}")
+print(json.dumps({{"status": "OK", "command": sys.argv[1], "run_id": sys.argv[2]}}))
+''')
+
+    def invoke(self, command, *, apply=True, mode="ok", extra=None, commit=None):
+        return self.run_script(self.SCRIPT, command, commit or self.c1, apply=apply, tool=self.entry(mode), extra=extra)
+
+    def observed(self):
+        return json.loads((self.srv / "home/entry-observed.json").read_text())
+
+    def test_assemble_starts_the_entry_with_exactly_the_minimal_invocation(self):
+        rc, text, _ = self.invoke("assemble")
+        self.assertEqual(rc, 0, text)
+        self.assertIn("RESULT: assemble completed under the restricted entry", text)
+        seen = self.observed()
+        self.assertEqual(seen["argv"], ["assemble", "S4-RUN-001"])
+        self.assertEqual(set(seen["env"]) - {"PWD", "SHLVL", "_", "OLDPWD"},
+                         {"HOME", "PATH", "LANG", "LC_ALL", "PYTHONDONTWRITEBYTECODE", "PYTHONNOUSERSITE"})
+        self.assertFalse(seen["tty"])
+        self.assertEqual(seen["isolated"], 1)
+        self.assertEqual(Path(seen["cwd"]).resolve(), (self.srv / "home").resolve())
+
+    def test_bindings_needs_no_receipt_and_creates_nothing(self):
+        rc, text, _ = self.invoke("bindings")
+        self.assertEqual(rc, 0, text)
+        self.assertIn("RESULT: bindings completed", text)
+        self.assertEqual(self.observed()["argv"], ["bindings", "S4-RUN-001"])
+        self.assertEqual([p.name for p in (self.srv / "home").iterdir()], ["entry-observed.json"])          # no receipt, no other file
+
+    def test_launch_needs_a_receipt_and_a_second_deliberate_confirmation(self):
+        rc, text, _ = self.invoke("launch", extra={"CONFIRM": "S4-RUN-001"})
+        self.assertEqual(rc, 3, text)
+        self.assertIn("the assembled receipt exists", text)                              # no receipt yet: refused before the entry starts
+        self.assertFalse((self.srv / "home/entry-observed.json").exists())
+        (self.srv / "home/authorized-receipt-S4-RUN-001.json").write_text("{}")
+        rc, text, _ = self.invoke("launch")
+        self.assertEqual(rc, 3, text)
+        self.assertIn("needs CONFIRM=S4-RUN-001", text)
+        self.assertFalse((self.srv / "home/entry-observed.json").exists())
+        rc, text, _ = self.invoke("launch", extra={"CONFIRM": "S4-RUN-001"})
+        self.assertEqual(rc, 0, text)
+        self.assertEqual(self.observed()["argv"], ["launch", "S4-RUN-001"])
+
+    def test_a_refusing_or_inconsistent_entry_is_a_failure_and_the_dry_run_starts_nothing(self):
+        for mode in ("refuses", "refused_with_exit_zero", "wrong_command"):
+            with self.subTest(mode):
+                rc, text, _ = self.invoke("assemble", mode=mode)
+                self.assertEqual(rc, 3, text)
+                self.assertNotIn("RESULT: assemble completed", text)
+                (self.srv / "home/entry-observed.json").unlink()
+                for leftover in (self.srv / "home").glob("authorized-receipt-*"):
+                    leftover.unlink()
+        (self.srv / "home/entry-observed.json").unlink(missing_ok=True)
+        (self.srv / "home/authorized-receipt-S4-RUN-001.json").write_text("{}")
+        rc, text, _ = self.invoke("launch", mode="refused_with_exit_zero", extra={"CONFIRM": "S4-RUN-001"})      # no later postcondition would hide it
+        self.assertEqual(rc, 3, text)
+        self.assertIn("the entry did not report OK", text)
+        self.assertNotIn("RESULT: launch completed", text)
+        (self.srv / "home/authorized-receipt-S4-RUN-001.json").unlink()
+        (self.srv / "home/entry-observed.json").unlink()
+        rc, text, _ = self.invoke("assemble", apply=False)
+        self.assertEqual(rc, 0, text)
+        self.assertFalse((self.srv / "home/entry-observed.json").exists())
+
+    def test_a_bad_command_a_moved_checkout_or_a_non_empty_area_refuses_before_the_entry_starts(self):
+        for name, args, setup in (("unknown command", ("reserve",), None), ("another commit", ("assemble",), dict(commit=self.c2)),
+                                  ("a run area in use", ("assemble",), "run")):
+            with self.subTest(name):
+                if setup == "run":
+                    (self.srv / "runs/x").write_text("x")
+                rc, text, _ = self.invoke(*args, **(setup if isinstance(setup, dict) else {}))
+                self.assertEqual(rc, 3, text)
+                self.assertFalse((self.srv / "home/entry-observed.json").exists())
+                if setup == "run":
+                    (self.srv / "runs/x").unlink()
