@@ -277,6 +277,10 @@ def stage_inputs(ctx, trusted: Mapping[str, Any], steps: Mapping[str, Any], root
             continue                                                       # ABSENT evidence (the owner record) stays absent in the stage
         data = source.read_bytes()
         expected = trusted["_file_sha256"].get(key)
+        if key == "guard_projection":
+            data = L.sealed_form(data, trusted["guard_projection_sha256"])
+            if data is None:
+                raise L.IntegrityFailure("stage", "guard projection does not have its pinned identity")
         if decoy and (Path(roots.decoy) / rel).is_file():
             put(run_work / "decoy" / rel, data, expected)
         elif not (run_work / "repo/strategies/iracs" / rel).exists():
@@ -285,7 +289,8 @@ def stage_inputs(ctx, trusted: Mapping[str, Any], steps: Mapping[str, Any], root
         put(run_work / "run006" / rel, data)
     verify_in = run_work / "verify-in"
     put(verify_in / "registry.json", L._locate_trusted(trusted, "registry").read_bytes(), trusted["_file_sha256"]["registry"])
-    put(verify_in / "guard-projection.json", L._locate_trusted(trusted, "guard_projection").read_bytes(), trusted["guard_projection_sha256"])
+    put(verify_in / "guard-projection.json", L.sealed_form(L._locate_trusted(trusted, "guard_projection").read_bytes(),
+                                                          trusted["guard_projection_sha256"]) or b"", trusted["guard_projection_sha256"])
     put(verify_in / "decision-seal.json", steps["decisions"]["captured"]["decision-seal.json"], trusted["census_decision_seal_sha256"])
     for entry in steps["entries"]:                                         # values: one resolved descriptor each, length and hash checked before staging
         L._VALUE_READS[0] += 1

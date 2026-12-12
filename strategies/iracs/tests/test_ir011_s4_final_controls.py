@@ -262,6 +262,18 @@ class FC3TrustedEvidence(unittest.TestCase):
         matrix.update(schema="IRACS-IR011-A001-TRACEABILITY-MATRIX-4", revision=4)
         self.assertTrust(canonical(matrix), pins)
 
+    def test_a_pinned_text_document_is_accepted_only_in_the_form_the_evidence_sealed(self):
+        lf = b'{"a":1}\n{"b":2}\n'
+        crlf = lf.replace(b"\n", b"\r\n")
+        pin = sha(crlf)
+        self.assertEqual(L.sealed_form(crlf, pin), crlf)                       # as sealed
+        self.assertEqual(L.sealed_form(lf, pin), crlf)                         # a Linux checkout of the same text, deterministically restored
+        self.assertIsNone(L.sealed_form(lf.replace(b"1", b"9"), pin))          # any content difference
+        self.assertIsNone(L.sealed_form(b'{"a":1}\r\n{"b":2}\n', pin))         # mixed line endings are not reconciled
+        self.assertIsNone(L.sealed_form(lf, sha(lf + b" ")))
+        live = IR / L.REPO_PATHS["guard_projection"]
+        self.assertIsNotNone(L.sealed_form(live.read_bytes(), L.PRODUCTION_PINS["guard_projection_sha256"]))
+
     # -- preflight
     def good_preflight(self):
         trusted = {k: f"{i:064x}" for i, k in enumerate(("protocol_core_hash", "registration_hash", "calendar_hash", "stream_registry_hash",

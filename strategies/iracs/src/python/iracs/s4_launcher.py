@@ -190,6 +190,20 @@ def _sha(data: bytes) -> str:
     return sha256(data).hexdigest()
 
 
+def sealed_form(raw: bytes, pin: str) -> bytes | None:
+    """The sealed identity of a pinned text document is the hash of its bytes as the accepted evidence recorded them. The D02 guard projection
+    was sealed (S3-C receipt) in its CRLF form on Windows, while the repository stores it with LF (eol=lf). A checkout on Linux therefore holds
+    the LF form. This returns the bytes whose hash IS the pin: the file as found, or, only when it holds no carriage return, its deterministic
+    CRLF form. Nothing else is reconciled; any other difference returns None and the caller refuses."""
+    if _sha(raw) == pin:
+        return raw
+    if b"\r" not in raw:
+        crlf = raw.replace(b"\n", b"\r\n")
+        if _sha(crlf) == pin:
+            return crlf
+    return None
+
+
 # ---------------------------------------------------------------------------------------------------------------- launch context
 @dataclass(frozen=True)
 class LaunchContext:
@@ -385,8 +399,10 @@ def derive_trusted(mode: str, roots: Roots, *, locked: bool | None = None, evide
                              ("owner_authorization", "owner_authorization_record_sha256")):
         path = locate(files[key])
         digest = _sha(path.read_bytes()) if path.is_file() else "ABSENT"
-        if key == "guard_projection" and digest != pins["guard_projection_sha256"]:
-            raise LaunchError("trusted", "guard projection differs from its pinned identity")
+        if key == "guard_projection":
+            if path.is_file() and sealed_form(path.read_bytes(), pins["guard_projection_sha256"]) is None:
+                raise LaunchError("trusted", "guard projection differs from its pinned identity")
+            digest = pins["guard_projection_sha256"] if path.is_file() else "ABSENT"
         trusted[trusted_key] = digest
         file_digests[key] = digest
     for key in ("registry", "census_manifest"):
@@ -673,8 +689,8 @@ def _expected_inventory(trusted: Mapping[str, Any]) -> list[dict[str, Any]]:
 # ---------------------------------------------------------------------------------------------------------------- 6. guard projection
 def authenticate_guard_projection(trusted: Mapping[str, Any]) -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
     path = _locate_trusted(trusted, "guard_projection")
-    raw = path.read_bytes()
-    if _sha(raw) != trusted["guard_projection_sha256"]:
+    raw = sealed_form(path.read_bytes(), trusted["guard_projection_sha256"])
+    if raw is None:
         raise IntegrityFailure("guard", "guard projection does not have its pinned identity")
     projection = _strict_json(raw)
     if (set(projection.get("models", {})) != set(GUARD_MODELS) or projection.get("required_cells") != list(GUARD_CELLS)
