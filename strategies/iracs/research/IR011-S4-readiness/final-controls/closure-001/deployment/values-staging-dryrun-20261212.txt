@@ -1,0 +1,12 @@
+# historical value provisioning, 2026-12-12T20:06:25Z, host gary-laptop, APPLY=0
+== preconditions
+authorization record: /mnt/c/Workspaces/TradeEvo/strategies/iracs/research/IR011-S4-readiness/final-controls/closure-001/deployment/value-provisioning-authorization-20261212.json sha256 2d0b6f6b1be8c37678758da4563a0789e871c2d9ebb5078ff2648152c1a7b0ca
+plan sha256 ok: e10ea3b25c358d501826cf13501b6192a3b0b9162f99f6ec7450e6fcd43d4cf7
+deployed checkout at 4cf0847c6cc73cc7684f9a3cfdb5443e35c36640
+source directory present: /mnt/c/Workspaces/sharedData/IRACS/inputs/IR010-001   (no value file is stat-ed or opened by this script)
+values entries before: 0   (must be 0; staging never merges into an existing tree)
+run006 entries: 300 (expected 300: 151 files and 149 subdirectories)
+== stage_inputs.py --kind values (DRY RUN)
+{"dry_run": true, "kind": "values", "planned_files": 148, "planned_bytes": 7614421, "authorization": {"record": "/mnt/c/Workspaces/TradeEvo/strategies/iracs/research/IR011-S4-readiness/final-controls/closure-001/deployment/value-provisioning-authorization-20261212.json", "record_sha256": "2d0b6f6b1be8c37678758da4563a0789e871c2d9ebb5078ff2648152c1a7b0ca", "binding_mismatches": [], "authorization_problems": [], "authorized": true}, "note": "no source file was opened or stat-ed; apply needs authorized=true"}
+stage_inputs exit: 0
+RESULT: dry run passed; record is BOUND AND AUTHORIZED (authorized=true); nothing copied

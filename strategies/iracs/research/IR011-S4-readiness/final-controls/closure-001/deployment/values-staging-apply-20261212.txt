@@ -1,0 +1,29 @@
+# historical value provisioning, 2026-12-12T20:07:15Z, host gary-laptop, APPLY=1
+== preconditions
+authorization record: /mnt/c/Workspaces/TradeEvo/strategies/iracs/research/IR011-S4-readiness/final-controls/closure-001/deployment/value-provisioning-authorization-20261212.json sha256 2d0b6f6b1be8c37678758da4563a0789e871c2d9ebb5078ff2648152c1a7b0ca
+plan sha256 ok: e10ea3b25c358d501826cf13501b6192a3b0b9162f99f6ec7450e6fcd43d4cf7
+deployed checkout at 4cf0847c6cc73cc7684f9a3cfdb5443e35c36640
+source directory present: /mnt/c/Workspaces/sharedData/IRACS/inputs/IR010-001   (no value file is stat-ed or opened by this script)
+values entries before: 0   (must be 0; staging never merges into an existing tree)
+run006 entries: 300 (expected 300: 151 files and 149 subdirectories)
+== required: the report of a passed dry run for this record and plan
+dry-run report accepted: /mnt/c/Workspaces/TradeEvo/strategies/iracs/research/IR011-S4-readiness/final-controls/closure-001/deployment/values-staging-dryrun-20261212.txt sha256 4eef9507d5ea60b36c3743bd1c2789a39bb22a817ce8bf3f000f4f71f0c1e7b1
+== stage_inputs.py --kind values (APPLY)
+{"staged": {"files": 148, "bytes": 7614421}}
+stage_inputs exit: 0
+== independent re-verification of the staged tree (re-reads the files only to compare length and sha256 with the plan)
+{"verified": {"files": 148, "bytes": 7614421}}
+verify exit: 0
+values entries after: 148 files, 448 directories
+== service-account self-test with the staged values (as iracs-s4)
+{"deployment_measured": true, "identity_sha256": "04e79d996325a25dcb6d80ef5ac8f9923dcaa81af231945bbe96f292c3d257df", "inputs": {"run006": 151, "values": 148}, "layout": ["code", "deployment_root", "home", "run006", "runs", "values", "work"]}
+PASS service writes runs (ALLOWED)
+PASS service writes work (ALLOWED)
+PASS service cannot write code (DENIED)
+PASS service cannot write inputs (DENIED)
+PASS service cannot write run006 (DENIED)
+PASS service cannot write values (DENIED)
+PASS service cannot write the deployment root (DENIED)
+SELFTEST PASS
+self-test exit: 0
+RESULT: values staged and verified; self-test passed; scoring remains NOT enabled

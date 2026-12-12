@@ -1,0 +1,38 @@
+{
+ "authorized_at_utc": "2026-12-12T20:05:58Z",
+ "classification": "PROTECTED_HISTORICAL_OUTCOME_VALUES",
+ "destination": "/srv/iracs-s4/inputs/values",
+ "file_count": 148,
+ "informational_not_checked_by_the_tool": {
+  "authorizes_scoring": false,
+  "baseline_commit": "4cf0847c6cc73cc7684f9a3cfdb5443e35c36640",
+  "launcher_pin_value_inventory_sha256": "298e98aae0edf156690553039ae52cc0cbecff3bff4906a936e40bc3c4d8c98b",
+  "note": "Provisioning only. Scoring, the FIXED_ROOTS preflight, receipt v9 and activation each need their own owner decision.",
+  "value_contract": "IRACS-DATA-0.2"
+ },
+ "kind": "values",
+ "not_authorized": [
+  "parse, decode, classify, summarize, score or otherwise interpret any value record",
+  "copy any file that is not listed in the plan, or from any other source",
+  "enable scientific scoring or run the launcher in production mode",
+  "change the scientific implementation, protocol, matrix or receipt",
+  "export, print or log the content of any value file"
+ ],
+ "owner": "Gary Cheng",
+ "permitted_operations": [
+  "copy the files listed in the plan, byte for byte, from the recorded source into the empty recorded destination",
+  "compute the sha256 and length of each file while copying and compare them with the plan, stopping at the first difference",
+  "set owner root, group iracs-s4, file mode 0440, directory mode 0550 and destination mode 0750",
+  "re-read the staged files only to verify length and sha256 against the plan"
+ ],
+ "plan_file": "strategies/iracs/research/IR011-S4-readiness/final-controls/closure-001/deployment/staging-plan-inventory.json",
+ "plan_sha256": "e10ea3b25c358d501826cf13501b6192a3b0b9162f99f6ec7450e6fcd43d4cf7",
+ "schema": "IRACS-IR011-S4-VALUE-PROVISIONING-AUTHORIZATION-1",
+ "source": "/mnt/c/Workspaces/sharedData/IRACS/inputs/IR010-001",
+ "status": "AUTHORIZED",
+ "tool": "strategies/iracs/research/IR011-S4-readiness/final-controls/closure-001/deployment/stage_inputs.py",
+ "tool_sha256": "7d1049623d42f2fb5143a3513dfd5b23b22bc47f7e43bb0b2d1a75ca3e9e8f64",
+ "total_bytes": 7614421,
+ "valid_until_utc": "2026-12-13T20:05:58Z",
+ "values_listing_sha256": "916c420ea55d7f0f49c43a4532296dab25330ea34b621fed42fca752c18fbb8a"
+}
