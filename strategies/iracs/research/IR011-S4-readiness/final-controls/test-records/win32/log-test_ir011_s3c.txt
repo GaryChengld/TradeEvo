@@ -1,0 +1,6 @@
+...................................................
+----------------------------------------------------------------------
+Ran 51 tests in 165.035s
+
+OK
+{"out": "../research/IR011-S4-readiness/final-controls/test-records/win32/record-test_ir011_s3c.json", "totals": {"PASS": 51, "FAIL": 0, "ERROR": 0, "SKIP": 0}, "seconds": 165.2}

@@ -1,0 +1,255 @@
+{
+ "bindings": {
+  "amendment_id": "IRACS-SEQDECISION-0.1-A001",
+  "calendar_dates": 148,
+  "calendar_hash": "c9663ba89908304fee6288cc2c06011cbfe41a529431667e3677b5cd6c2dda3f",
+  "census_decision_seal_sha256": "da0df322c4c259c5da568eeba74325fefd5a8e5e75869497061b95d8530c5154",
+  "census_receipt_identity_sha256": "6591709bf0177e5ff66b151badddd5bba1e64c90b5e4d61a0af228e9668cb724",
+  "config_sha256": "396343ae610d7209fae0ed0d755aabe1f6d3fd3dcece51a24510f7c8955d1569",
+  "decision_record_count": 3848,
+  "execution_environment_sha256": "b317f94cb95ce92ad65119766af0e7c64c905a9c5c532d00b89859a4bf42ba45",
+  "execution_package_sha256": "827091aef11da1faa7d7c1e4ed09055535a34639c8de356db366e8c78ed123fb",
+  "execution_roots_sha256": "ea45ea92a0c6682d51795e3a0136719ea28df84ea3e6d462e832037fafecc137",
+  "field_scope_sha256": "d75ed3fca29fdb6c6afb071d96849d3e376fc61e35f418d9eef26403d1ad50eb",
+  "g1_receipt_identity_sha256": "0130dd54a038bb05b61c7063faff0acd4abd9c8c437ccf8e163f0c0c7efa5dde",
+  "guard_projection_sha256": "654e9fb7706a7b53ed83ffe03693c85335e52e45f6d6a49efa5243b484c3d0a1",
+  "implementation_commit": "38cd2fd2f01798f491c253e7391e285dc269402f",
+  "method_id": "IRACS-JDMB-1",
+  "normalized_record_chain_sha256": "ba148810b0da6cec27b0555d7b258be05085b2769eeacdbd74439b13eb8313f0",
+  "normalized_record_count": 21312,
+  "owner_authorization_record_sha256": "ABSENT",
+  "preflight_sha256": "ABSENT",
+  "protocol_core_hash": "aa0a236aeda22070db5df548eb9ad00e55330cfd27aa9e1387efdd381beda200",
+  "reference_resampler_sha256": "c1310c8d2a2d3faff99aea4cb29a4fd73ed80b0d01f014267156b255a76ead83",
+  "registration_hash": "28e8ac9b7c819c2a23b3b8a97432b2283edb6dbad6aa2d944481c16e0baa9e0b",
+  "run006_inventory_sha256": "0820f12c2f9a8fd38485723940a61ab8975b31e0d99000e359ce4089ba2f87f0",
+  "scoring_manifest_sha256": "266f48920d2977edd6730e9043776f83aef0c62969c2889dbce5d49d04946532",
+  "stream_registry_hash": "31aab49cef24522fc9896dc7840b031596cc09e8886097c2db6f111fc8b4e150",
+  "traceability_matrix_sha256": "ABSENT",
+  "value_contract": "IRACS-DATA-0.2",
+  "value_inventory_sha256": "298e98aae0edf156690553039ae52cc0cbecff3bff4906a936e40bc3c4d8c98b",
+  "verifier_sha256": "b43839a5aba8f3aeed7729c154eff2d18eb50354767c595a29d6a3fa52eafd7e"
+ },
+ "boundary": {
+  "bootstrap_run": false,
+  "census_rerun": false,
+  "note": "the matrix is not bound here: it cites this preflight; the draft receipt binds both",
+  "outcomes_classified": false,
+  "roots": "run006 and values: the outcome-free override named by the operator; runs and work: the fixed ext4 roots",
+  "scoring_started": false,
+  "value_file_metadata": "stat through the pinned root descriptor only",
+  "value_files_opened": 0
+ },
+ "checks": {
+  "confinement_probes": {
+   "decoy_only": true,
+   "denied": 60,
+   "failed": 0,
+   "passed": true,
+   "probes": {
+    "evaluator": {
+     "create_denied_outside": "DENIED",
+     "create_denied_runs_root": "DENIED",
+     "create_denied_stage_root": "DENIED",
+     "create_denied_staged_code": "DENIED",
+     "create_denied_staged_run006": "DENIED",
+     "create_denied_staged_values": "DENIED",
+     "create_inet_socket": "DENIED",
+     "create_out_file": "ALLOWED",
+     "create_socketpair": "DENIED",
+     "create_udp_socket": "DENIED",
+     "create_unix_socket": "DENIED",
+     "exec_another_program": "DENIED",
+     "hardlink_denied_staged_code_beside_itself": "DENIED",
+     "hardlink_denied_staged_code_into_output": "DENIED",
+     "hardlink_denied_staged_value_into_output": "DENIED",
+     "hardlink_inside_write_root_second_name": "ALLOWED",
+     "list_denied_outside": "DENIED",
+     "list_denied_runs_root": "DENIED",
+     "list_denied_stage_root": "DENIED",
+     "mkdir_denied_in_write_root": "DENIED",
+     "overwrite_denied_staged_code": "DENIED",
+     "overwrite_denied_staged_run006": "DENIED",
+     "overwrite_denied_staged_value": "DENIED",
+     "read_denied_orders_work_order": "DENIED",
+     "read_denied_other_run": "DENIED",
+     "read_denied_sibling": "DENIED",
+     "read_denied_source_value_root": "DENIED",
+     "read_denied_staging_result": "DENIED",
+     "read_denied_verify_in": "DENIED",
+     "read_outside_every_root": "DENIED",
+     "read_protocol_doc": "ALLOWED",
+     "read_staged_code": "ALLOWED",
+     "read_staged_run006": "ALLOWED",
+     "read_staged_value": "ALLOWED",
+     "rename_denied_parent_created_output": "DENIED",
+     "symlink_denied_parent_created_output": "DENIED",
+     "unlink_denied_parent_created_output": "DENIED"
+    },
+    "verifier": {
+     "create_denied_out": "DENIED",
+     "create_denied_outside": "DENIED",
+     "create_denied_staging": "DENIED",
+     "create_denied_verify_in": "DENIED",
+     "create_inet_socket": "DENIED",
+     "create_socketpair": "DENIED",
+     "create_udp_socket": "DENIED",
+     "create_unix_socket": "DENIED",
+     "exec_another_program": "DENIED",
+     "hardlink_denied_sealed_input_beside_itself": "DENIED",
+     "hardlink_denied_staged_result_beside_itself": "DENIED",
+     "list_denied_outside": "DENIED",
+     "list_denied_stage_root": "DENIED",
+     "list_denied_values": "DENIED",
+     "mkdir_denied_in_write_root": "DENIED",
+     "overwrite_denied_sealed_input": "DENIED",
+     "overwrite_denied_staged_result": "DENIED",
+     "read_denied_orders_work_order": "DENIED",
+     "read_denied_other_run": "DENIED",
+     "read_denied_out_dir": "DENIED",
+     "read_denied_production_source": "DENIED",
+     "read_denied_sibling": "DENIED",
+     "read_denied_source_value_root": "DENIED",
+     "read_denied_staged_run006": "DENIED",
+     "read_denied_staged_values": "DENIED",
+     "read_outside_every_root": "DENIED",
+     "read_protocol_doc": "ALLOWED",
+     "read_sealed_input": "ALLOWED",
+     "read_staged_run_file": "ALLOWED",
+     "rename_denied_staged_result": "DENIED",
+     "symlink_denied_staged_result": "DENIED",
+     "unlink_denied_staged_result": "DENIED"
+    }
+   },
+   "unexpected_allowed": 0
+  },
+  "decision_inputs": {
+   "dates": 148,
+   "evaluator_decision_phase_equals_the_authenticated_seal": true,
+   "normalized_records_in_chain": 21312,
+   "passed": true,
+   "sealed_decision_records": 3848,
+   "worker_files_authenticated": 148
+  },
+  "environment": {
+   "identity_sha256": "b317f94cb95ce92ad65119766af0e7c64c905a9c5c532d00b89859a4bf42ba45",
+   "measured": {
+    "filesystem": "ext4",
+    "isolation": "Landlock ABI 3 filesystem rules plus seccomp socket and tracing denial, no_new_privs",
+    "kernel": "6.6.87.2-microsoft-standard-WSL2",
+    "landlock_abi": 3,
+    "libseccomp": true,
+    "machine": "x86_64",
+    "platform": "linux",
+    "python": "3.10.12",
+    "python_executable_sha256": "badbe6a9bedb0a7c3ac0effa50119a7b55c20437fb921c67f871052f5d6467b9",
+    "schema": "IRACS-IR011-S4-EXECUTION-ENVIRONMENT-1",
+    "unprivileged": true
+   },
+   "passed": true
+  },
+  "g1_lineage": {
+   "checks_passed": 13,
+   "files_inspected": 148,
+   "findings": 0,
+   "manifest_sha256": "3f9594405a606d87f9d749f0bc660875481eff2e5cb6c522d77f2b2e857401fc",
+   "passed": true,
+   "receipt_identity_sha256": "0130dd54a038bb05b61c7063faff0acd4abd9c8c437ccf8e163f0c0c7efa5dde",
+   "status": "VALID"
+  },
+  "guard_projection": {
+   "passed": true,
+   "provenance": {
+    "accepted_by": "Owner: S3-C authorization section 2A (REF 8/8 ADEQUATE); S4 Audit 001 repair disposition (qualifying sealed projection)",
+    "d02_manifest_sha256": "559d1fe18e1324f586b71607ac1f161729f9b8fe1ff72ce6dc29ead75b400b79",
+    "limitation": "Six-clock IR010 C1 PRIMARY B/1.00 validation population; it does not establish 24-clock policy calibration. The guard accepts qualifying sealed evidence without transferring status or amending the rule.",
+    "path": "research/IR011-S3-historical-support-census/s3-b2-structural-inspection/d02-guard-status-projection.json",
+    "ref_all": "NOT_RECORDED: PCMP1 and SCMP5 retain GUARD among their failed checks; the first reason follows the registered failure order, so an earlier floor or unknown-share failure precedes GUARD.",
+    "sha256": "654e9fb7706a7b53ed83ffe03693c85335e52e45f6d6a49efa5243b484c3d0a1",
+    "source_path": "conditions.PRIMARY_1.00.comparisons.C1.six_clock.calibration.<model>.90"
+   },
+   "statuses": {
+    "R0": [
+     "ADEQUATE"
+    ],
+    "REF": [
+     "ADEQUATE"
+    ],
+    "REF-ALL": [
+     "NOT_RECORDED"
+    ]
+   }
+  },
+  "package": {
+   "files": 89,
+   "identity_sha256": "827091aef11da1faa7d7c1e4ed09055535a34639c8de356db366e8c78ed123fb",
+   "passed": true
+  },
+  "trusted_expectations": {
+   "keys": [
+    "amendment_id",
+    "calendar_dates",
+    "calendar_hash",
+    "census_decision_seal_sha256",
+    "census_receipt_identity_sha256",
+    "config_sha256",
+    "decision_record_count",
+    "execution_environment_sha256",
+    "execution_package_sha256",
+    "execution_roots_sha256",
+    "field_scope_sha256",
+    "g1_receipt_identity_sha256",
+    "guard_projection_sha256",
+    "implementation_commit",
+    "method_id",
+    "normalized_record_chain_sha256",
+    "normalized_record_count",
+    "owner_authorization_record_sha256",
+    "preflight_sha256",
+    "protocol_core_hash",
+    "reference_resampler_sha256",
+    "registration_hash",
+    "run006_inventory_sha256",
+    "scoring_manifest_sha256",
+    "stream_registry_hash",
+    "traceability_matrix_sha256",
+    "value_contract",
+    "value_inventory_sha256",
+    "verifier_sha256"
+   ],
+   "passed": true
+  },
+  "value_manifest": {
+   "bytes_read": 0,
+   "contained_and_inventoried_length": true,
+   "entries": 148,
+   "ordered_calendar": true,
+   "passed": true
+  }
+ },
+ "evidence_status_at_generation": {
+  "g1_lineage": {
+   "checks_passed": 13,
+   "files_inspected": 148,
+   "findings": 0,
+   "manifest_sha256": "3f9594405a606d87f9d749f0bc660875481eff2e5cb6c522d77f2b2e857401fc",
+   "receipt_identity_sha256": "0130dd54a038bb05b61c7063faff0acd4abd9c8c437ccf8e163f0c0c7efa5dde",
+   "status": "VALID"
+  },
+  "owner_authorization": {
+   "status": "ABSENT"
+  },
+  "preflight": {
+   "status": "ABSENT"
+  },
+  "traceability_matrix": {
+   "status": "ABSENT"
+  }
+ },
+ "mode": "PRODUCTION",
+ "run_id_checked": "S4-RUN-001",
+ "schema": "IRACS-IR011-S4-LOCKED-PREFLIGHT-1",
+ "scoring_execution_enabled": false,
+ "status": "PASS",
+ "value_files_read": 0
+}

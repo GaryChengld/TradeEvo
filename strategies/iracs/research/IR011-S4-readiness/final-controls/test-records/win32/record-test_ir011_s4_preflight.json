@@ -1,0 +1,27 @@
+{
+ "head": "2d13e2dfaee2a7d9c4f1feaad1f7fc4c1a9a10ee",
+ "implementation_paths_modified_since_head": false,
+ "modules": [
+  "test_ir011_s4_preflight"
+ ],
+ "platform": "win32",
+ "python": "3.12.10",
+ "schema": "IRACS-IR011-TEST-PASS-RECORD-1",
+ "seconds": 0.1,
+ "tests": {
+  "test_ir011_s4_preflight.py::Bindings::test_a_draft_with_null_bindings_can_never_pass_and_a_scoring_receipt_never_validates": "PASS",
+  "test_ir011_s4_preflight.py::Bindings::test_every_binding_is_rejected_when_changed_missing_or_malformed": "PASS",
+  "test_ir011_s4_preflight.py::Bindings::test_matching_bindings_have_no_mismatch": "PASS",
+  "test_ir011_s4_preflight.py::Completeness::test_the_completeness_gate_blocks_every_unmapped_partial_or_unmarked_unit_and_ignores_only_deferrals": "PASS",
+  "test_ir011_s4_preflight.py::InventoriedManifest::test_a_complete_inventory_without_authorization_passes": "PASS",
+  "test_ir011_s4_preflight.py::InventoriedManifest::test_a_manifest_with_every_binding_filled_still_cannot_authorize_scoring": "PASS",
+  "test_ir011_s4_preflight.py::InventoriedManifest::test_incomplete_granted_or_authorized_inventories_are_refused": "PASS",
+  "test_ir011_s4_preflight.py::Manifest::test_a_draft_manifest_never_names_an_inventoried_outcome_artifact": "PASS"
+ },
+ "totals": {
+  "ERROR": 0,
+  "FAIL": 0,
+  "PASS": 8,
+  "SKIP": 0
+ }
+}

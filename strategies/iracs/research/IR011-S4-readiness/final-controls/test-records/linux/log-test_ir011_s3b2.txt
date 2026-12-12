@@ -1,0 +1,6 @@
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 0.036s
+
+OK
+{"out": "/mnt/c/Workspaces/TradeEvo/strategies/iracs/research/IR011-S4-readiness/final-controls/test-records/linux/record-test_ir011_s3b2.json", "totals": {"PASS": 10, "FAIL": 0, "ERROR": 0, "SKIP": 0}, "seconds": 0.1}

@@ -1,0 +1,148 @@
+{
+ "authorization": null,
+ "bindings": {
+  "amendment_id": "IRACS-SEQDECISION-0.1-A001",
+  "calendar_dates": 148,
+  "calendar_hash": "c9663ba89908304fee6288cc2c06011cbfe41a529431667e3677b5cd6c2dda3f",
+  "census_decision_seal_sha256": "da0df322c4c259c5da568eeba74325fefd5a8e5e75869497061b95d8530c5154",
+  "census_receipt_identity_sha256": "6591709bf0177e5ff66b151badddd5bba1e64c90b5e4d61a0af228e9668cb724",
+  "config_sha256": "396343ae610d7209fae0ed0d755aabe1f6d3fd3dcece51a24510f7c8955d1569",
+  "decision_record_count": 3848,
+  "execution_environment_sha256": "b317f94cb95ce92ad65119766af0e7c64c905a9c5c532d00b89859a4bf42ba45",
+  "execution_package_sha256": "827091aef11da1faa7d7c1e4ed09055535a34639c8de356db366e8c78ed123fb",
+  "execution_roots_sha256": "ea45ea92a0c6682d51795e3a0136719ea28df84ea3e6d462e832037fafecc137",
+  "field_scope_sha256": "d75ed3fca29fdb6c6afb071d96849d3e376fc61e35f418d9eef26403d1ad50eb",
+  "g1_receipt_identity_sha256": "0130dd54a038bb05b61c7063faff0acd4abd9c8c437ccf8e163f0c0c7efa5dde",
+  "guard_projection_sha256": "654e9fb7706a7b53ed83ffe03693c85335e52e45f6d6a49efa5243b484c3d0a1",
+  "implementation_commit": "38cd2fd2f01798f491c253e7391e285dc269402f",
+  "method_id": "IRACS-JDMB-1",
+  "normalized_record_chain_sha256": "ba148810b0da6cec27b0555d7b258be05085b2769eeacdbd74439b13eb8313f0",
+  "normalized_record_count": 21312,
+  "owner_authorization_record_sha256": "ABSENT",
+  "preflight_sha256": "82cd39354a2d9c784fc6f441ba47399e49744374138d8953d47ad21d6f2cdaaa",
+  "protocol_core_hash": "aa0a236aeda22070db5df548eb9ad00e55330cfd27aa9e1387efdd381beda200",
+  "reference_resampler_sha256": "c1310c8d2a2d3faff99aea4cb29a4fd73ed80b0d01f014267156b255a76ead83",
+  "registration_hash": "28e8ac9b7c819c2a23b3b8a97432b2283edb6dbad6aa2d944481c16e0baa9e0b",
+  "run006_inventory_sha256": "0820f12c2f9a8fd38485723940a61ab8975b31e0d99000e359ce4089ba2f87f0",
+  "scoring_manifest_sha256": "266f48920d2977edd6730e9043776f83aef0c62969c2889dbce5d49d04946532",
+  "stream_registry_hash": "31aab49cef24522fc9896dc7840b031596cc09e8886097c2db6f111fc8b4e150",
+  "traceability_matrix_sha256": "02787ff4483114d9a38811ec836a77cefe5961f4faf4cbce8114c83d5a747882",
+  "value_contract": "IRACS-DATA-0.2",
+  "value_inventory_sha256": "298e98aae0edf156690553039ae52cc0cbecff3bff4906a936e40bc3c4d8c98b",
+  "verifier_sha256": "b43839a5aba8f3aeed7729c154eff2d18eb50354767c595a29d6a3fa52eafd7e"
+ },
+ "class": "SCIENTIFIC_SCORING_RECEIPT",
+ "field_scope": {
+  "diagnostic_fields_used": [
+   "state"
+  ],
+  "diagnostic_only_horizons": [
+   "UNTIL_1545"
+  ],
+  "gate_fields_used": [
+   "state",
+   "observedMae",
+   "mae"
+  ],
+  "gate_horizons": [
+   "H15",
+   "H30",
+   "H60",
+   "H120"
+  ],
+  "hindsight_diagnostic": {
+   "after": "the decision seal and the first outcome lookup",
+   "diagnostic": "SD-HIND-1/2 registered full-grid hindsight diagnostic",
+   "executable": false,
+   "fields_by_horizon": {
+    "H120": [
+     "state",
+     "observedMae",
+     "mae"
+    ],
+    "H15": [
+     "state",
+     "observedMae",
+     "mae"
+    ],
+    "H30": [
+     "state",
+     "observedMae",
+     "mae"
+    ],
+    "H60": [
+     "state",
+     "observedMae",
+     "mae"
+    ],
+    "UNTIL_1545": [
+     "state"
+    ]
+   },
+   "rows": "FULL_GRID_24_CLOCKS_X_2_SIDES_ON_EVERY_REGISTERED_DATE"
+  },
+  "integrity_fields_checked_not_reported": [
+   "end",
+   "missing",
+   "expected",
+   "valid",
+   "bp",
+   "timeToMae",
+   "joint",
+   "source",
+   "anchor"
+  ],
+  "rows": "FULL_GRID_24_CLOCKS_X_2_SIDES_ON_EVERY_REGISTERED_DATE",
+  "rows_reason": "entered decisions, forced-side SCMP11 runs and the registered full-grid NON-EXECUTABLE hindsight diagnostic (SD-HIND-1/2)",
+  "until_1545_integrity_inspection": {
+   "fields_inspected": [
+    "state",
+    "end",
+    "missing",
+    "expected",
+    "valid",
+    "observedMae",
+    "mae",
+    "bp",
+    "timeToMae"
+   ],
+   "never_an_input_of": [
+    "gate",
+    "label",
+    "classification",
+    "estimator",
+    "bootstrap",
+    "verdict"
+   ],
+   "never_released_or_used": [
+    "end",
+    "missing",
+    "expected",
+    "valid",
+    "observedMae",
+    "mae",
+    "bp",
+    "timeToMae"
+   ],
+   "performed_by": "the confined evaluator process only (Landlock and seccomp, read-only staged inputs, no network)",
+   "purpose": "producer-contract integrity only: field set, state consistency, grid, monotone observed MAE across the five horizons",
+   "released": [
+    "state"
+   ]
+  },
+  "until_1545_rule": "never a gate, label or verdict input"
+ },
+ "grants": [],
+ "purpose": "UNAUTHORIZED draft v7. Scientific scoring is not authorized; no outcome value may be read.",
+ "receipt_identity_sha256": "885bf86f51dc2edc0fe5c4640a8467e83e30d1b467de7fddb84fd63f32923263",
+ "requires": [
+  "an owner scoring authorization record at the launcher's fixed path, whose SHA-256 the receipt binds, naming this run, the field scope and every binding",
+  "status AUTHORIZED, authorization {authorized, PROJECT_OWNER, EXPLICIT_OWNER_WRITTEN_APPROVAL, record hash}",
+  "grants ['OUTCOME_VALUE_READ_FOR_THE_REGISTERED_S4_SCORING_RUN']",
+  "the fixed production roots staged under the operator account, or a dedicated account (owner decision)",
+  "a separate owner-authorized change that sets SCORING_EXECUTION_ENABLED and enables the S3 scoring-class validator"
+ ],
+ "run_id": "S4-RUN-001",
+ "schema": "IRACS-IR011-S4-SCORING-RECEIPT-1",
+ "status": "DRAFT_UNAUTHORIZED"
+}

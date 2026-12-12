@@ -1,0 +1,29 @@
+{
+ "head": "2d13e2dfaee2a7d9c4f1feaad1f7fc4c1a9a10ee",
+ "implementation_paths_modified_since_head": false,
+ "modules": [
+  "test_ir011_s3b2"
+ ],
+ "platform": "win32",
+ "python": "3.12.10",
+ "schema": "IRACS-IR011-TEST-PASS-RECORD-1",
+ "seconds": 0.2,
+ "tests": {
+  "test_ir011_s3b2.py::PerKindRoots::test_a_manifest_role_file_is_not_a_records_file": "PASS",
+  "test_ir011_s3b2.py::PerKindRoots::test_a_sibling_root_cannot_be_reached_from_another_kind_root": "PASS",
+  "test_ir011_s3b2.py::PerKindRoots::test_absolute_and_drive_and_backslash_roots_are_refused": "PASS",
+  "test_ir011_s3b2.py::PerKindRoots::test_content_tamper_is_detected_under_a_kind_root": "PASS",
+  "test_ir011_s3b2.py::PerKindRoots::test_parent_traversal_in_a_file_path_is_refused": "PASS",
+  "test_ir011_s3b2.py::PerKindRoots::test_parent_traversal_root_is_refused": "PASS",
+  "test_ir011_s3b2.py::PerKindRoots::test_symbolic_link_inside_the_root_is_refused": "PASS",
+  "test_ir011_s3b2.py::PerKindRoots::test_two_records_files_for_one_date_are_rejected": "PASS",
+  "test_ir011_s3b2.py::PerKindRoots::test_unauthorized_artifact_kinds_are_rejected": "PASS",
+  "test_ir011_s3b2.py::PerKindRoots::test_valid_per_kind_root_reads_the_sealed_file": "PASS"
+ },
+ "totals": {
+  "ERROR": 0,
+  "FAIL": 0,
+  "PASS": 10,
+  "SKIP": 0
+ }
+}

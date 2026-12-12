@@ -1,0 +1,6 @@
+sssssssssssss...........s......................sssssssss
+----------------------------------------------------------------------
+Ran 56 tests in 132.501s
+
+OK (skipped=23)
+{"out": "../research/IR011-S4-readiness/final-controls/test-records/win32/record-test_ir011_s4_final_controls.json", "totals": {"PASS": 33, "FAIL": 0, "ERROR": 0, "SKIP": 23}, "seconds": 132.8}

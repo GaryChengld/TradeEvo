@@ -1,0 +1,6 @@
+......................
+----------------------------------------------------------------------
+Ran 22 tests in 54.940s
+
+OK
+{"out": "../research/IR011-S4-readiness/final-controls/test-records/win32/record-test_ir011_s3b1_amended.json", "totals": {"PASS": 22, "FAIL": 0, "ERROR": 0, "SKIP": 0}, "seconds": 55.1}

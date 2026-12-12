@@ -1,0 +1,40 @@
+{
+ "head": "38cd2fd2f01798f491c253e7391e285dc269402f",
+ "implementation_paths_modified_since_head": false,
+ "modules": [
+  "test_ir011_s4_g1"
+ ],
+ "platform": "linux",
+ "python": "3.10.12",
+ "schema": "IRACS-IR011-TEST-PASS-RECORD-1",
+ "seconds": 0.3,
+ "tests": {
+  "test_ir011_s4_g1.py::G1Receipt::test_a_g1_receipt_carries_no_other_authority": "PASS",
+  "test_ir011_s4_g1.py::G1Receipt::test_expected_identity_mismatch_and_scope_binding_are_refused": "PASS",
+  "test_ir011_s4_g1.py::G1Receipt::test_g1_launcher_and_inspector_load_no_evaluator_or_scoring_module": "PASS",
+  "test_ir011_s4_g1.py::G1Receipt::test_invented_signature_or_time_is_refused": "PASS",
+  "test_ir011_s4_g1.py::G1Receipt::test_structural_broker_still_refuses_value_files": "PASS",
+  "test_ir011_s4_g1.py::G1Receipt::test_value_grants_and_identity_tampering_are_refused": "PASS",
+  "test_ir011_s4_g1.py::G1Receipt::test_well_formed_receipt_validates_and_grants_only_structure": "PASS",
+  "test_ir011_s4_g1.py::Launcher::test_git_gate_refuses_dirty_changed_unregistered_or_unpushed_state": "PASS",
+  "test_ir011_s4_g1.py::OutcomeAdapter::test_adapter_is_not_imported_by_the_structural_path": "PASS",
+  "test_ir011_s4_g1.py::OutcomeAdapter::test_adapter_makes_producer_cells_reach_the_classifier_label_contract": "PASS",
+  "test_ir011_s4_g1.py::OutcomeAdapter::test_adapter_passes_only_gate_horizons_and_fails_closed": "PASS",
+  "test_ir011_s4_g1.py::OutcomeStructure::test_binary_float_and_non_decimal_text_are_flagged_without_echoing_them": "PASS",
+  "test_ir011_s4_g1.py::OutcomeStructure::test_missing_entered_key_row_breaks_join_coverage": "PASS",
+  "test_ir011_s4_g1.py::OutcomeStructure::test_per_day_inspection_never_returns_a_value_field": "PASS",
+  "test_ir011_s4_g1.py::OutcomeStructure::test_producer_contract_names_are_checked": "PASS",
+  "test_ir011_s4_g1.py::OutcomeStructure::test_report_carries_no_per_state_count_or_classification": "PASS",
+  "test_ir011_s4_g1.py::OutcomeStructure::test_uncovered_calendar_date_is_a_finding": "PASS",
+  "test_ir011_s4_g1.py::OutcomeStructure::test_valid_synthetic_ledger_has_no_findings_and_emits_no_value": "PASS",
+  "test_ir011_s4_g1.py::OutcomeStructure::test_value_present_in_the_wrong_state_is_a_presence_finding": "PASS",
+  "test_ir011_s4_g1.py::OutcomeStructure::test_whitelist_rejects_leaks": "PASS",
+  "test_ir011_s4_g1.py::OutcomeStructure::test_wrong_contract_extra_field_and_unpaired_joint_are_findings": "PASS"
+ },
+ "totals": {
+  "ERROR": 0,
+  "FAIL": 0,
+  "PASS": 21,
+  "SKIP": 0
+ }
+}

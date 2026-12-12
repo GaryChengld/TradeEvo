@@ -1,0 +1,39 @@
+{
+ "head": "2d13e2dfaee2a7d9c4f1feaad1f7fc4c1a9a10ee",
+ "implementation_paths_modified_since_head": false,
+ "modules": [
+  "test_ir011_s4_unit_evidence"
+ ],
+ "platform": "win32",
+ "python": "3.12.10",
+ "schema": "IRACS-IR011-TEST-PASS-RECORD-1",
+ "seconds": 1.2,
+ "tests": {
+  "test_ir011_s4_unit_evidence.py::ExactArithmetic::test_adr_equality_is_non_deterioration_and_zero_quantiles_need_no_special_case": "PASS",
+  "test_ir011_s4_unit_evidence.py::ExactArithmetic::test_adr_non_deterioration_equals_the_independent_cross_product_for_random_exact_rationals": "PASS",
+  "test_ir011_s4_unit_evidence.py::ExactArithmetic::test_gate_indicator_is_exact_inclusive_and_never_a_float_or_a_rounded_division": "PASS",
+  "test_ir011_s4_unit_evidence.py::Floors::test_coverage_floor_applies_to_b_unless_b_is_p0_or_p1": "PASS",
+  "test_ir011_s4_unit_evidence.py::Floors::test_coverage_floor_is_full_calendar_and_inclusive_at_exactly_015": "PASS",
+  "test_ir011_s4_unit_evidence.py::Floors::test_decision_discordance_is_distinct_from_outcome_discordance_and_floor_is_fifteen": "PASS",
+  "test_ir011_s4_unit_evidence.py::Floors::test_failure_order_follows_the_registered_table_and_first_failure_is_primary": "PASS",
+  "test_ir011_s4_unit_evidence.py::Floors::test_outcome_discordance_floor_is_ten_and_inclusive": "PASS",
+  "test_ir011_s4_unit_evidence.py::Floors::test_safe_entered_dates_floor_is_ten_for_policy_a_and_inclusive": "PASS",
+  "test_ir011_s4_unit_evidence.py::Identities::test_calendar_must_be_ordered_unique_and_nonempty": "PASS",
+  "test_ir011_s4_unit_evidence.py::Identities::test_exploratory_and_confirmatory_identities_differ_by_tier_and_calendar_hash_and_never_coincide": "PASS",
+  "test_ir011_s4_unit_evidence.py::Identities::test_stream_binds_the_core_hash_but_not_derived_identities_and_an_amendment_changes_every_stream": "PASS",
+  "test_ir011_s4_unit_evidence.py::Identities::test_stream_identity_equals_the_independent_sm18_recomputation": "PASS",
+  "test_ir011_s4_unit_evidence.py::Ranks::test_bounds_select_exactly_the_registered_order_statistics_of_all_draws": "PASS",
+  "test_ir011_s4_unit_evidence.py::Ranks::test_ranks_equal_independent_integer_ceilings_and_the_registered_numbers": "PASS",
+  "test_ir011_s4_unit_evidence.py::Registry::test_independent_core_hash_of_both_revisions_equals_the_registered_values_and_a_receipt_bound_to_the_superseded_core_is_refused": "PASS",
+  "test_ir011_s4_unit_evidence.py::Registry::test_scmp1_is_promoted_to_pcmp5_and_is_not_a_separate_registered_identity": "PASS",
+  "test_ir011_s4_unit_evidence.py::Verdicts::test_every_boundary_combination_matches_the_independent_reference_for_both_types": "PASS",
+  "test_ir011_s4_unit_evidence.py::Verdicts::test_multiplicity_arithmetic_of_the_registered_family": "PASS",
+  "test_ir011_s4_unit_evidence.py::Verdicts::test_pass_is_an_intersection_and_fail_is_a_union": "PASS"
+ },
+ "totals": {
+  "ERROR": 0,
+  "FAIL": 0,
+  "PASS": 20,
+  "SKIP": 0
+ }
+}
