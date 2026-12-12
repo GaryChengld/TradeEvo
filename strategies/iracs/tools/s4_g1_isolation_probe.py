@@ -97,7 +97,7 @@ def parent(real_manifest_path: str, work: str, commit: str) -> dict:
     env_info = {"kernel": platform.release(), "python": platform.python_version(), "machine": platform.machine(),
                 "landlock_abi": libc.syscall(444, 0, 0, 1),
                 "filesystem": subprocess.run(["stat", "-f", "-c", "%T", str(base)], capture_output=True, text=True).stdout.strip()}
-    cp = subprocess.run([sys.executable, str(HERE), "child", str(base), str(work_dir), json.dumps(denied), root_rel],
+    cp = subprocess.run([sys.executable, str(HERE), "child", str(base), str(work_dir), json.dumps(denied), root_rel, next(iter(manifest["inventory"]["values"]))],
                         capture_output=True, text=True, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
     if cp.returncode:
         raise SystemExit("STOP: probe child failed: " + cp.stderr[-800:])
@@ -112,7 +112,7 @@ def parent(real_manifest_path: str, work: str, commit: str) -> dict:
                             "the git gate is exercised by unit tests, not here (the probe workdir is not a repository)"]}
 
 
-def child(base: str, work: str, denied_json: str, root_rel: str) -> None:
+def child(base: str, work: str, denied_json: str, root_rel: str, first_rel: str) -> None:
     import s4_g1_structural_run as launcher
     work_dir, denied = Path(work), json.loads(denied_json)
     out = work_dir / "out"
@@ -123,7 +123,7 @@ def child(base: str, work: str, denied_json: str, root_rel: str) -> None:
                                                 "pass": launched["forbidden_modules_loaded"] == []}
     res["report_has_no_value_fields"] = {"outcome": "OK" if launched["outcome_values_emitted"] is False else "BAD", "expected": "OK",
                                          "pass": launched["outcome_values_emitted"] is False}
-    staged = next(Path(work, "stage").rglob("records.jsonl"))
+    staged = Path(work, "stage") / root_rel / first_rel
     attempt(res, "read_listed_staged_value_file", lambda: staged.read_bytes(), "ALLOWED")
     for label, path in denied.items():
         attempt(res, f"read_denied_{label}", lambda path=path: Path(path).read_bytes(), "DENIED")
@@ -139,6 +139,6 @@ def child(base: str, work: str, denied_json: str, root_rel: str) -> None:
 
 if __name__ == "__main__":
     if sys.argv[1] == "child":
-        child(*sys.argv[2:6])
+        child(*sys.argv[2:7])
     else:
         print(json.dumps(parent(*sys.argv[1:4]), sort_keys=True))
