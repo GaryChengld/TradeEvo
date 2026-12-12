@@ -1,0 +1,23 @@
+	Command being timed: "python3 /mnt/c/Workspaces/TradeEvo/strategies/iracs/tools/s3c_independent_verify.py /home/gary/s3c-stage-run006 /mnt/c/Workspaces/TradeEvo/strategies/iracs/research/IR011-S3-historical-support-census/s3-c-historical-census/census-manifest.json /home/gary/IR011-S3-C-CENSUS-RUN-006 /home/gary/verify006-confined/independent-verification-confined.json --confine"
+	User time (seconds): 96.65
+	System time (seconds): 1.30
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:38.89
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 99040
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 18
+	Minor (reclaiming a frame) page faults: 141118
+	Voluntary context switches: 2110
+	Involuntary context switches: 176
+	Swaps: 0
+	File system inputs: 1028648
+	File system outputs: 24
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

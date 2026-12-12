@@ -1,0 +1,155 @@
+{
+ "access_control": {
+  "audit": {
+   "entries": 366436,
+   "issues": {},
+   "support_reads_beyond_own_day_and_digest_lookups": 0,
+   "value_file_sets_equal_to_verifier_derivation_per_date": true
+  },
+  "authenticated_reads_by_kind": {
+   "forecast": 148,
+   "geometry": 148,
+   "support": 291,
+   "values": 143
+  },
+  "census_result_binds_manifest": true,
+  "confinement": {
+   "landlock": true,
+   "probes": [
+    {
+     "errno": 13,
+     "probe": "same-run daily worker file (not granted)",
+     "result": "DENIED"
+    },
+    {
+     "errno": 13,
+     "probe": "system file outside the grants",
+     "result": "DENIED"
+    },
+    {
+     "errno": 13,
+     "probe": "repository file outside the grants",
+     "result": "DENIED"
+    }
+   ],
+   "read_grants": 604,
+   "write_directory": "/home/gary/verify006-confined"
+  },
+  "fields_dropped_on_load_names_and_counts": {
+   "forecast": {
+    "comparable_dates": 106560,
+    "schema": 106560
+   },
+   "geometry": {
+    "boundaryNormalization": 7104,
+    "longPremium": 7104,
+    "longStrike": 7104,
+    "normalizedCredit": 7104,
+    "observationContract": 7104,
+    "pricerIdentity": 7104,
+    "pricingConfigIdentity": 7104,
+    "rawNetCredit": 7104,
+    "reason": 7104,
+    "schema": 7104,
+    "sessionEligibility": 7104,
+    "shortPremium": 7104,
+    "shortStrike": 7104,
+    "targetDeviation": 7104
+   },
+   "support": {
+    "actual_vix_time": 6984,
+    "contract": 6984,
+    "feature_reasons": 6984,
+    "history_complete": 6984,
+    "intermediate_missing": 6984,
+    "missing_slots": 6984,
+    "opening_complete": 6984,
+    "raw": 6984,
+    "representation": 6984,
+    "required_vix_time": 6984,
+    "schema": 6984
+   }
+  },
+  "file_identity": "every read file was length- and SHA-256-verified against the sealed manifest before parsing",
+  "limits": [
+   "the OS grants this process all staged artifacts at once, so the chronological rule within them is enforced by this code and the audit cross-check, not by the kernel",
+   "a strictly earlier date alone does not authenticate a file: identity, lineage and availability are checked separately above",
+   "numerical independence (re-derivation) and access control are different properties; both are reported"
+  ],
+  "manifest_identity_recomputed_and_matched": true,
+  "release_rule": "value files only for strictly earlier dates with the registered lineage and available_from not after the decision date",
+  "value_rows_retained": "compact only (anchor, source, joint, gate-horizon state and mae) for 143 earlier dates; no complete value rows"
+ },
+ "census_audit_log": {
+  "by_kind": {
+   "forecast": 148,
+   "geometry": 148,
+   "support": 17200,
+   "values": 348940
+  },
+  "entries": 366436,
+  "late_staged_value_files": 0,
+  "unauthorized_kinds": []
+ },
+ "checked": {
+  "decisions_compared": 3848,
+  "pcs_ccs_pairs": 10656,
+  "records_compared": 21312,
+  "witness_cells": 43336
+ },
+ "completion_marker_verified": true,
+ "dates_verified": 148,
+ "independence": [
+  "no broker, adapters, derive_record, clock_state, policy engine or census runner code is used",
+  "registered constant tables only: the reason map and the primary comparison ids; the OS sandbox helper is used for confinement only",
+  "exact rationals throughout; no float",
+  "streaming: records, decisions and the audit log are processed incrementally"
+ ],
+ "mismatch_counts": {},
+ "mismatch_examples": {},
+ "operational": {
+  "peak_rss_mb": 96.7,
+  "retained": "one date of records, compact decision tuples, compact value rows of earlier dates, counters"
+ },
+ "pairwise_recomputed": {
+  "PCMP1": {
+   "common_support": 79,
+   "supported_a": 79,
+   "supported_b": 84
+  },
+  "PCMP2": {
+   "common_support": 79,
+   "supported_a": 79,
+   "supported_b": 79
+  },
+  "PCMP3": {
+   "common_support": 79,
+   "supported_a": 79,
+   "supported_b": 79
+  },
+  "PCMP4": {
+   "common_support": 79,
+   "supported_a": 79,
+   "supported_b": 79
+  },
+  "PCMP5": {
+   "common_support": 76,
+   "supported_a": 79,
+   "supported_b": 132
+  }
+ },
+ "result": "PASS",
+ "schema": "IRACS-IR011-S3-C-INDEPENDENT-VERIFICATION-0.3",
+ "scope": "FULL_CALENDAR",
+ "totals": {
+  "decisions": 3848,
+  "expected_decisions": 3848,
+  "expected_records": 21312,
+  "normalized_records": 21312
+ },
+ "totals_match_expected": true,
+ "verifier_value_reads": {
+  "all_strictly_earlier_than_decision": true,
+  "files": 143
+ }
+}

@@ -1,0 +1,119 @@
+{
+ "access": {
+  "denied_artifacts": [
+   "evaluation",
+   "delay5"
+  ],
+  "field_level_grants": {
+   "forecast": [
+    "schema",
+    "day",
+    "minute",
+    "side",
+    "inputDigest",
+    "n",
+    "selected",
+    "model",
+    "pool",
+    "profile",
+    "limit",
+    "state",
+    "reason",
+    "comparable_dates",
+    "quantiles.<h>.<p>.{rank,state,path,joint,bp,mae,anchor}"
+   ],
+   "geometry": [
+    "day",
+    "minute",
+    "side",
+    "state",
+    "spot",
+    "ISD"
+   ],
+   "guard": [
+    "recorded status cells per model and side x horizon"
+   ],
+   "support": [
+    "day",
+    "minute",
+    "inputDigest",
+    "eligible",
+    "source_present",
+    "anchor (presence only)",
+    "ready (per model)"
+   ],
+   "values": [
+    "day",
+    "minute",
+    "side",
+    "joint",
+    "contract",
+    "source (identity check only)",
+    "anchor",
+    "horizons.15|30|60|120|UNTIL_1545.state (schema check)",
+    "horizons.15|30|60|120.mae"
+   ]
+  },
+  "forbidden_fields": [
+   "horizons.*.observedMae",
+   "horizons.*.bp",
+   "horizons.*.timeToMae",
+   "horizons.UNTIL_1545 in any gate or decision",
+   "rawNetCredit and credit fields",
+   "any value row of the decision date or later",
+   "calibration inputs"
+  ],
+  "release_restrictions": {
+   "chronological_processing": true,
+   "earlier_dates_only": true,
+   "release_available_before_decision": true,
+   "sealed_selection_membership": true,
+   "strictly_before_decision_date": true,
+   "whole_value_ledger_load_forbidden": true
+  }
+ },
+ "authority": "SCIENTIFIC_SCORING",
+ "authorization": {
+  "acknowledgement": null,
+  "authorized": false,
+  "authorized_at_utc": null,
+  "owner_identity": null,
+  "signature": null
+ },
+ "bindings": {
+  "amendment_id": "IRACS-SEQDECISION-0.1-A001",
+  "artifact_manifest_sha256": null,
+  "artifact_tier": "HISTORICAL",
+  "calendar_hash": "c9663ba89908304fee6288cc2c06011cbfe41a529431667e3677b5cd6c2dda3f",
+  "census_decision_seal_sha256": "da0df322c4c259c5da568eeba74325fefd5a8e5e75869497061b95d8530c5154",
+  "census_normalized_record_chain_sha256": "ba148810b0da6cec27b0555d7b258be05085b2769eeacdbd74439b13eb8313f0",
+  "census_receipt_identity_sha256": "6591709bf0177e5ff66b151badddd5bba1e64c90b5e4d61a0af228e9668cb724",
+  "census_run_identity": "IR011-S3-C-CENSUS-RUN-006",
+  "guards": {
+   "REF-ALL": "NOT_RECORDED"
+  },
+  "independent_inference_complete": false,
+  "protocol_core_hash": "aa0a236aeda22070db5df548eb9ad00e55330cfd27aa9e1387efdd381beda200",
+  "registration_hash": "28e8ac9b7c819c2a23b3b8a97432b2283edb6dbad6aa2d944481c16e0baa9e0b",
+  "s4_implementation_commit": null,
+  "s4_preflight_hash": null,
+  "scoring_artifact_manifest_note": "none exists; evaluation and DELAY5 artifacts have never been inventoried or opened",
+  "stream_registry_hash": "31aab49cef24522fc9896dc7840b031596cc09e8886097c2db6f111fc8b4e150",
+  "stream_registry_tier": "EXPLORATORY",
+  "traceability_complete": false,
+  "traceability_matrix_sha256": "36869201398d19a0a44c618c6654032aac2561f0eda545118f2c4a511151fd60"
+ },
+ "class": "SCIENTIFIC_SCORING_RECEIPT",
+ "grants": [],
+ "purpose": "UNAUTHORIZED draft. Scientific scoring (S4) is not authorized; no outcome artifact may be opened.",
+ "receipt_id_prefix": "SCIENTIFIC_SCORING_RECEIPT",
+ "receipt_identity_sha256": "5d21a9eefc3dd0c96fc12c078b3463025db1d2f80015583324d7b0e1a533212a",
+ "requires": [
+  "traceability matrix with 100% code and test mapping and 100% independent inference verification for the amended core",
+  "a final S4 implementation commit, preflight evidence and owner-reviewed scoring manifest",
+  "a registered stream registry accepted by the owner (including the secondary ids without streams)",
+  "separate explicit owner authorization before any outcome artifact is opened"
+ ],
+ "schema": "IRACS-IR011-S4-SCORING-RECEIPT-0.1",
+ "status": "DRAFT_UNAUTHORIZED"
+}

@@ -532,3 +532,7 @@ Status S3_B2_READY_FOR_REVIEW. Final manifest 0d4634f5..., formal structural rec
 ## 2026-12-11 IR011-S3-C outcome-free historical census
 
 Status S3_C_READY_FOR_REVIEW. RUN-006 sealed 21,312 normalized records and 3,848 decisions over 148 dates; full-scope independent verification PASS; reports A to E produced; no scoring. Remaining S4 prerequisites: 100 percent registered traceability and independent inference-test completeness. [S3-C evidence](research/IR011-S3-historical-support-census/s3-c-historical-census/README.md)
+
+## 2026-12-11 IR011-S3 closure and S4 readiness
+
+Status S3_CLOSURE_READY_FOR_REVIEW. RUN-006 acceptance recommended; S3 remains open pending owner decisions on deviations and the authorization-time clarification. S4 is not authorized: traceability (80.84% code/test mapped) and independent inference (88.31%) are incomplete. See `research/IR011-S3-historical-support-census/s3-closure/` and `research/IR011-S4-readiness/`.

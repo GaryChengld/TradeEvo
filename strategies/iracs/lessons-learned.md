@@ -168,3 +168,5 @@ Kernel confinement should be checked on the filesystem where the artifacts reall
 
 Run the independent verifier on real-format data before the census, not after: its first real-data use failed on the digest form the census adapter already handled. Measure peak memory per stage on a stress fixture before the first real run; an aggregation that holds every daily result cost two aborted runs, while the streaming form stayed under 120 MB at every stage. Check the memory gate continuously, not only at start (Windows free memory dipped about 2.5 GB during the run). Keep telemetry scripts in files, not inline shell strings: a quoting defect silently emptied the WSL columns of an earlier sampler.
 
+
+Numerical re-derivation and access control are different verification properties; a verifier that only recomputes numbers (or checks that dates are strictly earlier) proves neither file identity nor authorized access. Build the identity, lineage, projection and audit checks and run them confined from the start. Report completeness percentages from a generated matrix and never carry prior evidence over a clause whose text changed.
