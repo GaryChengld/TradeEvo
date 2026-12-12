@@ -56,6 +56,8 @@ The locked tests ran from a clean `git clone` on `/home/gary` (ext4), not on NTF
 
 Bound identities: implementation `38cd2fd2f01798f491c253e7391e285dc269402f`, execution package `827091ae…`, environment `b317f94c…`, roots `ea45ea92…`, field scope `d75ed3fc…`, G1 receipt `0130dd54…`, guard projection `654e9fb7…`, value inventory `298e98aa…`. In the draft the only ABSENT binding is the owner authorization record.
 
+[final-clone-verification-output.txt](final/final-clone-verification-output.txt) (script: [final-clone-verification.sh](final/final-clone-verification.sh)) records a fresh clone at the evidence commit: matrix, preflight and G1 lineage VALID with HEAD two commits after the bound implementation commit; owner record ABSENT in the repository; with an invented owner record in a throwaway clone and the switch patched in memory only, a correctly bound receipt passes the production gate and an altered one is refused; 0 value reads.
+
 The preflight does not bind the matrix (the matrix cites the preflight as real-artifact evidence); the receipt binds both. The launcher validates each item (`evidence_status` is VALID for matrix, preflight and G1; ABSENT for the owner record) and refuses to launch while any item is absent or invalid.
 
 ## What a reviewer should challenge

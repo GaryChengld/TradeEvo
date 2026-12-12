@@ -1,0 +1,11 @@
+Command: bash final-clone-verification.sh 655151d   (WSL2 Ubuntu 22.04, fresh git clone on native ext4; outcome-free)
+Boundary: the owner record used below is INVENTED, written only into that throwaway clone's working tree and never committed. The scoring
+switch and the S3 scoring-class validator are patched in memory for that process only. This repository does not authorize scoring.
+
+head 655151d142273d2b243116616b0b67b31c739427
+{'traceability_matrix': 'VALID', 'preflight': 'VALID', 'g1_lineage': 'VALID', 'owner_authorization': 'ABSENT'} {}
+HEAD 655151d14227 evidence bound to 38cd2fd2f017
+owner status {'status': 'VALID', 'checked_at_the_receipt_gate': True} all valid: True
+receipt gate accepted (switch patched in memory only): LaunchContext
+altered receipt refused: receipt binding execution_package_sha256 differs from the trusted expectation
+value reads 0
