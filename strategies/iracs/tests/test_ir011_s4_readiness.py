@@ -1,11 +1,13 @@
-"""S4 readiness tools: the matrix never counts changed, new or deferred units as verified; identities recompute independently; a scoring draft never validates."""
+"""S4 readiness tools: the matrix counts only reviewed evidence that exists, never counts deferred units as verified, and states its completeness
+honestly; identities recompute independently; the scoring draft, its manifest and its receipt never authorize anything."""
 import importlib.util
 import json
 import tempfile
 import unittest
 from pathlib import Path
 
-TOOLS = Path(__file__).resolve().parents[1] / "tools"
+IR = Path(__file__).resolve().parents[1]
+TOOLS = IR / "tools"
 
 
 def load(name):
@@ -18,34 +20,56 @@ def load(name):
 class Readiness(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.matrix = load("generate_ir011_a001_matrix").generate()
+        cls.generator = load("generate_ir011_a001_matrix")
+        cls.matrix = cls.generator.generate()
         cls.units = {u["unit"]: u for u in cls.matrix["units"]}
 
-    def test_changed_units_are_not_reused_or_counted_as_verified(self):
+    def test_changed_units_are_not_reused_and_are_mapped_only_through_reviewed_resolutions(self):
         changed = [u for u in self.matrix["units"] if u["text_status"] == "CHANGED_BY_AMENDMENT_001"]
-        self.assertEqual({u["unit"] for u in changed}, {"SD-STA-1", "SD-GATE-5", "SD-EVO-1", "SD-EVO-2", "SD-EVO-3", "SD-HASH-1"})
+        self.assertEqual({u["unit"] for u in changed}, {"SD-STA-1", "SD-GATE-5", "SD-EVO-1", "SD-EVO-2", "SD-EVO-3", "SD-HASH-1", "VT-4", "CP-2"})
         for u in changed:
-            self.assertFalse(u["s2_evidence_reusable"])
-            self.assertEqual(u["test_refs"], [])
-            self.assertTrue(u["state"]["needs_reverification"])
-            self.assertFalse(u["state"]["code_and_test_mapped"])
+            self.assertFalse(u["s2_evidence_reusable"], u["unit"])
+            if u["state"]["deferred_not_verified"]:  # VT-4 and CP-2: changed text on a later-stage obligation, still deferred and unverified
+                self.assertTrue(u["amendment_001_changed_text_for_deferred_unit"])
+                self.assertFalse(u["state"]["code_and_test_mapped"])
+                self.assertTrue(u["state"]["needs_reverification"])
+            else:
+                self.assertIsNotNone(u["resolution_class"], u["unit"])
+                self.assertTrue(u["state"]["code_and_test_mapped"], u["unit"])
 
-    def test_new_units_and_deferred_units_are_not_verified(self):
+    def test_every_reference_in_the_matrix_exists_and_a_mapped_unit_has_code_and_a_test(self):
+        for u in self.matrix["units"]:
+            for ref in u["code_refs"]:
+                self.assertTrue(self.generator.check_code_ref(ref), (u["unit"], ref))
+            for ref in u["test_refs"]:
+                self.assertTrue(self.generator.check_test_ref(ref), (u["unit"], ref))
+            if u["state"]["code_and_test_mapped"]:
+                self.assertTrue(u["code_refs"] and u["test_refs"], u["unit"])
+
+    def test_new_units_and_deferred_units(self):
         for unit in ("SD-STA-7", "SV-24", "SV-25", "SV-26"):
             u = self.units[unit]
             self.assertEqual(u["text_status"], "NEW_IN_AMENDMENT_001")
-            self.assertFalse(u["state"]["code_and_test_mapped"] or u["state"]["independent_inference_verified"])
+            self.assertIsNotNone(u["resolution_class"])
+            self.assertTrue(u["state"]["code_and_test_mapped"] and u["state"]["independent_inference_verified"], unit)
         deferred = [u for u in self.matrix["units"] if u["state"]["deferred_not_verified"]]
         self.assertEqual(len(deferred), 12)
         self.assertFalse(any(u["state"]["code_and_test_mapped"] or u["state"]["independent_inference_verified"] for u in deferred))
 
-    def test_completeness_is_not_overstated(self):
+    def test_completeness_is_computed_not_asserted_and_one_owner_grant_blocker_remains(self):
         c = self.matrix["coverage"]
-        self.assertFalse(c["traceability_100_percent_established"])
-        self.assertFalse(c["independent_inference_100_percent_established"])
-        self.assertEqual(c["units"], 185)
-        self.assertEqual(c["code_and_test_mapped"], sum(u["state"]["code_and_test_mapped"] for u in self.matrix["units"]))
-        self.assertIn("HEADER-1", self.matrix["unmarked_amended_text_requiring_markers_or_owner_decision"])
+        mapped = sum(u["requires"]["production_code_mapping"] and u["state"]["code_and_test_mapped"] for u in self.matrix["units"])
+        required = sum(u["requires"]["production_code_mapping"] for u in self.matrix["units"])
+        self.assertEqual((c["code_and_test_mapped"], c["require_code_and_test_mapping"]), (mapped, required))
+        self.assertEqual(c["units"], 191)
+        self.assertEqual(c["applicable_to_s4_pre_scoring_stage"], 191 - 12)
+        self.assertEqual(c["traceability_100_percent_established"], mapped == required)
+        # the S4 completeness rule is stricter than mapping: SD-SCO-2 needs an owner grant for the outcome label-contract schema
+        self.assertFalse(c["s4_completeness_rule_satisfied"])
+        self.assertEqual([b["unit"] for b in self.matrix["completeness_blockers"]], ["SD-SCO-2"])
+        self.assertEqual(self.matrix["unmarked_amended_text_requiring_markers_or_owner_decision"], [])
+        self.assertEqual(set(self.matrix["amended_text_units_mapped_through_the_amendment_record"]),
+                         {"HEADER-1", "HEADER-2", "SD-STA-0", "VER-STRUCT", "VER-FIELDS", "CONF-1"})
 
     def test_identities_recompute_and_a_scoring_draft_cannot_validate(self):
         tool = load("ir011_s4_readiness")
@@ -62,7 +86,15 @@ class Readiness(unittest.TestCase):
             self.assertFalse(draft["authorization"]["authorized"])
             self.assertEqual(draft["status"], "DRAFT_UNAUTHORIZED")
             self.assertIsNone(draft["bindings"]["s4_implementation_commit"])
-            self.assertFalse(draft["bindings"]["traceability_complete"])
+            self.assertFalse(draft["bindings"]["s4_completeness_rule_satisfied"])
+            self.assertEqual(draft["access"]["outcome_artifacts"], "NOT_GRANTED")
+            manifest = json.loads((out / "o/scoring-artifact-manifest-draft-unauthorized.json").read_text())
+            self.assertEqual(manifest["status"], "DRAFT_UNAUTHORIZED_NOT_INVENTORIED")
+            self.assertTrue(all(item["sha256"] is None and item["path"] is None for item in manifest["outcome_inputs"]))
+            stage_a = json.loads((out / "o/preflight-stage-a-report.json").read_text())
+            self.assertEqual(stage_a["stage_b_real_artifact_preflight"]["status"], "NOT_RUN")
+            self.assertTrue(stage_a["checks"]["scoring_receipt_draft_refused_by_validate_receipt"])
+            self.assertTrue(stage_a["checks"]["a_receipt_bound_to_the_superseded_core_is_refused"])
 
 
 if __name__ == "__main__":

@@ -1,0 +1,18 @@
+modules referenced by the traceability matrix: 11
+PASS test_ir011_amendment001 (0.6s) :: ---------------------------------------------------------------------- | Ran 3 tests in 0.399s | OK
+FAIL test_ir011_s2 (143.5s) :: ---------------------------------------------------------------------- | Ran 35 tests in 143.145s | FAILED (errors=1)
+PASS test_ir011_s2_repair002b (728.0s) :: ---------------------------------------------------------------------- | Ran 28 tests in 727.539s | OK
+PASS test_ir011_s2_repair002b_unit (5.2s) :: ---------------------------------------------------------------------- | Ran 13 tests in 4.893s | OK
+PASS test_ir011_s3b1 (48.0s) :: ---------------------------------------------------------------------- | Ran 50 tests in 47.661s | OK
+PASS test_ir011_s3b1_amended (68.6s) :: ---------------------------------------------------------------------- | Ran 22 tests in 68.190s | OK
+PASS test_ir011_s3b2_structural (3.6s) :: ---------------------------------------------------------------------- | Ran 16 tests in 3.239s | OK
+PASS test_ir011_s3c (287.6s) :: ---------------------------------------------------------------------- | Ran 51 tests in 286.969s | OK
+PASS test_ir011_s4_preflight (0.4s) :: ---------------------------------------------------------------------- | Ran 5 tests in 0.001s | OK
+FAIL test_ir011_s4_readiness (15.5s) :: ---------------------------------------------------------------------- | Ran 5 tests in 15.239s | FAILED (failures=1)
+PASS test_ir011_s4_unit_evidence (1.9s) :: ---------------------------------------------------------------------- | Ran 20 tests in 1.627s | OK
+result: 2 MODULE(S) FAILED
+
+Reruns after two environment/test-strictness fixes (not code changes): the first run lacked the repository root on PYTHONPATH (test_ir011_s2::test_sv17_hash_layers_stream_bind_protocol_but_not_matrix imports `strategies.iracs...`) and the matrix reference check did not accept `Class.method` symbols. The runner now sets both; the matrix and every identity hash are unchanged.
+PASS test_ir011_s2 (rerun): Ran 35 tests, OK
+PASS test_ir011_s4_readiness (rerun): Ran 5 tests, OK
+result after reruns: ALL_PASS (11 modules)

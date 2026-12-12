@@ -2,75 +2,12 @@
  "access": {
   "denied_artifacts": [
    "evaluation",
+   "outcome values",
    "delay5"
   ],
-  "field_level_grants": {
-   "forecast": [
-    "schema",
-    "day",
-    "minute",
-    "side",
-    "inputDigest",
-    "n",
-    "selected",
-    "model",
-    "pool",
-    "profile",
-    "limit",
-    "state",
-    "reason",
-    "comparable_dates",
-    "quantiles.<h>.<p>.{rank,state,path,joint,bp,mae,anchor}"
-   ],
-   "geometry": [
-    "day",
-    "minute",
-    "side",
-    "state",
-    "spot",
-    "ISD"
-   ],
-   "guard": [
-    "recorded status cells per model and side x horizon"
-   ],
-   "support": [
-    "day",
-    "minute",
-    "inputDigest",
-    "eligible",
-    "source_present",
-    "anchor (presence only)",
-    "ready (per model)"
-   ],
-   "values": [
-    "day",
-    "minute",
-    "side",
-    "joint",
-    "contract",
-    "source (identity check only)",
-    "anchor",
-    "horizons.15|30|60|120|UNTIL_1545.state (schema check)",
-    "horizons.15|30|60|120.mae"
-   ]
-  },
-  "forbidden_fields": [
-   "horizons.*.observedMae",
-   "horizons.*.bp",
-   "horizons.*.timeToMae",
-   "horizons.UNTIL_1545 in any gate or decision",
-   "rawNetCredit and credit fields",
-   "any value row of the decision date or later",
-   "calibration inputs"
-  ],
-  "release_restrictions": {
-   "chronological_processing": true,
-   "earlier_dates_only": true,
-   "release_available_before_decision": true,
-   "sealed_selection_membership": true,
-   "strictly_before_decision_date": true,
-   "whole_value_ledger_load_forbidden": true
-  }
+  "field_level_grants": {},
+  "note": "The S3 census field grants do not carry over; scoring access must be granted separately and field by field.",
+  "outcome_artifacts": "NOT_GRANTED"
  },
  "authority": "SCIENTIFIC_SCORING",
  "authorization": {
@@ -92,26 +29,32 @@
   "guards": {
    "REF-ALL": "NOT_RECORDED"
   },
-  "independent_inference_complete": false,
+  "independent_inference_mapping_complete": true,
+  "method_id": "IRACS-JDMB-1",
   "protocol_core_hash": "aa0a236aeda22070db5df548eb9ad00e55330cfd27aa9e1387efdd381beda200",
   "registration_hash": "28e8ac9b7c819c2a23b3b8a97432b2283edb6dbad6aa2d944481c16e0baa9e0b",
+  "s4_completeness_rule_blockers": [
+   "SD-SCO-2"
+  ],
+  "s4_completeness_rule_satisfied": false,
   "s4_implementation_commit": null,
   "s4_preflight_hash": null,
-  "scoring_artifact_manifest_note": "none exists; evaluation and DELAY5 artifacts have never been inventoried or opened",
+  "scoring_manifest_draft_sha256": "44fb93fa4ec0ab3bd9a5181c4b28802fbeaef94d382d00296413ce702f0892c1",
   "stream_registry_hash": "31aab49cef24522fc9896dc7840b031596cc09e8886097c2db6f111fc8b4e150",
   "stream_registry_tier": "EXPLORATORY",
-  "traceability_complete": false,
-  "traceability_matrix_sha256": "36869201398d19a0a44c618c6654032aac2561f0eda545118f2c4a511151fd60"
+  "traceability_mapping_complete": true,
+  "traceability_matrix_sha256": "a9275a884fd8428e5647fa5f8ad99bd7af8e50a48b9933cb0f7edc64388a7bed"
  },
  "class": "SCIENTIFIC_SCORING_RECEIPT",
  "grants": [],
  "purpose": "UNAUTHORIZED draft. Scientific scoring (S4) is not authorized; no outcome artifact may be opened.",
  "receipt_id_prefix": "SCIENTIFIC_SCORING_RECEIPT",
- "receipt_identity_sha256": "5d21a9eefc3dd0c96fc12c078b3463025db1d2f80015583324d7b0e1a533212a",
+ "receipt_identity_sha256": "d0545bef70b60ad4f7dd162c1538ead129c30cf7a1ab460ef5baad784287d733",
  "requires": [
-  "traceability matrix with 100% code and test mapping and 100% independent inference verification for the amended core",
-  "a final S4 implementation commit, preflight evidence and owner-reviewed scoring manifest",
-  "a registered stream registry accepted by the owner (including the secondary ids without streams)",
+  "owner authorization of S4 and of an owner-granted structural inspection of the outcome artifacts",
+  "a final S4 implementation commit and the passed stage B (real-artifact) preflight hash",
+  "an owner-reviewed scoring artifact manifest with inventoried identities",
+  "owner acknowledgement of the frozen-text interpretations listed in the S4 readiness README",
   "separate explicit owner authorization before any outcome artifact is opened"
  ],
  "schema": "IRACS-IR011-S4-SCORING-RECEIPT-0.1",

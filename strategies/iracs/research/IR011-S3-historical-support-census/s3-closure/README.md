@@ -56,3 +56,7 @@ See `../../IR011-S4-readiness/README.md`. Traceability and independent inference
 ## Recommendation
 
 Accept RUN-006 as the completed census candidate. Hold S3 open until the owner (a) reviews this package, (b) decides on the authorization-time clarification and (c) rules on the deviations. Closing S3 and authorizing S4 are separate owner decisions not taken here.
+
+## Closure status update (appended 2026-12-11)
+
+The owner accepted RUN-006, the corrected coverage summary, the confined verification and the deviation dispositions, and confirmed the authorization sequence. S3 is **CLOSED**; see `owner-acceptance-record.md` and `s3-closure-record.md`. The text above is the review package as submitted and is not edited. S4 remains unauthorized.

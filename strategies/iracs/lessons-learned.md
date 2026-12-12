@@ -170,3 +170,7 @@ Run the independent verifier on real-format data before the census, not after: i
 
 
 Numerical re-derivation and access control are different verification properties; a verifier that only recomputes numbers (or checks that dates are strictly earlier) proves neither file identity nor authorized access. Build the identity, lineage, projection and audit checks and run them confined from the start. Report completeness percentages from a generated matrix and never carry prior evidence over a clause whose text changed.
+
+## IR011 S4 readiness completion
+
+A traceability gap list built from literal id matching understates the work: matching a multi-line requirement as whitespace-normalized text located 17 of 20 "not located" units at once and exposed two changed clauses (VT-4, CP-2) that the single-line match had hidden. Let the generator verify that every cited function and test exists, and keep adequacy a human review: existence proof is not evidence of coverage. Write the independent reference from the registry text with the standard library only; a reference that imports the code under test is not independent. Count only what exists, keep deferrals out of both numerator and denominator, and state the one rule that still blocks (here an owner grant) next to any 100% so the figure cannot be read as authorization.
