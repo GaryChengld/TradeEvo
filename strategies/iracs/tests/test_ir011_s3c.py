@@ -657,3 +657,54 @@ class StreamingStress(unittest.TestCase):
         self.assertLess(peaks[16000][0], peaks[4000][0] * 1.3 + 1_000_000)
         self.assertLess(peaks[16000][1], peaks[4000][1] * 1.3 + 100_000)
         self.assertLess(peaks[16000][0], peaks[16000][2] / 5)
+
+
+class VerifierDigestForm(unittest.TestCase):
+    """The independent verifier accepts the sealed digest form (equal to the authenticated support inputDigest) and rejects a wrong digest."""
+
+    def build(self, name, digest_days):
+        base = Path(self.tmp.name) / name
+        fix = RealFixture(base / "real", digest_days=digest_days)
+        mpath = base / "manifest.json"
+        mpath.write_text(json.dumps(fix.manifest))
+
+        def launch(day, grants, outdir):
+            return run_worker(str(mpath), str(base / "stage"), grants, str(outdir), day, fx.SETTING, None)
+
+        stager = Stager(fix.root, base / "stage", fix.manifest)
+        meta, log = run_days(fix.manifest, stager, base / "workers", launch)
+        out = base / "out"
+        out.mkdir()
+        s3_stream.aggregate_stream(meta, tuple(fix.manifest["calendar"]), fix.manifest, CORE, REG, {}, {"artifact_tier": "SYNTHETIC"}, out)
+        (out / "staging-log.json").write_bytes(canonical(log))
+        return fix, mpath, out
+
+    def verify(self, fix, mpath, out, tag):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("s3c_verify_digest_" + tag, Path(__file__).resolve().parents[1] / "tools" / "s3c_independent_verify.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod.main(str(fix.root), str(mpath), str(out), str(out.parent / "report.json"))
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_digest_form_dates_verify(self):
+        fix, mpath, out = self.build("ok", fx.CALENDAR[9:11])
+        verdict = self.verify(fix, mpath, out, "ok")
+        self.assertEqual(verdict["mismatch_counts"], {}, verdict)
+        self.assertEqual(verdict["result"], "PASS")
+
+    def test_a_wrong_digest_is_refused_by_the_verifier(self):
+        fix, mpath, out = self.build("bad", fx.CALENDAR[9:11])
+        # corrupt the earlier date's authenticated support digest after the census: the sealed digest no longer equals it
+        sup = fix.root / "support" / f"{fx.CALENDAR[0]}.jsonl"
+        rows = [json.loads(x) for x in sup.read_text(encoding="utf-8").splitlines() if x]
+        for r in rows:
+            r["inputDigest"] = "0" * 64
+        sup.write_bytes(b"".join(canonical(r) for r in rows))
+        with self.assertRaises(AssertionError):
+            self.verify(fix, mpath, out, "bad")

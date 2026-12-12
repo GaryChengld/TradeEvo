@@ -77,6 +77,16 @@ class Real:
         return self._values[earlier]
 
 
+def support_digest(real, day, minute):
+    """inputDigest of an earlier date's support record (independent read of the released support file; bounded cache)."""
+    cache = real.__dict__.setdefault("_digest_cache", {})
+    table = cache.get(day)
+    if table is None:
+        table = {r["minute"]: r["inputDigest"] for r in real.rows("support", day)}
+        cache[day] = table
+    return table[minute]
+
+
 def derive_day(real, day):
     """Independent state per (clock, side, predictor): a plain dict. Also returns the independent per-record facts."""
     sup = {r["minute"]: r for r in real.rows("support", day)}
@@ -116,7 +126,10 @@ def derive_day(real, day):
                     if geom_valid:
                         paths = []
                         for d, m, third in sel:
-                            assert d < day and third == side
+                            assert d < day, "selected path is not strictly earlier than the decision date"
+                            if third != side:  # sealed digest form: lowercase SHA-256 equal to the earlier date's authenticated support inputDigest
+                                assert isinstance(third, str) and len(third) == 64 and all(c in "0123456789abcdef" for c in third), "selected third element is neither side nor digest"
+                                assert third == support_digest(real, d, m), "selected digest differs from the authenticated support inputDigest"
                             v = real.values(day, d)[(m, side)]
                             paths.append((d, m, v))
                         spot, isd = st["spot"], st["isd"]
