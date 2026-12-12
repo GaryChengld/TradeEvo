@@ -1,0 +1,25 @@
+# RUN-006 outcome-free staging, 2026-12-12T19:23:30Z, host gary-laptop, APPLY=1
+== preconditions
+plan sha256 ok: e10ea3b25c358d501826cf13501b6192a3b0b9162f99f6ec7450e6fcd43d4cf7
+deployed checkout at 4cf0847c6cc73cc7684f9a3cfdb5443e35c36640
+source present: /mnt/c/Workspaces/sharedData/IRACS/runs/IR011-S3-C-CENSUS-RUN-006
+values entries: 0   (must be 0: historical values are not provisioned here)
+== stage_inputs.py (APPLY)
+{"staged": {"files": 151, "bytes": 379006034}}
+stage_inputs exit: 0
+== independent re-verification of the staged tree (re-hashes all 151 files)
+{"verified": {"files": 151, "bytes": 379006034}}
+verify exit: 0
+== values still empty after staging: 0
+== service-account self-test with the staged run006 (as iracs-s4)
+{"deployment_measured": true, "identity_sha256": "bd886fdb8f77e59eb9934d9792fda733f43c9213664dfa84900178bd8b609b40", "inputs": {"run006": 151, "values": 0}, "layout": ["code", "deployment_root", "home", "run006", "runs", "values", "work"]}
+PASS service writes runs (ALLOWED)
+PASS service writes work (ALLOWED)
+PASS service cannot write code (DENIED)
+PASS service cannot write inputs (DENIED)
+PASS service cannot write run006 (DENIED)
+PASS service cannot write values (DENIED)
+PASS service cannot write the deployment root (DENIED)
+SELFTEST PASS
+self-test exit: 0
+RESULT: run006 staged and verified; self-test passed

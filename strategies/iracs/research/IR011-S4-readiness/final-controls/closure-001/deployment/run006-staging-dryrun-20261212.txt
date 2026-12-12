@@ -1,0 +1,10 @@
+# RUN-006 outcome-free staging, 2026-12-12T19:22:45Z, host gary-laptop, APPLY=0
+== preconditions
+plan sha256 ok: e10ea3b25c358d501826cf13501b6192a3b0b9162f99f6ec7450e6fcd43d4cf7
+deployed checkout at 4cf0847c6cc73cc7684f9a3cfdb5443e35c36640
+source present: /mnt/c/Workspaces/sharedData/IRACS/runs/IR011-S3-C-CENSUS-RUN-006
+values entries: 0   (must be 0: historical values are not provisioned here)
+== stage_inputs.py (DRY RUN)
+{"dry_run": true, "kind": "run006", "planned_files": 151, "planned_bytes": 379006034, "owner": "root", "group": "iracs-s4"}
+stage_inputs exit: 0
+RESULT: dry run passed; nothing copied

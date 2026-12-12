@@ -1,0 +1,37 @@
+# RUN-006 staged-tree verification, 2026-12-12T19:27:47Z, host gary-laptop
+== plan
+plan sha256: e10ea3b25c358d501826cf13501b6192a3b0b9162f99f6ec7450e6fcd43d4cf7 (expected e10ea3b25c358d501826cf13501b6192a3b0b9162f99f6ec7450e6fcd43d4cf7)
+deployed checkout: 4cf0847c6cc73cc7684f9a3cfdb5443e35c36640
+== independent verification of inputs/run006 (python, bytecode off, own implementation; plan, staged inventory and launcher pins)
+{
+ "bytes": 379006034,
+ "directories": 150,
+ "files": 151,
+ "inventory_cross_checked_files": 150,
+ "inventory_sha256_equals_pin": true,
+ "planned_bytes": 379006034,
+ "planned_files": 151,
+ "problem_count": 0,
+ "problems": []
+}
+RUN006 VERIFICATION PASS
+== census of entries under inputs/run006 (type owner:group mode links: count)
+      1 d root:iracs-s4 550 links=150
+    148 d root:iracs-s4 550 links=2
+      1 d root:iracs-s4 750 links=3
+    151 f root:iracs-s4 440 links=1
+== other roots
+values entries: 0   runs entries: 0   work entries: 0
+== service-account self-test with the staged run006 (as iracs-s4)
+{"deployment_measured": true, "identity_sha256": "bd886fdb8f77e59eb9934d9792fda733f43c9213664dfa84900178bd8b609b40", "inputs": {"run006": 151, "values": 0}, "layout": ["code", "deployment_root", "home", "run006", "runs", "values", "work"]}
+PASS service writes runs (ALLOWED)
+PASS service writes work (ALLOWED)
+PASS service cannot write code (DENIED)
+PASS service cannot write inputs (DENIED)
+PASS service cannot write run006 (DENIED)
+PASS service cannot write values (DENIED)
+PASS service cannot write the deployment root (DENIED)
+SELFTEST PASS
+self-test exit: 0
+after self-test: runs entries 0, work entries 0, values entries 0
+RESULT: staged run006 verified; self-test passed; values empty

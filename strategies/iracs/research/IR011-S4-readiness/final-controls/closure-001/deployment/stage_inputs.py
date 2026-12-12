@@ -3,7 +3,10 @@
 
   --kind run006   outcome-free sealed decisions (151 files). May be run once the account and layout exist.
   --kind values   PROTECTED historical outcome values (148 files). REFUSES unless IRACS_VALUE_PROVISIONING_AUTHORIZATION names the owner's
-                  provisioning authorization record (an existing file); a dry run of this kind never opens or stats a source file.
+                  provisioning authorization record AND the record is bound to this plan, value listing, source, destination and tool, lists exactly
+                  the permitted and not-authorized operations, and is set by the owner to AUTHORIZED with a name and a validity window. A dry run
+                  of this kind never opens or stats a source file; it reports the binding and authorization checks.
+                  A failed copy removes everything that run created. Files are created root-only (umask 077) until set to 0440.
 
   sudo python3 stage_inputs.py --kind run006 --source SRC --dest /srv/iracs-s4/inputs/run006 --plan staging-plan-inventory.json            # dry run
   sudo python3 stage_inputs.py --kind run006 --source SRC --dest /srv/iracs-s4/inputs/run006 --plan staging-plan-inventory.json --apply
@@ -43,11 +46,71 @@ def sha_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def guard_values(kind: str) -> None:
-    if kind == "values":
-        record = os.environ.get("IRACS_VALUE_PROVISIONING_AUTHORIZATION", "")
-        if not record or not Path(record).is_file():
-            fail("historical value provisioning needs the owner's authorization record: set IRACS_VALUE_PROVISIONING_AUTHORIZATION to it")
+AUTHORIZATION_SCHEMA = "IRACS-IR011-S4-VALUE-PROVISIONING-AUTHORIZATION-1"
+PERMITTED_VALUE_OPERATIONS = [
+    "copy the files listed in the plan, byte for byte, from the recorded source into the empty recorded destination",
+    "compute the sha256 and length of each file while copying and compare them with the plan, stopping at the first difference",
+    "set owner root, group iracs-s4, file mode 0440, directory mode 0550 and destination mode 0750",
+    "re-read the staged files only to verify length and sha256 against the plan",
+]
+NOT_AUTHORIZED_VALUE_OPERATIONS = [
+    "parse, decode, classify, summarize, score or otherwise interpret any value record",
+    "copy any file that is not listed in the plan, or from any other source",
+    "enable scientific scoring or run the launcher in production mode",
+    "change the scientific implementation, protocol, matrix or receipt",
+    "export, print or log the content of any value file",
+]
+
+
+def _utc(text: object):
+    from datetime import datetime, timezone
+    try:
+        value = datetime.fromisoformat(str(text).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+
+
+def check_authorization(plan_path: str, section: dict, source, dest: Path) -> dict:
+    """Historical values need the owner's authorization RECORD, not just a file: it must be bound to this plan, this value inventory, this source,
+    this destination, this tool and exactly the permitted operations, and the owner must have set it to AUTHORIZED, with a name and dates."""
+    from datetime import datetime, timezone
+    path = os.environ.get("IRACS_VALUE_PROVISIONING_AUTHORIZATION", "")
+    if not path or not Path(path).is_file():
+        fail("historical value provisioning needs the owner's authorization record: set IRACS_VALUE_PROVISIONING_AUTHORIZATION to it")
+    raw = Path(path).read_bytes()
+    try:
+        rec = json.loads(raw)
+    except ValueError:
+        fail("the authorization record is not valid JSON")
+    listing = hashlib.sha256(json.dumps(section["files"], sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    expected = {"schema": AUTHORIZATION_SCHEMA, "kind": "values", "classification": "PROTECTED_HISTORICAL_OUTCOME_VALUES",
+                "plan_sha256": hashlib.sha256(Path(plan_path).read_bytes()).hexdigest(), "values_listing_sha256": listing,
+                "file_count": section["file_count"], "total_bytes": section["total_bytes"], "destination": str(dest),
+                "tool_sha256": sha_file(Path(__file__).resolve()), "permitted_operations": PERMITTED_VALUE_OPERATIONS,
+                "not_authorized": NOT_AUTHORIZED_VALUE_OPERATIONS}
+    if source is not None:
+        expected["source"] = str(source)
+    binding = [key for key, want in expected.items() if rec.get(key) != want]
+    now = datetime.now(timezone.utc)
+    start, end = _utc(rec.get("authorized_at_utc")), _utc(rec.get("valid_until_utc"))
+    authorization = []
+    if rec.get("status") != "AUTHORIZED":
+        authorization.append("status is not AUTHORIZED")
+    if not str(rec.get("owner", "")).strip():
+        authorization.append("owner is empty")
+    if start is None or start > now:
+        authorization.append("authorized_at_utc is missing or in the future")
+    if end is None or end <= now:
+        authorization.append("valid_until_utc is missing or expired")
+    return {"record": path, "record_sha256": hashlib.sha256(raw).hexdigest(), "binding_mismatches": binding, "authorization_problems": authorization,
+            "authorized": not binding and not authorization}
+
+
+def require_authorization(report: dict) -> None:
+    if not report["authorized"]:
+        fail(f"the authorization record does not authorize this operation: binding mismatches {report['binding_mismatches']}, "
+             f"{report['authorization_problems']}")
 
 
 def verify(dest: Path, section: dict, uid: int, gid: int) -> dict:
@@ -88,11 +151,14 @@ def main() -> None:
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--verify-only", action="store_true")
     a = ap.parse_args()
-    guard_values(a.kind)
+    os.umask(0o077)                                             # created files are root-only until they are set to 0440
     section = load(a.plan, a.kind)
     uid, gid = pwd.getpwnam(a.owner).pw_uid, grp.getgrnam(a.group).gr_gid
     dest = Path(a.dest)
+    auth = check_authorization(a.plan, section, a.source and Path(a.source), dest) if a.kind == "values" else None
     if a.verify_only:
+        if auth:
+            require_authorization(auth)
         print(json.dumps({"verified": verify(dest, section, uid, gid)}))
         return
     if not a.source:
@@ -100,8 +166,10 @@ def main() -> None:
     src = Path(a.source)
     if a.kind == "values" and not a.apply:
         print(json.dumps({"dry_run": True, "kind": "values", "planned_files": section["file_count"], "planned_bytes": section["total_bytes"],
-                          "note": "no source file was opened or stat-ed"}))
+                          "authorization": auth, "note": "no source file was opened or stat-ed; apply needs authorized=true"}))
         return
+    if auth:
+        require_authorization(auth)
     if not dest.is_dir() or any(dest.iterdir()):
         fail("the destination must be an existing empty directory")
     if not a.apply:
@@ -114,7 +182,15 @@ def main() -> None:
         return
     if os.geteuid() != 0 and (uid, gid) != (os.geteuid(), os.getegid()):
         fail("only root can create files owned by another account")
-    made = []
+    made, created = [], []
+
+    def roll_back(reason: str) -> None:                         # a failed copy leaves nothing behind in the destination
+        for path in reversed(created):
+            path.unlink(missing_ok=True)
+        for directory in sorted(set(made), key=lambda p: len(p.parts), reverse=True):
+            directory.rmdir()
+        fail(f"{reason} (everything copied by this run was removed)")
+
     for f in section["files"]:
         target = dest / f["path"]
         for parent in reversed([p for p in target.parents if p != dest and dest in p.parents]):
@@ -122,14 +198,18 @@ def main() -> None:
                 parent.mkdir(mode=0o700)
                 made.append(parent)
         digest = hashlib.sha256()
-        with open(src / f["path"], "rb") as inp, open(target, "xb") as out:
-            for chunk in iter(lambda: inp.read(1 << 20), b""):
-                digest.update(chunk)
-                out.write(chunk)
-            out.flush()
-            os.fsync(out.fileno())
+        try:
+            with open(src / f["path"], "rb") as inp, open(target, "xb") as out:
+                created.append(target)
+                for chunk in iter(lambda: inp.read(1 << 20), b""):
+                    digest.update(chunk)
+                    out.write(chunk)
+                out.flush()
+                os.fsync(out.fileno())
+        except OSError as error:
+            roll_back(f"{f['path']}: {error.strerror or error}")
         if digest.hexdigest() != f["sha256"]:
-            fail(f"{f['path']}: source digest differs from the plan (nothing further was copied)")
+            roll_back(f"{f['path']}: source digest differs from the plan")
         os.chmod(target, 0o440)
         os.chown(target, uid, gid)
     for directory in sorted(set(made), key=lambda p: len(p.parts), reverse=True):
