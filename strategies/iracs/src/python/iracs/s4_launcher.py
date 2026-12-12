@@ -817,12 +817,19 @@ def run_independent_verifier(staging: Path, mode: str, trusted: Mapping[str, Any
     if _sha(verifier.read_bytes()) != trusted["verifier_sha256"] or \
             _sha(_locate_trusted(trusted, "reference_resampler").read_bytes()) != trusted["reference_resampler_sha256"]:
         raise LaunchError("verify", "verifier bytes differ from the bound identity")
-    command = [sys.executable, "-I", "-B", str(verifier), "--profile", VERIFIER_PROFILE[mode], str(staging / "result.json"),
-               "--outcomes", str(staging / "verifier-outcomes.json"), "--inputs", str(staging / "verifier-inputs.json"),
-               "--receipt", str(staging / "receipt.json"), "--registry", str(_locate_trusted(trusted, "registry")),
-               "--projection", str(_locate_trusted(trusted, "guard_projection")),
-               "--sealed-decisions", str(Path(roots.run006) / "decision-seal.json")]
-    out = subprocess.run(command, capture_output=True, text=True, check=False)
+    projection = sealed_form(_locate_trusted(trusted, "guard_projection").read_bytes(), trusted["guard_projection_sha256"])
+    if projection is None:
+        raise LaunchError("verify", "guard projection does not have its pinned identity")
+    import tempfile
+    with tempfile.TemporaryDirectory(prefix="s4-verify-") as private:       # the authenticated bytes, not whatever the checkout holds
+        projection_path = Path(private) / "guard-projection.json"
+        projection_path.write_bytes(projection)
+        command = [sys.executable, "-I", "-B", str(verifier), "--profile", VERIFIER_PROFILE[mode], str(staging / "result.json"),
+                   "--outcomes", str(staging / "verifier-outcomes.json"), "--inputs", str(staging / "verifier-inputs.json"),
+                   "--receipt", str(staging / "receipt.json"), "--registry", str(_locate_trusted(trusted, "registry")),
+                   "--projection", str(projection_path),
+                   "--sealed-decisions", str(Path(roots.run006) / "decision-seal.json")]
+        out = subprocess.run(command, capture_output=True, text=True, check=False)
     return parse_verifier_output(out.returncode, out.stdout, out.stderr)
 
 
