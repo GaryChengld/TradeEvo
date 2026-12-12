@@ -1,0 +1,24 @@
+{
+ "head": "9617625aa5920e70cdc39c0a5274d43fd279770b",
+ "implementation_paths_modified_since_head": false,
+ "modules": [
+  "test_ir011_s4_runner"
+ ],
+ "platform": "win32",
+ "python": "3.12.10",
+ "schema": "IRACS-IR011-TEST-PASS-RECORD-1",
+ "seconds": 0.3,
+ "tests": {
+  "test_ir011_s4_runner.py::ExploratoryStreams::test_stream_identities_use_the_exploratory_tier_and_differ_from_synthetic": "PASS",
+  "test_ir011_s4_runner.py::NoBypass::test_s4_runner_has_no_scoring_authority_or_publisher": "PASS",
+  "test_ir011_s4_runner.py::NoBypass::test_the_launcher_is_disabled": "PASS",
+  "test_ir011_s4_runner.py::S4Config::test_s4_config_differs_from_s2_only_in_scope_flags_and_amendment_identities": "PASS",
+  "test_ir011_s4_runner.py::SealedReuse::test_decisions_recomputed_from_worker_bodies_equal_the_sealed_file_and_tampering_is_caught": "PASS"
+ },
+ "totals": {
+  "ERROR": 0,
+  "FAIL": 0,
+  "PASS": 5,
+  "SKIP": 0
+ }
+}

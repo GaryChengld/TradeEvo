@@ -1,0 +1,6 @@
+................
+----------------------------------------------------------------------
+Ran 16 tests in 2.227s
+
+OK
+{"out": "../research/IR011-S4-readiness/repair-001/test-records/win32/record-test_ir011_s3b2_structural.json", "totals": {"PASS": 16, "FAIL": 0, "ERROR": 0, "SKIP": 0}, "seconds": 2.4}

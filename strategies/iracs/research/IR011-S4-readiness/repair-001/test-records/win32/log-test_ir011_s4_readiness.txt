@@ -1,0 +1,30 @@
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 11.180s
+
+OK
+{
+ "checks": {
+  "independent_core_hash_equals_registered": true,
+  "core_manifest_hash_equals": true,
+  "calendar_hash_equals_census_receipt_binding": true,
+  "every_exploratory_stream_id_recomputed_independently": true,
+  "stream_ids_unique": true,
+  "structure_equals_production_build_stream_registry": true,
+  "exploratory_differs_from_synthetic_and_from_revision_1": true,
+  "traceability_mapping_complete": true,
+  "independent_inference_mapping_complete": true,
+  "s4_completeness_rule_satisfied": true,
+  "scoring_manifest_draft_is_uninventoried_and_unauthorized": true,
+  "scoring_receipt_draft_refused_by_validate_receipt": true,
+  "scoring_receipt_draft_fails_every_required_binding_check": true,
+  "a_receipt_bound_to_the_superseded_core_is_refused": true
+ },
+ "streams": 83,
+ "registry_hash": "31aab49cef24522fc9896dc7840b031596cc09e8886097c2db6f111fc8b4e150",
+ "draft_identity": "40c6f62c11b83461a42c2f8de1f12703d71ff8d35e5c94ad22f86b6e15063374",
+ "refusal": "scientific scoring authority is outside S3-B1: no scoring receipt can validate here",
+ "draft_binding_mismatches": 3,
+ "completeness_blockers": []
+}
+{"out": "../research/IR011-S4-readiness/repair-001/test-records/win32/record-test_ir011_s4_readiness.json", "totals": {"PASS": 5, "FAIL": 0, "ERROR": 0, "SKIP": 0}, "seconds": 11.3}

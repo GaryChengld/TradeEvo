@@ -1,0 +1,6 @@
+............................
+----------------------------------------------------------------------
+Ran 28 tests in 627.193s
+
+OK
+{"out": "../research/IR011-S4-readiness/repair-001/test-records/win32/record-test_ir011_s2_repair002b.json", "totals": {"PASS": 28, "FAIL": 0, "ERROR": 0, "SKIP": 0}, "seconds": 627.4}

@@ -1,0 +1,76 @@
+{
+ "authorization": null,
+ "bindings": {
+  "amendment_id": "IRACS-SEQDECISION-0.1-A001",
+  "calendar_dates": 148,
+  "calendar_hash": "c9663ba89908304fee6288cc2c06011cbfe41a529431667e3677b5cd6c2dda3f",
+  "census_decision_seal_sha256": "da0df322c4c259c5da568eeba74325fefd5a8e5e75869497061b95d8530c5154",
+  "census_receipt_identity_sha256": "6591709bf0177e5ff66b151badddd5bba1e64c90b5e4d61a0af228e9668cb724",
+  "config_sha256": "129870ef5052f6fa244a170a1e1d084d5082b0dbe1c05b8eb3d37283c2e68715",
+  "decision_record_count": 3848,
+  "g1_receipt_identity_sha256": "0130dd54a038bb05b61c7063faff0acd4abd9c8c437ccf8e163f0c0c7efa5dde",
+  "guard_projection_sha256": "654e9fb7706a7b53ed83ffe03693c85335e52e45f6d6a49efa5243b484c3d0a1",
+  "implementation_commit": "9617625aa5920e70cdc39c0a5274d43fd279770b",
+  "method_id": "IRACS-JDMB-1",
+  "normalized_record_chain_sha256": "ba148810b0da6cec27b0555d7b258be05085b2769eeacdbd74439b13eb8313f0",
+  "normalized_record_count": 21312,
+  "owner_authorization_record_sha256": "ABSENT",
+  "preflight_sha256": "752634a0a412a2a3980863a7f061c1da5a2fa409bf449150a8e74228d8b696c6",
+  "protocol_core_hash": "aa0a236aeda22070db5df548eb9ad00e55330cfd27aa9e1387efdd381beda200",
+  "reference_resampler_sha256": "c1310c8d2a2d3faff99aea4cb29a4fd73ed80b0d01f014267156b255a76ead83",
+  "registration_hash": "28e8ac9b7c819c2a23b3b8a97432b2283edb6dbad6aa2d944481c16e0baa9e0b",
+  "run006_inventory_sha256": "0820f12c2f9a8fd38485723940a61ab8975b31e0d99000e359ce4089ba2f87f0",
+  "scoring_manifest_sha256": "3bb0bc8e7027eafda01adc701e71ec754aadce75fc6e01c3e8de25749c522779",
+  "stream_registry_hash": "31aab49cef24522fc9896dc7840b031596cc09e8886097c2db6f111fc8b4e150",
+  "traceability_matrix_sha256": "c2c48c0e96e585e7a7762d36f012e42cd3f54eab92c4e3b7ac6223aa211f16ab",
+  "value_contract": "IRACS-DATA-0.2",
+  "value_inventory_sha256": "298e98aae0edf156690553039ae52cc0cbecff3bff4906a936e40bc3c4d8c98b",
+  "verifier_sha256": "27640adfff5cba322cfeaa1e7eea7ab602638c919beb87aeeb695e970eead46b"
+ },
+ "class": "SCIENTIFIC_SCORING_RECEIPT",
+ "field_scope": {
+  "diagnostic_fields_used": [
+   "state"
+  ],
+  "diagnostic_only_horizons": [
+   "UNTIL_1545"
+  ],
+  "gate_fields_used": [
+   "state",
+   "observedMae",
+   "mae"
+  ],
+  "gate_horizons": [
+   "H15",
+   "H30",
+   "H60",
+   "H120"
+  ],
+  "integrity_fields_checked_not_reported": [
+   "end",
+   "missing",
+   "expected",
+   "valid",
+   "bp",
+   "timeToMae",
+   "joint",
+   "source",
+   "anchor"
+  ],
+  "rows": "FULL_GRID_24_CLOCKS_X_2_SIDES_ON_EVERY_REGISTERED_DATE",
+  "rows_reason": "entered decisions, forced-side SCMP11 runs and the registered full-grid NON-EXECUTABLE hindsight diagnostic (SD-HIND-1/2)",
+  "until_1545_rule": "never a gate, label or verdict input"
+ },
+ "grants": [],
+ "purpose": "UNAUTHORIZED draft v6. Scientific scoring is not authorized; no outcome value may be read.",
+ "receipt_identity_sha256": "8aafbfd48a443e411259272fdcd4dbaaebd84bfae6a8a846343d96c337091fc7",
+ "requires": [
+  "an owner scoring authorization record at the launcher's fixed path, whose SHA-256 the receipt binds",
+  "status AUTHORIZED, authorization {authorized, PROJECT_OWNER, EXPLICIT_OWNER_WRITTEN_APPROVAL, record hash}",
+  "grants ['OUTCOME_VALUE_READ_FOR_THE_REGISTERED_S4_SCORING_RUN']",
+  "a separate owner-authorized change that sets SCORING_EXECUTION_ENABLED and enables the S3 scoring-class validator"
+ ],
+ "run_id": "S4-RUN-001",
+ "schema": "IRACS-IR011-S4-SCORING-RECEIPT-1",
+ "status": "DRAFT_UNAUTHORIZED"
+}

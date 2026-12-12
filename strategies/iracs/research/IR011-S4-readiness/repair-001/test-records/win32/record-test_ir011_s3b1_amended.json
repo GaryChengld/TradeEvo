@@ -1,0 +1,41 @@
+{
+ "head": "9617625aa5920e70cdc39c0a5274d43fd279770b",
+ "implementation_paths_modified_since_head": false,
+ "modules": [
+  "test_ir011_s3b1_amended"
+ ],
+ "platform": "win32",
+ "python": "3.12.10",
+ "schema": "IRACS-IR011-TEST-PASS-RECORD-1",
+ "seconds": 48.3,
+ "tests": {
+  "test_ir011_s3b1_amended.py::TestAvailabilityAndPopulations::test_exact_q_values_in_records_are_the_exact_rationals": "PASS",
+  "test_ir011_s3b1_amended.py::TestAvailabilityAndPopulations::test_four_availability_facts_are_reported_separately": "PASS",
+  "test_ir011_s3b1_amended.py::TestAvailabilityAndPopulations::test_pairwise_common_support_is_not_the_all_predictor_common_support": "PASS",
+  "test_ir011_s3b1_amended.py::TestAvailabilityAndPopulations::test_pairwise_populations_are_per_comparison_and_internally_consistent": "PASS",
+  "test_ir011_s3b1_amended.py::TestAvailabilityAndPopulations::test_structural_absence_declared_in_the_manifest_makes_the_four_variants_not_evaluable": "PASS",
+  "test_ir011_s3b1_amended.py::TestAvailabilityAndPopulations::test_taxonomy_priority_is_preserved": "PASS",
+  "test_ir011_s3b1_amended.py::TestExactRationalDecisions::test_a_difference_below_any_decimal_precision_is_a_deterioration": "PASS",
+  "test_ir011_s3b1_amended.py::TestExactRationalDecisions::test_all_four_p4u_p4a_variants_are_evaluable_and_structural_absence_is_not_evaluable": "PASS",
+  "test_ir011_s3b1_amended.py::TestExactRationalDecisions::test_clock_local_absence_waits_and_a_later_absence_never_alters_an_earlier_entry": "PASS",
+  "test_ir011_s3b1_amended.py::TestExactRationalDecisions::test_non_terminating_equal_quantiles_hold_u_and_a": "PASS",
+  "test_ir011_s3b1_amended.py::TestExactRationalDecisions::test_zero_quantiles_and_sign_rules": "PASS",
+  "test_ir011_s3b1_amended.py::TestIdentityChecks::test_current_input_digest_must_equal_the_support_digest": "PASS",
+  "test_ir011_s3b1_amended.py::TestIdentityChecks::test_forged_selection_membership_is_rejected_against_the_sealed_forecast": "PASS",
+  "test_ir011_s3b1_amended.py::TestIdentityChecks::test_reason_must_agree_with_the_current_support_record": "PASS",
+  "test_ir011_s3b1_amended.py::TestIdentityChecks::test_value_source_provenance_mismatch_stops_the_census": "PASS",
+  "test_ir011_s3b1_amended.py::TestReceiptInvalidationUnderTheNewCoreHash::test_authorities_stay_separate_and_a_scoring_receipt_never_validates": "PASS",
+  "test_ir011_s3b1_amended.py::TestReceiptInvalidationUnderTheNewCoreHash::test_receipts_bound_to_revision_1_are_rejected": "PASS",
+  "test_ir011_s3b1_amended.py::TestWitnessIntegrityAtTheCensus::test_bp_text_is_diagnostic_only": "PASS",
+  "test_ir011_s3b1_amended.py::TestWitnessIntegrityAtTheCensus::test_each_witness_corruption_fails_closed": "PASS",
+  "test_ir011_s3b1_amended.py::TestWitnessIntegrityAtTheCensus::test_exact_order_mismatch_is_reported_as_local_absence_and_never_repaired": "PASS",
+  "test_ir011_s3b1_amended.py::TestWitnessTiesAndDiagnostics::test_equal_exact_values_share_the_order_statistic_whichever_tied_path_is_stored": "PASS",
+  "test_ir011_s3b1_amended.py::TestWitnessTiesAndDiagnostics::test_exact_q_does_not_round": "PASS"
+ },
+ "totals": {
+  "ERROR": 0,
+  "FAIL": 0,
+  "PASS": 22,
+  "SKIP": 0
+ }
+}

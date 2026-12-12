@@ -1,0 +1,101 @@
+{
+ "boundary": {
+  "bootstrap_run": false,
+  "census_rerun": false,
+  "outcomes_classified": false,
+  "scoring_started": false,
+  "value_file_metadata": "lstat only (size, type, link and reparse attributes)",
+  "value_files_opened": 0
+ },
+ "decision_inputs": {
+  "dates": 148,
+  "evaluator_decision_phase_equals_the_authenticated_seal": true,
+  "normalized_records_in_chain": 21312,
+  "sealed_decision_records": 3848,
+  "worker_files_authenticated": 148
+ },
+ "guard_projection": {
+  "provenance": {
+   "accepted_by": "Owner: S3-C authorization section 2A (REF 8/8 ADEQUATE); S4 Audit 001 repair disposition (qualifying sealed projection)",
+   "d02_manifest_sha256": "559d1fe18e1324f586b71607ac1f161729f9b8fe1ff72ce6dc29ead75b400b79",
+   "limitation": "Six-clock IR010 C1 PRIMARY B/1.00 validation population; it does not establish 24-clock policy calibration. The guard accepts qualifying sealed evidence without transferring status or amending the rule.",
+   "path": "research/IR011-S3-historical-support-census/s3-b2-structural-inspection/d02-guard-status-projection.json",
+   "ref_all": "NOT_RECORDED: PCMP1 and SCMP5 retain GUARD among their failed checks; the first reason follows the registered failure order, so an earlier floor or unknown-share failure precedes GUARD.",
+   "sha256": "654e9fb7706a7b53ed83ffe03693c85335e52e45f6d6a49efa5243b484c3d0a1",
+   "source_path": "conditions.PRIMARY_1.00.comparisons.C1.six_clock.calibration.<model>.90"
+  },
+  "statuses": {
+   "R0": [
+    "ADEQUATE"
+   ],
+   "REF": [
+    "ADEQUATE"
+   ],
+   "REF-ALL": [
+    "NOT_RECORDED"
+   ]
+  }
+ },
+ "mode": "PRODUCTION",
+ "receipt": "REFUSED: receipt class is not SCIENTIFIC_SCORING_RECEIPT",
+ "roots": {
+  "run006": "runs/IR011-S3-C-CENSUS-RUN-006",
+  "runs": "runs/IR011-S4-SCORING (not created)",
+  "values": "inputs/IR010-001"
+ },
+ "run_id": "S4-RUN-001",
+ "run_id_conflicts": [],
+ "schema": "IRACS-IR011-S4-DRY-LAUNCH-1",
+ "scoring_execution_enabled": false,
+ "stopped": "BEFORE_THE_FIRST_VALUE_READ",
+ "stream_registry": {
+  "pinned_and_recomputed": true,
+  "streams": 83
+ },
+ "structural_preflight": {
+  "calendar_dates": 148,
+  "exact_quantile_capability": {
+   "R0": true,
+   "RALL": true,
+   "REF": true
+  },
+  "expected_state_records": 21312,
+  "state_records": 21312,
+  "status": "PASS",
+  "tier": "EXPLORATORY"
+ },
+ "trusted_expectations": {
+  "amendment_id": "IRACS-SEQDECISION-0.1-A001",
+  "calendar_dates": 148,
+  "calendar_hash": "c9663ba89908304fee6288cc2c06011cbfe41a529431667e3677b5cd6c2dda3f",
+  "census_decision_seal_sha256": "da0df322c4c259c5da568eeba74325fefd5a8e5e75869497061b95d8530c5154",
+  "census_receipt_identity_sha256": "6591709bf0177e5ff66b151badddd5bba1e64c90b5e4d61a0af228e9668cb724",
+  "config_sha256": "129870ef5052f6fa244a170a1e1d084d5082b0dbe1c05b8eb3d37283c2e68715",
+  "decision_record_count": 3848,
+  "g1_receipt_identity_sha256": "0130dd54a038bb05b61c7063faff0acd4abd9c8c437ccf8e163f0c0c7efa5dde",
+  "guard_projection_sha256": "654e9fb7706a7b53ed83ffe03693c85335e52e45f6d6a49efa5243b484c3d0a1",
+  "implementation_commit": "9617625aa5920e70cdc39c0a5274d43fd279770b",
+  "method_id": "IRACS-JDMB-1",
+  "normalized_record_chain_sha256": "ba148810b0da6cec27b0555d7b258be05085b2769eeacdbd74439b13eb8313f0",
+  "normalized_record_count": 21312,
+  "owner_authorization_record_sha256": "ABSENT",
+  "preflight_sha256": "ABSENT",
+  "protocol_core_hash": "aa0a236aeda22070db5df548eb9ad00e55330cfd27aa9e1387efdd381beda200",
+  "reference_resampler_sha256": "c1310c8d2a2d3faff99aea4cb29a4fd73ed80b0d01f014267156b255a76ead83",
+  "registration_hash": "28e8ac9b7c819c2a23b3b8a97432b2283edb6dbad6aa2d944481c16e0baa9e0b",
+  "run006_inventory_sha256": "0820f12c2f9a8fd38485723940a61ab8975b31e0d99000e359ce4089ba2f87f0",
+  "scoring_manifest_sha256": "3bb0bc8e7027eafda01adc701e71ec754aadce75fc6e01c3e8de25749c522779",
+  "stream_registry_hash": "31aab49cef24522fc9896dc7840b031596cc09e8886097c2db6f111fc8b4e150",
+  "traceability_matrix_sha256": "ABSENT",
+  "value_contract": "IRACS-DATA-0.2",
+  "value_inventory_sha256": "298e98aae0edf156690553039ae52cc0cbecff3bff4906a936e40bc3c4d8c98b",
+  "verifier_sha256": "27640adfff5cba322cfeaa1e7eea7ab602638c919beb87aeeb695e970eead46b"
+ },
+ "value_files_read": 0,
+ "value_manifest": {
+  "bytes_read": 0,
+  "contained_and_inventoried_length": true,
+  "entries": 148,
+  "ordered_calendar": true
+ }
+}

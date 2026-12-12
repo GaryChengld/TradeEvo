@@ -1,0 +1,47 @@
+{
+ "head": "9617625aa5920e70cdc39c0a5274d43fd279770b",
+ "implementation_paths_modified_since_head": false,
+ "modules": [
+  "test_ir011_s2_repair002b"
+ ],
+ "platform": "win32",
+ "python": "3.12.10",
+ "schema": "IRACS-IR011-TEST-PASS-RECORD-1",
+ "seconds": 627.4,
+ "tests": {
+  "test_ir011_s2_repair002b.py::TestRepair002BCorruption::test_baseline_passes_without_bootstrap_and_with_one_comparison": "PASS",
+  "test_ir011_s2_repair002b.py::TestRepair002BCorruption::test_block10_sensitivity_flag_corruption": "PASS",
+  "test_ir011_s2_repair002b.py::TestRepair002BCorruption::test_calendar_substitution_is_rejected": "PASS",
+  "test_ir011_s2_repair002b.py::TestRepair002BCorruption::test_core_registration_schema_and_scope_corruption": "PASS",
+  "test_ir011_s2_repair002b.py::TestRepair002BCorruption::test_date_result_outcome_label_substitution_is_rejected": "PASS",
+  "test_ir011_s2_repair002b.py::TestRepair002BCorruption::test_guard_status_upgrade_is_rejected": "PASS",
+  "test_ir011_s2_repair002b.py::TestRepair002BCorruption::test_outcome_export_substitution_is_caught_by_independent_classification": "PASS",
+  "test_ir011_s2_repair002b.py::TestRepair002BCorruption::test_point_interval_draw_rank_verdict_and_floor_corruption": "PASS",
+  "test_ir011_s2_repair002b.py::TestRepair002BCorruption::test_registered_comparison_identity_override_is_rejected": "PASS",
+  "test_ir011_s2_repair002b.py::TestRepair002BCorruption::test_report_section_corruption": "PASS",
+  "test_ir011_s2_repair002b.py::TestRepair002BCorruption::test_resealed_entry_isd_edit_is_caught_by_the_input_geometry_cross_check": "PASS",
+  "test_ir011_s2_repair002b.py::TestRepair002BCorruption::test_resealed_record_that_skips_the_only_admissible_clock_is_rejected": "PASS",
+  "test_ir011_s2_repair002b.py::TestRepair002BCorruption::test_resealed_variant_substitution_and_missing_record": "PASS",
+  "test_ir011_s2_repair002b.py::TestRepair002BCorruption::test_seal_corruption_without_resealing": "PASS",
+  "test_ir011_s2_repair002b.py::TestRepair002BCorruption::test_side_restricted_row_substitution": "PASS",
+  "test_ir011_s2_repair002b.py::TestRepair002BCorruption::test_stream_identity_and_source_stream_substitution": "PASS",
+  "test_ir011_s2_repair002b.py::TestRepair002BCorruption::test_structural_not_evaluable_handling_is_enforced": "PASS",
+  "test_ir011_s2_repair002b.py::TestRepair002BCorruption::test_support_flag_and_mask_substitution": "PASS",
+  "test_ir011_s2_repair002b.py::TestRepair002BCorruption::test_variable_monthly_inventory_and_registered_inventory_substitution": "PASS",
+  "test_ir011_s2_repair002b.py::TestRepair002BEndToEnd::test_af14_secondary_failure_reason_precedence_matches_the_registry_order": "PASS",
+  "test_ir011_s2_repair002b.py::TestRepair002BEndToEnd::test_main_fixture_decision_phase_is_deterministic_and_matches_the_sealed_identity": "PASS",
+  "test_ir011_s2_repair002b.py::TestRepair002BEndToEnd::test_main_fixture_evaluable_branch_end_to_end": "PASS",
+  "test_ir011_s2_repair002b.py::TestRepair002BEndToEnd::test_r11_reporting_content_on_both_fixtures": "PASS",
+  "test_ir011_s2_repair002b.py::TestRepair002BEndToEnd::test_small_fixture_repeated_run_is_byte_identical": "PASS",
+  "test_ir011_s2_repair002b.py::TestRepair002BEndToEnd::test_small_fixture_structural_not_evaluable_branch_end_to_end": "PASS",
+  "test_ir011_s2_repair002b.py::TestRepair002BVerdictBranches::test_guard_precedes_a_pass_shaped_result_and_unresolved_ref_never_passes": "PASS",
+  "test_ir011_s2_repair002b.py::TestRepair002BVerdictBranches::test_pass_fail_and_both_inconclusive_reasons_match_the_independent_verifier": "PASS",
+  "test_ir011_s2_repair002b.py::TestRepair002BVerdictBranches::test_safe_yield_loss_margin_decides_between_pass_and_not_pass_without_rounding": "PASS"
+ },
+ "totals": {
+  "ERROR": 0,
+  "FAIL": 0,
+  "PASS": 28,
+  "SKIP": 0
+ }
+}

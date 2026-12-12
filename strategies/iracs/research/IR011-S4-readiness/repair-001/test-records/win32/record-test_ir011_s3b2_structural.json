@@ -1,0 +1,35 @@
+{
+ "head": "9617625aa5920e70cdc39c0a5274d43fd279770b",
+ "implementation_paths_modified_since_head": false,
+ "modules": [
+  "test_ir011_s3b2_structural"
+ ],
+ "platform": "win32",
+ "python": "3.12.10",
+ "schema": "IRACS-IR011-TEST-PASS-RECORD-1",
+ "seconds": 2.4,
+ "tests": {
+  "test_ir011_s3b2_structural.py::GuardReader::test_a_tampered_source_or_wrong_identity_is_refused": "PASS",
+  "test_ir011_s3b2_structural.py::GuardReader::test_an_unrecognized_status_is_unresolved_never_adequate": "PASS",
+  "test_ir011_s3b2_structural.py::GuardReader::test_only_status_strings_leave_the_reader_and_missing_models_stay_not_recorded": "PASS",
+  "test_ir011_s3b2_structural.py::GuardReader::test_projection_refuses_fields_outside_the_permitted_output": "PASS",
+  "test_ir011_s3b2_structural.py::ProjectionAndInspection::test_a_broken_lineage_link_is_reported": "PASS",
+  "test_ir011_s3b2_structural.py::ProjectionAndInspection::test_a_structural_capability_set_cannot_read_forecast_or_values": "PASS",
+  "test_ir011_s3b2_structural.py::ProjectionAndInspection::test_a_structural_manifest_cannot_list_value_files": "PASS",
+  "test_ir011_s3b2_structural.py::ProjectionAndInspection::test_an_input_digest_mismatch_is_reported_not_repaired": "PASS",
+  "test_ir011_s3b2_structural.py::ProjectionAndInspection::test_inspection_counts_and_joins_on_a_complete_synthetic_tree": "PASS",
+  "test_ir011_s3b2_structural.py::ProjectionAndInspection::test_projection_never_returns_feature_quantile_or_credit_content": "PASS",
+  "test_ir011_s3b2_structural.py::ProjectionAndInspection::test_projection_refuses_value_kind_and_unknown_dates": "PASS",
+  "test_ir011_s3b2_structural.py::StructuralReceipt::test_a_signature_or_missing_trusted_identity_or_wrong_hash_is_refused": "PASS",
+  "test_ir011_s3b2_structural.py::StructuralReceipt::test_authorization_identity_covers_both_records": "PASS",
+  "test_ir011_s3b2_structural.py::StructuralReceipt::test_untested_isolation_and_value_grants_are_refused": "PASS",
+  "test_ir011_s3b2_structural.py::StructuralReceipt::test_valid_written_approval_with_null_signature_is_accepted_for_structural_use": "PASS",
+  "test_ir011_s3b2_structural.py::StructuralReceipt::test_written_approval_cannot_authorize_a_census_and_historical_census_stays_disabled": "PASS"
+ },
+ "totals": {
+  "ERROR": 0,
+  "FAIL": 0,
+  "PASS": 16,
+  "SKIP": 0
+ }
+}

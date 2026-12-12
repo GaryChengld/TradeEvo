@@ -1,0 +1,32 @@
+{
+ "head": "9617625aa5920e70cdc39c0a5274d43fd279770b",
+ "implementation_paths_modified_since_head": false,
+ "modules": [
+  "test_ir011_s2_repair002b_unit"
+ ],
+ "platform": "win32",
+ "python": "3.12.10",
+ "schema": "IRACS-IR011-TEST-PASS-RECORD-1",
+ "seconds": 4.6,
+ "tests": {
+  "test_ir011_s2_repair002b_unit.py::TestRepair002BUnit::test_r10_descriptor_signs_equal_independent_integer_cross_products": "PASS",
+  "test_ir011_s2_repair002b_unit.py::TestRepair002BUnit::test_r10_exact_boundary_counterexamples_under_a_tiny_decimal_context": "PASS",
+  "test_ir011_s2_repair002b_unit.py::TestRepair002BUnit::test_r10_exploratory_confirmatory_and_synthetic_identities_never_coincide": "PASS",
+  "test_ir011_s2_repair002b_unit.py::TestRepair002BUnit::test_r10_fixed_independent_tie_break_vectors": "PASS",
+  "test_ir011_s2_repair002b_unit.py::TestRepair002BUnit::test_r10_fixture_contains_sub_28_digit_exactness_cases_that_rounding_would_change": "PASS",
+  "test_ir011_s2_repair002b_unit.py::TestRepair002BUnit::test_r10_fixture_is_deterministic_and_uses_no_float": "PASS",
+  "test_ir011_s2_repair002b_unit.py::TestRepair002BUnit::test_r10_gate_decisions_from_independently_counted_path_sets": "PASS",
+  "test_ir011_s2_repair002b_unit.py::TestRepair002BUnit::test_r10_hash_layers_are_acyclic_by_perturbation_and_amendment_invalidates_identities": "PASS",
+  "test_ir011_s2_repair002b_unit.py::TestRepair002BUnit::test_r10_no_rounded_division_in_the_decision_path": "PASS",
+  "test_ir011_s2_repair002b_unit.py::TestRepair002BUnit::test_r10_policy_import_graph_is_outcome_free": "PASS",
+  "test_ir011_s2_repair002b_unit.py::TestRepair002BUnit::test_r10_registered_comparison_override_is_rejected_for_every_registered_identity": "PASS",
+  "test_ir011_s2_repair002b_unit.py::TestRepair002BUnit::test_r10_source_index_substitution_is_rejected": "PASS",
+  "test_ir011_s2_repair002b_unit.py::TestRepair002BUnit::test_r10_stream_registry_mismatch_missing_and_extra_entries_are_rejected": "PASS"
+ },
+ "totals": {
+  "ERROR": 0,
+  "FAIL": 0,
+  "PASS": 13,
+  "SKIP": 0
+ }
+}
