@@ -1,0 +1,461 @@
+{
+ "schema": "IRACS-IR011-S4-ASSERTION-EVIDENCE-1",
+ "status": "REVIEWED_INPUT_FOR_MATRIX_REVISION_4",
+ "note": "Audit 001 A05. For each affected unit: the named test assertions that exercise the clause (direct) and, where independent inference verification is required, the named assertions that compare production output with a separately written computation (independent). Revision 4 counts a unit as mapped or independently verified only when every cited test exists and PASSED in the recorded test run. Reference counts alone count nothing. Test ids are file::Class::method under strategies/iracs/tests.",
+ "affected_units": {
+  "CR-R": {
+   "clause": "per-comparison reporting set: coverage, SEY, UEY, unknown yield with bounds for both policies; conditional breach rate with bounds or UNDEFINED; comparison population",
+   "direct": [
+    {
+     "test": "test_ir011_s4_repair001.py::A02ConditionalBreachAndPopulationReport::test_population_report_covers_both_policies_in_the_comparison_population",
+     "asserts": "population report holds date count and, for both policies, coverage, SEY, UEY, unknown yield, bounds, conditional status; EMPTY population reported and DEGENERATE"
+    },
+    {
+     "test": "test_ir011_s4_repair001.py::EndToEndDecoyLaunch::test_every_comparison_carries_the_population_report_and_conditional_diagnostic",
+     "asserts": "every evaluable primary, block-10 and secondary comparison of a full launcher run carries the population report and the non-verdict conditional diagnostic"
+    },
+    {
+     "test": "test_ir011_s2_repair002b.py::TestRepair002BCorruption::test_report_section_corruption",
+     "asserts": "S2 reused: report section corruption is detected"
+    }
+   ],
+   "independent": [
+    {
+     "test": "test_ir011_s4_repair001.py::A02ConditionalBreachAndPopulationReport::test_population_report_covers_both_policies_in_the_comparison_population",
+     "asserts": "the report equals verify_ir011_synthetic_result.population_policy for A and B"
+    },
+    {
+     "test": "test_ir011_s4_repair001.py::EndToEndDecoyLaunch::test_published_run_is_sealed_after_a_full_separate_process_pass",
+     "asserts": "the separate-process verifier recomputed every conditional diagnostic and population report of the run and passed"
+    }
+   ]
+  },
+  "SM-8": {
+   "clause": "a statistic with a zero denominator is undefined; an undefined draw makes that interval UNDEFINED",
+   "direct": [
+    {
+     "test": "test_ir011_s4_repair001.py::A02ConditionalBreachAndPopulationReport::test_conditional_interval_matches_the_independent_verifier_with_finite_and_zero_entry_draws",
+     "asserts": "zero-entry draws are counted as undefined and an all-undefined policy reports an UNDEFINED interval"
+    },
+    {
+     "test": "test_ir011_s4_repair001.py::A02ConditionalBreachAndPopulationReport::test_population_report_covers_both_policies_in_the_comparison_population",
+     "asserts": "an empty comparison population gives EMPTY, 10,000 undefined draws and DEGENERATE"
+    }
+   ],
+   "independent": [
+    {
+     "test": "test_ir011_s4_repair001.py::A02ConditionalBreachAndPopulationReport::test_conditional_interval_matches_the_independent_verifier_with_finite_and_zero_entry_draws",
+     "asserts": "undefined draw counts equal the verifier's independent count over the reference resampler indices"
+    }
+   ]
+  },
+  "SM-9": {
+   "clause": "conditional risk-breach rate interval (diagnostic only; never alters a verdict)",
+   "direct": [
+    {
+     "test": "test_ir011_s4_repair001.py::A02ConditionalBreachAndPopulationReport::test_conditional_interval_is_defined_when_every_draw_has_an_entry",
+     "asserts": "finite intervals under both unknown treatments, ordered bounds"
+    },
+    {
+     "test": "test_ir011_s4_repair001.py::A02ConditionalBreachAndPopulationReport::test_conditional_diagnostic_never_changes_a_verdict",
+     "asserts": "blanking the conditional statistic changes the diagnostic but no verdict, reason, failure, interval or point"
+    }
+   ],
+   "independent": [
+    {
+     "test": "test_ir011_s4_repair001.py::A02ConditionalBreachAndPopulationReport::test_conditional_interval_matches_the_independent_verifier_with_finite_and_zero_entry_draws",
+     "asserts": "the full diagnostic equals verify_ir011_synthetic_result.conditional_diagnostic"
+    }
+   ]
+  },
+  "SD-EST-3": {
+   "clause": "conditional breach rate U/E with E = 0 undefined",
+   "direct": [
+    {
+     "test": "test_ir011_s4_repair001.py::A02ConditionalBreachAndPopulationReport::test_conditional_interval_is_defined_when_every_draw_has_an_entry",
+     "asserts": "U/E and (U+K)/E bounds"
+    }
+   ],
+   "independent": [
+    {
+     "test": "test_ir011_s4_repair001.py::A02ConditionalBreachAndPopulationReport::test_conditional_interval_matches_the_independent_verifier_with_finite_and_zero_entry_draws",
+     "asserts": "independent recomputation, finite and zero-entry draws"
+    }
+   ]
+  },
+  "SD-EST-4": {
+   "clause": "unknown bounds of the conditional rate [U/E, (U+K)/E]",
+   "direct": [
+    {
+     "test": "test_ir011_s4_repair001.py::A02ConditionalBreachAndPopulationReport::test_conditional_interval_is_defined_when_every_draw_has_an_entry",
+     "asserts": "lower bound under UNKNOWN-not-breach does not exceed the UNKNOWN-as-breach bound"
+    }
+   ],
+   "independent": [
+    {
+     "test": "test_ir011_s4_repair001.py::A02ConditionalBreachAndPopulationReport::test_conditional_interval_matches_the_independent_verifier_with_finite_and_zero_entry_draws",
+     "asserts": "both bounds recomputed independently"
+    }
+   ]
+  },
+  "SM-20": {
+   "clause": "streams drawn only from the receipt-bound registered registry",
+   "direct": [
+    {
+     "test": "test_ir011_s4_repair001.py::A01A03ReceiptAndTrust::test_every_binding_mismatch_is_refused_before_any_value_read",
+     "asserts": "a wrong registry binding is refused with zero value reads"
+    },
+    {
+     "test": "test_ir011_s4_repair001.py::A01A03ReceiptAndTrust::test_trusted_expectations_do_not_come_from_the_receipt",
+     "asserts": "the trusted registry is pinned and recomputed; a pinned registry that is not the recomputation is refused"
+    }
+   ],
+   "independent": [
+    {
+     "test": "test_ir011_s4_repair001.py::EndToEndDecoyLaunch::test_published_run_is_sealed_after_a_full_separate_process_pass",
+     "asserts": "the separate-process verifier checked the registry hash against the receipt and every stream identity"
+    },
+    {
+     "test": "test_ir011_s4_repair001.py::EndToEndDecoyLaunch::test_the_independent_verifier_rejects_a_tampered_published_result",
+     "asserts": "the verifier refuses a run verified without its registry"
+    }
+   ]
+  },
+  "CR-F6": {
+   "clause": "guard check against the registered guard source",
+   "direct": [
+    {
+     "test": "test_ir011_s4_repair001.py::A08GuardPrecedence::test_guard_projection_requires_the_exact_owner_accepted_cells",
+     "asserts": "exact 3 x 8 cells, owner-accepted statuses, pinned projection identity; mutated or unpinned projections refused"
+    },
+    {
+     "test": "test_ir011_s4_repair001.py::A08GuardPrecedence::test_scmp5_is_guard_limited_and_guard_precedes_degenerate",
+     "asserts": "SCMP5 is guard-limited"
+    }
+   ],
+   "independent": [
+    {
+     "test": "test_ir011_s4_repair001.py::EndToEndDecoyLaunch::test_published_run_is_sealed_after_a_full_separate_process_pass",
+     "asserts": "the verifier compared the projection bytes, models, cells and statuses with the result"
+    }
+   ]
+  },
+  "CR-F9": {
+   "clause": "failure order; the first failure is the reason and all failures are listed",
+   "direct": [
+    {
+     "test": "test_ir011_s4_repair001.py::A08GuardPrecedence::test_pcmp1_keeps_guard_and_an_earlier_floor_takes_the_first_reason",
+     "asserts": "floor failure first, GUARD retained last"
+    },
+    {
+     "test": "test_ir011_s4_repair001.py::A08GuardPrecedence::test_pcmp1_guard_is_the_first_reason_when_no_earlier_check_fails",
+     "asserts": "GUARD first when nothing earlier fails"
+    },
+    {
+     "test": "test_ir011_s4_repair001.py::A08GuardPrecedence::test_unknown_share_precedes_guard",
+     "asserts": "unknown share precedes GUARD"
+    }
+   ],
+   "independent": [
+    {
+     "test": "test_ir011_s4_repair001.py::EndToEndDecoyLaunch::test_published_run_is_sealed_after_a_full_separate_process_pass",
+     "asserts": "the verifier recomputed every reason and failure list"
+    }
+   ]
+  },
+  "PRM-GUARD": {
+   "clause": "D02 source and population for the guard",
+   "direct": [
+    {
+     "test": "test_ir011_s4_repair001.py::A08GuardPrecedence::test_guard_projection_requires_the_exact_owner_accepted_cells",
+     "asserts": "D02 manifest identity, source path, six-clock limitation carried in the provenance"
+    },
+    {
+     "test": "test_ir011_s4_repair001.py::EndToEndDecoyLaunch::test_decoy_result_is_labelled_exploratory_and_never_historical",
+     "asserts": "the run result carries the pinned projection identity; PCMP1 retains GUARD"
+    }
+   ],
+   "independent": []
+  },
+  "VT-5a": {
+   "clause": "independent verification of the registered method",
+   "direct": [
+    {
+     "test": "test_ir011_s4_repair001.py::A06PublicationAndVerification::test_a_verification_with_an_omitted_check_is_a_failure",
+     "asserts": "any omitted check beyond the standing VT-5a limitations fails publication"
+    }
+   ],
+   "independent": [
+    {
+     "test": "test_ir011_s4_repair001.py::EndToEndDecoyLaunch::test_published_run_is_sealed_after_a_full_separate_process_pass",
+     "asserts": "pinned verifier, separate isolated process, every check except the three standing owner-accepted limitations"
+    },
+    {
+     "test": "test_ir011_s4_repair001.py::EndToEndDecoyLaunch::test_the_independent_verifier_rejects_a_tampered_published_result",
+     "asserts": "tampered conditional diagnostic, missing registry and cross-profile use are refused"
+    },
+    {
+     "test": "test_ir011_s2.py::TestIR011S2::test_sv15_independent_reference_resampler_parity",
+     "asserts": "S2 reused: reference resampler parity"
+    }
+   ],
+   "limitation": "Standing owner-accepted VT-5a limits are retained: no P0-P4 re-implementation, P4 descriptors and taxonomy not recomputed, side-restricted decisions not recomputed; same-series authorship provenance."
+  },
+  "SV-15": {
+   "clause": "reference resampler parity",
+   "direct": [
+    {
+     "test": "test_ir011_s2.py::TestIR011S2::test_sv15_sv16_all_draws_rejection_adversarial_and_ranks",
+     "asserts": "S2 reused"
+    }
+   ],
+   "independent": [
+    {
+     "test": "test_ir011_s2.py::TestIR011S2::test_sv15_independent_reference_resampler_parity",
+     "asserts": "S2 reused: the separately written reference resampler gives identical starts"
+    },
+    {
+     "test": "test_ir011_s4_repair001.py::EndToEndDecoyLaunch::test_published_run_is_sealed_after_a_full_separate_process_pass",
+     "asserts": "the verifier redrew all 10,000 draws per comparison with tests/reference_jdmb.py"
+    }
+   ]
+  },
+  "SM-24": {
+   "clause": "missing evolution history makes P4 inadmissible for that clock only",
+   "direct": [
+    {
+     "test": "test_ir011_s2.py::TestIR011S2::test_sv09_evolution_unavailable_is_p4_local",
+     "asserts": "S2 reused"
+    }
+   ],
+   "independent": [
+    {
+     "test": "test_ir011_s3c.py::Coordinator::test_independent_verifier_reproduces_the_pipeline_exactly",
+     "asserts": "S3 reused: the confined independent verifier rederives the combined decision records, including P4 admissibility"
+    }
+   ]
+  },
+  "CR-V1": {
+   "clause": "Type I PASS",
+   "direct": [
+    {
+     "test": "test_ir011_s2.py::TestIR011S2::test_sv14_sv21_verdict_boundaries_registered_type_and_nonoverlap",
+     "asserts": "S2 reused: boundaries"
+    }
+   ],
+   "independent": [
+    {
+     "test": "test_ir011_s4_unit_evidence.py::Verdicts::test_every_boundary_combination_matches_the_independent_reference_for_both_types",
+     "asserts": "every boundary combination equals an independent reference"
+    },
+    {
+     "test": "test_ir011_s4_repair001.py::EndToEndDecoyLaunch::test_published_run_is_sealed_after_a_full_separate_process_pass",
+     "asserts": "the verifier recomputed every verdict from recomputed intervals"
+    }
+   ]
+  },
+  "CR-V2": {
+   "clause": "FAIL union",
+   "direct": [
+    {
+     "test": "test_ir011_s4_unit_evidence.py::Verdicts::test_pass_is_an_intersection_and_fail_is_a_union",
+     "asserts": "FAIL is a union"
+    }
+   ],
+   "independent": [
+    {
+     "test": "test_ir011_s4_unit_evidence.py::Verdicts::test_every_boundary_combination_matches_the_independent_reference_for_both_types",
+     "asserts": "independent reference"
+    },
+    {
+     "test": "test_ir011_s4_repair001.py::EndToEndDecoyLaunch::test_published_run_is_sealed_after_a_full_separate_process_pass",
+     "asserts": "verifier recomputation"
+    }
+   ]
+  },
+  "CR-V3": {
+   "clause": "Type F PASS",
+   "direct": [
+    {
+     "test": "test_ir011_s2.py::TestIR011S2::test_sv14_sv21_verdict_boundaries_registered_type_and_nonoverlap",
+     "asserts": "S2 reused: boundaries"
+    }
+   ],
+   "independent": [
+    {
+     "test": "test_ir011_s4_unit_evidence.py::Verdicts::test_every_boundary_combination_matches_the_independent_reference_for_both_types",
+     "asserts": "independent reference"
+    },
+    {
+     "test": "test_ir011_s4_repair001.py::EndToEndDecoyLaunch::test_published_run_is_sealed_after_a_full_separate_process_pass",
+     "asserts": "verifier recomputation"
+    }
+   ]
+  }
+ },
+ "split_deferrals": {
+  "CR-T": {
+   "s4_now": {
+    "obligation": "EXPLORATORY verdict labels and the line EXPLORATORY - NOT CONFIRMED on the 148 dates (A07)",
+    "direct": [
+     {
+      "test": "test_ir011_s4_repair001.py::A07LabelsAndFifthHorizon::test_exploratory_verdict_label_and_tier_line",
+      "asserts": "EXPLORATORY <verdict>, tier line, sensitivity-only role"
+     },
+     {
+      "test": "test_ir011_s4_repair001.py::EndToEndDecoyLaunch::test_decoy_result_is_labelled_exploratory_and_never_historical",
+      "asserts": "labels in a full launcher run"
+     }
+    ],
+    "code": [
+     "seqdecision_evaluation.py:tier_labels",
+     "seqdecision_evaluation.py:_verdict_label",
+     "seqdecision_evaluation.py:evaluate_comparison"
+    ]
+   },
+   "later": {
+    "obligation": "confirmatory verdicts only from the prospective confirmation",
+    "stage": "S5"
+   }
+  },
+  "VT-3": {
+   "s4_now": {
+    "obligation": "authority separation, receipt registration and negative admission before S4 authorization (A01/A03)",
+    "direct": [
+     {
+      "test": "test_ir011_s4_repair001.py::A01A03ReceiptAndTrust::test_receipt_structure_class_identity_authorization_and_run_id_are_enforced",
+      "asserts": "class, identity, authorization, run id, grants, field scope"
+     },
+     {
+      "test": "test_ir011_s4_repair001.py::A01A03ReceiptAndTrust::test_production_mode_refuses_every_receipt_and_reads_nothing",
+      "asserts": "no receipt opens production; zero value reads"
+     },
+     {
+      "test": "test_ir011_s4_repair001.py::A01A03ReceiptAndTrust::test_the_evaluator_refuses_historical_labels_without_a_minted_production_context",
+      "asserts": "no caller-made authority"
+     }
+    ],
+    "code": [
+     "s4_launcher.py:authenticate_receipt",
+     "s4_launcher.py:require_launch_context",
+     "s4_launcher.py:derive_trusted"
+    ]
+   },
+   "later": {
+    "obligation": "issuing the actual S4 and S5 scoring receipts",
+    "stage": "OWNER_AUTHORIZED_S4_RUN and S5"
+   }
+  },
+  "VT-4": {
+   "s4_now": {
+    "obligation": "S4 amended production preflight on the real artifacts, stopping before outcome scoring (A03/A04)",
+    "direct": [
+     {
+      "test": "test_ir011_s4_repair001.py::A03A04DecisionAndValueAuthentication::test_dry_launch_stops_before_the_first_value_read",
+      "asserts": "dry launch stops before the first value read"
+     },
+     {
+      "test": "test_ir011_s4_repair001.py::A03A04DecisionAndValueAuthentication::test_sealed_decision_divergence_is_refused_by_the_equality_gate",
+      "asserts": "decision divergence refused"
+     },
+     {
+      "test": "test_ir011_s4_repair001.py::A03A04DecisionAndValueAuthentication::test_a_manifest_that_differs_from_the_sealed_inventory_is_refused",
+      "asserts": "manifest drift refused"
+     }
+    ],
+    "real_artifact_evidence": [
+     "research/IR011-S4-readiness/repair-001/final/dry-launch-preflight-production.json"
+    ],
+    "code": [
+     "s4_launcher.py:dry_launch",
+     "s4_launcher.py:authenticate_decision_inputs",
+     "s4_launcher.py:authenticate_value_manifest",
+     "s4_launcher.py:decision_gate"
+    ]
+   },
+   "later": {
+    "obligation": "S5 production preflight",
+    "stage": "S5"
+   }
+  },
+  "VT-5d": {
+   "s4_now": {
+    "obligation": "structural versus scientific authority separation and S4 production preflight controls",
+    "direct": [
+     {
+      "test": "test_ir011_s4_repair001.py::A01A03ReceiptAndTrust::test_production_mode_refuses_every_receipt_and_reads_nothing",
+      "asserts": "the G1 structural receipt and every other receipt are refused by the scoring launcher"
+     },
+     {
+      "test": "test_ir011_s4_repair001.py::A07LabelsAndFifthHorizon::test_until_1545_changes_nothing_that_reaches_a_gate_or_label",
+      "asserts": "diagnostic horizon separated from gate and label inputs"
+     }
+    ],
+    "real_artifact_evidence": [
+     "research/IR011-S4-readiness/repair-001/final/dry-launch-preflight-production.json"
+    ],
+    "code": [
+     "s4_launcher.py:authenticate_receipt",
+     "s4_outcome_adapter.py:split_day",
+     "s4_launcher.py:dry_launch"
+    ]
+   },
+   "later": {
+    "obligation": "future repetitions of the verification set",
+    "stage": "S5"
+   }
+  },
+  "CP-1": {
+   "s4_now": {
+    "obligation": "S4 report labels and Package C limits on the exploratory track",
+    "direct": [
+     {
+      "test": "test_ir011_s4_repair001.py::A07LabelsAndFifthHorizon::test_exploratory_verdict_label_and_tier_line",
+      "asserts": "EXPLORATORY labels"
+     },
+     {
+      "test": "test_ir011_s4_repair001.py::A07LabelsAndFifthHorizon::test_historical_hindsight_and_guard_wording",
+      "asserts": "historical hindsight wording, projection provenance"
+     }
+    ],
+    "code": [
+     "seqdecision_evaluation.py:tier_labels",
+     "seqdecision_engine.py:_hindsight_diagnostic",
+     "s4_launcher.py:authenticate_guard_projection"
+    ]
+   },
+   "later": {
+    "obligation": "confirmatory inference on the prospective track",
+    "stage": "S5"
+   }
+  },
+  "CP-2": {
+   "s4_now": {
+    "obligation": "once-only S4 scope, all 26 variants, descriptive secondary outputs, no tuning",
+    "direct": [
+     {
+      "test": "test_ir011_s4_repair001.py::A06PublicationAndVerification::test_run_id_collisions_and_interrupted_staging_are_refused",
+      "asserts": "one run per id"
+     },
+     {
+      "test": "test_ir011_s4_repair001.py::EndToEndDecoyLaunch::test_the_same_run_id_cannot_be_launched_again",
+      "asserts": "no relaunch"
+     },
+     {
+      "test": "test_ir011_s4_repair001.py::EndToEndDecoyLaunch::test_published_run_is_sealed_after_a_full_separate_process_pass",
+      "asserts": "26 variants, full comparison inventory checked by the verifier"
+     }
+    ],
+    "code": [
+     "s4_launcher.py:reserve_run",
+     "s4_launcher.py:launch",
+     "s4_launcher.py:publish_and_verify"
+    ]
+   },
+   "later": {
+    "obligation": "scientific execution of S4",
+    "stage": "OWNER_AUTHORIZED_S4_RUN"
+   }
+  }
+ }
+}

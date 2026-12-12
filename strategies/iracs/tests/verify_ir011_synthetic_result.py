@@ -51,12 +51,27 @@ REGISTERED_GUARDS = {"R0": "ADEQUATE", "REF": "UNRESOLVED", "REF-ALL": "NOT_RECO
 # the owner-accepted sealed projection (R0 and REF 8/8 ADEQUATE, REF-ALL NOT_RECORDED); stream identities use the EXPLORATORY tier.
 _CORE_REL = "strategies/iracs/research/IR011-S1-protocol-preparation"  # revision 1 core; the EXPLORATORY profile switches it to Amendment 001
 AMENDED_CORE_REL = "strategies/iracs/research/IR011-S1-protocol-preparation/amendment-001"
+_ACCEPTED_PROJECTION = {"R0": "ADEQUATE", "REF": "ADEQUATE", "REF-ALL": "NOT_RECORDED"}
+_EXPLORATORY_HINDSIGHT = ("Historical exploratory hindsight diagnostic over the registered full candidate grid (SD-HIND-1/2): NON-EXECUTABLE, computed "
+                          "after the decision seal, never a decision input, parameter or variant selection, or acceptance criterion.")
 PROFILES = {
     "SYNTHETIC": {"core_rel": _CORE_REL, "schema": RESULT_SCHEMA, "data_tier": "SYNTHETIC", "stream_tier": "SYNTHETIC", "historical": False,
-                  "guards": REGISTERED_GUARDS},
+                  "guards": REGISTERED_GUARDS, "receipt_class": None, "complete_required": False,
+                  "labels": ("SYNTHETIC", "SYNTHETIC - INVENTED DATA - NO SCIENTIFIC CLAIM"),
+                  "hindsight": "Synthetic hindsight diagnostic only; never a decision input."},
+    # S4 production result over the historical exploratory calendar; guards are the owner-accepted sealed D02 projection.
     "EXPLORATORY": {"core_rel": AMENDED_CORE_REL, "schema": "IRACS-SEQDECISION-0.1-HISTORICAL-RESULT-1", "data_tier": "EXPLORATORY_HISTORICAL", "stream_tier": "EXPLORATORY",
-                    "historical": True, "guards": {"R0": "ADEQUATE", "REF": "ADEQUATE", "REF-ALL": "NOT_RECORDED"}},
+                    "historical": True, "guards": _ACCEPTED_PROJECTION, "receipt_class": "SCIENTIFIC_SCORING_RECEIPT", "complete_required": True,
+                    "labels": ("EXPLORATORY", "EXPLORATORY - NOT CONFIRMED"), "hindsight": _EXPLORATORY_HINDSIGHT},
+    # The same production launcher path on invented decoy roots (tests only): never historical, same labels and checks.
+    "DECOY": {"core_rel": AMENDED_CORE_REL, "schema": "IRACS-SEQDECISION-0.1-HISTORICAL-RESULT-1", "data_tier": "DECOY_INVENTED_NOT_HISTORICAL",
+              "stream_tier": "EXPLORATORY", "historical": False, "guards": _ACCEPTED_PROJECTION, "receipt_class": "DECOY_SCORING_RECEIPT_TEST_ONLY",
+              "complete_required": True, "labels": ("EXPLORATORY", "EXPLORATORY - NOT CONFIRMED"), "hindsight": _EXPLORATORY_HINDSIGHT},
 }
+BLOCK10_ROLE = "BLOCK10_SENSITIVITY_ONLY_CANNOT_CHANGE_THE_BLOCK5_VERDICT"
+CONDITIONAL_LABEL = "DIAGNOSTIC ONLY - NEVER A VERDICT CRITERION (SD-EST-3, SM-9)"
+UNTIL_1545_LABEL = "DIAGNOSTIC ONLY - UNTIL_1545 NEVER ENTERS A GATE, LABEL OR VERDICT"
+GUARD_CELLS = tuple(f"{s}_H{h}" for s in SIDES for h in HORIZONS)
 
 
 class VerificationError(ValueError):
@@ -319,6 +334,54 @@ def draw_intervals(vectors, mask, indices, ranks):
     return out
 
 
+def conditional_diagnostic(a_rows, b_rows, mask, indices, ranks):
+    """Independent conditional risk-breach draws per policy (SD-EST-3/4, SM-9): U/E and (U+K)/E, undefined when sum E = 0."""
+    cats = {"A": [category(r) for r in a_rows], "B": [category(r) for r in b_rows]}
+    samples = {(role, b): [] for role in ("A", "B") for b in ("lower", "upper")}
+    empty_draws = 0
+    for idx in indices:
+        selected = [i for i in idx if mask[i]]
+        empty_draws += not selected
+        for role in ("A", "B"):
+            c = [cats[role][i] for i in selected]
+            e = sum(x != "N" for x in c)
+            if not e:
+                samples[(role, "lower")].append(None)
+                samples[(role, "upper")].append(None)
+                continue
+            u, k = c.count("U"), c.count("K")
+            samples[(role, "lower")].append(Fraction(u, e))
+            samples[(role, "upper")].append(Fraction(u + k, e))
+    lo, hi = ranks
+
+    def interval(values):
+        if len(values) != DRAWS:
+            fail("interval", "a registered draw was lost")
+        if any(v is None for v in values):
+            return {"status": "UNDEFINED", "interval": None, "draw_count": DRAWS}
+        ordered = sorted(values)
+        return {"status": "DEFINED", "interval": [fx(ordered[lo - 1]), fx(ordered[hi - 1])], "draw_count": DRAWS}
+
+    out = {"label": CONDITIONAL_LABEL, "used_for_verdict": False, "ranks": [lo, hi]}
+    for role in ("A", "B"):
+        out[role] = {"interval_unknown_not_breach": interval(samples[(role, "lower")]),
+                     "interval_unknown_as_breach": interval(samples[(role, "upper")]),
+                     "undefined_draws": sum(v is None for v in samples[(role, "lower")])}
+    return out, empty_draws
+
+
+def population_policy(rows, mask):
+    subset = [r for r, keep in zip(rows, mask) if keep]
+    if not subset:
+        return {"status": "EMPTY", "date_count": 0}
+    metrics, (s, u, k) = _metrics(subset)
+    e = s + u + k
+    return {"status": "ASSESSABLE", "date_count": len(subset), "entered_dates": e, "safe_entries": s,
+            "unsafe_entries": u, "unknown_entries": k, **metrics,
+            "conditional_breach_status": "DEFINED" if e else "UNDEFINED",
+            "entry_clock_counts": {c: sum(r["decision"][0] == "ENTER" and r["decision"][1] == c for r in subset) for c in CLOCKS}}
+
+
 # ------------------------------------------------------------------ verification
 class Context:
     def __init__(self, result, variants, consts, inventory, outcomes, inputs):
@@ -358,8 +421,10 @@ def _verify_identity(result, root, ctx_info, profile="SYNTHETIC"):
         fail("identity", "registration hash mismatch")
     if result.get("historical_access") is not prof["historical"] or result.get("historical_scoring") is not prof["historical"]:
         fail("identity", "historical access or scoring flags differ from the result profile")
-    if prof["historical"] and not re.fullmatch(r"[0-9a-f]{64}", str(result.get("scoring_receipt_identity_sha256", ""))):
+    if prof["receipt_class"] and not re.fullmatch(r"[0-9a-f]{64}", str(result.get("scoring_receipt_identity_sha256", ""))):
         fail("identity", "historical result does not carry a scoring receipt identity")
+    if result.get("tier_label") != prof["labels"][1]:
+        fail("report", "result tier label differs from the registered tier label")
     if result.get("delay5") != "NOT_ASSESSABLE" or result.get("configuration_robustness") != "NOT_ASSESSABLE":
         fail("identity", "registered scope limitations were not preserved")
     pre = result.get("preflight", {})
@@ -829,6 +894,14 @@ def recompute_comparison(ctx: Context, comparison_id: str, spec: dict, populatio
     out = {"comparison_id": comparison_id, "A": spec["A"], "B": spec["B"], "type": spec["type"],
            "population_id": population_id, "stream_id": sid, "stream_payload": payload,
            "label": "PRIMARY" if primary else "SECONDARY"}
+    prefix, line = PROFILES[ctx.profile]["labels"]
+    sensitivity = population_id == "FULL_BLOCK10_SENSITIVITY"
+    out["tier_label"] = line
+    if sensitivity:
+        out["role"] = BLOCK10_ROLE
+
+    def verdict_label(verdict):
+        return f"{prefix} SENSITIVITY ONLY {verdict}" if sensitivity else f"{prefix} {verdict}"
     source_id = sid
     if comparison_id.startswith("SCMP11-"):
         src_comparison = "PCMP5" if spec["A"] == "V03" else "SCMP2"
@@ -839,7 +912,7 @@ def recompute_comparison(ctx: Context, comparison_id: str, spec: dict, populatio
         out.update({"status": "NOT_EVALUABLE", "reason": "STRUCTURAL_NOT_EVALUABLE",
                     "draw_count": 0, "index_sequence_sha256": None})
         if primary:
-            out.update({"verdict": "NOT_EVALUABLE", "result_label": COMBINED_LABEL})
+            out.update({"verdict": "NOT_EVALUABLE", "verdict_label": verdict_label("NOT_EVALUABLE"), "result_label": COMBINED_LABEL})
         return out, False
     vectors = difference_vectors(a_rows, b_rows)
     indices = reference_indices(source_id, len(calendar), block)
@@ -858,6 +931,10 @@ def recompute_comparison(ctx: Context, comparison_id: str, spec: dict, populatio
         ranks = {s: sec_ranks for s in STATS}
     intervals = draw_intervals(vectors, mask, indices, ranks)
     points = point_estimates(vectors, mask)
+    diagnostic, empty_draws = conditional_diagnostic(a_rows, b_rows, mask, indices, sec_ranks)
+    out.update({"population_report": {"date_count": sum(mask), "A": population_policy(a_rows, mask), "B": population_policy(b_rows, mask)},
+                "conditional_breach_diagnostic": diagnostic, "undefined_population_draws": empty_draws})
+    ctx.count("conditional_diagnostics_recomputed")
     out.update({"point_estimates": points, "intervals": intervals, "draw_count": DRAWS,
                 "decision_discordant_dates": sum(k and x["decision"] != y["decision"]
                                                   for k, x, y in zip(mask, a_rows, b_rows)),
@@ -887,7 +964,7 @@ def recompute_comparison(ctx: Context, comparison_id: str, spec: dict, populatio
         fav_pass = {"sey": [exact(x) for x in pass_iv["sey_favourable"]["interval"]],
                     "uey": [exact(x) for x in pass_iv["uey_favourable"]["interval"]]}
     verdict, reason = decide_verdict(spec["type"], intervals, fav_pass, failures, c)
-    out.update({"verdict": verdict, "reason": reason, "all_failures": failures,
+    out.update({"verdict": verdict, "reason": reason, "all_failures": failures, "verdict_label": verdict_label(verdict),
                 "result_label": COMBINED_LABEL})
     return out, True
 
@@ -943,7 +1020,8 @@ def _verify_comparisons(ctx: Context, rows, masks, only):
             source = cid.split("-")[1]
             mask, a_rows, b_rows = masks[source][pop], rows[spec["A"]], rows[spec["B"]]
         plans.append((result["secondary_comparisons"][cid], cid, spec, pop, 5, mask, a_rows, b_rows))
-    receipt_registry = (ctx.receipt or {}).get("stream_registry") if getattr(ctx, "receipt", None) else None
+    receipt_registry = getattr(ctx, "registry_streams", None) or (
+        (ctx.receipt or {}).get("stream_registry") if getattr(ctx, "receipt", None) else None)
     for actual, cid, spec, pop, block, mask, a_rows, b_rows in plans:
         if only is not None and cid not in only:
             continue
@@ -1006,6 +1084,9 @@ def _verify_hindsight(ctx: Context, by_variant, rows):
     hind = ctx.result["non_executable_hindsight_diagnostic"]
     if hind.get("label") != "NON-EXECUTABLE" or hind.get("used_for_policy_or_verdict") is not False:
         fail("hindsight", "hindsight diagnostic boundary mismatch")
+    prof = PROFILES[ctx.profile]
+    if hind.get("description") != prof["hindsight"] or hind.get("tier_label") != prof["labels"][1]:
+        fail("hindsight", "hindsight diagnostic is not labelled for the result tier")
     outcome_map = _outcome_map(ctx)
     if ctx.inputs is None or outcome_map is None:
         ctx.not_performed.append("hindsight content not recomputed (needs the inputs and outcomes exports)")
@@ -1039,6 +1120,77 @@ def _verify_hindsight(ctx: Context, by_variant, rows):
     ctx.count("hindsight_variants_recomputed", len(per_variant))
 
 
+def _verify_until_1545(ctx: Context, by_variant):
+    """UNTIL_1545 is diagnostic only: recomputed from the outcomes export's separate ``until_1545`` cells, never from gate cells."""
+    d = ctx.result.get("until_1545_diagnostic", {})
+    if d.get("label") != UNTIL_1545_LABEL or d.get("used_for_gates_labels_or_verdicts") is not False:
+        fail("until_1545", "fifth-horizon diagnostic boundary mismatch")
+    supplied = ctx.outcomes is not None and any("until_1545" in r for r in ctx.outcomes["records"])
+    if not supplied:
+        if PROFILES[ctx.profile]["complete_required"]:
+            fail("until_1545", "the production profile requires the fifth-horizon diagnostic cells")
+        if d != {"label": UNTIL_1545_LABEL, "used_for_gates_labels_or_verdicts": False, "status": "NOT_SUPPLIED"}:
+            fail("until_1545", "fifth-horizon diagnostic reported without supplied cells")
+        return
+    cells = {(r["day"], r["clock"], r["side"]): r["until_1545"] for r in ctx.outcomes["records"] if "until_1545" in r}
+    expected = {}
+    for vid, recs in sorted(by_variant.items()):
+        counts = {}
+        entered = 0
+        for rec in recs:
+            if rec["action"] != "ENTER":
+                continue
+            entered += 1
+            cell = cells.get((rec["day"], rec["clock"], rec["side"]))
+            key = cell["state"] if cell is not None else "ABSENT"
+            counts[key] = counts.get(key, 0) + 1
+        expected[vid] = {"entered_dates": entered, "state_counts": dict(sorted(counts.items()))}
+    if d != {"label": UNTIL_1545_LABEL, "used_for_gates_labels_or_verdicts": False, "status": "REPORTED", "by_variant": expected}:
+        fail("until_1545", "fifth-horizon diagnostic differs from independent recomputation")
+    ctx.count("until_1545_variants_recomputed", len(expected))
+
+
+def _verify_production_bindings(ctx: Context, core: str, receipt, registry, projection_bytes, sealed_bytes):
+    """Receipt-bearing profiles: identities come from the supplied artifacts, recomputed here, never from the result."""
+    prof, result = PROFILES[ctx.profile], ctx.result
+    if receipt.get("class") != prof["receipt_class"]:
+        fail("receipt", "receipt class does not belong to this profile")
+    identity = sha(canon({k: v for k, v in receipt.items() if k != "receipt_identity_sha256"}))
+    if receipt.get("receipt_identity_sha256") != identity or result.get("scoring_receipt_identity_sha256") != identity:
+        fail("receipt", "receipt identity does not recompute or differs from the result")
+    bindings = receipt.get("bindings", {})
+    if result.get("run_id") != receipt.get("run_id") or result.get("receipt_bindings") != bindings:
+        fail("receipt", "run id or receipt bindings in the result differ from the receipt")
+    if bindings.get("protocol_core_hash") != core or bindings.get("calendar_hash") != sha(("\n".join(ctx.calendar) + "\n").encode("utf-8")):
+        fail("receipt", "receipt core or calendar binding differs from the recomputed identity")
+    if sha(canon(registry)) != bindings.get("stream_registry_hash"):
+        fail("stream", "supplied stream registry is not the one the receipt binds")
+    ctx.registry_streams = registry["streams"]
+    if sha(projection_bytes) != bindings.get("guard_projection_sha256") or \
+            result.get("guard_evidence", {}).get("projection", {}).get("sha256") != bindings.get("guard_projection_sha256"):
+        fail("guard", "guard projection identity differs from the receipt binding")
+    projection = json.loads(projection_bytes.decode("utf-8"))
+    if set(projection.get("models", {})) != set(prof["guards"]) or projection.get("required_cells") != list(GUARD_CELLS):
+        fail("guard", "guard projection does not have exactly the three registered models and eight cells")
+    statuses = {}
+    for model, entry in projection["models"].items():
+        if set(entry.get("cells", {})) != set(GUARD_CELLS):
+            fail("guard", f"guard projection cells for {model} are not exactly the eight side x horizon cells")
+        statuses[model] = {cell.replace("_", ":"): status for cell, status in entry["cells"].items()}
+    if result.get("guard_statuses") != statuses:
+        fail("guard", "result guard statuses differ from the bound projection")
+    if sha(sealed_bytes) != bindings.get("census_decision_seal_sha256"):
+        fail("seal", "sealed decision file does not have the bound identity")
+    sealed = json.loads(sealed_bytes.decode("utf-8"))
+    # Translation between schemas: the census sealed record and the scoring decision record are both decision_record_dict
+    # outputs (identity mapping on every field); the census file is compared after ordering by (day, variant).
+    if sealed.get("calendar") != ctx.calendar or \
+            sorted(sealed["records"], key=lambda r: (r["day"], r["variant_id"])) != result["decision_records"]:
+        fail("seal", "scoring decision records do not reproduce the authenticated sealed census decisions")
+    ctx.count("sealed_census_decisions_compared", len(sealed["records"]))
+    ctx.count("production_bindings_recomputed")
+
+
 def _verify_taxonomy_state_counts(ctx: Context):
     if not ctx.inputs or "taxonomy" not in ctx.inputs["columns"]:
         ctx.not_performed.append("taxonomy state counts not recomputed (inputs export lacks the taxonomy column)")
@@ -1061,17 +1213,27 @@ def _verify_taxonomy_state_counts(ctx: Context):
 
 def verify_object(result: dict, *, outcomes: dict | None = None, inputs: dict | None = None,
                   receipt: dict | None = None, only_comparisons=None, skip_bootstrap: bool = False,
-                  root: Path = ROOT, profile: str = "SYNTHETIC") -> dict:
+                  root: Path = ROOT, profile: str = "SYNTHETIC", registry: dict | None = None,
+                  projection_bytes: bytes | None = None, sealed_decisions_bytes: bytes | None = None) -> dict:
     """Verify one parsed result; raises ``VerificationError`` on the first failed check."""
     global _CORE_REL
     previous, _CORE_REL = _CORE_REL, PROFILES[profile]["core_rel"]
     try:
-        return _verify_object(result, outcomes, inputs, receipt, only_comparisons, skip_bootstrap, root, profile)
+        return _verify_object(result, outcomes, inputs, receipt, only_comparisons, skip_bootstrap, root, profile,
+                              registry, projection_bytes, sealed_decisions_bytes)
     finally:
         _CORE_REL = previous
 
 
-def _verify_object(result, outcomes, inputs, receipt, only_comparisons, skip_bootstrap, root, profile) -> dict:
+def _verify_object(result, outcomes, inputs, receipt, only_comparisons, skip_bootstrap, root, profile,
+                   registry=None, projection_bytes=None, sealed_decisions_bytes=None) -> dict:
+    if PROFILES[profile]["complete_required"]:
+        missing = [name for name, value in (("outcomes", outcomes), ("inputs", inputs), ("receipt", receipt), ("registry", registry),
+                                            ("projection", projection_bytes), ("sealed decisions", sealed_decisions_bytes))
+                   if value is None]
+        if missing or only_comparisons is not None or skip_bootstrap:
+            fail("profile", f"the {profile} profile requires every check (missing: {missing}; "
+                            f"limited: {only_comparisons is not None or skip_bootstrap})")
     core = _verify_identity(result, root, None, profile)
     variants = parse_variants(root)
     consts = parse_constants(root)
@@ -1087,6 +1249,8 @@ def _verify_object(result, outcomes, inputs, receipt, only_comparisons, skip_boo
         ctx.not_performed.append("receipt not supplied: stream registry was not compared with a receipt")
     ctx.count("core_hash_recomputed")
     records = _verify_seal(ctx, result)
+    if PROFILES[profile]["receipt_class"]:
+        _verify_production_bindings(ctx, core, receipt, registry, projection_bytes, sealed_decisions_bytes)
     by_variant = _verify_records_structure(ctx, records)
     _verify_inputs_crosschecks(ctx, records)
     rows = _verify_join(ctx, records, by_variant)
@@ -1095,6 +1259,7 @@ def _verify_object(result, outcomes, inputs, receipt, only_comparisons, skip_boo
     _verify_aggregates(ctx, records, by_variant, ne_dates)
     _verify_availability(ctx, masks, by_variant, rows)
     _verify_hindsight(ctx, by_variant, rows)
+    _verify_until_1545(ctx, by_variant)
     _verify_taxonomy_state_counts(ctx)
     if skip_bootstrap:
         ctx.not_performed.append("bootstrap comparisons skipped by request")
@@ -1138,9 +1303,18 @@ def main() -> None:
     parser.add_argument("--outcomes", type=Path)
     parser.add_argument("--inputs", type=Path)
     parser.add_argument("--receipt", type=Path)
+    parser.add_argument("--registry", type=Path)
+    parser.add_argument("--projection", type=Path)
+    parser.add_argument("--sealed-decisions", type=Path)
     args = parser.parse_args()
-    summary = verify(args.result, outcomes=_load(args.outcomes), inputs=_load(args.inputs),
-                     receipt=_load(args.receipt), profile=args.profile)
+    try:
+        summary = verify(args.result, outcomes=_load(args.outcomes), inputs=_load(args.inputs),
+                         receipt=_load(args.receipt), profile=args.profile, registry=_load(args.registry),
+                         projection_bytes=args.projection.read_bytes() if args.projection else None,
+                         sealed_decisions_bytes=args.sealed_decisions.read_bytes() if args.sealed_decisions else None)
+    except VerificationError as exc:
+        print(json.dumps({"status": "FAIL", "error": str(exc)}, sort_keys=True, separators=(",", ":")))
+        sys.exit(1)
     print(json.dumps(summary, sort_keys=True, separators=(",", ":")))
 
 

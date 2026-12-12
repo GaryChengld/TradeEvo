@@ -8,10 +8,15 @@ whitelisted G1 RUN-002 structural report. It verifies, on the real artifacts:
   4. stream registry: the production registry (EXPLORATORY tier) equals the registered 83-stream registry and its independent recomputation;
   5. joins: entered keys derived from the sealed decisions equal the registered G1 list and every one has a value-ledger row (G1 RUN-002), and the G1
      manifest is exactly the sealed value inventory;
-  6. receipt rejection: every receipt that exists is refused by the scoring gate, and the outcome loader is never called;
-  7. guard handling: REF-ALL NOT_RECORDED, so PCMP1 (B = V11, REF-ALL) can only end INCONCLUSIVE with reason GUARD.
+  6. receipt rejection: every receipt that exists is refused by the production launcher's receipt gate (s4_launcher, Repair 001), and no
+     value file is read;
+  7. guard handling: REF-ALL NOT_RECORDED, so PCMP1 (B = V11, REF-ALL) cannot pass: GUARD is always among its failed checks. Its first reason
+     follows the registered failure order, so an earlier floor or unknown-share failure precedes GUARD (Audit 001 A08 wording correction).
 
-Usage: python s4_stage_b_preflight.py RUN006_DIR G1_RESULT OUT_JSON
+Repair 001: run 002 uses the launcher for step 6 and the corrected step 7 wording. Run 001 (pre-repair) is retained unchanged as evidence.
+The launcher derives its trusted expectations from a clean implementation tree, so this tool runs after the implementation commit.
+
+Usage: python s4_stage_b_preflight.py RUN006_DIR G1_RESULT OUT_JSON [RUN_LABEL] [EXTRA_RECEIPT_JSON ...]
 """
 from __future__ import annotations
 
@@ -23,7 +28,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(REPO / "strategies/iracs/src/python"), str(REPO / "strategies/iracs/tools")]
 
-from iracs import s4_runner  # noqa: E402
+from iracs import s4_launcher, s4_runner  # noqa: E402
 from iracs.s3_broker import canonical  # noqa: E402
 from iracs.s3_receipts import ReceiptError  # noqa: E402
 from iracs.s3_runner import calendar_hash, pairwise_populations  # noqa: E402
@@ -45,7 +50,7 @@ def sha(path) -> str:
     return sha256(Path(path).read_bytes()).hexdigest()
 
 
-def main(run_dir: str, g1_result_path: str, out_path: str) -> dict:
+def main(run_dir: str, g1_result_path: str, out_path: str, run_label: str = "STAGE-B-RUN-001", *extra_receipts: str) -> dict:
     run, checks = Path(run_dir), {}
     result = json.loads((run / "census-result.json").read_bytes())
     seal_bytes = (run / "decision-seal.json").read_bytes()
@@ -81,7 +86,7 @@ def main(run_dir: str, g1_result_path: str, out_path: str) -> dict:
     checks["normalized_record_chain"] = {"records": n_records, "chain": record_chain.hexdigest(),
                                          "pass": record_chain.hexdigest() == result["normalized_record_chain_sha256"] and n_records == result["normalized_record_count"] == 21312}
     data = s4_runner.rebuild_day_inputs(bodies, calendar, capability)
-    reuse = s4_runner.verify_sealed_reuse(data, seal, EXPECT["decision_seal"], seal_bytes)
+    reuse = s4_runner.verify_sealed_reuse(data, seal_bytes, EXPECT["decision_seal"])
     checks["sealed_decision_reuse"] = {**reuse, "variants": len(VARIANTS), "pass": reuse["decisions_equal_sealed"] and reuse["records"] == 148 * 26 == 3848}
     # 3 populations -----------------------------------------------------------------------------------------------------------------------
     from iracs.s3_runner import _variant_supported
@@ -117,34 +122,41 @@ def main(run_dir: str, g1_result_path: str, out_path: str) -> dict:
                        "pass": [list(k) for k in entered] == g1_keys and insp["entered_key_join_coverage_complete"] and insp["entered_keys_total"] == len(entered)
                        and g1_manifest["inventory"]["values"] == sealed_values and not insp["findings"] and not g1["forbidden_modules_loaded"]}
     # 6 receipt rejection -----------------------------------------------------------------------------------------------------------------
-    candidates = {"draft_scoring_receipt": S4 / "draft-scoring-receipt-v4-unauthorized.json",
+    candidates = {"draft_scoring_receipt_v4": S4 / "draft-scoring-receipt-v4-unauthorized.json",
+                  "draft_scoring_receipt_v5": S4 / "final/draft-scoring-receipt-v5-unauthorized.json",
                   "g1_outcome_structural_receipt": G1R2 / "g1-structural-receipt.json",
                   "s3_b2_structural_receipt": S3 / "s3-b2-structural-inspection/structural-inspection-receipt.json",
                   "s3_c_census_receipt": S3 / "s3-c-historical-census/census-receipt.json"}
-    calls, refused = [], {}
+    for extra in extra_receipts:
+        candidates[Path(extra).stem] = Path(extra)
+    trusted = s4_launcher.derive_trusted("PRODUCTION", s4_launcher.Roots(run006=run, values=Path("."), runs=Path(".")))
+    reads, refused = s4_launcher.value_reads(), {}
     for name, path in candidates.items():
         try:
-            s4_runner.run_scoring(json.loads(path.read_bytes()), {}, data=data, load_outcomes=lambda: calls.append(name) or {}, config=config,
-                                  registration=registration, registration_hash=reg_hash, guards={}, reuse=reuse)
+            s4_launcher.authenticate_receipt("PRODUCTION", json.loads(path.read_bytes()), trusted, "S4-RUN-001")
             refused[name] = "NOT_REFUSED"
         except ReceiptError as exc:
             refused[name] = "REFUSED: " + str(exc)[:110]
-    checks["receipt_rejection"] = {"receipts": refused, "outcome_loader_calls": len(calls), "scoring_execution_enabled": s4_runner.SCORING_EXECUTION_ENABLED,
-                                   "pass": all(v.startswith("REFUSED") for v in refused.values()) and not calls and not s4_runner.SCORING_EXECUTION_ENABLED}
+    calls = s4_launcher.value_reads() - reads
+    checks["receipt_rejection"] = {"gate": "s4_launcher.authenticate_receipt (PRODUCTION)", "receipts": refused, "value_files_read": calls,
+                                   "scoring_execution_enabled": s4_launcher.SCORING_EXECUTION_ENABLED,
+                                   "pass": all(v.startswith("REFUSED") for v in refused.values()) and not calls and not s4_launcher.SCORING_EXECUTION_ENABLED}
     # 7 guard handling --------------------------------------------------------------------------------------------------------------------
     guards = result["guard_status_recorded"]
     checks["guard_handling"] = {"REF-ALL_all_cells_NOT_RECORDED": set(guards["REF-ALL"].values()) == {"NOT_RECORDED"},
                                 "R0_and_REF_all_cells_ADEQUATE": set(guards["R0"].values()) == set(guards["REF"].values()) == {"ADEQUATE"},
                                 "PCMP1_B_is_V11_which_uses_REF_ALL": [v.predictor for v in VARIANTS if v.id == "V11"] == ["RALL"],
-                                "consequence": "PCMP1 can only end INCONCLUSIVE with reason GUARD (registered; not altered)",
+                                "consequence": ("PCMP1 cannot pass: GUARD is always among its failed checks. Its first reason follows the registered "
+                                                "failure order (coverage, decision-discordant, outcome-discordant, SAFE entries, unknown share, guard, "
+                                                "undefined statistic, side floor), so an earlier failure precedes GUARD. Registered; not altered."),
                                 "pass": set(guards["REF-ALL"].values()) == {"NOT_RECORDED"} and set(guards["R0"].values()) == set(guards["REF"].values()) == {"ADEQUATE"}}
     boundary = {"outcome_value_files_opened_by_this_preflight": 0, "outcome_values_computed": False, "safe_unsafe_classified": False, "bootstrap_run": False,
                 "scoring_started": False, "census_rerun": False, "sealed_run_006_artifacts_modified": False}
-    report = {"schema": "IRACS-IR011-S4-STAGE-B-PREFLIGHT-0.1", "run": "STAGE-B-RUN-001", "protocol_core_hash": core, "run_006_dir_name": run.name,
+    report = {"schema": "IRACS-IR011-S4-STAGE-B-PREFLIGHT-0.1", "run": run_label, "protocol_core_hash": core, "run_006_dir_name": run.name,
               "checks": checks, "boundary": boundary, "all_passed": all(c["pass"] for c in checks.values())}
     Path(out_path).write_bytes(json.dumps(report, sort_keys=True, indent=1).encode() + b"\n")
     return {"all_passed": report["all_passed"], "failed": [k for k, c in checks.items() if not c["pass"]]}
 
 
 if __name__ == "__main__":
-    print(json.dumps(main(*sys.argv[1:4])))
+    print(json.dumps(main(*sys.argv[1:])))

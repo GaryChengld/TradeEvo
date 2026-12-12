@@ -5,12 +5,12 @@ from __future__ import annotations
 from dataclasses import replace
 from decimal import Decimal
 from fractions import Fraction
-from typing import Any, Iterable, Mapping
+from typing import Any, Callable, Iterable, Mapping
 
 from .seqdecision_config import validate_engine_config
 from .seqdecision_evaluation import (
     COMBINED_EFFECT_LABEL, PRIMARY_COMPARISONS, SECONDARY_COMPARISONS, Comparison, DateResult,
-    classify_outcome, date_level_metrics, evaluate_comparison, join_outcomes, seal_decisions,
+    classify_outcome, date_level_metrics, evaluate_comparison, join_outcomes, seal_decisions, tier_labels,
 )
 from .seqdecision_inputs import ClockState, HORIZONS, QUANTILE_LEVELS
 from .seqdecision_policy import CLOCKS, VARIANT_BY_ID, VARIANTS, DayInput, evaluate_variant
@@ -258,9 +258,16 @@ def _entry_clock_distribution(rows: tuple[DateResult, ...]) -> dict[str, Any]:
         for clock in CLOCKS}}
 
 
+HINDSIGHT_DESCRIPTION = {
+    "SYNTHETIC": "Synthetic hindsight diagnostic only; never a decision input.",
+    "EXPLORATORY": ("Historical exploratory hindsight diagnostic over the registered full candidate grid (SD-HIND-1/2): NON-EXECUTABLE, computed "
+                    "after the decision seal, never a decision input, parameter or variant selection, or acceptance criterion."),
+}
+
+
 def _hindsight_diagnostic(day_inputs: tuple[DayInput, ...], outcomes: Mapping,
                           outcome_limits: Mapping[int | str, Any],
-                          rows_by_variant: Mapping[str, tuple[DateResult, ...]]) -> dict[str, Any]:
+                          rows_by_variant: Mapping[str, tuple[DateResult, ...]], tier: str = "SYNTHETIC") -> dict[str, Any]:
     """Outcome-dependent diagnostic run only after the decisions-only seal."""
     dates = {}
     for variant_id, rows in rows_by_variant.items():
@@ -289,9 +296,32 @@ def _hindsight_diagnostic(day_inputs: tuple[DayInput, ...], outcomes: Mapping,
             "total_safe_geometry_candidates": sum(m["safe_geometry_candidates"] for m in missed),
         } for variant_id, missed in dates.items()}
     return {"label": "NON-EXECUTABLE", "used_for_policy_or_verdict": False,
-            "description": "Synthetic hindsight diagnostic only; never a decision input.",
+            "description": HINDSIGHT_DESCRIPTION[tier], "tier_label": tier_labels(tier)[1],
             "summary_by_variant": summary,
             "by_variant": dates}
+
+
+UNTIL_1545_LABEL = "DIAGNOSTIC ONLY - UNTIL_1545 NEVER ENTERS A GATE, LABEL OR VERDICT"
+
+
+def _until_1545_diagnostic(rows_by_variant: Mapping[str, tuple[DateResult, ...]],
+                           cells: Mapping[tuple[str, str, str], Mapping[str, Any]] | None) -> dict[str, Any]:
+    """Registered fifth-horizon retention (verification-and-traceability section 4 item 2): per variant, the lifecycle state of the
+    UNTIL_1545 cell of each entered date. No value is compared with a limit and nothing is classified."""
+    if cells is None:
+        return {"label": UNTIL_1545_LABEL, "used_for_gates_labels_or_verdicts": False, "status": "NOT_SUPPLIED"}
+    by_variant = {}
+    for variant_id, rows in sorted(rows_by_variant.items()):
+        counts: dict[str, int] = {}
+        entered = 0
+        for row in rows:
+            if row.action != "ENTER":
+                continue
+            entered += 1
+            cell = cells.get((row.day, row.clock, row.side))
+            _tally(counts, cell["state"] if cell is not None else "ABSENT")
+        by_variant[variant_id] = {"entered_dates": entered, "state_counts": _sorted_counts(counts)}
+    return {"label": UNTIL_1545_LABEL, "used_for_gates_labels_or_verdicts": False, "status": "REPORTED", "by_variant": by_variant}
 
 
 def _tally(counter: dict[str, int], key: Any) -> None:
@@ -391,7 +421,12 @@ GUARD_LIMITATIONS = (
 )
 
 
-def _guard_evidence(guard_statuses: Mapping[str, Mapping[str, str]]) -> dict[str, Any]:
+def _guard_evidence(guard_statuses: Mapping[str, Mapping[str, str]],
+                    provenance: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """S2 text for synthetic runs; for the S4 path, the authenticated sealed D02 projection the launcher bound (A08)."""
+    if provenance is not None:
+        return {"statuses": {key: dict(value) for key, value in guard_statuses.items()},
+                "projection": dict(provenance), "synthetic_fixture_upgrade_permitted": False}
     return {
         "statuses": {key: dict(value) for key, value in guard_statuses.items()},
         "registered_sources": dict(GUARD_SOURCE_REGISTER),
@@ -471,6 +506,17 @@ def run_synthetic(
                           data_tier="SYNTHETIC", historical=False)
 
 
+def seal_decision_phase(data: tuple[DayInput, ...], cfg: Mapping[str, Any], registration: Mapping[str, Any],
+                        registration_hash: str) -> dict[str, Any]:
+    """Outcome-free decision phase of the shared evaluator: every registered variant on every date, sealed with its support flag.
+    The S4 launcher's dry launch calls exactly this function to prove decision equality with the authenticated RUN-006 seal."""
+    variants = tuple(VARIANT_BY_ID[variant_id] for variant_id in cfg["variant_ids"])
+    decisions = [evaluate_variant(variant, item) for item in data for variant in variants]
+    support_flags = {(item.day, variant.id): variant_supported(variant.id, item) for item in data for variant in variants}
+    return seal_decisions(data[0].calendar, decisions, registration["protocol_core_hash"], registration_hash,
+                          support_flags=support_flags)
+
+
 def run_evaluation(
     data: tuple[DayInput, ...],
     outcomes: Mapping[tuple[str, str, str], Any],
@@ -480,9 +526,23 @@ def run_evaluation(
     stream_registry: Mapping[str, str],
     guard_statuses: Mapping[str, Mapping[str, str]],
     *, preflight: Mapping[str, Any], tier: str, schema: str, data_tier: str, historical: bool,
-    extra: Mapping[str, Any] | None = None,
+    extra: Mapping[str, Any] | None = None, launch_context: Any = None,
+    decision_gate: Callable[[Mapping[str, Any]], None] | None = None,
+    until_1545_cells: Mapping[tuple[str, str, str], Mapping[str, Any]] | None = None,
+    guard_provenance: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """The one shared evaluator body. Synthetic S2 runs and the receipt-gated S4 production path both call it; only the labels differ."""
+    """The one shared evaluator body. Synthetic S2 runs and the S4 launcher both call it; only the labels differ.
+
+    It is pure: it opens no file. ``historical=True`` is accepted only with a context minted by ``s4_launcher`` after the receipt gate
+    (A01). ``decision_gate`` sees the sealed decisions before the first outcome lookup and may stop the run (A03). ``until_1545_cells``
+    reaches only the separate diagnostic section; ``outcomes`` (gate horizons) is the only input of labels, gates and verdicts (A07).
+    """
+    if historical:
+        from .s4_launcher import require_launch_context
+        require_launch_context(launch_context, "PRODUCTION")
+    elif launch_context is not None:
+        from .s4_launcher import require_launch_context
+        require_launch_context(launch_context, "DECOY")
     variants = tuple(VARIANT_BY_ID[variant_id] for variant_id in cfg["variant_ids"])
     outcome_limits = {int(h): value for h, value in cfg["risk_limits"].items()}
     pass_tail = tuple(int(x) for x in cfg["pass_tail"].split("/"))
@@ -497,16 +557,9 @@ def run_evaluation(
         "guard_required": cfg["guard_status_required"], "tier": tier,
     }
     calendar = data[0].calendar
-    decisions = []
-    for item in data:
-        for variant in variants:
-            decisions.append(evaluate_variant(variant, item))
-    support_flags = {(item.day, variant.id): variant_supported(variant.id, item)
-                     for item in data for variant in variants}
-    decision_bundle = seal_decisions(
-        calendar, decisions, registration["protocol_core_hash"],
-        registration_hash, support_flags=support_flags,
-    )
+    decision_bundle = seal_decision_phase(data, cfg, registration, registration_hash)
+    if decision_gate is not None:
+        decision_gate(decision_bundle)  # raises before any outcome lookup if the decisions differ from the authenticated seal
     rows_by_variant = join_outcomes(
         decision_bundle, outcomes, registration["protocol_core_hash"],
         registration_hash, outcome_limits,
@@ -664,12 +717,14 @@ def run_evaluation(
         "support_population_flags": support_flags,
         "availability_decomposition": availability_decomposition,
         "non_executable_hindsight_diagnostic": _hindsight_diagnostic(data, outcomes,
-                                                                      outcome_limits, rows_by_variant),
+                                                                      outcome_limits, rows_by_variant, tier),
+        "until_1545_diagnostic": _until_1545_diagnostic(rows_by_variant, until_1545_cells),
         "primary_comparisons": _jsonable(primary),
         "primary_block10_sensitivity": _jsonable(primary_block10),
         "secondary_comparisons": _jsonable(secondary),
         "guard_statuses": {k: dict(v) for k, v in guard_statuses.items()},
-        "guard_evidence": _guard_evidence(guard_statuses),
+        "guard_evidence": _guard_evidence(guard_statuses, guard_provenance),
+        "tier_label": tier_labels(tier)[1],
         "delay5": "NOT_ASSESSABLE",
         "configuration_robustness": "NOT_ASSESSABLE",
         "historical_access": historical,

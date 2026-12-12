@@ -14,7 +14,7 @@ import re
 from typing import Any, Iterable, Mapping
 
 from .seqdecision_inputs import HORIZONS
-from .seqdecision_policy import VARIANT_BY_ID, Variant
+from .seqdecision_policy import CLOCKS, VARIANT_BY_ID, Variant
 from .seqdecision_protocol import canonical_json_bytes
 from .seqdecision_resampler import (
     draw_indices, interval_from_all_draws, order_statistic_rank, stream_identity,
@@ -336,6 +336,79 @@ def _paired_draw_values(rows_a: tuple[DateResult, ...], rows_b: tuple[DateResult
     return out
 
 
+TIER_LABELS = {
+    "SYNTHETIC": ("SYNTHETIC", "SYNTHETIC - INVENTED DATA - NO SCIENTIFIC CLAIM"),
+    "EXPLORATORY": ("EXPLORATORY", "EXPLORATORY - NOT CONFIRMED"),  # comparison registry section 6
+}
+CONDITIONAL_DIAGNOSTIC_LABEL = "DIAGNOSTIC ONLY - NEVER A VERDICT CRITERION (SD-EST-3, SM-9)"
+BLOCK10_ROLE = "BLOCK10_SENSITIVITY_ONLY_CANNOT_CHANGE_THE_BLOCK5_VERDICT"  # SM-16
+
+
+def tier_labels(tier: str) -> tuple[str, str]:
+    if tier not in TIER_LABELS:
+        raise ValueError("unregistered tier")
+    return TIER_LABELS[tier]
+
+
+def _class_counts(rows: Iterable[DateResult]) -> tuple[int, int, int, int]:
+    """(E, S, U, K) entered, safe, unsafe and unknown entered dates."""
+    e = s = u = k = 0
+    for row in rows:
+        if row.action != "ENTER":
+            continue
+        e += 1
+        s += row.outcome == "SAFE"
+        u += row.outcome == "UNSAFE"
+        k += row.outcome == "UNKNOWN"
+    return e, s, u, k
+
+
+def _conditional_draw_value(codes: tuple[int, ...], indexes: Iterable[int], population_mask: tuple[bool, ...]):
+    """Conditional risk-breach rate of one policy in one draw, both unknown-outcome bounds (SD-EST-3/4).
+
+    ``codes`` per date: 0 not entered, 1 SAFE, 2 UNSAFE, 3 UNKNOWN. Undefined (None, None) when the draw has no
+    position in the population or no entered date among them (SM-9: ``sum E = 0``)."""
+    e = u = k = 0
+    for i in indexes:
+        if not population_mask[i]:
+            continue
+        code = codes[i]
+        if code:
+            e += 1
+            u += code == 2
+            k += code == 3
+    if not e:
+        return None, None
+    return Fraction(u, e), Fraction(u + k, e)
+
+
+def _outcome_codes(rows: tuple[DateResult, ...]) -> tuple[int, ...]:
+    return tuple(0 if r.action != "ENTER" else {"SAFE": 1, "UNSAFE": 2, "UNKNOWN": 3}[r.outcome] for r in rows)
+
+
+def _population_policy_report(rows: tuple[DateResult, ...], mask: tuple[bool, ...]) -> dict[str, Any]:
+    """TradeCoverage, SEY, UEY, unknown yield with bounds and the conditional rate with bounds, in the comparison population."""
+    subset = tuple(row for row, keep in zip(rows, mask) if keep)
+    if not subset:
+        return {"status": "EMPTY", "date_count": 0}
+    m = date_level_metrics(subset)
+    e, s, u, k = _class_counts(subset)
+    return {"status": "ASSESSABLE", "date_count": len(subset), "entered_dates": e, "safe_entries": s,
+            "unsafe_entries": u, "unknown_entries": k,
+            "coverage": m["coverage"], "sey": m["sey"], "uey": m["uey"], "unknown_yield": m["unknown_yield"],
+            "sey_bounds": m["sey_bounds"], "uey_bounds": m["uey_bounds"],
+            "conditional_breach_status": "DEFINED" if e else "UNDEFINED",
+            "conditional_breach": m["conditional_breach"], "conditional_bounds": m["conditional_bounds"],
+            "entry_clock_counts": {clock: sum(r.action == "ENTER" and r.clock == clock for r in subset) for clock in CLOCKS}}
+
+
+def population_report(rows_a: tuple[DateResult, ...], rows_b: tuple[DateResult, ...],
+                      mask: tuple[bool, ...]) -> dict[str, Any]:
+    """Comparison-population report for both policies (comparison registry section 7)."""
+    return {"date_count": sum(mask), "A": _population_policy_report(rows_a, mask),
+            "B": _population_policy_report(rows_b, mask)}
+
+
 def _point_delta(rows_a: tuple[DateResult, ...], rows_b: tuple[DateResult, ...],
                  mask: tuple[bool, ...], metric: str, treatment: str) -> Fraction | None:
     indexes = [i for i, keep in enumerate(mask) if keep]
@@ -475,6 +548,11 @@ def evaluate_comparison(comparison: Comparison, rows_by_variant: Mapping[str, tu
             raise ValueError("precomputed side-restricted indices do not match the registered source stream")
     elif precomputed_indexes is not None or source_stream_id is not None:
         raise ValueError("precomputed source streams are permitted only for SCMP11")
+    prefix, tier_line = tier_labels(tier)
+    sensitivity = population_id == "FULL_BLOCK10_SENSITIVITY"
+    labels = {"tier_label": tier_line}
+    if sensitivity:
+        labels["role"] = BLOCK10_ROLE
     not_evaluable = any(row.action == "NOT_EVALUABLE" for row in (*a, *b))
     if not_evaluable:
         base = {"comparison_id": comparison.id, "A": comparison.a, "B": comparison.b,
@@ -483,9 +561,10 @@ def evaluate_comparison(comparison: Comparison, rows_by_variant: Mapping[str, tu
                 "stream_id": stream_id, "stream_payload": stream_payload,
                 "index_sequence_source_stream_id": source_stream_id or stream_id,
                 "index_sequence_sha256": None,
-                "draw_count": 0}
+                "draw_count": 0, **labels}
         if comparison.primary:
             base.update({"label": "PRIMARY", "verdict": "NOT_EVALUABLE",
+                         "verdict_label": _verdict_label(prefix, "NOT_EVALUABLE", sensitivity),
                          "result_label": COMBINED_EFFECT_LABEL})
         else:
             base.update({"label": "SECONDARY"})
@@ -494,10 +573,29 @@ def evaluate_comparison(comparison: Comparison, rows_by_variant: Mapping[str, tu
     if len(indexes) != n_draws or any(len(row) != len(calendar) for row in indexes):
         raise ValueError("registered index sequence dimensions mismatch")
     sample_values = {key: [] for key in ("sey_adverse", "uey_adverse", "sey_favourable", "uey_favourable")}
+    codes = {"A": _outcome_codes(a), "B": _outcome_codes(b)}
+    conditional = {(role, bound): [] for role in ("A", "B") for bound in ("lower", "upper")}
+    undefined_population_draws = 0
     for draw in indexes:
         values = _paired_draw_values(a, b, draw, mask)
+        undefined_population_draws += values["sey_adverse"] is None
         for key, value in values.items():
             sample_values[key].append(value)
+        for role in ("A", "B"):
+            lower, upper = _conditional_draw_value(codes[role], draw, mask)
+            conditional[(role, "lower")].append(lower)
+            conditional[(role, "upper")].append(upper)
+    diag_lo = order_statistic_rank(*secondary_tail, n_draws)
+    diag_hi = n_draws + 1 - diag_lo
+    conditional_diagnostic = {
+        "label": CONDITIONAL_DIAGNOSTIC_LABEL, "used_for_verdict": False, "ranks": [diag_lo, diag_hi],
+        **{role: {"interval_unknown_not_breach": interval_from_all_draws(conditional[(role, "lower")], diag_lo, diag_hi),
+                  "interval_unknown_as_breach": interval_from_all_draws(conditional[(role, "upper")], diag_lo, diag_hi),
+                  "undefined_draws": sum(v is None for v in conditional[(role, "lower")])}
+           for role in ("A", "B")}}
+    reporting = {"population_report": population_report(a, b, mask),
+                 "conditional_breach_diagnostic": conditional_diagnostic,
+                 "undefined_population_draws": undefined_population_draws, **labels}
     if comparison.primary:
         pass_lo = order_statistic_rank(*pass_tail, n_draws)
         pass_hi = n_draws + 1 - pass_lo
@@ -551,7 +649,7 @@ def evaluate_comparison(comparison: Comparison, rows_by_variant: Mapping[str, tu
                 "stream_id": stream_id, "stream_payload": stream_payload,
                 "index_sequence_source_stream_id": source_stream_id or stream_id,
                 "index_sequence_sha256": index_sequence_digest(indexes),
-                "draw_count": len(indexes)}
+                "draw_count": len(indexes), **reporting}
     failures = _floor_failures(comparison, a, b, guards, support_floors, guard_required)
     if any(v["status"] == "UNDEFINED" for v in intervals.values()):
         failures.append("DEGENERATE")
@@ -566,9 +664,15 @@ def evaluate_comparison(comparison: Comparison, rows_by_variant: Mapping[str, tu
             "decision_discordant_dates": decision_discordant,
             "outcome_discordant_dates": outcome_discordant,
             "verdict": verdict, "reason": reason, "all_failures": failures,
+            "verdict_label": _verdict_label(prefix, verdict, sensitivity),
             "result_label": COMBINED_EFFECT_LABEL,
             "stream_id": stream_id, "stream_payload": stream_payload,
             "index_sequence_source_stream_id": source_stream_id or stream_id,
             "index_sequence_sha256": index_sequence_digest(indexes),
-            "draw_count": len(indexes)}
+            "draw_count": len(indexes), **reporting}
+
+
+def _verdict_label(prefix: str, verdict: str, sensitivity: bool) -> str:
+    """``EXPLORATORY PASS`` and so on (comparison registry section 6); block-10 runs say that they are sensitivity only."""
+    return f"{prefix} SENSITIVITY ONLY {verdict}" if sensitivity else f"{prefix} {verdict}"
 
