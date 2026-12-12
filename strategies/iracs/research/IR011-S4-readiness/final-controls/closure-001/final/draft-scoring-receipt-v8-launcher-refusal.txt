@@ -1,0 +1,1 @@
+s4_launcher.authenticate_receipt(PRODUCTION, draft v8) refused: receipt is not authorized

@@ -1,0 +1,9 @@
+REFUSED the audited r5 matrix (revision 5, no reviewed inventory): traceability matrix is not the reviewed revision
+REFUSED omission of the current VT-4 row with reduced counters: traceability matrix rows differ from the reviewed clause inventory: missing ['VT-4#S4-NOW'], unreviewed []
+REFUSED the audited preflight (no fixed-root admission or deployment block): preflight is a diagnostic override run, not fixed-root admission under the dedicated account
+REFUSED altered fixed-roots identity (only that field differs): preflight binding execution_roots_sha256 differs from the trusted expectation
+REFUSED the unauthorized v7 draft: receipt is not authorized
+NOTE supervised recovery needs /proc; the post-rename pre-seal recovery is exercised on native ext4 in tests/test_ir011_s4_closure.py
+REFUSED the invented exact-file-set run (no completion evidence): seal: no trusted completion evidence or independent verification was supplied
+REFUSED the invented exact-file-set run even when it names its own seal digest: seal: completion seal does not have the registered fields, does not recompute, or does not name this run
+ALL AUDIT COUNTEREXAMPLES REFUSED

@@ -61,9 +61,16 @@ def main():
     opts = dict(trusted_public=draft["bindings"], environment_sha256=draft["bindings"]["execution_environment_sha256"],
                 package_sha256=draft["bindings"]["execution_package_sha256"])
     refused("the audited preflight (no fixed-root admission or deployment block)", lambda: T.validate_preflight(old.read_bytes(), **opts))
-    altered = load(old)
-    altered["bindings"]["execution_roots_sha256"] = "0" * 64
-    refused("altered fixed-roots identity", lambda: T.validate_preflight(L.canonical(altered), **opts))
+    # the audit's own counterexample, isolated: the audited preflight completed with every field the closure requires (fixed-roots admission, a
+    # deployment block, no failed probe) is accepted, and then changing ONLY the fixed-roots identity is refused
+    completed = load(old)
+    completed.update(admission="FIXED_ROOTS")
+    completed["checks"]["environment"]["measured"] = dict(completed["checks"]["environment"].get("measured") or {}, admission="FIXED_ROOTS")
+    completed["checks"]["confinement_probes"]["failed"] = 0
+    completed["checks"]["deployment"] = {"passed": True, "operator_denied": True}
+    assert T.validate_preflight(L.canonical(completed), **opts)["denied_probe_accesses"] == 60
+    completed["bindings"]["execution_roots_sha256"] = "0" * 64
+    refused("altered fixed-roots identity (only that field differs)", lambda: T.validate_preflight(L.canonical(completed), **opts))
     refused("the unauthorized v7 draft", lambda: L.authenticate_receipt("PRODUCTION", draft, draft["bindings"], draft["run_id"]))
     # ---- FC-A4: post-rename, pre-seal interruption
     with TemporaryDirectory() as tmp:

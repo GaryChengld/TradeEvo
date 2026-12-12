@@ -1,0 +1,6 @@
+...........................................
+----------------------------------------------------------------------
+Ran 43 tests in 378.695s
+
+OK
+{"out": "/home/gary/s4fc/rec-closure-out/linux/record-test_ir011_s4_repair001.json", "totals": {"PASS": 43, "FAIL": 0, "ERROR": 0, "SKIP": 0}, "seconds": 378.8}
