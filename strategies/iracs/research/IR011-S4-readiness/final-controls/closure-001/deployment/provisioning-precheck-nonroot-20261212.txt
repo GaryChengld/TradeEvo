@@ -1,0 +1,67 @@
+# Read-only non-root preconditions for the provisioning dry run (baseline 4cf0847c6cc73cc7684f9a3cfdb5443e35c36640). Changes nothing.
+== identity
+uid=1000(gary) gid=1000(gary) groups=1000(gary),4(adm),20(dialout),24(cdrom),25(floppy),27(sudo),29(audio),30(dip),44(video),46(plugdev),116(netdev),1001(docker)
+== git
+ii  git            1:2.34.1-1ubuntu1.20 amd64        fast, scalable, distributed revision control system
+    - debian/patches/CVE-2022-24765-fix3.patch: Use config_with_options in
+  * SECURITY REGRESSION: Broken safe.directory access from CVE-2022-24765
+    - debian/patches/CVE-2022-24765-fix1.patch: Add protected_config,
+    - debian/patches/CVE-2022-24765-fix2.patch: Replace read_very_early_config
+      repositories in builtin/clonse.c, t0033-safe-directory.sh.
+== uid/gid/name conflicts
+uid 62411 free
+gid 62411 free
+user iracs-s4 absent
+group iracs-s4 absent
+== /srv
+total 8
+drwxr-xr-x  2 root root 4096 Nov 22  2023 .
+drwxr-xr-x 24 root root 4096 Dec 12 11:44 ..
+== mount of /srv
+TARGET SOURCE   FSTYPE OPTIONS
+/      /dev/sdd ext4   rw,relatime,discard,errors=remount-ro,data=ordered
+statfs type: ext2/ext3
+== free space
+1005892800512 /
+== source clone
+drwxr-xr-x  3 root root 4096 May  2  2024 /home
+drwxr-x--- 19 gary gary 4096 Dec 12 04:26 /home/gary
+drwxr-xr-x 13 gary gary 4096 Dec 12 11:31 /home/gary/s4fc
+drwxr-xr-x 11 gary gary 4096 Dec 12 11:31 /home/gary/s4fc/verify-closure
+4cf0847c6cc73cc7684f9a3cfdb5443e35c36640
+commit
+4cf0847 docs(iracs): IR011-S4 closure of FC-A1 to FC-A5 evidence and handoff
+fc768a5 fix(iracs): accept either refusal text of the production admission test
+0b15c9c fix(iracs): close FC-A1 to FC-A5 for the IR011-S4 final execution controls (implementation)
+953c187 docs(iracs): audit S4 final execution controls
+ancestor ok 0b15c9cc0b5fc31da72786f2ea77cbc0e60d45ac
+ancestor ok fc768a5a7f67d6d98f5515c5766d2c12b5bbbe29
+== interpreter
+lrwxrwxrwx 1 root root 10 Aug 18  2022 /usr/bin/python3 -> python3.10
+/usr/bin/python3.10
+root:root 755 /usr/bin/python3.10
+== nologin
+-rwxr-xr-x 1 root root 14640 Dec  4 10:11 /usr/sbin/nologin
+== tools
+/usr/sbin/useradd
+/usr/sbin/groupadd
+/usr/bin/passwd
+/usr/bin/install
+== operator groups
+sudo:x:27:gary
+docker:x:1001:gary
+adm:x:4:syslog,gary
+== script static check
+provision syntax ok
+selftest syntax ok
+probe syntax ok
+/home/gary/s4fc/verify-closure/strategies/iracs/tools/deploy/provision-s4-account.sh:     Bourne-Again shell script, ASCII text executable
+/home/gary/s4fc/verify-closure/strategies/iracs/tools/deploy/s4-operator-denial-probe.sh: Bourne-Again shell script, ASCII text executable
+/home/gary/s4fc/verify-closure/strategies/iracs/tools/deploy/s4-service-selftest.sh:      Bourne-Again shell script, ASCII text executable
+== system git config
+cat: /etc/gitconfig: No such file or directory
+== wsl
+
+[boot]
+systemd=true
+systemd running

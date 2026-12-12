@@ -1,0 +1,55 @@
+# owner-side verification, 2026-12-12T19:01:20Z, host gary-laptop
+== account
+iracs-s4:x:62411:62411:IRACS S4 scoring service:/srv/iracs-s4/home:/usr/sbin/nologin
+iracs-s4:x:62411:
+uid=62411(iracs-s4) gid=62411(iracs-s4) groups=62411(iracs-s4)
+shadow: iracs-s4:!...
+iracs-s4 L 12/12/2026 0 99999 7 -1
+members of group iracs-s4 (field 4): 
+== layout (owner:group mode type name)
+root:root 755 directory /
+root:root 755 directory /srv
+root:root 755 directory /srv/iracs-s4
+root:root 755 directory /srv/iracs-s4/code
+root:iracs-s4 750 directory /srv/iracs-s4/inputs
+root:iracs-s4 750 directory /srv/iracs-s4/inputs/run006
+root:iracs-s4 750 directory /srv/iracs-s4/inputs/values
+iracs-s4:iracs-s4 700 directory /srv/iracs-s4/runs
+iracs-s4:iracs-s4 700 directory /srv/iracs-s4/work
+iracs-s4:iracs-s4 700 directory /srv/iracs-s4/home
+== entries inside the staged-input directories (names counted only)
+run006 entries: 0
+values entries: 0   (must be 0: historical values are not provisioned)
+runs entries: 0   work entries: 0   home entries: 0
+== filesystem
+TARGET SOURCE   FSTYPE OPTIONS
+/      /dev/sdd ext4   rw,relatime,discard,errors=remount-ro,data=ordered
+1005774798848 ext4
+mountinfo lines mentioning /srv/iracs-s4: 0
+== ACL / extended attributes as root (python listxattr; getfacl is not installed)
+/ xattrs: []
+/srv xattrs: []
+/srv/iracs-s4 xattrs: []
+/srv/iracs-s4/code xattrs: []
+/srv/iracs-s4/inputs xattrs: []
+/srv/iracs-s4/inputs/run006 xattrs: []
+/srv/iracs-s4/inputs/values xattrs: []
+/srv/iracs-s4/runs xattrs: []
+/srv/iracs-s4/work xattrs: []
+/srv/iracs-s4/home xattrs: []
+== system git config
+[safe]
+	directory = /srv/iracs-s4/code
+== service-account self-test (as iracs-s4, no shell: runuser -u)
+{"deployment_measured": true, "identity_sha256": "1f13835128e6d987c80e5cb0da2f9d7da7fce3d3a24bf1ac2d80bf2f9ede1130", "inputs": {"run006": 0, "values": 0}, "layout": ["code", "deployment_root", "home", "run006", "runs", "values", "work"]}
+PASS service writes runs (ALLOWED)
+PASS service writes work (ALLOWED)
+PASS service cannot write code (DENIED)
+PASS service cannot write inputs (DENIED)
+PASS service cannot write run006 (DENIED)
+PASS service cannot write values (DENIED)
+PASS service cannot write the deployment root (DENIED)
+SELFTEST PASS
+self-test exit: 0
+== state after self-test (probe files must be gone)
+runs entries: 0   work entries: 0

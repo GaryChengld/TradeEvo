@@ -1,0 +1,48 @@
+# Read-only checks of the provisioned deployment as ordinary operator gary (no sudo; the password gate was not bypassed).
+== sudo without password to the service account (expected: not possible)
+sudo: a password is required
+== ACL xattrs (python os.listxattr; only paths the operator can stat)
+/ xattrs: []
+/srv xattrs: []
+/srv/iracs-s4 xattrs: []
+/srv/iracs-s4/code xattrs: []
+/srv/iracs-s4/inputs xattrs: []
+/srv/iracs-s4/runs xattrs: []
+/srv/iracs-s4/work xattrs: []
+/srv/iracs-s4/home xattrs: []
+== code checkout identity
+4cf0847c6cc73cc7684f9a3cfdb5443e35c36640
+0
+4cf0847 docs(iracs): IR011-S4 closure of FC-A1 to FC-A5 evidence and handoff
+fc768a5 fix(iracs): accept either refusal text of the production admission test
+0b15c9c fix(iracs): close FC-A1 to FC-A5 for the IR011-S4 final execution controls (implementation)
+true
+== code ownership and writability
+(non-root-owned entries above: none expected)
+(group/other-writable entries above: none expected)
+(symlinks above)
+-- hard-linked files (nlink>1) in code: 0
+== code tree matches the reviewed source clone
+tree listing identical
+working tree equals HEAD
+== registered config in deployed checkout equals reviewed
+04b5a3dc705280e6338dee381b28edf39fecc9e4dc2d4c612987f057c80bcbe0  /srv/iracs-s4/code/strategies/iracs/config/ir011-s4-production-roots.json
+df3f72107365d050526da171ffe745f19dcc0d8eeefd84ba7476ea51ad73b20d  /srv/iracs-s4/code/strategies/iracs/config/ir011-s4-reviewed-evidence.json
+== provisioned tools present
+total 16
+-rw-r--r-- 1 root root 5793 Dec 12 12:50 provision-s4-account.sh
+-rw-r--r-- 1 root root 2421 Dec 12 12:50 s4-operator-denial-probe.sh
+-rw-r--r-- 1 root root 1930 Dec 12 12:50 s4-service-selftest.sh
+== free space, mount
+1005774819328 ext4 /
+TARGET FSTYPE
+/      ext4
+== bind mounts / extra mounts under /srv/iracs-s4
+0
+== operator access to protected dirs
+runs: DENIED
+work: DENIED
+home: DENIED
+inputs: DENIED
+inputs/run006: DENIED
+inputs/values: DENIED

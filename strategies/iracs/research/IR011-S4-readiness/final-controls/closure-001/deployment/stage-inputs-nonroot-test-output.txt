@@ -1,0 +1,61 @@
+# stage_inputs.py exercised as non-root user gary on invented data, plus the real outcome-free RUN-006 into a throwaway ext4 directory (deleted afterwards). No value file was opened or stat-ed.
+== invented plan
+{"dry_run": true, "kind": "run006", "planned_files": 2, "planned_bytes": 12, "owner": "gary", "group": "gary"}
+apply:
+{"staged": {"files": 2, "bytes": 12}}
+verify-only:
+{"verified": {"files": 2, "bytes": 12}}
+non-empty destination refused:
+STOP: the destination must be an existing empty directory
+tamper (extra file / mode / link) refused:
+STOP: directory /home/gary/s4fc/stage-test/dst/a is not 1000:1000 0550
+STOP: directory /home/gary/s4fc/stage-test/dst/a is not 1000:1000 0550
+STOP: directory /home/gary/s4fc/stage-test/dst/a is not 1000:1000 0550
+source digest mismatch refused:
+STOP: a/one.txt: source digest differs from the plan (nothing further was copied)
+== values guard
+STOP: historical value provisioning needs the owner's authorization record: set IRACS_VALUE_PROVISIONING_AUTHORIZATION to it
+STOP: historical value provisioning needs the owner's authorization record: set IRACS_VALUE_PROVISIONING_AUTHORIZATION to it
+STOP: historical value provisioning needs the owner's authorization record: set IRACS_VALUE_PROVISIONING_AUTHORIZATION to it
+== values dry run with an authorization file present opens no source (source dir does not exist):
+{"dry_run": true, "kind": "values", "planned_files": 2, "planned_bytes": 12, "note": "no source file was opened or stat-ed"}
+== REAL RUN-006 (outcome-free) dry run and throwaway apply with the committed plan
+{"dry_run": true, "kind": "run006", "planned_files": 151, "planned_bytes": 379006034, "owner": "gary", "group": "gary"}
+{"staged": {"files": 151, "bytes": 379006034}}
+wsl.exe : 
+At line:5 char:3
++   wsl.exe -d Ubuntu-22.04 -- bash /mnt/c/Users/Gary/AppData/Local/Tem ...
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+real	0m8.272s
+user	0m1.772s
+sys	0m1.002s
+151
+cleaned
+
+# tamper cases
+== invented plan
+{"dry_run": true, "kind": "run006", "planned_files": 2, "planned_bytes": 12, "owner": "gary", "group": "gary"}
+apply:
+{"staged": {"files": 2, "bytes": 12}}
+verify-only:
+{"verified": {"files": 2, "bytes": 12}}
+non-empty destination refused:
+STOP: the destination must be an existing empty directory
+tamper cases (each restored before the next):
+extra file: STOP: unplanned file a/extra
+writable file: STOP: a/one.txt: not a regular, single-name 1000:1000 0440 file
+second hard link: STOP: a/one.txt: not a regular, single-name 1000:1000 0440 file
+symlink: STOP: symbolic link /home/gary/s4fc/stage-test/dst/a/sym
+changed content: STOP: a/one.txt: size or digest differs from the plan
+source digest mismatch refused:
+STOP: a/one.txt: source digest differs from the plan (nothing further was copied)
+== values guard
+STOP: historical value provisioning needs the owner's authorization record: set IRACS_VALUE_PROVISIONING_AUTHORIZATION to it
+STOP: historical value provisioning needs the owner's authorization record: set IRACS_VALUE_PROVISIONING_AUTHORIZATION to it
+STOP: historical value provisioning needs the owner's authorization record: set IRACS_VALUE_PROVISIONING_AUTHORIZATION to it
+== values dry run with an authorization file present opens no source (source dir does not exist):
+{"dry_run": true, "kind": "values", "planned_files": 2, "planned_bytes": 12, "note": "no source file was opened or stat-ed"}
+cleaned

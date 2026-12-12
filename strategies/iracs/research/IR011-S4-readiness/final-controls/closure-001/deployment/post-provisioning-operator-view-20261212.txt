@@ -1,0 +1,40 @@
+# View of the provisioned deployment as the ordinary interactive operator gary (no sudo). ACL xattrs are checked as the service account and as root by the collection script.
+== operator
+uid=1000(gary) gid=1000(gary) groups=1000(gary),4(adm),20(dialout),24(cdrom),25(floppy),27(sudo),29(audio),30(dip),44(video),46(plugdev),116(netdev),1001(docker)
+== account database
+iracs-s4:x:62411:62411:IRACS S4 scoring service:/srv/iracs-s4/home:/usr/sbin/nologin
+iracs-s4:x:62411:
+uid=62411(iracs-s4) gid=62411(iracs-s4) groups=62411(iracs-s4)
+== shadow state (not readable by operator is expected)
+passwd: You may not view or modify password information for iracs-s4.
+== layout (stat as operator; traversal beyond /srv/iracs-s4 may be denied)
+root:root 755 directory /
+root:root 755 directory /srv
+root:root 755 directory /srv/iracs-s4
+root:root 755 directory /srv/iracs-s4/code
+root:iracs-s4 750 directory /srv/iracs-s4/inputs
+iracs-s4:iracs-s4 700 directory /srv/iracs-s4/runs
+iracs-s4:iracs-s4 700 directory /srv/iracs-s4/work
+iracs-s4:iracs-s4 700 directory /srv/iracs-s4/home
+stat: cannot statx '/srv/iracs-s4/inputs/run006': Permission denied
+stat: cannot statx '/srv/iracs-s4/inputs/values': Permission denied
+== listing of root
+total 28
+drwxr-xr-x  7 root     root     4096 Dec 12 12:50 .
+drwxr-xr-x  3 root     root     4096 Dec 12 12:50 ..
+drwxr-xr-x 11 root     root     4096 Dec 12 12:50 code
+drwx------  2 iracs-s4 iracs-s4 4096 Dec 12 12:50 home
+drwxr-x---  4 root     iracs-s4 4096 Dec 12 12:50 inputs
+drwx------  2 iracs-s4 iracs-s4 4096 Dec 12 12:50 runs
+drwx------  2 iracs-s4 iracs-s4 4096 Dec 12 12:50 work
+== filesystem
+TARGET SOURCE   FSTYPE OPTIONS
+/      /dev/sdd ext4   rw,relatime,discard,errors=remount-ro,data=ordered
+statfs: ext2/ext3
+== ACL xattrs
+== code checkout
+4cf0847c6cc73cc7684f9a3cfdb5443e35c36640
+== system git config
+[safe]
+	directory = /srv/iracs-s4/code
+probe exit: 0
