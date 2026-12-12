@@ -305,19 +305,87 @@ def stage_inputs(ctx, trusted: Mapping[str, Any], steps: Mapping[str, Any], root
 
 
 # ---------------------------------------------------------------------------------------------------------------- running children
-def _limits() -> None:
+def _limits(parent_pid: int) -> None:
+    """In the child, before exec: its own session (so the whole subtree can be signalled), no core file, and a kernel instruction to kill it
+    the moment its parent dies (PR_SET_PDEATHSIG). If the parent is already gone the child stops at once."""
+    import ctypes
     import resource
     os.setsid()
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+    ctypes.CDLL(None, use_errno=True).prctl(1, int(signal.SIGKILL), 0, 0, 0)          # PR_SET_PDEATHSIG
+    if os.getppid() != parent_pid:
+        os._exit(1)
+
+
+_CHILDREN: list[subprocess.Popen] = []      # every child this process started and has not yet reaped (the supervisor's table)
+
+
+def _stat_fields(pid: str) -> tuple[str, int, int] | None:
+    """(state, process group, session) of a process from /proc, or None when it is gone or unreadable."""
+    try:
+        raw = (Path("/proc") / pid / "stat").read_bytes().decode("ascii", "replace")
+    except OSError:
+        return None
+    rest = raw[raw.rindex(")") + 2:].split()
+    return rest[0], int(rest[2]), int(rest[3])
+
+
+def scan_children(needle: str) -> list[dict[str, Any]]:
+    """Every live process whose command line names this run's private work area, plus every live process in a session such a process started.
+    A zombie is not alive. Returns pid, process group, session and state."""
+    found: dict[int, dict[str, Any]] = {}
+    sessions: set[int] = set()
+    for proc in Path("/proc").iterdir():
+        if not proc.name.isdigit() or int(proc.name) == os.getpid():
+            continue
+        try:
+            cmd = (proc / "cmdline").read_bytes().replace(b"\0", b" ").decode("utf-8", "replace")
+        except OSError:
+            continue
+        fields = _stat_fields(proc.name)
+        if needle in cmd and fields and fields[0] not in ("Z", "X"):
+            found[int(proc.name)] = {"pid": int(proc.name), "pgrp": fields[1], "session": fields[2], "state": fields[0]}
+            sessions.add(fields[2])
+    for proc in Path("/proc").iterdir():
+        if proc.name.isdigit() and int(proc.name) not in found and int(proc.name) != os.getpid():
+            fields = _stat_fields(proc.name)
+            if fields and fields[2] in sessions and fields[0] not in ("Z", "X"):
+                found[int(proc.name)] = {"pid": int(proc.name), "pgrp": fields[1], "session": fields[2], "state": fields[0]}
+    return sorted(found.values(), key=lambda row: row["pid"])
+
+
+def stop_and_prove_children(work_run: Path, *, timeout: float = 20.0) -> list[dict[str, Any]]:
+    """Stop every process that belongs to this run (evaluator, verifier and anything they forked) and prove that none is left. Returns what was
+    found and killed. Raises, leaving the protected work untouched, if a process survives the kill."""
+    from .s4_launcher import LaunchError
+    if sys.platform != "linux":
+        return []
+    needle = str(work_run) + "/"
+    killed = scan_children(needle)
+    deadline = time.time() + timeout
+    while True:
+        for row in scan_children(needle):
+            with contextlib.suppress(ProcessLookupError, PermissionError):
+                os.kill(row["pid"], signal.SIGKILL)
+        for child in list(_CHILDREN):
+            if child.poll() is not None:
+                _CHILDREN.remove(child)
+        if not scan_children(needle):
+            return [{"pid": row["pid"], "session": row["session"], "found_state": row["state"], "result": "KILLED_AND_GONE"} for row in killed]
+        if time.time() > deadline:
+            raise LaunchError("recover", f"{len(scan_children(needle))} process(es) of the run are still alive after SIGKILL; protected work is untouched")
+        time.sleep(0.05)
 
 
 def run_child(role: str, run_work: Path, order: Mapping[str, Any], timeout: int, *, stdin: str | None = None) -> subprocess.CompletedProcess:
     order_path = run_work / "orders" / f"{role}.json"
     _write_private(order_path, canonical(dict(order)))
     boot_root = run_work / "repo/strategies/iracs/src/python"
+    parent = os.getpid()
     process = subprocess.Popen([sys.executable, "-I", "-B", "-c", BOOT, str(boot_root), role, str(order_path)], cwd=str(run_work / "orders"),
                                env=CHILD_ENV, stdin=subprocess.PIPE if stdin is not None else subprocess.DEVNULL, stdout=subprocess.PIPE,
-                               stderr=subprocess.PIPE, text=True, close_fds=True, preexec_fn=_limits)
+                               stderr=subprocess.PIPE, text=True, close_fds=True, preexec_fn=lambda: _limits(parent))
+    _CHILDREN.append(process)                                                    # supervised from the moment it exists
     try:
         out, err = process.communicate(input=stdin, timeout=timeout)
     except BaseException:
@@ -325,6 +393,9 @@ def run_child(role: str, run_work: Path, order: Mapping[str, Any], timeout: int,
             os.killpg(process.pid, signal.SIGKILL)
         process.wait()
         raise
+    finally:
+        if process in _CHILDREN and process.poll() is not None:
+            _CHILDREN.remove(process)
     return subprocess.CompletedProcess(process.args, process.returncode, out, err)
 
 
@@ -344,7 +415,9 @@ def run_locked(ctx, receipt: Mapping[str, Any], trusted: Mapping[str, Any], step
                  "implementation_commit": receipt["bindings"]["implementation_commit"]}
         done = run_child("evaluator", run_work, order, EVALUATOR_TIMEOUT_S)
         if done.returncode != 0:
-            raise L.LaunchError("evaluator", f"the confined evaluator failed (exit {done.returncode}): {(done.stderr or done.stdout)[-400:]}")
+            detail = L.keep_diagnostics(Path(roots.runs), ctx.run_id, "evaluator", done.returncode, done.stdout or "", done.stderr or "")
+            raise L.LaunchError("evaluator", f"the confined evaluator failed (exit {done.returncode}); child output withheld in the protected "
+                                             f"diagnostics ({detail['bytes']} bytes, sha256 {detail['sha256']})")
         out_dir = run_work / "out"
         if sorted(p.name for p in out_dir.iterdir()) != sorted(EVALUATOR_OUTPUTS):
             raise L.LaunchError("evaluator", "the evaluator did not produce exactly its three output files")
@@ -357,7 +430,10 @@ def run_locked(ctx, receipt: Mapping[str, Any], trusted: Mapping[str, Any], step
             vdone = run_child("verifier", run_work, v_order, VERIFIER_TIMEOUT_S)
             verification = L.parse_verifier_output(vdone.returncode, vdone.stdout, vdone.stderr)
         except Exception as exc:                                                     # a verifier crash or timeout keeps its evidence
-            verification = {"exit_code": None, "report": {"status": "FAIL", "error": repr(exc)[:300]}}
+            detail = L.child_output_digest(repr(exc))
+            verification = {"exit_code": None, "report": {"status": "FAIL", "error": f"verifier did not run to completion ({type(exc).__name__}); "
+                                                                                  f"detail withheld ({detail['bytes']} bytes, sha256 {detail['sha256']})"},
+                            "_diagnostic": {"stdout": "", "stderr": repr(exc)}}
         after = _tree_digest(*(run_work / t for t in ("repo", "run006", "values", "verify-in") if (run_work / t).is_dir()))
         if before != after:
             raise L.IntegrityFailure("stage", "a staged input changed while the children ran")
@@ -367,6 +443,7 @@ def run_locked(ctx, receipt: Mapping[str, Any], trusted: Mapping[str, Any], step
         for sig, handler in previous.items():
             signal.signal(sig, handler)
         if run_work.exists():
+            stop_and_prove_children(run_work)               # both roles are proved stopped before any protected work is removed
             _unlock_and_remove(run_work)                                             # the staged value copies never outlive the run
 
 

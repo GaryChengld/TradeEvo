@@ -18,3 +18,5 @@ strategies/iracs/research/IR011-S3-historical-support-census/s3-c-historical-cen
 strategies/iracs/research/IR011-S3-historical-support-census/s3-c-historical-census/*.json text eol=lf
 strategies/iracs/research/IR011-S4-readiness/repair-001/** -text
 strategies/iracs/research/IR011-S4-readiness/final-controls/** -text
+strategies/iracs/config/ir011-s4-*.json text eol=lf
+strategies/iracs/tools/deploy/*.sh text eol=lf

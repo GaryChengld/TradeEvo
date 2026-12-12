@@ -181,19 +181,23 @@ class FC2SafePathResolution(unittest.TestCase):
 
 
 # ===================================================================================================================== 3. trusted evidence
+HEAD_OK = lambda commit: commit == "a" * 40  # noqa: E731  (the implementation rule the launcher would apply)
+
+
 def synthetic_matrix(tree: Path, *, fail_a_test=False, lose_linux=False, blocker=False, wrong_counts=False, unmapped_row=False):
-    """A minimal valid revision 5 matrix, its reviewed assertion evidence and its test records, under ``tree`` (an invented repository)."""
-    final = tree / "research/IR011-S4-readiness/final-controls"
+    """A minimal valid revision 6 matrix, its reviewed inventory, assertion evidence and test records, under ``tree`` (an invented repository).
+    Returns the matrix bytes, the pins and the reviewed inventory built from the GOOD matrix (a mutated matrix is checked against it)."""
+    final = tree / "research/IR011-S4-readiness/final-controls/closure-001"
     (final / "test-records").mkdir(parents=True, exist_ok=True)
     evidence = canonical({"schema": "invented"})
     (final / "assertion-evidence.json").write_bytes(evidence)
 
     def record(platform, state):
-        body = {"platform": platform, "head": "a" * 40, "implementation_paths_modified_since_head": False,
+        body = {"platform": platform, "head": "a" * 40, "implementation_paths_modified_since_head": False, "modules": ["t"],
                 "seconds": 1.5, "totals": {"PASS": 2, "FAIL": 1 if state != "PASS" else 0, "ERROR": 0, "SKIP": 0},
                 "tests": {"t.py::C::good": "PASS", "t.py::C::other": state}}
         raw = canonical(body)
-        (final / "test-records" / f"{platform}.json").write_bytes(raw)
+        (final / "test-records" / f"record-{platform}.json").write_bytes(raw)
         return {"platform": platform, "sha256": sha(raw), "totals": body["totals"]}
     records = [record("win32", "PASS")]
     if not lose_linux:
@@ -202,8 +206,9 @@ def synthetic_matrix(tree: Path, *, fail_a_test=False, lose_linux=False, blocker
     def row(name, **state):
         base = {"deferred_not_verified": False, "code_and_test_mapped": True, "independent_inference_verified": True, "needs_reverification": False}
         base.update(state)
-        return {"unit": name, "state": base, "requires": {"production_code_mapping": True, "independent_inference_verification": True,
-                                                         "real_artifact_structural_preflight": False},
+        return {"unit": name, "kind": "S2_UNIT", "clause_text_sha256": sha(name.encode()), "text_status": "UNCHANGED", "state": base,
+                "requires": {"production_code_mapping": True, "independent_inference_verification": True, "real_artifact_structural_preflight": False},
+                "independent_basis": "NAMED_PASSED_INDEPENDENT_ASSERTIONS",
                 "test_refs": ["t.py::C::good"], "assertion_evidence": {"direct": [{"test": "t.py::C::good"}], "independent": [{"test": "t.py::C::other"}]}}
     units = [row("U1"), row("U2", code_and_test_mapped=not unmapped_row), {**row("U3", deferred_not_verified=True)}]
     coverage = {"rows": 3, "deferred_later_stage_rows": 1, "require_code_and_test_mapping": 2,
@@ -211,10 +216,14 @@ def synthetic_matrix(tree: Path, *, fail_a_test=False, lose_linux=False, blocker
     if wrong_counts:
         coverage["code_and_test_mapped_with_passed_tests"] = 3
     pins = {"protocol_core_hash": "c" * 64, "registration_hash": "d" * 64}
-    matrix = {"schema": s4_trust.MATRIX_SCHEMA, "revision": 5, "protocol_core_hash": pins["protocol_core_hash"],
+    matrix = {"schema": s4_trust.MATRIX_SCHEMA, "revision": s4_trust.MATRIX_REVISION, "protocol_core_hash": pins["protocol_core_hash"],
               "amendment_registration_record_sha256": pins["registration_hash"], "assertion_evidence_sha256": sha(evidence),
               "units": units, "test_records": records, "coverage": coverage, "completeness_blockers": [{"unit": "U9"}] if blocker else []}
-    return canonical(matrix), pins
+    reviewed = s4_trust.reviewed_from_matrix(
+        matrix, accepted_matrix={"path": "unused.json", "sha256": "0" * 64},
+        assertion_evidence={"path": "research/IR011-S4-readiness/final-controls/closure-001/assertion-evidence.json", "sha256": sha(evidence)},
+        required_modules={"win32": ["t"], "linux": ["t"]})
+    return canonical(matrix), pins, reviewed
 
 
 class FC3TrustedEvidence(unittest.TestCase):
@@ -227,18 +236,21 @@ class FC3TrustedEvidence(unittest.TestCase):
     def tearDown(self):
         self._tmp.cleanup()
 
-    def assertTrust(self, raw, pins, **kw):
+    def validate(self, raw, pins, reviewed, ir=None, ok=HEAD_OK):
+        return s4_trust.validate_matrix(raw, ir=ir or self.tree, pins=pins, reviewed=reviewed, implementation_ok=ok)
+
+    def assertTrust(self, raw, pins, reviewed, **kw):
         with self.assertRaises(s4_trust.TrustError):
-            s4_trust.validate_matrix(raw, ir=self.tree, pins=pins)
+            self.validate(raw, pins, reviewed, **kw)
 
     def test_a_complete_matrix_with_passing_records_is_accepted(self):
-        raw, pins = synthetic_matrix(self.tree)
-        summary = s4_trust.validate_matrix(raw, ir=self.tree, pins=pins)
+        raw, pins, reviewed = synthetic_matrix(self.tree)
+        summary = self.validate(raw, pins, reviewed)
         self.assertEqual((summary["rows"], summary["mapped"], summary["independent_verified"], summary["deferred_later_rows"]), (3, 2, 2, 1))
 
     def test_a_test_record_may_carry_its_wall_clock_seconds_but_an_identity_document_may_not_carry_a_float(self):
-        raw, pins = synthetic_matrix(self.tree)                                  # the synthetic records hold "seconds": 1.5
-        s4_trust.validate_matrix(raw, ir=self.tree, pins=pins)
+        raw, pins, reviewed = synthetic_matrix(self.tree)                        # the synthetic records hold "seconds": 1.5
+        self.validate(raw, pins, reviewed)
         with self.assertRaises(s4_trust.TrustError):
             s4_trust._json(b'{"x": 1.5}', "identity document")
         with self.assertRaises(s4_trust.TrustError):
@@ -249,27 +261,30 @@ class FC3TrustedEvidence(unittest.TestCase):
         for kind in ({"fail_a_test": True}, {"blocker": True}, {"wrong_counts": True}, {"unmapped_row": True}, {"lose_linux": True}):
             with self.subTest(kind=kind):
                 tree = self.tree / ("-".join(kind))
-                raw, pins = synthetic_matrix(tree, **kind)
+                raw, pins, reviewed = synthetic_matrix(tree, **kind)
                 with self.assertRaises(s4_trust.TrustError):
-                    s4_trust.validate_matrix(raw, ir=tree, pins=pins)
+                    self.validate(raw, pins, reviewed, ir=tree)
 
     def test_a_matrix_bound_to_another_protocol_or_to_other_assertion_evidence_is_refused(self):
-        raw, pins = synthetic_matrix(self.tree)
-        self.assertTrust(raw, {**pins, "protocol_core_hash": "e" * 64})
-        (self.tree / "research/IR011-S4-readiness/final-controls/assertion-evidence.json").write_bytes(b"{}\n")
-        self.assertTrust(raw, pins)
+        raw, pins, reviewed = synthetic_matrix(self.tree)
+        self.assertTrust(raw, {**pins, "protocol_core_hash": "e" * 64}, reviewed)
+        (self.tree / "research/IR011-S4-readiness/final-controls/closure-001/assertion-evidence.json").write_bytes(b"{}\n")
+        self.assertTrust(raw, pins, reviewed)
 
     def test_a_matrix_whose_cited_test_has_no_recorded_pass_is_refused(self):
-        raw, pins = synthetic_matrix(self.tree)
+        raw, pins, reviewed = synthetic_matrix(self.tree)
         matrix = json.loads(raw)
         matrix["units"][0]["test_refs"] = ["t.py::C::never_run"]
-        self.assertTrust(canonical(matrix), pins)
+        self.assertTrust(canonical(matrix), pins, reviewed)               # also differs from the reviewed cited tests
+        reviewed_loose = s4_trust.reviewed_from_matrix(matrix, accepted_matrix=reviewed["carry_forward"], assertion_evidence=reviewed["assertion_evidence"],
+                                                       required_modules={"win32": ["t"], "linux": ["t"]})
+        self.assertTrust(canonical(matrix), pins, reviewed_loose)         # reviewed to cite it, but it has no recorded PASS
 
     def test_the_old_revision_is_not_accepted(self):
-        raw, pins = synthetic_matrix(self.tree)
+        raw, pins, reviewed = synthetic_matrix(self.tree)
         matrix = json.loads(raw)
-        matrix.update(schema="IRACS-IR011-A001-TRACEABILITY-MATRIX-4", revision=4)
-        self.assertTrust(canonical(matrix), pins)
+        matrix.update(schema="IRACS-IR011-A001-TRACEABILITY-MATRIX-5", revision=5)
+        self.assertTrust(canonical(matrix), pins, reviewed)
 
     def test_a_pinned_text_document_is_accepted_only_in_the_form_the_evidence_sealed(self):
         lf = b'{"a":1}\n{"b":2}\n'
@@ -288,14 +303,18 @@ class FC3TrustedEvidence(unittest.TestCase):
         trusted = {k: f"{i:064x}" for i, k in enumerate(("protocol_core_hash", "registration_hash", "calendar_hash", "stream_registry_hash",
                                                            "census_decision_seal_sha256", "value_inventory_sha256", "guard_projection_sha256",
                                                            "g1_receipt_identity_sha256", "config_sha256", "verifier_sha256",
-                                                           "reference_resampler_sha256"))}
+                                                           "reference_resampler_sha256", "execution_roots_sha256", "field_scope_sha256",
+                                                           "run006_inventory_sha256", "normalized_record_chain_sha256", "scoring_manifest_sha256",
+                                                           "value_contract", "amendment_id", "method_id"))}
         trusted["implementation_commit"] = "b" * 40
         steps = ("trusted_expectations", "decision_inputs", "value_manifest", "guard_projection", "g1_lineage", "confinement_probes",
-                 "environment", "package")
+                 "environment", "package", "deployment")
         report = {"schema": s4_trust.PREFLIGHT_SCHEMA, "status": "PASS", "mode": "PRODUCTION", "value_files_read": 0, "scoring_execution_enabled": False,
-                  "checks": {s: {"passed": True} for s in steps},
+                  "admission": "FIXED_ROOTS", "checks": {s: {"passed": True} for s in steps},
                   "bindings": {**trusted, "execution_environment_sha256": "e" * 64, "execution_package_sha256": "f" * 64}}
-        report["checks"]["confinement_probes"].update(decoy_only=True, unexpected_allowed=0, denied=40)
+        report["checks"]["confinement_probes"].update(decoy_only=True, unexpected_allowed=0, denied=40, failed=0)
+        report["checks"]["environment"]["measured"] = {"admission": "FIXED_ROOTS"}
+        report["checks"]["deployment"]["operator_denied"] = True
         return report, trusted
 
     def preflight_check(self, report, trusted, **over):
@@ -344,6 +363,11 @@ class FC3TrustedEvidence(unittest.TestCase):
             "probe allowed a denied access": lambda r: r["checks"]["confinement_probes"].update(unexpected_allowed=1),
             "probe not decoy": lambda r: r["checks"]["confinement_probes"].update(decoy_only=False),
             "no probes": lambda r: r["checks"]["confinement_probes"].update(denied=0),
+            "diagnostic override admission": lambda r: r.update(admission="DIAGNOSTIC_OVERRIDE"),
+            "deployment step missing": lambda r: r["checks"].pop("deployment"),
+            "operator not denied": lambda r: r["checks"]["deployment"].update(operator_denied=False),
+            "altered roots identity": lambda r: r["bindings"].update(execution_roots_sha256="0" * 64),
+            "altered field scope": lambda r: r["bindings"].update(field_scope_sha256="0" * 64),
             "other package": lambda r: r["bindings"].update(execution_package_sha256="0" * 64),
             "other environment": lambda r: r["bindings"].update(execution_environment_sha256="0" * 64),
             "other commit": lambda r: r["bindings"].update(implementation_commit="0" * 40),
@@ -421,7 +445,10 @@ class FC3TrustedEvidence(unittest.TestCase):
     def good_owner(self):
         trusted = {k: f"{i:064x}" for i, k in enumerate(("execution_package_sha256", "execution_environment_sha256", "traceability_matrix_sha256",
                                                            "preflight_sha256", "scoring_manifest_sha256", "guard_projection_sha256",
-                                                           "g1_receipt_identity_sha256", "value_inventory_sha256", "verifier_sha256", "config_sha256"))}
+                                                           "g1_receipt_identity_sha256", "value_inventory_sha256", "verifier_sha256", "config_sha256",
+                                                           "execution_roots_sha256", "reference_resampler_sha256", "protocol_core_hash",
+                                                           "registration_hash", "calendar_hash", "stream_registry_hash", "census_decision_seal_sha256",
+                                                           "run006_inventory_sha256"))}
         trusted["implementation_commit"] = "a" * 40
         record = {"schema": s4_trust.OWNER_RECORD_SCHEMA, "authority": "PROJECT_OWNER", "approval": "EXPLICIT_OWNER_WRITTEN_APPROVAL",
                   "run_id": "S4-RUN-001", "single_run": True, "grants": list(L.GRANTS), "field_scope_sha256": L.FIELD_SCOPE_SHA256, **trusted}
@@ -452,6 +479,8 @@ class FC3TrustedEvidence(unittest.TestCase):
         check(lambda r: r.update(execution_package_sha256="9" * 64))
         check(lambda r: r.update(preflight_sha256="9" * 64))
         check(lambda r: r.pop("verifier_sha256"))
+        check(lambda r: r.pop("execution_roots_sha256"))                         # the roots binding is required (closure audit FC-A2)
+        check(lambda r: r.update(execution_roots_sha256="9" * 64))
         with self.assertRaises(s4_trust.TrustError):
             s4_trust.parse_owner_authorization(b"no fenced object\n")
         record, _ = self.good_owner()
@@ -501,6 +530,7 @@ class FC4PublicationRules(DecoyCase):
 
     def setUp(self):
         super().setUp()
+        self.forged_seals = {}
         self.trusted = L._load_context_and_trusted("DECOY", self.decoy.roots)
         self.receipt = self.decoy.receipt(self.RUN)
         self.ctx = L._mint("DECOY", self.RUN, self.receipt["receipt_identity_sha256"], self.trusted)
@@ -517,14 +547,20 @@ class FC4PublicationRules(DecoyCase):
             if mutate:
                 mutate(staging)
             return {"exit_code": 0, "report": {"status": "PASS", "result_sha256": L._sha((staging / "result.json").read_bytes()),
+                                               "checks_performed": {c: 1 for c in L.REQUIRED_VERIFIER_CHECKS},
                                                "checks_not_performed": L.STANDING_VERIFIER_LIMITATIONS}}
         return verify
 
     def publish(self, verify=None):
-        return L.publish_and_verify(self.ctx, self.decoy.roots, self.trusted, self.receipt, self.files, verify or self.stub())
+        out = L.publish_and_verify(self.ctx, self.decoy.roots, self.trusted, self.receipt, self.files, verify or self.stub())
+        self.recorded_seal = out["completion"]["seal_identity_sha256"]
+        return out
 
-    def audit(self, run_dir, run_id=None, confinement="NONE"):
-        return L.verify_completed_run(Path(run_dir), trusted=self.trusted, run_id=run_id or self.RUN, mode="DECOY", confinement=confinement)
+    def audit(self, run_dir, run_id=None, confinement="NONE", expected=None):
+        """Audit with trusted completion evidence from outside the run directory: the seal digest the launcher returned and the owner recorded."""
+        expected = expected or self.forged_seals.get(Path(run_dir)) or getattr(self, "recorded_seal", None)
+        return L.verify_completed_run(Path(run_dir), trusted=self.trusted, run_id=run_id or self.RUN, mode="DECOY", confinement=confinement,
+                                      expected_seal_sha256=expected)
 
     # -- verifier substitution
     def test_a_production_launch_refuses_any_verifier_substitute_unconditionally(self):
@@ -618,6 +654,11 @@ class FC4PublicationRules(DecoyCase):
         body["result_sha256"] = body["files"].get("result.json")
         body["verification_report_sha256"] = body["files"].get("verification-report.json")
         (target / "COMPLETION-SEAL.json").write_bytes(canonical({**body, "seal_identity_sha256": L._sha(canonical(body))}))
+        self.forged_seals[target] = L._sha(canonical(body))                      # the forger also "records" its own seal: the cross-checks must refuse it
+        if sys.platform != "win32":
+            for fname in os.listdir(target):
+                os.chmod(target / fname, 0o400)
+            os.chmod(target, 0o500)
         return target
 
     def test_a_result_only_seal_a_missing_file_and_an_extra_file_are_rejected(self):
@@ -685,10 +726,10 @@ class FC4PublicationRules(DecoyCase):
         self.audit(run_dir)
         other = dict(self.trusted, verifier_sha256="0" * 64)
         with self.assertRaises(L.IntegrityFailure):
-            L.verify_completed_run(run_dir, trusted=other, run_id=self.RUN, mode="DECOY")
+            L.verify_completed_run(run_dir, trusted=other, run_id=self.RUN, mode="DECOY", expected_seal_sha256=self.recorded_seal)
         other = dict(self.trusted, scoring_manifest_sha256="0" * 64)
         with self.assertRaises(L.IntegrityFailure):
-            L.verify_completed_run(run_dir, trusted=other, run_id=self.RUN, mode="DECOY")
+            L.verify_completed_run(run_dir, trusted=other, run_id=self.RUN, mode="DECOY", expected_seal_sha256=self.recorded_seal)
 
     def test_collisions_with_completed_failed_staged_and_reserved_ids_are_refused_without_a_change(self):
         run_dir = self.publish()["run_dir"]
@@ -813,7 +854,8 @@ class FC6LockedLaunch(unittest.TestCase):
         F.remove_tree(cls.base)
 
     def test_the_run_is_published_sealed_and_audits_clean_against_independently_derived_expectations(self):
-        seal = L.verify_completed_run(self.run_dir, trusted=self.trusted, run_id=self.RUN, mode="DECOY", confinement="LOCKED")
+        seal = L.verify_completed_run(self.run_dir, trusted=self.trusted, run_id=self.RUN, mode="DECOY", confinement="LOCKED",
+                                      expected_seal_sha256=self.out["completion"]["seal_identity_sha256"])
         self.assertEqual(seal["confinement"], "LOCKED")
         self.assertEqual(sorted(p.name for p in self.run_dir.iterdir()), sorted(L.MANDATORY_FILES))
         report = json.loads((self.run_dir / "verification-report.json").read_bytes())

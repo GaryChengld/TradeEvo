@@ -42,12 +42,19 @@ def available() -> bool:
 
 
 def check_private_root(root: Path) -> None:
-    """A fixed root must be a real directory owned by the operator that no other account can write to."""
+    """A fixed root must be a real directory owned by the running account with no group or other access bit at all (not merely no write bit)
+    and no POSIX ACL (closure audit FC-A5: read and search bits were accepted before)."""
     st = os.lstat(root)
     if not stat.S_ISDIR(st.st_mode) or stat.S_ISLNK(st.st_mode):
         raise OSError(errno.ENOTDIR, f"root is not a real directory: {root}")
-    if st.st_uid != os.geteuid() or st.st_mode & (stat.S_IWGRP | stat.S_IWOTH):
-        raise PermissionError(errno.EPERM, f"root is not private to the operator: {root}")
+    if st.st_uid != os.geteuid() or st.st_mode & (stat.S_IRWXG | stat.S_IRWXO):
+        raise PermissionError(errno.EPERM, f"root is not private to the running account: {root}")
+    try:
+        if any(name in ("system.posix_acl_access", "system.posix_acl_default") for name in os.listxattr(root, follow_symlinks=False)):
+            raise PermissionError(errno.EPERM, f"root carries a POSIX ACL: {root}")
+    except OSError as exc:
+        if exc.errno not in (errno.ENOTSUP, errno.ENODATA):
+            raise
 
 
 def open_root(root: Path) -> int:

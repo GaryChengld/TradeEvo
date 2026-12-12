@@ -139,6 +139,9 @@ class DecoyRoot:
         self.roots = L.Roots(run006=run006, values=self.base / "values", runs=self.base / "runs", decoy=self.base, work=self.base / "work")
         for private in (self.roots.runs, self.roots.work):
             private.mkdir(mode=0o700, exist_ok=True)
+        if os.name != "nt":                                     # every root of a locked launch is private to the launching account
+            for private in (self.roots.run006, self.roots.values, self.roots.runs, self.roots.work):
+                os.chmod(private, 0o700)
 
     def write(self, rel: str, data: bytes) -> None:
         (self.base / rel).write_bytes(data)

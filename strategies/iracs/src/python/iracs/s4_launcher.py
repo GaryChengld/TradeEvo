@@ -50,7 +50,12 @@ from hashlib import sha256
 from pathlib import Path
 from typing import Any, Callable, Mapping
 
-from . import s4_fsafe as _fsafe
+try:                                    # Linux only: the reservation marker doubles as the liveness lock of the launch
+    import fcntl
+except ImportError:                     # pragma: no cover (Windows decoy tests)
+    fcntl = None
+
+from . import s4_deploy, s4_fsafe as _fsafe
 from .s3_broker import canonical
 from .s3_receipts import SCORING, ReceiptError, receipt_identity
 from .s3_stream import _publish as _publish_exclusive   # the existing write-once publisher: exclusive hard link, never overwrite
@@ -106,6 +111,17 @@ SEALED_FILES = tuple(f for f in MANDATORY_FILES if f != "COMPLETION-SEAL.json")
 # any research publication, and only its SHA-256 (in the seal and the verification report) may be cited. verifier-inputs.json holds only
 # outcome-free decision inputs. result.json holds aggregates and decisions: it is publishable research evidence after owner review.
 PROTECTED_FILES = ("verifier-outcomes.json",)
+# Retention classes (closure audit FC-A5). verifier-inputs.json is outcome-free (per-date, clock, side and model support, taxonomy and ISD rows of
+# the sealed S3-C decisions) but it is the verifier's private input: it stays in the private run directory, is shown to the independent audit
+# only on the owner's approval, and is never copied into the repository, a log or chat. verifier-outcomes.json is protected outcome data.
+RESTRICTED_FILES = ("verifier-inputs.json",)
+FILE_CLASSES = {
+    "COMPLETION-SEAL.json": "OWNER_REVIEW_PUBLISHABLE", "launch-manifest.json": "OWNER_REVIEW_PUBLISHABLE", "receipt.json": "OWNER_REVIEW_PUBLISHABLE",
+    "result.json": "OWNER_REVIEW_PUBLISHABLE", "verification-report.json": "OWNER_REVIEW_PUBLISHABLE",
+    "verifier-inputs.json": "RESTRICTED_OUTCOME_FREE_PRIVATE", "verifier-outcomes.json": "PROTECTED_OUTCOME_NEVER_EXPORTED",
+}
+FAILURE_FILE_CLASSES = {"FAILURE.json": "OWNER_REVIEW_PUBLISHABLE", "diagnostics": "PROTECTED_CHILD_OUTPUT_NEVER_EXPORTED",
+                        "staged files": "SAME_CLASS_AS_THEIR_NAMES_IN_THE_PUBLISHED_RUN"}
 BINDING_KEYS = (
     "protocol_core_hash", "registration_hash", "amendment_id", "method_id", "calendar_hash", "calendar_dates", "stream_registry_hash",
     "census_decision_seal_sha256", "normalized_record_chain_sha256", "normalized_record_count", "decision_record_count",
@@ -133,7 +149,17 @@ PRODUCTION_PINS = {
     "value_contract": "IRACS-DATA-0.2",
     "guard_projection_sha256": "654e9fb7706a7b53ed83ffe03693c85335e52e45f6d6a49efa5243b484c3d0a1",
     "g1_receipt_identity_sha256": "0130dd54a038bb05b61c7063faff0acd4abd9c8c437ccf8e163f0c0c7efa5dde",
+    # the accepted G1 RUN-002 structural result, by raw bytes, and the exact set of inspection checks it carries (closure audit FC-A2)
+    "g1_result_sha256": "528bae9c97a8deb82e15e22a4fc6e49442d44e478365a6fe9e5ed82be18961d3",
+    "g1_check_keys": ("all_cells_have_the_expected_field_set", "all_rows_have_the_expected_field_set", "anchor_and_source_equal_across_the_two_sides",
+                      "cells_use_state_not_status", "contract_equals_support_contract", "day_field_equals_file_day", "horizon_keys_are_the_producer_set",
+                      "joint_is_sha256_and_equal_across_the_two_sides", "key_grid_equals_24_clocks_x_2_sides", "key_set_equals_24_clocks_x_2_sides",
+                      "minutes_are_integers", "row_schema_is_the_producer_schema", "sides_are_registered"),
 }
+# The reviewed clause inventory (row identities, requirements, deferrals, cited tests, carried-evidence reference, required test modules). It is
+# committed with the implementation; the matrix cannot define its own requirements (closure audit FC-A1).
+REVIEWED_EVIDENCE_PATH = "config/ir011-s4-reviewed-evidence.json"
+REVIEWED_EVIDENCE_SHA256 = "df3f72107365d050526da171ffe745f19dcc0d8eeefd84ba7476ea51ad73b20d"   # config/ir011-s4-reviewed-evidence.json
 PINNED_KEYS = tuple(PRODUCTION_PINS)
 # Fixed repository locations (relative to strategies/iracs). The launcher never takes these from a caller.
 REPO_PATHS = {
@@ -144,9 +170,11 @@ REPO_PATHS = {
     "g1_receipt": "research/IR011-S4-readiness/g1-outcome-structural/r2/g1-structural-receipt.json",
     "verifier": "tests/verify_ir011_synthetic_result.py",
     "reference_resampler": "tests/reference_jdmb.py",
-    "traceability_matrix": "research/IR011-S4-readiness/final-controls/final/amended-core-traceability-matrix-r5.json",
-    "preflight": "research/IR011-S4-readiness/final-controls/final/locked-preflight-production.json",
-    "scoring_manifest": "research/IR011-S4-readiness/final-controls/final/scoring-artifact-manifest-final-controls-unauthorized.json",
+    "traceability_matrix": "research/IR011-S4-readiness/final-controls/closure-001/final/amended-core-traceability-matrix-r6.json",
+    # absent until the owner provisions the dedicated account and the outcome-free fixed-root preflight runs under it (diagnostic override
+    # preflights are never admission evidence)
+    "preflight": "research/IR011-S4-readiness/final-controls/closure-001/deployment/fixed-roots-preflight.json",
+    "scoring_manifest": "research/IR011-S4-readiness/final-controls/closure-001/final/scoring-artifact-manifest-closure-001-unauthorized.json",
     "production_roots": "config/ir011-s4-production-roots.json",
     "owner_authorization": "research/IR011-S4-readiness/scoring-authorization/owner-scoring-authorization.md",
 }
@@ -161,6 +189,7 @@ _ISO_DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
 _REPARSE_POINT = 0x400
 _SECRET = secrets.token_bytes(32)
 _VALUE_READS = [0]
+_LIVE: dict[str, int] = {}     # run id -> descriptor holding the launch's exclusive lock on its reservation marker
 _CONFINED = [False]       # set by the locked evaluator child after its Landlock and seccomp policy is in force
 
 
@@ -440,7 +469,19 @@ def _execution_identities(mode: str, roots: Roots, locked: bool, trusted: dict[s
         trusted["execution_package_sha256"], trusted["_package_files"] = s4_trust.package_identity(IR, commit)
         if roots.work is None:
             raise s4_trust.TrustError("a locked launch needs its private work area")
-        environment = s4_trust.measure_environment(runs=Path(roots.runs), work=Path(roots.work))
+        if mode == "PRODUCTION" and _is_fixed(roots):
+            spec = production_spec()
+            if Path(IR).resolve() != Path(spec["code"]) / "strategies/iracs":
+                raise s4_trust.TrustError(f"the running code is not the immutable deployed checkout {spec['code']}")
+            try:
+                deployment = s4_deploy.measure_deployment(spec)
+            except s4_deploy.DeploymentError as exc:
+                raise s4_trust.TrustError(f"deployment admission refused: {exc}") from None
+            environment = s4_trust.measure_environment(runs=Path(roots.runs), work=Path(roots.work), admission=s4_deploy.ADMISSION_FIXED,
+                                                       deployment=deployment)
+        else:
+            environment = s4_trust.measure_environment(runs=Path(roots.runs), work=Path(roots.work),
+                                                       admission=s4_deploy.ADMISSION_DIAGNOSTIC if mode == "PRODUCTION" else "DECOY")
         trusted["execution_environment_sha256"] = s4_trust.environment_identity(environment)
         trusted["_environment"] = environment
     except s4_trust.TrustError as exc:
@@ -451,15 +492,23 @@ def _execution_identities(mode: str, roots: Roots, locked: bool, trusted: dict[s
         trusted["execution_roots_sha256"] = _sha(canonical({"decoy_roots": ["run006", "values", "runs", "work"]}))
 
 
+def production_spec() -> dict[str, Any]:
+    """The registered deployment (dedicated account and fixed-root layout), from the registered configuration file only."""
+    try:
+        return s4_deploy.load_spec(_repo_file(REPO_PATHS["production_roots"]).read_bytes())
+    except (s4_deploy.DeploymentError, OSError) as exc:
+        raise LaunchError("roots", f"production roots configuration is not valid: {exc}") from None
+
+
 def production_roots() -> Roots:
     """The fixed production roots, from the registered configuration file only. A caller cannot supply or change them."""
-    config = json.loads(_repo_file(REPO_PATHS["production_roots"]).read_bytes())
-    if config.get("schema") != "IRACS-IR011-S4-PRODUCTION-ROOTS-1" or set(config) != {"schema", "run006", "values", "runs", "work", "filesystem"}:
-        raise LaunchError("roots", "production roots configuration differs from its schema")
-    for key in ("run006", "values", "runs", "work"):
-        if not str(config[key]).startswith("/") or ".." in Path(config[key]).parts:
-            raise LaunchError("roots", f"production root {key} is not an absolute path")
-    return Roots(Path(config["run006"]), Path(config["values"]), Path(config["runs"]), None, Path(config["work"]))
+    spec = production_spec()
+    return Roots(Path(spec["run006"]), Path(spec["values"]), Path(spec["runs"]), None, Path(spec["work"]))
+
+
+def _is_fixed(roots: Roots) -> bool:
+    fixed = production_roots()
+    return all(getattr(roots, key) is not None and Path(getattr(roots, key)) == Path(getattr(fixed, key)) for key in ("run006", "values", "runs", "work"))
 
 
 def _validate_evidence(mode: str, trusted: dict[str, Any], locate, inventory, pins, how: str) -> dict[str, Any]:
@@ -481,8 +530,11 @@ def _validate_evidence(mode: str, trusted: dict[str, Any], locate, inventory, pi
         except (s4_trust.TrustError, KeyError, TypeError, ValueError, OSError) as exc:
             status[name] = {"status": "INVALID", "reason": str(exc)[:300] or type(exc).__name__}
     matrix_path, preflight_path = locate(files["traceability_matrix"]), locate(files["preflight"])
-    run("traceability_matrix", trusted["traceability_matrix_sha256"] == "ABSENT",
-        lambda: s4_trust.validate_matrix(matrix_path.read_bytes(), ir=IR, pins=pins))
+    def matrix_check():
+        reviewed = s4_trust.load_reviewed(IR, REVIEWED_EVIDENCE_PATH, REVIEWED_EVIDENCE_SHA256)
+        return s4_trust.validate_matrix(matrix_path.read_bytes(), ir=IR, pins=pins, reviewed=reviewed,
+                                        implementation_ok=lambda commit: commit == trusted["implementation_commit"] or _implementation_matches(commit, mode))
+    run("traceability_matrix", trusted["traceability_matrix_sha256"] == "ABSENT", matrix_check)
     run("preflight", trusted["preflight_sha256"] == "ABSENT",
         lambda: s4_trust.validate_preflight(preflight_path.read_bytes(), trusted_public=trusted,
                                             environment_sha256=trusted["execution_environment_sha256"],
@@ -555,7 +607,8 @@ def authenticate_receipt(mode: str, receipt: Mapping[str, Any], trusted: Mapping
         try:                                                  # the owner's record is parsed and cross-checked, not only hashed
             s4_trust.validate_owner_authorization(_locate_trusted(trusted, "owner_authorization").read_bytes(), trusted=trusted, run_id=run_id,
                                                   field_scope_sha256=FIELD_SCOPE_SHA256, grants=list(GRANTS),
-                                                  implementation_ok=implementation_ok or (lambda commit: _implementation_matches(commit, mode)))
+                                                  implementation_ok=implementation_ok or (lambda commit: _implementation_matches(commit, mode)),
+                                                  bound_keys=tuple(k for k in BINDING_KEYS if k != "owner_authorization_record_sha256"))
         except (s4_trust.TrustError, OSError) as exc:
             raise ReceiptError(f"owner scoring authorization record is not valid: {exc}") from None
         from .s4_receipts import require_scoring_authority
@@ -570,7 +623,9 @@ def _reservation_conflicts(runs: Path, run_id: str) -> list[str]:
 
 
 def reserve_run(runs: Path, run_id: str) -> Path:
-    """Create-only reservation. A run id is used once: completed, failed, interrupted or reserved ids are all refused."""
+    """Create-only reservation. A run id is used once: completed, failed, interrupted or reserved ids are all refused. On Linux the launching
+    process also holds an exclusive lock on the reservation marker until it releases the run (``release_live``) or dies: the kernel drops the
+    lock at process death, so recovery can prove that no launcher is still alive without trusting a process id."""
     if not RUN_ID.fullmatch(str(run_id)):
         raise LaunchError("run_id", "run id is not S4-RUN-nnn")
     runs.mkdir(parents=True, exist_ok=True)
@@ -578,13 +633,43 @@ def reserve_run(runs: Path, run_id: str) -> Path:
     if conflicts:
         raise LaunchError("run_id", f"run id already used: {conflicts}")
     marker = runs / f".reserved-{run_id}"
-    fd = os.open(marker, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0))
+    fd = os.open(marker, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0), 0o600)
     try:
         os.write(fd, canonical({"run_id": run_id, "reserved": True}))
         os.fsync(fd)
-    finally:
+        if fcntl is not None:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BaseException:
+        os.close(fd)
+        raise
+    if fcntl is not None:
+        _LIVE[run_id] = fd
+    else:
         os.close(fd)
     return marker
+
+
+def release_live(run_id: str) -> None:
+    """The launch of ``run_id`` ends: drop its liveness lock (closing the descriptor releases the lock)."""
+    fd = _LIVE.pop(run_id, None)
+    if fd is not None:
+        os.close(fd)
+
+
+def _prove_not_live(runs: Path, run_id: str):
+    """Take the run's liveness lock without blocking. Failure means a launcher of this run is alive (or a child still holds the lock)."""
+    marker = runs / f".reserved-{run_id}"
+    if fcntl is None:
+        raise LaunchError("recover", "launch liveness can be proved only on Linux")
+    if not os.path.lexists(marker):
+        raise LaunchError("recover", f"run {run_id} has no reservation marker to prove liveness against")
+    fd = os.open(marker, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        os.close(fd)
+        raise LaunchError("recover", f"a launcher of {run_id} is still alive; recovery refuses to touch its work") from None
+    return fd
 
 
 # ---------------------------------------------------------------------------------------------------------------- 4. decision inputs
@@ -835,21 +920,51 @@ def run_independent_verifier(staging: Path, mode: str, trusted: Mapping[str, Any
     return parse_verifier_output(out.returncode, out.stdout, out.stderr)
 
 
+def child_output_digest(*texts: str) -> dict[str, Any]:
+    raw = "\x00".join(texts).encode("utf-8", "replace")
+    return {"bytes": len(raw), "sha256": _sha(raw)}
+
+
 def parse_verifier_output(returncode: int, stdout: str, stderr: str) -> dict[str, Any]:
+    """The verifier's report. A passing report is the verifier's own summary. Anything else (a failure report, a crash, no report) is reduced to
+    its exit code, size and digest: the verifier's text may quote values, so it is kept only in the protected diagnostics (``_diagnostic``)."""
     lines = [line for line in stdout.splitlines() if line.strip()]
     try:
         report = json.loads(lines[-1])
     except (IndexError, json.JSONDecodeError):
-        report = {"status": "FAIL", "error": f"no verifier report (exit {returncode}): {stderr[-300:]}"}
-    return {"exit_code": returncode, "report": report}
+        report = None
+    if isinstance(report, dict) and report.get("status") == "PASS" and returncode == 0:
+        return {"exit_code": returncode, "report": report}
+    detail = child_output_digest(stdout, stderr)
+    return {"exit_code": returncode, "report": {"status": "FAIL", "error": f"verifier did not pass (exit {returncode}); child output withheld "
+                                                                          f"({detail['bytes']} bytes, sha256 {detail['sha256']})"},
+            "_diagnostic": {"stdout": stdout, "stderr": stderr}}
 
 
-# The verifier's standing, owner-accepted limitations (VT-5a). Any other entry means a check was skipped or an input was missing.
+def keep_diagnostics(runs: Path, run_id: str, role: str, returncode: int | None, stdout: str, stderr: str) -> dict[str, Any]:
+    """Raw child output goes only to a private file under the run's protected diagnostics directory (0700 directory, 0400 file), never into an
+    exception message, a failure record, a published report or a log. Returns the size and digest that may be cited."""
+    directory = Path(runs) / f".diagnostics-{run_id}"
+    try:
+        os.mkdir(directory, 0o700)
+    except FileExistsError:
+        pass
+    _write_create_only(directory / f"{role}-{os.getpid()}.json", canonical({"role": role, "returncode": returncode, "stdout": stdout, "stderr": stderr}))
+    return child_output_digest(stdout, stderr)
+
+
 STANDING_VERIFIER_LIMITATIONS = [
     "policy decisions are not recomputed from predictor states (no P0-P4 re-implementation); Audit 001 probe A-POL is the retained evidence",
     "P4 descriptor values and predictor state taxonomy classification are not recomputed",
     "side-restricted V03/V06 decisions are not recomputed (only their identity, side constraint, outcomes and statistics)",
 ]
+
+
+# The check inventory of the pinned verifier: every key its PASS summary carries. A report that lacks one has skipped a check (closure audit FC-A3).
+REQUIRED_VERIFIER_CHECKS: tuple[str, ...] = (
+    "production_bindings_recomputed", "sealed_census_decisions_compared", "conditional_diagnostics_recomputed", "until_1545_variants_recomputed",
+    "hindsight_variants_recomputed", "receipt_stream_ids_checked", "bootstrap_comparisons_recomputed", "bootstrap_draws_recomputed",
+    "comparison_inventory_checked", "stream_ids_recomputed")
 
 
 def _verification_passed(verification: Mapping[str, Any], result_sha: str) -> bool:
@@ -859,11 +974,14 @@ def _verification_passed(verification: Mapping[str, Any], result_sha: str) -> bo
 
 
 def launch_manifest(ctx: LaunchContext, trusted: Mapping[str, Any], receipt: Mapping[str, Any], confinement: str) -> dict[str, Any]:
-    """Written by the trusted parent (never by a child): what this run is bound to, from the independently derived expectations."""
+    """Written by the trusted parent (never by a child): what this run is bound to. The bindings are the authenticated receipt's, which the
+    receipt gate already proved equal to the independently derived expectations."""
+    bindings = dict(receipt["bindings"])
     return {"schema": "IRACS-IR011-S4-LAUNCH-MANIFEST-1", "run_id": ctx.run_id, "mode": ctx.mode, "confinement": confinement,
-            "receipt_identity_sha256": ctx.receipt_identity_sha256, "bindings": public_trusted(trusted),
-            "bindings_sha256": _sha(canonical(public_trusted(trusted))), "mandatory_files": list(MANDATORY_FILES),
-            "protected_files": list(PROTECTED_FILES), "field_scope_sha256": FIELD_SCOPE_SHA256}
+            "receipt_identity_sha256": ctx.receipt_identity_sha256, "bindings": bindings,
+            "bindings_sha256": _sha(canonical(bindings)), "mandatory_files": list(MANDATORY_FILES),
+            "protected_files": list(PROTECTED_FILES), "restricted_files": list(RESTRICTED_FILES), "file_classes": dict(FILE_CLASSES),
+            "field_scope_sha256": FIELD_SCOPE_SHA256}
 
 
 def stage_outputs(ctx: LaunchContext, roots: Roots, trusted: Mapping[str, Any], receipt: Mapping[str, Any],
@@ -887,17 +1005,28 @@ def _strict_load(raw: bytes, what: str) -> Any:
 
 
 def cross_check_run(files: Mapping[str, bytes], trusted: Mapping[str, Any], run_id: str, mode: str, confinement: str | None = None) -> dict[str, Any]:
-    """Independent cross-check of one run's bytes against expectations the checker derived itself: receipt, run id, launch manifest, result
-    and verification report must all name the same run, receipt, bindings, implementation and verifier. Used before sealing and when a
-    published run is audited. A set of files that agree with each other but not with these expectations is rejected."""
+    """Independent cross-check of one run's bytes against expectations the checker derived itself: the whole receipt (class, schema, identity,
+    authorization, grants, field scope, every binding), run id, launch manifest, result and verification report must all name the same run,
+    receipt, bindings, implementation, verifier and confinement. Used before sealing and when a published run is audited. A set of files that
+    agree with each other but not with these expectations is rejected."""
     receipt = _strict_load(files["receipt.json"], "receipt.json")
     manifest = _strict_load(files["launch-manifest.json"], "launch-manifest.json")
     result = _strict_load(files["result.json"], "result.json")
     report = _strict_load(files["verification-report.json"], "verification-report.json")
     expected_public = public_trusted(trusted)
+    expected_confinement = "LOCKED" if (mode == "PRODUCTION" or trusted.get("_locked")) else "NONE"
+    if confinement is not None and confinement != expected_confinement:
+        raise IntegrityFailure("cross_check", f"this run is expected under {expected_confinement} confinement, not {confinement}")
     if receipt.get("receipt_identity_sha256") != receipt_identity(receipt) or receipt.get("class") != RECEIPT_CLASS[mode] \
             or receipt.get("schema") != RECEIPT_SCHEMA or receipt.get("status") != "AUTHORIZED":
         raise IntegrityFailure("cross_check", "receipt is not an authorized receipt of the expected class with a recomputing identity")
+    auth = receipt.get("authorization") or {}
+    if (auth.get("authorized") is not True or auth.get("role") != "PROJECT_OWNER" or auth.get("approval") != "EXPLICIT_OWNER_WRITTEN_APPROVAL"
+            or trusted["owner_authorization_record_sha256"] == "ABSENT"
+            or auth.get("authorization_record_sha256") != trusted["owner_authorization_record_sha256"]):
+        raise IntegrityFailure("cross_check", "receipt carries no registered owner scoring authorization")
+    if list(receipt.get("grants", [])) != list(GRANTS) or receipt.get("field_scope") != FIELD_SCOPE:
+        raise IntegrityFailure("cross_check", "receipt grants or field scope differ from the registered scoring scope")
     if receipt.get("run_id") != run_id or not RUN_ID.fullmatch(run_id):
         raise IntegrityFailure("cross_check", "receipt names another run")
     bindings = receipt.get("bindings", {})
@@ -909,11 +1038,14 @@ def cross_check_run(files: Mapping[str, bytes], trusted: Mapping[str, Any], run_
                 raise IntegrityFailure("cross_check", "receipt implementation commit is not the checking implementation")
         elif bindings[key] != expected_public[key]:
             raise IntegrityFailure("cross_check", f"receipt binding {key} differs from the independently derived expectation")
-    if (manifest.get("run_id") != run_id or manifest.get("mode") != mode or manifest.get("receipt_identity_sha256") != receipt["receipt_identity_sha256"]
-            or manifest.get("bindings_sha256") != _sha(canonical(bindings)) or manifest.get("mandatory_files") != list(MANDATORY_FILES)
+    if (manifest.get("schema") != "IRACS-IR011-S4-LAUNCH-MANIFEST-1" or manifest.get("run_id") != run_id or manifest.get("mode") != mode
+            or manifest.get("receipt_identity_sha256") != receipt["receipt_identity_sha256"]
+            or manifest.get("bindings") != bindings or manifest.get("bindings_sha256") != _sha(canonical(bindings))
+            or manifest.get("mandatory_files") != list(MANDATORY_FILES)
             or manifest.get("field_scope_sha256") != FIELD_SCOPE_SHA256 or manifest.get("protected_files") != list(PROTECTED_FILES)
-            or (confinement is not None and manifest.get("confinement") != confinement)):
-        raise IntegrityFailure("cross_check", "launch manifest differs from the receipt, run or registered file set")
+            or manifest.get("restricted_files") != list(RESTRICTED_FILES) or manifest.get("file_classes") != FILE_CLASSES
+            or manifest.get("confinement") != expected_confinement):
+        raise IntegrityFailure("cross_check", "launch manifest differs from the receipt, run, registered file set or retention classes")
     if (result.get("run_id") != run_id or result.get("launch_mode") != mode or result.get("schema") != RESULT_SCHEMA
             or result.get("scoring_receipt_identity_sha256") != receipt["receipt_identity_sha256"]
             or result.get("receipt_bindings") != bindings or result.get("data_tier") != DATA_TIER[mode]):
@@ -925,28 +1057,70 @@ def cross_check_run(files: Mapping[str, bytes], trusted: Mapping[str, Any], run_
     verification = report if "exit_code" in report else {"exit_code": None, "report": report}
     if not _verification_passed(verification, _sha(files["result.json"])):
         raise IntegrityFailure("cross_check", "verification report is not a PASS over this result with only the standing limitations")
+    performed = verification["report"].get("checks_performed")
+    missing_checks = [c for c in REQUIRED_VERIFIER_CHECKS
+                      if not isinstance(performed, dict) or type(performed.get(c)) is not int or performed[c] <= 0]
+    if missing_checks:
+        raise IntegrityFailure("cross_check", f"verification report does not show the pinned verifier's required checks performed: {missing_checks[:5]}")
     if (report.get("verifier_sha256") != trusted["verifier_sha256"] or report.get("profile") != VERIFIER_PROFILE[mode]
             or report.get("run_id") != run_id or report.get("receipt_identity_sha256") != receipt["receipt_identity_sha256"]
             or report.get("outcomes_sha256") != _sha(files["verifier-outcomes.json"])
             or report.get("inputs_sha256") != _sha(files["verifier-inputs.json"])):
         raise IntegrityFailure("cross_check", "verification report is not bound to the pinned verifier, profile, run, receipt and inputs")
-    return {"receipt_identity_sha256": receipt["receipt_identity_sha256"], "bindings_sha256": manifest["bindings_sha256"]}
+    return {"receipt_identity_sha256": receipt["receipt_identity_sha256"], "bindings_sha256": manifest["bindings_sha256"],
+            "confinement": expected_confinement}
+
+
+def _run_snapshot(path: Path, names: tuple[str, ...]) -> tuple[dict[str, bytes], os.stat_result, dict[str, os.stat_result]]:
+    """Read exactly ``names`` from a run directory through descriptors: the directory is opened once without following a link, its listing and
+    each member are taken relative to that descriptor (``openat2`` beneath it, no link followed), and every test is made on the open object.
+    Nothing is resolved by path string after the directory is pinned. The directory must hold those regular files and nothing else."""
+    path = Path(path)
+    if not _fsafe.available():                                           # Windows decoy tests: the lstat walk
+        if not path.is_dir() or path.is_symlink():
+            raise IntegrityFailure("seal", f"run directory missing: {path.name}")
+        present = {p.name for p in path.iterdir()}
+        if present != set(names):
+            raise IntegrityFailure("seal", f"run directory file set differs from the mandatory set: {sorted(present ^ set(names))}")
+        out, stats = {}, {}
+        for name in names:
+            st = os.lstat(path / name)
+            if not stat.S_ISREG(st.st_mode) or stat.S_ISLNK(st.st_mode):
+                raise IntegrityFailure("seal", f"{name} is not a regular file")
+            out[name], stats[name] = (path / name).read_bytes(), st
+        return out, os.lstat(path), stats
+    try:
+        root_fd = _fsafe.open_root(path)
+    except OSError:
+        raise IntegrityFailure("seal", f"run directory missing or not a real directory: {path.name}") from None
+    try:
+        dir_st = os.fstat(root_fd)
+        present = set(os.listdir(root_fd))
+        if present != set(names):
+            raise IntegrityFailure("seal", f"run directory file set differs from the mandatory set: {sorted(present ^ set(names))}")
+        out, stats = {}, {}
+        for name in names:
+            try:
+                fd = _fsafe.open_beneath(root_fd, name)
+            except OSError:
+                raise IntegrityFailure("seal", f"{name} is not a regular file reachable without a link") from None
+            try:
+                st = os.fstat(fd)
+                if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:
+                    raise IntegrityFailure("seal", f"{name} is not a regular file with a single name")
+                chunks = []
+                while chunk := os.read(fd, 1 << 20):
+                    chunks.append(chunk)
+                out[name], stats[name] = b"".join(chunks), st
+            finally:
+                os.close(fd)
+        return out, dir_st, stats
+    finally:
+        os.close(root_fd)
 
 
 def _classify_run_dir(path: Path, names: tuple[str, ...]) -> dict[str, bytes]:
-    """Read exactly ``names`` from a run directory; the directory must hold those regular files and nothing else."""
-    if not path.is_dir() or path.is_symlink():
-        raise IntegrityFailure("seal", f"run directory missing: {path.name}")
-    present = {p.name for p in path.iterdir()}
-    if present != set(names):
-        raise IntegrityFailure("seal", f"run directory file set differs from the mandatory set: {sorted(present ^ set(names))}")
-    out = {}
-    for name in names:
-        st = os.lstat(path / name)
-        if not stat.S_ISREG(st.st_mode) or stat.S_ISLNK(st.st_mode):
-            raise IntegrityFailure("seal", f"{name} is not a regular file")
-        out[name] = (path / name).read_bytes()
-    return out
+    return _run_snapshot(path, names)[0]
 
 
 def finalize_publication(ctx: LaunchContext, roots: Roots, trusted: Mapping[str, Any], receipt: Mapping[str, Any], staging: Path,
@@ -955,6 +1129,10 @@ def finalize_publication(ctx: LaunchContext, roots: Roots, trusted: Mapping[str,
     cross-checked against independent expectations, the directory is renamed and re-authenticated again, and only then is the seal written."""
     runs = Path(roots.runs)
     names_before_report = tuple(sorted(digests))
+    diagnostic = verification.get("_diagnostic")
+    if diagnostic is not None:
+        keep_diagnostics(runs, ctx.run_id, "verifier", verification.get("exit_code"), diagnostic.get("stdout", ""), diagnostic.get("stderr", ""))
+    verification = {k: v for k, v in verification.items() if k != "_diagnostic"}
     report_bytes = canonical({**verification, "verifier_sha256": trusted["verifier_sha256"], "profile": VERIFIER_PROFILE[ctx.mode],
                               "run_id": ctx.run_id, "receipt_identity_sha256": ctx.receipt_identity_sha256,
                               "outcomes_sha256": digests["verifier-outcomes.json"], "inputs_sha256": digests["verifier-inputs.json"]})
@@ -985,55 +1163,115 @@ def finalize_publication(ctx: LaunchContext, roots: Roots, trusted: Mapping[str,
                  "scoring_manifest_sha256": trusted["scoring_manifest_sha256"], "execution_package_sha256": trusted["execution_package_sha256"],
                  "execution_environment_sha256": trusted["execution_environment_sha256"], "files": dict(sorted(digests.items())),
                  "result_sha256": digests["result.json"], "verification_report_sha256": digests["verification-report.json"],
-                 "verification_status": "PASS", "protected_files": list(PROTECTED_FILES)}
+                 "verification_status": "PASS", "protected_files": list(PROTECTED_FILES), "restricted_files": list(RESTRICTED_FILES),
+                 "file_classes": dict(FILE_CLASSES)}
     seal = {**seal_body, "seal_identity_sha256": _sha(canonical(seal_body))}
     _write_create_only(final / "COMPLETION-SEAL.json", canonical(seal))
     os.chmod(final, 0o500 if sys.platform != "win32" else stat.S_IREAD | stat.S_IWRITE | stat.S_IEXEC)
-    return {"run_dir": str(final), "seal": seal}
+    ledger = write_completion_ledger(runs, ctx.run_id, seal, receipt["receipt_identity_sha256"])
+    return {"run_dir": str(final), "seal": seal, "completion": ledger}
 
 
-def verify_completed_run(run_dir: Path, *, trusted: Mapping[str, Any], run_id: str, mode: str, confinement: str | None = None) -> dict[str, Any]:
-    """Authenticate a published run against independently derived expectations: the exact mandatory file set, the seal recomputed, every
-    sealed file's bytes, then the full cross-check. A seal that is complete and self-consistent but not bound to ``trusted``, the named run
-    or the pinned verifier is rejected."""
+def write_completion_ledger(runs: Path, run_id: str, seal: Mapping[str, Any], receipt_identity_sha256: str) -> dict[str, Any]:
+    """Completion evidence outside the run directory, written only after the seal and the read-only mode are in place. The same digests are
+    returned to the caller, whose written record is the trusted copy; recovery uses the ledger to tell a finished run from an interrupted one."""
+    record = {"schema": "IRACS-IR011-S4-COMPLETION-LEDGER-1", "run_id": run_id, "seal_identity_sha256": seal["seal_identity_sha256"],
+              "seal_file_sha256": _sha(canonical(dict(seal))), "receipt_identity_sha256": receipt_identity_sha256}
+    _write_create_only(Path(runs) / f".completion-{run_id}.json", canonical(record))
+    return record
+
+
+SEAL_KEYS = {"schema", "run_id", "mode", "confinement", "receipt_identity_sha256", "bindings_sha256", "implementation_commit", "verifier_sha256",
+             "scoring_manifest_sha256", "execution_package_sha256", "execution_environment_sha256", "files", "result_sha256",
+             "verification_report_sha256", "verification_status", "protected_files", "restricted_files", "file_classes", "seal_identity_sha256"}
+
+
+def verify_completed_run(run_dir: Path, *, trusted: Mapping[str, Any], run_id: str, mode: str, confinement: str | None = None,
+                         expected_seal_sha256: str | None = None, reverify: Roots | None = None,
+                         require_sealed_modes: bool = True) -> dict[str, Any]:
+    """Authenticate a published run against independently derived expectations. A seal is the run's own claim and is never the evidence. The
+    run is accepted only when it (1) has the exact mandatory file set, read through descriptors; (2) carries a seal with exactly the registered
+    fields, each of which equals what the checker derived from the trusted expectations and from the receipt in the run (receipt identity,
+    bindings digest, implementation, verifier, package, environment, confinement, retention classes); (3) passes the full cross-check; (4) is
+    sealed on disk (read-only private tree); and (5) is backed by trusted completion evidence from outside the run directory, the seal digest
+    that the launcher returned and the owner recorded, and/or an independent re-run of the pinned verifier (``reverify`` roots). With neither,
+    nothing is accepted: an unkeyed digest proves integrity relative to a trusted expectation, not authorship."""
     run_dir = Path(run_dir)
     if run_dir.name != run_id or not RUN_ID.fullmatch(run_id):
         raise IntegrityFailure("seal", "run directory name is not the named run id")
-    files = _classify_run_dir(run_dir, MANDATORY_FILES)
+    if expected_seal_sha256 is None and reverify is None:
+        raise IntegrityFailure("seal", "no trusted completion evidence or independent verification was supplied")
+    files, dir_st, file_stats = _run_snapshot(run_dir, MANDATORY_FILES)
     seal = _strict_load(files["COMPLETION-SEAL.json"], "COMPLETION-SEAL.json")
     body = {k: v for k, v in seal.items() if k != "seal_identity_sha256"}
-    if (seal.get("schema") != "IRACS-IR011-S4-RUN-COMPLETION-SEAL-2" or seal.get("seal_identity_sha256") != _sha(canonical(body))
+    if (set(seal) != SEAL_KEYS or seal.get("schema") != "IRACS-IR011-S4-RUN-COMPLETION-SEAL-2" or seal.get("seal_identity_sha256") != _sha(canonical(body))
             or seal.get("verification_status") != "PASS" or seal.get("run_id") != run_id or seal.get("mode") != mode):
-        raise IntegrityFailure("seal", "completion seal does not recompute or does not name this run")
+        raise IntegrityFailure("seal", "completion seal does not have the registered fields, does not recompute, or does not name this run")
+    if expected_seal_sha256 is not None and seal["seal_identity_sha256"] != expected_seal_sha256:
+        raise IntegrityFailure("seal", "completion seal is not the one recorded as the run's completion outside the run directory")
     if set(seal.get("files", {})) != set(SEALED_FILES) or any(_sha(files[n]) != d for n, d in seal["files"].items()):
         raise IntegrityFailure("seal", "a sealed file differs from its sealed identity, or the sealed set is not the mandatory set")
-    for key, expected in (("verifier_sha256", trusted["verifier_sha256"]), ("scoring_manifest_sha256", trusted["scoring_manifest_sha256"]),
-                          ("execution_package_sha256", trusted["execution_package_sha256"]),
-                          ("execution_environment_sha256", trusted["execution_environment_sha256"])):
-        if seal.get(key) != expected:
+    checked = cross_check_run({n: files[n] for n in SEALED_FILES}, trusted, run_id, mode, confinement)
+    receipt = _strict_load(files["receipt.json"], "receipt.json")
+    bindings = receipt["bindings"]
+    expected = {"receipt_identity_sha256": receipt["receipt_identity_sha256"], "bindings_sha256": _sha(canonical(bindings)),
+                "implementation_commit": bindings["implementation_commit"], "confinement": checked["confinement"],
+                "verifier_sha256": trusted["verifier_sha256"], "scoring_manifest_sha256": trusted["scoring_manifest_sha256"],
+                "execution_package_sha256": trusted["execution_package_sha256"], "execution_environment_sha256": trusted["execution_environment_sha256"],
+                "protected_files": list(PROTECTED_FILES), "restricted_files": list(RESTRICTED_FILES), "file_classes": FILE_CLASSES,
+                "result_sha256": _sha(files["result.json"]), "verification_report_sha256": _sha(files["verification-report.json"])}
+    for key, value in expected.items():
+        if seal.get(key) != value:
             raise IntegrityFailure("seal", f"seal {key} differs from the independently derived expectation")
-    cross_check_run({n: files[n] for n in SEALED_FILES}, trusted, run_id, mode, confinement)
-    if seal["result_sha256"] != _sha(files["result.json"]) or seal["verification_report_sha256"] != _sha(files["verification-report.json"]):
-        raise IntegrityFailure("seal", "seal does not name the result and verification report it holds")
+    if require_sealed_modes and sys.platform != "win32":
+        if stat.S_IMODE(dir_st.st_mode) != 0o500 or any(stat.S_IMODE(st.st_mode) & 0o377 for st in file_stats.values()):
+            raise IntegrityFailure("seal", "the published run is not sealed on disk (a read-only private directory of read-only private files)")
+    if reverify is not None:
+        again = run_independent_verifier(run_dir, mode, trusted, reverify)
+        if again.get("exit_code") != 0 or again["report"] != json.loads(files["verification-report.json"])["report"]:
+            raise IntegrityFailure("seal", "an independent re-run of the pinned verifier does not reproduce the sealed verification report")
     return seal
 
 
-def verify_published_run(mode: str, roots: Roots, run_id: str) -> dict[str, Any]:
-    """Audit a published run by deriving the expectations independently of the run (no input from the run directory)."""
-    trusted = _load_context_and_trusted(mode, roots, locked=True if mode == "PRODUCTION" else None, evidence="report")
-    return verify_completed_run(Path(roots.runs) / run_id, trusted=trusted, run_id=run_id, mode=mode)
+def verify_published_run(mode: str, roots: Roots, run_id: str, *, expected_seal_sha256: str | None = None, reverify: bool = False) -> dict[str, Any]:
+    """Audit a published run by deriving the expectations independently of the run (no input from the run directory). Production is always
+    checked as LOCKED; the caller must supply the completion digest recorded outside the run directory and/or ask for the independent re-run."""
+    locked = True if mode == "PRODUCTION" else None
+    trusted = _load_context_and_trusted(mode, roots, locked=locked, evidence="report")
+    expected = "LOCKED" if (mode == "PRODUCTION" or trusted.get("_locked")) else "NONE"
+    return verify_completed_run(Path(roots.runs) / run_id, trusted=trusted, run_id=run_id, mode=mode, confinement=expected,
+                                expected_seal_sha256=expected_seal_sha256, reverify=roots if reverify else None)
+
+
+
+def run_phase(runs: Path, run_id: str) -> str:
+    """The exact lifecycle phase of a run id, from what exists on disk (each phase is an interruption point):
+
+      UNUSED                 nothing exists
+      RESERVED               only the reservation marker
+      STAGED                 a private staging directory (outputs written, not yet renamed)
+      POST_RENAME_PRE_SEAL   the final directory exists without a completion seal
+      SEALED_UNVERIFIED      a seal exists but the completion ledger does not (killed after the seal, before or at the read-only step)
+      COMPLETE               seal and completion ledger exist
+      FAILED                 a failure directory exists and no final directory
+    """
+    runs = Path(runs)
+    final, failed = runs / run_id, runs / f"{run_id}.FAILED"
+    if os.path.lexists(final):
+        if not os.path.lexists(final / "COMPLETION-SEAL.json"):
+            return "POST_RENAME_PRE_SEAL"
+        return "COMPLETE" if os.path.lexists(runs / f".completion-{run_id}.json") else "SEALED_UNVERIFIED"
+    if os.path.lexists(failed):
+        return "FAILED"
+    if os.path.lexists(runs / f".staging-{run_id}"):
+        return "STAGED"
+    return "RESERVED" if os.path.lexists(runs / f".reserved-{run_id}") else "UNUSED"
 
 
 def run_state(runs: Path, run_id: str) -> str:
-    """COMPLETE only for a run directory with a seal that recomputes; absence of the completion marker is decisive for everything else."""
-    runs = Path(runs)
-    if os.path.lexists(runs / run_id):
-        return "COMPLETE_CANDIDATE" if os.path.lexists(runs / run_id / "COMPLETION-SEAL.json") else "INCOMPLETE_NO_COMPLETION_MARKER"
-    if os.path.lexists(runs / f"{run_id}.FAILED"):
-        return "FAILED"
-    if os.path.lexists(runs / f".staging-{run_id}") or os.path.lexists(runs / f".reserved-{run_id}"):
-        return "INTERRUPTED_RESERVED"
-    return "UNUSED"
+    """COMPLETE_CANDIDATE only for a run directory with a seal; absence of the completion marker is decisive for everything else."""
+    return {"POST_RENAME_PRE_SEAL": "INCOMPLETE_NO_COMPLETION_MARKER", "SEALED_UNVERIFIED": "COMPLETE_CANDIDATE", "COMPLETE": "COMPLETE_CANDIDATE",
+            "FAILED": "FAILED", "STAGED": "INTERRUPTED_RESERVED", "RESERVED": "INTERRUPTED_RESERVED", "UNUSED": "UNUSED"}[run_phase(runs, run_id)]
 
 
 def publish_and_verify(ctx: LaunchContext, roots: Roots, trusted: Mapping[str, Any], receipt: Mapping[str, Any],
@@ -1153,10 +1391,16 @@ def launch(mode: str, receipt: Mapping[str, Any], run_id: str, roots: Roots | No
     except BaseException as exc:                                                  # interruption, OS error or integrity failure
         _record_failure(Path(roots.runs), run_id, mode, exc)
         raise
+    finally:
+        release_live(run_id)
 
 
 def _check_fixed_roots(roots: Roots) -> None:
-    """The fixed roots exist before the launch and are private to the operator (owned by them, not group or world writable)."""
+    """The roots of a locked launch exist and are private. PRODUCTION: the dedicated-account deployment is admitted in ``derive_trusted``
+    (``s4_deploy.measure_deployment``), which also covers ownership, ancestors, ACLs, mounts and aliases. A DECOY launch: each root is a real
+    directory owned by the launching account with no group or other access bit and no ACL."""
+    if _is_fixed(roots):
+        return
     for name in ("run006", "values", "runs", "work"):
         path = getattr(roots, name)
         try:
@@ -1167,43 +1411,126 @@ def _check_fixed_roots(roots: Roots) -> None:
             raise LaunchError("roots", f"fixed root {name} is not an existing private directory: {exc}") from None
 
 
-def recover_interrupted(roots: Roots, run_id: str) -> dict[str, Any]:
-    """Audited recovery after a crash or kill left a reservation: the run stays unusable and unsealed. Preserve whatever staging exists as
-    ``<run>.FAILED`` with an explicit FAILURE.json, and remove the private work area (it holds staged copies of the inputs). Refuses any
-    run that is not in the interrupted state, and never creates a completion marker."""
+def recover_interrupted(roots: Roots, run_id: str, *, mode: str | None = None) -> dict[str, Any]:
+    """Audited recovery after a crash or kill. Order, and why:
+
+      1. The run's liveness lock is taken without blocking. If a launcher of the run is alive recovery refuses (nothing is touched).
+      2. Every process that belongs to the run (the evaluator and the verifier children, found by their private work-area path and by the
+         sessions they started) is stopped and then PROVEN gone by a scan. Protected work is never removed or moved while a child lives.
+      3. By phase: RESERVED and STAGED are preserved as ``<run>.FAILED``; POST_RENAME_PRE_SEAL (killed between the final rename and the seal)
+         is preserved as ``<run>.FAILED``; SEALED_UNVERIFIED (killed after the seal) is independently re-verified and, only if it verifies, finished
+         (read-only mode and completion ledger), otherwise preserved as ``<run>.FAILED``. COMPLETE and FAILED runs are refused.
+      4. The private work area, which holds the staged input copies, is removed only after step 2.
+
+    The reservation marker and every failure artifact stay; protected exports stay private; there is no automatic retry and no completion marker
+    is ever created for a run that did not finish and verify."""
     runs = Path(roots.runs)
-    state = run_state(runs, run_id)
-    if state != "INTERRUPTED_RESERVED":
-        raise LaunchError("recover", f"run {run_id} is {state}, not an interrupted reservation")
-    staging, failed = runs / f".staging-{run_id}", runs / f"{run_id}.FAILED"
-    if os.path.lexists(staging):
-        os.rename(staging, failed)
-    else:
-        os.mkdir(failed)
-    _write_create_only(failed / "FAILURE.json", canonical({
-        "schema": "IRACS-IR011-S4-RUN-FAILURE-1", "run_id": run_id, "completed": False, "stage": "INTERRUPTED_RECOVERED",
-        "reason": "the launch was killed or lost; this directory preserves what existed; no completion marker was or will be written"}))
-    work = Path(roots.work) / run_id if roots.work else None
-    if work is not None and work.exists():
-        for dirpath, _dirs, _files in os.walk(work):
-            os.chmod(dirpath, 0o700)
-        import shutil
-        shutil.rmtree(work)
-    return {"run_id": run_id, "state": run_state(runs, run_id), "work_area_removed": work is not None and not work.exists()}
+    phase = run_phase(runs, run_id)
+    if phase in ("UNUSED", "COMPLETE", "FAILED"):
+        raise LaunchError("recover", f"run {run_id} is {run_state(runs, run_id)} ({phase}), not an interrupted run")
+    mode = mode or ("DECOY" if roots.decoy is not None else "PRODUCTION")
+    lock_fd = _prove_not_live(runs, run_id)
+    try:
+        from .s4_locked import stop_and_prove_children
+        work = Path(roots.work) / run_id if roots.work else None
+        children = stop_and_prove_children(work) if work is not None else []
+        final, staging, failed = runs / run_id, runs / f".staging-{run_id}", runs / f"{run_id}.FAILED"
+        outcome = {"run_id": run_id, "phase_found": phase, "children_stopped": children}
+        if phase == "SEALED_UNVERIFIED":
+            verdict = _finish_or_quarantine_sealed(roots, run_id, mode, runs, final, failed)
+            outcome.update(verdict)
+        else:
+            if phase == "POST_RENAME_PRE_SEAL":
+                os.chmod(final, 0o700)
+                os.rename(final, failed)
+            elif phase == "STAGED":
+                os.rename(staging, failed)
+            else:
+                os.mkdir(failed, 0o700)
+            _attach_diagnostics(runs, run_id, failed)
+            _write_create_only(failed / "FAILURE.json", canonical({
+                "schema": "IRACS-IR011-S4-RUN-FAILURE-1", "run_id": run_id, "mode": mode, "completed": False, "stage": f"INTERRUPTED_RECOVERED_{phase}",
+                "children_stopped_proof": children,
+                "reason": "the launch was killed or lost; this directory preserves what existed; no completion marker was or will be written; "
+                          "owner action is required before any retry (a new run id)"}))
+        work_removed = False
+        if work is not None and os.path.lexists(work):
+            import shutil
+            for dirpath, _dirs, _files in os.walk(work):
+                os.chmod(dirpath, 0o700)
+            shutil.rmtree(work)
+            work_removed = not work.exists()
+        outcome.update({"state": run_state(runs, run_id), "phase_after": run_phase(runs, run_id), "work_area_removed": work_removed})
+        return outcome
+    finally:
+        os.close(lock_fd)
+
+
+def _finish_or_quarantine_sealed(roots: Roots, run_id: str, mode: str, runs: Path, final: Path, failed: Path) -> dict[str, Any]:
+    """A seal exists without the completion ledger. It is finished only after an independent re-derivation of the expectations and an
+    independent re-run of the pinned verifier accept it; otherwise the whole directory is preserved as a failure, never deleted."""
+    try:
+        locked = True                                               # PRODUCTION is always locked; a DECOY run says which expectations to derive
+        if mode != "PRODUCTION":
+            try:
+                locked = json.loads((final / "launch-manifest.json").read_bytes()).get("confinement") == "LOCKED"
+            except (OSError, ValueError):
+                locked = False
+        trusted = _load_context_and_trusted(mode, roots, locked=locked, evidence="report")
+        seal = verify_completed_run(final, trusted=trusted, run_id=run_id, mode=mode, require_sealed_modes=False, reverify=roots,
+                                    confinement="LOCKED" if locked else "NONE")
+    except (IntegrityFailure, LaunchError, OSError, ValueError, KeyError) as exc:
+        os.chmod(final, 0o700)
+        os.rename(final, failed)
+        _write_create_only(failed / "FAILURE.json", canonical({
+            "schema": "IRACS-IR011-S4-RUN-FAILURE-1", "run_id": run_id, "mode": mode, "completed": False, "stage": "SEAL_NOT_VERIFIED",
+            "error_type": type(exc).__name__, "reason": "a seal was found without completion evidence and did not verify; preserved unchanged"}))
+        return {"sealed_run": "QUARANTINED_NOT_VERIFIED"}
+    os.chmod(final, 0o500 if sys.platform != "win32" else stat.S_IREAD | stat.S_IWRITE | stat.S_IEXEC)
+    for name in MANDATORY_FILES:
+        os.chmod(final / name, stat.S_IREAD)
+    write_completion_ledger(runs, run_id, seal, seal["receipt_identity_sha256"])
+    return {"sealed_run": "VERIFIED_AND_FINISHED", "seal_identity_sha256": seal["seal_identity_sha256"]}
+
+
+def _attach_diagnostics(runs: Path, run_id: str, failed: Path) -> None:
+    diagnostics = Path(runs) / f".diagnostics-{run_id}"
+    if os.path.lexists(diagnostics) and not os.path.lexists(failed / "diagnostics"):
+        os.rename(diagnostics, failed / "diagnostics")
+
+
+def _safe_error(exc: BaseException) -> str:
+    """Only messages this code wrote (launch, integrity and interruption errors) are recorded; anything else is reduced to its type, size and
+    digest, because an arbitrary exception may quote a value."""
+    if isinstance(exc, (LaunchError, KeyboardInterrupt)):
+        return str(exc)[:500]
+    detail = child_output_digest(str(exc))
+    return f"{type(exc).__name__}: message withheld ({detail['bytes']} bytes, sha256 {detail['sha256']})"
 
 
 def _record_failure(runs: Path, run_id: str, mode: str, exc: BaseException) -> None:
-    """Failed or interrupted run: keep the evidence, write FAILURE.json, never a completion seal. Best effort; marker absence stays decisive."""
+    """Failed or interrupted run: keep the evidence, write FAILURE.json, never a completion seal. Best effort; marker absence stays decisive.
+    A run that already holds a seal is never renamed or failed (it stays a candidate that must verify); a note records the interruption."""
     try:
-        failed, staging = runs / f"{run_id}.FAILED", runs / f".staging-{run_id}"
-        if os.path.lexists(staging) and not os.path.lexists(failed):
+        final, failed, staging = runs / run_id, runs / f"{run_id}.FAILED", runs / f".staging-{run_id}"
+        if os.path.lexists(final / "COMPLETION-SEAL.json"):
+            if not os.path.lexists(runs / f".post-seal-note-{run_id}.json"):
+                _write_create_only(runs / f".post-seal-note-{run_id}.json", canonical({
+                    "schema": "IRACS-IR011-S4-POST-SEAL-NOTE-1", "run_id": run_id, "error_type": type(exc).__name__,
+                    "reason": "an error occurred after the completion seal was written; the run is a candidate only until it is verified"}))
+            return
+        if os.path.lexists(final) and not os.path.lexists(failed):
+            os.chmod(final, 0o700)
+            os.rename(final, failed)
+        elif os.path.lexists(staging) and not os.path.lexists(failed):
             os.rename(staging, failed)
         if not os.path.lexists(failed):
-            os.mkdir(failed)
+            os.mkdir(failed, 0o700)
+        _attach_diagnostics(runs, run_id, failed)
         if not os.path.lexists(failed / "FAILURE.json"):
             _write_create_only(failed / "FAILURE.json", canonical({
                 "schema": "IRACS-IR011-S4-RUN-FAILURE-1", "run_id": run_id, "mode": mode, "completed": False,
-                "stage": getattr(exc, "stage", type(exc).__name__), "error_type": type(exc).__name__, "error": str(exc)[:500],
+                "stage": getattr(exc, "stage", type(exc).__name__), "error_type": type(exc).__name__, "error": _safe_error(exc),
                 "value_files_read_in_process": value_reads(),
                 "reason": "the launch stopped or was interrupted; owner action is required before any retry (a new run id)"}))
     except OSError:

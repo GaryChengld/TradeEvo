@@ -513,6 +513,7 @@ class A06PublicationAndVerification(DecoyCase):
                 raise RuntimeError("verifier process interrupted")
             digest = sha or L._sha((staging / "result.json").read_bytes())
             return {"exit_code": exit_code, "report": {"status": status, "result_sha256": digest,
+                                                       "checks_performed": {c: 1 for c in L.REQUIRED_VERIFIER_CHECKS},
                                                        "checks_not_performed": L.STANDING_VERIFIER_LIMITATIONS if limitations is None else limitations}}
         return verify
 
@@ -539,13 +540,15 @@ class A06PublicationAndVerification(DecoyCase):
 
     def test_pass_publishes_an_authenticated_completion_seal(self):
         out = L.publish_and_verify(self.ctx, self.decoy.roots, self.trusted, self.receipt, self.files, self.stub())
-        seal = L.verify_completed_run(Path(out["run_dir"]), trusted=self.trusted, run_id="S4-RUN-020", mode="DECOY")
+        seal = L.verify_completed_run(Path(out["run_dir"]), trusted=self.trusted, run_id="S4-RUN-020", mode="DECOY",
+                                      expected_seal_sha256=out["completion"]["seal_identity_sha256"])
         self.assertEqual(seal["result_sha256"], L._sha(self.files["result.json"]))
         self.assertFalse(any(p.name.startswith(".staging") for p in self.decoy.roots.runs.iterdir()))
         D.make_writable(Path(out["run_dir"]))
         (Path(out["run_dir"]) / "result.json").write_bytes(b'{"invented":false}\n')
         with self.assertRaises(L.IntegrityFailure):
-            L.verify_completed_run(Path(out["run_dir"]), trusted=self.trusted, run_id="S4-RUN-020", mode="DECOY")
+            L.verify_completed_run(Path(out["run_dir"]), trusted=self.trusted, run_id="S4-RUN-020", mode="DECOY",
+                                   expected_seal_sha256=out["completion"]["seal_identity_sha256"])
 
     def test_run_id_collisions_and_interrupted_staging_are_refused(self):
         with self.assertRaises(L.LaunchError):
@@ -579,7 +582,8 @@ class EndToEndDecoyLaunch(unittest.TestCase):
 
     def test_published_run_is_sealed_after_a_full_separate_process_pass(self):
         trusted = L._load_context_and_trusted("DECOY", self.decoy.roots)
-        seal = L.verify_completed_run(self.run_dir, trusted=trusted, run_id="S4-RUN-001", mode="DECOY")
+        seal = L.verify_completed_run(self.run_dir, trusted=trusted, run_id="S4-RUN-001", mode="DECOY",
+                                      expected_seal_sha256=self.out["completion"]["seal_identity_sha256"])
         report = json.loads((self.run_dir / "verification-report.json").read_bytes())
         self.assertEqual((report["exit_code"], report["report"]["status"]), (0, "PASS"))
         self.assertEqual(report["report"]["checks_not_performed"], L.STANDING_VERIFIER_LIMITATIONS)
