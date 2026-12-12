@@ -1,0 +1,6 @@
+METADATA {"counts": {"independence_claimed": 77, "independence_required": 77, "mapping_claimed": 173, "mapping_required": 173, "units": 191}, "deferrals": ["PRM-MISS", "PRM-NCONF", "CR-T", "VR-3b", "VT-3", "VT-4", "VT-5b", "VT-5d", "CP-1", "CP-2", "CP-3", "CP-4"], "g1_receipts": {"g1-outcome-structural": "277bebc5e35d1ec0761d44e0ea4e2c04dec6b7ff1f1915feff38bf40a5667e9e", "r2": "0130dd54a038bb05b61c7063faff0acd4abd9c8c437ccf8e163f0c0c7efa5dde"}, "guards": "PASS", "hash_checks": "PASS", "inventoried_decision_entries": 152, "registered_value_entries": 148, "stream_ids_independently_recomputed": 83, "unresolved_symbol_refs": []}
+AUTHORITY: draft stopped before loader. Constructed Authority reached evaluator stub with historical=True and unverified reuse.
+MANIFEST: shape validator accepted invented traversal path and bogus date. No path was dereferenced.
+ADAPTER: valid producer COMPLETE cell agrees with registered label. Malformed inconsistent COMPLETE cell accepted and can flip label.
+SM-8/9 and CR-R: invented zero-entry comparator, 10000 draws, paired intervals present, conditional bootstrap interval absent.
+PUBLICATION: synthetic sidecar collision left a result JSON behind after the error.
