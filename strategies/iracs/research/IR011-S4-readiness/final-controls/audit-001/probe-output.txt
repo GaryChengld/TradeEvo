@@ -1,0 +1,16 @@
+RECORD HEADS: [(('2d13e2df', 'linux'), 1), (('2d13e2df', 'win32'), 12), (('38cd2fd2', 'linux'), 4), (('38cd2fd2', 'win32'), 4)]
+RECORDED win32 {'PASS': 363, 'SKIP': 24}
+RECORDED linux {'PASS': 136}
+MATRIX: actual r5 passes. 77 required = 11 named + 66 carried; extra named: ['CR-R', 'SV-15', 'VT-5a']
+MATRIX NEGATIVE: omission of current VT-4 row with reduced counts is accepted.
+PREFLIGHT NEGATIVE: altered fixed-roots identity is accepted.
+V7: exact metadata bindings and canonical receipt identity checked; unauthorized draft refused.
+RECOVERY NEGATIVE: post-rename pre-seal interruption is incomplete and not recoverable by the provided helper.
+SEAL NEGATIVE: exact invented file set accepted with unbound seal fields, incomplete receipt and no verifier check counters.
+
+Independent Windows targeted rerun: 10 PASS in 7.658 s.
+FC3 selected: earlier unchanged implementation, G1 recomputation, sealed_form.
+FC5: all six field-scope tests.
+FC4 selected: production rejects a verifier substitute.
+Native ext4 confinement was not rerun in this audit. WSL enumeration failed:
+Wsl/EnumerateDistros/Service/E_ACCESSDENIED.
