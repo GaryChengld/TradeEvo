@@ -1,7 +1,9 @@
 """IR011-S4 production launcher: the one receipt-gated path to historical scoring (Repair 001 for Audit 001 A01, A03, A04, A06, A08).
 
-Scientific scoring authorization is WITHHELD. ``SCORING_EXECUTION_ENABLED`` is ``False`` and no owner scoring authorization record exists, so a
-PRODUCTION launch always stops at the receipt gate, before any value file is opened. What runs today:
+Scientific scoring authorization is WITHHELD. The scoring IMPLEMENTATION is enabled (``SCORING_EXECUTION_ENABLED`` is ``True``: activation change
+001, owner-authorized as an implementation change only), but no owner scoring authorization record and no AUTHORIZED scoring receipt exist, so a
+PRODUCTION launch still stops at the evidence and receipt gates, before any value file is opened or any run is reserved. The flag is necessary and
+not sufficient: it grants nothing without the owner's record, a receipt bound to that record, and every independently derived binding. What runs today:
 
   * ``dry_launch`` (PRODUCTION or DECOY): every outcome-free authentication step on the real or decoy roots, then a stop before the first
     value read. It never calls the value reader (``value_reads()`` stays 0).
@@ -13,7 +15,8 @@ Order of a launch (each step stops the run on failure; nothing below step 7 runs
   2. trusted expectations: derived by the launcher from fixed repository paths, code-pinned sealed identities and recomputation (core,
      registration, calendar, 83-stream registry). Never from the receipt or the caller (A03).
   3. receipt: class, schema, canonical identity, owner authorization record, run id, grants, field scope and every binding against the
-     trusted expectations; PRODUCTION additionally needs ``SCORING_EXECUTION_ENABLED`` and the S3 scoring-class validator (A01).
+     trusted expectations; PRODUCTION additionally needs ``SCORING_EXECUTION_ENABLED``, the parsed owner record and the scoring-class validator
+     (``s4_receipts.require_scoring_authority``), all of which must pass (A01).
   4. decision inputs: RUN-006 inventory, seal, census result and all worker files authenticated by hash and length before parsing; the
      record chain recomputed; day inputs rebuilt from the authenticated bytes (A03).
   5. value manifest: exact equality with the sealed inventory, ordered calendar, containment (no traversal, link or reparse point) and
@@ -64,7 +67,7 @@ from .s4_outcome_adapter import OutcomeContractError, split_day, validate_value_
 IR = Path(__file__).resolve().parents[3]          # strategies/iracs
 REPO = IR.parents[1]
 MODES = ("PRODUCTION", "DECOY")
-SCORING_EXECUTION_ENABLED = False                  # changes only through a separate owner-authorized change
+SCORING_EXECUTION_ENABLED = True                   # activation change 001 (implementation only); authority still needs the owner record and receipt
 RECEIPT_SCHEMA = "IRACS-IR011-S4-SCORING-RECEIPT-1"
 RECEIPT_CLASS = {"PRODUCTION": SCORING, "DECOY": "DECOY_SCORING_RECEIPT_TEST_ONLY"}
 DATA_TIER = {"PRODUCTION": "EXPLORATORY_HISTORICAL", "DECOY": "DECOY_INVENTED_NOT_HISTORICAL"}
@@ -170,9 +173,9 @@ REPO_PATHS = {
     "g1_receipt": "research/IR011-S4-readiness/g1-outcome-structural/r2/g1-structural-receipt.json",
     "verifier": "tests/verify_ir011_synthetic_result.py",
     "reference_resampler": "tests/reference_jdmb.py",
-    "traceability_matrix": "research/IR011-S4-readiness/final-controls/closure-001/final/amended-core-traceability-matrix-r6.json",
-    # absent until the owner provisions the dedicated account and the outcome-free fixed-root preflight runs under it (diagnostic override
-    # preflights are never admission evidence)
+    "traceability_matrix": "research/IR011-S4-readiness/final-controls/closure-001/final/amended-core-traceability-matrix-r7.json",
+    # the committed copy of the FIXED_ROOTS preflight. The preflight itself is written by the service account into its own home (the deployed
+    # checkout is read-only to it) and the owner copies it here (diagnostic override preflights are never admission evidence)
     "preflight": "research/IR011-S4-readiness/final-controls/closure-001/deployment/fixed-roots-preflight.json",
     "scoring_manifest": "research/IR011-S4-readiness/final-controls/closure-001/final/scoring-artifact-manifest-closure-001-unauthorized.json",
     "production_roots": "config/ir011-s4-production-roots.json",
@@ -539,6 +542,7 @@ def _validate_evidence(mode: str, trusted: dict[str, Any], locate, inventory, pi
         lambda: s4_trust.validate_preflight(preflight_path.read_bytes(), trusted_public=trusted,
                                             environment_sha256=trusted["execution_environment_sha256"],
                                             package_sha256=trusted["execution_package_sha256"],
+                                            scoring_execution_enabled=SCORING_EXECUTION_ENABLED,
                                             implementation_ok=lambda commit: _implementation_matches(commit, mode)))
     run("g1_lineage", False, lambda: s4_trust.validate_g1_lineage(
         IR, pins=pins, inventory=inventory, paths={"g1_dir": "research/IR011-S4-readiness/g1-outcome-structural/r2",
@@ -612,7 +616,9 @@ def authenticate_receipt(mode: str, receipt: Mapping[str, Any], trusted: Mapping
         except (s4_trust.TrustError, OSError) as exc:
             raise ReceiptError(f"owner scoring authorization record is not valid: {exc}") from None
         from .s4_receipts import require_scoring_authority
-        require_scoring_authority(receipt, trusted)   # the S3 scoring-class validator: refuses in this repository state
+        require_scoring_authority(receipt, trusted, run_id=run_id, schema=RECEIPT_SCHEMA, grants=list(GRANTS), field_scope=FIELD_SCOPE,
+                                  binding_keys=BINDING_KEYS,
+                                  implementation_ok=implementation_ok or (lambda commit: _implementation_matches(commit, mode)))
     return _mint(mode, run_id, receipt["receipt_identity_sha256"], trusted)
 
 
@@ -1359,8 +1365,8 @@ def dry_launch(mode: str, receipt: Mapping[str, Any] | None, run_id: str, roots:
 def launch(mode: str, receipt: Mapping[str, Any], run_id: str, roots: Roots | None = None, *, confinement: str | None = None,
            verify: Callable[..., dict[str, Any]] | None = None) -> dict[str, Any]:
     """The only path that reads values. PRODUCTION: fixed roots from the registered configuration, locked execution, the pinned verifier and
-    nothing else, always; the parameters that would change any of those are refused here. In this repository state it stops at the receipt
-    gate, before any value read and before any output exists."""
+    nothing else, always; the parameters that would change any of those are refused here. Without the registered owner record and an
+    AUTHORIZED receipt bound to it, it stops at the evidence or receipt gate, before any value read and before any run is reserved."""
     if mode == "PRODUCTION":
         if verify is not None:
             raise LaunchError("verifier", "the production verifier cannot be substituted")

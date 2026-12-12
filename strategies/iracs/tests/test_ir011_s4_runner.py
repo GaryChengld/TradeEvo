@@ -25,9 +25,11 @@ class NoBypass(unittest.TestCase):
                         and getattr(getattr(s4_runner, n), "__module__", "") == s4_runner.__name__)
         self.assertEqual(public, ["SealedReuseError", "load_s4_context", "rebuild_day_inputs", "verify_sealed_reuse"])
 
-    def test_the_launcher_is_disabled(self):
+    def test_the_launcher_is_enabled_but_grants_nothing_without_the_owner_record(self):
+        """Activation change 001 (implementation only): the flag is on, and a production launch still needs the owner's record and receipt."""
         from iracs import s4_launcher
-        self.assertFalse(s4_launcher.SCORING_EXECUTION_ENABLED)
+        self.assertTrue(s4_launcher.SCORING_EXECUTION_ENABLED)
+        self.assertFalse((ROOT / "strategies/iracs" / s4_launcher.REPO_PATHS["owner_authorization"]).exists())   # no owner record exists
 
 
 class S4Config(unittest.TestCase):

@@ -7,14 +7,16 @@ before the first one, or hashes and lstat-reads outcome-free documents.
   manifest   the scoring artifact manifest: its outcome entries are exactly the sealed value inventory, in calendar order (no value opened)
   preflight  the locked production preflight: dry launch with the real environment and package measurements, the G1 lineage recomputation,
              and the confinement probes on invented decoys (the real policy builders of both roles). PASS or the tool stops.
-  receipt    draft receipt v8 (UNAUTHORIZED) binding every launcher expectation, plus the launcher's refusal text.
+  receipt    draft receipt v9 (UNAUTHORIZED) binding every launcher expectation, plus the launcher's refusal text. Never an authorized receipt:
+             the owner's scoring record does not exist, and assembling an authorized receipt is a separate, later, owner-gated step.
 
 Admission is explicit. When all four roots are the registered fixed roots and the process is the dedicated service account, the preflight is
-FIXED_ROOTS admission evidence (it also needs IRACS_OPERATOR, the interactive account whose denial is recorded) and is written to the registered
-preflight path. With any other roots it is a DIAGNOSTIC_OVERRIDE run: it shows that the code paths work but is never admission evidence (the
-launcher refuses it) and is written to the closure deployment folder.
+FIXED_ROOTS admission evidence (it also needs IRACS_OPERATOR, the interactive account whose denial is recorded). The deployed checkout is
+read-only to that account, so the output goes to the account's own registered home (create-only) and the owner copies it into the repository
+at the registered preflight path. With any other roots it is a DIAGNOSTIC_OVERRIDE run: it shows that the code paths work but is never
+admission evidence (the launcher refuses it) and is written to the closure deployment folder.
 
-Order after the implementation commit:  manifest -> preflight -> (matrix) -> receipt.
+Order after the implementation commit:  manifest (done, pinned) -> preflight -> receipt draft. The matrix is not bound by the preflight.
 
 Usage: python s4_final_controls.py ROOT_RUN006 ROOT_VALUES ROOT_RUNS ROOT_WORK manifest|preflight|receipt
   Non-fixed ``runs`` and ``work`` roots are created empty with mode 0700 if absent.
@@ -38,6 +40,8 @@ CLOSURE = IR / "research/IR011-S4-readiness/final-controls/closure-001"
 FINAL = CLOSURE / "final"
 DEPLOYMENT = CLOSURE / "deployment"
 RUN_ID = "S4-RUN-001"
+DRAFT_VERSION = "v9"
+PREFLIGHT_NAME = "fixed-roots-preflight.json"
 NOT_MEASURED = ("NOT_MEASURED", "NOT_APPLICABLE_UNLOCKED_DECOY", "", None)
 
 
@@ -47,6 +51,15 @@ def write_new(path: Path, data: bytes) -> str:
     with open(path, "xb") as handle:
         handle.write(data)
     return sha256(data).hexdigest()
+
+
+def service_home() -> Path:
+    """The registered home of the dedicated service account: the only place that account may write a FIXED_ROOTS artifact."""
+    return Path(L.production_spec()["service_account"]["home"])
+
+
+def output_dir(fixed: bool, diagnostic: Path) -> Path:
+    return service_home() if fixed else diagnostic
 
 
 def roots_from(run006: str, values: str, runs: str, work: str) -> L.Roots:
@@ -167,36 +180,47 @@ def preflight(roots: L.Roots) -> dict:
                            "note": "the matrix is not bound here: it cites this preflight; the draft receipt binds both"}}
     if not ok:
         raise SystemExit("STOP: the locked preflight did not pass: " + json.dumps({k: v["passed"] for k, v in checks.items()}))
-    target = IR / L.REPO_PATHS["preflight"] if fixed else DEPLOYMENT / "diagnostic-preflight-override.json"
+    target = service_home() / PREFLIGHT_NAME if fixed else DEPLOYMENT / "diagnostic-preflight-override.json"
     digest = write_new(target, json.dumps(report, sort_keys=True, indent=1).encode() + b"\n")
-    return {"admission": report["admission"], "written": str(target.relative_to(IR)), "preflight_sha256": digest, "denied_probe_accesses": checks["confinement_probes"]["denied"],
+    return {"admission": report["admission"], "written": str(target), "copy_to_repository_path": L.REPO_PATHS["preflight"] if fixed else None,
+            "preflight_sha256": digest, "denied_probe_accesses": checks["confinement_probes"]["denied"],
             "environment_sha256": trusted["execution_environment_sha256"], "package_sha256": package}
 
 
 def receipt(roots: L.Roots) -> dict:
+    """The draft receipt, never an authorized one: status DRAFT_UNAUTHORIZED, authorization null, no grants. Both receipt gates must refuse it
+    (the launcher's own check and the scoring-class validator), which this builder proves before writing anything."""
+    from iracs.s4_receipts import require_scoring_authority
     trusted = L.derive_trusted("PRODUCTION", roots, locked=True, evidence="report")
     draft = {"schema": L.RECEIPT_SCHEMA, "class": L.RECEIPT_CLASS["PRODUCTION"], "status": "DRAFT_UNAUTHORIZED", "run_id": RUN_ID,
              "authorization": None, "grants": [], "field_scope": L.FIELD_SCOPE, "bindings": L.public_trusted(trusted),
              "requires": ["an owner scoring authorization record at the launcher's fixed path, whose SHA-256 the receipt binds, naming this run, "
-                          "the field scope and every binding",
-                          "status AUTHORIZED, authorization {authorized, PROJECT_OWNER, EXPLICIT_OWNER_WRITTEN_APPROVAL, record hash}",
+                          "the field scope and every binding (the owner's separate decision; it does not exist)",
+                          "status AUTHORIZED, authorization {authorized, PROJECT_OWNER, EXPLICIT_OWNER_WRITTEN_APPROVAL, record hash}, assembled "
+                          "only after that record exists and is committed",
                           f"grants {list(L.GRANTS)}",
-                          "the dedicated service account provisioned and the fixed production roots staged under it, with a FIXED_ROOTS preflight "
-                          "measured there (owner-side provisioning; never from an interactive operator account)",
-                          "a separate owner-authorized change that sets SCORING_EXECUTION_ENABLED and enables the S3 scoring-class validator"],
-             "purpose": "UNAUTHORIZED draft v8. Scientific scoring is not authorized; no outcome value may be read."}
+                          "the FIXED_ROOTS preflight, the matrix and the deployed checkout at the commit that carries them"],
+             "purpose": (f"UNAUTHORIZED draft {DRAFT_VERSION}. Scientific scoring is not authorized; no outcome value may be read. "
+                         "The activated implementation refuses this draft at both receipt gates.")}
     draft["receipt_identity_sha256"] = receipt_identity(draft)
-    try:
-        L.authenticate_receipt("PRODUCTION", draft, trusted, RUN_ID)
-        raise SystemExit("STOP: the draft receipt was accepted")
-    except ReceiptError as exc:
-        reason = str(exc)
-    digest = write_new(FINAL / "draft-scoring-receipt-v8-unauthorized.json", json.dumps(draft, sort_keys=True, indent=1).encode() + b"\n")
-    write_new(FINAL / "draft-scoring-receipt-v8-launcher-refusal.txt",
-              f"s4_launcher.authenticate_receipt(PRODUCTION, draft v8) refused: {reason}\n".encode())
+    refusals = {}
+    for gate, call in (("launcher", lambda: L.authenticate_receipt("PRODUCTION", draft, trusted, RUN_ID)),
+                       ("scoring_class_validator", lambda: require_scoring_authority(
+                           draft, trusted, run_id=RUN_ID, schema=L.RECEIPT_SCHEMA, grants=list(L.GRANTS), field_scope=L.FIELD_SCOPE,
+                           binding_keys=L.BINDING_KEYS, implementation_ok=lambda commit: False))):
+        try:
+            call()
+        except ReceiptError as exc:
+            refusals[gate] = str(exc)
+        else:
+            raise SystemExit(f"STOP: the draft receipt was accepted by the {gate}")
+    out = output_dir(L._is_fixed(roots), FINAL)
+    digest = write_new(out / f"draft-scoring-receipt-{DRAFT_VERSION}-unauthorized.json", json.dumps(draft, sort_keys=True, indent=1).encode() + b"\n")
+    write_new(out / f"draft-scoring-receipt-{DRAFT_VERSION}-refusals.txt",
+              "".join(f"{gate} refused draft {DRAFT_VERSION}: {reason}\n" for gate, reason in refusals.items()).encode())
     absent = [k for k, v in draft["bindings"].items() if v == "ABSENT"]
-    return {"draft_receipt_sha256": digest, "receipt_identity_sha256": draft["receipt_identity_sha256"], "refusal": reason,
-            "absent_bindings": absent, "evidence_status": trusted["_evidence"]}
+    return {"draft_receipt_sha256": digest, "receipt_identity_sha256": draft["receipt_identity_sha256"], "refusals": refusals,
+            "written_to": str(out), "absent_bindings": absent, "evidence_status": trusted["_evidence"]}
 
 
 if __name__ == "__main__":

@@ -366,7 +366,7 @@ class A01A03ReceiptAndTrust(DecoyCase):
             L.launch("PRODUCTION", draft, "S4-RUN-060", None, verify=lambda *a: {})
         with self.assertRaises(L.LaunchError):
             L.launch("PRODUCTION", draft, "S4-RUN-061", None, confinement="NONE")
-        self.assertFalse(L.SCORING_EXECUTION_ENABLED)
+        self.assertTrue(L.SCORING_EXECUTION_ENABLED)      # activation change 001: enabled in code, still refusing every receipt above (no owner record)
 
     def test_trusted_expectations_do_not_come_from_the_receipt(self):
         trusted = L.derive_trusted("DECOY", self.decoy.roots)

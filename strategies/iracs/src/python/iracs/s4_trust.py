@@ -259,14 +259,23 @@ def _same_implementation(bound: Any, trusted: Mapping[str, Any], implementation_
 
 
 def validate_preflight(raw: bytes, *, trusted_public: Mapping[str, Any], environment_sha256: str, package_sha256: str,
-                       implementation_ok: Callable[[str], bool] | None = None) -> dict[str, Any]:
+                       scoring_execution_enabled: bool, implementation_ok: Callable[[str], bool] | None = None) -> dict[str, Any]:
     """A locked, outcome-free production dry launch that PASSED every step and is bound to this package and environment. It does not bind
-    the matrix: the matrix cites this preflight as real-artifact evidence, and the receipt binds both."""
+    the matrix: the receipt binds both.
+
+    The preflight must record the scoring-flag state of the implementation that validates it (``scoring_execution_enabled``, the running
+    launcher's value, passed by the caller). The flag is part of the bound package, so a preflight of another build is refused twice. What the
+    preflight must always show is that it read no outcome: zero value files read, zero opened, and no scoring started."""
     report = _json(raw, "preflight")
     if report.get("schema") != PREFLIGHT_SCHEMA or report.get("status") != "PASS":
         raise TrustError("preflight is not a PASSed locked preflight")
-    if report.get("mode") != "PRODUCTION" or report.get("value_files_read") != 0 or report.get("scoring_execution_enabled") is not False:
-        raise TrustError("preflight is not an outcome-free production dry launch with scoring disabled")
+    boundary = report.get("boundary")
+    if (report.get("mode") != "PRODUCTION" or report.get("value_files_read") != 0 or type(report.get("value_files_read")) is not int
+            or type(boundary) is not dict or boundary.get("value_files_opened") != 0 or type(boundary.get("value_files_opened")) is not int
+            or boundary.get("scoring_started") is not False or boundary.get("outcomes_classified") is not False):
+        raise TrustError("preflight is not an outcome-free production dry launch (no value read, no scoring started)")
+    if type(scoring_execution_enabled) is not bool or report.get("scoring_execution_enabled") is not scoring_execution_enabled:
+        raise TrustError("preflight records another scoring-flag state than the implementation that validates it")
     if report.get("admission") != "FIXED_ROOTS" or (report.get("checks", {}).get("environment", {}).get("measured") or {}).get("admission") != "FIXED_ROOTS":
         raise TrustError("preflight is a diagnostic override run, not fixed-root admission under the dedicated account")
     for step in ("trusted_expectations", "decision_inputs", "value_manifest", "guard_projection", "g1_lineage", "confinement_probes",

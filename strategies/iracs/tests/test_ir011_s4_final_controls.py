@@ -309,7 +309,9 @@ class FC3TrustedEvidence(unittest.TestCase):
         trusted["implementation_commit"] = "b" * 40
         steps = ("trusted_expectations", "decision_inputs", "value_manifest", "guard_projection", "g1_lineage", "confinement_probes",
                  "environment", "package", "deployment")
-        report = {"schema": s4_trust.PREFLIGHT_SCHEMA, "status": "PASS", "mode": "PRODUCTION", "value_files_read": 0, "scoring_execution_enabled": False,
+        report = {"schema": s4_trust.PREFLIGHT_SCHEMA, "status": "PASS", "mode": "PRODUCTION", "value_files_read": 0,
+                  "scoring_execution_enabled": L.SCORING_EXECUTION_ENABLED,
+                  "boundary": {"value_files_opened": 0, "outcomes_classified": False, "scoring_started": False},
                   "admission": "FIXED_ROOTS", "checks": {s: {"passed": True} for s in steps},
                   "bindings": {**trusted, "execution_environment_sha256": "e" * 64, "execution_package_sha256": "f" * 64}}
         report["checks"]["confinement_probes"].update(decoy_only=True, unexpected_allowed=0, denied=40, failed=0)
@@ -318,7 +320,8 @@ class FC3TrustedEvidence(unittest.TestCase):
         return report, trusted
 
     def preflight_check(self, report, trusted, **over):
-        args = dict(trusted_public=trusted, environment_sha256="e" * 64, package_sha256="f" * 64)
+        args = dict(trusted_public=trusted, environment_sha256="e" * 64, package_sha256="f" * 64,
+                    scoring_execution_enabled=L.SCORING_EXECUTION_ENABLED)
         args.update(over)
         return s4_trust.validate_preflight(canonical(report), **args)
 
@@ -357,7 +360,12 @@ class FC3TrustedEvidence(unittest.TestCase):
         cases = {
             "status": lambda r: r.update(status="FAIL"),
             "value read": lambda r: r.update(value_files_read=1),
-            "scoring enabled": lambda r: r.update(scoring_execution_enabled=True),
+            "scoring flag differs from the validating implementation": lambda r: r.update(scoring_execution_enabled=not L.SCORING_EXECUTION_ENABLED),
+            "scoring flag not a boolean": lambda r: r.update(scoring_execution_enabled=1),
+            "value file opened": lambda r: r["boundary"].update(value_files_opened=1),
+            "scoring started": lambda r: r["boundary"].update(scoring_started=True),
+            "outcomes classified": lambda r: r["boundary"].update(outcomes_classified=True),
+            "boundary missing": lambda r: r.pop("boundary"),
             "step failed": lambda r: r["checks"]["g1_lineage"].update(passed=False),
             "step missing": lambda r: r["checks"].pop("g1_lineage"),
             "probe allowed a denied access": lambda r: r["checks"]["confinement_probes"].update(unexpected_allowed=1),
@@ -975,3 +983,263 @@ class FC7InterruptionAndRecovery(unittest.TestCase):
         self.assertFalse((runs / run).exists())
         self.assertFalse((self.decoy.roots.work / run).exists())
         self.assertEqual(L.run_state(runs, run), "FAILED")
+
+
+# ===================================================================================================================== 8. activation change 001
+class AC1ActivatedScoringGate(unittest.TestCase):
+    """The scoring implementation is enabled (activation change 001, an implementation authorization only) but grants nothing: a PRODUCTION
+    launch still needs the owner's scoring record, an AUTHORIZED receipt bound to it, the registered run, grants and field scope, and every
+    independently derived binding. Each defect below must refuse the launch BEFORE any outcome read and BEFORE any run reservation.
+
+    Invented data only: the trusted expectations, the owner record and the receipts are made here. No historical file is named or opened and the
+    launcher's value reader is never reached (asserted by a counter and by sentinels on every later step)."""
+
+    RUN = "S4-RUN-001"
+    IMPL = "a" * 40
+
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp(prefix="ac1-"))
+        self.addCleanup(shutil.rmtree, self.root, True)
+        self.reads = L.value_reads()
+        self.trusted, self.record = self.make_trusted()
+        self.patches = [mock.patch.object(L, "_implementation_matches", lambda bound, mode: bound == self.IMPL)]
+        for patch in self.patches:
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    # -- invented material
+    def make_trusted(self):
+        trusted = {key: f"{i + 1:064x}" for i, key in enumerate(L.BINDING_KEYS)}
+        trusted["implementation_commit"] = self.IMPL
+        trusted["field_scope_sha256"] = L.FIELD_SCOPE_SHA256                       # the registered scope is a binding too
+        rel = L.REPO_PATHS["owner_authorization"]
+        trusted["_files"] = {"owner_authorization": rel}
+        trusted["_decoy_root"] = str(self.root)
+        bound = {k: trusted[k] for k in L.BINDING_KEYS if k != "owner_authorization_record_sha256"}
+        record = {"schema": s4_trust.OWNER_RECORD_SCHEMA, "authority": "PROJECT_OWNER", "approval": "EXPLICIT_OWNER_WRITTEN_APPROVAL",
+                  "run_id": self.RUN, "single_run": True, "grants": list(L.GRANTS), "field_scope_sha256": L.FIELD_SCOPE_SHA256, **bound}
+        self.place(trusted, record)
+        return trusted, record
+
+    def place(self, trusted, record):
+        """Write the (invented) owner record where the launcher looks for it and bind its hash."""
+        raw = FC3TrustedEvidence.owner_md(record)
+        target = self.root / L.REPO_PATHS["owner_authorization"]
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if target.exists():
+            target.unlink()
+        target.write_bytes(raw)
+        trusted["owner_authorization_record_sha256"] = sha(raw)
+
+    def receipt(self, trusted=None, **over):
+        trusted = trusted or self.trusted
+        body = {"schema": L.RECEIPT_SCHEMA, "class": L.RECEIPT_CLASS["PRODUCTION"], "status": "AUTHORIZED", "run_id": self.RUN,
+                "authorization": {"authorized": True, "role": "PROJECT_OWNER", "approval": "EXPLICIT_OWNER_WRITTEN_APPROVAL",
+                                  "authorization_record_sha256": trusted["owner_authorization_record_sha256"]},
+                "grants": list(L.GRANTS), "field_scope": copy.deepcopy(L.FIELD_SCOPE),
+                "bindings": {k: trusted[k] for k in L.BINDING_KEYS}}
+        body.update(over)
+        body["receipt_identity_sha256"] = receipt_identity(body)
+        return body
+
+    def reseal(self, receipt):
+        receipt = dict(receipt)
+        receipt["receipt_identity_sha256"] = receipt_identity({k: v for k, v in receipt.items() if k != "receipt_identity_sha256"})
+        return receipt
+
+    def validator(self, receipt, trusted=None, **over):
+        from iracs.s4_receipts import require_scoring_authority
+        args = dict(run_id=self.RUN, schema=L.RECEIPT_SCHEMA, grants=list(L.GRANTS), field_scope=L.FIELD_SCOPE, binding_keys=L.BINDING_KEYS,
+                    implementation_ok=lambda commit: commit == self.IMPL)
+        args.update(over)
+        return require_scoring_authority(receipt, trusted or self.trusted, **args)
+
+    # -- the defect catalogue: (name, receipt builder, trusted builder). Each must be refused.
+    def defects(self):
+        t = self.trusted
+        good = self.receipt()
+        other_record = dict(self.record, execution_package_sha256="9" * 64)
+        cases = {}
+        # missing or unauthorized scoring receipt
+        cases["empty receipt"] = ({}, t)
+        cases["draft receipt"] = (self.receipt(status="DRAFT_UNAUTHORIZED", authorization=None, grants=[]), t)
+        cases["authorization false"] = (self.receipt(authorization={**good["authorization"], "authorized": False}), t)
+        cases["authorization role"] = (self.receipt(authorization={**good["authorization"], "role": "REVIEWER"}), t)
+        cases["authorization approval"] = (self.receipt(authorization={**good["authorization"], "approval": "IMPLIED"}), t)
+        cases["identity not recomputing"] = (dict(good, receipt_identity_sha256="0" * 64), t)
+        cases["edited after sealing"] = (dict(good, run_id="S4-RUN-001", extra="x"), t)
+        # wrong run id or receipt class
+        for name, cls in (("decoy class", L.RECEIPT_CLASS["DECOY"]), ("G1 class", "S4_G1_OUTCOME_STRUCTURAL_RECEIPT"),
+                          ("structural class", "STRUCTURAL_INSPECTION_RECEIPT"), ("census class", "OUTCOME_FREE_CENSUS_RECEIPT")):
+            cases[name] = (self.receipt(**{"class": cls}), t)
+        cases["receipt names another run"] = (self.receipt(run_id="S4-RUN-002"), t)
+        cases["wrong schema"] = (self.receipt(schema="IRACS-IR011-S4-SCORING-RECEIPT-0.1"), t)
+        cases["widened grants"] = (self.receipt(grants=[*L.GRANTS, "SCIENTIFIC_SCORING"]), t)
+        cases["no grants"] = (self.receipt(grants=[]), t)
+        cases["widened field scope"] = (self.receipt(field_scope={**L.FIELD_SCOPE, "gate_horizons": [*L.FIELD_SCOPE["gate_horizons"], "UNTIL_1545"]}), t)
+        # invalid authorization bindings
+        for key in L.BINDING_KEYS:
+            if key in ("implementation_commit", "owner_authorization_record_sha256"):
+                continue
+            bad = self.receipt()
+            bad["bindings"] = {**bad["bindings"], key: "f" * 64}
+            cases[f"receipt binding {key}"] = (self.reseal(bad), t)
+        missing = self.receipt()
+        missing["bindings"] = {k: v for k, v in missing["bindings"].items() if k != "preflight_sha256"}
+        cases["receipt binding missing"] = (self.reseal(missing), t)
+        extra = self.receipt()
+        extra["bindings"] = {**extra["bindings"], "unregistered": "1"}
+        cases["receipt binding extra"] = (self.reseal(extra), t)
+        cases["receipt implementation commit"] = (self.reseal({**good, "bindings": {**good["bindings"], "implementation_commit": "b" * 40}}), t)
+        cases["receipt owner record hash"] = (self.reseal({**good, "authorization": {**good["authorization"], "authorization_record_sha256": "9" * 64}}), t)
+        return cases, other_record
+
+    # -- the gate itself
+    def test_a_receipt_with_every_registered_element_opens_the_gate_and_nothing_less_does(self):
+        context = L.authenticate_receipt("PRODUCTION", self.receipt(), self.trusted, self.RUN)
+        self.assertEqual((context.mode, context.run_id), ("PRODUCTION", self.RUN))        # invented data: the positive control for every refusal below
+        self.assertEqual(self.validator(self.receipt()), frozenset(L.GRANTS))
+        cases, _ = self.defects()
+        self.assertGreater(len(cases), 30)
+        for name, (receipt, trusted) in cases.items():
+            with self.assertRaises(ReceiptError, msg=f"launcher gate: {name}"):
+                L.authenticate_receipt("PRODUCTION", receipt, trusted, self.RUN)
+            self.assertEqual(L.value_reads(), self.reads, name)
+
+    def test_the_scoring_class_validator_refuses_each_defect_on_its_own(self):
+        cases, _ = self.defects()
+        for name, (receipt, trusted) in cases.items():
+            with self.assertRaises(ReceiptError, msg=f"scoring-class validator: {name}"):
+                self.validator(receipt, trusted)
+        for name in ("run_id", "schema", "grants", "field_scope", "binding_keys"):          # no registered context: nothing can be checked
+            with self.assertRaises(ReceiptError, msg=name):
+                self.validator(self.receipt(), **{name: None})
+        with self.assertRaises(ReceiptError):
+            self.validator(self.receipt(), implementation_ok=None)
+        with self.assertRaises(ReceiptError):
+            self.validator(self.receipt(), run_id="S4-RUN-002")
+        with self.assertRaises(ReceiptError):
+            self.validator(self.receipt(), grants=["OTHER"])
+        with self.assertRaises(ReceiptError):
+            self.validator(self.receipt(), field_scope={**L.FIELD_SCOPE, "rows": "ALL"})
+
+    def test_the_scoring_flag_is_necessary_and_not_sufficient(self):
+        self.assertTrue(L.SCORING_EXECUTION_ENABLED)
+        with mock.patch.object(L, "SCORING_EXECUTION_ENABLED", False):
+            with self.assertRaisesRegex(ReceiptError, "not enabled"):
+                L.authenticate_receipt("PRODUCTION", self.receipt(), self.trusted, self.RUN)
+        absent = {**self.trusted, "owner_authorization_record_sha256": "ABSENT"}
+        with self.assertRaises(ReceiptError):                                              # flag on, no owner record: still refused
+            L.authenticate_receipt("PRODUCTION", self.receipt(trusted=absent), absent, self.RUN)
+
+    def test_an_owner_record_that_is_missing_unreadable_or_not_this_run_refuses_the_launch(self):
+        # missing: the record file does not exist although the receipt names its hash
+        (self.root / L.REPO_PATHS["owner_authorization"]).unlink()
+        with self.assertRaises(ReceiptError):
+            L.authenticate_receipt("PRODUCTION", self.receipt(), self.trusted, self.RUN)
+        cases, other_record = self.defects()
+        changes = {
+            "owner record binding differs": dict(self.record, execution_package_sha256="9" * 64),
+            "owner record preflight binding differs": dict(self.record, preflight_sha256="9" * 64),
+            "owner record binding missing": {k: v for k, v in self.record.items() if k != "traceability_matrix_sha256"},
+            "owner record names another run": dict(self.record, run_id="S4-RUN-002"),
+            "owner record is not single run": dict(self.record, single_run=False),
+            "owner record widened grants": dict(self.record, grants=[*L.GRANTS, "SCIENTIFIC_SCORING"]),
+            "owner record other field scope": dict(self.record, field_scope_sha256="0" * 64),
+            "owner record not the owner": dict(self.record, authority="REVIEWER"),
+            "owner record implied approval": dict(self.record, approval="IMPLIED"),
+            "owner record implementation differs": dict(self.record, implementation_commit="b" * 40),
+        }
+        for name, record in changes.items():
+            trusted = dict(self.trusted)
+            self.place(trusted, record)
+            with self.assertRaises(ReceiptError, msg=name):
+                L.authenticate_receipt("PRODUCTION", self.receipt(trusted=trusted), trusted, self.RUN)
+        trusted = dict(self.trusted)                                                          # a record that is not the owner's JSON object
+        self.place(trusted, self.record)
+        (self.root / L.REPO_PATHS["owner_authorization"]).write_bytes(b"no fenced object here")
+        with self.assertRaises(ReceiptError):
+            L.authenticate_receipt("PRODUCTION", self.receipt(trusted=trusted), trusted, self.RUN)
+        self.assertEqual(L.value_reads(), self.reads)
+
+    def test_every_refusal_happens_before_any_outcome_read_and_before_any_run_reservation(self):
+        cases, _ = self.defects()
+        cases["wrong run id argument"] = (self.receipt(), self.trusted)
+        with tempfile.TemporaryDirectory() as runs_dir:
+            sentinel = mock.Mock(side_effect=AssertionError("a step after the receipt gate ran"))
+            with mock.patch.object(L, "_load_context_and_trusted", side_effect=lambda *a, **k: dict(current["trusted"])), \
+                    mock.patch.object(L, "_outcome_free_steps", sentinel), mock.patch.object(L, "reserve_run", sentinel), \
+                    mock.patch.object(L, "_run_unlocked", sentinel), mock.patch.object(s4_locked, "run_locked", sentinel), \
+                    mock.patch.object(L, "validate_value_rows", sentinel), mock.patch.object(L, "_read_authenticated", sentinel):
+                for name, (receipt, trusted) in cases.items():
+                    current = {"trusted": trusted}
+                    run = "S4-RUN-002" if name == "wrong run id argument" else self.RUN
+                    with self.assertRaises((ReceiptError, L.LaunchError), msg=name):
+                        L.launch("PRODUCTION", receipt, run)
+                    self.assertEqual(L.value_reads(), self.reads, name)
+                    self.assertEqual(os.listdir(runs_dir), [], name)                                  # nothing was created
+                self.assertEqual(sentinel.call_count, 0)
+                current = {"trusted": self.trusted}
+                with self.assertRaises(L.LaunchError):                                                # a run id that is not S4-RUN-nnn
+                    L.launch("PRODUCTION", self.receipt(), "S4-RUN-1")
+                self.assertEqual(sentinel.call_count, 0)
+                # the positive control reaches the first step after the gate and stops there (the sentinel): the gate is the only thing in the way
+                with self.assertRaises(AssertionError):
+                    L.launch("PRODUCTION", self.receipt(), self.RUN)
+                self.assertEqual(sentinel.call_count, 1)
+                self.assertEqual(L.value_reads(), self.reads)
+
+    def test_a_production_launch_still_takes_no_caller_roots_verifier_or_confinement(self):
+        with self.assertRaises(L.LaunchError):
+            L.launch("PRODUCTION", self.receipt(), self.RUN, L.Roots(self.root, self.root, self.root))
+        with self.assertRaises(L.LaunchError):
+            L.launch("PRODUCTION", self.receipt(), self.RUN, None, verify=lambda *a: {})
+        with self.assertRaises(L.LaunchError):
+            L.launch("PRODUCTION", self.receipt(), self.RUN, None, confinement="NONE")
+        self.assertEqual(L.value_reads(), self.reads)
+
+    def test_the_s3_validator_keeps_its_own_scope_and_refuses_the_scoring_class(self):
+        from iracs.s3_receipts import SCORING, validate_receipt
+        with self.assertRaisesRegex(ReceiptError, "outside S3-B1"):
+            validate_receipt(self.receipt(), SCORING, {})
+
+    # -- the draft builder
+    def load_builder(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("s4_final_controls_under_test", IR / "tools/s4_final_controls.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+
+    def test_the_receipt_builder_writes_only_an_unauthorized_draft_that_both_gates_refuse(self):
+        builder = self.load_builder()
+        trusted = {**self.trusted, "owner_authorization_record_sha256": "ABSENT", "preflight_sha256": "ABSENT",
+                   "traceability_matrix_sha256": "ABSENT", "_evidence": {}}
+        builder.FINAL = self.root / "final"
+        with mock.patch.object(L, "derive_trusted", return_value=trusted), mock.patch.object(L, "_is_fixed", return_value=False):
+            out = builder.receipt(L.Roots(self.root, self.root, self.root))
+        self.assertEqual(set(out["refusals"]), {"launcher", "scoring_class_validator"})
+        draft = json.loads((self.root / "final" / f"draft-scoring-receipt-{builder.DRAFT_VERSION}-unauthorized.json").read_bytes())
+        self.assertEqual((draft["status"], draft["authorization"], draft["grants"]), ("DRAFT_UNAUTHORIZED", None, []))
+        self.assertEqual(draft["receipt_identity_sha256"], receipt_identity(draft))
+        for gate in (lambda: L.authenticate_receipt("PRODUCTION", draft, trusted, self.RUN), lambda: self.validator(draft, trusted)):
+            with self.assertRaises(ReceiptError):
+                gate()
+        with self.assertRaises(FileExistsError):                                       # create-only: a draft is never overwritten
+            with mock.patch.object(L, "derive_trusted", return_value=trusted), mock.patch.object(L, "_is_fixed", return_value=False):
+                builder.receipt(L.Roots(self.root, self.root, self.root))
+        self.assertEqual(L.value_reads(), self.reads)
+
+    def test_the_fixed_roots_preflight_is_written_to_the_service_home_create_only(self):
+        builder = self.load_builder()
+        home = self.root / "home"
+        spec = {"service_account": {"home": str(home), "name": "iracs-s4"}}
+        with mock.patch.object(L, "production_spec", return_value=spec):
+            self.assertEqual(builder.service_home(), home)
+            self.assertEqual(builder.output_dir(True, self.root / "diag"), home)
+            self.assertEqual(builder.output_dir(False, self.root / "diag"), self.root / "diag")
+        digest = builder.write_new(home / builder.PREFLIGHT_NAME, b"{}\n")
+        self.assertEqual(digest, sha(b"{}\n"))
+        with self.assertRaises(FileExistsError):
+            builder.write_new(home / builder.PREFLIGHT_NAME, b"{}\n")
+        self.assertNotIn(str(IR), str(home))                                           # never inside the read-only deployed checkout

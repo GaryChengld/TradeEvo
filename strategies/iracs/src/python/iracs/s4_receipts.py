@@ -3,17 +3,19 @@
 Three separate authorities exist and none implies another:
   * G1 outcome-structural receipt: structure of the registered outcome (value-ledger) files only. Carries no value access.
   * the S3 STRUCTURAL and CENSUS receipts (``s3_receipts``).
-  * the SCIENTIFIC_SCORING receipt: not granted. ``require_scoring_authority`` refuses every receipt that is not a scoring receipt
-    that the S3 validator accepts, and the S3 validator accepts none, so scoring cannot run from this repository state.
+  * the SCIENTIFIC_SCORING receipt. ``require_scoring_authority`` is its validator (activated by the owner-authorized implementation change
+    001): it refuses every receipt that is not an AUTHORIZED scoring receipt bound to the registered owner record, run, grants, field scope
+    and independently derived bindings. No such receipt or owner record exists in this repository state, so nothing is granted by it.
+    The S3 module keeps its own scope: ``s3_receipts.validate_receipt`` still refuses the scoring class (S3 never scores).
 Nothing here invents an owner signature or an approval time: both stay null unless the owner supplies them.
 """
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import Any
 
-from .s3_receipts import SCORING, WRITTEN_APPROVAL, ReceiptError, receipt_identity, validate_receipt
+from .s3_receipts import SCORING, WRITTEN_APPROVAL, ReceiptError, receipt_identity
 from .seqdecision_protocol import AMENDMENT_001_ID
 
 G1 = "S4_G1_OUTCOME_STRUCTURAL_RECEIPT"
@@ -89,9 +91,50 @@ def validate_g1_receipt(receipt: Mapping[str, Any], expected: Mapping[str, Any])
     return frozenset(grants)
 
 
-def require_scoring_authority(receipt: Mapping[str, Any], expected: Mapping[str, Any]) -> frozenset:
-    """The only door to the scoring path. A G1, structural or census receipt is refused by class; a scoring receipt is refused by the
-    S3 validator until an owner-authorized scoring receipt is registered in a later change."""
+def require_scoring_authority(receipt: Mapping[str, Any], expected: Mapping[str, Any], *, run_id: str | None = None,
+                              schema: str | None = None, grants: list[str] | None = None, field_scope: Mapping[str, Any] | None = None,
+                              binding_keys: tuple[str, ...] | None = None,
+                              implementation_ok: Callable[[str], bool] | None = None) -> frozenset:
+    """The scoring-class validator and the only door to the scoring path. Independent of the launcher's own receipt checks (both must pass).
+
+    A G1, structural, census or decoy receipt is refused by class. A scoring receipt is accepted only when every one of these holds, each
+    compared with values the CALLER (the launcher) derived or registered, never with values the receipt supplies:
+      * class and schema; status AUTHORIZED; the canonical identity recomputes (a draft or edited receipt fails here);
+      * authorization: authorized true, role PROJECT_OWNER, approval EXPLICIT_OWNER_WRITTEN_APPROVAL, and the owner record hash equal to the
+        hash of the registered owner record (``expected['owner_authorization_record_sha256']``, which is ABSENT when no record exists);
+      * run id (one run), grants (exactly the registered single grant), field scope (equal to the registered scope);
+      * the binding set is exactly the registered set and every binding equals the independently derived expectation (the implementation
+        commit through ``implementation_ok``: an ancestor with unchanged implementation paths).
+    The context keywords are required: without them the receipt cannot be checked and is refused. Nothing here reads a value file."""
     if receipt.get("class") != SCORING:
         raise ReceiptError(f"scoring requires a {SCORING}; a {receipt.get('class')!r} receipt carries no scoring authority")
-    return validate_receipt(receipt, SCORING, expected)
+    if None in (run_id, schema, grants, field_scope, binding_keys):
+        raise ReceiptError("the scoring-class validator needs the registered run, schema, grants, field scope and binding set")
+    if receipt.get("schema") != schema:
+        raise ReceiptError("scoring receipt schema differs from the registered schema")
+    if receipt.get("status") != "AUTHORIZED":
+        raise ReceiptError("scoring receipt is not AUTHORIZED (drafts never authorize anything)")
+    if receipt.get("receipt_identity_sha256") != receipt_identity(receipt):
+        raise ReceiptError("scoring receipt identity does not recompute")
+    auth = receipt.get("authorization")
+    record_hash = expected.get("owner_authorization_record_sha256")
+    if (type(auth) is not dict or auth.get("authorized") is not True or auth.get("role") != "PROJECT_OWNER"
+            or auth.get("approval") != "EXPLICIT_OWNER_WRITTEN_APPROVAL" or not _HEX64.fullmatch(str(record_hash))
+            or auth.get("authorization_record_sha256") != record_hash):
+        raise ReceiptError("scoring receipt does not carry the registered owner scoring authorization")
+    if receipt.get("run_id") != run_id:
+        raise ReceiptError("scoring receipt names another run")
+    if type(receipt.get("grants")) is not list or receipt["grants"] != list(grants) or not receipt["grants"]:
+        raise ReceiptError("scoring receipt grants differ from the single registered grant")
+    if receipt.get("field_scope") != field_scope:
+        raise ReceiptError("scoring receipt field scope differs from the registered field scope")
+    bindings = receipt.get("bindings")
+    if type(bindings) is not dict or set(bindings) != set(binding_keys):
+        raise ReceiptError("scoring receipt binding set differs from the registered set")
+    for key in binding_keys:
+        if key == "implementation_commit":
+            if implementation_ok is None or not _HEX40.fullmatch(str(bindings[key])) or not implementation_ok(bindings[key]):
+                raise ReceiptError("scoring receipt implementation commit is not the running implementation")
+        elif bindings[key] != expected.get(key):
+            raise ReceiptError(f"scoring receipt binding {key} differs from the independently derived expectation")
+    return frozenset(grants)
