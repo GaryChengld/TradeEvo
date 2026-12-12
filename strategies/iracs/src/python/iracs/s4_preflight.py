@@ -114,7 +114,8 @@ def validate_scoring_manifest_inventoried(manifest: Mapping[str, Any]) -> None:
             if not (isinstance(entry.get("sha256"), str) and HEX64.match(entry["sha256"]) and isinstance(entry.get("length_bytes"), int)
                     and entry["length_bytes"] > 0 and entry.get("path") and entry.get("day")):
                 raise PreflightError(f"{section} entry without path, date, SHA-256 and length: {entry.get('path')}")
-            days.append(entry["day"])
+            if entry["day"] != "ALL":  # run-level files (the seal, the record chain) carry no date
+                days.append(entry["day"])
         if len(set(days)) != len(days):
             raise PreflightError(f"{section} lists a date twice")
         if section == "outcome_inputs" and len(days) != calendar:

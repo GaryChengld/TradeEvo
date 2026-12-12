@@ -107,7 +107,10 @@ class InventoriedManifest(unittest.TestCase):
                                    "scoring_receipt_required": "SCIENTIFIC_SCORING_RECEIPT"}}
 
     def test_a_complete_inventory_without_authorization_passes(self):
-        pf.validate_scoring_manifest_inventoried(self.manifest())
+        m = self.manifest()
+        m["decision_inputs"]["files"] += [{"path": "decision-seal.json", "day": "ALL", "sha256": H("c"), "length_bytes": 5, "role": "RUN_LEVEL"},
+                                          {"path": "census-result.json", "day": "ALL", "sha256": H("d"), "length_bytes": 6, "role": "RUN_LEVEL"}]
+        pf.validate_scoring_manifest_inventoried(m)
 
     def test_incomplete_granted_or_authorized_inventories_are_refused(self):
         def edit(fn):
