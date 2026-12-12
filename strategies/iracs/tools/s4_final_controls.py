@@ -93,9 +93,9 @@ def probes() -> dict:
     denied = unexpected = failed = 0
     outcomes = {}
     for role, rows in results.items():
-        outcomes[role] = {label: row["outcome"] for label, row in sorted(rows.items())}
-        for row in rows.values():
-            denied += row["expected"] == "DENIED" and row["outcome"] == "DENIED"
+        outcomes[role] = {label: row["outcome"].split(":")[0] for label, row in sorted(rows.items())}
+        for row in rows.values():                                       # an outcome is "ALLOWED" or "DENIED:<error>"
+            denied += row["expected"] == "DENIED" and row["outcome"].startswith("DENIED")
             unexpected += row["expected"] == "DENIED" and row["outcome"] == "ALLOWED"
             failed += not row["pass"]
     return {"decoy_only": True, "denied": denied, "unexpected_allowed": unexpected, "failed": failed, "probes": outcomes,
