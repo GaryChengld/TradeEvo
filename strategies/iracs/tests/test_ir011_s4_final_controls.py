@@ -307,6 +307,29 @@ class FC3TrustedEvidence(unittest.TestCase):
         report, trusted = self.good_preflight()
         self.assertEqual(self.preflight_check(report, trusted)["denied_probe_accesses"], 40)
 
+    def test_a_document_bound_to_an_earlier_implementation_commit_is_accepted_only_when_the_launcher_says_the_paths_are_unchanged(self):
+        report, trusted = self.good_preflight()
+        trusted = {**trusted, "implementation_commit": "c" * 40}                  # HEAD moved on (a documents-only commit)
+        with self.assertRaises(s4_trust.TrustError):
+            self.preflight_check(report, trusted)                                 # no callback: equality is required
+        with self.assertRaises(s4_trust.TrustError):
+            self.preflight_check(report, trusted, implementation_ok=lambda commit: False)
+        seen = []
+        self.preflight_check(report, trusted, implementation_ok=lambda commit: seen.append(commit) or True)
+        self.assertEqual(seen, ["b" * 40])                                        # the callback was asked about the document's commit
+        record, owner_trusted = self.good_owner()
+        owner_trusted = {**owner_trusted, "implementation_commit": "c" * 40}
+        raw = self.owner_md(record)
+        kw = dict(trusted=owner_trusted, run_id="S4-RUN-001", field_scope_sha256=L.FIELD_SCOPE_SHA256, grants=list(L.GRANTS))
+        with self.assertRaises(s4_trust.TrustError):
+            s4_trust.validate_owner_authorization(raw, **kw)
+        with self.assertRaises(s4_trust.TrustError):
+            s4_trust.validate_owner_authorization(raw, implementation_ok=lambda commit: False, **kw)
+        s4_trust.validate_owner_authorization(raw, implementation_ok=lambda commit: True, **kw)
+        stale = dict(record, execution_package_sha256="9" * 64)                    # the callback never excuses any other binding
+        with self.assertRaises(s4_trust.TrustError):
+            s4_trust.validate_owner_authorization(self.owner_md(stale), implementation_ok=lambda commit: True, **kw)
+
     def test_a_failed_incomplete_or_unbound_preflight_is_refused(self):
         def mutated(change):
             report, trusted = self.good_preflight()

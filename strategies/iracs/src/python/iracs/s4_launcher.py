@@ -486,7 +486,8 @@ def _validate_evidence(mode: str, trusted: dict[str, Any], locate, inventory, pi
     run("preflight", trusted["preflight_sha256"] == "ABSENT",
         lambda: s4_trust.validate_preflight(preflight_path.read_bytes(), trusted_public=trusted,
                                             environment_sha256=trusted["execution_environment_sha256"],
-                                            package_sha256=trusted["execution_package_sha256"]))
+                                            package_sha256=trusted["execution_package_sha256"],
+                                            implementation_ok=lambda commit: _implementation_matches(commit, mode)))
     run("g1_lineage", False, lambda: s4_trust.validate_g1_lineage(
         IR, pins=pins, inventory=inventory, paths={"g1_dir": "research/IR011-S4-readiness/g1-outcome-structural/r2",
                                                    "g1_result": "run-002/outcome-structural-result.json"}))
@@ -553,7 +554,8 @@ def authenticate_receipt(mode: str, receipt: Mapping[str, Any], trusted: Mapping
         from . import s4_trust
         try:                                                  # the owner's record is parsed and cross-checked, not only hashed
             s4_trust.validate_owner_authorization(_locate_trusted(trusted, "owner_authorization").read_bytes(), trusted=trusted, run_id=run_id,
-                                                  field_scope_sha256=FIELD_SCOPE_SHA256, grants=list(GRANTS))
+                                                  field_scope_sha256=FIELD_SCOPE_SHA256, grants=list(GRANTS),
+                                                  implementation_ok=implementation_ok or (lambda commit: _implementation_matches(commit, mode)))
         except (s4_trust.TrustError, OSError) as exc:
             raise ReceiptError(f"owner scoring authorization record is not valid: {exc}") from None
         from .s4_receipts import require_scoring_authority

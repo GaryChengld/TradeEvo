@@ -18,7 +18,7 @@ import sys
 from collections.abc import Mapping
 from hashlib import sha256
 from pathlib import Path
-from typing import Any
+from typing import Callable, Any
 
 from .s3_broker import canonical
 from .s3_receipts import ReceiptError, receipt_identity
@@ -147,7 +147,14 @@ def _test_passed(ref: str, status: Mapping[str, set[str]]) -> bool:
 
 
 # ------------------------------------------------------------------------------------------------------------------ preflight
-def validate_preflight(raw: bytes, *, trusted_public: Mapping[str, Any], environment_sha256: str, package_sha256: str) -> dict[str, Any]:
+def _same_implementation(bound: Any, trusted: Mapping[str, Any], implementation_ok: Callable[[str], bool] | None) -> bool:
+    """The bound commit is the running commit, or an ancestor of it with the implementation paths unchanged since (later commits add only
+    documents, such as this evidence or the owner's record). The decision is the launcher's, never the document's."""
+    return bound == trusted.get("implementation_commit") or bool(implementation_ok and isinstance(bound, str) and implementation_ok(bound))
+
+
+def validate_preflight(raw: bytes, *, trusted_public: Mapping[str, Any], environment_sha256: str, package_sha256: str,
+                       implementation_ok: Callable[[str], bool] | None = None) -> dict[str, Any]:
     """A locked, outcome-free production dry launch that PASSED every step and is bound to this package and environment. It does not bind
     the matrix: the matrix cites this preflight as real-artifact evidence, and the receipt binds both."""
     report = _json(raw, "preflight")
@@ -167,7 +174,9 @@ def validate_preflight(raw: bytes, *, trusted_public: Mapping[str, Any], environ
     for key in ("protocol_core_hash", "registration_hash", "calendar_hash", "stream_registry_hash", "census_decision_seal_sha256",
                 "value_inventory_sha256", "guard_projection_sha256", "g1_receipt_identity_sha256", "implementation_commit", "config_sha256",
                 "verifier_sha256", "reference_resampler_sha256"):
-        if bound.get(key) != trusted_public.get(key):
+        same = (_same_implementation(bound.get(key), trusted_public, implementation_ok) if key == "implementation_commit"
+                else bound.get(key) == trusted_public.get(key))
+        if not same:
             raise TrustError(f"preflight binding {key} differs from the trusted expectation")
     probes = report["checks"]["confinement_probes"]
     if probes.get("decoy_only") is not True or probes.get("unexpected_allowed") != 0 or not probes.get("denied", 0):
@@ -236,7 +245,8 @@ def parse_owner_authorization(raw: bytes) -> dict[str, Any]:
     return record
 
 
-def validate_owner_authorization(raw: bytes, *, trusted: Mapping[str, Any], run_id: str, field_scope_sha256: str, grants: list[str]) -> dict[str, Any]:
+def validate_owner_authorization(raw: bytes, *, trusted: Mapping[str, Any], run_id: str, field_scope_sha256: str, grants: list[str],
+                                 implementation_ok: Callable[[str], bool] | None = None) -> dict[str, Any]:
     """The record is the owner's, for this one run, and names exactly the bindings the launcher derived independently."""
     record = parse_owner_authorization(raw)
     if (record.get("authority") != "PROJECT_OWNER" or record.get("approval") != "EXPLICIT_OWNER_WRITTEN_APPROVAL"
@@ -247,7 +257,9 @@ def validate_owner_authorization(raw: bytes, *, trusted: Mapping[str, Any], run_
                 "scoring_manifest_sha256", "guard_projection_sha256", "g1_receipt_identity_sha256", "value_inventory_sha256",
                 "verifier_sha256", "config_sha256")
     for key in required:
-        if record.get(key) != trusted.get(key):
+        same = (_same_implementation(record.get(key), trusted, implementation_ok) if key == "implementation_commit"
+               else record.get(key) == trusted.get(key))
+        if not same:
             raise TrustError(f"owner record binding {key} differs from the independently derived expectation")
     return record
 
