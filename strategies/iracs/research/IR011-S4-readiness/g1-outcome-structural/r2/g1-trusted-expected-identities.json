@@ -1,0 +1,9 @@
+{
+ "artifact_manifest_sha256": "3f9594405a606d87f9d749f0bc660875481eff2e5cb6c522d77f2b2e857401fc",
+ "authorization_record_sha256": "a5188c4af40ea06374c502c37f3503411be4e6043da69fe9f434985360f00283",
+ "calendar_hash": "c9663ba89908304fee6288cc2c06011cbfe41a529431667e3677b5cd6c2dda3f",
+ "decision_seal_sha256": "da0df322c4c259c5da568eeba74325fefd5a8e5e75869497061b95d8530c5154",
+ "entered_keys_sha256": "47ab24313c94a5148128024f16bcd9c59a8534a751f303eeb054cc269791b548",
+ "protocol_core_hash": "aa0a236aeda22070db5df548eb9ad00e55330cfd27aa9e1387efdd381beda200",
+ "registration_hash": "28e8ac9b7c819c2a23b3b8a97432b2283edb6dbad6aa2d944481c16e0baa9e0b"
+}
