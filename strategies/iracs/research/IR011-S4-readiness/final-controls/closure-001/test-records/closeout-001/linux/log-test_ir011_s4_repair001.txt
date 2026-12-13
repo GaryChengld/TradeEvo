@@ -1,0 +1,6 @@
+...........................................
+----------------------------------------------------------------------
+Ran 43 tests in 312.621s
+
+OK
+{"out": "/home/gary/s4fc/clo001-records/record-test_ir011_s4_repair001.json", "totals": {"PASS": 43, "FAIL": 0, "ERROR": 0, "SKIP": 0}, "seconds": 312.8}

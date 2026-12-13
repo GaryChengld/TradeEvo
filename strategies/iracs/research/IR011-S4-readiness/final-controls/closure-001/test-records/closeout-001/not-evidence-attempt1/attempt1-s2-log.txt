@@ -1,0 +1,14 @@
+...........................E.......
+======================================================================
+ERROR: test_sv17_hash_layers_stream_bind_protocol_but_not_matrix (test_ir011_s2.TestIR011S2.test_sv17_hash_layers_stream_bind_protocol_but_not_matrix)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Workspaces\TradeEvo\strategies\iracs\tests\test_ir011_s2.py", line 523, in test_sv17_hash_layers_stream_bind_protocol_but_not_matrix
+    from strategies.iracs.tools.generate_ir011_traceability import generate
+ModuleNotFoundError: No module named 'strategies'
+
+----------------------------------------------------------------------
+Ran 35 tests in 376.619s
+
+FAILED (errors=1)
+{"out": "C:/Workspaces/TradeEvo/strategies/iracs/research/IR011-S4-readiness/final-controls/closure-001/test-records/closeout-001/win32/record-test_ir011_s2.json", "totals": {"PASS": 34, "FAIL": 0, "ERROR": 1, "SKIP": 0}, "seconds": 376.8}

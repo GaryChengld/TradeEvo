@@ -1,0 +1,5 @@
+PROBE 1 control: the unaltered invented receipt and record are accepted
+PROBE 1 REFUSED: owner scoring authorization record is not valid: evidence: owner_authorization does not have the digest the trusted expectations were derived from
+PROBE 2 control: the unaltered invented fixed-root report is admitted
+PROBE 2 REFUSED: preflight is not for the registered run
+RESULT: {'probe1': 'REFUSED', 'probe2': 'REFUSED'}
