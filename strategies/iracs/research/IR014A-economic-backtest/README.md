@@ -1,6 +1,6 @@
 # IR014-A: Python exploratory economic backtest (implementation and test evidence)
 
-Status: **IMPLEMENTED AND TESTED ON SYNTHETIC DATA. THE REAL HISTORICAL BACKTEST HAS NOT BEEN RUN.** Waiting for one focused calculation-correctness review and the owner's execution approval.
+Status: **CORRECTIONS E1 TO E5 IMPLEMENTED AND TESTED ON SYNTHETIC DATA (68 Python tests, 3 Java tests). Frozen specification IRACS-ECONOMIC-0.2.** The owner's order of 2026-12-13 authorized one exploratory run on the 148 registered dates; this folder holds the pre-run evidence. Results, when produced, are published separately and never overwrite anything here.
 Label for every result it can produce: **EXPLORATORY - NOT CONFIRMED, MODEL-PRICED.** S4 verdicts and limitations are unchanged.
 Specification: [IR012-X](../IR012X-economic-specification/specification.md). Plan: [economic backtest plan](../IR012-IR014-economic-path/economic-backtest-plan.md).
 
@@ -28,12 +28,23 @@ It uses no new service account, security framework, receipt system or privileged
 
 What the hand-calculated tests cover (each has its arithmetic in a comment): scenario credit and debit, clamp at 0 and 10, spread normalization; target, stop and deadline exits in both scenarios; inclusive trigger boundaries; no test at entry; stop over deadline priority; mechanical stop at an unchanged raw value; the structural boundaries (Baseline `r = 0.075`, `13/120`; Conservative `r = 0.375`, `13/48`); gaps, invalid and error marks with no carry-forward; missing deadline mark with bounds in both scenarios; every resolved trade inside its bounds; delayed fills including a missing fill bar and the 15:50 deadline fill; zero-delay results unaffected by marks after 15:45; hand-computed metrics (total, mean, median, win rate, profit factor, drawdown, streak, standard deviation, capital at risk); the market/adjustment/fee split; both treatments of unresolved trades; paired-difference bounds; the bootstrap on a constant series and its determinism; support intersection; geometry-not-valid kept as a visible no-trade date; leg sharing across variants; dates after 2026-11-24 refused; bar and VIX label alignment.
 
+## Corrections E1 to E5 (pre-run evidence)
+
+| Check | Result | File |
+|---|---|---|
+| Python: 68 tests (42 original plus 26 for E1 to E5), hand-calculated expected values, synthetic fixtures only | **OK** | [python-test-output-e1-e5.txt](python-test-output-e1-e5.txt) |
+| Mutation check: the four original rule changes, plus the pre-E1 drawdown rule, a calendar check removed and a common-support rule changed to "either policy" | all **detected** (3, 1, 9, 2, 1, 1 and 4 failing tests) | [mutation-check-output-e1-e5.txt](mutation-check-output-e1-e5.txt), [mutation_check_e1_e5.py](mutation_check_e1_e5.py) |
+| Java adapter: 3 tests (unchanged source) | **OK** | [java-test-output.txt](java-test-output.txt) |
+| The new checks on the **real sealed inputs** (no bar data opened): decision seal sha256 `da0df322...`, authorized calendar hash and 148 dates, ENTER and supported counts per variant, geometry final seal `131c1144...` with 148 days, 7,104 rows (6,560 VALID, 544 UNKNOWN), both published layouts | **OK** | recorded in the run manifest |
+
+E1 drawdown duration ends on equality with the peak; E2 both policies' metrics on identical common-support dates; E3 adverse and favourable tables, monthly and PCS/CCS breakdowns, paired differences, daily and cumulative P&L (`daily.jsonl`), every no-trade and unresolved date preserved, intrabar diagnostic **deferred** (stated in the outputs); E4 output directory created first, registered-identity checks, a pricer check against the sealed geometry's own premiums, and a manifest of input, commit, pricer and output hashes; E5 contractual bounds only for linear metrics (specification S9 and S16).
+
 ## Not tested, by design
 
-- Anything on real data: nothing in this folder read an outcome value, a bar after an entry, a date after 2026-11-24 or a real sealed file other than the entry-time geometry aggregates reported in the plan and one entry-time observation (the SPX bar close and VIX at 10:00 on 2026-06-15, already inside the sealed geometry) used as the golden pricing check.
+- Anything on real market data: no test reads a bar, an outcome value or a date after 2026-11-24. The pre-run checks of the new verification code read only the sealed decisions, the authorized calendar and the sealed geometry (entry-time fields), and one entry-time observation (the SPX bar close and VIX at 10:00 on 2026-06-15, already inside the sealed geometry) served as the golden pricing check.
 - The model's prices as a statement about the market.
 
-## How the real run would be started (not run; needs the owner's execution approval; the build and classpath command forms are to be confirmed at execution time)
+## How the real run is started (the command and its output are recorded with the results)
 
 ```
 export JAVA_HOME="C:/Program Files/Java/jdk-25.0.4.1"
@@ -47,7 +58,9 @@ python strategies/iracs/tools/ir014a_economic.py \
   --output-dir <new, non-existent directory>
 ```
 
-It writes `results.json`, `trades.jsonl`, `report.md` and `manifest.json` (hashes). A rerun needs a new directory. The exact paths and the approval are for the owner to supply at execution time.
+The runner also takes `--authorized-calendar` (default: the repository's `config/authorized-calendar.json`). `--allow-dirty-tree` exists for tests only; a real run needs a clean, pushed commit.
+
+It writes `results.json`, `trades.jsonl`, `daily.jsonl`, `report.md` and `manifest.json` (hashes). A rerun needs a new directory and, after a failed run, the owner's decision.
 
 ## For the reviewer
 

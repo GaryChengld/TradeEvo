@@ -224,12 +224,12 @@ def _std(values):
 
 def max_drawdown(series):
     """Largest peak-to-trough fall of the cumulative net P&L (dollars, >= 0), starting from 0, and the longest run of
-    consecutive dates spent below the running peak."""
+    consecutive dates spent strictly below the running peak. Equality with the peak ends a drawdown (E1)."""
     peak = cumulative = worst = D(0)
     run = longest = 0
     for value in series:
         cumulative += value
-        if cumulative > peak:
+        if cumulative >= peak:
             peak = cumulative
             run = 0
         else:
@@ -311,6 +311,46 @@ def metrics(calendar, results, treatment):
         "debit_clamped_at_fill": sum(1 for t in resolved if t.debit_clamped),
         "mean_holding_minutes": None if not resolved else sum(t.holding_minutes for t in resolved) / len(resolved),
     }
+
+
+# Metrics that are linear in each trade's net P&L. Under the ADVERSE and FAVOURABLE treatments these are contractual bounds
+# on the true value (S9, E5). Every other metric (win rate, profit factor, Sharpe, drawdown, median, best and worst trade,
+# streaks, standard deviation) is nonlinear: its ADVERSE and FAVOURABLE values are scenario results, not guaranteed bounds.
+CONTRACTUAL_BOUND_METRICS = ("total_net", "mean_net_per_calendar_date", "mean_net_per_trade", "return_on_capital_at_risk",
+                             "net_of_trades_with_mark_gaps_before_exit")
+COMPACT_KEYS = ("calendar_dates", "trades", "unresolved_trades", "total_net", "mean_net_per_trade", "win_rate", "average_win",
+                "average_loss", "exits", "stop_classes", "trades_with_mark_gaps_before_exit")
+
+
+def group_by_month(calendar):
+    """Month key (YYYY-MM) -> the calendar dates of that month, in order."""
+    groups = {}
+    for day in calendar:
+        groups.setdefault(day[:7], []).append(day)
+    return groups
+
+
+def group_by_side(calendar, results, sides):
+    """PCS / CCS -> the dates on which the variant held a trade of that side; every other date, with no trade or a trade
+    that could not be executed, is kept in NO_TRADE_DATE so that the groups partition the calendar."""
+    groups = {}
+    for day in calendar:
+        r = results.get(day)
+        key = sides.get(day) if r is not None and r.status in ("RESOLVED", "UNRESOLVED") else None
+        groups.setdefault(key or "NO_TRADE_DATE", []).append(day)
+    return groups
+
+
+def partition_metrics(groups, results):
+    """Compact metrics, under both treatments, for each group of dates (descriptive breakdowns)."""
+    out = {}
+    for key, dates in sorted(groups.items()):
+        block = {"dates": len(dates)}
+        for treatment in ("ADVERSE", "FAVOURABLE"):
+            full = metrics(dates, results, treatment)
+            block[treatment] = {name: full[name] for name in COMPACT_KEYS}
+        out[key] = block
+    return out
 
 
 # ---------------------------------------------------------------------------------------------------------------------
