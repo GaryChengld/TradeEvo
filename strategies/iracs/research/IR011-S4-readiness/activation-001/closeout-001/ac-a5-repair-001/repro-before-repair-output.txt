@@ -1,0 +1,9 @@
+I                  908fc434306fcef2fa5eb6a9fff3e64dbebb9eae
+F                  cb79e1a8fccf89434fac43efa7f3326243f3ff24
+A                  5dc897d3cc0349a25337cc0e7215148a5bcf525d
+record_names       cb79e1a8fccf89434fac43efa7f3326243f3ff24
+assembly           WRITTEN
+receipt_binds      5dc897d3cc0349a25337cc0e7215148a5bcf525d
+parent_gate        ADMITTED
+confined_gate      REFUSED: owner scoring authorization record is not valid: owner record binding implementation_commit differs from the independently derived expectation
+RESULT: INCONSISTENT: the owner-approved sequence does not complete

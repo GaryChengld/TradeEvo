@@ -1,0 +1,10 @@
+I                  e3f1b39cf7d3b22368169728c05d763336a54a4f
+F                  d9b96538c0b01fdc32ad4d4f83e2913ff47c93f9
+A                  97afcceec14b890ec4a9461eb6f17ed1d7249c70
+record_names       d9b96538c0b01fdc32ad4d4f83e2913ff47c93f9
+assembly           WRITTEN
+receipt_binds      d9b96538c0b01fdc32ad4d4f83e2913ff47c93f9
+parent_gate        ADMITTED
+work_order_binds   d9b96538c0b01fdc32ad4d4f83e2913ff47c93f9
+confined_gate      ADMITTED
+RESULT: BOTH GATES ADMIT THE OWNER-APPROVED BINDING

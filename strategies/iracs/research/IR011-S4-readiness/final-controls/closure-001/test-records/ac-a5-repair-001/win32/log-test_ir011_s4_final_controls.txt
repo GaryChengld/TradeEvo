@@ -1,0 +1,6 @@
+........................ssss....ssssssssssssssssssssssss......s.s..sssssssssssss............s......................sssssssss
+----------------------------------------------------------------------
+Ran 124 tests in 271.526s
+
+OK (skipped=53)
+{"out": "C:/Workspaces/TradeEvo/strategies/iracs/research/IR011-S4-readiness/final-controls/closure-001/test-records/ac-a5-repair-001/win32/record-test_ir011_s4_final_controls.json", "totals": {"PASS": 71, "FAIL": 0, "ERROR": 0, "SKIP": 53}, "seconds": 272.2}

@@ -1,0 +1,6 @@
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 0.230s
+
+OK
+{"out": "C:/Workspaces/TradeEvo/strategies/iracs/research/IR011-S4-readiness/final-controls/closure-001/test-records/ac-a5-repair-001/win32/record-test_ir011_s3b2.json", "totals": {"PASS": 10, "FAIL": 0, "ERROR": 0, "SKIP": 0}, "seconds": 0.5}
