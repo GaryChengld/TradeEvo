@@ -1,0 +1,20 @@
+KILLED    stop tested at the less adverse extreme
+KILLED    target tested at the less favourable extreme
+KILLED    stop level exclusive
+KILLED    target level exclusive
+KILLED    exit bar counted as pre-exit
+KILLED    exit-bar opposite level reversed
+KILLED    both-levels flag uses or
+KILLED    unresolved trades not screened to the deadline
+KILLED    neighbouring VIX used for extremes
+KILLED    extremes priced past the deadline
+KILLED    high priced at the low
+KILLED    levels from the raw credit instead of the scenario credit
+KILLED    cutoff not enforced
+KILLED    exposed targets counted by the wrong level
+KILLED    gap exposure ignored
+KILLED    rebuilt RUN-001 not compared
+KILLED    trade set not compared
+KILLED    pricer check not required
+KILLED    output directory may pre-exist
+19 of 19 mutations killed
