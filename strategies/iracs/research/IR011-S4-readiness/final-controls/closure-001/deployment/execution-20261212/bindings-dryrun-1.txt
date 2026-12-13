@@ -1,0 +1,8 @@
+# S4 service entry, 2026-12-13T03:59:15Z, host gary-laptop, command bindings, APPLY=0, mode PRODUCTION
+== preconditions
+PASS deployed checkout at f9c92e85450156d223bee4157b5e5745b3fe80b1
+PASS deployed checkout clean
+PASS the service entry is present
+PASS the operations lock is a root-owned 0644 regular file
+PASS runs and work hold nothing before the run
+RESULT: dry run passed; the entry was not started

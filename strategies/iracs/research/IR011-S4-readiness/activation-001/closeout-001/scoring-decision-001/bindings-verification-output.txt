@@ -1,0 +1,37 @@
+report status OK S4-RUN-001 {'g1_lineage': 'VALID', 'owner_authorization': 'ABSENT', 'preflight': 'VALID', 'traceability_matrix': 'VALID'} keys 29
+grants True field_scope True
+binding keys == registered BINDING_KEYS: True
+1. keys that differ between the preflight's bindings and the bindings report:
+   implementation_commit: preflight=620609ca4833 report=f9c92e854501
+   preflight_sha256: preflight=ABSENT report=e8f42c505714
+   (expected exactly: implementation_commit 620609c->F, preflight_sha256 ABSENT->the preflight's digest)
+2. independent re-derivation:
+   OK   config_sha256
+   OK   verifier_sha256
+   OK   reference_resampler_sha256
+   OK   traceability_matrix_sha256
+   OK   preflight_sha256
+   OK   scoring_manifest_sha256
+   OK   amendment_id (pin)
+   OK   calendar_dates (pin)
+   OK   calendar_hash (pin)
+   OK   census_decision_seal_sha256 (pin)
+   OK   census_receipt_identity_sha256 (pin)
+   OK   decision_record_count (pin)
+   OK   g1_receipt_identity_sha256 (pin)
+   OK   guard_projection_sha256 (pin)
+   OK   method_id (pin)
+   OK   normalized_record_chain_sha256 (pin)
+   OK   normalized_record_count (pin)
+   OK   protocol_core_hash (pin)
+   OK   registration_hash (pin)
+   OK   run006_inventory_sha256 (pin)
+   OK   stream_registry_hash (pin)
+   OK   value_contract (pin)
+   OK   value_inventory_sha256 (pin)
+   OK   implementation_commit is F
+   OK   owner record ABSENT
+   OK   preflight digest == published file
+   OK   matrix digest == r9 sha file
+   not recomputed here (come from the measured deployment, the sealed census/decisions or the G1 lineage; equal to the preflight): ['execution_environment_sha256', 'execution_package_sha256', 'execution_roots_sha256', 'field_scope_sha256', 'owner_authorization_record_sha256']
+ALL OK

@@ -1,0 +1,26 @@
+# deployed checkout refresh r2, 2026-12-13T03:58:40Z, host gary-laptop, APPLY=0, mode PRODUCTION
+== preconditions (nothing is changed before all of them hold)
+operations lock held (exclusive, non-blocking)
+deployed checkout now at 620609ca4833a2e7943599d00cb0365d4bad7d2a; target f9c92e85450156d223bee4157b5e5745b3fe80b1
+== deployment invariants BEFORE mutation
+PASS current: HEAD is 620609ca4833a2e7943599d00cb0365d4bad7d2a
+PASS current: working tree clean
+PASS current: tree equals the staged commit's tree
+PASS current: every entry root-owned
+PASS current: no group/other-writable entry
+PASS current: no symlink
+PASS current: no hard-linked file
+PASS current: root is root:root 0755
+PASS current: the service account reads HEAD
+PASS current: the service account sees a clean tree
+PASS work area empty
+PASS no run reserved or present
+PASS deployment root holds only its layout
+PASS no process of the service account is running
+PASS no earlier previous-code directory for 620609ca4833a2e7943599d00cb0365d4bad7d2a
+PASS no leftover staged tree
+== what changes (names only)
+files changed between the two commits: 9
+IMPLEMENTATION PATHS CHANGED: no (documents only; execution package identity unchanged)
+RESULT: dry run passed; nothing changed
+DEPLOYMENT STATE: UNCHANGED
