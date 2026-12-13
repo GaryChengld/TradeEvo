@@ -1,0 +1,10 @@
+# FIXED_ROOTS preflight r2, 2026-12-13T03:54:07Z, host gary-laptop, APPLY=0, operator gary, mode PRODUCTION
+== preconditions
+PASS deployed checkout at 620609ca4833a2e7943599d00cb0365d4bad7d2a
+PASS deployed checkout clean
+PASS the preflight tool is present
+PASS the deployed tool writes to the service home and validates before publishing
+PASS inputs hold 151 run006 files and 148 values files
+PASS runs and work are empty (no run may exist or be reserved)
+PASS no stray link in the deployment layout
+RESULT: dry run passed; nothing was run as the service account

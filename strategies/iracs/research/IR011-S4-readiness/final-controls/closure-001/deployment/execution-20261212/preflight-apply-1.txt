@@ -1,0 +1,25 @@
+# FIXED_ROOTS preflight r2, 2026-12-13T03:54:18Z, host gary-laptop, APPLY=1, operator gary, mode PRODUCTION
+== preconditions
+PASS deployed checkout at 620609ca4833a2e7943599d00cb0365d4bad7d2a
+PASS deployed checkout clean
+PASS the preflight tool is present
+PASS the deployed tool writes to the service home and validates before publishing
+PASS inputs hold 151 run006 files and 148 values files
+PASS runs and work are empty (no run may exist or be reserved)
+PASS no stray link in the deployment layout
+== preflight as iracs-s4 (the tool takes the shared operations lock itself and refuses when it is busy)
+preflight exit: 0
+preflight digest e8f42c505714e65c8620fb6ea704a196f376ca9e8a0bfe9e5c9e2320ecbb13f9
+== transfer (service authority, no-follow, owner and digest checked; root never opens the service path)
+transferred 14263 bytes, sha256 e8f42c505714e65c8620fb6ea704a196f376ca9e8a0bfe9e5c9e2320ecbb13f9
+== strict validation of the completed report as admission evidence
+report is valid admission evidence: PASS, FIXED_ROOTS, 0 values read or opened, run S4-RUN-001, operator denied for 4 roots, commit 620609ca4833
+== postconditions (before anything is published)
+PASS probe scratch removed
+PASS runs and work are still empty
+PASS sealed inputs unchanged in count
+PASS deployed checkout still at 620609ca4833a2e7943599d00cb0365d4bad7d2a
+PASS deployed checkout still clean
+== publish (create-only, verified bytes only)
+published /home/gary/iracs-owner-clone/strategies/iracs/research/IR011-S4-readiness/final-controls/closure-001/deployment/fixed-roots-preflight.json (sha256 e8f42c505714e65c8620fb6ea704a196f376ca9e8a0bfe9e5c9e2320ecbb13f9)
+RESULT: FIXED_ROOTS preflight produced, validated and published; no value file was opened; scoring not started

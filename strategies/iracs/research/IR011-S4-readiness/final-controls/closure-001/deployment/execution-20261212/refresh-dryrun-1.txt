@@ -1,0 +1,37 @@
+# deployed checkout refresh r2, 2026-12-13T03:52:05Z, host gary-laptop, APPLY=0, mode PRODUCTION
+== preconditions (nothing is changed before all of them hold)
+operations lock held (exclusive, non-blocking)
+deployed checkout now at 4cf0847c6cc73cc7684f9a3cfdb5443e35c36640; target 620609ca4833a2e7943599d00cb0365d4bad7d2a
+== deployment invariants BEFORE mutation
+PASS current: HEAD is 4cf0847c6cc73cc7684f9a3cfdb5443e35c36640
+PASS current: working tree clean
+PASS current: tree equals the staged commit's tree
+PASS current: every entry root-owned
+PASS current: no group/other-writable entry
+PASS current: no symlink
+PASS current: no hard-linked file
+PASS current: root is root:root 0755
+PASS current: the service account reads HEAD
+PASS current: the service account sees a clean tree
+PASS work area empty
+PASS no run reserved or present
+PASS deployment root holds only its layout
+PASS no process of the service account is running
+PASS no earlier previous-code directory for 4cf0847c6cc73cc7684f9a3cfdb5443e35c36640
+PASS no leftover staged tree
+== what changes (names only)
+files changed between the two commits: 221
+IMPLEMENTATION PATHS CHANGED: yes, 11 file(s) (the package identity changes: every preflight, matrix and receipt bound to the old one must be redone)
+strategies/iracs/src/python/iracs/s4_authorize.py
+strategies/iracs/src/python/iracs/s4_launcher.py
+strategies/iracs/src/python/iracs/s4_locked.py
+strategies/iracs/src/python/iracs/s4_oplock.py
+strategies/iracs/src/python/iracs/s4_receipts.py
+strategies/iracs/src/python/iracs/s4_trust.py
+strategies/iracs/tests/test_ir011_s4_final_controls.py
+strategies/iracs/tests/test_ir011_s4_repair001.py
+strategies/iracs/tests/test_ir011_s4_runner.py
+strategies/iracs/tools/s4_final_controls.py
+strategies/iracs/tools/s4_service_entry.py
+RESULT: dry run passed; nothing changed
+DEPLOYMENT STATE: UNCHANGED
