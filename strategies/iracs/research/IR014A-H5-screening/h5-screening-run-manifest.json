@@ -1,0 +1,93 @@
+{
+ "controls": {
+  "bar_view_equals_original_market_view_dates": 148,
+  "rebuilt_run001_equals_published": {
+   "mismatches": 0,
+   "trades_checked": 936
+  }
+ },
+ "implementation": {
+  "commit": "969afd866bfccaa79d36a1a5feb24539e45393fb",
+  "python": "3.12.10",
+  "uncommitted_tracked_files": []
+ },
+ "inputs": {
+  "authorized_calendar_sha256": "f3744cefd4e64643c9729ce58dd0df54da84062cc8e4fbbe4306436a3f830e75",
+  "calendar": {
+   "dates": 148,
+   "first": "2026-04-01",
+   "last": "2026-11-24"
+  },
+  "decision_counts_enter_supported": {
+   "V00": [
+    0,
+    0
+   ],
+   "V01": [
+    132,
+    132
+   ],
+   "V03": [
+    67,
+    79
+   ],
+   "V06": [
+    74,
+    79
+   ],
+   "V11": [
+    51,
+    84
+   ],
+   "V17": [
+    67,
+    79
+   ],
+   "V21": [
+    77,
+    79
+   ]
+  },
+  "decision_seal_sha256": "da0df322c4c259c5da568eeba74325fefd5a8e5e75869497061b95d8530c5154",
+  "geometry": {
+   "clocks_per_date": 24,
+   "days": 148,
+   "per_day_identity_sha256": "ffce7a6cb31e1564e3b99ba8cda47325d4d80c4175c2b9457f114a1264cb816e",
+   "rows": 7104,
+   "seal_identity": "131c1144a291db32d1c2b33915f39694c683d94fcd3cca52c74478ae2d7c2ab9",
+   "seal_records_sha256": "d4cb8d10494fdfb1f951d8e735eac7442cbcad1281aa60960024c00671e86db9"
+  },
+  "pricing_sha256": "932458277ec0ab178bdc57680235cbc46d5dcce2e34372d643bf443cfe3815ce",
+  "raw_day_files": {
+   "files": 148,
+   "sha256": "cb4a353a297ad164ee714ede098be4270e6e944941dca36c423b3847c9352893"
+  },
+  "run001_manifest_sha256": "b5a815db2e0531e05be1002cf2775e4f7ed08fe94090913cdc982136465d14f7"
+ },
+ "kind": "FIXED-VIX SPOT-EXCURSION SCREENING",
+ "label": "EXPLORATORY - NOT CONFIRMED, MODEL-PRICED",
+ "outputs": {
+  "observations.jsonl": "8482e7ac8b499f8ff4c5c762e55d4440bdf2e3f9683a64723aded00628aa6c0e",
+  "results.json": "dd4e29df56d62d26baac3aba0f9eec8444dc096cb68734d8e8b8ee4951b8d2fe"
+ },
+ "pricer": {
+  "adapter_source_sha256": "756bd70978134573df0f3a24b343685881972b12adf15fa4cb21ddaa9a0f06cd",
+  "class_sha256": {
+   "EconomicMarkCli": "db90300561c9a0ce49322a5b0b280f6b846eec88d472e4a60eac04c79b1f6b66",
+   "ZeroDteOptionPricer": "456773ed18d27a399777d0f76465779a5cd11dad09c9486b9ebe7507deaa5c29"
+  },
+  "entry_reprice_check": {
+   "legs_checked": 682,
+   "mismatches": 0,
+   "rows_checked": 341
+  },
+  "java_version": "java version \"25.0.4.1\" 2026-08-18 LTS",
+  "pricer_source_sha256": "f6afe68d0e4b4c4587aef84d05bc2a38f1abf981d6e0885d93f03e254c90aa85"
+ },
+ "run": {
+  "extreme_leg_requests": 73348,
+  "fill": "ZERO_DELAY",
+  "trade_scenario_records": 936,
+  "vix_for_extremes": "bar-close VIX of the same mark; never imputed"
+ }
+}

@@ -617,3 +617,7 @@ Status IR014_A_RUN_001_DIAGNOSED (exploratory, model-priced). One read-only diag
 ## 2026-12-13 IR014-A H2 conflict-wait study
 
 Status IR014_A_H2_REPORTED (exploratory, model-priced); H5 data availability inspected, not executed. One run, [report](research/IR014A-H2-conflict-wait/report.md), [H5 note](research/IR014A-H2-conflict-wait/h5-data-availability.md). Stopped for scientific review. H5 execution, IR013, IR014-B, any rerun, any new date, any new policy and any merge to main need the owner's authorization. The two S4 closure checks remain pending the owner's sudo run.
+
+## 2026-12-13 H2 closure and H5 limited screening
+
+Status H2_CLOSED; IR014_A_H5_SCREENING_REPORTED (exploratory, model-priced, fixed-VIX screening). [H2 closure](research/IR014A-H2-conflict-wait/closure.md); [screening report](research/IR014A-H5-screening/report.md). Stopped for scientific review. H1, H3, H4, H6, IR013, IR014-B, any rerun, any new date, any new policy and any merge to main need the owner's authorization. The two S4 closure checks remain pending the owner's sudo run.
