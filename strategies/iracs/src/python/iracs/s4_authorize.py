@@ -30,6 +30,7 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from . import s4_launcher as L
+from . import s4_trust
 from .s3_broker import canonical
 from .s3_receipts import ReceiptError, receipt_identity
 
@@ -52,13 +53,17 @@ def receipt_path(home: Path, run_id: str) -> Path:
     return Path(home) / RECEIPT_NAME.format(run_id=run_id)
 
 
-def build_receipt(trusted: Mapping[str, Any], run_id: str) -> dict[str, Any]:
-    """The canonical AUTHORIZED receipt for ``run_id``, from the trusted expectations only. The caller must have authenticated it."""
+def build_receipt(trusted: Mapping[str, Any], run_id: str, implementation_commit: str | None = None) -> dict[str, Any]:
+    """The canonical AUTHORIZED receipt for ``run_id``, from the trusted expectations only. The caller must have authenticated it.
+
+    ``implementation_commit`` is the commit the owner's record approved. It can be an ancestor of the commit the launcher is running (the record is
+    added in its own approval commit after the bindings were read), so the receipt carries the record's commit, never the current HEAD."""
     record_sha = trusted["owner_authorization_record_sha256"]
     receipt = {"schema": L.RECEIPT_SCHEMA, "class": L.RECEIPT_CLASS["PRODUCTION"], "status": "AUTHORIZED", "run_id": run_id,
                "authorization": {"authorized": True, "role": "PROJECT_OWNER", "approval": "EXPLICIT_OWNER_WRITTEN_APPROVAL",
                                  "authorization_record_sha256": record_sha},
-               "grants": list(L.GRANTS), "field_scope": L.FIELD_SCOPE, "bindings": L.public_trusted(trusted),
+               "grants": list(L.GRANTS), "field_scope": L.FIELD_SCOPE,
+               "bindings": {**L.public_trusted(trusted), **({"implementation_commit": implementation_commit} if implementation_commit else {})},
                "purpose": "Authorized S4 scoring receipt for the one registered run, assembled from the owner's record and independently derived "
                           "expectations. It carries no authority beyond what the launcher re-derives."}
     receipt["receipt_identity_sha256"] = receipt_identity(receipt)
@@ -74,8 +79,12 @@ def assemble_from_trusted(trusted: Mapping[str, Any], run_id: str, home: Path, *
         raise AuthorizeError(f"only the registered run {L.REGISTERED_RUN_ID} can be assembled")
     if trusted.get("_mode") not in (None, "PRODUCTION") or trusted.get("owner_authorization_record_sha256") in (None, "ABSENT"):
         raise AuthorizeError("no owner scoring authorization record exists for this run: nothing is assembled")
-    receipt = build_receipt(trusted, run_id)
-    try:
+    try:                                                   # the commit the owner approved, from the exact authenticated record bytes
+        approved = s4_trust.parse_owner_authorization(L._evidence_bytes(trusted, "owner_authorization")).get("implementation_commit")
+    except (s4_trust.TrustError, L.IntegrityFailure) as exc:
+        raise AuthorizeError(f"the owner scoring authorization record cannot be read: {exc}") from None
+    receipt = build_receipt(trusted, run_id, approved if isinstance(approved, str) else None)
+    try:                                                   # the launcher's own gates re-check that commit: an ancestor of HEAD, implementation paths unchanged
         L.authenticate_receipt("PRODUCTION", receipt, trusted, run_id, implementation_ok=implementation_ok)
         require_scoring_authority(receipt, trusted, run_id=run_id, schema=L.RECEIPT_SCHEMA, grants=list(L.GRANTS), field_scope=L.FIELD_SCOPE,
                                   binding_keys=L.BINDING_KEYS,

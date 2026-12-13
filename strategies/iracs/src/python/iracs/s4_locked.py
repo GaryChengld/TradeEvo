@@ -99,6 +99,15 @@ def child_main(role: str, order_path: str) -> None:
         raise SystemExit(f"STOP: unknown role {role}")
 
 
+def child_gate(order: Mapping[str, Any], receipt: Mapping[str, Any], trusted: Mapping[str, Any]):
+    """The confined evaluator's receipt gate. It has no repository, so it admits only the implementation commit the trusted parent bound into the
+    receipt and put in the work order; the record check inside ``authenticate_receipt`` requires that same commit."""
+    from . import s4_launcher as L
+    bound = receipt["bindings"]["implementation_commit"]
+    return L.authenticate_receipt(order["mode"], receipt, trusted, order["run_id"],
+                                  implementation_ok=lambda commit: commit == bound == order["implementation_commit"])
+
+
 def _evaluator(order: Mapping[str, Any], stage: Path) -> None:
     _preload()
     from . import s4_launcher as L
@@ -112,8 +121,7 @@ def _evaluator(order: Mapping[str, Any], stage: Path) -> None:
         trusted["_decoy_root"] = str(stage / "decoy")
     roots = L.Roots(run006=stage / "run006", values=stage / "values", runs=stage / "out",
                     decoy=stage / "decoy" if mode == "DECOY" else None)
-    bound = receipt["bindings"]["implementation_commit"]
-    ctx = L.authenticate_receipt(mode, receipt, trusted, run_id, implementation_ok=lambda commit: commit == bound == order["implementation_commit"])
+    ctx = child_gate(order, receipt, trusted)
     steps = L._outcome_free_steps(mode, roots, trusted)                 # the full outcome-free chain again, inside the confinement
     decisions = steps["decisions"]
     gate_cells, diag_cells = L.load_values(ctx, steps["entries"], roots.values, trusted["value_contract"], decisions["calendar"])
@@ -400,6 +408,13 @@ def run_child(role: str, run_work: Path, order: Mapping[str, Any], timeout: int,
 
 
 # ---------------------------------------------------------------------------------------------------------------- the locked launch
+def work_order(run_work: Path, ctx, receipt: Mapping[str, Any], trusted: Mapping[str, Any]) -> dict[str, Any]:
+    """The evaluator's work order. The implementation commit is the receipt's, exactly as the owner's record bound it."""
+    return {"stage": str(run_work), "mode": ctx.mode, "run_id": ctx.run_id, "receipt": dict(receipt),
+            "trusted": _json_safe({k: v for k, v in trusted.items() if k != "_evidence_bytes"}),
+            "implementation_commit": receipt["bindings"]["implementation_commit"]}
+
+
 def run_locked(ctx, receipt: Mapping[str, Any], trusted: Mapping[str, Any], steps: Mapping[str, Any], roots) -> dict[str, Any]:
     """Steps 7-9 of the launch, under OS confinement. The run id is already reserved; every identity has been authenticated."""
     from . import s4_launcher as L
@@ -411,8 +426,7 @@ def run_locked(ctx, receipt: Mapping[str, Any], trusted: Mapping[str, Any], step
         os.mkdir(run_work, 0o700)
         info = stage_inputs(ctx, trusted, steps, roots, run_work)
         before = _tree_digest(*(run_work / t for t in ("repo", "run006", "values", "verify-in") if (run_work / t).is_dir()))
-        order = {"stage": str(run_work), "mode": ctx.mode, "run_id": ctx.run_id, "receipt": dict(receipt), "trusted": _json_safe({k: v for k, v in trusted.items() if k != "_evidence_bytes"}),
-                 "implementation_commit": receipt["bindings"]["implementation_commit"]}
+        order = work_order(run_work, ctx, receipt, trusted)
         done = run_child("evaluator", run_work, order, EVALUATOR_TIMEOUT_S)
         if done.returncode != 0:
             detail = L.keep_diagnostics(Path(roots.runs), ctx.run_id, "evaluator", done.returncode, done.stdout or "", done.stderr or "")

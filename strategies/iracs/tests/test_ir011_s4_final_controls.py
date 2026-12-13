@@ -2408,3 +2408,137 @@ print(json.dumps({{"status": "OK", "command": sys.argv[1], "run_id": sys.argv[2]
                 self.assertFalse((self.srv / "home/entry-observed.json").exists())
                 if setup == "run":
                     (self.srv / "runs/x").unlink()
+
+
+class AC5ImplementationBinding(unittest.TestCase):
+    """AC-A5 binding repair (acceptance audit of e982225): the exact implementation commit the owner approved is the one the receipt carries and
+    both authorization gates admit, in the documented runbook order: bindings at the preflight publication commit F, the owner's record in its own
+    approval commit A. Real Git ancestry on an invented history with distinct commits I (implementation), F and A; no deployment, no value
+    file, no run exists, and a reservation or a value read fails the test."""
+
+    RUN = "S4-RUN-001"
+
+    def setUp(self):
+        self.base = Path(tempfile.mkdtemp(prefix="ac5b-"))
+        self.addCleanup(shutil.rmtree, self.base, True)
+        self.repo, self.git, self.impl = make_git_repo(self.base)
+        self.home = self.base / "home"
+        self.home.mkdir(mode=0o700)
+        self.reads = L.value_reads()
+        for patch in (mock.patch.object(s4_authorize, "_IN_ENTRY", [True]), mock.patch.object(L, "IR", self.repo),
+                      mock.patch.object(L, "reserve_run", side_effect=AssertionError("a run was reserved")),
+                      mock.patch.object(L, "load_values", side_effect=AssertionError("a value file was read"))):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def head(self):
+        return self.git("rev-parse", "HEAD").stdout.decode().strip()
+
+    def commit(self, name, text, message):
+        path = self.repo / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", message)
+        return self.head()
+
+    def trusted_at(self, commit):
+        trusted = {key: f"{i + 1:064x}" for i, key in enumerate(L.BINDING_KEYS)}
+        trusted.update(implementation_commit=commit, field_scope_sha256=L.FIELD_SCOPE_SHA256,
+                       _files={"owner_authorization": L.REPO_PATHS["owner_authorization"]})
+        return trusted
+
+    def sequence(self, change_implementation_after_bound=False, bound="F"):
+        """The runbook sequence: bindings read at F, the record (naming ``bound``) added in the approval commit A. Returns F, A, the trusted
+        expectations the launcher derives at A, and the record bytes."""
+        if change_implementation_after_bound:
+            self.commit("src/x.py", "print(2)\n", "a later implementation change")
+        f = self.commit("preflight-publication.md", "Invented preflight publication.\n", "documents-only preflight publication F")
+        at_f = self.trusted_at(f)
+        named = {"F": f, "I": self.impl}[bound]
+        record = {"schema": s4_trust.OWNER_RECORD_SCHEMA, "authority": "PROJECT_OWNER", "approval": "EXPLICIT_OWNER_WRITTEN_APPROVAL",
+                  "run_id": self.RUN, "single_run": True, "grants": list(L.GRANTS), "field_scope_sha256": L.FIELD_SCOPE_SHA256,
+                  **{k: at_f[k] for k in L.BINDING_KEYS if k != "owner_authorization_record_sha256"}, "implementation_commit": named}
+        raw = FC3TrustedEvidence.owner_md(record)
+        path = self.repo / L.REPO_PATHS["owner_authorization"]
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(raw)
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "separate owner approval A")
+        a = self.head()
+        trusted = {**at_f, "implementation_commit": a, "owner_authorization_record_sha256": sha(raw), "_evidence_bytes": {"owner_authorization": raw}}
+        return f, a, trusted, raw
+
+    def parent_gate(self, receipt, trusted):
+        return L.authenticate_receipt("PRODUCTION", receipt, trusted, self.RUN)
+
+    def child_gate(self, ctx, receipt, trusted, raw):
+        """The confined evaluator: the work order the parent builds, carried as JSON, then the child's own gate over its staged copy of the record."""
+        order = json.loads(json.dumps(s4_locked.work_order(self.base / "work", ctx, receipt, trusted)))
+        stage = self.base / "stage"
+        staged = stage / L.REPO_PATHS["owner_authorization"]
+        staged.parent.mkdir(parents=True, exist_ok=True)
+        staged.write_bytes(raw)
+        with mock.patch.object(L, "IR", stage), mock.patch.object(L, "_CONFINED", [True]):
+            return order, s4_locked.child_gate(order, json.loads(json.dumps(receipt)), order["trusted"])
+
+    def observe(self, **kwargs):
+        """What each stage does with the documented sequence; nothing is asserted here (the reproduction script prints it)."""
+        f, a, trusted, raw = self.sequence(**kwargs)
+        seen = {"I": self.impl, "F": f, "A": a, "record_names": f}
+        try:
+            s4_authorize.assemble_from_trusted(trusted, self.RUN, self.home)
+        except s4_authorize.AuthorizeError as exc:
+            seen["assembly"] = f"REFUSED: {exc}"
+            return seen, None
+        receipt = json.loads(s4_authorize.receipt_path(self.home, self.RUN).read_bytes())
+        seen["assembly"] = "WRITTEN"
+        seen["receipt_binds"] = receipt["bindings"]["implementation_commit"]
+        try:
+            ctx = self.parent_gate(receipt, trusted)
+            seen["parent_gate"] = "ADMITTED"
+        except ReceiptError as exc:
+            seen["parent_gate"] = f"REFUSED: {exc}"
+            return seen, None
+        try:
+            order, _ = self.child_gate(ctx, receipt, trusted, raw)
+            seen["work_order_binds"] = order["implementation_commit"]
+            seen["confined_gate"] = "ADMITTED"
+        except ReceiptError as exc:
+            seen["confined_gate"] = f"REFUSED: {exc}"
+        return seen, (receipt, ctx, trusted, raw)
+
+    def test_the_documented_f_to_a_sequence_is_admitted_by_assembly_the_parent_and_the_confined_evaluator(self):
+        seen, _ = self.observe()
+        self.assertEqual(len({seen["I"], seen["F"], seen["A"]}), 3)
+        self.assertEqual(seen["assembly"], "WRITTEN")
+        self.assertEqual(seen["receipt_binds"], seen["F"])                       # the commit the owner approved, not the commit the launch runs at
+        self.assertEqual(seen["parent_gate"], "ADMITTED")
+        self.assertEqual(seen["work_order_binds"], seen["F"])
+        self.assertEqual(seen["confined_gate"], "ADMITTED")
+        self.assertEqual(L.value_reads(), self.reads)
+
+    def test_a_record_naming_the_implementation_commit_itself_is_admitted_by_both_gates(self):
+        seen, _ = self.observe(bound="I")
+        self.assertEqual((seen["assembly"], seen["receipt_binds"], seen["parent_gate"], seen["work_order_binds"], seen["confined_gate"]),
+                         ("WRITTEN", seen["I"], "ADMITTED", seen["I"], "ADMITTED"))
+
+    def test_a_record_naming_a_commit_whose_implementation_has_changed_since_is_refused_at_assembly(self):
+        seen, _ = self.observe(change_implementation_after_bound=True, bound="I")
+        self.assertTrue(seen["assembly"].startswith("REFUSED"), seen)
+        self.assertEqual(list(self.home.iterdir()), [])
+
+    def test_a_receipt_that_does_not_carry_the_commit_the_owner_named_is_refused_by_both_gates(self):
+        seen, held = self.observe()
+        receipt, ctx, trusted, raw = held
+        for name, commit in (("the approval commit", seen["A"]), ("the implementation commit", seen["I"])):
+            changed = json.loads(json.dumps(receipt))
+            changed["bindings"]["implementation_commit"] = commit
+            changed["receipt_identity_sha256"] = receipt_identity(changed)
+            with self.subTest(name):
+                with self.assertRaises(ReceiptError) as parent:
+                    self.parent_gate(changed, trusted)
+                self.assertIn("owner's record", str(parent.exception))
+                with self.assertRaises(ReceiptError):
+                    self.child_gate(ctx, changed, trusted, raw)
+        self.assertEqual(L.value_reads(), self.reads)

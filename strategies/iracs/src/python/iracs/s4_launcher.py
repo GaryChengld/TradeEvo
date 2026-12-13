@@ -184,7 +184,7 @@ REPO_PATHS = {
     "g1_receipt": "research/IR011-S4-readiness/g1-outcome-structural/r2/g1-structural-receipt.json",
     "verifier": "tests/verify_ir011_synthetic_result.py",
     "reference_resampler": "tests/reference_jdmb.py",
-    "traceability_matrix": "research/IR011-S4-readiness/final-controls/closure-001/final/amended-core-traceability-matrix-r8.json",
+    "traceability_matrix": "research/IR011-S4-readiness/final-controls/closure-001/final/amended-core-traceability-matrix-r9.json",
     # the committed copy of the FIXED_ROOTS preflight. The preflight itself is written by the service account into its own home (the deployed
     # checkout is read-only to it) and the owner copies it here (diagnostic override preflights are never admission evidence)
     "preflight": "research/IR011-S4-readiness/final-controls/closure-001/deployment/fixed-roots-preflight.json",
@@ -715,6 +715,8 @@ def authenticate_receipt(mode: str, receipt: Mapping[str, Any], trusted: Mapping
                                                            field_scope_sha256=FIELD_SCOPE_SHA256, grants=list(GRANTS),
                                                            implementation_ok=implementation_ok or (lambda commit: _implementation_matches(commit, mode)),
                                                            bound_keys=tuple(k for k in BINDING_KEYS if k != "owner_authorization_record_sha256"))
+            if record["implementation_commit"] != bindings["implementation_commit"]:     # the commit the owner approved is the commit the receipt carries
+                raise s4_trust.TrustError("the receipt does not carry the implementation commit the owner's record approved")
             if not _CONFINED[0]:                              # the confined child has no repository; the parent proved this before staging
                 _owner_record_provenance(owner_raw, record)
         except (s4_trust.TrustError, IntegrityFailure, OSError) as exc:
