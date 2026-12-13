@@ -78,6 +78,8 @@ Fixed-VIX spot-excursion screening of the 936 zero-delay RUN-001 trades: each fi
 
 Baseline: possible stop-level crossings missed by close marks in 1.4% to 2.3% of assessable pre-exit bars, a possible earlier stop on 3 to 5 target exits per variant (V06 5 of 53, V21 3 of 54, inside the range of the others); no bar flagged for both levels; Conservative flags are frequent because its stop sits close to the entry value. The screening is blind inside the missing marks, where the D4 concern lives.
 
+**What is completed and what is not.** *Completed:* the limited screening, a fixed-VIX spot-excursion check using the existing five-minute OHLC, bar-close VIX, frozen geometry and the Java pricer. It is a screening and flags where close marks could have missed a level; it does not replace any RUN-001 exit or P&L. *Unresolved:* full intrabar validation, meaning whether and when stops and targets were actually reached inside each bar, with intrabar volatility, option prices and fills. That needs finer-grained data and is deferred (§12). The screening result must not be read as either confirming or excluding intrabar execution risk.
+
 **Conclusion: LIMITED SCREENING COMPLETED. INTRABAR EXECUTION RISK REMAINS UNRESOLVED.**
 
 ## 7. Negative, inconclusive and exploratory evidence
@@ -86,7 +88,9 @@ Negative: PCMP5 FAIL (the risk-based V03 had the same 6 unsafe entries as fixed 
 
 Inconclusive: PCMP1 to PCMP4; REF-ALL guard NOT_RECORDED; period splits DEGENERATE; configuration robustness and DELAY5 NOT_ASSESSABLE; intrabar execution risk (H5).
 
-Exploratory, favourable but not confirmatory: V21 (P4U) had 2 unsafe and 1 unknown entries against 6 for V03 with 12 to 13 more safe entries; V06 and V21 are the only positive Baseline economic totals (+482, +312). Both were chosen after the fact from 26 registered variants, depend on a few dates or months and on model prices, reverse in Conservative, and carry no confirmatory weight. Nothing here is a recommendation.
+Exploratory, favourable but not confirmatory: V21 (P4U) had 2 unsafe and 1 unknown entries against 6 for V03 with 12 to 13 more safe entries; V06 and V21 are the only positive Baseline economic totals (+482, +312). They depend on a few dates or months and on model prices, reverse in Conservative, and carry no confirmatory weight. Nothing here is a recommendation.
+
+**How V06 and V21 came into RUN-001.** They were pre-specified evaluation candidates, not retrospectively selected for inclusion. V03, V06, V17 and V21 are the designated primary variants of the registered variant registry (IR011-S1, "fixed in this registry before any outcome access"), and the economic plan evaluated the registered primary variants and comparators together (V00, V01, V03, V06, V11, V17, V21) with "no other variant, no tuning, no re-selection" ([registry](../IR011-S1-protocol-preparation/variant-registry.md), [plan](../IR012-IR014-economic-path/economic-backtest-plan.md)). What is after the fact is only the observation that V06 and V21 are the two positive Baseline totals among the variants evaluated; that observation, the 26-variant and 83-comparison multiplicity of S4, and the small sample keep the signal exploratory.
 
 ## 8. Reusable research and backtesting components
 
@@ -111,7 +115,7 @@ Nothing below is in the repository except where stated. Per-trade and per-date f
 
 | Item | Location |
 |---|---|
-| Raw day files (156, 2026-04-01 to 2026-12-07; **sealed after 2026-11-24**) | `C:\Workspaces\sharedData\ODTE-SPX\rawdata` |
+| Raw day files: **dated snapshot**, 159 files named 2026-04-01 to 2026-12-10 in a directory listing on 2026-12-13 (an earlier IR001 audit listing showed 156 files to 2026-12-07; the count grows as data accrue). The registered research population is the 148 dates 2026-04-01 to 2026-11-24 and **everything after 2026-11-24 is sealed**; only the listing, never a file after that date, was read | `C:\Workspaces\sharedData\ODTE-SPX\rawdata` |
 | Run outputs | `C:\Workspaces\sharedData\IRACS\runs\` (see list below) |
 | Archives, authorizations, inputs, virtual environments | `C:\Workspaces\sharedData\IRACS\archives`, `authorization`, `inputs`, `venvs` |
 | S4 run directory (service-owned, closed to the interactive account) | WSL `/srv/iracs-s4` |
@@ -125,10 +129,16 @@ Run directories under `...\IRACS\runs\`: `IR011-S3-C-CENSUS-RUN-006` (decision s
 Reproducing any historical result is not validation: all 148 dates have been seen, repeatedly. A confirmatory statement needs, per the S4 closure (the proposed S5 prospective confirmation on fresh sessions is the only route to one) and the limits Phase 1 found:
 
 1. **Fresh dates.** Sessions after 2026-11-24 only (the sealed dates, and later sessions as they accrue). Opening them needs the owner's explicit authorization; none was opened in Phase 1.
-2. **A frozen policy and rules written before any outcome is opened**: one primary comparison against the fixed-clock benchmark, thresholds and the minimum support floors registered in advance, no variant picked from these exploratory results, no tuning.
-3. **Support that can reach a verdict**: the floors and precision that left PCMP2 to PCMP4 inconclusive cannot be met by more of the same 148 dates; R0 coverage (none for April to June) and the REF-ALL guard must be resolved or excluded by registration.
+2. **A frozen policy and rules written before any outcome is opened**: one primary comparison against the fixed-clock benchmark, with thresholds registered in advance and no tuning. Exploratory evidence, including the Phase 1 results, may guide which candidate policy is chosen, provided the selected policy is fully frozen (variant, predictor, gate, conflict rule, parameters) and recorded **before** any independent confirmation data are opened. Nothing may be selected or adjusted from confirmation outcomes. Phase 1 designates no candidate.
+3. **Support that can reach a verdict.** Support floors and precision requirements must be registered in advance for the new study. They are set for that study's own population and design and need not automatically duplicate every S4 threshold (S4's floors and precision limits are reference points, not a template). More of the same 148 dates cannot resolve the S4 inconclusives. Two coverage issues are kept apart:
+   - **Historical warm-up limitation.** R0 uses an expanding prior-session history (Profile B: minimum 60 supported dates, 30 selected neighbours, minimum 30 comparable dates). R0 has no decision on any of the 57 April to June dates, which is consistent with that warm-up on a sample that starts on 2026-04-01 (the S4 report records the zeros but does not state the cause itself). A future study that starts with an established history, or registers the warm-up exclusion in advance, changes this limitation.
+   - **Intrinsic R0 matching coverage limitation.** Beyond the warm-up, R0 support is partial in later months (July 12 of 19 dates, November 3 of 8), and R0 loses 836 of 7,104 records to a neighbour-support or unknown-prediction state that REF does not have (the S4 report gives this total, not a split by month, so how much of it falls inside or outside the warm-up is not recorded). This part reflects the matching method and the candidate-relative neighbour requirement rather than the sample start; added history may reduce it but is not shown to remove it, and it must be reported as availability.
+   The REF-ALL guard (NOT_RECORDED) must also be resolved or the comparison excluded by registration.
 4. **Independent verification** of any sealed result, and registered multiplicity control (S4 evaluated 26 variants and 83 comparisons; only the five primary verdicts had a multiplicity guarantee).
-5. **For any economic claim**: a separately registered economic specification; quote-based or finer-grained data (one-minute or finer SPX, an intrabar VIX series, option quotes) so fills, stops and the intrabar risk (H5) are observed rather than modeled; and the non-reversal rule between safe-yield verdicts and dollars.
+5. **For any economic claim**: a separately registered economic specification, and the non-reversal rule between safe-yield verdicts and dollars. Two data improvements are different things and neither alone guarantees executable fills:
+   - **Finer-grained model pricing** (one-minute or finer SPX, an intrabar VIX series) would reduce the intrabar uncertainty of the five-minute marks, but the option values remain model prices, not tradable prices.
+   - **Quote-based economic validation** (option quotes, bid and ask, sizes) would test the prices and costs assumed, but without fine-grained timing it would not show when a stop or target was actually reached, and neither shows that an order would have been filled at the quoted price (queue, size, slippage, latency, market impact).
+   Observing fills, stops and the intrabar risk (H5) needs both kinds of data and, to claim actual executable fills, evidence of real or simulated order execution, registered in advance.
 
 ## 11. Remaining administrative closure checks (separate from the research record)
 
@@ -138,11 +148,15 @@ Administrative outstanding work, not a scientific finding. The two S4 execution 
 
 **Deferred, each needs separate owner authorization and none can be run on RUN-001 alone:**
 - **H1** (the NS2-kept side vs the side V03 takes after waiting, on new dates), **H3** (the evolution gate's value as conflict resolution, under a third friction model and on new dates), **H4** (Conservative loss as friction on five-minute marks; needs quote-based fills or one-minute marks), **H6** (five-minute entry shift changes P&L through a few flips).
-- **Finer-data H5**: the intrabar question stays open until one-minute or finer SPX, an intrabar VIX series and option quotes are available.
+- **Finer-data H5 (full intrabar validation)**: the limited screening is complete; the full intrabar validation stays unresolved until finer-grained data (one-minute or finer SPX, an intrabar VIX series) and, for actual executable fills, option quotes and execution evidence are available (§10, item 5).
 
 **Not authorized, not started:** IR012 (complete strategy specification), IR013 (production Java implementation), IR014-B (Python/Java parity), IR015, S5 prospective confirmation, any new policy or conflict-resolution rule, any rerun, any new historical calculation, any reserved date.
 
-**Open scientific questions (not hypotheses with a plan):** whether the exploratory P4U (V21) signal survives fresh data; why the V06 and V21 positive totals reverse under the Conservative scenario; the credit asymmetry between PCS and CCS (CCS carried the higher credit on every conflict date in H2); R0's lack of coverage before July.
+**Open scientific questions (not hypotheses with a plan):** whether the exploratory P4U (V21) signal survives fresh data; why the V06 and V21 positive totals reverse under the Conservative scenario; the credit asymmetry between PCS and CCS (CCS carried the higher credit on every conflict date in H2); how much of R0's missing coverage is historical warm-up and how much is intrinsic to its matching (§10, item 3).
+
+## Acceptance and clarifications (2026-12-13)
+
+The owner accepted this handoff at commit `e0543da46ccd2da92a04868d8b47d15301f19f12`. Section 10 is accepted as **future research guidance, not as a newly registered confirmation protocol**. The clarifications at §6, §7, §9, §10 (items 2, 3 and 5), §12 and the changes above are documentation-only: no scientific verdict, original result, specification or artifact was changed, and nothing was recomputed. The facts used were read from the registry, the S4 report and a directory listing.
 
 ## Standby
 
