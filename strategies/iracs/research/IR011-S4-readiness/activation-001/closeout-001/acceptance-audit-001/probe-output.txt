@@ -1,0 +1,14 @@
+Original probe replay (invented fixtures):
+PROBE 1 control accepted; modified owner-record bytes refused on digest.
+PROBE 2 control accepted; changed run ID with bootstrap/census flags refused.
+Targeted Windows unittest: 23 PASS, 3 POSIX SKIP, 16.792s.
+Classes: CO1EvidenceBytes, CO1ApprovalProvenance, CO2PreflightAdmission,
+CO5ServiceEntry, CO5SyntheticHandoff.
+Git Bash syntax check: all three r2/launch scripts PASS.
+WND WSL enumeration: Wsl/EnumerateDistros/Service/E_ACCESSDENIED.
+MATRIX {'rows': 197, 'mapped': 179, 'independent_verified': 77, 'deferred_later_rows': 12, 'recorded_test_runs': 23, 'reviewed_rows': 197, 'carried_rows_reconciled': 66, 'blockers': 0}
+TEST RECORDS {'linux': Counter({'PASS': 254}), 'win32': Counter({'PASS': 426, 'SKIP': 79})}
+RUNBOOK: all three LF script digests match.
+HANDOFF positive parent: owner record bound to F, assembled receipt bound to A; parent admitted both.
+HANDOFF negative child: documented F -> A sequence refused: owner scoring authorization record is not valid: owner record binding implementation_commit differs from the independently derived expectation
+HANDOFF positive child: same owner-approved F binding in the invented receipt passes both gates.
