@@ -621,3 +621,11 @@ Status IR014_A_H2_REPORTED (exploratory, model-priced); H5 data availability ins
 ## 2026-12-13 H2 closure and H5 limited screening
 
 Status H2_CLOSED; IR014_A_H5_SCREENING_REPORTED (exploratory, model-priced, fixed-VIX screening). [H2 closure](research/IR014A-H2-conflict-wait/closure.md); [screening report](research/IR014A-H5-screening/report.md). Stopped for scientific review. H1, H3, H4, H6, IR013, IR014-B, any rerun, any new date, any new policy and any merge to main need the owner's authorization. The two S4 closure checks remain pending the owner's sudo run.
+
+## 2026-12-13 Phase 1 closure and research standby
+
+Status PHASE_1_EXPLORATORY_RESEARCH_CLOSED; IRACS ON RESEARCH STANDBY. [Phase 1 research handoff](research/PHASE1-handoff/research-handoff.md). H5: LIMITED SCREENING COMPLETED; INTRABAR EXECUTION RISK REMAINS UNRESOLVED ([closure](research/IR014A-H5-screening/closure.md)). IR012, IR013, IR014-B, IR015, S5 confirmation, H1, H3, H4, H6 and a finer-data H5 are not authorized; nothing is scheduled. No merge to main.
+
+### Administrative outstanding work (separate from the research record)
+
+The two S4 closure checks (published-run authentication as the service account, and an empty `/srv/iracs-s4/work`) remain pending the owner's sudo run of `~/s4-tools/owner-s4-closure-checks.sh` ([closure record](research/IR011-S4-readiness/s4-run-001-closure/s4-closure.md), section 4). They affect no scientific verdict.

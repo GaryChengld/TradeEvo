@@ -2,6 +2,7 @@
 
 **Conceptual version:** 2.4
 **Phase:** research and design. There is no strategy config and no code.
+**Status (2026-12-13):** Phase 1 exploratory research closed; research standby. See the [Phase 1 research handoff](research/PHASE1-handoff/research-handoff.md). Python research and exploratory backtest code now exists under `src/python/iracs/` and `tools/`; there is no production implementation and no strategy config.
 **Philosophy:** Risk First, Direction Second.
 
 IRACS is an independent SPX 0DTE credit spread strategy. It estimates the future directional adverse movement of
