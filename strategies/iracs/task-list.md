@@ -605,3 +605,7 @@ Status S4_SCIENTIFICALLY_CLOSED_CHECKS_PENDING; AWAITING_OWNER_APPROVAL_OF_ECONO
 ## 2026-12-13 IR012-X specification and IR014-A implementation
 
 Status IR012_X_READY_FOR_CALCULATION_REVIEW; IR014_A_IMPLEMENTED_AND_TESTED_NOT_EXECUTED. Owner accepted the plan and D1 to D5 and authorized the IR012-X specification, the IR014-A research implementation and its testing only ([specification](research/IR012X-economic-specification/specification.md), [implementation and test evidence](research/IR014A-economic-backtest/README.md)). The real historical backtest, IR013 (production Java) and IR014-B (parity) are not authorized. Next: one focused calculation-correctness review, then the owner's decision on execution. The two S4 closure checks remain pending the owner's run of the corrected script.
+
+## 2026-12-13 IR014-A economic run
+
+Status IR014_A_RUN_001_REPORTED (exploratory, model-priced). Corrections E1 to E5 implemented, tested (68 Python, 3 Java) and pushed before execution; one real run completed; [report](research/IR014A-economic-backtest/results-001/economic-report.md). Stopped. IR013, IR014-B and any further run need the owner's authorization. The two S4 closure checks remain pending the owner's sudo run.

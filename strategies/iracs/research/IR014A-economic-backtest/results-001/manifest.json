@@ -1,0 +1,108 @@
+{
+ "implementation": {
+  "commit": "71a13a7db961174a87e059a3401d6769d8720d75",
+  "python": "3.12.10",
+  "uncommitted_tracked_files": []
+ },
+ "inputs": {
+  "authorized_calendar_sha256": "f3744cefd4e64643c9729ce58dd0df54da84062cc8e4fbbe4306436a3f830e75",
+  "calendar": {
+   "dates": 148,
+   "first": "2026-04-01",
+   "last": "2026-11-24"
+  },
+  "decision_counts_enter_supported": {
+   "V00": [
+    0,
+    0
+   ],
+   "V01": [
+    132,
+    132
+   ],
+   "V03": [
+    67,
+    79
+   ],
+   "V06": [
+    74,
+    79
+   ],
+   "V11": [
+    51,
+    84
+   ],
+   "V17": [
+    67,
+    79
+   ],
+   "V21": [
+    77,
+    79
+   ]
+  },
+  "decision_seal_sha256": "da0df322c4c259c5da568eeba74325fefd5a8e5e75869497061b95d8530c5154",
+  "geometry": {
+   "clocks_per_date": 24,
+   "days": 148,
+   "per_day_identity_sha256": "ffce7a6cb31e1564e3b99ba8cda47325d4d80c4175c2b9457f114a1264cb816e",
+   "rows": 7104,
+   "seal_identity": "131c1144a291db32d1c2b33915f39694c683d94fcd3cca52c74478ae2d7c2ab9",
+   "seal_records_sha256": "d4cb8d10494fdfb1f951d8e735eac7442cbcad1281aa60960024c00671e86db9"
+  },
+  "pricing_sha256": "932458277ec0ab178bdc57680235cbc46d5dcce2e34372d643bf443cfe3815ce",
+  "raw_day_files": {
+   "files": 148,
+   "sha256": "cb4a353a297ad164ee714ede098be4270e6e944941dca36c423b3847c9352893"
+  }
+ },
+ "label": "EXPLORATORY - NOT CONFIRMED, MODEL-PRICED",
+ "outputs": {
+  "daily.jsonl": "3dfce222aa5c8da2d23e2df901a14a43ab1b6ba3be35878e4ea39c5d187ba83f",
+  "report.md": "585dc34df19728261d89b6a09432bccc04771e411f21fb103137015066489a3e",
+  "results.json": "64bb9da9c7b0c6c05a2d6f1faee0c51b692607ee077d817c017cf647243f1f9b",
+  "trades.jsonl": "4b57e3ef76c2e9a729176c879f4f58eb639183593dc1efa7160b371147a17582"
+ },
+ "pricer": {
+  "adapter_source_sha256": "756bd70978134573df0f3a24b343685881972b12adf15fa4cb21ddaa9a0f06cd",
+  "class_sha256": {
+   "EconomicMarkCli": "db90300561c9a0ce49322a5b0b280f6b846eec88d472e4a60eac04c79b1f6b66",
+   "ZeroDteOptionPricer": "456773ed18d27a399777d0f76465779a5cd11dad09c9486b9ebe7507deaa5c29"
+  },
+  "entry_reprice_check": {
+   "legs_checked": 682,
+   "mismatches": 0,
+   "rows_checked": 341
+  },
+  "java_version": "java version \"25.0.4.1\" 2026-08-18 LTS",
+  "pricer_source_sha256": "f6afe68d0e4b4c4587aef84d05bc2a38f1abf981d6e0885d93f03e254c90aa85"
+ },
+ "run": {
+  "benchmark": "V01",
+  "bootstrap": {
+   "blocks": [
+    5,
+    10
+   ],
+   "draws": 10000,
+   "seed": 20261214
+  },
+  "fills": [
+   "ZERO_DELAY",
+   "ONE_BAR_DELAY"
+  ],
+  "scenarios": [
+   "BASELINE",
+   "CONSERVATIVE"
+  ],
+  "variants": [
+   "V00",
+   "V01",
+   "V03",
+   "V06",
+   "V11",
+   "V17",
+   "V21"
+  ]
+ }
+}

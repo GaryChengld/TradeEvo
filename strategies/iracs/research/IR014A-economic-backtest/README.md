@@ -1,6 +1,6 @@
 # IR014-A: Python exploratory economic backtest (implementation and test evidence)
 
-Status: **CORRECTIONS E1 TO E5 IMPLEMENTED AND TESTED ON SYNTHETIC DATA (68 Python tests, 3 Java tests). Frozen specification IRACS-ECONOMIC-0.2.** The owner's order of 2026-12-13 authorized one exploratory run on the 148 registered dates; this folder holds the pre-run evidence. Results, when produced, are published separately and never overwrite anything here.
+Status: **CORRECTIONS E1 TO E5 IMPLEMENTED AND TESTED ON SYNTHETIC DATA (68 Python tests, 3 Java tests). Frozen specification IRACS-ECONOMIC-0.2.** The owner's order of 2026-12-13 authorized one exploratory run on the 148 registered dates. It was run once at commit `71a13a7`; the report and aggregate evidence are in [results-001](results-001/economic-report.md). The sections below describe the pre-run state.
 Label for every result it can produce: **EXPLORATORY - NOT CONFIRMED, MODEL-PRICED.** S4 verdicts and limitations are unchanged.
 Specification: [IR012-X](../IR012X-economic-specification/specification.md). Plan: [economic backtest plan](../IR012-IR014-economic-path/economic-backtest-plan.md).
 
