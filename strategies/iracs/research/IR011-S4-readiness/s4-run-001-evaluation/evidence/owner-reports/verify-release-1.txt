@@ -1,0 +1,48 @@
+# S4 sealed-run verification and release, 2026-12-13T16:48:59Z, host gary-laptop, run S4-RUN-001
+deployed checkout: f34f33496e787f7684f89c1d5f494400c616a0b0 (status entries: 0)
+== 1. authenticate the sealed run (verify_published_run, PRODUCTION, expected seal 0f7c2010062b54f6ea94ecc9b4f67c7f36697c447c1ce0b03faaaa23068b4cb3, reverify off)
+verify_published_run: FAIL LaunchError environment: deployment admission refused: the locked launch runs only as the dedicated service account iracs-s4 (62411:62411), not as uid 0
+verify exit: 3
+== 2. run directory (stat only; protected contents are not shown)
+total 20
+drwx------ 3 iracs-s4 iracs-s4 4096 Dec 12 23:56 .
+drwxr-xr-x 7 root     root     4096 Dec 12 23:23 ..
+-r-------- 1 iracs-s4 iracs-s4  339 Dec 12 23:56 .completion-S4-RUN-001.json
+-rw------- 1 iracs-s4 iracs-s4   40 Dec 12 23:25 .reserved-S4-RUN-001
+dr-x------ 2 iracs-s4 iracs-s4 4096 Dec 12 23:56 S4-RUN-001
+COMPLETION-SEAL.json	iracs-s4:iracs-s4	400	2027 bytes
+launch-manifest.json	iracs-s4:iracs-s4	400	3307 bytes
+receipt.json	iracs-s4:iracs-s4	400	4567 bytes
+result.json	iracs-s4:iracs-s4	400	46906256 bytes
+verification-report.json	iracs-s4:iracs-s4	400	2579 bytes
+verifier-inputs.json	iracs-s4:iracs-s4	400	1329024 bytes
+verifier-outcomes.json	iracs-s4:iracs-s4	400	2443437 bytes
+-- SHA-256 of every file in the run directory (hash only)
+7f1559e134ba802f37cd54da39319560a6d46dba3698f8c1f960bcf065634354  COMPLETION-SEAL.json
+4770f0e5b38682763c900bd34823483be97fb325d5954508a9214ef3405a82e3  launch-manifest.json
+5a7189702f2ec79e8879c50d17196930fde31e0fbecae57f08cdf2ec298982bb  receipt.json
+84fe072879b68c05554d210168f912d80f40112189e3ccbda869716568c6b5ae  result.json
+d6cafa54aa30319f72619d01f67a2c21bc4131e0431d455f7ea088ec99fc6b51  verification-report.json
+bed4027422b4690615bd9b09b32bee29a165eaaf1ef92ba6b0cc773a89a31a45  verifier-inputs.json
+6493a35b42212fc3cb4a84a203ed88460caa6eff2187ed80e74926dba708d3b9  verifier-outcomes.json
+-- .completion-S4-RUN-001.json: iracs-s4:400 339 bytes  sha256 250b2b9d6794c12e49224dc559d2c5d119348f8dc4da3f0db2d991ca1946b1a7
+-- .reserved-S4-RUN-001: iracs-s4:600 40 bytes  sha256 8d038ef8844a90e2d6ba78a1722ceeed19021e6cc95e0855a0d83b82ec0d7dd0
+== 3. copy the review-publishable files only
+copied to /home/gary/s4-release/S4-RUN-001 (owner gary):
+total 45844
+drwxr-xr-x 2 gary root     4096 Dec 13 11:49 .
+drwxr-xr-x 3 gary root     4096 Dec 13 11:49 ..
+-rw-r--r-- 1 gary root     2027 Dec 13 11:49 COMPLETION-SEAL.json
+-rw-r--r-- 1 gary root      515 Dec 13 11:49 SHA256SUMS
+-rw-r--r-- 1 gary root      339 Dec 13 11:49 completion-S4-RUN-001.json
+-rw-r--r-- 1 gary root     3307 Dec 13 11:49 launch-manifest.json
+-rw-r--r-- 1 gary root     4567 Dec 13 11:49 receipt.json
+-rw-r--r-- 1 gary root 46906256 Dec 13 11:49 result.json
+-rw-r--r-- 1 gary root     2579 Dec 13 11:49 verification-report.json
+-- copies compared with the sealed originals
+IDENTICAL COMPLETION-SEAL.json
+IDENTICAL launch-manifest.json
+IDENTICAL receipt.json
+IDENTICAL result.json
+IDENTICAL verification-report.json
+RESULT: verification did NOT pass (exit 3); publishable files were still copied for diagnosis, treat them as unverified

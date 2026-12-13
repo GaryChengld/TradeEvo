@@ -1,0 +1,13 @@
+# S4 service entry, 2026-12-13T04:25:20Z, host gary-laptop, command launch, APPLY=1, mode PRODUCTION
+== preconditions
+PASS deployed checkout at f34f33496e787f7684f89c1d5f494400c616a0b0
+PASS deployed checkout clean
+PASS the service entry is present
+PASS the operations lock is a root-owned 0644 regular file
+PASS runs and work hold nothing before the run
+PASS the assembled receipt exists
+== service entry: launch S4-RUN-001 (as the service account, no terminal)
+entry exit: 0
+{"command": "launch", "run_dir": "/srv/iracs-s4/runs/S4-RUN-001", "run_id": "S4-RUN-001", "seal_identity_sha256": "0f7c2010062b54f6ea94ecc9b4f67c7f36697c447c1ce0b03faaaa23068b4cb3", "status": "OK"}
+PASS deployed checkout still at f34f33496e787f7684f89c1d5f494400c616a0b0
+RESULT: launch completed under the restricted entry

@@ -1,0 +1,1 @@
+wrote /mnt/c/Workspaces/TradeEvo/strategies/iracs/research/IR011-S4-readiness/s4-run-001-evaluation/result-aggregates.json: 478112 bytes, sha256 e60130bdbf154e8f7ab189fb99c00390dee4af77e91238dd1bf08ef391c700a5; sections kept 36; scan: no never-released field names

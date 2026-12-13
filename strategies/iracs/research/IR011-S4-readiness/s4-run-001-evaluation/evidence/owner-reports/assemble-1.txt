@@ -1,0 +1,14 @@
+# S4 service entry, 2026-12-13T04:23:23Z, host gary-laptop, command assemble, APPLY=1, mode PRODUCTION
+== preconditions
+PASS deployed checkout at f34f33496e787f7684f89c1d5f494400c616a0b0
+PASS deployed checkout clean
+PASS the service entry is present
+PASS the operations lock is a root-owned 0644 regular file
+PASS runs and work hold nothing before the run
+PASS no receipt exists yet
+== service entry: assemble S4-RUN-001 (as the service account, no terminal)
+entry exit: 0
+{"command": "assemble", "owner_authorization_record_sha256": "7e55cb2e03ae73076a3168436c5d3b03b8e09efbf92855ec81203d0a79f22c5f", "receipt": "/srv/iracs-s4/home/authorized-receipt-S4-RUN-001.json", "receipt_identity_sha256": "a73e558b0c43c02a2acb549d397d186aaeab33bf575a5458e32cf4551c7c7612", "receipt_sha256": "5a7189702f2ec79e8879c50d17196930fde31e0fbecae57f08cdf2ec298982bb", "run_id": "S4-RUN-001", "status": "OK"}
+PASS deployed checkout still at f34f33496e787f7684f89c1d5f494400c616a0b0
+PASS the receipt now exists
+RESULT: assemble completed under the restricted entry

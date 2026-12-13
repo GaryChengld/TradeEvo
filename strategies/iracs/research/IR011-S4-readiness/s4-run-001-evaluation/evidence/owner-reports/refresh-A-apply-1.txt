@@ -1,0 +1,65 @@
+# deployed checkout refresh r2, 2026-12-13T04:22:57Z, host gary-laptop, APPLY=1, mode PRODUCTION
+== preconditions (nothing is changed before all of them hold)
+operations lock held (exclusive, non-blocking)
+deployed checkout now at f9c92e85450156d223bee4157b5e5745b3fe80b1; target f34f33496e787f7684f89c1d5f494400c616a0b0
+== deployment invariants BEFORE mutation
+PASS current: HEAD is f9c92e85450156d223bee4157b5e5745b3fe80b1
+PASS current: working tree clean
+PASS current: tree equals the staged commit's tree
+PASS current: every entry root-owned
+PASS current: no group/other-writable entry
+PASS current: no symlink
+PASS current: no hard-linked file
+PASS current: root is root:root 0755
+PASS current: the service account reads HEAD
+PASS current: the service account sees a clean tree
+PASS work area empty
+PASS no run reserved or present
+PASS deployment root holds only its layout
+PASS no process of the service account is running
+PASS no earlier previous-code directory for f9c92e85450156d223bee4157b5e5745b3fe80b1
+PASS no leftover staged tree
+== what changes (names only)
+files changed between the two commits: 11
+IMPLEMENTATION PATHS CHANGED: no (documents only; execution package identity unchanged)
+== stage the new tree beside the live one (the live checkout is untouched)
+== verify the staged tree BEFORE the swap
+PASS staged: HEAD is f34f33496e787f7684f89c1d5f494400c616a0b0
+PASS staged: working tree clean
+PASS staged: tree equals the staged commit's tree
+PASS staged: every entry root-owned
+PASS staged: no group/other-writable entry
+PASS staged: no symlink
+PASS staged: no hard-linked file
+PASS staged: root is root:root 0755
+PASS staged: the service account reads HEAD
+PASS staged: the service account sees a clean tree
+== swap (two renames under the lock)
+== re-verify the live checkout
+PASS live: HEAD is f34f33496e787f7684f89c1d5f494400c616a0b0
+PASS live: working tree clean
+PASS live: tree equals the staged commit's tree
+PASS live: every entry root-owned
+PASS live: no group/other-writable entry
+PASS live: no symlink
+PASS live: no hard-linked file
+PASS live: root is root:root 0755
+PASS live: the service account reads HEAD
+PASS live: the service account sees a clean tree
+PASS deployment root holds only its layout
+== service-account self-test
+{"deployment_measured": true, "identity_sha256": "04e79d996325a25dcb6d80ef5ac8f9923dcaa81af231945bbe96f292c3d257df", "inputs": {"run006": 151, "values": 148}, "layout": ["code", "deployment_root", "home", "run006", "runs", "values", "work"]}
+PASS service writes runs (ALLOWED)
+PASS service writes work (ALLOWED)
+PASS service cannot write code (DENIED)
+PASS service cannot write inputs (DENIED)
+PASS service cannot write run006 (DENIED)
+PASS service cannot write values (DENIED)
+PASS service cannot write the deployment root (DENIED)
+SELFTEST PASS
+self-test exit: 0
+PASS work area still empty
+PASS no run created
+inputs: values 148 files, run006 151 files; runs 0, work 0 entries
+RESULT: deployed checkout refreshed to f34f33496e787f7684f89c1d5f494400c616a0b0 and verified; self-test passed
+DEPLOYMENT STATE: REFRESHED to f34f33496e787f7684f89c1d5f494400c616a0b0 and verified (previous tree kept at /srv/iracs-s4.previous-f9c92e854501)

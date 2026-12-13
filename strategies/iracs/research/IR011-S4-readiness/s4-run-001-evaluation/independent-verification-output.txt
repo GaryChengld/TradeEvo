@@ -1,0 +1,25 @@
+PASS seal identity recomputes from its body (canonical JSON)
+PASS seal identity equals the digest the launch returned and the owner recorded
+PASS seal verification_status PASS, mode PRODUCTION, confinement LOCKED, run S4-RUN-001
+PASS sealed digest of launch-manifest.json equals the file
+PASS sealed digest of receipt.json equals the file
+PASS sealed digest of result.json equals the file
+PASS sealed digest of verification-report.json equals the file
+PASS result_sha256 / verification_report_sha256 fields equal the files
+PASS completion ledger: seal file digest, seal identity, receipt identity
+PASS sealed set = the six other mandatory files; protected and restricted classes as registered
+PASS seal bindings_sha256 = sha(canonical(manifest bindings)) = sha(canonical(receipt bindings))
+PASS manifest bindings == receipt bindings
+PASS receipt identity agrees in seal, manifest, receipt, verification report and ledger
+PASS receipt file sha256 = the assemble report 5a718970...
+PASS receipt identity = the assemble report a73e558b...
+keys differing between the verified pre-run bindings report and the run's bindings: ['owner_authorization_record_sha256']
+PASS run bindings equal the verified pre-run bindings in every key except the owner record digest (added once the record existed)
+PASS implementation commit in seal, manifest and receipt is F
+PASS owner record digest = the approved record 7e55cb2e...
+PASS field scope digest = registered d75ed3fc...
+PASS receipt grant = the one registered grant
+PASS verification report: exit 0, status PASS; result, outcomes, inputs and verifier digests agree with the seal
+PASS verification report covers every sealed decision record and all bootstrap draws
+verification profile: EXPLORATORY | verifier: tests/verify_ir011_synthetic_result.py (imports no iracs module)
+ALL PASS 22 of 22
