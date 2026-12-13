@@ -1,0 +1,17 @@
+{
+ "aggregator_script_sha256": "a06634a881a946fc149d0494b5a9db7938a4bd3640d82446039c05fe5ddbf372",
+ "diagnosis_aggregate_json_sha256": "7d58bc92e4e9b8de467eb7aa6e69d874d566de750d7d4e90edbdaf76fb7928da",
+ "diagnosis_script_sha256": "0640a58d3ff5f5a096c1fbe82a7486bce5453de37d371554b3eab52c0c9cbefe",
+ "dropped_keys": [
+  "top_dates",
+  "largest_winners",
+  "largest_losers"
+ ],
+ "inputs": {
+  "decision_seal_sha256": "da0df322c4c259c5da568eeba74325fefd5a8e5e75869497061b95d8530c5154",
+  "run001_manifest_sha256": "b5a815db2e0531e05be1002cf2775e4f7ed08fe94090913cdc982136465d14f7"
+ },
+ "label": "EXPLORATORY - NOT CONFIRMED, MODEL-PRICED",
+ "source_diagnosis_json_sha256": "a19bb0d98fe5e7f9d5c08750397d77c81d4a96a8f09ed8feca213f9ea4bfd81f",
+ "source_pair_dates_json_sha256_external_only": "6c2130a8c2a9d9dff7f4972a8168cfcac38ddde6a3f071b5ce21fba817126878"
+}

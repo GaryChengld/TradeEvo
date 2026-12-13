@@ -1,0 +1,16 @@
+KILLED    bucket edge 13/48 moved to the lower bucket
+KILLED    bucket edge 0.375 moved to the upper bucket
+KILLED    out-of-range credit silently dropped
+KILLED    without-top-k uses the wrong sign
+KILLED    drawdown equality does not move the peak
+KILLED    hidden-stop replacement ignores the fee
+KILLED    gap rate counts observed marks as scheduled
+KILLED    category: same clock different side called same trade
+KILLED    unresolved days no longer refused
+KILLED    artifact hash check removed
+KILLED    output directory may pre-exist
+KILLED    fee sign flipped in the pair parts
+KILLED    sign test one-sided
+KILLED    clock-not-reached label lost
+KILLED    holding stratum edge moved
+15 of 15 mutations killed

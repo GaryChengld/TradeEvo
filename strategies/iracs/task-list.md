@@ -609,3 +609,7 @@ Status IR012_X_READY_FOR_CALCULATION_REVIEW; IR014_A_IMPLEMENTED_AND_TESTED_NOT_
 ## 2026-12-13 IR014-A economic run
 
 Status IR014_A_RUN_001_REPORTED (exploratory, model-priced). Corrections E1 to E5 implemented, tested (68 Python, 3 Java) and pushed before execution; one real run completed; [report](research/IR014A-economic-backtest/results-001/economic-report.md). Stopped. IR013, IR014-B and any further run need the owner's authorization. The two S4 closure checks remain pending the owner's sudo run.
+
+## 2026-12-13 IR014-A RUN-001 diagnosis
+
+Status IR014_A_RUN_001_DIAGNOSED (exploratory, model-priced). One read-only diagnosis of the RUN-001 artifacts; [report](research/IR014A-economic-backtest/diagnosis-001/diagnosis-report.md). Stopped for scientific review. IR013, IR014-B, any rerun, any new date and any follow-up hypothesis (H1 to H6) need the owner's authorization. The two S4 closure checks remain pending the owner's sudo run.
