@@ -45,11 +45,25 @@ class Inspection(unittest.TestCase):
         self.assertEqual(d["vix_rows_off_grid"], 2)
         self.assertEqual(d["cause"]["USABLE"], 76)
 
+    def test_unusual_vix_labels_are_counted_and_do_not_stop_the_inspection(self):
+        # a full-width colon, an unpadded hour and an empty label are counted as malformed; an unpadded label that parses is counted on its own
+        payload = json.loads(day_file())
+        payload["market_data"]["other_indexes_history"] += [{"time": "10\uff1a07", "vix": 16}, {"time": "9:10", "vix": 16}, {"time": "", "vix": 16}, {"time": None, "vix": 16}]
+        d = H.inspect_day(json.dumps(payload).encode(), "2026-07-14")
+        self.assertEqual((d["vix_labels_malformed"], d["vix_labels_unpadded"], d["cause"]["USABLE"]), (3, 1, 76))
+
+    def test_a_day_without_a_vix_channel_is_counted_and_all_its_marks_are_unusable(self):
+        payload = json.loads(day_file())
+        del payload["market_data"]["other_indexes_history"]
+        d = H.inspect_day(json.dumps(payload).encode(), "2026-07-14")
+        self.assertEqual((d["vix_channel_absent"], d["cause"]["USABLE"], d["cause"]["VIX_UNUSABLE_ONLY"]), (1, 0, 76))
+
     def test_summary_adds_up_and_reports_shares(self):
         per = {"2026-07-14": H.inspect_day(day_file(missing_bar=(600,)), "2026-07-14"), "2026-07-15": H.inspect_day(day_file(), "2026-07-15")}
         s = H.summarize(per)
         self.assertEqual((s["dates"], s["marks_total"], s["marks_usable_bar_and_vix"], s["marks_unusable"]), (2, 152, 151, 1))
         self.assertEqual((s["unusable_by_cause"]["BAR_UNUSABLE_ONLY"], s["dates_with_any_unusable_mark"], s["unusable_share_pct"]), (1, 1, 0.66))
+        self.assertEqual((s["vix_labels_malformed"], s["dates_without_vix_channel"]), (0, 0))
 
     def test_main_writes_once_refuses_a_changed_calendar_and_late_dates(self):
         tmp = Path(tempfile.mkdtemp())

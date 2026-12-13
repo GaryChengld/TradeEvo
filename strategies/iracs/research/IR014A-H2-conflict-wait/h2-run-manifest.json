@@ -1,0 +1,122 @@
+{
+ "controls": {
+  "c1_arm_equals_run001": {
+   "mismatches": 0,
+   "rows_checked": 450
+  }
+ },
+ "implementation": {
+  "commit": "6e8a0ffeecc03f65cae408bbb3c8f5bf6c39cc7a",
+  "python": "3.12.10",
+  "uncommitted_tracked_files": []
+ },
+ "inputs": {
+  "authorized_calendar_sha256": "f3744cefd4e64643c9729ce58dd0df54da84062cc8e4fbbe4306436a3f830e75",
+  "calendar": {
+   "dates": 148,
+   "first": "2026-04-01",
+   "last": "2026-11-24"
+  },
+  "decision_counts_enter_supported": {
+   "V00": [
+    0,
+    0
+   ],
+   "V01": [
+    132,
+    132
+   ],
+   "V03": [
+    67,
+    79
+   ],
+   "V06": [
+    74,
+    79
+   ],
+   "V11": [
+    51,
+    84
+   ],
+   "V17": [
+    67,
+    79
+   ],
+   "V21": [
+    77,
+    79
+   ]
+  },
+  "decision_seal_sha256": "da0df322c4c259c5da568eeba74325fefd5a8e5e75869497061b95d8530c5154",
+  "geometry": {
+   "clocks_per_date": 24,
+   "days": 148,
+   "per_day_identity_sha256": "ffce7a6cb31e1564e3b99ba8cda47325d4d80c4175c2b9457f114a1264cb816e",
+   "rows": 7104,
+   "seal_identity": "131c1144a291db32d1c2b33915f39694c683d94fcd3cca52c74478ae2d7c2ab9",
+   "seal_records_sha256": "d4cb8d10494fdfb1f951d8e735eac7442cbcad1281aa60960024c00671e86db9"
+  },
+  "pricing_sha256": "932458277ec0ab178bdc57680235cbc46d5dcce2e34372d643bf443cfe3815ce",
+  "run001_manifest_sha256": "b5a815db2e0531e05be1002cf2775e4f7ed08fe94090913cdc982136465d14f7"
+ },
+ "label": "EXPLORATORY - NOT CONFIRMED, MODEL-PRICED",
+ "outputs": {
+  "observations.jsonl": "141f68add4c10cf25e6b8f73d9e569715fa4f9bea2f3e9d26b4e3189d308ee10",
+  "results.json": "790ceffe64d5d0a436130e2c1f0de8e8eabd545ddaa7065681effa6f33b13bf6"
+ },
+ "pricer": {
+  "adapter_source_sha256": "756bd70978134573df0f3a24b343685881972b12adf15fa4cb21ddaa9a0f06cd",
+  "class_sha256": {
+   "EconomicMarkCli": "db90300561c9a0ce49322a5b0b280f6b846eec88d472e4a60eac04c79b1f6b66",
+   "ZeroDteOptionPricer": "456773ed18d27a399777d0f76465779a5cd11dad09c9486b9ebe7507deaa5c29"
+  },
+  "entry_reprice_check": {
+   "legs_checked": 806,
+   "mismatches": 0,
+   "rows_checked": 403
+  },
+  "java_version": "java version \"25.0.4.1\" 2026-08-18 LTS",
+  "pricer_source_sha256": "f6afe68d0e4b4c4587aef84d05bc2a38f1abf981d6e0885d93f03e254c90aa85"
+ },
+ "run": {
+  "arms": [
+   "I_PCS",
+   "I_CCS",
+   "C1",
+   "NO_TRADE"
+  ],
+  "bootstrap": {
+   "block": 5,
+   "draws": 10000,
+   "seed": 20261214
+  },
+  "fill": "ZERO_DELAY",
+  "policies": [
+   "V03",
+   "V06",
+   "V11",
+   "V17",
+   "V21"
+  ],
+  "scenarios": [
+   "BASELINE",
+   "CONSERVATIVE"
+  ]
+ },
+ "selection": {
+  "conflict_dates_per_policy": {
+   "V03": 55,
+   "V06": 46,
+   "V11": 68,
+   "V17": 43,
+   "V21": 13
+  },
+  "digest": "22184c958446c36c11c6cfe5f7642c618f202c7726c9ab6df6cbaaaee7b350ff",
+  "digest_computed_before_any_market_file_was_opened": true,
+  "distinct_dates_read": 71,
+  "raw_day_files": {
+   "files": 71,
+   "sha256": "c110ac38849c63f0190ebcb507a4608f7cb182fca44e5691a8a6b670eb9be169"
+  }
+ }
+}

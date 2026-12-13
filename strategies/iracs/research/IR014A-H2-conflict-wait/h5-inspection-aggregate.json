@@ -1,0 +1,44 @@
+{
+ "label": "EXPLORATORY - NOT CONFIRMED, MODEL-PRICED",
+ "note": "structure only; no excursion, trigger or P&L was computed",
+ "summary": {
+  "bar_range_points": {
+   "max": 151.26,
+   "median": 5.1,
+   "min": 0.88,
+   "p10": 2.49,
+   "p90": 11.9
+  },
+  "bars_available": 11170,
+  "bars_with_high_above_open_and_close": 10218,
+  "bars_with_low_below_open_and_close": 10261,
+  "bars_with_zero_range": 0,
+  "candles_per_file_total": 11595,
+  "dates": 148,
+  "dates_with_any_unusable_mark": 136,
+  "dates_without_vix_channel": 1,
+  "marks_per_date": 76,
+  "marks_total": 11248,
+  "marks_unusable": 893,
+  "marks_usable_bar_and_vix": 10355,
+  "status_counts": {
+   "bar_status:BAR_MISSING": 78,
+   "vix_status:OUT_OF_RANGE": 25,
+   "vix_status:ROW_MISSING": 529,
+   "vix_status:STEP_REJECTED": 2,
+   "vix_status:VALUE_MISSING": 268
+  },
+  "unusable_by_cause": {
+   "BAR_UNUSABLE_ONLY": 69,
+   "BOTH_UNUSABLE": 9,
+   "VIX_UNUSABLE_ONLY": 815
+  },
+  "unusable_share_pct": 7.94,
+  "vix_labels_malformed": 3,
+  "vix_labels_unpadded": 3,
+  "vix_rows_in_trading_window": 10876,
+  "vix_rows_off_grid": 25,
+  "vix_rows_on_five_minute_grid": 10851,
+  "vix_rows_per_file_total": 12221
+ }
+}

@@ -8,6 +8,7 @@ extractor, and opens only the registered calendar's day files (never a date afte
 import argparse
 import hashlib
 import json
+import re
 import sys
 from collections import Counter
 from decimal import Decimal as D
@@ -25,9 +26,10 @@ FIRST, LAST = R.FIRST_MARK, E.DELAYED_LAST                 # the marks any trade
 MARKS = list(range(FIRST, LAST + 1, E.GRID))
 
 
-def minute(text):
-    h, m = text.split(":")
-    return int(h) * 60 + int(m)
+def label_minute(text):
+    """Minute of day for a clock label, or None when it is not HH:MM or H:MM with ASCII digits and an ASCII colon."""
+    found = re.fullmatch(r"([0-9]{1,2}):([0-9]{2})", text) if isinstance(text, str) else None
+    return int(found.group(1)) * 60 + int(found.group(2)) if found else None
 
 
 def inspect_day(payload, day):
@@ -54,11 +56,17 @@ def inspect_day(payload, day):
             down += l < min(o, c)
             flat_range += h == l
             ranges.append(h - l)
-    rows_in_window = [minute(r["time"]) for r in vix if r["time"] and FIRST - 5 <= minute(r["time"]) <= LAST]
+    labels = [r["time"] for r in vix]
+    minutes = [label_minute(t) for t in labels]
+    malformed = sum(1 for m in minutes if m is None)
+    unpadded = sum(1 for t, m in zip(labels, minutes) if m is not None and len(t) != 5)
+    rows_in_window = [m for m in minutes if m is not None and FIRST - 5 <= m <= LAST]
     on_grid = [m for m in rows_in_window if m % E.GRID == 0]
     return {"cause": cause, "ranges": ranges, "bars_high_above_open_close": up, "bars_low_below_open_close": down, "bars_zero_range": flat_range,
             "candles_in_file": len(bars), "vix_rows_in_file": len(vix), "vix_rows_in_window": len(rows_in_window),
-            "vix_rows_on_five_minute_grid": len(on_grid), "vix_rows_off_grid": len(rows_in_window) - len(on_grid)}
+            "vix_rows_on_five_minute_grid": len(on_grid), "vix_rows_off_grid": len(rows_in_window) - len(on_grid),
+            "vix_labels_malformed": malformed, "vix_labels_unpadded": unpadded,
+            "vix_channel_absent": int("other_indexes_history" not in json.loads(payload).get("market_data", {}))}
 
 
 def quantiles(xs):
@@ -73,7 +81,7 @@ def summarize(per_day):
     total = Counter()
     ranges = []
     keys = ("bars_high_above_open_close", "bars_low_below_open_close", "bars_zero_range", "candles_in_file", "vix_rows_in_file",
-            "vix_rows_in_window", "vix_rows_on_five_minute_grid", "vix_rows_off_grid")
+            "vix_rows_in_window", "vix_rows_on_five_minute_grid", "vix_rows_off_grid", "vix_labels_malformed", "vix_labels_unpadded", "vix_channel_absent")
     sums = Counter()
     for d in per_day.values():
         total.update(d["cause"])
@@ -91,6 +99,8 @@ def summarize(per_day):
             "bar_range_points": quantiles(ranges), "candles_per_file_total": sums["candles_in_file"],
             "vix_rows_per_file_total": sums["vix_rows_in_file"], "vix_rows_in_trading_window": sums["vix_rows_in_window"],
             "vix_rows_on_five_minute_grid": sums["vix_rows_on_five_minute_grid"], "vix_rows_off_grid": sums["vix_rows_off_grid"],
+            "vix_labels_malformed": sums["vix_labels_malformed"], "vix_labels_unpadded": sums["vix_labels_unpadded"],
+            "dates_without_vix_channel": sums["vix_channel_absent"],
             "dates_with_any_unusable_mark": sum(1 for d in per_day.values() if d["cause"]["USABLE"] < len(MARKS))}
 
 

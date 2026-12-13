@@ -1,0 +1,19 @@
+KILLED    conflict needs only one admissible side
+KILLED    unsupported dates are selected
+KILLED    entry-after-conflict check removed
+KILLED    conflict-wait consistency check removed
+KILLED    direction effect not halved
+KILLED    missed opportunity sign flipped
+KILLED    timing measured against the other side
+KILLED    paired low bound pairs adverse with adverse
+KILLED    hindsight best is the worse side
+KILLED    hindsight loses its non-executable label
+KILLED    sign test one-sided
+KILLED    unresolved trades counted as resolved
+KILLED    bounds over all dates use the wrong arm bound
+KILLED    unique clocks counted per policy
+KILLED    C1 no longer compared with RUN-001
+KILLED    pricer check not required
+KILLED    RUN-001 artifact hashes not checked
+KILLED    output directory may pre-exist
+18 of 18 mutations killed

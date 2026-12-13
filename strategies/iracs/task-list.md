@@ -613,3 +613,7 @@ Status IR014_A_RUN_001_REPORTED (exploratory, model-priced). Corrections E1 to E
 ## 2026-12-13 IR014-A RUN-001 diagnosis
 
 Status IR014_A_RUN_001_DIAGNOSED (exploratory, model-priced). One read-only diagnosis of the RUN-001 artifacts; [report](research/IR014A-economic-backtest/diagnosis-001/diagnosis-report.md). Stopped for scientific review. IR013, IR014-B, any rerun, any new date and any follow-up hypothesis (H1 to H6) need the owner's authorization. The two S4 closure checks remain pending the owner's sudo run.
+
+## 2026-12-13 IR014-A H2 conflict-wait study
+
+Status IR014_A_H2_REPORTED (exploratory, model-priced); H5 data availability inspected, not executed. One run, [report](research/IR014A-H2-conflict-wait/report.md), [H5 note](research/IR014A-H2-conflict-wait/h5-data-availability.md). Stopped for scientific review. H5 execution, IR013, IR014-B, any rerun, any new date, any new policy and any merge to main need the owner's authorization. The two S4 closure checks remain pending the owner's sudo run.

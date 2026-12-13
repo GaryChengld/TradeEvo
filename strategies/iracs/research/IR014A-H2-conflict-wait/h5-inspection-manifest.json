@@ -1,0 +1,10 @@
+{
+ "calendar_sha256": "f3744cefd4e64643c9729ce58dd0df54da84062cc8e4fbbe4306436a3f830e75",
+ "dates": 148,
+ "label": "EXPLORATORY - NOT CONFIRMED, MODEL-PRICED",
+ "outputs": {
+  "inspection.json": "564a03595c0798a8ab286ee58b52ea2d5e21a3409ea138cc70b056bf2f46903e"
+ },
+ "raw_day_files_sha256": "cb4a353a297ad164ee714ede098be4270e6e944941dca36c423b3847c9352893",
+ "tool_sha256": "4e9ed654074b850d5dfbc2163903a51f46d6e553529c3976c6c6c757d8ff71dc"
+}
