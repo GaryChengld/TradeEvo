@@ -48,15 +48,26 @@ RC1=${PIPESTATUS[0]}
 echo "service-account verification exit: $RC1"
 
 echo "== 2. work directory and run area (names and counts only; no content is read)"
-echo "work entries (expected 0): $(find $R/work -mindepth 1 | wc -l)"
+# entries DIR: prints the number of entries under DIR. Prints "UNCHECKED" (and returns 1) when DIR is missing, is a symlink, is not a directory,
+# or cannot be listed, so a failed check can never read as "empty".
+entries() {
+  local d=$1 out
+  { [ -d "$d" ] && [ ! -L "$d" ]; } || { echo UNCHECKED; return 1; }
+  out=$(find "$d" -mindepth 1 -print 2>&1 >/dev/null) ; [ -z "$out" ] || { echo UNCHECKED; return 1; }
+  find "$d" -mindepth 1 -print0 | tr -cd '\0' | wc -c
+}
+WORKN=$(entries $R/work); WORKRC=$?
+echo "work entries (expected 0): $WORKN"
 ls -la $R/work | cut -c1-120
 echo "-- runs/ (names only)"
 ls -la $R/runs | cut -c1-120
-echo "-- failed or diagnostic leftovers (expected none): $(find $R/runs -maxdepth 1 \( -name '*.FAILED' -o -name '.diagnostics-*' -o -name '.post-seal-note-*' \) | wc -l)"
+LEFT=$(find $R/runs -maxdepth 1 \( -name '*.FAILED' -o -name '.diagnostics-*' -o -name '.post-seal-note-*' \) | wc -l)
+echo "-- failed or diagnostic leftovers in runs/ (expected none): $LEFT"
 echo "-- private staging leftovers in /var/tmp (expected none): $(find /var/tmp -maxdepth 1 -name 'iracs-s4-*' 2>/dev/null | wc -l)"
-echo "-- input roots (counts): values $(find $R/values -type f 2>/dev/null | wc -l) files, run006 $(find $R/run006 -type f 2>/dev/null | wc -l) files (expected 148 and 151)"
-[ "$(find $R/work -mindepth 1 | wc -l)" = 0 ] && RC2=0 || RC2=1
-echo "work-directory check exit: $RC2"
+VALN=$(find $R/inputs/values -type f 2>/dev/null | wc -l); RUNN=$(find $R/inputs/run006 -type f 2>/dev/null | wc -l)
+echo "-- input roots (informational; registered production roots; file counts, expected values 148, run006 151): values $VALN files, run006 $RUNN files"
+{ [ "$WORKRC" = 0 ] && [ "$WORKN" = 0 ]; } && RC2=0 || RC2=1
+echo "work-directory check exit: $RC2 (0 only when the directory was listed successfully and has no entries)"
 
 flock -u 8
 if [ "$RC1" = 0 ] && [ "$RC2" = 0 ]; then echo "RESULT: both closure checks PASSED"; exit 0; fi

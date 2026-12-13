@@ -47,7 +47,11 @@ Run `S4-RUN-001`, completion seal `0f7c2010062b54f6ea94ecc9b4f67c7f36697c447c1ce
 
 Both need root on the WSL host. The script is read-only. It does not re-run scoring, bootstrap, census or the verifier. It reads no value file and writes nothing under `/srv`. It holds the operations lock in shared, non-blocking mode.
 
-Script: `owner-s4-closure-checks.sh` (this directory); staged at `~/s4-tools/owner-s4-closure-checks.sh` (sha256 `88a21e338310a444005b1570e6d44e4f122da5c09b2010f4c378324c8e05abc8`).
+Script: `owner-s4-closure-checks.sh` (this directory); staged at `~/s4-tools/owner-s4-closure-checks.sh` (sha256 `ed92becb15e88e3e007da5a2bd501d71fd6673b0266746d8e06f5f11d8cd547a`).
+
+Corrections made on 2026-12-13 to the first version (sha `88a21e33…abc8`, never run):
+1. The two informational input-root counts now use the registered production roots `/srv/iracs-s4/inputs/values` and `/srv/iracs-s4/inputs/run006`. The first version looked under `/srv/iracs-s4/values` and `/srv/iracs-s4/run006`, which are not the registered paths. These counts are informational only and do not affect the result.
+2. The work-directory check can no longer report a directory as empty when it could not be listed. A missing directory, a symbolic link, a non-directory or a listing error prints `UNCHECKED` and fails the check; only a successful listing with zero entries passes. Tested on an empty, a populated, an unreadable, a missing, a symlinked and a non-directory target.
 
 ```
 sudo bash ~/s4-tools/owner-s4-closure-checks.sh ~/s4-reports/s4-closure-checks-001.txt

@@ -601,3 +601,7 @@ Status RESULTS_READY_FOR_OWNER_SCIENTIFIC_REVIEW. The owner approved (commit A `
 ## 2026-12-13 IR011-S4 closure and exploratory economic path
 
 Status S4_SCIENTIFICALLY_CLOSED_CHECKS_PENDING; AWAITING_OWNER_APPROVAL_OF_ECONOMIC_BACKTEST_PLAN. Owner Option B. Registered S4 findings preserved unchanged ([closure](research/IR011-S4-readiness/s4-run-001-closure/s4-closure.md)). The service-account authentication and empty work-directory checks await the owner's run of the read-only script. The plan ([plan](research/IR012-IR014-economic-path/economic-backtest-plan.md)) assesses Track A reuse (pricer yes, engine no), data availability (no option quotes; model-priced only), and names blockers B1 to B4. IR012, IR013 and IR014 remain NOT AUTHORIZED.
+
+## 2026-12-13 IR012-X specification and IR014-A implementation
+
+Status IR012_X_READY_FOR_CALCULATION_REVIEW; IR014_A_IMPLEMENTED_AND_TESTED_NOT_EXECUTED. Owner accepted the plan and D1 to D5 and authorized the IR012-X specification, the IR014-A research implementation and its testing only ([specification](research/IR012X-economic-specification/specification.md), [implementation and test evidence](research/IR014A-economic-backtest/README.md)). The real historical backtest, IR013 (production Java) and IR014-B (parity) are not authorized. Next: one focused calculation-correctness review, then the owner's decision on execution. The two S4 closure checks remain pending the owner's run of the corrected script.
