@@ -1,6 +1,6 @@
 # IR011-S4 closure record
 
-Status: **S4 SCIENTIFICALLY CLOSED. Two basic execution checks are PENDING the owner's execution (section 4).**
+Status: **S4 SCIENTIFICALLY CLOSED. Both basic execution checks COMPLETED and PASSED on 2026-12-13 (section 4, section 6). S4 ADMINISTRATIVELY CLOSED.**
 Date: 2026-12-13. Branch `strategy/iracs`. Owner direction: Option B ("Scientific Closure and Exploratory Economic Research").
 
 This record accepts and preserves the registered S4 findings. It changes no threshold, estimator, verdict rule or protocol text, and it re-runs nothing (no scoring, bootstrap, census or verifier).
@@ -59,8 +59,8 @@ sudo bash ~/s4-tools/owner-s4-closure-checks.sh ~/s4-reports/s4-closure-checks-0
 
 | Check | Method | Result |
 |---|---|---|
-| Published-run authentication as the service account | `verify_published_run("PRODUCTION", production_roots(), "S4-RUN-001", expected_seal_sha256=0f7c2010…4cb3, reverify=False)`, run as `iracs-s4` through `runuser` with a sanitized environment | **PENDING** |
-| Work directory is empty | `find /srv/iracs-s4/work -mindepth 1` returns nothing; names and counts only | **PENDING** |
+| Published-run authentication as the service account | `verify_published_run("PRODUCTION", production_roots(), "S4-RUN-001", expected_seal_sha256=0f7c2010…4cb3, reverify=False)`, run as `iracs-s4` through `runuser` with a sanitized environment | **PASS** (service-account verification exit 0; completion seal identity `0f7c2010...4cb3` matches) |
+| Work directory is empty | `find /srv/iracs-s4/work -mindepth 1` returns nothing; names and counts only | **PASS** (0 entries; work-directory check exit 0) |
 
 If either check fails, nothing is changed: the report is kept and brought to the owner. A failure does not alter any scientific verdict; it would be recorded as a verification limitation.
 
@@ -69,3 +69,20 @@ If either check fails, nothing is changed: the report is kept and brought to the
 - It does **not** authorize IR012, IR013 or IR014. These stay NOT AUTHORIZED until the owner approves the [economic backtest plan](../../IR012-IR014-economic-path/economic-backtest-plan.md) and then each task explicitly.
 - It does **not** open any date after 2026-11-24, any outcome value, or any new data grant.
 - The proposed S5 prospective confirmation on fresh sessions remains the only route to a confirmatory statement.
+
+## 6. Completion of the two execution checks (2026-12-13)
+
+The owner ran `owner-s4-closure-checks.sh` as root on the WSL host (the agent has no sudo). The existing report was read and archived unchanged: [`s4-closure-checks-001.txt`](../s4-run-001-evaluation/evidence/owner-reports/s4-closure-checks-001.txt), sha256 `0072fd9568c369d0f8f4507cc3d8d0d9954810e1259a641afea281f0305f272e` (1,565 bytes; identical to the original at `/home/gary/s4-reports/s4-closure-checks-001.txt`). Report timestamp 2026-12-13T20:41:59Z, host `gary-laptop`, deployed checkout `f34f33496e787f7684f89c1d5f494400c616a0b0` with 0 status entries.
+
+| Item | Result |
+|---|---|
+| Published-run authentication as the service account (`verify_published_run`, PRODUCTION, reverify off) | **PASS**; `verification_status` PASS; confinement LOCKED |
+| Service-account verification exit | 0 |
+| Completion seal identity | `0f7c2010062b54f6ea94ecc9b4f67c7f36697c447c1ce0b03faaaa23068b4cb3`, matches the expected seal |
+| Work directory entries | 0 (expected 0); work-directory check exit 0 |
+| Failed or diagnostic leftovers in `runs/` | 0 |
+| Private staging leftovers in `/var/tmp` | 0 |
+| Informational input-root counts | historical values 148 files; RUN-006 151 files (expected 148 and 151) |
+| Report result line | `RESULT: both closure checks PASSED` |
+
+Effect on the limitations in section 3: items 8 and 9 (launcher authentication not run; work-directory emptiness not confirmed) are **resolved**. All other limitations, every scientific verdict, every original result and every deferred task are unchanged. The checks were read-only; nothing was re-run, recalculated or audited, and no further sudo command was run.

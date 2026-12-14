@@ -629,3 +629,7 @@ Status PHASE_1_EXPLORATORY_RESEARCH_CLOSED; IRACS ON RESEARCH STANDBY. [Phase 1 
 ### Administrative outstanding work (separate from the research record)
 
 The two S4 closure checks (published-run authentication as the service account, and an empty `/srv/iracs-s4/work`) remain pending the owner's sudo run of `~/s4-tools/owner-s4-closure-checks.sh` ([closure record](research/IR011-S4-readiness/s4-run-001-closure/s4-closure.md), section 4). They affect no scientific verdict.
+
+### 2026-12-13 Administrative outstanding work: COMPLETED
+
+Both S4 closure checks passed (owner-run, report archived at `research/IR011-S4-readiness/s4-run-001-evaluation/evidence/owner-reports/s4-closure-checks-001.txt`; [closure record](research/IR011-S4-readiness/s4-run-001-closure/s4-closure.md) section 6). No administrative item remains. IRACS remains on research standby; nothing else is authorized.

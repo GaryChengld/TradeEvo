@@ -1,0 +1,22 @@
+# S4 closure checks, 2026-12-13T20:41:59Z, host gary-laptop, run S4-RUN-001
+deployed checkout: f34f33496e787f7684f89c1d5f494400c616a0b0 (status entries: 0)
+== 1. published-run authentication as the service account (verify_published_run, PRODUCTION, expected seal 0f7c2010062b54f6ea94ecc9b4f67c7f36697c447c1ce0b03faaaa23068b4cb3, reverify off)
+{"confinement": "LOCKED", "mode": "PRODUCTION", "run_id": "S4-RUN-001", "seal_identity_sha256": "0f7c2010062b54f6ea94ecc9b4f67c7f36697c447c1ce0b03faaaa23068b4cb3", "verification_status": "PASS", "verify_published_run": "PASS"}
+service-account verification exit: 0
+== 2. work directory and run area (names and counts only; no content is read)
+work entries (expected 0): 0
+total 8
+drwx------ 2 iracs-s4 iracs-s4 4096 Dec 12 23:56 .
+drwxr-xr-x 7 root     root     4096 Dec 12 23:23 ..
+-- runs/ (names only)
+total 20
+drwx------ 3 iracs-s4 iracs-s4 4096 Dec 12 23:56 .
+drwxr-xr-x 7 root     root     4096 Dec 12 23:23 ..
+-r-------- 1 iracs-s4 iracs-s4  339 Dec 12 23:56 .completion-S4-RUN-001.json
+-rw------- 1 iracs-s4 iracs-s4   40 Dec 12 23:25 .reserved-S4-RUN-001
+dr-x------ 2 iracs-s4 iracs-s4 4096 Dec 12 23:56 S4-RUN-001
+-- failed or diagnostic leftovers in runs/ (expected none): 0
+-- private staging leftovers in /var/tmp (expected none): 0
+-- input roots (informational; registered production roots; file counts, expected values 148, run006 151): values 148 files, run006 151 files
+work-directory check exit: 0 (0 only when the directory was listed successfully and has no entries)
+RESULT: both closure checks PASSED
