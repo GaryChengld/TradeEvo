@@ -9,6 +9,7 @@ import com.tradeevo.store.RunArtifactStore;
 public final class V001Diagnostics {
     public record SessionTrace(String strategyId, String version, String revision, String sourceCommit,
                                String implementationCommit, LocalDate session, SessionInputs.Timing timing,
+                               Valuations.Source valuationSource,
                                List<V001Session.Tick> ticks) {
         public SessionTrace {
             if (implementationCommit == null || !implementationCommit.matches("[0-9a-f]{40}")) {
@@ -21,9 +22,10 @@ public final class V001Diagnostics {
     private V001Diagnostics() {}
 
     public static void save(RunArtifactStore store, String runId, String implementationCommit,
-                            SessionInputs.CalendarDay day, SessionInputs.Timing timing, List<V001Session.Tick> ticks) {
-        store.save(runId, V001Session.STRATEGY_ID + "-" + day.date(), new SessionTrace(
+                            SessionInputs.CalendarDay day, Valuations.Source valuationSource,
+                            List<V001Session.Tick> ticks) {
+        store.save(runId, V001Session.STRATEGY_ID + "-" + day.date() + "-" + V001Session.REVISION, new SessionTrace(
                 V001Session.STRATEGY_ID, V001Session.VERSION, V001Session.REVISION, V001Session.SOURCE_COMMIT,
-                implementationCommit, day.date(), timing, ticks));
+                implementationCommit, day.date(), SessionInputs.Timing.R4, valuationSource, ticks));
     }
 }

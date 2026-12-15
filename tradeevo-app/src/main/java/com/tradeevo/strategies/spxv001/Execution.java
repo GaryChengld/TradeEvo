@@ -4,64 +4,83 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
+import com.tradeevo.execution.FillLedger.Fill;
 import com.tradeevo.strategies.spxv001.Valuations.Leg;
 import com.tradeevo.strategies.spxv001.Valuations.Pair;
+import com.tradeevo.strategies.spxv001.Valuations.Series;
 
-/** X1 boundary. Implementations must correlate reports by order ID and preserve their first availability. */
+/** Outgoing strategy orders. A provider delivers complete, ordered X1/X2 availability batches separately. */
 public interface Execution {
     enum Action { SELL_LIMIT, BUY_TO_CLOSE, FLATTEN_RESIDUAL }
-    enum Status { WORKING, UNRESOLVED, REJECTED_ZERO, CANCELLED_ZERO, FILLED, NON_ATOMIC }
+    enum Status {
+        WORKING, EXPIRY_NOTICE, CANCELLATION_REQUESTED, FILLED, CANCELLED, EXPIRED, REJECTED;
 
-    /** Positive quantity is long exposure; negative is short. */
+        public boolean terminal() {
+            return this == FILLED || this == CANCELLED || this == EXPIRED || this == REJECTED;
+        }
+    }
+
+    /** Signed desired order quantity. Positive buys, negative sells. */
     record Exposure(Leg leg, int quantity) {
         public Exposure {
             Objects.requireNonNull(leg);
-            if (quantity == 0) throw new IllegalArgumentException("Residual quantity must be nonzero");
+            if (quantity == 0) throw new IllegalArgumentException("Order leg quantity must be nonzero");
         }
     }
 
     record Order(long id, Action action, Pair pair, int quantity, BigDecimal minimumCredit,
-                 LocalTime nominal, Instant submitted, Instant validUntil, List<Exposure> residual) {
+                 LocalTime nominal, Instant submitted, Instant validUntil, List<Exposure> legs) {
         public Order {
-            residual = List.copyOf(residual);
+            legs = List.copyOf(legs);
         }
     }
 
-    /** All statuses refer to the entire order. NON_ATOMIC carries net residual exposure after reconciliation. */
-    record Report(long orderId, Status status, Instant occurred, Instant available,
-                  BigDecimal actualPoints, BigDecimal costs, List<Exposure> residual) {
+    sealed interface Event permits Report, Settlement {
+        long sequence();
+        Instant occurred();
+        Instant available();
+    }
+
+    /**
+     * A combination's atomic leg reports belong in one event. Terminal reports declare cumulative
+     * unsigned filled quantities per leg (omitted means zero), including any fills first reported here.
+     */
+    record Report(long sequence, long orderId, Status status, Instant occurred, Instant available,
+                  List<Fill<Leg>> fills, Map<Leg, Integer> finalQuantities, BigDecimal costs) implements Event {
         public Report {
             Objects.requireNonNull(status);
             SessionInputs.requireArrival(occurred, available);
-            residual = List.copyOf(residual);
-            if (status == Status.FILLED && actualPoints == null) {
-                throw new IllegalArgumentException("A complete fill requires actual net points");
+            fills = List.copyOf(fills);
+            finalQuantities = finalQuantities == null ? null : Map.copyOf(finalQuantities);
+            if (status.terminal() != (finalQuantities != null)
+                    || (finalQuantities != null && finalQuantities.values().stream().anyMatch(q -> q < 0))
+                    || (!status.terminal() && costs != null)) {
+                throw new IllegalArgumentException("Only terminal reports declare final quantities and costs");
             }
-            if (status == Status.NON_ATOMIC && residual.isEmpty()) {
-                throw new IllegalArgumentException("Non-atomic report requires residual exposure");
+            for (var fill : fills) {
+                if (fill.orderId() != orderId || fill.occurred().isAfter(available)) {
+                    throw new IllegalArgumentException("Fill must correlate to the order and be causally available");
+                }
             }
         }
     }
 
-    /** An official value and X1's confirmation that there are no unresolved execution effects. */
-    record Settlement(Pair pair, BigDecimal officialSpot, Instant occurred, Instant available,
-                      BigDecimal costs, boolean executionReconciled) {
+    enum SettlementSource { OFFICIAL, MODELED_PROXY }
+
+    record Settlement(long sequence, Series series, BigDecimal spot, Instant occurred, Instant available,
+                      SettlementSource source) implements Event {
         public Settlement {
-            Objects.requireNonNull(pair);
-            Objects.requireNonNull(officialSpot);
+            Objects.requireNonNull(series);
+            Objects.requireNonNull(spot);
+            Objects.requireNonNull(source);
             SessionInputs.requireArrival(occurred, available);
         }
     }
 
     void submit(Order order);
 
-    /** Return the causally current status, or null if unresolved. */
-    Report status(Order order, Instant cutoff);
-
-    /** May return the immediate result, including a fill that won the cancellation race. */
-    Report cancel(Order order, Instant cutoff);
-
-    Settlement settlement(Pair pair, Instant cutoff);
+    void cancel(Order order, Instant requested);
 }

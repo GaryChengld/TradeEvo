@@ -1,7 +1,6 @@
 package com.tradeevo.strategies.spxv001;
 
 import java.math.BigDecimal;
-import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -13,6 +12,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.IntFunction;
 
+import com.tradeevo.execution.FillLedger.Fill;
 import com.tradeevo.pricing.OptionType;
 import com.tradeevo.pricing.SpreadDirection;
 import com.tradeevo.strategies.spxv001.Execution.*;
@@ -22,7 +22,6 @@ import com.tradeevo.strategies.spxv001.Valuations.*;
 final class ExampleFixture implements Execution {
     static final LocalDate DATE = LocalDate.of(2000, 1, 3);
     static final CalendarDay NORMAL = new CalendarDay(DATE, Day.NORMAL);
-    static final Timing TIMING = new Timing(Duration.ofMinutes(1), Duration.ofMinutes(10), Duration.ofMinutes(5));
     static final Series SERIES = new Series("SYNTHETIC_PM", DATE);
     static final Pair E1_PAIR = put(5940);
     final List<BarEvent> bars = new ArrayList<>();
@@ -30,18 +29,19 @@ final class ExampleFixture implements Execution {
     final List<Snapshot> snapshots = new ArrayList<>();
     final List<Listing> listings = new ArrayList<>();
     final List<Order> submits = new ArrayList<>();
-    final Map<Long, Report> reports = new HashMap<>();
+    final List<Event> events = new ArrayList<>();
     final List<Order> cancels = new ArrayList<>();
-    final Map<Long, Report> cancelReports = new HashMap<>();
+    final List<Instant> cancellationTimes = new ArrayList<>();
+    final List<V001Session.Tick> trace = new ArrayList<>();
     final V001Session session;
-    Settlement settlement;
+    private long sequence;
 
     ExampleFixture() {
         this(NORMAL);
     }
 
     ExampleFixture(CalendarDay day) {
-        session = new V001Session(day, TIMING, this);
+        session = new V001Session(day, Source.MODEL, this);
         double[][] base = {
             {6000, 6001.5, 5997, 6000}, {6000, 6000.5, 5994, 5995},
             {5995, 5996, 5989, 5990}, {5990, 5991, 5985, 5987},
@@ -73,15 +73,18 @@ final class ExampleFixture implements Execution {
     }
 
     V001Session.Tick to(String time) {
-        var target = t(time);
-        V001Session.Tick tick;
-        do {
-            if (session.nextDecision() == null || session.nextDecision().isAfter(target)) {
-                throw new IllegalStateException("No decision at " + time);
-            }
-            tick = session.advance(history(this));
-        } while (!tick.nominal().equals(NORMAL.at(target)));
-        return tick;
+        return until(at(time).plus(Timing.R4.evaluationDelay())).stream()
+                .filter(tick -> at(time).equals(tick.nominal())).findFirst().orElseThrow();
+    }
+
+    List<V001Session.Tick> until(String actualTime) {
+        return until(at(actualTime));
+    }
+
+    private List<V001Session.Tick> until(Instant cutoff) {
+        var results = session.advanceTo(cutoff, history(this), events);
+        trace.addAll(results);
+        return results;
     }
 
     void e1Prices() {
@@ -127,27 +130,44 @@ final class ExampleFixture implements Execution {
     static BigDecimal bd(String value) { return new BigDecimal(value); }
 
     void fill(long order, String time, String price) {
-        var at = at(time);
-        reports.put(order, new Report(order, Status.FILLED, at, at, bd(price), null, List.of()));
+        fill(order, time, time, price);
     }
 
-    static Report report(long order, Status status, String time) {
-        var at = at(time);
-        return new Report(order, status, at, at, null, null, List.of());
+    void fill(long order, String occurred, String available, String net) {
+        Order submitted = submits.stream().filter(o -> o.id() == order).findFirst().orElse(null);
+        Pair pair = submitted == null ? E1_PAIR : submitted.pair();
+        int direction = submitted == null || submitted.action() == Action.SELL_LIMIT ? -1 : 1;
+        Leg shortLeg = new Leg(pair.series(), pair.side().optionType(), pair.shortStrike());
+        Leg longLeg = new Leg(pair.series(), pair.side().optionType(), pair.longStrike());
+        var s = new Fill<>(order + "-short", order, shortLeg, direction, bd("2.00").add(bd(net)), at(occurred));
+        var l = new Fill<>(order + "-long", order, longLeg, -direction, bd("2.00"), at(occurred));
+        report(order, Status.FILLED, occurred, available, List.of(s, l), Map.of(shortLeg, 1, longLeg, 1));
+    }
+
+    void report(long order, Status status, String time) {
+        report(order, status, time, time, List.of(), status.terminal() ? Map.of() : null);
+    }
+
+    void report(long order, Status status, String occurred, String available,
+                List<Fill<Leg>> fills, Map<Leg, Integer> finalQuantities) {
+        report(order, status, occurred, available, fills, finalQuantities, null);
+    }
+
+    void report(long order, Status status, String occurred, String available,
+                List<Fill<Leg>> fills, Map<Leg, Integer> finalQuantities, BigDecimal costs) {
+        events.add(new Report(++sequence, order, status, at(occurred), at(available), fills, finalQuantities, costs));
+    }
+
+    void settle(String time, String spot) {
+        events.add(new Settlement(++sequence, SERIES, bd(spot), at("16:00"), at(time), SettlementSource.OFFICIAL));
     }
 
     @Override
     public void submit(Order order) { submits.add(order); }
 
     @Override
-    public Report status(Order order, Instant cutoff) { return reports.get(order.id()); }
-
-    @Override
-    public Report cancel(Order order, Instant cutoff) {
+    public void cancel(Order order, Instant cutoff) {
         cancels.add(order);
-        return cancelReports.get(order.id());
+        cancellationTimes.add(cutoff);
     }
-
-    @Override
-    public Settlement settlement(Pair pair, Instant cutoff) { return settlement; }
 }

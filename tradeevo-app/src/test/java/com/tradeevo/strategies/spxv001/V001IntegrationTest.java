@@ -20,8 +20,6 @@ import com.tradeevo.pricing.TimeParams;
 import com.tradeevo.research.ExternalReportPath;
 import com.tradeevo.store.RunArtifactStore;
 import com.tradeevo.strategies.spxv001.Execution.Action;
-import com.tradeevo.strategies.spxv001.Execution.Exposure;
-import com.tradeevo.strategies.spxv001.Execution.Report;
 import com.tradeevo.strategies.spxv001.SessionInputs.*;
 import com.tradeevo.strategies.spxv001.Valuations.*;
 
@@ -76,13 +74,13 @@ class V001IntegrationTest {
 
         String commit = "1234567890abcdef1234567890abcdef12345678";
         var store = new RunArtifactStore(storeDir, mapper);
-        V001Diagnostics.save(store, "SYNTHETIC-001", commit, NORMAL, TIMING, trace);
-        var output = storeDir.resolve("runs/SYNTHETIC-001/artifacts/spx-0dte-credit-spread-2000-01-03.json");
+        V001Diagnostics.save(store, "SYNTHETIC-001", commit, NORMAL, Source.MODEL, trace);
+        var output = storeDir.resolve("runs/SYNTHETIC-001/artifacts/spx-0dte-credit-spread-2000-01-03-r4.json");
         var record = mapper.readTree(Files.readString(output));
         assertThat(record.path("implementationCommit").asText()).isEqualTo(commit);
         assertThat(record.path("sourceCommit").asText()).isEqualTo(V001Session.SOURCE_COMMIT);
         assertThat(record.path("ticks").get(trace.size() - 1).path("entry").path("steps").size()).isEqualTo(8);
-        assertThatThrownBy(() -> V001Diagnostics.save(store, "SYNTHETIC-001", commit, NORMAL, TIMING, trace))
+        assertThatThrownBy(() -> V001Diagnostics.save(store, "SYNTHETIC-001", commit, NORMAL, Source.MODEL, trace))
                 .isInstanceOf(ConflictException.class);
         assertThat(ExternalReportPath.analysis("another-strategy", "V007", "RUN-042"))
                 .isEqualTo("strategies/another-strategy/versions/V007/reports/RUN-042-analysis.md");
@@ -120,7 +118,7 @@ class V001IntegrationTest {
         assertThat(bars.checks().getFirst().firstDelivery()).isEqualTo(first);
         assertThat(bars.prefix()).hasSize(1);
         assertThat(bars.exceptions()).extracting(BarException::flag).containsExactly(
-                BarFlag.BAR_REVISION_IGNORED, BarFlag.LATE_BAR, BarFlag.BAR_REVISION_IGNORED, BarFlag.LATE_BAR);
+                BarFlag.LATE_BAR, BarFlag.LATE_BAR, BarFlag.BAR_REVISION_IGNORED, BarFlag.LATE_BAR);
         bars.advance(t("09:55"), at("09:56"), history);
         assertThat(bars.exceptions()).hasSize(4);
     }
@@ -136,6 +134,74 @@ class V001IntegrationTest {
                 .isEqualTo(16);
         assertThat(SessionInputs.vixAt(points, at("10:20"), at("10:20"), at("10:21"), true).value())
                 .isEqualTo(14);
+    }
+
+    @Test
+    void sameAvailabilityBarsPreferDeliveryDeduplicateAndRejectDifferentDeliveries() {
+        var first = bar(1, 6000, 6002, 5998, 6000, 30);
+        var declaration = new Missing(first.end(), first.available());
+        var same = new Bars(NORMAL, Duration.ofMinutes(10));
+        same.advance(t("09:35"), at("09:36"), List.of(declaration, first, first));
+        assertThat(same.checks().getFirst().status()).isEqualTo(BarStatus.VALID);
+        assertThat(same.exceptions()).isEmpty();
+
+        var conflict = new Bars(NORMAL, Duration.ofMinutes(10));
+        var other = bar(1, 6000, 6002, 5998, 6001, 30);
+        conflict.advance(t("09:35"), at("09:36"), List.of(first, declaration, other));
+        assertThat(conflict.checks().getFirst().status()).isEqualTo(BarStatus.INVALID);
+        assertThat(conflict.exceptions()).extracting(BarException::flag).containsOnly(BarFlag.BAR_DELIVERY_CONFLICT);
+        assertThatThrownBy(() -> same.advance(t("09:40"), at("09:41"), List.of(declaration, first, first, other)))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("event history changed");
+        var incomplete = new Bars(NORMAL, Duration.ofMinutes(10));
+        incomplete.advance(t("09:35"), at("09:36"), List.of());
+        assertThatThrownBy(() -> incomplete.advance(t("09:40"), at("09:41"), List.of(first)))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("bar arrivals");
+    }
+
+    @Test
+    void rulerUsesLatestArrivalAmongEarliestObservationsAndSkipsConflictedTime() {
+        var f = new ExampleFixture();
+        f.vix.add(new Vix(19, at("09:35"), at("09:35:59"), true));
+        f.vix.add(new Vix(18, at("09:35"), at("09:35:59"), true));
+        f.vix.add(new Vix(17, at("09:36"), at("09:36:50"), true));
+        var tick = f.to("10:00");
+        assertThat(tick.entry().ruler().vixReference().observed()).isEqualTo(at("09:36"));
+        assertThat(tick.entry().ruler().vixReference().value()).isEqualTo(17);
+        assertThat(tick.inputIssues()).contains(new V001Session.InputIssue(VIX_OBS_CONFLICT, at("09:35")));
+        assertThat(f.to("10:10").entry().ruler()).isEqualTo(tick.entry().ruler());
+    }
+
+    @Test
+    void valuationRejectsOutOfRangeBeforeRoundingAndLogsDirectLegDifference() {
+        var a = at("10:30:30");
+        var shortLeg = new Leg(SERIES, OptionType.PUT, E1_PAIR.shortStrike());
+        var longLeg = new Leg(SERIES, OptionType.PUT, E1_PAIR.longStrike());
+        var legs = Map.of(shortLeg, new Value(bd("3.10"), a, true), longLeg, new Value(bd("2.00"), a, true));
+        var mixed = new Snapshot(at("10:30"), a, Source.MODEL, Map.of(E1_PAIR, new Value(bd("1.105"), a, true)), legs);
+        assertThat(mixed.mark(E1_PAIR).points()).isEqualByComparingTo("1.11");
+        assertThat(mixed.mark(E1_PAIR).comparison().legDerived()).isEqualByComparingTo("1.10");
+        assertThat(mixed.mark(E1_PAIR).comparison().directMinusDerived()).isEqualByComparingTo("0.005");
+        for (String value : List.of("-0.004", "10.004")) {
+            var invalid = new Snapshot(at("10:30"), a, Source.MODEL, Map.of(E1_PAIR, new Value(bd(value), a, true)), legs);
+            assertThat(invalid.mark(E1_PAIR)).isNull();
+        }
+        var negativeLeg = new Snapshot(at("10:30"), a, Source.MODEL, Map.of(),
+                Map.of(shortLeg, new Value(bd("1"), a, true), longLeg, new Value(bd("-0.004"), a, true)));
+        assertThat(negativeLeg.mark(E1_PAIR)).isNull();
+    }
+
+    @Test
+    void sameSourceSnapshotConflictHasNoEarlierFallbackAndOtherSourceIsIgnored() {
+        var f = new ExampleFixture();
+        f.e1Prices();
+        var original = f.snapshots.getLast();
+        f.snapshots.add(new Snapshot(at("10:30"), original.completed(), Source.QUOTE, original.pairValues(), Map.of()));
+        f.snapshots.add(new Snapshot(at("10:29"), at("10:30"), Source.MODEL, Map.of(), Map.of()));
+        f.snapshots.add(new Snapshot(at("10:30"), original.completed(), Source.MODEL, original.pairValues(),
+                Map.of(), "conflicting-provider-snapshot"));
+        var tick = f.to("10:30");
+        assertThat(tick.entry().primary()).isEqualTo(WAIT_NO_VALUATION);
+        assertThat(tick.inputIssues()).containsExactly(new V001Session.InputIssue(VALUATION_SNAPSHOT_CONFLICT, at("10:30")));
     }
 
     @Test
@@ -162,10 +228,11 @@ class V001IntegrationTest {
         assertThat(gTick.primary()).isEqualTo(WAIT_NO_CONTRACT);
         assertThat(gTick.steps().get(6).detail()).isEqualTo("BAND");
         var empty = new ExampleFixture();
-        empty.e1Prices();
         empty.listings.clear();
         empty.listings.add(new Listing(SERIES, OptionType.PUT, Set.of(bd("5940")), at("09:30")));
         assertThat(empty.to("10:30").entry().steps().get(6).detail()).isEqualTo("EMPTY");
+        assertThat(empty.trace.getLast().entry().optionScaleApplicability())
+                .isEqualTo(EntryEvaluation.Applicability.NOT_APPLICABLE);
 
         var pair = put(5940);
         var arrival = at("10:30:30");
@@ -177,7 +244,9 @@ class V001IntegrationTest {
         var late = new Snapshot(at("10:30:10"), arrival, Source.MODEL,
                 Map.of(pair, new Value(bd("1.10"), at("10:31:01"), true)), Map.of());
         assertThat(Valuations.snapshotAt(List.of(snapshot, late), at("10:30"), at("10:31"),
-                Duration.ofMinutes(5))).isEqualTo(snapshot);
+                Duration.ofMinutes(5), Source.QUOTE).snapshot()).isEqualTo(snapshot);
+        assertThat(Valuations.snapshotAt(List.of(snapshot, late), at("10:30"), at("10:31"),
+                Duration.ofMinutes(5), Source.MODEL).snapshot().mark(pair)).isNull();
     }
 
     @Test
@@ -222,7 +291,7 @@ class V001IntegrationTest {
         var f = new ExampleFixture();
         f.e1Prices();
         f.to("10:30");
-        f.reports.put(1L, report(1, Execution.Status.WORKING, "10:35"));
+        f.report(1, Execution.Status.WORKING, "10:35");
         var pending = f.to("10:35");
         assertThat(pending.after()).isEqualTo(ENTRY_PENDING);
         assertThat(pending.notes()).contains(new V001Session.Note(WAIT_ENTRY_PENDING, t("10:30")));
@@ -244,35 +313,13 @@ class V001IntegrationTest {
         f.prices("12:00", strike -> strike == 5940 ? "1.06" : "0.75");
         assertThat(f.to("12:00").entry().primary()).isEqualTo(ENTER_PCS);
         assertThat(f.submits.getFirst().validUntil()).isEqualTo(at("12:06"));
-        f.reports.put(1L, report(1, Execution.Status.REJECTED_ZERO, "12:05"));
-        var rejected = f.to("12:05");
+        f.report(1, Execution.Status.REJECTED, "12:05");
+        var rejected = f.until("12:05").getLast();
         assertThat(rejected.notes()).containsExactly(
                 new V001Session.Note(WAIT_ENTRY_NOT_FILLED, t("12:00")),
                 new V001Session.Note(NO_TRADE_WINDOW_EXPIRED, t("12:05")));
         assertThat(rejected.after()).isEqualTo(DONE_NO_TRADE);
         assertThat(f.submits).hasSize(1);
-    }
-
-    @Test
-    void nonAtomicFillCreatesOneFlattenIntentAndPreventsEntry() {
-        var f = new ExampleFixture();
-        f.e1Prices();
-        f.to("10:30");
-        var exposure = new Exposure(new Leg(SERIES, OptionType.PUT, E1_PAIR.shortStrike()), -1);
-        f.reports.put(1L, new Report(1, Execution.Status.NON_ATOMIC, at("10:34"), at("10:35"), null, null,
-                List.of(exposure)));
-        var exception = f.to("10:35");
-        assertThat(exception.after()).isEqualTo(V001Session.State.EXECUTION_EXCEPTION);
-        assertThat(f.submits.getLast().action()).isEqualTo(Action.FLATTEN_RESIDUAL);
-        assertThat(f.submits.getLast().residual()).containsExactly(exposure);
-        f.reports.put(2L, report(2, Execution.Status.WORKING, "10:40"));
-        f.cancelReports.put(2L, report(2, Execution.Status.CANCELLED_ZERO, "10:41"));
-        assertThat(f.to("10:40").after()).isEqualTo(V001Session.State.EXECUTION_EXCEPTION);
-        assertThat(f.submits.getLast().action()).isEqualTo(Action.FLATTEN_RESIDUAL);
-        f.fill(3, "10:43", "0.25");
-        assertThat(f.to("10:45").after()).isEqualTo(V001Session.State.EXECUTION_EXCEPTION);
-        assertThat(f.submits).extracting(Execution.Order::action)
-                .containsExactly(Action.SELL_LIMIT, Action.FLATTEN_RESIDUAL, Action.FLATTEN_RESIDUAL);
     }
 
     @Test
@@ -297,13 +344,13 @@ class V001IntegrationTest {
         f.mark("15:45", E1_PAIR, "2.12");
         assertThat(f.to("15:45").exit().trigger()).isEqualTo(EXIT_STOP);
         f.mark("15:50", E1_PAIR, "0.01");
-        f.reports.put(2L, report(2, Execution.Status.WORKING, "15:50"));
-        f.cancelReports.put(2L, report(2, Execution.Status.CANCELLED_ZERO, "15:51"));
-        var retry = f.to("15:50");
+        f.report(2, Execution.Status.WORKING, "15:50");
+        f.report(2, Execution.Status.CANCELLED, "15:51");
+        var retry = f.until("15:51").getLast();
         assertThat(retry.exit()).isNull();
         assertThat(retry.after()).isEqualTo(EXIT_PENDING);
         assertThat(f.submits.getLast().action()).isEqualTo(Action.BUY_TO_CLOSE);
         f.fill(3, "15:52", "2.30");
-        assertThat(f.to("15:55").closure().reason()).isEqualTo(EXIT_STOP);
+        assertThat(f.until("15:52").getLast().closure().reason()).isEqualTo(EXIT_STOP);
     }
 }

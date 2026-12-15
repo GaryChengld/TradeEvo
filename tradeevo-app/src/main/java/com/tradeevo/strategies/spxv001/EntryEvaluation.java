@@ -6,6 +6,7 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Supplier;
 
 import com.tradeevo.market.CausalSwings;
 import com.tradeevo.market.CausalSwings.Direction;
@@ -33,8 +34,12 @@ public final class EntryEvaluation {
         WAIT_NO_CONTRACT, WAIT_EXTENDED, WAIT_ENTRY_PENDING, WAIT_ENTRY_NOT_FILLED,
         ENTER_PCS, ENTER_CCS, EXIT_STOP, EXIT_TARGET, EXIT_TIME,
         EXIT_STOP_SETTLED, EXIT_TARGET_SETTLED, EXIT_TIME_SETTLED,
-        EXECUTION_EXCEPTION, FILL_ABOVE_SELECTION_BAND, EXIT_CHECK_UNAVAILABLE
+        EXCEPTION_FLATTENED, EXCEPTION_SETTLED, EXECUTION_EXCEPTION, FILL_ABOVE_SELECTION_BAND,
+        LATE_ENTRY_FILL, SUPERSEDED, EXIT_CHECK_UNAVAILABLE, VIX_OBS_CONFLICT,
+        VALUATION_SNAPSHOT_CONFLICT, EXECUTION_CONTRACT_VIOLATION
     }
+
+    public enum Applicability { APPLICABLE, NOT_APPLICABLE }
 
     public record Step(int number, Status status, Reason reason, String detail) {}
     public record Structure(SpreadDirection side, Status direction, Status margin, Status intact,
@@ -72,7 +77,8 @@ public final class EntryEvaluation {
                            Direction swingDirection, List<Pivot> pivots, Structure pcs, Structure ccs,
                            Double searchBoundary, List<Candidate> candidates, Candidate selected,
                            Instant snapshotTime, Instant snapshotCompletion, Valuations.Source snapshotSource,
-                           Alignment alignment) {
+                           Alignment alignment, Applicability optionScaleApplicability,
+                           String structurePcs, String structureCcs, Duration valuationOffset) {
         public Decision {
             steps = List.copyOf(steps);
             pivots = List.copyOf(pivots);
@@ -86,13 +92,13 @@ public final class EntryEvaluation {
 
     static Decision evaluate(LocalTime time, Instant cutoff, List<BarCheck> checks, List<Ohlc> prefix,
                              Ruler ruler, CausalSwings swings, Vix vix, List<Listing> listings,
-                             Snapshot snapshot, java.time.LocalDate date) {
+                             Supplier<Snapshot> snapshotAt, java.time.LocalDate date) {
         var steps = new ArrayList<Step>();
         boolean gap = checks.stream().anyMatch(c -> c.status() == BarStatus.INVALID || c.status() == BarStatus.MISSING);
         boolean complete = checks.size() == prefix.size();
         steps.add(ruler != null ? pass(1) : checks.getFirst().status() == BarStatus.VALID
                 ? fail(1, Reason.NO_TRADE_NO_RULER, "ruler not formed at 10:00")
-                : unavailable(1, "bar 1"));
+                : fail(1, Reason.NO_TRADE_DATA_GAP, "bar 1 INVALID or MISSING"));
         steps.add(gap ? fail(2, Reason.NO_TRADE_DATA_GAP, "INVALID or MISSING")
                 : complete ? pass(2) : fail(2, Reason.WAIT_BAR_PENDING, "PENDING"));
         steps.add(vix == null ? fail(3, Reason.WAIT_VIX_STALE, "no eligible VIX") : pass(3));
@@ -112,10 +118,9 @@ public final class EntryEvaluation {
             steps.add(eligible != null ? pass(4)
                     : fail(4, Reason.WAIT_NO_STRUCTURE, active.firstFailure()));
         } else {
-            steps.add(unavailable(4, ruler == null ? "ruler" : "complete bar prefix"));
+            steps.add(unavailable(4, steps, 1, 2));
         }
 
-        // The last close and rolling range can be known even when an older slot is unusable.
         var last = checks.getLast();
         Double spot = last.status() == BarStatus.VALID ? last.firstDelivery().close() : null;
         Double sigma5 = spot != null && vix != null ? spot * (vix.value() / 100) / Math.sqrt(252 * 78) : null;
@@ -124,32 +129,35 @@ public final class EntryEvaluation {
         int window = Math.min(12, checks.size());
         var recent = checks.subList(checks.size() - window, checks.size());
         Activity activity = null;
-        if (sigma5 != null && recent.stream().allMatch(c -> c.status() == BarStatus.VALID)) {
+        if (complete && sigma5 != null) {
             Range range = MarketStructure.range(recent.stream().map(c -> c.firstDelivery().bar()).toList());
             double expected = 1.5958 * sigma5 * Math.sqrt(window);
             activity = new Activity(window, range, expected, range.points() / expected);
         }
-        steps.add(activity == null ? unavailable(5, vix == null ? "VIX" : "activity window")
+        steps.add(activity == null ? unavailable(5, steps, 2, 3)
                 : activity.ratio() <= 1.50 ? pass(5) : fail(5, Reason.WAIT_ACTIVITY, "activity ratio above 1.50"));
 
         Valuations.Selection selection = null;
+        Snapshot snapshot = null;
         Double boundary = null;
         if (eligible != null && sigmaRemaining != null) {
             var side = eligible.side();
             boundary = spot + (side == SpreadDirection.BULL_PUT ? -2.5 : 2.5) * sigmaRemaining;
             Listing listing = listingAt(listings, side, date, cutoff);
             if (listing != null) {
-                selection = Valuations.select(listing, snapshot, side, spot, sigmaRemaining);
+                var pairs = Valuations.candidatePairs(listing, side, spot, sigmaRemaining);
+                if (!pairs.isEmpty()) snapshot = snapshotAt.get();
+                selection = Valuations.select(pairs, snapshot, side);
             }
             steps.add(selection != null && selection.complete() ? pass(6)
                     : fail(6, Reason.WAIT_NO_VALUATION, listing == null ? "listing" : "snapshot or candidate marks"));
         } else {
-            steps.add(unavailable(6, vix == null ? "VIX" : "eligible structure and spot"));
+            steps.add(unavailable(6, steps, 3, 4));
         }
 
         Candidate selected = selection == null ? null : selection.selected();
         if (selection == null || !selection.complete()) {
-            steps.add(unavailable(7, "complete valuation"));
+            steps.add(unavailable(7, steps, 6));
         } else {
             steps.add(selected == null
                     ? fail(7, Reason.WAIT_NO_CONTRACT, selection.candidates().isEmpty() ? "EMPTY" : "BAND")
@@ -159,10 +167,9 @@ public final class EntryEvaluation {
         if (selected != null) {
             alignment = alignment(spot, eligible.comparison().latest().price(), sigmaRemaining, selected);
         }
-        steps.add(alignment == null ? unavailable(8, "structure and selected contract")
+        steps.add(alignment == null ? unavailable(8, steps, 7)
                 : alignment.passes() ? pass(8) : fail(8, Reason.WAIT_EXTENDED, "pivot outside alignment limit"));
 
-        // A pending or invalid opening bar is handled by the bar step as specified in §2.4.
         Reason primary = steps.stream().filter(step -> step.status() != Status.PASS && step.reason() != null)
                 .map(Step::reason).findFirst().orElse(null);
         if (primary == null) {
@@ -172,7 +179,17 @@ public final class EntryEvaluation {
                 complete ? MarketStructure.range(prefix) : null, activity, direction, pivots, pcs, ccs, boundary,
                 selection == null ? List.of() : selection.candidates(), selected,
                 snapshot == null ? null : snapshot.observed(), snapshot == null ? null : snapshot.completed(),
-                snapshot == null ? null : snapshot.source(), alignment);
+                snapshot == null ? null : snapshot.source(), alignment,
+                selected == null ? Applicability.NOT_APPLICABLE : Applicability.APPLICABLE,
+                structureOutcome(complete, pcs, false), structureOutcome(complete, ccs, true),
+                snapshot == null ? null : Duration.between(cutoff.minus(SessionInputs.Timing.R4.evaluationDelay()),
+                        snapshot.observed()));
+    }
+
+    private static String structureOutcome(boolean complete, Structure structure, boolean call) {
+        if (!complete || structure == null) return "NOT_EVALUABLE";
+        if (structure.passes()) return "PASS";
+        return structure.firstFailure() + (call ? "′" : "");
     }
 
     private static Listing listingAt(List<Listing> listings, SpreadDirection side, java.time.LocalDate date,
@@ -245,8 +262,12 @@ public final class EntryEvaluation {
         return new Step(number, Status.FAIL, reason, detail);
     }
 
-    private static Step unavailable(int number, String dependency) {
-        return new Step(number, Status.NOT_EVALUABLE, null, dependency);
+    private static Step unavailable(int number, List<Step> steps, int... prerequisites) {
+        List<Integer> missing = new ArrayList<>();
+        for (int prerequisite : prerequisites) {
+            if (steps.get(prerequisite - 1).status() != Status.PASS) missing.add(prerequisite);
+        }
+        return new Step(number, Status.NOT_EVALUABLE, null, "Non-passing prerequisites " + missing);
     }
 
     private EntryEvaluation() {}

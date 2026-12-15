@@ -14,6 +14,11 @@ import com.tradeevo.strategies.spxv001.EntryEvaluation.Reason;
 import com.tradeevo.strategies.spxv001.SessionInputs.CalendarDay;
 import com.tradeevo.strategies.spxv001.SessionInputs.Day;
 import com.tradeevo.strategies.spxv001.SessionInputs.BarStatus;
+import com.tradeevo.strategies.spxv001.SessionInputs.BarFlag;
+import com.tradeevo.strategies.spxv001.SessionInputs.Bars;
+import com.tradeevo.strategies.spxv001.SessionInputs.Missing;
+import com.tradeevo.strategies.spxv001.SessionInputs.Timing;
+import com.tradeevo.strategies.spxv001.SessionInputs.Vix;
 import com.tradeevo.strategies.spxv001.Valuations.Leg;
 import com.tradeevo.strategies.spxv001.Valuations.Snapshot;
 import com.tradeevo.strategies.spxv001.Valuations.Source;
@@ -34,6 +39,8 @@ class V001ExamplesTest {
         var first = f.to("10:00").entry();
         assertThat(first.primary()).isEqualTo(WAIT_NO_STRUCTURE);
         assertThat(first.steps().get(3).detail()).isEqualTo("S2");
+        assertThat(first.structurePcs()).isEqualTo("S2");
+        assertThat(first.structureCcs()).isEqualTo("S1′");
         near(first.ruler().points(), 60.474);
         near(first.ruler().reversal(), 9.071);
         near(first.ruler().margin(), 2.268);
@@ -47,6 +54,9 @@ class V001ExamplesTest {
             assertThat(d.primary()).isEqualTo(WAIT_NO_STRUCTURE);
             assertThat(d.pcs().direction()).isEqualTo(FAIL);
             assertThat(d.ccs().margin()).isEqualTo(FAIL);
+            assertThat(d.structurePcs()).isEqualTo("S1");
+            assertThat(d.structureCcs()).isEqualTo("S2′");
+            assertThat(d.steps().get(4).status()).isEqualTo(PASS);
         }
         var tick = f.to("10:30");
         var d = tick.entry();
@@ -81,6 +91,7 @@ class V001ExamplesTest {
         assertThat(resolved.position().credit()).isEqualByComparingTo("1.06");
         assertThat(resolved.position().target()).isEqualByComparingTo("0.318");
         assertThat(resolved.position().stop()).isEqualByComparingTo("2.12");
+        assertThat(resolved.exit()).isNotNull();
     }
 
     @Test
@@ -115,8 +126,10 @@ class V001ExamplesTest {
         assertThat(d.selected().mark().points()).isEqualByComparingTo("1.12");
         alignment(d.alignment(), 66, 1.2159, 0.7588, 24.82, 18.61, 15);
         assertThat(d.primary()).isEqualTo(ENTER_PCS);
-        f.fill(1, "10:36:30", "1.12");
-        assertThat(f.to("10:40").position().credit()).isEqualByComparingTo("1.12");
+        f.fill(1, "10:36:45", "1.12");
+        var resolved = f.to("10:40");
+        assertThat(resolved.position().credit()).isEqualByComparingTo("1.12");
+        assertThat(resolved.exit()).isNotNull();
     }
 
     @Test
@@ -138,12 +151,31 @@ class V001ExamplesTest {
         f.bars.add(bar(13, 6001, 6001.2, 5990.5, 5999, 30));
         var missing = f.to("10:30").entry();
         assertThat(missing.primary()).isEqualTo(WAIT_NO_VALUATION);
+        assertThat(missing.steps().subList(6, 8)).allMatch(step -> step.status() == NOT_EVALUABLE);
         assertThat(missing.candidates().stream().filter(c -> c.mark() == null))
                 .extracting(Valuations.Candidate::pair).containsExactly(put(5900), put(5910));
         var lost = f.to("10:35").entry();
         assertThat(lost.primary()).isEqualTo(WAIT_NO_STRUCTURE);
         assertThat(lost.steps().get(3).detail()).isEqualTo("S3");
+        assertThat(lost.steps().subList(5, 8)).allMatch(step -> step.status() == NOT_EVALUABLE);
         assertThat(lost.pivots()).isEqualTo(missing.pivots());
+    }
+
+    @Test
+    void e5bInvalidDirectPairPreventsFallback() {
+        var f = new ExampleFixture();
+        f.e1Prices();
+        var complete = f.snapshots.removeLast();
+        var pairs = new HashMap<>(complete.pairValues());
+        pairs.put(put(5910), new Value(bd("1.08"), complete.completed(), false));
+        f.snapshots.add(new Snapshot(complete.observed(), complete.completed(), Source.MODEL, pairs, Map.of(
+                putLeg(5910), new Value(bd("3.10"), complete.completed(), true),
+                putLeg(5900), new Value(bd("2.00"), complete.completed(), true))));
+        var decision = f.to("10:30").entry();
+        assertThat(decision.primary()).isEqualTo(WAIT_NO_VALUATION);
+        var invalid = decision.candidates().stream().filter(c -> c.pair().equals(put(5910))).findFirst().orElseThrow();
+        assertThat(invalid.mark()).isNull();
+        assertThat(invalid.comparison().legDerived()).isEqualByComparingTo("1.10");
     }
 
     @Test
@@ -154,6 +186,7 @@ class V001ExamplesTest {
         assertThat(result.after()).isEqualTo(DONE_NO_TRADE);
         assertThat(result.entry().primary()).isEqualTo(NO_TRADE_DATA_GAP);
         assertThat(result.bars().getLast().status()).isEqualTo(BarStatus.INVALID);
+        assertThat(result.entry().steps().subList(3, 5)).allMatch(step -> step.status() == NOT_EVALUABLE);
     }
 
     @Test
@@ -165,13 +198,16 @@ class V001ExamplesTest {
         assertThat(d.primary()).isEqualTo(WAIT_VIX_STALE);
         assertThat(d.steps().get(3).status()).isEqualTo(PASS);
         assertThat(d.steps().subList(4, 8)).allMatch(step -> step.status() == NOT_EVALUABLE);
+        assertThat(d.steps().get(4).detail()).isEqualTo("Non-passing prerequisites [3]");
     }
 
     @Test
     void e13NoRuler() {
         var f = new ExampleFixture();
         f.vix.removeIf(p -> p.observed().isBefore(at("09:57")));
-        assertThat(f.to("10:00").entry().primary()).isEqualTo(NO_TRADE_NO_RULER);
+        var terminal = f.to("10:00");
+        assertThat(terminal.entry().primary()).isEqualTo(NO_TRADE_NO_RULER);
+        assertThat(terminal.after()).isEqualTo(DONE_NO_TRADE);
     }
 
     @ParameterizedTest(name = "E14 {3}")
@@ -187,8 +223,9 @@ class V001ExamplesTest {
         assertThat(triggered.after()).isEqualTo(EXIT_PENDING);
         assertThat(triggered.exit().trigger()).isEqualTo(reason);
         assertThat(triggered.exit().mark().points()).isEqualByComparingTo(triggerMark);
-        f.fill(2, t(triggerTime).plusMinutes(2).toString(), fill);
-        var closed = f.to(t(triggerTime).plusMinutes(5).toString());
+        var executionTime = t(triggerTime).plusMinutes(2).toString();
+        f.fill(2, executionTime, fill);
+        var closed = f.until(executionTime).getLast();
         assertThat(closed.after()).isEqualTo(CLOSED);
         assertThat(closed.closure().reason()).isEqualTo(reason);
         assertThat(closed.closure().debit()).isEqualByComparingTo(fill);
@@ -213,21 +250,22 @@ class V001ExamplesTest {
         var first = f.to("10:30");
         assertThat(first.entry().primary()).isEqualTo(WAIT_BAR_PENDING);
         assertThat(first.bars().getLast().status()).isEqualTo(BarStatus.PENDING);
+        assertThat(first.entry().steps().subList(3, 5)).allMatch(step -> step.status() == NOT_EVALUABLE);
         assertThat(f.to("10:35").bars().get(11).status()).isEqualTo(BarStatus.VALID);
     }
 
     @Test
-    void e17aConfirmedCancellationThenEvaluation() {
+    void e17aExpiryFinalityBeforeSameGridEvaluation() {
         var f = new ExampleFixture();
         f.e1Prices();
         f.to("10:30");
-        f.reports.put(1L, report(1, Execution.Status.WORKING, "10:35"));
-        f.cancelReports.put(1L, report(1, Execution.Status.CANCELLED_ZERO, "10:36"));
+        f.report(1, Execution.Status.EXPIRED, "10:36");
         var next = f.to("10:35");
         assertThat(next.notes()).contains(new V001Session.Note(WAIT_ENTRY_NOT_FILLED, t("10:30")));
         assertThat(next.entry()).isNotNull();
+        assertThat(next.after()).isEqualTo(SEEK);
         assertThat(next.position()).isNull();
-        assertThat(f.cancels).hasSize(1);
+        assertThat(f.cancels).isEmpty();
     }
 
     @Test
@@ -237,29 +275,103 @@ class V001ExamplesTest {
         f.fill(1, "10:31:45", "1.23");
         var tick = f.to("10:35");
         assertThat(tick.after()).isEqualTo(IN_POSITION);
-        assertThat(tick.notes()).contains(new V001Session.Note(FILL_ABOVE_SELECTION_BAND, t("10:30")));
+        assertThat(f.trace.stream().flatMap(event -> event.notes().stream()))
+                .contains(new V001Session.Note(FILL_ABOVE_SELECTION_BAND, t("10:30")));
         assertThat(tick.position().credit()).isEqualByComparingTo("1.23");
         assertThat(tick.position().target()).isEqualByComparingTo("0.369");
         assertThat(tick.position().stop()).isEqualByComparingTo("2.46");
     }
 
-    @Test
-    void e18TimeExitAndSettlement() {
+    @ParameterizedTest(name = "{0}")
+    @CsvSource({"E18,15:40,true", "E18b,15:35,false"})
+    void e18TimeExitAndSettlement(String example, String lastMark, boolean markEligible) {
         var f = new ExampleFixture();
         f.e1Prices();
         f.fill(1, "10:31:45", "1.06");
-        f.marks("10:35", "15:40", E1_PAIR, "0.80");
+        f.marks("10:35", lastMark, E1_PAIR, "0.80");
+        if (!markEligible) {
+            var previous = f.to("15:40").exit();
+            assertThat(previous.mark().points()).isEqualByComparingTo("0.80");
+            assertThat(previous.trigger()).isNull();
+        }
         var trigger = f.to("15:45");
         assertThat(trigger.after()).isEqualTo(EXIT_PENDING);
         assertThat(trigger.exit().trigger()).isEqualTo(EXIT_TIME);
-        // E18 names no V_15:45; the 15:40 mark qualifies at the inclusive boundary of §2.5.
-        assertThat(trigger.exit().mark().observed()).isEqualTo(at("15:40"));
-        f.settlement = new Execution.Settlement(E1_PAIR, bd("6010.00"), at("16:00"), at("16:00:30"), null, true);
-        var closed = f.to("16:00");
+        if (markEligible) {
+            assertThat(trigger.exit().mark().observed()).isEqualTo(at("15:40"));
+            assertThat(trigger.exit().mark().points()).isEqualByComparingTo("0.80");
+        } else {
+            assertThat(trigger.exit().mark()).isNull();
+        }
+        f.report(2, Execution.Status.EXPIRED, "15:51");
+        f.report(3, Execution.Status.EXPIRED, "15:56");
+        f.report(4, Execution.Status.CANCELLED, "16:00:30");
+        f.settle("16:20", "6010.00");
+        var closed = f.until("16:20").getLast();
         assertThat(closed.after()).isEqualTo(CLOSED);
         assertThat(closed.closure().reason()).isEqualTo(EXIT_TIME_SETTLED);
         assertThat(closed.closure().debit()).isEqualByComparingTo("0");
         assertThat(closed.closure().gross()).isEqualByComparingTo("106");
+        assertThat(closed.closure().terminalAt()).isEqualTo(at("16:20"));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @CsvSource({"E16b,120,10:31:10,MISSING,LATE_BAR", "E16c,70,10:32,VALID,MISSING_DECLARATION_IGNORED"})
+    void e16DistinguishesFirstDecisiveEvent(String example, int deliveryLag, String declaration,
+                                          BarStatus finalStatus, BarFlag flag) {
+        var f = new ExampleFixture();
+        f.e1Prices();
+        f.bars.set(11, bar(12, 5997.5, 6001.5, 5997, 6001, deliveryLag));
+        f.bars.add(new Missing(at("10:30"), at(declaration)));
+        var pending = f.to("10:30");
+        assertThat(pending.entry().primary()).isEqualTo(WAIT_BAR_PENDING);
+        assertThat(pending.bars().get(11).status()).isEqualTo(BarStatus.PENDING);
+        var resolved = f.to("10:35");
+        assertThat(resolved.bars().get(11).status()).isEqualTo(finalStatus);
+        assertThat(resolved.dataExceptions()).extracting(SessionInputs.BarException::flag).contains(flag);
+        if (finalStatus == BarStatus.MISSING) {
+            assertThat(resolved.entry().primary()).isEqualTo(NO_TRADE_DATA_GAP);
+            assertThat(resolved.after()).isEqualTo(DONE_NO_TRADE);
+        }
+        for (var tick : f.trace) {
+            var fresh = new Bars(NORMAL, Timing.R4.barGrace());
+            fresh.advance(tick.nominal().atZone(SessionInputs.EXCHANGE).toLocalTime(), tick.cutoff(), f.bars);
+            assertThat(fresh.checks()).isEqualTo(tick.bars());
+        }
+    }
+
+    @Test
+    void e23OpeningBarFailurePrecedesMissingVixReference() {
+        var f = new ExampleFixture();
+        f.bars.removeFirst();
+        f.vix.removeIf(v -> v.observed().isBefore(at("09:57")));
+        var tick = f.to("10:00");
+        assertThat(tick.entry().steps().getFirst().reason()).isEqualTo(NO_TRADE_DATA_GAP);
+        assertThat(tick.entry().primary()).isEqualTo(NO_TRADE_DATA_GAP);
+        assertThat(tick.entry().steps().subList(3, 8)).allMatch(step -> step.status() == NOT_EVALUABLE);
+        assertThat(tick.after()).isEqualTo(DONE_NO_TRADE);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @CsvSource({"E24,10:30:30,16.40,15.80,10:29,true", "E24b,10:30:50,15.90,15.90,10:30,false"})
+    void e24VixConflictAndLatestArrival(String example, String availability, double supplied, double expected,
+                                         String observation, boolean conflict) {
+        var f = new ExampleFixture();
+        f.e1Prices();
+        f.vix.add(new Vix(supplied, at("10:30"), at(availability), true));
+        var tick = f.to("10:30");
+        assertThat(tick.entry().vix().value()).isEqualTo(expected);
+        assertThat(tick.entry().vix().observed()).isEqualTo(at(observation));
+        assertThat(tick.inputIssues().contains(new V001Session.InputIssue(VIX_OBS_CONFLICT, at("10:30"))))
+                .isEqualTo(conflict);
+        assertThat(tick.entry().primary()).isEqualTo(ENTER_PCS);
+        assertThat(tick.entry().selected().pair()).isEqualTo(E1_PAIR);
+        if (conflict) {
+            near(tick.entry().sigma5(), 6.763);
+            near(tick.entry().sigmaRemaining(), 54.94);
+            near(tick.entry().activity().ratio(), 0.51);
+            alignment(tick.entry().alignment(), 66, 1.2481, 0.7995, 23.72, 17.79, 10);
+        }
     }
 
     private static void alignment(Alignment actual, double distance, double ze, double zs,
