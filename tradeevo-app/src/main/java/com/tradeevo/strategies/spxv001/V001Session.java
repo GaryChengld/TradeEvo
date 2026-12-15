@@ -84,7 +84,7 @@ public final class V001Session {
     private final List<OrderEvent> orderEvents = new ArrayList<>();
     private final List<Note> notes = new ArrayList<>();
     private State state = State.OBSERVE;
-    private LocalTime next = OPEN.plusMinutes(5);
+    private LocalTime next;
     private Ruler ruler;
     private CausalSwings swings;
     private long sequence;
@@ -102,6 +102,7 @@ public final class V001Session {
         this.timing = Objects.requireNonNull(provisionalTiming);
         this.execution = Objects.requireNonNull(execution);
         this.bars = new Bars(calendar, timing.barGrace());
+        this.next = calendar.day() == Day.CLOSED ? null : OPEN.plusMinutes(5);
     }
 
     public State state() {
@@ -114,7 +115,7 @@ public final class V001Session {
 
     /** Advance exactly one grid time. A closed day has no ticks. */
     public Tick advance(History history) {
-        if (calendar.day() == Day.CLOSED || next == null) {
+        if (next == null) {
             throw new IllegalStateException("No evaluation is scheduled");
         }
         LocalTime time = next;

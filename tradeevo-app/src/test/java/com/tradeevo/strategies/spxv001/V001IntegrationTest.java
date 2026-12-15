@@ -91,6 +91,14 @@ class V001IntegrationTest {
     }
 
     @Test
+    void closedSessionSchedulesNoEvaluations() {
+        var f = new ExampleFixture(new CalendarDay(ExampleFixture.DATE, Day.CLOSED));
+        assertThat(f.session.nextDecision()).isNull();
+        assertThatThrownBy(() -> f.session.advance(history(f))).isInstanceOf(IllegalStateException.class);
+        assertThat(f.submits).isEmpty();
+    }
+
+    @Test
     void availabilityFinalityExactDeadlineAndLateRevisionAudit() {
         var bars = new Bars(NORMAL, Duration.ofMinutes(10));
         var first = bar(1, 6000, 6002, 5998, 6000, 600);
