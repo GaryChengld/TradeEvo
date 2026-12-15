@@ -1,0 +1,65 @@
+# V001 r4 historical adapter development contract
+
+Status **PROPOSED / NOT ACCEPTED**. StrategyResearch source `fac43e87fda13ce885a8acc621ebd0a77084431b`. TradeEVO strategy checkpoint `022c9af66ef37e16135985e8c054aaf7971462b3`. This record supplements the [r4 evaluation proposal](historical-evaluation-contract-proposal-r4.md) and [interface assessment](../../radars-tradeevo-interface-assessment-r4.md). The adapter remains an uncommitted development diff with no registered historical runner or production wiring. Verification used synthetic inputs.
+
+## Candidate v001-r4-historical-candidate-1
+
+| Setting | Candidate behavior |
+| --- | --- |
+| Data availability | Use supplied per-row evidence first. Otherwise bar end +30 s and VIX observation +30 s. Keep the value's archive vintage separately qualified. |
+| Calendar and series | Require a supplied versioned authoritative ET session calendar and separate dated eligibility evidence for the same-day PM series. Early-close sessions are recognized and ineligible for V001. Do not infer a closure from a missing payload. |
+| Listings | Select archived as-of listings or a separately declared simulated five-point grid. The simulation covers the V001 search reach of 2.5 remaining-session volatility scales plus the spread width, rounded outward for both sides. Retain previous listed legs for valuation of outstanding exposure. |
+| Model snapshot | One Black-Scholes MODEL source. Five-minute nominal anchor. Inputs are selected as of the r4 evaluation cutoff one minute later. Snapshot becomes eligible at that cutoff plus configured latency, with zero extra latency in this candidate. Record the model anchor, completion, and selected bar/VIX observation and delivery times. |
+| Execution | First decision at submit +1 s, then reconsider only on a new eligible MODEL snapshot. Maximum age 5 minutes measured from nominal observation, inclusive. Report a full match and order finality together at match +1 s. Unmatched finality is due no later than min(order expiry, 16:00 ET) +2 s. |
+| Slippage and fees | Fixed adverse adjustment of 0.01 option points per filled leg. Fees must be explicit, with dollars per filled contract-leg and provenance. Unknown fees leave net P&L unavailable. Synthetic tests use a fixture amount only. |
+| Settlement | Choose evidenced exact-series OFFICIAL or a separately configured FINAL_CLOSE_PROXY. The proxy is the valid finalized 16:00 SPX bar close, released at that bar's eligible availability. No automatic fallback. |
+
+## HC01–HC06
+
+**HC01 Historical vintage.** The read-only RADARS inputs are the daily JSON arrays `market_data.spx.candles_5m` with `t/o/h/l/c` and `market_data.other_indexes_history` with `time/vix`. The caller must declare whether SPX labels are interval start or end in ET and attest that VIX labels denote observation time in ET. Index-keyed side evidence preserves distinct deliveries and their usable status without altering the producer schema. R4 owns bar finality, missing declaration precedence, and VIX conflict handling. VIX is neither interpolated nor forward filled. Evidence references, timing counts, vintage category, and canonical payload digest are included in the manifest. The availability fallback imposes a reproducible delay on archived values, which may contain revisions unavailable at the assigned time. No first-release vintage or actual provider revision behavior has been verified for a historical source. Source inspection and owner acceptance of any archive limitation remain necessary.
+
+**HC02 Model configuration.** TradeEVO `PricingModels.BLACK_SCHOLES` resolves the existing `config/pricing-models.json` parameters for `ZeroDteOptionPricer` at the engineering checkpoint. Inputs are the eligible closing SPX mark, the causal VIX point, option type, strike, and nominal ET time. The normal clock is 09:30–16:00, 390 session minutes and 252 trading days. Remaining time is based on the nominal anchor and normalized by that trading-time year. The existing implementation applies `ivMultiplier=.42`, `vixRef=20`, multiplier min/max `.35/1.0`, `timeSlope=.35`, `putSkew=.23`, `callSkew=0`, `skew=0`, `rate=0`, and `dividend=0`. Keep the resolved configuration and source provenance in each manifest. The exact timing, model settings, and their limitations require owner review. A model mark does not establish the market premium, liquidity, or executable price.
+
+**HC03 Pair and leg consistency.** The candidate pricer produces leg marks only and exercises the r4 fallback. A supplied direct-pair mark retains r4 precedence, including the invalid-direct case. A simulated match needs usable, coherent leg marks and, for a pair, consistency between the r4 mark and the short-leg mark less the long-leg mark rounded half-up to two decimals. Disagreement prevents the match and generates a diagnostic. Ledger cash flow uses the actual simulated signed quantities and adjusted leg prices without rounding the fill credit back to the valuation mark. Add 0.01 to buys and subtract 0.01 from sells, floored at zero. Apply the combination limit to the resulting signed sum. This candidate does not force a fill at the limit.
+
+**HC04 Execution mark and event ordering.** A snapshot must be observed and completed by the match clock with usable same-series leg values available by that time. Select the latest eligible MODEL snapshot under r4 coherence and conflict rules. An absent, stale, conflicted or incomplete mark cannot fill. A newly completed snapshot can trigger a new attempt prior to the order boundary. At one time, emit due reports, recognize completed snapshots, and then allow eligible matches strictly before the earlier of expiry and 16:00. V001 receives available execution and settlement events before its grid and timer work. A strategy-issued cancellation suppresses subsequent matches and schedules a separate terminal event. A pre-boundary matched fill can be reported after the boundary; it retains its actual simulated occurrence. No submissions or matches occur at or after 16:00. Finality comes from a provider event. Snapshot cadence and the five-minute maximum can affect fill probability and require acceptance.
+
+**HC05 Costs.** The fee interface is a declared fixed dollars-per-filled-contract-leg rate with a provenance reference. The simulator counts filled contract-legs and emits the aggregate cost with order finality. Gross cash flow and net cash flow are separate. Unknown fees preserve gross while suppressing net, and an explicit zero scenario requires separate acceptance. The owner must review the fee schedule and the absence of any modeled volume tiers, liquidity effects or exchange-specific cost components for this candidate.
+
+**HC06 Coverage.** Derive the expected population from the calendar before testing, accounting for closed dates and explicitly tracking early closes. Flag absent payloads, malformed schema/labels, missing or invalid SPX slots, VIX gaps, unavailable series/listings or valuations, and missing or conflicting settlement. Surface unresolved terminal status separately from no trade. Require sufficient as-of listing/valuation evidence for eligible decisions and settlement coverage for all residual exposure; retain an auditable disposition for every expected date. A future report must retain the initial population, each exclusion and its cause, unresolved exposures and the population included in each metric. Acceptance thresholds and exclusions must be set before accessing outcome evidence, independent of profitability. Malformed inputs are rejected at the typed/schema boundary. Actual-source coverage thresholds and vintage validation remain separately scoped work.
+
+## C1–C7 by mode
+
+All acceptance statuses remain open. Classifications refer to current technical capability.
+
+| ID | BACKTEST | PAPER_TRADING | LIVE_TRADING |
+| --- | --- | --- | --- |
+| C1 SPX | PARTIALLY SUPPORTED. Confirm archive labels, revision/vintage, quality, full sessions and causal delivery evidence or accept the modeled delays. | PARTIALLY SUPPORTED. Need actual arrival, quality, accumulated history and reconnect coverage. | PARTIALLY SUPPORTED. Need verified production capture and recovery. |
+| C2 VIX | PARTIALLY SUPPORTED. Confirm point labels, cadence, vintage and arrivals, or accept the stated proxy. | PARTIALLY SUPPORTED. Need timed forward observations, validity and continuity. | PARTIALLY SUPPORTED. Need verified production timing, coverage and monitoring. |
+| C3 instruments/values | PARTIALLY SUPPORTED. Supply series eligibility, listing evidence or grid approval, and MODEL config acceptance. | UNKNOWN. Need a forward listing and coherent pricing interface. | UNKNOWN. Need tradable reference data and verified production pricing. |
+| C4 calendar | PARTIALLY SUPPORTED. Supply the versioned authoritative session and PM calendar. | UNKNOWN. Need forward calendar and unexpected closure handling. | UNKNOWN. Need authoritative production calendar and recovery. |
+| C5 execution | PARTIALLY SUPPORTED. Synthetic atomic simulator exists; accept candidate timing, fills and finality. | UNKNOWN. Need paper venue lifecycle, cancellation and reconciliation. | NOT SUPPORTED by this integration. Need authoritative broker states and recovery. |
+| C6 fills/costs | PARTIALLY SUPPORTED. Accept latency, slippage, spread enforcement and fees. | UNKNOWN. Need evidenced simulated fill/cost policy and clock. | UNKNOWN. Need actual fills, fees and event reconciliation. |
+| C7 settlement | PARTIALLY SUPPORTED. Supply evidenced series values and availability or separately accept the proxy and its coverage limits. | UNKNOWN. Need forward settlement and any correction/reconciliation policy. | UNKNOWN. Need authoritative settlement, corrections and account reconciliation. |
+
+## G1–G7 synthetic evidence
+
+Final offline run on JDK 25 passed 206 tests with no failures, errors or skips. This includes 12 end-to-end adapter cases, six simulator cases, and all 188 tests in the accepted r4 checkpoint suite (53 strategy synthetic and 135 regression). The checkpoint suite retains all 25 COMPLETE example IDs and the three E14 subcases. The 166 r3 results remain separate evidence.
+
+| ID | Candidate implementation and synthetic verification | Residual assumption or failure mode |
+| --- | --- | --- |
+| G1 | Exact limit passes and adverse adjustment below the limit prevents a fill. | Leg marks and adjustment are simulated. Acceptance required. |
+| G2 | Each successful order emits one linked atomic full fill report with signed leg quantities and stable IDs. | Does not model partial or cross-expiry misfills. Acceptance of restricted scope required. |
+| G3 | Exercise expiry without fill, cutoff and separate cancellation/finality under the +2 s bound. | Requires the simulator's clock and ordered event contract. External finality remains unverified. |
+| G4 | A filled report contains its fills and terminal status; empty expired/cancelled reports remain distinct. Repeated advances deliver no novel late report. | External providers may violate atomic/finality assumptions; no broker claim. |
+| G5 | No match at exact expiry/cutoff. Pre-cutoff match can report after cutoff with original occurrence. Stale, future or incoherent marks cannot fill. | Depends on reliable time semantics and the unaccepted maximum age. |
+| G6 | Deterministic repeated session results and incremental versus batched equivalence, including expiry/finality clocks and order/leg identity. | Depends on fixed manifests and single-session ordering. Conflicted source inputs remain visible. |
+| G7 | Synthetic residual legs settle once after finality, including when settlement evidence arrives first. Missing and conflicting evidence remain unresolved. | Official/proxy selection and actual coverage remain open. |
+
+The restricted simulation prevents cross-expiry fills and emits at most one causal settlement value per series/session. Conflicting records prevent delivery. It does not implement production policy for accidental cross-expiry residuals or corrected settlements. U1/U2 remain conditional on acceptance of the applicable external guarantees.
+
+## Scientific reporting and readiness
+
+Retain F15/F16. Separate observed underlying inputs, modeled marks, archived versus simulated listings, simulated fills, fee assumptions, official settlements and modeled settlement proxies. A MODEL-only evaluation can assess HYP-1 and HYP-2 partially, HYP-3 and HYP-6 fully within declared scope, HYP-4 as a model check and HYP-5 for discrete monitoring only. HYP-7 requires independent option evidence. MODEL-based results cannot establish real-market profitability.
+
+BACKTEST_READY, PAPER_TRADING_READY and LIVE_TRADING_READY are all NOT_READY. Owner decisions remain open on archive and arrival qualifications, pricing and listing settings, model/mark timing, simulator assumptions and guarantees, fees, settlement source, and predeclared coverage criteria. No formal historical execution, historical assumptions, readiness, freeze, paper or live approval has been granted.
