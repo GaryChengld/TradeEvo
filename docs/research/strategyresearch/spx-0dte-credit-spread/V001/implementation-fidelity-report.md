@@ -12,6 +12,7 @@
 | Local branch | `strategy/strategyresearch-spx-v001` |
 | TradeEVO implementation and test milestone | `7d968bfcc6c3bf4ea2ffc67a61f7f4431da1b2b0` |
 | Authorization | Owner-authorized draft implementation and synthetic technical verification |
+| Milestone acceptance | Owner accepted `DRAFT_IMPLEMENTATION_PARTIAL`. This handoff describes that milestone with the implementation and verification results preserved. |
 
 V001 r3 defines the implemented behavior. Trading specification rev 0.3 and data specification rev 0.5 postdate the versions cited in r3. The open reconciliation and actual ambiguities are recorded in the [clarification requests](specification-clarification-requests.md). The candidate remains a conditional draft. No formal historical run, strategy performance report, freeze, paper/live registration or adoption was performed.
 
@@ -45,7 +46,32 @@ The worked-example test class has 14 invocations covering all 12 COMPLETE exampl
 
 The fixtures assign synthetic event timestamps where an example specifies a fill outcome without a precise event time. Assertions for decisions, reason codes and numeric expected results use the original strategy document. The distinction between no new observation and no eligible snapshot in E18 is recorded as V001-Q05.
 
+E18 gives a 0.80 mark at 15:40 ET and describes no valuation at 15:45 ET. Its example parameters put the 15:45 decision cutoff at 15:46 and the earliest eligible observation at 15:40. The 15:40 mark is therefore eligible on the lower boundary. The fixture records the 0.80 mark with a 15:40 observation and still reaches the 15:45 time exit. With no execution before expiration and the example's official settlement value of 6010.00, the settlement debit is zero and gross P&L is +$106 on the synthetic 1.06 opening credit. A separate test supplies no eligible closing mark and reaches the same time-exit trigger. Only the mark availability claim is inconsistent. The tests retain the original expected action, reason and economics.
+
 All 166 selected Maven tests passed with zero failures, errors or skips. The suite covers 31 new synthetic tests and 135 existing unit regressions, including pricing, options selection, market parsing and as-of views, entry and exit evaluators, the core boundary and atomic storage. The integration tests join an unchanged synthetic RADARS payload to separate timing evidence, exercise a real TradeEVO pricer with synthetic inputs, verify lifecycle invariants and confirm create-only trace storage. The regression selection excludes historical backtests and historical strategy replay.
+
+| Preserved verification | Tests passed |
+|---|---:|
+| Reusable market analysis | 4 |
+| V001 worked examples | 14 |
+| V001 synthetic integration | 13 |
+| Existing app unit regressions | 127 |
+| Existing core unit regressions | 8 |
+
+## Conditional implementation choices
+
+The table records how the accepted draft behaves. It distinguishes policies exercised in synthetic tests from requirements still awaiting StrategyResearch or owner decisions.
+
+| Area | Current draft behavior |
+|---|---|
+| Clock and calendar | The caller supplies the exchange-day classification and all three timing durations. The 1-minute evaluation delay, 10-minute bar grace and 5-minute valuation age are example fixtures. Closed days schedule no ticks. An early-close day emits an administrative no-trade result. The nominal normal-session exit grid ends at 15:45, with outstanding order processing continuing on the grid. |
+| RADARS evidence and bar finality | Raw RADARS labels and values are joined to separate timing and usability evidence. A delivery at the exact grace deadline can qualify. Equal-availability deliveries precede missing declarations, and ties among deliveries retain provider row order. A first delivery fixes VALID or INVALID. Later events are logged as late or ignored revisions. Missing slots can also become terminal on declaration or deadline. |
+| VIX ties and daily ruler | VIX eligibility uses inclusive observation and availability boundaries. The latest observation favors the latest arrival on a timestamp tie. The ruler's earliest eligible observation favors the earliest arrival on a timestamp tie. Exact ties fall through to supplied row order. The ruler is formed at 10:00 only. The opening-bar condition takes priority while that bar is unavailable, and a later valid opening bar does not restore the ruler. |
+| Valuation and listings | Use the latest eligible full snapshot in the inclusive observation window. If multiple eligible snapshots share its newest observation time, valuation is unavailable. Require listing evidence for the relevant side and same-day PM series. Conflicting series or equal-availability conflicting strike sets make the listing unavailable. Only after an eligible snapshot can a known empty listing return EMPTY. |
+| Mark convention | Round pair values to two decimals using half-up rounding. Use a direct pair mark when valid, unless both usable legs imply a different rounded mark. If an explicit direct mark is unusable, treat the pair as unavailable. An absent direct mark can be derived from two usable legs. Zero counts as supplied. Provider quality and permitted value domains remain subject to C3. Alignment uses the nominal bar close while B8 is open. |
+| Entry and monitoring | Use the r3 draft envelope, including its fixed evaluation grid and provisional early-close rule. Report `WAIT_NO_STRUCTURE` with both side diagnostics and a separate active-side failure. For SELL_LIMIT, use the 1.00 credit floor and one interval validity. Permit a 12:00 signal to be resolved after that signal. Manage an above-band fill at the actual credit and flag it. |
+| Execution and settlement | Use a correlated X1 report with occurrence and availability. Cancel a reported working order once after its resolution time arrives, and keep the order unresolved until status is known. A confirmed zero-fill entry can return to SEEK within the window. A zero-fill exit can retry before 16:00. Non-atomic reports in tests already identify reconciled residual exposure, which the draft attempts to flatten. A matching official settlement with reconciled exposure closes a position after a prior exit trigger. An unresolved late entry without an exit trigger has no terminal settlement reason in the draft. The local grid can poll unresolved states through 23:55 without asserting that they are resolved. |
+| Reporting | Calculate gross results from fills or settlement debit. Net remains unavailable without both cost inputs. Retain quote/model labels and mark versus execution times. Counterfactual paths and empirical hypothesis results require separate authorization and evidence. |
 
 ## Reporting readiness
 
