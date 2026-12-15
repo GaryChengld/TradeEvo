@@ -13,11 +13,7 @@ public record Ohlc(Instant end, double open, double high, double low, double clo
     }
 
     public static boolean valid(double open, double high, double low, double close) {
-        return positive(open) && positive(high) && positive(low) && positive(close)
+        return Double.isFinite(open) && Double.isFinite(high) && Double.isFinite(low) && Double.isFinite(close)
                 && high >= Math.max(open, close) && low <= Math.min(open, close);
-    }
-
-    private static boolean positive(double value) {
-        return Double.isFinite(value) && value > 0;
     }
 }

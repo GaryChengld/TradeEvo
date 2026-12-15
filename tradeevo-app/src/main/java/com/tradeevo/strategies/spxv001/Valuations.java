@@ -5,6 +5,7 @@ import java.math.RoundingMode;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -117,12 +118,15 @@ public final class Valuations {
     public record Candidate(Pair pair, Mark mark) {}
     record Selection(boolean complete, List<Candidate> candidates, Candidate selected) {}
 
-    /** Creates a MODEL value using the configured TradeEVO pricer. No external timestamps are inferred. */
-    public static Value modelValue(SpreadPricer model, double spx, double vix, java.time.LocalTime modelTime,
-                                   Pair pair, Instant available) {
-        double points = model.price(spx, vix, modelTime, pair.side(),
-                pair.shortStrike().doubleValue(), pair.longStrike().doubleValue());
-        return new Value(BigDecimal.valueOf(points), available, true);
+    /** Creates a MODEL snapshot using the supplied TradeEVO pricer and caller-evidenced timing. */
+    public static Snapshot modelSnapshot(SpreadPricer model, double spx, double vix, LocalTime modelTime,
+                                         List<Pair> pairs, Instant observed, Instant available) {
+        Map<Pair, Value> values = pairs.stream().collect(Collectors.toUnmodifiableMap(pair -> pair, pair -> {
+            double points = model.price(spx, vix, modelTime, pair.side(),
+                    pair.shortStrike().doubleValue(), pair.longStrike().doubleValue());
+            return new Value(BigDecimal.valueOf(points), available, true);
+        }));
+        return new Snapshot(observed, available, Source.MODEL, values, Map.of());
     }
 
     static Snapshot snapshotAt(List<Snapshot> snapshots, Instant nominal, Instant cutoff, Duration age) {

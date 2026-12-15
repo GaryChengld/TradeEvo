@@ -58,7 +58,7 @@ public final class SessionInputs {
         }
 
         boolean valid() {
-            return usable && Ohlc.valid(open, high, low, close);
+            return usable && low > 0 && Ohlc.valid(open, high, low, close);
         }
 
         Ohlc bar() {
