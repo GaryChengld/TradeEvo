@@ -1,0 +1,4444 @@
+{
+  "2026-04-01": {
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {
+        "11:15": "NO_VALID_LABEL_IN_WINDOW",
+        "11:20": "NO_VALID_LABEL_IN_WINDOW",
+        "11:25": "NO_VALID_LABEL_IN_WINDOW",
+        "11:45": "NO_VALID_LABEL_IN_WINDOW",
+        "11:50": "NO_VALID_LABEL_IN_WINDOW",
+        "11:55": "NO_VALID_LABEL_IN_WINDOW",
+        "12:00": "NO_VALID_LABEL_IN_WINDOW",
+        "12:05": "NO_VALID_LABEL_IN_WINDOW",
+        "12:10": "NO_VALID_LABEL_IN_WINDOW",
+        "12:15": "NO_VALID_LABEL_IN_WINDOW",
+        "12:20": "NO_VALID_LABEL_IN_WINDOW",
+        "12:25": "NO_VALID_LABEL_IN_WINDOW",
+        "12:30": "NO_VALID_LABEL_IN_WINDOW",
+        "12:35": "NO_VALID_LABEL_IN_WINDOW",
+        "12:40": "NO_VALID_LABEL_IN_WINDOW",
+        "12:45": "NO_VALID_LABEL_IN_WINDOW",
+        "12:50": "NO_VALID_LABEL_IN_WINDOW",
+        "12:55": "NO_VALID_LABEL_IN_WINDOW",
+        "13:00": "NO_VALID_LABEL_IN_WINDOW",
+        "13:05": "NO_VALID_LABEL_IN_WINDOW",
+        "13:10": "NO_VALID_LABEL_IN_WINDOW",
+        "13:15": "NO_VALID_LABEL_IN_WINDOW",
+        "13:20": "NO_VALID_LABEL_IN_WINDOW",
+        "13:25": "NO_VALID_LABEL_IN_WINDOW",
+        "13:30": "NO_VALID_LABEL_IN_WINDOW",
+        "13:35": "NO_VALID_LABEL_IN_WINDOW",
+        "13:40": "NO_VALID_LABEL_IN_WINDOW",
+        "13:45": "NO_VALID_LABEL_IN_WINDOW",
+        "13:50": "NO_VALID_LABEL_IN_WINDOW",
+        "13:55": "NO_VALID_LABEL_IN_WINDOW",
+        "14:00": "NO_VALID_LABEL_IN_WINDOW",
+        "14:05": "NO_VALID_LABEL_IN_WINDOW",
+        "14:10": "NO_VALID_LABEL_IN_WINDOW",
+        "14:15": "NO_VALID_LABEL_IN_WINDOW",
+        "14:20": "NO_VALID_LABEL_IN_WINDOW",
+        "14:25": "NO_VALID_LABEL_IN_WINDOW",
+        "14:30": "NO_VALID_LABEL_IN_WINDOW",
+        "14:35": "NO_VALID_LABEL_IN_WINDOW",
+        "14:40": "NO_VALID_LABEL_IN_WINDOW",
+        "14:45": "NO_VALID_LABEL_IN_WINDOW",
+        "14:50": "NO_VALID_LABEL_IN_WINDOW",
+        "14:55": "NO_VALID_LABEL_IN_WINDOW",
+        "15:00": "NO_VALID_LABEL_IN_WINDOW",
+        "15:05": "NO_VALID_LABEL_IN_WINDOW",
+        "15:10": "NO_VALID_LABEL_IN_WINDOW",
+        "15:15": "NO_VALID_LABEL_IN_WINDOW",
+        "15:20": "NO_VALID_LABEL_IN_WINDOW",
+        "15:25": "NO_VALID_LABEL_IN_WINDOW",
+        "15:30": "NO_VALID_LABEL_IN_WINDOW",
+        "15:35": "NO_VALID_LABEL_IN_WINDOW",
+        "15:40": "NO_VALID_LABEL_IN_WINDOW",
+        "15:45": "NO_VALID_LABEL_IN_WINDOW",
+        "15:50": "NO_VALID_LABEL_IN_WINDOW",
+        "15:55": "NO_VALID_LABEL_IN_WINDOW"
+      },
+      "missingDecisions": {
+        "11:15": "NO_VALID_LABEL_IN_WINDOW",
+        "11:20": "NO_VALID_LABEL_IN_WINDOW",
+        "11:25": "NO_VALID_LABEL_IN_WINDOW",
+        "11:45": "NO_VALID_LABEL_IN_WINDOW",
+        "11:50": "NO_VALID_LABEL_IN_WINDOW",
+        "11:55": "NO_VALID_LABEL_IN_WINDOW",
+        "12:00": "NO_VALID_LABEL_IN_WINDOW"
+      },
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "09:45": "PROXY_DELAY_AFTER_CUTOFF",
+        "10:00": "PROXY_DELAY_AFTER_CUTOFF",
+        "10:15": "PROXY_DELAY_AFTER_CUTOFF",
+        "10:30": "PROXY_DELAY_AFTER_CUTOFF",
+        "10:45": "PROXY_DELAY_AFTER_CUTOFF",
+        "11:00": "PROXY_DELAY_AFTER_CUTOFF",
+        "11:15": "NO_VALID_LABEL_IN_WINDOW",
+        "11:20": "NO_VALID_LABEL_IN_WINDOW",
+        "11:25": "NO_VALID_LABEL_IN_WINDOW",
+        "11:30": "PROXY_DELAY_AFTER_CUTOFF",
+        "11:45": "NO_VALID_LABEL_IN_WINDOW",
+        "11:50": "NO_VALID_LABEL_IN_WINDOW",
+        "11:55": "NO_VALID_LABEL_IN_WINDOW",
+        "12:00": "NO_VALID_LABEL_IN_WINDOW",
+        "12:05": "NO_VALID_LABEL_IN_WINDOW",
+        "12:10": "NO_VALID_LABEL_IN_WINDOW",
+        "12:15": "NO_VALID_LABEL_IN_WINDOW",
+        "12:20": "NO_VALID_LABEL_IN_WINDOW",
+        "12:25": "NO_VALID_LABEL_IN_WINDOW",
+        "12:30": "NO_VALID_LABEL_IN_WINDOW",
+        "12:35": "NO_VALID_LABEL_IN_WINDOW",
+        "12:40": "NO_VALID_LABEL_IN_WINDOW",
+        "12:45": "NO_VALID_LABEL_IN_WINDOW",
+        "12:50": "NO_VALID_LABEL_IN_WINDOW",
+        "12:55": "NO_VALID_LABEL_IN_WINDOW",
+        "13:00": "NO_VALID_LABEL_IN_WINDOW",
+        "13:05": "NO_VALID_LABEL_IN_WINDOW",
+        "13:10": "NO_VALID_LABEL_IN_WINDOW",
+        "13:15": "NO_VALID_LABEL_IN_WINDOW",
+        "13:20": "NO_VALID_LABEL_IN_WINDOW",
+        "13:25": "NO_VALID_LABEL_IN_WINDOW",
+        "13:30": "NO_VALID_LABEL_IN_WINDOW",
+        "13:35": "NO_VALID_LABEL_IN_WINDOW",
+        "13:40": "NO_VALID_LABEL_IN_WINDOW",
+        "13:45": "NO_VALID_LABEL_IN_WINDOW",
+        "13:50": "NO_VALID_LABEL_IN_WINDOW",
+        "13:55": "NO_VALID_LABEL_IN_WINDOW",
+        "14:00": "NO_VALID_LABEL_IN_WINDOW",
+        "14:05": "NO_VALID_LABEL_IN_WINDOW",
+        "14:10": "NO_VALID_LABEL_IN_WINDOW",
+        "14:15": "NO_VALID_LABEL_IN_WINDOW",
+        "14:20": "NO_VALID_LABEL_IN_WINDOW",
+        "14:25": "NO_VALID_LABEL_IN_WINDOW",
+        "14:30": "NO_VALID_LABEL_IN_WINDOW",
+        "14:35": "NO_VALID_LABEL_IN_WINDOW",
+        "14:40": "NO_VALID_LABEL_IN_WINDOW",
+        "14:45": "NO_VALID_LABEL_IN_WINDOW",
+        "14:50": "NO_VALID_LABEL_IN_WINDOW",
+        "14:55": "NO_VALID_LABEL_IN_WINDOW",
+        "15:00": "NO_VALID_LABEL_IN_WINDOW",
+        "15:05": "NO_VALID_LABEL_IN_WINDOW",
+        "15:10": "NO_VALID_LABEL_IN_WINDOW",
+        "15:15": "NO_VALID_LABEL_IN_WINDOW",
+        "15:20": "NO_VALID_LABEL_IN_WINDOW",
+        "15:25": "NO_VALID_LABEL_IN_WINDOW",
+        "15:30": "NO_VALID_LABEL_IN_WINDOW",
+        "15:35": "NO_VALID_LABEL_IN_WINDOW",
+        "15:40": "NO_VALID_LABEL_IN_WINDOW",
+        "15:45": "NO_VALID_LABEL_IN_WINDOW",
+        "15:50": "NO_VALID_LABEL_IN_WINDOW",
+        "15:55": "NO_VALID_LABEL_IN_WINDOW"
+      },
+      "missingDecisions": {
+        "10:00": "PROXY_DELAY_AFTER_CUTOFF",
+        "10:15": "PROXY_DELAY_AFTER_CUTOFF",
+        "10:30": "PROXY_DELAY_AFTER_CUTOFF",
+        "10:45": "PROXY_DELAY_AFTER_CUTOFF",
+        "11:00": "PROXY_DELAY_AFTER_CUTOFF",
+        "11:15": "NO_VALID_LABEL_IN_WINDOW",
+        "11:20": "NO_VALID_LABEL_IN_WINDOW",
+        "11:25": "NO_VALID_LABEL_IN_WINDOW",
+        "11:30": "PROXY_DELAY_AFTER_CUTOFF",
+        "11:45": "NO_VALID_LABEL_IN_WINDOW",
+        "11:50": "NO_VALID_LABEL_IN_WINDOW",
+        "11:55": "NO_VALID_LABEL_IN_WINDOW",
+        "12:00": "NO_VALID_LABEL_IN_WINDOW"
+      },
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 9,
+    "validValueUnqualifiedClock": 9
+  },
+  "2026-04-02": {
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {
+        "10:55": "NO_VALID_LABEL_IN_WINDOW",
+        "11:15": "NO_VALID_LABEL_IN_WINDOW",
+        "11:35": "NO_VALID_LABEL_IN_WINDOW",
+        "11:40": "NO_VALID_LABEL_IN_WINDOW",
+        "11:45": "NO_VALID_LABEL_IN_WINDOW",
+        "11:50": "NO_VALID_LABEL_IN_WINDOW",
+        "11:55": "NO_VALID_LABEL_IN_WINDOW",
+        "12:00": "NO_VALID_LABEL_IN_WINDOW",
+        "12:05": "NO_VALID_LABEL_IN_WINDOW",
+        "12:10": "NO_VALID_LABEL_IN_WINDOW",
+        "12:15": "NO_VALID_LABEL_IN_WINDOW",
+        "12:20": "NO_VALID_LABEL_IN_WINDOW",
+        "12:35": "NO_VALID_LABEL_IN_WINDOW",
+        "12:40": "NO_VALID_LABEL_IN_WINDOW",
+        "12:45": "NO_VALID_LABEL_IN_WINDOW",
+        "12:50": "NO_VALID_LABEL_IN_WINDOW",
+        "12:55": "NO_VALID_LABEL_IN_WINDOW",
+        "13:00": "NO_VALID_LABEL_IN_WINDOW",
+        "13:05": "NO_VALID_LABEL_IN_WINDOW",
+        "13:10": "NO_VALID_LABEL_IN_WINDOW",
+        "13:15": "NO_VALID_LABEL_IN_WINDOW",
+        "13:20": "NO_VALID_LABEL_IN_WINDOW",
+        "13:25": "NO_VALID_LABEL_IN_WINDOW",
+        "13:30": "NO_VALID_LABEL_IN_WINDOW",
+        "13:35": "NO_VALID_LABEL_IN_WINDOW",
+        "13:40": "NO_VALID_LABEL_IN_WINDOW",
+        "13:45": "NO_VALID_LABEL_IN_WINDOW",
+        "13:50": "NO_VALID_LABEL_IN_WINDOW",
+        "13:55": "NO_VALID_LABEL_IN_WINDOW",
+        "14:00": "NO_VALID_LABEL_IN_WINDOW",
+        "14:05": "NO_VALID_LABEL_IN_WINDOW",
+        "14:10": "NO_VALID_LABEL_IN_WINDOW",
+        "14:15": "NO_VALID_LABEL_IN_WINDOW",
+        "14:20": "NO_VALID_LABEL_IN_WINDOW",
+        "14:25": "NO_VALID_LABEL_IN_WINDOW",
+        "14:30": "NO_VALID_LABEL_IN_WINDOW",
+        "14:35": "NO_VALID_LABEL_IN_WINDOW",
+        "14:40": "NO_VALID_LABEL_IN_WINDOW",
+        "14:45": "NO_VALID_LABEL_IN_WINDOW",
+        "14:50": "NO_VALID_LABEL_IN_WINDOW",
+        "14:55": "NO_VALID_LABEL_IN_WINDOW",
+        "15:00": "NO_VALID_LABEL_IN_WINDOW",
+        "15:05": "NO_VALID_LABEL_IN_WINDOW",
+        "15:10": "NO_VALID_LABEL_IN_WINDOW",
+        "15:15": "NO_VALID_LABEL_IN_WINDOW",
+        "15:20": "NO_VALID_LABEL_IN_WINDOW",
+        "15:25": "NO_VALID_LABEL_IN_WINDOW",
+        "15:30": "NO_VALID_LABEL_IN_WINDOW",
+        "15:35": "NO_VALID_LABEL_IN_WINDOW",
+        "15:40": "NO_VALID_LABEL_IN_WINDOW",
+        "15:45": "NO_VALID_LABEL_IN_WINDOW",
+        "15:50": "NO_VALID_LABEL_IN_WINDOW",
+        "15:55": "NO_VALID_LABEL_IN_WINDOW"
+      },
+      "missingDecisions": {
+        "10:55": "NO_VALID_LABEL_IN_WINDOW",
+        "11:15": "NO_VALID_LABEL_IN_WINDOW",
+        "11:35": "NO_VALID_LABEL_IN_WINDOW",
+        "11:40": "NO_VALID_LABEL_IN_WINDOW",
+        "11:45": "NO_VALID_LABEL_IN_WINDOW",
+        "11:50": "NO_VALID_LABEL_IN_WINDOW",
+        "11:55": "NO_VALID_LABEL_IN_WINDOW",
+        "12:00": "NO_VALID_LABEL_IN_WINDOW"
+      },
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "09:45": "PROXY_DELAY_AFTER_CUTOFF",
+        "10:00": "PROXY_DELAY_AFTER_CUTOFF",
+        "10:15": "PROXY_DELAY_AFTER_CUTOFF",
+        "10:55": "NO_VALID_LABEL_IN_WINDOW",
+        "11:00": "PROXY_DELAY_AFTER_CUTOFF",
+        "11:15": "NO_VALID_LABEL_IN_WINDOW",
+        "11:20": "PROXY_DELAY_AFTER_CUTOFF",
+        "11:35": "NO_VALID_LABEL_IN_WINDOW",
+        "11:40": "NO_VALID_LABEL_IN_WINDOW",
+        "11:45": "NO_VALID_LABEL_IN_WINDOW",
+        "11:50": "NO_VALID_LABEL_IN_WINDOW",
+        "11:55": "NO_VALID_LABEL_IN_WINDOW",
+        "12:00": "NO_VALID_LABEL_IN_WINDOW",
+        "12:05": "NO_VALID_LABEL_IN_WINDOW",
+        "12:10": "NO_VALID_LABEL_IN_WINDOW",
+        "12:15": "NO_VALID_LABEL_IN_WINDOW",
+        "12:20": "NO_VALID_LABEL_IN_WINDOW",
+        "12:35": "NO_VALID_LABEL_IN_WINDOW",
+        "12:40": "NO_VALID_LABEL_IN_WINDOW",
+        "12:45": "NO_VALID_LABEL_IN_WINDOW",
+        "12:50": "NO_VALID_LABEL_IN_WINDOW",
+        "12:55": "NO_VALID_LABEL_IN_WINDOW",
+        "13:00": "NO_VALID_LABEL_IN_WINDOW",
+        "13:05": "NO_VALID_LABEL_IN_WINDOW",
+        "13:10": "NO_VALID_LABEL_IN_WINDOW",
+        "13:15": "NO_VALID_LABEL_IN_WINDOW",
+        "13:20": "NO_VALID_LABEL_IN_WINDOW",
+        "13:25": "NO_VALID_LABEL_IN_WINDOW",
+        "13:30": "NO_VALID_LABEL_IN_WINDOW",
+        "13:35": "NO_VALID_LABEL_IN_WINDOW",
+        "13:40": "NO_VALID_LABEL_IN_WINDOW",
+        "13:45": "NO_VALID_LABEL_IN_WINDOW",
+        "13:50": "NO_VALID_LABEL_IN_WINDOW",
+        "13:55": "NO_VALID_LABEL_IN_WINDOW",
+        "14:00": "NO_VALID_LABEL_IN_WINDOW",
+        "14:05": "NO_VALID_LABEL_IN_WINDOW",
+        "14:10": "NO_VALID_LABEL_IN_WINDOW",
+        "14:15": "NO_VALID_LABEL_IN_WINDOW",
+        "14:20": "NO_VALID_LABEL_IN_WINDOW",
+        "14:25": "NO_VALID_LABEL_IN_WINDOW",
+        "14:30": "NO_VALID_LABEL_IN_WINDOW",
+        "14:35": "NO_VALID_LABEL_IN_WINDOW",
+        "14:40": "NO_VALID_LABEL_IN_WINDOW",
+        "14:45": "NO_VALID_LABEL_IN_WINDOW",
+        "14:50": "NO_VALID_LABEL_IN_WINDOW",
+        "14:55": "NO_VALID_LABEL_IN_WINDOW",
+        "15:00": "NO_VALID_LABEL_IN_WINDOW",
+        "15:05": "NO_VALID_LABEL_IN_WINDOW",
+        "15:10": "NO_VALID_LABEL_IN_WINDOW",
+        "15:15": "NO_VALID_LABEL_IN_WINDOW",
+        "15:20": "NO_VALID_LABEL_IN_WINDOW",
+        "15:25": "NO_VALID_LABEL_IN_WINDOW",
+        "15:30": "NO_VALID_LABEL_IN_WINDOW",
+        "15:35": "NO_VALID_LABEL_IN_WINDOW",
+        "15:40": "NO_VALID_LABEL_IN_WINDOW",
+        "15:45": "NO_VALID_LABEL_IN_WINDOW",
+        "15:50": "NO_VALID_LABEL_IN_WINDOW",
+        "15:55": "NO_VALID_LABEL_IN_WINDOW"
+      },
+      "missingDecisions": {
+        "10:00": "PROXY_DELAY_AFTER_CUTOFF",
+        "10:15": "PROXY_DELAY_AFTER_CUTOFF",
+        "10:55": "NO_VALID_LABEL_IN_WINDOW",
+        "11:00": "PROXY_DELAY_AFTER_CUTOFF",
+        "11:15": "NO_VALID_LABEL_IN_WINDOW",
+        "11:20": "PROXY_DELAY_AFTER_CUTOFF",
+        "11:35": "NO_VALID_LABEL_IN_WINDOW",
+        "11:40": "NO_VALID_LABEL_IN_WINDOW",
+        "11:45": "NO_VALID_LABEL_IN_WINDOW",
+        "11:50": "NO_VALID_LABEL_IN_WINDOW",
+        "11:55": "NO_VALID_LABEL_IN_WINDOW",
+        "12:00": "NO_VALID_LABEL_IN_WINDOW"
+      },
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 12,
+    "validValueUnqualifiedClock": 12
+  },
+  "2026-04-03": {
+    "status": "CLOSED"
+  },
+  "2026-04-04": {
+    "status": "CLOSED"
+  },
+  "2026-04-05": {
+    "status": "CLOSED"
+  },
+  "2026-04-06": {
+    "absentOrNull": 5,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "14:40": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 132,
+    "validValueUnqualifiedClock": 127
+  },
+  "2026-04-07": {
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {
+        "09:35": "NO_VALID_LABEL_IN_WINDOW",
+        "09:40": "NO_VALID_LABEL_IN_WINDOW",
+        "09:45": "NO_VALID_LABEL_IN_WINDOW",
+        "09:50": "NO_VALID_LABEL_IN_WINDOW",
+        "09:55": "NO_VALID_LABEL_IN_WINDOW",
+        "10:00": "NO_VALID_LABEL_IN_WINDOW",
+        "10:05": "NO_VALID_LABEL_IN_WINDOW",
+        "10:10": "NO_VALID_LABEL_IN_WINDOW",
+        "10:15": "NO_VALID_LABEL_IN_WINDOW",
+        "10:20": "NO_VALID_LABEL_IN_WINDOW",
+        "10:25": "NO_VALID_LABEL_IN_WINDOW",
+        "10:30": "NO_VALID_LABEL_IN_WINDOW",
+        "10:35": "NO_VALID_LABEL_IN_WINDOW",
+        "10:40": "NO_VALID_LABEL_IN_WINDOW",
+        "10:45": "NO_VALID_LABEL_IN_WINDOW",
+        "10:50": "NO_VALID_LABEL_IN_WINDOW",
+        "10:55": "NO_VALID_LABEL_IN_WINDOW",
+        "11:00": "NO_VALID_LABEL_IN_WINDOW",
+        "11:05": "NO_VALID_LABEL_IN_WINDOW",
+        "11:10": "NO_VALID_LABEL_IN_WINDOW",
+        "11:15": "NO_VALID_LABEL_IN_WINDOW",
+        "11:20": "NO_VALID_LABEL_IN_WINDOW",
+        "11:25": "NO_VALID_LABEL_IN_WINDOW",
+        "11:30": "NO_VALID_LABEL_IN_WINDOW",
+        "11:35": "NO_VALID_LABEL_IN_WINDOW",
+        "11:40": "NO_VALID_LABEL_IN_WINDOW",
+        "11:45": "NO_VALID_LABEL_IN_WINDOW",
+        "11:50": "NO_VALID_LABEL_IN_WINDOW",
+        "11:55": "NO_VALID_LABEL_IN_WINDOW",
+        "12:00": "NO_VALID_LABEL_IN_WINDOW",
+        "12:05": "NO_VALID_LABEL_IN_WINDOW",
+        "12:10": "NO_VALID_LABEL_IN_WINDOW",
+        "12:15": "NO_VALID_LABEL_IN_WINDOW",
+        "12:20": "NO_VALID_LABEL_IN_WINDOW",
+        "12:25": "NO_VALID_LABEL_IN_WINDOW",
+        "12:30": "NO_VALID_LABEL_IN_WINDOW",
+        "12:35": "NO_VALID_LABEL_IN_WINDOW",
+        "12:40": "NO_VALID_LABEL_IN_WINDOW",
+        "12:45": "NO_VALID_LABEL_IN_WINDOW",
+        "12:50": "NO_VALID_LABEL_IN_WINDOW",
+        "12:55": "NO_VALID_LABEL_IN_WINDOW",
+        "13:00": "NO_VALID_LABEL_IN_WINDOW",
+        "13:05": "NO_VALID_LABEL_IN_WINDOW",
+        "13:10": "NO_VALID_LABEL_IN_WINDOW",
+        "13:15": "NO_VALID_LABEL_IN_WINDOW",
+        "13:20": "NO_VALID_LABEL_IN_WINDOW",
+        "13:25": "NO_VALID_LABEL_IN_WINDOW",
+        "13:30": "NO_VALID_LABEL_IN_WINDOW",
+        "13:35": "NO_VALID_LABEL_IN_WINDOW",
+        "13:40": "NO_VALID_LABEL_IN_WINDOW",
+        "13:45": "NO_VALID_LABEL_IN_WINDOW",
+        "13:50": "NO_VALID_LABEL_IN_WINDOW",
+        "13:55": "NO_VALID_LABEL_IN_WINDOW",
+        "14:00": "NO_VALID_LABEL_IN_WINDOW",
+        "14:05": "NO_VALID_LABEL_IN_WINDOW",
+        "14:10": "NO_VALID_LABEL_IN_WINDOW",
+        "14:15": "NO_VALID_LABEL_IN_WINDOW",
+        "14:20": "NO_VALID_LABEL_IN_WINDOW",
+        "14:25": "NO_VALID_LABEL_IN_WINDOW",
+        "14:30": "NO_VALID_LABEL_IN_WINDOW",
+        "14:35": "NO_VALID_LABEL_IN_WINDOW",
+        "14:40": "NO_VALID_LABEL_IN_WINDOW",
+        "14:45": "NO_VALID_LABEL_IN_WINDOW",
+        "14:50": "NO_VALID_LABEL_IN_WINDOW",
+        "14:55": "NO_VALID_LABEL_IN_WINDOW",
+        "15:00": "NO_VALID_LABEL_IN_WINDOW",
+        "15:05": "NO_VALID_LABEL_IN_WINDOW",
+        "15:10": "NO_VALID_LABEL_IN_WINDOW",
+        "15:15": "NO_VALID_LABEL_IN_WINDOW",
+        "15:20": "NO_VALID_LABEL_IN_WINDOW",
+        "15:25": "NO_VALID_LABEL_IN_WINDOW",
+        "15:30": "NO_VALID_LABEL_IN_WINDOW",
+        "15:35": "NO_VALID_LABEL_IN_WINDOW",
+        "15:40": "NO_VALID_LABEL_IN_WINDOW",
+        "15:45": "NO_VALID_LABEL_IN_WINDOW",
+        "15:50": "NO_VALID_LABEL_IN_WINDOW",
+        "15:55": "NO_VALID_LABEL_IN_WINDOW"
+      },
+      "missingDecisions": {
+        "10:00": "NO_VALID_LABEL_IN_WINDOW",
+        "10:05": "NO_VALID_LABEL_IN_WINDOW",
+        "10:10": "NO_VALID_LABEL_IN_WINDOW",
+        "10:15": "NO_VALID_LABEL_IN_WINDOW",
+        "10:20": "NO_VALID_LABEL_IN_WINDOW",
+        "10:25": "NO_VALID_LABEL_IN_WINDOW",
+        "10:30": "NO_VALID_LABEL_IN_WINDOW",
+        "10:35": "NO_VALID_LABEL_IN_WINDOW",
+        "10:40": "NO_VALID_LABEL_IN_WINDOW",
+        "10:45": "NO_VALID_LABEL_IN_WINDOW",
+        "10:50": "NO_VALID_LABEL_IN_WINDOW",
+        "10:55": "NO_VALID_LABEL_IN_WINDOW",
+        "11:00": "NO_VALID_LABEL_IN_WINDOW",
+        "11:05": "NO_VALID_LABEL_IN_WINDOW",
+        "11:10": "NO_VALID_LABEL_IN_WINDOW",
+        "11:15": "NO_VALID_LABEL_IN_WINDOW",
+        "11:20": "NO_VALID_LABEL_IN_WINDOW",
+        "11:25": "NO_VALID_LABEL_IN_WINDOW",
+        "11:30": "NO_VALID_LABEL_IN_WINDOW",
+        "11:35": "NO_VALID_LABEL_IN_WINDOW",
+        "11:40": "NO_VALID_LABEL_IN_WINDOW",
+        "11:45": "NO_VALID_LABEL_IN_WINDOW",
+        "11:50": "NO_VALID_LABEL_IN_WINDOW",
+        "11:55": "NO_VALID_LABEL_IN_WINDOW",
+        "12:00": "NO_VALID_LABEL_IN_WINDOW"
+      },
+      "ruler": false
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "09:35": "NO_VALID_LABEL_IN_WINDOW",
+        "09:40": "NO_VALID_LABEL_IN_WINDOW",
+        "09:45": "NO_VALID_LABEL_IN_WINDOW",
+        "09:50": "NO_VALID_LABEL_IN_WINDOW",
+        "09:55": "NO_VALID_LABEL_IN_WINDOW",
+        "10:00": "NO_VALID_LABEL_IN_WINDOW",
+        "10:05": "NO_VALID_LABEL_IN_WINDOW",
+        "10:10": "NO_VALID_LABEL_IN_WINDOW",
+        "10:15": "NO_VALID_LABEL_IN_WINDOW",
+        "10:20": "NO_VALID_LABEL_IN_WINDOW",
+        "10:25": "NO_VALID_LABEL_IN_WINDOW",
+        "10:30": "NO_VALID_LABEL_IN_WINDOW",
+        "10:35": "NO_VALID_LABEL_IN_WINDOW",
+        "10:40": "NO_VALID_LABEL_IN_WINDOW",
+        "10:45": "NO_VALID_LABEL_IN_WINDOW",
+        "10:50": "NO_VALID_LABEL_IN_WINDOW",
+        "10:55": "NO_VALID_LABEL_IN_WINDOW",
+        "11:00": "NO_VALID_LABEL_IN_WINDOW",
+        "11:05": "NO_VALID_LABEL_IN_WINDOW",
+        "11:10": "NO_VALID_LABEL_IN_WINDOW",
+        "11:15": "NO_VALID_LABEL_IN_WINDOW",
+        "11:20": "NO_VALID_LABEL_IN_WINDOW",
+        "11:25": "NO_VALID_LABEL_IN_WINDOW",
+        "11:30": "NO_VALID_LABEL_IN_WINDOW",
+        "11:35": "NO_VALID_LABEL_IN_WINDOW",
+        "11:40": "NO_VALID_LABEL_IN_WINDOW",
+        "11:45": "NO_VALID_LABEL_IN_WINDOW",
+        "11:50": "NO_VALID_LABEL_IN_WINDOW",
+        "11:55": "NO_VALID_LABEL_IN_WINDOW",
+        "12:00": "NO_VALID_LABEL_IN_WINDOW",
+        "12:05": "NO_VALID_LABEL_IN_WINDOW",
+        "12:10": "NO_VALID_LABEL_IN_WINDOW",
+        "12:15": "NO_VALID_LABEL_IN_WINDOW",
+        "12:20": "NO_VALID_LABEL_IN_WINDOW",
+        "12:25": "NO_VALID_LABEL_IN_WINDOW",
+        "12:30": "NO_VALID_LABEL_IN_WINDOW",
+        "12:35": "NO_VALID_LABEL_IN_WINDOW",
+        "12:40": "NO_VALID_LABEL_IN_WINDOW",
+        "12:45": "NO_VALID_LABEL_IN_WINDOW",
+        "12:50": "NO_VALID_LABEL_IN_WINDOW",
+        "12:55": "NO_VALID_LABEL_IN_WINDOW",
+        "13:00": "NO_VALID_LABEL_IN_WINDOW",
+        "13:05": "NO_VALID_LABEL_IN_WINDOW",
+        "13:10": "NO_VALID_LABEL_IN_WINDOW",
+        "13:15": "NO_VALID_LABEL_IN_WINDOW",
+        "13:20": "NO_VALID_LABEL_IN_WINDOW",
+        "13:25": "NO_VALID_LABEL_IN_WINDOW",
+        "13:30": "NO_VALID_LABEL_IN_WINDOW",
+        "13:35": "NO_VALID_LABEL_IN_WINDOW",
+        "13:40": "NO_VALID_LABEL_IN_WINDOW",
+        "13:45": "NO_VALID_LABEL_IN_WINDOW",
+        "13:50": "NO_VALID_LABEL_IN_WINDOW",
+        "13:55": "NO_VALID_LABEL_IN_WINDOW",
+        "14:00": "NO_VALID_LABEL_IN_WINDOW",
+        "14:05": "NO_VALID_LABEL_IN_WINDOW",
+        "14:10": "NO_VALID_LABEL_IN_WINDOW",
+        "14:15": "NO_VALID_LABEL_IN_WINDOW",
+        "14:20": "NO_VALID_LABEL_IN_WINDOW",
+        "14:25": "NO_VALID_LABEL_IN_WINDOW",
+        "14:30": "NO_VALID_LABEL_IN_WINDOW",
+        "14:35": "NO_VALID_LABEL_IN_WINDOW",
+        "14:40": "NO_VALID_LABEL_IN_WINDOW",
+        "14:45": "NO_VALID_LABEL_IN_WINDOW",
+        "14:50": "NO_VALID_LABEL_IN_WINDOW",
+        "14:55": "NO_VALID_LABEL_IN_WINDOW",
+        "15:00": "NO_VALID_LABEL_IN_WINDOW",
+        "15:05": "NO_VALID_LABEL_IN_WINDOW",
+        "15:10": "NO_VALID_LABEL_IN_WINDOW",
+        "15:15": "NO_VALID_LABEL_IN_WINDOW",
+        "15:20": "NO_VALID_LABEL_IN_WINDOW",
+        "15:25": "NO_VALID_LABEL_IN_WINDOW",
+        "15:30": "NO_VALID_LABEL_IN_WINDOW",
+        "15:35": "NO_VALID_LABEL_IN_WINDOW",
+        "15:40": "NO_VALID_LABEL_IN_WINDOW",
+        "15:45": "NO_VALID_LABEL_IN_WINDOW",
+        "15:50": "NO_VALID_LABEL_IN_WINDOW",
+        "15:55": "NO_VALID_LABEL_IN_WINDOW"
+      },
+      "missingDecisions": {
+        "10:00": "NO_VALID_LABEL_IN_WINDOW",
+        "10:05": "NO_VALID_LABEL_IN_WINDOW",
+        "10:10": "NO_VALID_LABEL_IN_WINDOW",
+        "10:15": "NO_VALID_LABEL_IN_WINDOW",
+        "10:20": "NO_VALID_LABEL_IN_WINDOW",
+        "10:25": "NO_VALID_LABEL_IN_WINDOW",
+        "10:30": "NO_VALID_LABEL_IN_WINDOW",
+        "10:35": "NO_VALID_LABEL_IN_WINDOW",
+        "10:40": "NO_VALID_LABEL_IN_WINDOW",
+        "10:45": "NO_VALID_LABEL_IN_WINDOW",
+        "10:50": "NO_VALID_LABEL_IN_WINDOW",
+        "10:55": "NO_VALID_LABEL_IN_WINDOW",
+        "11:00": "NO_VALID_LABEL_IN_WINDOW",
+        "11:05": "NO_VALID_LABEL_IN_WINDOW",
+        "11:10": "NO_VALID_LABEL_IN_WINDOW",
+        "11:15": "NO_VALID_LABEL_IN_WINDOW",
+        "11:20": "NO_VALID_LABEL_IN_WINDOW",
+        "11:25": "NO_VALID_LABEL_IN_WINDOW",
+        "11:30": "NO_VALID_LABEL_IN_WINDOW",
+        "11:35": "NO_VALID_LABEL_IN_WINDOW",
+        "11:40": "NO_VALID_LABEL_IN_WINDOW",
+        "11:45": "NO_VALID_LABEL_IN_WINDOW",
+        "11:50": "NO_VALID_LABEL_IN_WINDOW",
+        "11:55": "NO_VALID_LABEL_IN_WINDOW",
+        "12:00": "NO_VALID_LABEL_IN_WINDOW"
+      },
+      "ruler": false
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 1,
+    "validValueUnqualifiedClock": 1
+  },
+  "2026-04-08": {
+    "absentOrNull": 2,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "09:35": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "invalidValue": 1,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 100,
+    "validValueUnqualifiedClock": 97
+  },
+  "2026-04-09": {
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 111,
+    "validValueUnqualifiedClock": 111
+  },
+  "2026-04-10": {
+    "status": "ABSENT_FILE"
+  },
+  "2026-04-11": {
+    "status": "CLOSED"
+  },
+  "2026-04-12": {
+    "status": "CLOSED"
+  },
+  "2026-04-13": {
+    "absentOrNull": 2,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 145,
+    "validValueUnqualifiedClock": 143
+  },
+  "2026-04-14": {
+    "absentOrNull": 2,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {
+        "09:35": "NO_VALID_LABEL_IN_WINDOW",
+        "09:40": "NO_VALID_LABEL_IN_WINDOW",
+        "09:45": "NO_VALID_LABEL_IN_WINDOW",
+        "09:50": "NO_VALID_LABEL_IN_WINDOW",
+        "09:55": "NO_VALID_LABEL_IN_WINDOW",
+        "10:00": "NO_VALID_LABEL_IN_WINDOW",
+        "10:05": "NO_VALID_LABEL_IN_WINDOW",
+        "10:10": "NO_VALID_LABEL_IN_WINDOW",
+        "10:15": "NO_VALID_LABEL_IN_WINDOW",
+        "10:20": "NO_VALID_LABEL_IN_WINDOW",
+        "10:25": "NO_VALID_LABEL_IN_WINDOW",
+        "10:30": "NO_VALID_LABEL_IN_WINDOW",
+        "10:35": "NO_VALID_LABEL_IN_WINDOW",
+        "10:40": "NO_VALID_LABEL_IN_WINDOW",
+        "10:45": "NO_VALID_LABEL_IN_WINDOW",
+        "10:50": "NO_VALID_LABEL_IN_WINDOW",
+        "10:55": "NO_VALID_LABEL_IN_WINDOW",
+        "11:00": "NO_VALID_LABEL_IN_WINDOW",
+        "11:05": "NO_VALID_LABEL_IN_WINDOW",
+        "11:10": "NO_VALID_LABEL_IN_WINDOW",
+        "11:15": "NO_VALID_LABEL_IN_WINDOW",
+        "11:20": "NO_VALID_LABEL_IN_WINDOW",
+        "11:25": "NO_VALID_LABEL_IN_WINDOW",
+        "11:30": "NO_VALID_LABEL_IN_WINDOW",
+        "11:35": "NO_VALID_LABEL_IN_WINDOW",
+        "11:40": "NO_VALID_LABEL_IN_WINDOW",
+        "11:45": "NO_VALID_LABEL_IN_WINDOW",
+        "11:50": "NO_VALID_LABEL_IN_WINDOW",
+        "11:55": "NO_VALID_LABEL_IN_WINDOW",
+        "12:00": "NO_VALID_LABEL_IN_WINDOW",
+        "12:05": "NO_VALID_LABEL_IN_WINDOW",
+        "12:10": "NO_VALID_LABEL_IN_WINDOW",
+        "12:15": "NO_VALID_LABEL_IN_WINDOW",
+        "12:20": "NO_VALID_LABEL_IN_WINDOW",
+        "12:25": "NO_VALID_LABEL_IN_WINDOW",
+        "12:30": "NO_VALID_LABEL_IN_WINDOW",
+        "12:35": "NO_VALID_LABEL_IN_WINDOW",
+        "12:40": "NO_VALID_LABEL_IN_WINDOW",
+        "12:45": "NO_VALID_LABEL_IN_WINDOW",
+        "12:50": "NO_VALID_LABEL_IN_WINDOW",
+        "12:55": "NO_VALID_LABEL_IN_WINDOW",
+        "13:00": "NO_VALID_LABEL_IN_WINDOW",
+        "13:05": "NO_VALID_LABEL_IN_WINDOW",
+        "13:10": "NO_VALID_LABEL_IN_WINDOW",
+        "13:15": "NO_VALID_LABEL_IN_WINDOW",
+        "13:20": "NO_VALID_LABEL_IN_WINDOW",
+        "13:25": "NO_VALID_LABEL_IN_WINDOW",
+        "13:30": "NO_VALID_LABEL_IN_WINDOW",
+        "13:35": "NO_VALID_LABEL_IN_WINDOW",
+        "13:40": "NO_VALID_LABEL_IN_WINDOW",
+        "13:45": "NO_VALID_LABEL_IN_WINDOW",
+        "13:50": "NO_VALID_LABEL_IN_WINDOW",
+        "13:55": "NO_VALID_LABEL_IN_WINDOW",
+        "14:00": "NO_VALID_LABEL_IN_WINDOW",
+        "14:05": "NO_VALID_LABEL_IN_WINDOW",
+        "14:10": "NO_VALID_LABEL_IN_WINDOW",
+        "14:15": "NO_VALID_LABEL_IN_WINDOW",
+        "14:20": "NO_VALID_LABEL_IN_WINDOW",
+        "14:25": "NO_VALID_LABEL_IN_WINDOW",
+        "14:30": "NO_VALID_LABEL_IN_WINDOW",
+        "14:35": "NO_VALID_LABEL_IN_WINDOW",
+        "14:40": "NO_VALID_LABEL_IN_WINDOW",
+        "14:45": "NO_VALID_LABEL_IN_WINDOW",
+        "14:50": "NO_VALID_LABEL_IN_WINDOW",
+        "14:55": "NO_VALID_LABEL_IN_WINDOW",
+        "15:00": "NO_VALID_LABEL_IN_WINDOW",
+        "15:05": "NO_VALID_LABEL_IN_WINDOW",
+        "15:10": "NO_VALID_LABEL_IN_WINDOW",
+        "15:15": "NO_VALID_LABEL_IN_WINDOW",
+        "15:20": "NO_VALID_LABEL_IN_WINDOW",
+        "15:25": "NO_VALID_LABEL_IN_WINDOW",
+        "15:30": "NO_VALID_LABEL_IN_WINDOW",
+        "15:35": "NO_VALID_LABEL_IN_WINDOW",
+        "15:40": "NO_VALID_LABEL_IN_WINDOW",
+        "15:45": "NO_VALID_LABEL_IN_WINDOW",
+        "15:50": "NO_VALID_LABEL_IN_WINDOW",
+        "15:55": "NO_VALID_LABEL_IN_WINDOW"
+      },
+      "missingDecisions": {
+        "10:00": "NO_VALID_LABEL_IN_WINDOW",
+        "10:05": "NO_VALID_LABEL_IN_WINDOW",
+        "10:10": "NO_VALID_LABEL_IN_WINDOW",
+        "10:15": "NO_VALID_LABEL_IN_WINDOW",
+        "10:20": "NO_VALID_LABEL_IN_WINDOW",
+        "10:25": "NO_VALID_LABEL_IN_WINDOW",
+        "10:30": "NO_VALID_LABEL_IN_WINDOW",
+        "10:35": "NO_VALID_LABEL_IN_WINDOW",
+        "10:40": "NO_VALID_LABEL_IN_WINDOW",
+        "10:45": "NO_VALID_LABEL_IN_WINDOW",
+        "10:50": "NO_VALID_LABEL_IN_WINDOW",
+        "10:55": "NO_VALID_LABEL_IN_WINDOW",
+        "11:00": "NO_VALID_LABEL_IN_WINDOW",
+        "11:05": "NO_VALID_LABEL_IN_WINDOW",
+        "11:10": "NO_VALID_LABEL_IN_WINDOW",
+        "11:15": "NO_VALID_LABEL_IN_WINDOW",
+        "11:20": "NO_VALID_LABEL_IN_WINDOW",
+        "11:25": "NO_VALID_LABEL_IN_WINDOW",
+        "11:30": "NO_VALID_LABEL_IN_WINDOW",
+        "11:35": "NO_VALID_LABEL_IN_WINDOW",
+        "11:40": "NO_VALID_LABEL_IN_WINDOW",
+        "11:45": "NO_VALID_LABEL_IN_WINDOW",
+        "11:50": "NO_VALID_LABEL_IN_WINDOW",
+        "11:55": "NO_VALID_LABEL_IN_WINDOW",
+        "12:00": "NO_VALID_LABEL_IN_WINDOW"
+      },
+      "ruler": false
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "09:35": "NO_VALID_LABEL_IN_WINDOW",
+        "09:40": "NO_VALID_LABEL_IN_WINDOW",
+        "09:45": "NO_VALID_LABEL_IN_WINDOW",
+        "09:50": "NO_VALID_LABEL_IN_WINDOW",
+        "09:55": "NO_VALID_LABEL_IN_WINDOW",
+        "10:00": "NO_VALID_LABEL_IN_WINDOW",
+        "10:05": "NO_VALID_LABEL_IN_WINDOW",
+        "10:10": "NO_VALID_LABEL_IN_WINDOW",
+        "10:15": "NO_VALID_LABEL_IN_WINDOW",
+        "10:20": "NO_VALID_LABEL_IN_WINDOW",
+        "10:25": "NO_VALID_LABEL_IN_WINDOW",
+        "10:30": "NO_VALID_LABEL_IN_WINDOW",
+        "10:35": "NO_VALID_LABEL_IN_WINDOW",
+        "10:40": "NO_VALID_LABEL_IN_WINDOW",
+        "10:45": "NO_VALID_LABEL_IN_WINDOW",
+        "10:50": "NO_VALID_LABEL_IN_WINDOW",
+        "10:55": "NO_VALID_LABEL_IN_WINDOW",
+        "11:00": "NO_VALID_LABEL_IN_WINDOW",
+        "11:05": "NO_VALID_LABEL_IN_WINDOW",
+        "11:10": "NO_VALID_LABEL_IN_WINDOW",
+        "11:15": "NO_VALID_LABEL_IN_WINDOW",
+        "11:20": "NO_VALID_LABEL_IN_WINDOW",
+        "11:25": "NO_VALID_LABEL_IN_WINDOW",
+        "11:30": "NO_VALID_LABEL_IN_WINDOW",
+        "11:35": "NO_VALID_LABEL_IN_WINDOW",
+        "11:40": "NO_VALID_LABEL_IN_WINDOW",
+        "11:45": "NO_VALID_LABEL_IN_WINDOW",
+        "11:50": "NO_VALID_LABEL_IN_WINDOW",
+        "11:55": "NO_VALID_LABEL_IN_WINDOW",
+        "12:00": "NO_VALID_LABEL_IN_WINDOW",
+        "12:05": "NO_VALID_LABEL_IN_WINDOW",
+        "12:10": "NO_VALID_LABEL_IN_WINDOW",
+        "12:15": "NO_VALID_LABEL_IN_WINDOW",
+        "12:20": "NO_VALID_LABEL_IN_WINDOW",
+        "12:25": "NO_VALID_LABEL_IN_WINDOW",
+        "12:30": "NO_VALID_LABEL_IN_WINDOW",
+        "12:35": "NO_VALID_LABEL_IN_WINDOW",
+        "12:40": "NO_VALID_LABEL_IN_WINDOW",
+        "12:45": "NO_VALID_LABEL_IN_WINDOW",
+        "12:50": "NO_VALID_LABEL_IN_WINDOW",
+        "12:55": "NO_VALID_LABEL_IN_WINDOW",
+        "13:00": "NO_VALID_LABEL_IN_WINDOW",
+        "13:05": "NO_VALID_LABEL_IN_WINDOW",
+        "13:10": "NO_VALID_LABEL_IN_WINDOW",
+        "13:15": "NO_VALID_LABEL_IN_WINDOW",
+        "13:20": "NO_VALID_LABEL_IN_WINDOW",
+        "13:25": "NO_VALID_LABEL_IN_WINDOW",
+        "13:30": "NO_VALID_LABEL_IN_WINDOW",
+        "13:35": "NO_VALID_LABEL_IN_WINDOW",
+        "13:40": "NO_VALID_LABEL_IN_WINDOW",
+        "13:45": "NO_VALID_LABEL_IN_WINDOW",
+        "13:50": "NO_VALID_LABEL_IN_WINDOW",
+        "13:55": "NO_VALID_LABEL_IN_WINDOW",
+        "14:00": "NO_VALID_LABEL_IN_WINDOW",
+        "14:05": "NO_VALID_LABEL_IN_WINDOW",
+        "14:10": "NO_VALID_LABEL_IN_WINDOW",
+        "14:15": "NO_VALID_LABEL_IN_WINDOW",
+        "14:20": "NO_VALID_LABEL_IN_WINDOW",
+        "14:25": "NO_VALID_LABEL_IN_WINDOW",
+        "14:30": "NO_VALID_LABEL_IN_WINDOW",
+        "14:35": "NO_VALID_LABEL_IN_WINDOW",
+        "14:40": "NO_VALID_LABEL_IN_WINDOW",
+        "14:45": "NO_VALID_LABEL_IN_WINDOW",
+        "14:50": "NO_VALID_LABEL_IN_WINDOW",
+        "14:55": "NO_VALID_LABEL_IN_WINDOW",
+        "15:00": "NO_VALID_LABEL_IN_WINDOW",
+        "15:05": "NO_VALID_LABEL_IN_WINDOW",
+        "15:10": "NO_VALID_LABEL_IN_WINDOW",
+        "15:15": "NO_VALID_LABEL_IN_WINDOW",
+        "15:20": "NO_VALID_LABEL_IN_WINDOW",
+        "15:25": "NO_VALID_LABEL_IN_WINDOW",
+        "15:30": "NO_VALID_LABEL_IN_WINDOW",
+        "15:35": "NO_VALID_LABEL_IN_WINDOW",
+        "15:40": "NO_VALID_LABEL_IN_WINDOW",
+        "15:45": "NO_VALID_LABEL_IN_WINDOW",
+        "15:50": "NO_VALID_LABEL_IN_WINDOW",
+        "15:55": "NO_VALID_LABEL_IN_WINDOW"
+      },
+      "missingDecisions": {
+        "10:00": "NO_VALID_LABEL_IN_WINDOW",
+        "10:05": "NO_VALID_LABEL_IN_WINDOW",
+        "10:10": "NO_VALID_LABEL_IN_WINDOW",
+        "10:15": "NO_VALID_LABEL_IN_WINDOW",
+        "10:20": "NO_VALID_LABEL_IN_WINDOW",
+        "10:25": "NO_VALID_LABEL_IN_WINDOW",
+        "10:30": "NO_VALID_LABEL_IN_WINDOW",
+        "10:35": "NO_VALID_LABEL_IN_WINDOW",
+        "10:40": "NO_VALID_LABEL_IN_WINDOW",
+        "10:45": "NO_VALID_LABEL_IN_WINDOW",
+        "10:50": "NO_VALID_LABEL_IN_WINDOW",
+        "10:55": "NO_VALID_LABEL_IN_WINDOW",
+        "11:00": "NO_VALID_LABEL_IN_WINDOW",
+        "11:05": "NO_VALID_LABEL_IN_WINDOW",
+        "11:10": "NO_VALID_LABEL_IN_WINDOW",
+        "11:15": "NO_VALID_LABEL_IN_WINDOW",
+        "11:20": "NO_VALID_LABEL_IN_WINDOW",
+        "11:25": "NO_VALID_LABEL_IN_WINDOW",
+        "11:30": "NO_VALID_LABEL_IN_WINDOW",
+        "11:35": "NO_VALID_LABEL_IN_WINDOW",
+        "11:40": "NO_VALID_LABEL_IN_WINDOW",
+        "11:45": "NO_VALID_LABEL_IN_WINDOW",
+        "11:50": "NO_VALID_LABEL_IN_WINDOW",
+        "11:55": "NO_VALID_LABEL_IN_WINDOW",
+        "12:00": "NO_VALID_LABEL_IN_WINDOW"
+      },
+      "ruler": false
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 45,
+    "validValueUnqualifiedClock": 43
+  },
+  "2026-04-15": {
+    "absentOrNull": 4,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "09:35": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 117,
+    "validValueUnqualifiedClock": 113
+  },
+  "2026-04-16": {
+    "absentOrNull": 2,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "09:35": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 140,
+    "validValueUnqualifiedClock": 138
+  },
+  "2026-04-17": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {
+        "12:40": "NO_VALID_LABEL_IN_WINDOW",
+        "12:45": "NO_VALID_LABEL_IN_WINDOW",
+        "12:50": "NO_VALID_LABEL_IN_WINDOW",
+        "12:55": "NO_VALID_LABEL_IN_WINDOW"
+      },
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "12:40": "NO_VALID_LABEL_IN_WINDOW",
+        "12:45": "NO_VALID_LABEL_IN_WINDOW",
+        "12:50": "NO_VALID_LABEL_IN_WINDOW",
+        "12:55": "NO_VALID_LABEL_IN_WINDOW"
+      },
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 128,
+    "validValueUnqualifiedClock": 127
+  },
+  "2026-04-18": {
+    "status": "CLOSED"
+  },
+  "2026-04-19": {
+    "status": "CLOSED"
+  },
+  "2026-04-20": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {
+        "14:50": "NO_VALID_LABEL_IN_WINDOW",
+        "14:55": "NO_VALID_LABEL_IN_WINDOW",
+        "15:00": "NO_VALID_LABEL_IN_WINDOW",
+        "15:05": "NO_VALID_LABEL_IN_WINDOW",
+        "15:10": "NO_VALID_LABEL_IN_WINDOW",
+        "15:15": "NO_VALID_LABEL_IN_WINDOW",
+        "15:20": "NO_VALID_LABEL_IN_WINDOW",
+        "15:25": "NO_VALID_LABEL_IN_WINDOW",
+        "15:30": "NO_VALID_LABEL_IN_WINDOW",
+        "15:35": "NO_VALID_LABEL_IN_WINDOW",
+        "15:40": "NO_VALID_LABEL_IN_WINDOW",
+        "15:45": "NO_VALID_LABEL_IN_WINDOW",
+        "15:50": "NO_VALID_LABEL_IN_WINDOW",
+        "15:55": "NO_VALID_LABEL_IN_WINDOW"
+      },
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "14:50": "NO_VALID_LABEL_IN_WINDOW",
+        "14:55": "NO_VALID_LABEL_IN_WINDOW",
+        "15:00": "NO_VALID_LABEL_IN_WINDOW",
+        "15:05": "NO_VALID_LABEL_IN_WINDOW",
+        "15:10": "NO_VALID_LABEL_IN_WINDOW",
+        "15:15": "NO_VALID_LABEL_IN_WINDOW",
+        "15:20": "NO_VALID_LABEL_IN_WINDOW",
+        "15:25": "NO_VALID_LABEL_IN_WINDOW",
+        "15:30": "NO_VALID_LABEL_IN_WINDOW",
+        "15:35": "NO_VALID_LABEL_IN_WINDOW",
+        "15:40": "NO_VALID_LABEL_IN_WINDOW",
+        "15:45": "NO_VALID_LABEL_IN_WINDOW",
+        "15:50": "NO_VALID_LABEL_IN_WINDOW",
+        "15:55": "NO_VALID_LABEL_IN_WINDOW"
+      },
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 63,
+    "validValueUnqualifiedClock": 62
+  },
+  "2026-04-21": {
+    "status": "ABSENT_FILE"
+  },
+  "2026-04-22": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "10:00": "PROXY_DELAY_AFTER_CUTOFF",
+        "10:30": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "missingDecisions": {
+        "10:00": "PROXY_DELAY_AFTER_CUTOFF",
+        "10:30": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 77,
+    "validValueUnqualifiedClock": 76
+  },
+  "2026-04-23": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 81,
+    "validValueUnqualifiedClock": 80
+  },
+  "2026-04-24": {
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {
+        "15:15": "NO_VALID_LABEL_IN_WINDOW",
+        "15:20": "NO_VALID_LABEL_IN_WINDOW",
+        "15:25": "NO_VALID_LABEL_IN_WINDOW",
+        "15:30": "NO_VALID_LABEL_IN_WINDOW",
+        "15:35": "NO_VALID_LABEL_IN_WINDOW",
+        "15:40": "NO_VALID_LABEL_IN_WINDOW",
+        "15:45": "NO_VALID_LABEL_IN_WINDOW",
+        "15:50": "NO_VALID_LABEL_IN_WINDOW",
+        "15:55": "NO_VALID_LABEL_IN_WINDOW"
+      },
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "15:15": "NO_VALID_LABEL_IN_WINDOW",
+        "15:20": "NO_VALID_LABEL_IN_WINDOW",
+        "15:25": "NO_VALID_LABEL_IN_WINDOW",
+        "15:30": "NO_VALID_LABEL_IN_WINDOW",
+        "15:35": "NO_VALID_LABEL_IN_WINDOW",
+        "15:40": "NO_VALID_LABEL_IN_WINDOW",
+        "15:45": "NO_VALID_LABEL_IN_WINDOW",
+        "15:50": "NO_VALID_LABEL_IN_WINDOW",
+        "15:55": "NO_VALID_LABEL_IN_WINDOW"
+      },
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "invalidValue": 1,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 71,
+    "validValueUnqualifiedClock": 70
+  },
+  "2026-04-25": {
+    "status": "CLOSED"
+  },
+  "2026-04-26": {
+    "status": "CLOSED"
+  },
+  "2026-04-27": {
+    "absentOrNull": 2,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "09:50": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 81,
+    "validValueUnqualifiedClock": 79
+  },
+  "2026-04-28": {
+    "absentOrNull": 2,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 81,
+    "validValueUnqualifiedClock": 79
+  },
+  "2026-04-29": {
+    "absentOrNull": 3,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 81,
+    "validValueUnqualifiedClock": 78
+  },
+  "2026-04-30": {
+    "status": "ABSENT_FILE"
+  },
+  "2026-05-01": {
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 81,
+    "validValueUnqualifiedClock": 81
+  },
+  "2026-05-02": {
+    "status": "CLOSED"
+  },
+  "2026-05-03": {
+    "status": "CLOSED"
+  },
+  "2026-05-04": {
+    "absentOrNull": 5,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 80,
+    "validValueUnqualifiedClock": 75
+  },
+  "2026-05-05": {
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {
+        "09:35": "NO_VALID_LABEL_IN_WINDOW",
+        "09:40": "NO_VALID_LABEL_IN_WINDOW",
+        "09:45": "NO_VALID_LABEL_IN_WINDOW",
+        "09:50": "NO_VALID_LABEL_IN_WINDOW",
+        "09:55": "NO_VALID_LABEL_IN_WINDOW",
+        "10:00": "NO_VALID_LABEL_IN_WINDOW",
+        "10:05": "NO_VALID_LABEL_IN_WINDOW",
+        "10:10": "NO_VALID_LABEL_IN_WINDOW",
+        "10:15": "NO_VALID_LABEL_IN_WINDOW",
+        "10:20": "NO_VALID_LABEL_IN_WINDOW",
+        "10:25": "NO_VALID_LABEL_IN_WINDOW",
+        "10:30": "NO_VALID_LABEL_IN_WINDOW",
+        "10:35": "NO_VALID_LABEL_IN_WINDOW",
+        "10:40": "NO_VALID_LABEL_IN_WINDOW",
+        "10:45": "NO_VALID_LABEL_IN_WINDOW",
+        "10:50": "NO_VALID_LABEL_IN_WINDOW",
+        "10:55": "NO_VALID_LABEL_IN_WINDOW",
+        "11:00": "NO_VALID_LABEL_IN_WINDOW",
+        "11:05": "NO_VALID_LABEL_IN_WINDOW",
+        "11:10": "NO_VALID_LABEL_IN_WINDOW",
+        "11:15": "NO_VALID_LABEL_IN_WINDOW",
+        "11:20": "NO_VALID_LABEL_IN_WINDOW",
+        "11:25": "NO_VALID_LABEL_IN_WINDOW",
+        "11:30": "NO_VALID_LABEL_IN_WINDOW",
+        "11:35": "NO_VALID_LABEL_IN_WINDOW",
+        "11:40": "NO_VALID_LABEL_IN_WINDOW",
+        "11:45": "NO_VALID_LABEL_IN_WINDOW",
+        "11:50": "NO_VALID_LABEL_IN_WINDOW",
+        "11:55": "NO_VALID_LABEL_IN_WINDOW",
+        "12:00": "NO_VALID_LABEL_IN_WINDOW",
+        "12:05": "NO_VALID_LABEL_IN_WINDOW",
+        "12:10": "NO_VALID_LABEL_IN_WINDOW",
+        "12:15": "NO_VALID_LABEL_IN_WINDOW",
+        "12:20": "NO_VALID_LABEL_IN_WINDOW",
+        "12:25": "NO_VALID_LABEL_IN_WINDOW",
+        "12:30": "NO_VALID_LABEL_IN_WINDOW",
+        "12:35": "NO_VALID_LABEL_IN_WINDOW",
+        "12:40": "NO_VALID_LABEL_IN_WINDOW",
+        "12:45": "NO_VALID_LABEL_IN_WINDOW",
+        "12:50": "NO_VALID_LABEL_IN_WINDOW",
+        "12:55": "NO_VALID_LABEL_IN_WINDOW",
+        "13:00": "NO_VALID_LABEL_IN_WINDOW",
+        "13:05": "NO_VALID_LABEL_IN_WINDOW",
+        "13:10": "NO_VALID_LABEL_IN_WINDOW",
+        "13:15": "NO_VALID_LABEL_IN_WINDOW",
+        "13:20": "NO_VALID_LABEL_IN_WINDOW",
+        "13:25": "NO_VALID_LABEL_IN_WINDOW",
+        "13:30": "NO_VALID_LABEL_IN_WINDOW",
+        "13:35": "NO_VALID_LABEL_IN_WINDOW",
+        "13:40": "NO_VALID_LABEL_IN_WINDOW",
+        "13:45": "NO_VALID_LABEL_IN_WINDOW",
+        "13:50": "NO_VALID_LABEL_IN_WINDOW",
+        "13:55": "NO_VALID_LABEL_IN_WINDOW",
+        "14:00": "NO_VALID_LABEL_IN_WINDOW",
+        "14:05": "NO_VALID_LABEL_IN_WINDOW",
+        "14:10": "NO_VALID_LABEL_IN_WINDOW",
+        "14:15": "NO_VALID_LABEL_IN_WINDOW",
+        "14:20": "NO_VALID_LABEL_IN_WINDOW",
+        "14:25": "NO_VALID_LABEL_IN_WINDOW",
+        "14:30": "NO_VALID_LABEL_IN_WINDOW",
+        "14:35": "NO_VALID_LABEL_IN_WINDOW",
+        "14:40": "NO_VALID_LABEL_IN_WINDOW",
+        "14:45": "NO_VALID_LABEL_IN_WINDOW",
+        "14:50": "NO_VALID_LABEL_IN_WINDOW",
+        "14:55": "NO_VALID_LABEL_IN_WINDOW",
+        "15:00": "NO_VALID_LABEL_IN_WINDOW",
+        "15:05": "NO_VALID_LABEL_IN_WINDOW",
+        "15:10": "NO_VALID_LABEL_IN_WINDOW",
+        "15:15": "NO_VALID_LABEL_IN_WINDOW",
+        "15:20": "NO_VALID_LABEL_IN_WINDOW",
+        "15:25": "NO_VALID_LABEL_IN_WINDOW",
+        "15:30": "NO_VALID_LABEL_IN_WINDOW",
+        "15:35": "NO_VALID_LABEL_IN_WINDOW",
+        "15:40": "NO_VALID_LABEL_IN_WINDOW",
+        "15:45": "NO_VALID_LABEL_IN_WINDOW",
+        "15:50": "NO_VALID_LABEL_IN_WINDOW",
+        "15:55": "NO_VALID_LABEL_IN_WINDOW"
+      },
+      "missingDecisions": {
+        "10:00": "NO_VALID_LABEL_IN_WINDOW",
+        "10:05": "NO_VALID_LABEL_IN_WINDOW",
+        "10:10": "NO_VALID_LABEL_IN_WINDOW",
+        "10:15": "NO_VALID_LABEL_IN_WINDOW",
+        "10:20": "NO_VALID_LABEL_IN_WINDOW",
+        "10:25": "NO_VALID_LABEL_IN_WINDOW",
+        "10:30": "NO_VALID_LABEL_IN_WINDOW",
+        "10:35": "NO_VALID_LABEL_IN_WINDOW",
+        "10:40": "NO_VALID_LABEL_IN_WINDOW",
+        "10:45": "NO_VALID_LABEL_IN_WINDOW",
+        "10:50": "NO_VALID_LABEL_IN_WINDOW",
+        "10:55": "NO_VALID_LABEL_IN_WINDOW",
+        "11:00": "NO_VALID_LABEL_IN_WINDOW",
+        "11:05": "NO_VALID_LABEL_IN_WINDOW",
+        "11:10": "NO_VALID_LABEL_IN_WINDOW",
+        "11:15": "NO_VALID_LABEL_IN_WINDOW",
+        "11:20": "NO_VALID_LABEL_IN_WINDOW",
+        "11:25": "NO_VALID_LABEL_IN_WINDOW",
+        "11:30": "NO_VALID_LABEL_IN_WINDOW",
+        "11:35": "NO_VALID_LABEL_IN_WINDOW",
+        "11:40": "NO_VALID_LABEL_IN_WINDOW",
+        "11:45": "NO_VALID_LABEL_IN_WINDOW",
+        "11:50": "NO_VALID_LABEL_IN_WINDOW",
+        "11:55": "NO_VALID_LABEL_IN_WINDOW",
+        "12:00": "NO_VALID_LABEL_IN_WINDOW"
+      },
+      "ruler": false
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "09:35": "NO_VALID_LABEL_IN_WINDOW",
+        "09:40": "NO_VALID_LABEL_IN_WINDOW",
+        "09:45": "NO_VALID_LABEL_IN_WINDOW",
+        "09:50": "NO_VALID_LABEL_IN_WINDOW",
+        "09:55": "NO_VALID_LABEL_IN_WINDOW",
+        "10:00": "NO_VALID_LABEL_IN_WINDOW",
+        "10:05": "NO_VALID_LABEL_IN_WINDOW",
+        "10:10": "NO_VALID_LABEL_IN_WINDOW",
+        "10:15": "NO_VALID_LABEL_IN_WINDOW",
+        "10:20": "NO_VALID_LABEL_IN_WINDOW",
+        "10:25": "NO_VALID_LABEL_IN_WINDOW",
+        "10:30": "NO_VALID_LABEL_IN_WINDOW",
+        "10:35": "NO_VALID_LABEL_IN_WINDOW",
+        "10:40": "NO_VALID_LABEL_IN_WINDOW",
+        "10:45": "NO_VALID_LABEL_IN_WINDOW",
+        "10:50": "NO_VALID_LABEL_IN_WINDOW",
+        "10:55": "NO_VALID_LABEL_IN_WINDOW",
+        "11:00": "NO_VALID_LABEL_IN_WINDOW",
+        "11:05": "NO_VALID_LABEL_IN_WINDOW",
+        "11:10": "NO_VALID_LABEL_IN_WINDOW",
+        "11:15": "NO_VALID_LABEL_IN_WINDOW",
+        "11:20": "NO_VALID_LABEL_IN_WINDOW",
+        "11:25": "NO_VALID_LABEL_IN_WINDOW",
+        "11:30": "NO_VALID_LABEL_IN_WINDOW",
+        "11:35": "NO_VALID_LABEL_IN_WINDOW",
+        "11:40": "NO_VALID_LABEL_IN_WINDOW",
+        "11:45": "NO_VALID_LABEL_IN_WINDOW",
+        "11:50": "NO_VALID_LABEL_IN_WINDOW",
+        "11:55": "NO_VALID_LABEL_IN_WINDOW",
+        "12:00": "NO_VALID_LABEL_IN_WINDOW",
+        "12:05": "NO_VALID_LABEL_IN_WINDOW",
+        "12:10": "NO_VALID_LABEL_IN_WINDOW",
+        "12:15": "NO_VALID_LABEL_IN_WINDOW",
+        "12:20": "NO_VALID_LABEL_IN_WINDOW",
+        "12:25": "NO_VALID_LABEL_IN_WINDOW",
+        "12:30": "NO_VALID_LABEL_IN_WINDOW",
+        "12:35": "NO_VALID_LABEL_IN_WINDOW",
+        "12:40": "NO_VALID_LABEL_IN_WINDOW",
+        "12:45": "NO_VALID_LABEL_IN_WINDOW",
+        "12:50": "NO_VALID_LABEL_IN_WINDOW",
+        "12:55": "NO_VALID_LABEL_IN_WINDOW",
+        "13:00": "NO_VALID_LABEL_IN_WINDOW",
+        "13:05": "NO_VALID_LABEL_IN_WINDOW",
+        "13:10": "NO_VALID_LABEL_IN_WINDOW",
+        "13:15": "NO_VALID_LABEL_IN_WINDOW",
+        "13:20": "NO_VALID_LABEL_IN_WINDOW",
+        "13:25": "NO_VALID_LABEL_IN_WINDOW",
+        "13:30": "NO_VALID_LABEL_IN_WINDOW",
+        "13:35": "NO_VALID_LABEL_IN_WINDOW",
+        "13:40": "NO_VALID_LABEL_IN_WINDOW",
+        "13:45": "NO_VALID_LABEL_IN_WINDOW",
+        "13:50": "NO_VALID_LABEL_IN_WINDOW",
+        "13:55": "NO_VALID_LABEL_IN_WINDOW",
+        "14:00": "NO_VALID_LABEL_IN_WINDOW",
+        "14:05": "NO_VALID_LABEL_IN_WINDOW",
+        "14:10": "NO_VALID_LABEL_IN_WINDOW",
+        "14:15": "NO_VALID_LABEL_IN_WINDOW",
+        "14:20": "NO_VALID_LABEL_IN_WINDOW",
+        "14:25": "NO_VALID_LABEL_IN_WINDOW",
+        "14:30": "NO_VALID_LABEL_IN_WINDOW",
+        "14:35": "NO_VALID_LABEL_IN_WINDOW",
+        "14:40": "NO_VALID_LABEL_IN_WINDOW",
+        "14:45": "NO_VALID_LABEL_IN_WINDOW",
+        "14:50": "NO_VALID_LABEL_IN_WINDOW",
+        "14:55": "NO_VALID_LABEL_IN_WINDOW",
+        "15:00": "NO_VALID_LABEL_IN_WINDOW",
+        "15:05": "NO_VALID_LABEL_IN_WINDOW",
+        "15:10": "NO_VALID_LABEL_IN_WINDOW",
+        "15:15": "NO_VALID_LABEL_IN_WINDOW",
+        "15:20": "NO_VALID_LABEL_IN_WINDOW",
+        "15:25": "NO_VALID_LABEL_IN_WINDOW",
+        "15:30": "NO_VALID_LABEL_IN_WINDOW",
+        "15:35": "NO_VALID_LABEL_IN_WINDOW",
+        "15:40": "NO_VALID_LABEL_IN_WINDOW",
+        "15:45": "NO_VALID_LABEL_IN_WINDOW",
+        "15:50": "NO_VALID_LABEL_IN_WINDOW",
+        "15:55": "NO_VALID_LABEL_IN_WINDOW"
+      },
+      "missingDecisions": {
+        "10:00": "NO_VALID_LABEL_IN_WINDOW",
+        "10:05": "NO_VALID_LABEL_IN_WINDOW",
+        "10:10": "NO_VALID_LABEL_IN_WINDOW",
+        "10:15": "NO_VALID_LABEL_IN_WINDOW",
+        "10:20": "NO_VALID_LABEL_IN_WINDOW",
+        "10:25": "NO_VALID_LABEL_IN_WINDOW",
+        "10:30": "NO_VALID_LABEL_IN_WINDOW",
+        "10:35": "NO_VALID_LABEL_IN_WINDOW",
+        "10:40": "NO_VALID_LABEL_IN_WINDOW",
+        "10:45": "NO_VALID_LABEL_IN_WINDOW",
+        "10:50": "NO_VALID_LABEL_IN_WINDOW",
+        "10:55": "NO_VALID_LABEL_IN_WINDOW",
+        "11:00": "NO_VALID_LABEL_IN_WINDOW",
+        "11:05": "NO_VALID_LABEL_IN_WINDOW",
+        "11:10": "NO_VALID_LABEL_IN_WINDOW",
+        "11:15": "NO_VALID_LABEL_IN_WINDOW",
+        "11:20": "NO_VALID_LABEL_IN_WINDOW",
+        "11:25": "NO_VALID_LABEL_IN_WINDOW",
+        "11:30": "NO_VALID_LABEL_IN_WINDOW",
+        "11:35": "NO_VALID_LABEL_IN_WINDOW",
+        "11:40": "NO_VALID_LABEL_IN_WINDOW",
+        "11:45": "NO_VALID_LABEL_IN_WINDOW",
+        "11:50": "NO_VALID_LABEL_IN_WINDOW",
+        "11:55": "NO_VALID_LABEL_IN_WINDOW",
+        "12:00": "NO_VALID_LABEL_IN_WINDOW"
+      },
+      "ruler": false
+    },
+    "duplicateRows": 0,
+    "historyPresent": false,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 0,
+    "validValueUnqualifiedClock": 0
+  },
+  "2026-05-06": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "09:35": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 81,
+    "validValueUnqualifiedClock": 80
+  },
+  "2026-05-07": {
+    "absentOrNull": 3,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 82,
+    "validValueUnqualifiedClock": 79
+  },
+  "2026-05-08": {
+    "status": "ABSENT_FILE"
+  },
+  "2026-05-09": {
+    "status": "CLOSED"
+  },
+  "2026-05-10": {
+    "status": "CLOSED"
+  },
+  "2026-05-11": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 81,
+    "validValueUnqualifiedClock": 80
+  },
+  "2026-05-12": {
+    "status": "ABSENT_FILE"
+  },
+  "2026-05-13": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 81,
+    "validValueUnqualifiedClock": 80
+  },
+  "2026-05-14": {
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 82,
+    "validValueUnqualifiedClock": 82
+  },
+  "2026-05-15": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "09:35": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 81,
+    "validValueUnqualifiedClock": 80
+  },
+  "2026-05-16": {
+    "status": "CLOSED"
+  },
+  "2026-05-17": {
+    "status": "CLOSED"
+  },
+  "2026-05-18": {
+    "absentOrNull": 3,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {
+        "09:35": "NO_VALID_LABEL_IN_WINDOW",
+        "09:40": "NO_VALID_LABEL_IN_WINDOW",
+        "09:45": "NO_VALID_LABEL_IN_WINDOW",
+        "09:50": "NO_VALID_LABEL_IN_WINDOW",
+        "09:55": "NO_VALID_LABEL_IN_WINDOW",
+        "10:00": "NO_VALID_LABEL_IN_WINDOW",
+        "10:05": "NO_VALID_LABEL_IN_WINDOW",
+        "10:10": "NO_VALID_LABEL_IN_WINDOW",
+        "10:15": "NO_VALID_LABEL_IN_WINDOW",
+        "10:20": "NO_VALID_LABEL_IN_WINDOW",
+        "10:25": "NO_VALID_LABEL_IN_WINDOW",
+        "10:30": "NO_VALID_LABEL_IN_WINDOW",
+        "10:35": "NO_VALID_LABEL_IN_WINDOW",
+        "10:40": "NO_VALID_LABEL_IN_WINDOW",
+        "10:45": "NO_VALID_LABEL_IN_WINDOW",
+        "10:50": "NO_VALID_LABEL_IN_WINDOW",
+        "10:55": "NO_VALID_LABEL_IN_WINDOW",
+        "11:00": "NO_VALID_LABEL_IN_WINDOW",
+        "11:05": "NO_VALID_LABEL_IN_WINDOW",
+        "11:10": "NO_VALID_LABEL_IN_WINDOW",
+        "11:15": "NO_VALID_LABEL_IN_WINDOW",
+        "11:20": "NO_VALID_LABEL_IN_WINDOW",
+        "11:25": "NO_VALID_LABEL_IN_WINDOW",
+        "11:30": "NO_VALID_LABEL_IN_WINDOW",
+        "11:35": "NO_VALID_LABEL_IN_WINDOW",
+        "11:40": "NO_VALID_LABEL_IN_WINDOW",
+        "11:45": "NO_VALID_LABEL_IN_WINDOW",
+        "11:50": "NO_VALID_LABEL_IN_WINDOW",
+        "11:55": "NO_VALID_LABEL_IN_WINDOW",
+        "12:00": "NO_VALID_LABEL_IN_WINDOW",
+        "12:05": "NO_VALID_LABEL_IN_WINDOW",
+        "12:10": "NO_VALID_LABEL_IN_WINDOW"
+      },
+      "missingDecisions": {
+        "10:00": "NO_VALID_LABEL_IN_WINDOW",
+        "10:05": "NO_VALID_LABEL_IN_WINDOW",
+        "10:10": "NO_VALID_LABEL_IN_WINDOW",
+        "10:15": "NO_VALID_LABEL_IN_WINDOW",
+        "10:20": "NO_VALID_LABEL_IN_WINDOW",
+        "10:25": "NO_VALID_LABEL_IN_WINDOW",
+        "10:30": "NO_VALID_LABEL_IN_WINDOW",
+        "10:35": "NO_VALID_LABEL_IN_WINDOW",
+        "10:40": "NO_VALID_LABEL_IN_WINDOW",
+        "10:45": "NO_VALID_LABEL_IN_WINDOW",
+        "10:50": "NO_VALID_LABEL_IN_WINDOW",
+        "10:55": "NO_VALID_LABEL_IN_WINDOW",
+        "11:00": "NO_VALID_LABEL_IN_WINDOW",
+        "11:05": "NO_VALID_LABEL_IN_WINDOW",
+        "11:10": "NO_VALID_LABEL_IN_WINDOW",
+        "11:15": "NO_VALID_LABEL_IN_WINDOW",
+        "11:20": "NO_VALID_LABEL_IN_WINDOW",
+        "11:25": "NO_VALID_LABEL_IN_WINDOW",
+        "11:30": "NO_VALID_LABEL_IN_WINDOW",
+        "11:35": "NO_VALID_LABEL_IN_WINDOW",
+        "11:40": "NO_VALID_LABEL_IN_WINDOW",
+        "11:45": "NO_VALID_LABEL_IN_WINDOW",
+        "11:50": "NO_VALID_LABEL_IN_WINDOW",
+        "11:55": "NO_VALID_LABEL_IN_WINDOW",
+        "12:00": "NO_VALID_LABEL_IN_WINDOW"
+      },
+      "ruler": false
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "09:35": "NO_VALID_LABEL_IN_WINDOW",
+        "09:40": "NO_VALID_LABEL_IN_WINDOW",
+        "09:45": "NO_VALID_LABEL_IN_WINDOW",
+        "09:50": "NO_VALID_LABEL_IN_WINDOW",
+        "09:55": "NO_VALID_LABEL_IN_WINDOW",
+        "10:00": "NO_VALID_LABEL_IN_WINDOW",
+        "10:05": "NO_VALID_LABEL_IN_WINDOW",
+        "10:10": "NO_VALID_LABEL_IN_WINDOW",
+        "10:15": "NO_VALID_LABEL_IN_WINDOW",
+        "10:20": "NO_VALID_LABEL_IN_WINDOW",
+        "10:25": "NO_VALID_LABEL_IN_WINDOW",
+        "10:30": "NO_VALID_LABEL_IN_WINDOW",
+        "10:35": "NO_VALID_LABEL_IN_WINDOW",
+        "10:40": "NO_VALID_LABEL_IN_WINDOW",
+        "10:45": "NO_VALID_LABEL_IN_WINDOW",
+        "10:50": "NO_VALID_LABEL_IN_WINDOW",
+        "10:55": "NO_VALID_LABEL_IN_WINDOW",
+        "11:00": "NO_VALID_LABEL_IN_WINDOW",
+        "11:05": "NO_VALID_LABEL_IN_WINDOW",
+        "11:10": "NO_VALID_LABEL_IN_WINDOW",
+        "11:15": "NO_VALID_LABEL_IN_WINDOW",
+        "11:20": "NO_VALID_LABEL_IN_WINDOW",
+        "11:25": "NO_VALID_LABEL_IN_WINDOW",
+        "11:30": "NO_VALID_LABEL_IN_WINDOW",
+        "11:35": "NO_VALID_LABEL_IN_WINDOW",
+        "11:40": "NO_VALID_LABEL_IN_WINDOW",
+        "11:45": "NO_VALID_LABEL_IN_WINDOW",
+        "11:50": "NO_VALID_LABEL_IN_WINDOW",
+        "11:55": "NO_VALID_LABEL_IN_WINDOW",
+        "12:00": "NO_VALID_LABEL_IN_WINDOW",
+        "12:05": "NO_VALID_LABEL_IN_WINDOW",
+        "12:10": "NO_VALID_LABEL_IN_WINDOW",
+        "12:15": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "missingDecisions": {
+        "10:00": "NO_VALID_LABEL_IN_WINDOW",
+        "10:05": "NO_VALID_LABEL_IN_WINDOW",
+        "10:10": "NO_VALID_LABEL_IN_WINDOW",
+        "10:15": "NO_VALID_LABEL_IN_WINDOW",
+        "10:20": "NO_VALID_LABEL_IN_WINDOW",
+        "10:25": "NO_VALID_LABEL_IN_WINDOW",
+        "10:30": "NO_VALID_LABEL_IN_WINDOW",
+        "10:35": "NO_VALID_LABEL_IN_WINDOW",
+        "10:40": "NO_VALID_LABEL_IN_WINDOW",
+        "10:45": "NO_VALID_LABEL_IN_WINDOW",
+        "10:50": "NO_VALID_LABEL_IN_WINDOW",
+        "10:55": "NO_VALID_LABEL_IN_WINDOW",
+        "11:00": "NO_VALID_LABEL_IN_WINDOW",
+        "11:05": "NO_VALID_LABEL_IN_WINDOW",
+        "11:10": "NO_VALID_LABEL_IN_WINDOW",
+        "11:15": "NO_VALID_LABEL_IN_WINDOW",
+        "11:20": "NO_VALID_LABEL_IN_WINDOW",
+        "11:25": "NO_VALID_LABEL_IN_WINDOW",
+        "11:30": "NO_VALID_LABEL_IN_WINDOW",
+        "11:35": "NO_VALID_LABEL_IN_WINDOW",
+        "11:40": "NO_VALID_LABEL_IN_WINDOW",
+        "11:45": "NO_VALID_LABEL_IN_WINDOW",
+        "11:50": "NO_VALID_LABEL_IN_WINDOW",
+        "11:55": "NO_VALID_LABEL_IN_WINDOW",
+        "12:00": "NO_VALID_LABEL_IN_WINDOW"
+      },
+      "ruler": false
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 46,
+    "validValueUnqualifiedClock": 43
+  },
+  "2026-05-19": {
+    "absentOrNull": 3,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 81,
+    "validValueUnqualifiedClock": 78
+  },
+  "2026-05-20": {
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 82,
+    "validValueUnqualifiedClock": 82
+  },
+  "2026-05-21": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 81,
+    "validValueUnqualifiedClock": 80
+  },
+  "2026-05-22": {
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 81,
+    "validValueUnqualifiedClock": 81
+  },
+  "2026-05-23": {
+    "status": "CLOSED"
+  },
+  "2026-05-24": {
+    "status": "CLOSED"
+  },
+  "2026-05-25": {
+    "status": "CLOSED"
+  },
+  "2026-05-26": {
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 85
+  },
+  "2026-05-27": {
+    "absentOrNull": 2,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "09:35": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 79,
+    "validValueUnqualifiedClock": 77
+  },
+  "2026-05-28": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {
+        "10:00": "NO_VALID_LABEL_IN_WINDOW"
+      },
+      "missingDecisions": {
+        "10:00": "NO_VALID_LABEL_IN_WINDOW"
+      },
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "10:00": "NO_VALID_LABEL_IN_WINDOW",
+        "10:05": "PROXY_DELAY_AFTER_CUTOFF",
+        "10:25": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "missingDecisions": {
+        "10:00": "NO_VALID_LABEL_IN_WINDOW",
+        "10:05": "PROXY_DELAY_AFTER_CUTOFF",
+        "10:25": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 75,
+    "validValueUnqualifiedClock": 74
+  },
+  "2026-05-29": {
+    "absentOrNull": 2,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "09:35": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "invalidValue": 1,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 81,
+    "validValueUnqualifiedClock": 78
+  },
+  "2026-05-30": {
+    "status": "CLOSED"
+  },
+  "2026-05-31": {
+    "status": "CLOSED"
+  },
+  "2026-06-01": {
+    "absentOrNull": 3,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "11:35": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "missingDecisions": {
+        "11:35": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "invalidValue": 1,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 81,
+    "validValueUnqualifiedClock": 77
+  },
+  "2026-06-02": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 84
+  },
+  "2026-06-03": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 81,
+    "validValueUnqualifiedClock": 80
+  },
+  "2026-06-04": {
+    "absentOrNull": 2,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 81,
+    "validValueUnqualifiedClock": 79
+  },
+  "2026-06-05": {
+    "absentOrNull": 4,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "09:35": "PROXY_DELAY_AFTER_CUTOFF",
+        "14:50": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 81
+  },
+  "2026-06-06": {
+    "status": "CLOSED"
+  },
+  "2026-06-07": {
+    "status": "CLOSED"
+  },
+  "2026-06-08": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 81,
+    "validValueUnqualifiedClock": 80
+  },
+  "2026-06-09": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "09:35": "PROXY_DELAY_AFTER_CUTOFF",
+        "11:55": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "missingDecisions": {
+        "11:55": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 83,
+    "validValueUnqualifiedClock": 82
+  },
+  "2026-06-10": {
+    "absentOrNull": 2,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 80,
+    "validValueUnqualifiedClock": 78
+  },
+  "2026-06-11": {
+    "absentOrNull": 5,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 80
+  },
+  "2026-06-12": {
+    "absentOrNull": 2,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 83
+  },
+  "2026-06-13": {
+    "status": "CLOSED"
+  },
+  "2026-06-14": {
+    "status": "CLOSED"
+  },
+  "2026-06-15": {
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 80,
+    "validValueUnqualifiedClock": 80
+  },
+  "2026-06-16": {
+    "absentOrNull": 3,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 82
+  },
+  "2026-06-17": {
+    "absentOrNull": 5,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 80
+  },
+  "2026-06-18": {
+    "absentOrNull": 2,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 82,
+    "validValueUnqualifiedClock": 80
+  },
+  "2026-06-19": {
+    "status": "CLOSED"
+  },
+  "2026-06-20": {
+    "status": "CLOSED"
+  },
+  "2026-06-21": {
+    "status": "CLOSED"
+  },
+  "2026-06-22": {
+    "absentOrNull": 3,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "13:15": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 82
+  },
+  "2026-06-23": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "09:35": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 83,
+    "validValueUnqualifiedClock": 82
+  },
+  "2026-06-24": {
+    "absentOrNull": 3,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "15:35": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 82
+  },
+  "2026-06-25": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {
+        "09:50": "NO_VALID_LABEL_IN_WINDOW"
+      },
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "09:35": "PROXY_DELAY_AFTER_CUTOFF",
+        "09:50": "NO_VALID_LABEL_IN_WINDOW",
+        "09:55": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 81,
+    "validValueUnqualifiedClock": 80
+  },
+  "2026-06-26": {
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 83,
+    "validValueUnqualifiedClock": 83
+  },
+  "2026-06-27": {
+    "status": "CLOSED"
+  },
+  "2026-06-28": {
+    "status": "CLOSED"
+  },
+  "2026-06-29": {
+    "absentOrNull": 3,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "09:35": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "invalidValue": 1,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 84,
+    "validValueUnqualifiedClock": 80
+  },
+  "2026-06-30": {
+    "absentOrNull": 2,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 83
+  },
+  "2026-07-01": {
+    "absentOrNull": 3,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 82
+  },
+  "2026-07-02": {
+    "absentOrNull": 3,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "invalidValue": 1,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 81
+  },
+  "2026-07-03": {
+    "status": "CLOSED"
+  },
+  "2026-07-04": {
+    "status": "CLOSED"
+  },
+  "2026-07-05": {
+    "status": "CLOSED"
+  },
+  "2026-07-06": {
+    "absentOrNull": 2,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "09:35": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 83,
+    "validValueUnqualifiedClock": 81
+  },
+  "2026-07-07": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "invalidValue": 1,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 83
+  },
+  "2026-07-08": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 84
+  },
+  "2026-07-09": {
+    "absentOrNull": 5,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 83,
+    "validValueUnqualifiedClock": 78
+  },
+  "2026-07-10": {
+    "status": "ABSENT_FILE"
+  },
+  "2026-07-11": {
+    "status": "CLOSED"
+  },
+  "2026-07-12": {
+    "status": "CLOSED"
+  },
+  "2026-07-13": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 79,
+    "validValueUnqualifiedClock": 78
+  },
+  "2026-07-14": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 84
+  },
+  "2026-07-15": {
+    "absentOrNull": 2,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "14:20": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 83
+  },
+  "2026-07-16": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "13:20": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 84,
+    "validValueUnqualifiedClock": 83
+  },
+  "2026-07-17": {
+    "status": "ABSENT_FILE"
+  },
+  "2026-07-18": {
+    "status": "CLOSED"
+  },
+  "2026-07-19": {
+    "status": "CLOSED"
+  },
+  "2026-07-20": {
+    "absentOrNull": 2,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 84,
+    "validValueUnqualifiedClock": 82
+  },
+  "2026-07-21": {
+    "absentOrNull": 2,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 83
+  },
+  "2026-07-22": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 84
+  },
+  "2026-07-23": {
+    "absentOrNull": 2,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "invalidValue": 2,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 81
+  },
+  "2026-07-24": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 84
+  },
+  "2026-07-25": {
+    "status": "CLOSED"
+  },
+  "2026-07-26": {
+    "status": "CLOSED"
+  },
+  "2026-07-27": {
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 85
+  },
+  "2026-07-28": {
+    "absentOrNull": 2,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 83
+  },
+  "2026-07-29": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 84,
+    "validValueUnqualifiedClock": 83
+  },
+  "2026-07-30": {
+    "absentOrNull": 3,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 82
+  },
+  "2026-07-31": {
+    "status": "ABSENT_FILE"
+  },
+  "2026-08-01": {
+    "status": "CLOSED"
+  },
+  "2026-08-02": {
+    "status": "CLOSED"
+  },
+  "2026-08-03": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "09:35": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 84,
+    "validValueUnqualifiedClock": 83
+  },
+  "2026-08-04": {
+    "absentOrNull": 2,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 84,
+    "validValueUnqualifiedClock": 82
+  },
+  "2026-08-05": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 84
+  },
+  "2026-08-06": {
+    "absentOrNull": 2,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 84,
+    "validValueUnqualifiedClock": 82
+  },
+  "2026-08-07": {
+    "absentOrNull": 2,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 83
+  },
+  "2026-08-08": {
+    "status": "CLOSED"
+  },
+  "2026-08-09": {
+    "status": "CLOSED"
+  },
+  "2026-08-10": {
+    "absentOrNull": 3,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 84,
+    "validValueUnqualifiedClock": 81
+  },
+  "2026-08-11": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 84
+  },
+  "2026-08-12": {
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 84,
+    "validValueUnqualifiedClock": 84
+  },
+  "2026-08-13": {
+    "absentOrNull": 3,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 83,
+    "validValueUnqualifiedClock": 80
+  },
+  "2026-08-14": {
+    "absentOrNull": 2,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 83
+  },
+  "2026-08-15": {
+    "status": "CLOSED"
+  },
+  "2026-08-16": {
+    "status": "CLOSED"
+  },
+  "2026-08-17": {
+    "absentOrNull": 5,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "09:35": "PROXY_DELAY_AFTER_CUTOFF",
+        "14:40": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "invalidValue": 1,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 84,
+    "validValueUnqualifiedClock": 78
+  },
+  "2026-08-18": {
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 85
+  },
+  "2026-08-19": {
+    "absentOrNull": 3,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 84,
+    "validValueUnqualifiedClock": 81
+  },
+  "2026-08-20": {
+    "absentOrNull": 2,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 83
+  },
+  "2026-08-21": {
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 84,
+    "validValueUnqualifiedClock": 84
+  },
+  "2026-08-22": {
+    "status": "CLOSED"
+  },
+  "2026-08-23": {
+    "status": "CLOSED"
+  },
+  "2026-08-24": {
+    "absentOrNull": 2,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 83
+  },
+  "2026-08-25": {
+    "absentOrNull": 3,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 82
+  },
+  "2026-08-26": {
+    "absentOrNull": 2,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 83
+  },
+  "2026-08-27": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 84
+  },
+  "2026-08-28": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 84,
+    "validValueUnqualifiedClock": 83
+  },
+  "2026-08-29": {
+    "status": "CLOSED"
+  },
+  "2026-08-30": {
+    "status": "CLOSED"
+  },
+  "2026-08-31": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 84
+  },
+  "2026-09-01": {
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 85
+  },
+  "2026-09-02": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "10:30": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "missingDecisions": {
+        "10:30": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 82,
+    "validValueUnqualifiedClock": 81
+  },
+  "2026-09-03": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 84,
+    "validValueUnqualifiedClock": 83
+  },
+  "2026-09-04": {
+    "absentOrNull": 2,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 83
+  },
+  "2026-09-05": {
+    "status": "CLOSED"
+  },
+  "2026-09-06": {
+    "status": "CLOSED"
+  },
+  "2026-09-07": {
+    "status": "CLOSED"
+  },
+  "2026-09-08": {
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 85
+  },
+  "2026-09-09": {
+    "absentOrNull": 3,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 82
+  },
+  "2026-09-10": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 84
+  },
+  "2026-09-11": {
+    "absentOrNull": 4,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "13:15": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 84,
+    "validValueUnqualifiedClock": 80
+  },
+  "2026-09-12": {
+    "status": "CLOSED"
+  },
+  "2026-09-13": {
+    "status": "CLOSED"
+  },
+  "2026-09-14": {
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "09:35": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 83,
+    "validValueUnqualifiedClock": 83
+  },
+  "2026-09-15": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 84
+  },
+  "2026-09-16": {
+    "absentOrNull": 2,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 83
+  },
+  "2026-09-17": {
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 85
+  },
+  "2026-09-18": {
+    "absentOrNull": 2,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 83
+  },
+  "2026-09-19": {
+    "status": "CLOSED"
+  },
+  "2026-09-20": {
+    "status": "CLOSED"
+  },
+  "2026-09-21": {
+    "absentOrNull": 14,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {
+        "13:45": "NO_VALID_LABEL_IN_WINDOW",
+        "13:50": "NO_VALID_LABEL_IN_WINDOW"
+      },
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "09:35": "PROXY_DELAY_AFTER_CUTOFF",
+        "13:45": "NO_VALID_LABEL_IN_WINDOW",
+        "13:50": "NO_VALID_LABEL_IN_WINDOW",
+        "13:55": "PROXY_DELAY_AFTER_CUTOFF",
+        "15:55": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 71
+  },
+  "2026-09-22": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 84
+  },
+  "2026-09-23": {
+    "absentOrNull": 19,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "09:45": "PROXY_DELAY_AFTER_CUTOFF",
+        "10:25": "PROXY_DELAY_AFTER_CUTOFF",
+        "12:00": "PROXY_DELAY_AFTER_CUTOFF",
+        "15:25": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "missingDecisions": {
+        "10:25": "PROXY_DELAY_AFTER_CUTOFF",
+        "12:00": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 90,
+    "validValueUnqualifiedClock": 71
+  },
+  "2026-09-24": {
+    "absentOrNull": 8,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 77
+  },
+  "2026-09-25": {
+    "absentOrNull": 3,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 84,
+    "validValueUnqualifiedClock": 81
+  },
+  "2026-09-26": {
+    "status": "CLOSED"
+  },
+  "2026-09-27": {
+    "status": "CLOSED"
+  },
+  "2026-09-28": {
+    "absentOrNull": 3,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 82
+  },
+  "2026-09-29": {
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 85
+  },
+  "2026-09-30": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 84,
+    "validValueUnqualifiedClock": 83
+  },
+  "2026-10-01": {
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 84,
+    "validValueUnqualifiedClock": 84
+  },
+  "2026-10-02": {
+    "absentOrNull": 2,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 84,
+    "validValueUnqualifiedClock": 82
+  },
+  "2026-10-03": {
+    "status": "CLOSED"
+  },
+  "2026-10-04": {
+    "status": "CLOSED"
+  },
+  "2026-10-05": {
+    "absentOrNull": 2,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 83
+  },
+  "2026-10-06": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 84
+  },
+  "2026-10-07": {
+    "absentOrNull": 3,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 84,
+    "validValueUnqualifiedClock": 81
+  },
+  "2026-10-08": {
+    "absentOrNull": 5,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "09:35": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 80
+  },
+  "2026-10-09": {
+    "absentOrNull": 2,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 83
+  },
+  "2026-10-10": {
+    "status": "CLOSED"
+  },
+  "2026-10-11": {
+    "status": "CLOSED"
+  },
+  "2026-10-12": {
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 85
+  },
+  "2026-10-13": {
+    "absentOrNull": 2,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "09:35": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 83
+  },
+  "2026-10-14": {
+    "absentOrNull": 4,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 81
+  },
+  "2026-10-15": {
+    "absentOrNull": 2,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 83
+  },
+  "2026-10-16": {
+    "absentOrNull": 2,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 83
+  },
+  "2026-10-17": {
+    "status": "CLOSED"
+  },
+  "2026-10-18": {
+    "status": "CLOSED"
+  },
+  "2026-10-19": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 84
+  },
+  "2026-10-20": {
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 84,
+    "validValueUnqualifiedClock": 84
+  },
+  "2026-10-21": {
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 85
+  },
+  "2026-10-22": {
+    "absentOrNull": 3,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 84,
+    "validValueUnqualifiedClock": 81
+  },
+  "2026-10-23": {
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 85
+  },
+  "2026-10-24": {
+    "status": "CLOSED"
+  },
+  "2026-10-25": {
+    "status": "CLOSED"
+  },
+  "2026-10-26": {
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 85
+  },
+  "2026-10-27": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 84
+  },
+  "2026-10-28": {
+    "absentOrNull": 2,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 83
+  },
+  "2026-10-29": {
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 85
+  },
+  "2026-10-30": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 84
+  },
+  "2026-10-31": {
+    "status": "CLOSED"
+  },
+  "2026-11-01": {
+    "status": "CLOSED"
+  },
+  "2026-11-02": {
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 84,
+    "validValueUnqualifiedClock": 84
+  },
+  "2026-11-03": {
+    "absentOrNull": 2,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 83
+  },
+  "2026-11-04": {
+    "absentOrNull": 6,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "09:45": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 82,
+    "validValueUnqualifiedClock": 76
+  },
+  "2026-11-05": {
+    "absentOrNull": 7,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {
+        "09:55": "NO_VALID_LABEL_IN_WINDOW"
+      },
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "09:55": "NO_VALID_LABEL_IN_WINDOW",
+        "10:00": "PROXY_DELAY_AFTER_CUTOFF",
+        "10:15": "PROXY_DELAY_AFTER_CUTOFF",
+        "10:30": "PROXY_DELAY_AFTER_CUTOFF",
+        "15:35": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "missingDecisions": {
+        "10:00": "PROXY_DELAY_AFTER_CUTOFF",
+        "10:15": "PROXY_DELAY_AFTER_CUTOFF",
+        "10:30": "PROXY_DELAY_AFTER_CUTOFF"
+      },
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 79,
+    "validValueUnqualifiedClock": 72
+  },
+  "2026-11-06": {
+    "absentOrNull": 3,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {
+        "14:10": "NO_VALID_LABEL_IN_WINDOW",
+        "14:15": "NO_VALID_LABEL_IN_WINDOW",
+        "14:20": "NO_VALID_LABEL_IN_WINDOW",
+        "14:35": "NO_VALID_LABEL_IN_WINDOW",
+        "14:40": "NO_VALID_LABEL_IN_WINDOW",
+        "14:45": "NO_VALID_LABEL_IN_WINDOW",
+        "14:50": "NO_VALID_LABEL_IN_WINDOW",
+        "14:55": "NO_VALID_LABEL_IN_WINDOW",
+        "15:00": "NO_VALID_LABEL_IN_WINDOW",
+        "15:05": "NO_VALID_LABEL_IN_WINDOW",
+        "15:10": "NO_VALID_LABEL_IN_WINDOW",
+        "15:15": "NO_VALID_LABEL_IN_WINDOW",
+        "15:20": "NO_VALID_LABEL_IN_WINDOW",
+        "15:25": "NO_VALID_LABEL_IN_WINDOW",
+        "15:30": "NO_VALID_LABEL_IN_WINDOW",
+        "15:35": "NO_VALID_LABEL_IN_WINDOW",
+        "15:40": "NO_VALID_LABEL_IN_WINDOW",
+        "15:45": "NO_VALID_LABEL_IN_WINDOW",
+        "15:50": "NO_VALID_LABEL_IN_WINDOW",
+        "15:55": "NO_VALID_LABEL_IN_WINDOW"
+      },
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {
+        "14:10": "NO_VALID_LABEL_IN_WINDOW",
+        "14:15": "NO_VALID_LABEL_IN_WINDOW",
+        "14:20": "NO_VALID_LABEL_IN_WINDOW",
+        "14:35": "NO_VALID_LABEL_IN_WINDOW",
+        "14:40": "NO_VALID_LABEL_IN_WINDOW",
+        "14:45": "NO_VALID_LABEL_IN_WINDOW",
+        "14:50": "NO_VALID_LABEL_IN_WINDOW",
+        "14:55": "NO_VALID_LABEL_IN_WINDOW",
+        "15:00": "NO_VALID_LABEL_IN_WINDOW",
+        "15:05": "NO_VALID_LABEL_IN_WINDOW",
+        "15:10": "NO_VALID_LABEL_IN_WINDOW",
+        "15:15": "NO_VALID_LABEL_IN_WINDOW",
+        "15:20": "NO_VALID_LABEL_IN_WINDOW",
+        "15:25": "NO_VALID_LABEL_IN_WINDOW",
+        "15:30": "NO_VALID_LABEL_IN_WINDOW",
+        "15:35": "NO_VALID_LABEL_IN_WINDOW",
+        "15:40": "NO_VALID_LABEL_IN_WINDOW",
+        "15:45": "NO_VALID_LABEL_IN_WINDOW",
+        "15:50": "NO_VALID_LABEL_IN_WINDOW",
+        "15:55": "NO_VALID_LABEL_IN_WINDOW"
+      },
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 61,
+    "validValueUnqualifiedClock": 58
+  },
+  "2026-11-07": {
+    "status": "CLOSED"
+  },
+  "2026-11-08": {
+    "status": "CLOSED"
+  },
+  "2026-11-09": {
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 79,
+    "validValueUnqualifiedClock": 79
+  },
+  "2026-11-10": {
+    "status": "ABSENT_FILE"
+  },
+  "2026-11-11": {
+    "status": "ABSENT_FILE"
+  },
+  "2026-11-12": {
+    "status": "ABSENT_FILE"
+  },
+  "2026-11-13": {
+    "status": "ABSENT_FILE"
+  },
+  "2026-11-14": {
+    "status": "CLOSED"
+  },
+  "2026-11-15": {
+    "status": "CLOSED"
+  },
+  "2026-11-16": {
+    "status": "ABSENT_FILE"
+  },
+  "2026-11-17": {
+    "status": "ABSENT_FILE"
+  },
+  "2026-11-18": {
+    "status": "ABSENT_FILE"
+  },
+  "2026-11-19": {
+    "status": "ABSENT_FILE"
+  },
+  "2026-11-20": {
+    "status": "ABSENT_FILE"
+  },
+  "2026-11-21": {
+    "status": "CLOSED"
+  },
+  "2026-11-22": {
+    "status": "CLOSED"
+  },
+  "2026-11-23": {
+    "absentOrNull": 1,
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 84,
+    "validValueUnqualifiedClock": 83
+  },
+  "2026-11-24": {
+    "conflictingLabels": 0,
+    "diagnostic30s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "diagnostic90s": {
+      "missingAdapter": {},
+      "missingDecisions": {},
+      "ruler": true
+    },
+    "duplicateRows": 0,
+    "historyPresent": true,
+    "qualified": 0,
+    "status": "CLOCK_UNQUALIFIED",
+    "total": 85,
+    "validValueUnqualifiedClock": 85
+  }
+}
