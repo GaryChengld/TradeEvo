@@ -33,6 +33,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import static com.tradeevo.strategies.spxv001.EntryEvaluation.Reason.*;
 import static com.tradeevo.strategies.spxv001.ExampleFixture.*;
 import static com.tradeevo.strategies.spxv001.V001Session.State.*;
+import static com.tradeevo.strategies.spxv001.V001HistoricalRunner.Scope.*;
 import static org.assertj.core.api.Assertions.*;
 
 class V001HistoricalAdapterTest {
@@ -115,8 +116,10 @@ class V001HistoricalAdapterTest {
         // Fixture trust and signatures never enter deployment resources or a historical data path.
         var key = KeyPairGenerator.getInstance("Ed25519").generateKeyPair();
         var binding = new V001HistoricalRunner.Binding("frozen-fixture", "runner-fixture", "contract-fixture",
-                "amendment-fixture", "population-fixture", "config-fixture", "test-run", "synthetic-output");
-        var runConfig = MAPPER.createObjectNode().put("status", "HISTORICAL_RELEASE").put("runId", "test-run");
+                "amendment-fixture", "population-fixture", "config-fixture", "test-run", "synthetic-output",
+                QUALIFIED_HISTORICAL_EVALUATION, "OD-H03", null, "qualified-fixture");
+        var runConfig = MAPPER.createObjectNode().put("status", "HISTORICAL_RELEASE").put("runId", "test-run")
+                .put("evaluationScope", QUALIFIED_HISTORICAL_EVALUATION.name()).put("ownerDecision", "OD-H03");
         var grant = MAPPER.createObjectNode().put("scope", "OWNER_AUTHORIZED_HISTORICAL")
                 .put("notBefore", "2000-01-01T00:00:00Z").put("expiresAt", "2000-01-02T00:00:00Z");
         grant.set("binding", MAPPER.valueToTree(binding));
@@ -130,7 +133,8 @@ class V001HistoricalAdapterTest {
         assertThatThrownBy(() -> V001HistoricalRunner.verifyGrant(null, binding, runConfig, bytes, signed, now))
                 .isInstanceOf(IllegalStateException.class);
         var mismatch = new V001HistoricalRunner.Binding("frozen-fixture", "runner-fixture", "contract-fixture",
-                "amendment-fixture", "population-fixture", "wrong-digest", "test-run", "different-output");
+                "amendment-fixture", "population-fixture", "wrong-digest", "test-run", "different-output",
+                QUALIFIED_HISTORICAL_EVALUATION, "OD-H03", null, "qualified-fixture");
         assertThatThrownBy(() -> V001HistoricalRunner.verifyGrant(key.getPublic(), mismatch, runConfig, bytes, signed, now))
                 .isInstanceOf(IllegalStateException.class);
         bytes[0] ^= 1;
@@ -139,6 +143,223 @@ class V001HistoricalAdapterTest {
         runConfig.put("status", "PREPARATION_ONLY");
         assertThatThrownBy(() -> V001HistoricalRunner.verifyGrant(key.getPublic(), binding, runConfig, bytes, signed, now))
                 .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void exploratorySelectorKeepsTimestampAndAgeAcrossCutoffsAndSessions() throws Exception {
+        var raw = radars(false);
+        var points = (ArrayNode) raw.path("market_data").path("other_indexes_history");
+        points.removeAll().addObject().put("time", "09:55").put("vix", 21);
+        points.addObject().put("time", "09:59").put("vix", 500);
+        points.addObject().put("time", "10:00").put("vix", 22);
+        points.addObject().put("time", "10:02").put("vix", 23);
+        var flags = Map.of(1, ExploratoryVixQuality.Flag.SUSPECTED_ADD_SHIFT,
+                2, ExploratoryVixQuality.Flag.AMBIGUOUS_IN_RANGE_VIX_EQUALS_ADD);
+        var config = V001HistoricalBridge.approvedSettings(pricingPath());
+        var input = V001HistoricalRunner.exploratoryInput(DAY, raw, "synthetic", ELIGIBILITY, null, flags);
+        var history = V001HistoricalInputs.prepare(NORMAL_CALENDAR, input, config, fixture("1.12", "0.20", false), "MODEL").history();
+        assertThat(input.radars()).isEqualTo(raw);
+        assertThat(history.vix()).hasSize(points.size());
+        assertThat(history.vix().get(1).valid()).isFalse();
+        var original = history.vix().get(2);
+        assertThat(original.observed()).isEqualTo(Instant.parse("2000-01-03T15:00:00Z"));
+        assertThat(original.available()).isEqualTo(Instant.parse("2000-01-03T15:01:30Z"));
+        assertThat(SessionInputs.vixAt(history.vix(), at("09:50"), at("10:01"), at("10:01"), false))
+                .isEqualTo(history.vix().getFirst()).satisfies(prior -> {
+                    assertThat(prior.observed()).isEqualTo(at("09:55"));
+                    assertThat(prior.available()).isEqualTo(at("09:56:30"));
+                });
+        assertThat(SessionInputs.vixAt(history.vix(), at("09:50"), at("10:01:30"), at("10:01:30"), false))
+                .isEqualTo(original);
+        assertThat(SessionInputs.vixAt(history.vix(), at("10:00:01"), at("10:02"), at("10:01:30"), false)).isNull();
+        assertThat(SessionInputs.vixAt(history.vix(), at("10:03"), at("10:14"), at("10:14"), false)).isNull();
+        assertThat(SessionInputs.vixAt(history.vix(), at("09:50").plusSeconds(86400),
+                at("10:01").plusSeconds(86400), at("10:01").plusSeconds(86400), false)).isNull();
+
+        var summer = LocalDate.of(2000, 7, 3);
+        var summerDay = new SessionInputs.CalendarDay(summer, Day.NORMAL);
+        var summerInput = V001HistoricalRunner.exploratoryInput(summer, raw, "synthetic", null, null, flags);
+        var parsed = com.tradeevo.market.RadarsHistory.read(raw);
+        var grid = com.tradeevo.market.StartLabeledBarGrid.project(parsed.candles(),
+                summerDay.at(t("09:30")).atZone(SessionInputs.EXCHANGE), t("16:00"));
+        var summerVix = V001HistoricalInputs.join(summerDay, parsed, summerInput, config, grid).vix().get(2);
+        assertThat(summerVix.observed()).isEqualTo(Instant.parse("2000-07-03T14:00:00Z"));
+        assertThat(summerVix.available()).isEqualTo(Instant.parse("2000-07-03T14:01:30Z"));
+    }
+
+    @Test
+    void exploratorySidecarChecksDigestFingerprintOrdinalsAndDispositions(@TempDir Path tmp) throws Exception {
+        var raw = radars(false);
+        String fingerprint = "a".repeat(64);
+        var population = MAPPER.createObjectNode();
+        population.putObject(DAY.toString()).put("calendar", "NORMAL").put("archiveSha256", fingerprint);
+        var file = tmp.resolve("quality.json");
+        var evidence = MAPPER.createObjectNode().put("schema", "v001-r5-proposed-exploratory-vix-quality-1")
+                .put("status", "PROPOSED_OD_H05").put("scope", EXPLORATORY_HISTORICAL_MODEL_EVALUATION.name())
+                .put("populationSha256", "synthetic-population")
+                .put("rowIdentity", "SESSION_DATE_SOURCE_SHA256_ZERO_BASED_OTHER_INDEXES_HISTORY_ORDINAL");
+        var day = evidence.putObject("datesWithFlags").putObject(DAY.toString()).put("sourceSha256", fingerprint);
+        var rows = day.putArray("rows");
+        var zero = rows.addObject().put("sourceOrdinal", 0).put("classification", "SUSPECTED_ADD_SHIFT")
+                .put("proposedDisposition", "SOURCE_UNUSABLE");
+        byte[] bytes = MAPPER.writeValueAsBytes(evidence);
+        Files.write(file, bytes);
+        var digest = java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(bytes));
+        var pinned = V001HistoricalBridge.readPinned(file, digest);
+        assertThat(ExploratoryVixQuality.parse(pinned, population, "synthetic-population").rows(DAY, raw))
+                .containsEntry(0, ExploratoryVixQuality.Flag.SUSPECTED_ADD_SHIFT);
+        assertThatThrownBy(() -> ExploratoryVixQuality.readApproved(file, digest, population))
+                .hasMessageContaining("pin mismatch");
+        assertThatThrownBy(() -> ExploratoryVixQuality.readApproved(file, ExploratoryVixQuality.APPROVED_SHA256, population))
+                .hasMessageContaining("SHA-256 mismatch");
+        assertThatThrownBy(() -> V001HistoricalRunner.requireQualifiedVix(pinned)).hasMessageContaining("not qualified");
+        assertThatThrownBy(() -> ExploratoryVixQuality.parse(evidence, population, "other-population"))
+                .hasMessageContaining("population identity");
+        day.put("sourceSha256", "b".repeat(64));
+        assertThatThrownBy(() -> ExploratoryVixQuality.parse(evidence, population, "synthetic-population"))
+                .hasMessageContaining("source identity mismatch");
+        day.put("sourceSha256", fingerprint);
+        rows.add(zero.deepCopy());
+        assertThatThrownBy(() -> ExploratoryVixQuality.parse(evidence, population, "synthetic-population"))
+                .hasMessageContaining("duplicate");
+        rows.remove(1);
+        zero.put("proposedDisposition", "RETAIN_FLAGGED");
+        assertThatThrownBy(() -> ExploratoryVixQuality.parse(evidence, population, "synthetic-population"))
+                .hasMessageContaining("ordinal");
+        zero.put("proposedDisposition", "SOURCE_UNUSABLE").put("sourceOrdinal", 1000);
+        var outside = ExploratoryVixQuality.parse(evidence, population, "synthetic-population");
+        assertThatThrownBy(() -> outside.rows(DAY, raw)).hasMessageContaining("exceeds archive rows");
+        zero.put("sourceOrdinal", -1);
+        assertThatThrownBy(() -> ExploratoryVixQuality.parse(evidence, population, "synthetic-population"))
+                .hasMessageContaining("ordinal");
+    }
+
+    @Test
+    void exploratorySharedRunnerReportsFlagsTimingAndUnresolvedAccounting(@TempDir Path output) throws Exception {
+        var raw = radars(false);
+        var points = (ArrayNode) raw.path("market_data").path("other_indexes_history");
+        int flagged = points.size();
+        points.addObject().put("time", "10:29").put("vix", 500);
+        points.addObject().put("time", "10:30").put("vix", 16.1);
+        points.addObject().put("time", "14:01").putNull("vix");
+        points.addObject().put("time", "14:02").put("vix", -2);
+        String fingerprint = "a".repeat(64);
+        var population = MAPPER.createObjectNode();
+        population.putObject(DAY.toString()).put("calendar", "NORMAL").put("archiveSha256", fingerprint);
+        var sidecar = MAPPER.createObjectNode().put("schema", "v001-r5-proposed-exploratory-vix-quality-1")
+                .put("status", "PROPOSED_OD_H05").put("scope", EXPLORATORY_HISTORICAL_MODEL_EVALUATION.name())
+                .put("populationSha256", "synthetic-population")
+                .put("rowIdentity", "SESSION_DATE_SOURCE_SHA256_ZERO_BASED_OTHER_INDEXES_HISTORY_ORDINAL");
+        var rows = sidecar.putObject("datesWithFlags").putObject(DAY.toString())
+                .put("sourceSha256", fingerprint).putArray("rows");
+        rows.addObject().put("sourceOrdinal", flagged).put("classification", "SUSPECTED_ADD_SHIFT")
+                .put("proposedDisposition", "SOURCE_UNUSABLE");
+        rows.addObject().put("sourceOrdinal", flagged + 1).put("classification", "AMBIGUOUS_IN_RANGE_VIX_EQUALS_ADD")
+                .put("proposedDisposition", "RETAIN_FLAGGED");
+        var evidence = ExploratoryVixQuality.parse(sidecar, population, "synthetic-population");
+        var input = V001HistoricalRunner.exploratoryInput(DAY, raw, "synthetic", ELIGIBILITY, null, evidence.rows(DAY, raw));
+        var calendar = new Calendar("fixture", "fixture", Map.of(DAY, Day.NORMAL, DAY.plusDays(1), Day.NORMAL));
+        var inputs = Map.of(DAY, input);
+        var config = V001HistoricalBridge.approvedSettings(pricingPath());
+        var fixture = fixture("1.12", "0.90", true);
+        assertThatThrownBy(() -> V001HistoricalRunner.synthetic(calendar, inputs, config, fixture, output, "wrong"))
+                .hasMessageContaining("VIX scope");
+        assertThat(output.resolve("wrong")).doesNotExist();
+        var result = V001HistoricalRunner.synthetic(EXPLORATORY_HISTORICAL_MODEL_EVALUATION,
+                calendar, inputs, config, fixture, output, "one");
+        var repeated = V001HistoricalRunner.synthetic(EXPLORATORY_HISTORICAL_MODEL_EVALUATION,
+                calendar, inputs, config, fixture, output, "two");
+        assertThat(result.sessions()).isEqualTo(repeated.sessions());
+        var report = MAPPER.readTree(Files.readAllBytes(output.resolve("one/report.json")));
+        var meta = report.path("evaluation");
+        assertThat(meta.path("evaluationScope").asText()).isEqualTo(EXPLORATORY_HISTORICAL_MODEL_EVALUATION.name());
+        assertThat(meta.path("vixClockQualification").asText()).isEqualTo("NOT_EVIDENCE_QUALIFIED");
+        assertThat(meta.path("vixObservationProxy").asText()).isEqualTo("UNVERIFIED_RADARS_LABEL");
+        assertThat(meta.path("vixAvailability").asText()).isEqualTo("ASSUMED_EXPLORATORY");
+        assertThat(meta.path("vixAssumedDelaySeconds").asInt()).isEqualTo(90);
+        assertThat(meta.path("potentialHistoricalLookAheadBias").asText()).isEqualTo("NOT_EXCLUDED");
+        var session = report.path("sessions").get(0);
+        assertThat(session.path("strategyBehavior").path("trace").toString()).contains("BAR1");
+        assertThat(session.path("marketEvidence").path("vixQualityFlags").toString())
+                .contains("SUSPECTED_ADD_SHIFT", "SOURCE_UNUSABLE", "RETAIN_FLAGGED");
+        var counts = session.path("marketEvidence").path("vixInputCoverage");
+        assertThat(counts.path("missingRows").asInt()).isEqualTo(1);
+        assertThat(counts.path("invalidRows").asInt()).isEqualTo(1);
+        assertThat(counts.path("sourceUnusableRows").asInt()).isEqualTo(1);
+        assertThat(session.path("disposition").asText()).isEqualTo("ATTEMPTED_UNRESOLVED");
+        assertThat(session.path("modelEconomics").path("terminalAccounting").isNull()).isTrue();
+        assertThat(report.path("sessions").get(1).path("reason").asText()).isEqualTo("ABSENT_FILE");
+    }
+
+    @ParameterizedTest
+    @CsvSource({"QUALIFIED_HISTORICAL_EVALUATION,OD-H03,EXPLORATORY_HISTORICAL_MODEL_EVALUATION,OD-H05",
+        "EXPLORATORY_HISTORICAL_MODEL_EVALUATION,OD-H05,QUALIFIED_HISTORICAL_EVALUATION,OD-H03"})
+    void signedGrantCannotCrossEvaluationScopes(V001HistoricalRunner.Scope from, String fromDecision,
+                                                V001HistoricalRunner.Scope to, String toDecision) throws Exception {
+        var keys = KeyPairGenerator.getInstance("Ed25519").generateKeyPair();
+        var source = new V001HistoricalRunner.Binding("fixture-frozen", "fixture-runner", "fixture-contract",
+                "fixture-amendment", "fixture-population", "fixture-config", "fixture-run", "fixture-output",
+                from, fromDecision, "fixture-od-h05", "fixture-quality");
+        var target = new V001HistoricalRunner.Binding("fixture-frozen", "fixture-runner", "fixture-contract",
+                "fixture-amendment", "fixture-population", "fixture-config", "fixture-run", "fixture-output",
+                to, toDecision, "fixture-od-h05", "fixture-quality");
+        var grant = MAPPER.createObjectNode().put("scope", "OWNER_AUTHORIZED_HISTORICAL")
+                .put("notBefore", "2000-01-01T00:00:00Z").put("expiresAt", "2000-01-02T00:00:00Z");
+        grant.set("binding", MAPPER.valueToTree(source));
+        var bytes = MAPPER.writeValueAsBytes(grant);
+        var signer = Signature.getInstance("Ed25519");
+        signer.initSign(keys.getPrivate());
+        signer.update(bytes);
+        var signature = signer.sign();
+        var config = MAPPER.createObjectNode().put("status", "HISTORICAL_RELEASE")
+                .put("runId", "fixture-run").put("evaluationScope", from.name()).put("ownerDecision", fromDecision);
+        var now = Instant.parse("2000-01-01T00:00:00Z");
+        V001HistoricalRunner.verifyGrant(keys.getPublic(), source, config, bytes, signature, now);
+        var unrelatedTrust = KeyPairGenerator.getInstance("Ed25519").generateKeyPair().getPublic();
+        assertThatThrownBy(() -> V001HistoricalRunner.verifyGrant(unrelatedTrust, source, config, bytes, signature, now))
+                .isInstanceOfAny(IllegalStateException.class, java.security.SignatureException.class);
+        config.put("evaluationScope", to.name()).put("ownerDecision", toDecision);
+        assertThatThrownBy(() -> V001HistoricalRunner.verifyGrant(keys.getPublic(), target, config, bytes, signature, now))
+                .hasMessageContaining("does not match");
+        config.remove("evaluationScope");
+        assertThatThrownBy(() -> V001HistoricalRunner.verifyGrant(keys.getPublic(), target, config, bytes, signature, now))
+                .hasMessageContaining("not authorized");
+        assertThatThrownBy(() -> V001HistoricalBridge.main(new String[]{
+                "HISTORICAL", "fixture-config", "fixture-grant", "fixture-signature", "fixture-bundle", "fixture-output"}))
+                .hasMessageContaining("not authorized");
+    }
+
+    @Test
+    void exploratoryReleaseRequiresApprovedContractAmendmentSidecarAndRevisions() {
+        String contract = "59e068a04668d400d3ba267cbda7e8326c5a90bf52fec00ba112b6bd1a6186fe";
+        String amendment = "6a81c1d6a3b4afdfa7a57b0383b85b4f6af89664b7274db68a62ac89f0c6091e";
+        var config = MAPPER.createObjectNode()
+                .put("designCommit", V001Session.SOURCE_COMMIT)
+                .put("implementationCommit", "d02c1c409e7c75b14af2df212c215211178447ba")
+                .put("governanceCommit", "0d12d392a9511aed92b5bece5e104badf6e129f9")
+                .put("reportingSchema", "v001-r5-first-evaluation-1")
+                .put("runnerRevision", "fixture-runner").put("frozenStrategyRevision", "fixture-frozen")
+                .put("populationDigest", V001HistoricalBridge.POPULATION_SHA)
+                .put("eligibilityDigest", V001HistoricalRunner.MODEL_ELIGIBILITY_DIGEST)
+                .put("settlementDigest", V001HistoricalBridge.SETTLEMENT_SHA);
+        for (var mismatch : List.of("none", "contract", "amendment", "sidecar")) {
+            var binding = new V001HistoricalRunner.Binding("fixture-frozen", "fixture-runner",
+                    mismatch.equals("contract") ? "wrong-contract" : contract, amendment,
+                    V001HistoricalBridge.POPULATION_SHA, "fixture-config", "fixture-run", "fixture-output",
+                    EXPLORATORY_HISTORICAL_MODEL_EVALUATION, "OD-H05",
+                    mismatch.equals("amendment") ? "wrong-amendment" : V001HistoricalRunner.OD_H05_AMENDMENT_DIGEST,
+                    mismatch.equals("sidecar") ? "wrong-sidecar" : ExploratoryVixQuality.APPROVED_SHA256);
+            if (mismatch.equals("none")) {
+                V001HistoricalRunner.validateReleaseConfig(config, binding);
+                config.put("runnerRevision", "wrong-runner");
+                assertThatThrownBy(() -> V001HistoricalRunner.validateReleaseConfig(config, binding))
+                        .hasMessageContaining("revision or source pin mismatch");
+                config.put("runnerRevision", "fixture-runner");
+            } else {
+                assertThatThrownBy(() -> V001HistoricalRunner.validateReleaseConfig(config, binding))
+                        .isInstanceOf(IllegalArgumentException.class);
+            }
+        }
     }
 
     @ParameterizedTest
