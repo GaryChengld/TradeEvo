@@ -1,0 +1,212 @@
+{
+  "schema": "v001-r5-final-exploratory-preparation-1",
+  "status": "PREPARATION_ONLY",
+  "evaluationScope": "EXPLORATORY_HISTORICAL_MODEL_EVALUATION",
+  "exploratoryBacktestReady": "PENDING_FORMAL_ACCEPTANCE",
+  "qualification": {
+    "C2": "NOT_EVIDENCE_QUALIFIED",
+    "qualifiedBacktestReady": "NOT_READY"
+  },
+  "historicalExecutionAuthorized": false,
+  "frozenStrategyRevision": null,
+  "runId": null,
+  "ownerGrant": null,
+  "releaseTrust": null,
+  "designCommit": "86e93134bd6f8049b7bee9fe99409039dc88ebb0",
+  "governanceCommit": "0d12d392a9511aed92b5bece5e104badf6e129f9",
+  "implementationCommit": "d02c1c409e7c75b14af2df212c215211178447ba",
+  "runnerRevision": "4ec67b5528ff7e7ed07e3cc51faa68dec5530f8d",
+  "priorHistoricalRunnerRevision": "7b3d03a09b1196c6e119536a528758c61b7489a4",
+  "baseQualifiedCandidate": {
+    "path": "../candidate-historical-configuration-final.json",
+    "sha256": "bb261be23b71186f03da5ec173841da492c610d2a69405d6af17cca71e4abb0a"
+  },
+  "reviewedExploratoryCandidate": {
+    "file": "exploratory-candidate-configuration.json",
+    "sha256": "b919c6b0a907e3d363108ab8a31a6ba8e039f18cae213e4d3b9fe5d850fbb365"
+  },
+  "reviewedExploratoryReport": {
+    "file": "exploratory-evaluation-preparation.md",
+    "sha256": "9f1e694c58c6f4684d6002b8a8e1134cf10aa687b9dc027c3febd65ed9093615"
+  },
+  "contractDigest": "59e068a04668d400d3ba267cbda7e8326c5a90bf52fec00ba112b6bd1a6186fe",
+  "amendmentDigest": "6a81c1d6a3b4afdfa7a57b0383b85b4f6af89664b7274db68a62ac89f0c6091e",
+  "ownerDecision": {
+    "id": "OD-H05",
+    "status": "OWNER_APPROVED",
+    "checkpoint": "e5fb4fa874c946e61dc7da89a30c2b435162f6d1",
+    "record": "accepted-od-h05-amendment.md",
+    "lfSha256": "50ad6d4873b43244e94360ca449576ae0b115a6115e8a0d376c538e8b49fdf23"
+  },
+  "exploratoryAmendmentDigest": "50ad6d4873b43244e94360ca449576ae0b115a6115e8a0d376c538e8b49fdf23",
+  "populationDigest": "090b7d57c6587fe969e43d3a6ffbffb1605ec00d7144f1124976c9aed497047e",
+  "population": {
+    "inclusiveStart": "2026-04-01",
+    "inclusiveEnd": "2026-11-24",
+    "exchangeZone": "America/New_York",
+    "manifest": "population-and-pm-series.json",
+    "manifestLfSha256": "090b7d57c6587fe969e43d3a6ffbffb1605ec00d7144f1124976c9aed497047e",
+    "archiveSha256": "93a1073e3bb7581f5110acaaa55b3286708a935706661323f8321050166c6716",
+    "censusSha256": "336c1af486f0be58918e739d953ed35561a26751181ad09a490ba16dc7e87852",
+    "calendar": "Cboe 2026 Options RTH snapshot 2026-12-15",
+    "holidayCalendarSha256": "c9a311442e71ba66c5d63a53683aa382aca635d3b504b0763e83b7d4dfb70912",
+    "expirationCalendarSha256": "421a0699055b99ebc2dea6da53666939bc0918882d1f615da5664582a52b3c9e",
+    "normalOpenEt": "09:30",
+    "normalCloseEt": "16:00",
+    "scheduledNormal": 165,
+    "closed": 73,
+    "earlyClose": 0,
+    "absentFileDisposition": "UNAVAILABLE_UNATTEMPTED",
+    "calendarDates": 238,
+    "presentSourceFiles": 148,
+    "absentScheduledFiles": 17
+  },
+  "archiveDirectory": "EXTERNALLY_SUPPLIED",
+  "spxSources": {
+    "spx": "RADARS Yahoo Finance start-labeled five-minute bars",
+    "spxModeledDelaySecondsFromBarEnd": 30,
+    "firstDecisiveBarFinality": true,
+    "barGraceSeconds": 600,
+    "decisionDelaySeconds": 60,
+    "preferRecordedUsableArrivals": true
+  },
+  "vix": {
+    "source": "RADARS_TRADINGVIEW_VIX_ARCHIVE",
+    "exchangeZone": "America/New_York",
+    "observationProxy": "UNVERIFIED_RADARS_LABEL",
+    "availability": "ASSUMED_EXPLORATORY",
+    "modeledAvailabilityDelaySecondsFromArchivedLabel": 90,
+    "actualObservationTime": "UNKNOWN",
+    "actualAvailabilityTime": "UNKNOWN",
+    "archiveVintage": "UNKNOWN",
+    "suspectedAddShift": "SOURCE_UNUSABLE",
+    "ambiguousInRangeEquality": "RETAIN_FLAGGED",
+    "precedingSelection": "EXISTING_V001_R5_SELECTION_ONLY",
+    "sidecar": {
+      "file": "proposed-exploratory-vix-quality-sidecar.json",
+      "sha256": "2a1ef58d5bcbd3175a156486e88257596eb00bc948f47d6cf61c05f568bdc351"
+    },
+    "clockQualification": "NOT_EVIDENCE_QUALIFIED",
+    "potentialHistoricalLookAheadBias": "NOT_EXCLUDED",
+    "qualifiedCaptureRows": 0
+  },
+  "vixEvidenceDigest": "2a1ef58d5bcbd3175a156486e88257596eb00bc948f47d6cf61c05f568bdc351",
+  "sourceOnlyCoverage": {
+    "status": "DIAGNOSTIC_ONLY",
+    "summarySha256": "80a9c41fc1904703f08b907dc81dcdc99d0d218eca5957a2fc0cfb5ab6649384",
+    "ruler": {
+      "covered": 144,
+      "total": 148
+    },
+    "decision": {
+      "covered": 3561,
+      "total": 3700
+    },
+    "adapter": {
+      "covered": 10907,
+      "total": 11396
+    }
+  },
+  "series": {
+    "identity": "SPXW:<expiration-date>:PM",
+    "cutoffEligibility": "RULE_BASED_MODELED_09:30_ET",
+    "strikes": "SIMULATED_FIVE_POINT",
+    "volatilityScaleRadius": 2.5,
+    "spreadWidth": 10,
+    "modeledManifest": "modeled-pm-eligibility.json",
+    "ruleQualifiedDates": 165,
+    "actualListingTimestamp": "UNKNOWN"
+  },
+  "eligibilityDigest": "8e7acd2dee1047f2ce0dffeb7fc3c49e1a7975ed5c5e7b69497cfd5483a861ce",
+  "model": {
+    "type": "MODEL",
+    "implementation": "ZeroDteOptionPricer / BlackScholes",
+    "tree": "022c9af66ef37e16135985e8c054aaf7971462b3",
+    "file": "config/pricing-models.json",
+    "lfSha256": "932458277ec0ab178bdc57680235cbc46d5dcce2e34372d643bf443cfe3815ce",
+    "time": {
+      "tradingDaysPerYear": 252,
+      "sessionMinutes": 390,
+      "open": "09:30",
+      "expiration": "16:00"
+    },
+    "parameters": {
+      "ivMultiplier": 0.42,
+      "vixRef": 20,
+      "multiplierMin": 0.35,
+      "multiplierMax": 1,
+      "timeSlope": 0.35,
+      "putSkew": 0.23,
+      "callSkew": 0,
+      "skew": 0,
+      "rate": 0,
+      "dividend": 0
+    },
+    "nominalStartEt": "09:35",
+    "nominalEndEt": "15:55",
+    "nominalStepSeconds": 300,
+    "completionSecondsAfterNominal": 60,
+    "extraLatencySeconds": 0
+  },
+  "simulator": {
+    "type": "HistoricalAtomicSimulator",
+    "initialMatchDelaySeconds": 1,
+    "fillReportDelaySeconds": 1,
+    "inclusiveMarkAgeSeconds": 300,
+    "expirySecondsAfterSubmit": 300,
+    "strictMatchCutoffEt": "16:00",
+    "unmatchedFinalityBoundSeconds": 2,
+    "retry": "NEWLY_COMPLETED_ELIGIBLE_SNAPSHOT_ONLY",
+    "tieOrder": [
+      "DUE_EXECUTION_REPORTS",
+      "SNAPSHOT_COMPLETION",
+      "ELIGIBLE_MATCH",
+      "INGEST_EXECUTION_AND_SETTLEMENT",
+      "GRID_AND_TIMERS"
+    ],
+    "adversePointsPerFilledLeg": 0.01,
+    "sellFloorPoints": 0,
+    "minimumEntryComboCreditAfterAdjustment": 1.0
+  },
+  "fees": {
+    "usdPerFilledContractLeg": 1.5,
+    "scope": "OPEN_CLOSE_AND_APPLICABLE_CORRECTIVE",
+    "nonFillChargeUsd": null,
+    "unknownRequiredChargeDisposition": "FULL_NET_UNAVAILABLE"
+  },
+  "settlement": {
+    "source": "OFFICIAL_CBOE_SPXW_SPX",
+    "availability": "MODELED_EXPIRATION_PLUS_1200S",
+    "delaySeconds": 1200,
+    "valueManifest": "EXTERNALLY_SUPPLIED_CONTROLLED_official-pm-settlement-mapping-r5.json",
+    "valueManifestSha256": "535a00e94a38e39a65c553315e820517bfa89898d738a443e74ce9d20d60765b",
+    "proxyEnabled": false,
+    "g7": "EVIDENCE_QUALIFIED_RECOMMENDED_PENDING_FORMAL_ACCEPTANCE"
+  },
+  "settlementDigest": "535a00e94a38e39a65c553315e820517bfa89898d738a443e74ce9d20d60765b",
+  "reportingSchema": "v001-r5-first-evaluation-1",
+  "reportingSchemaLfDigest": "592f671b371b24229a56fc359d9100f48173dba8a76401ab58bcfb93dd43dbf8",
+  "outputDirectory": "OWNER_AUTHORIZED_CANONICAL_DIRECTORY_REQUIRED",
+  "verification": {
+    "runnerAndTestsCommit": "4ec67b5528ff7e7ed07e3cc51faa68dec5530f8d",
+    "evidenceReport": "final-exploratory-historical-readiness-report.md",
+    "jdk": "25.0.4.1",
+    "mavenWrapper": "3.9.11",
+    "platform": "Windows PowerShell, offline",
+    "focused": {
+      "passed": 101,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    "reactor": {
+      "passed": 711,
+      "core": 63,
+      "app": 648,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    "completeNormativeExamplesCovered": 30
+  }
+}
