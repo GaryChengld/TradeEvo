@@ -202,7 +202,7 @@ final class V001HistoricalInputs {
                 null, List.copyOf(issues), provenance(input, 0, 0, null, modelEvidence, false, null), List.of());
     }
 
-    private static V001Session.History join(CalendarDay day, RadarsHistory raw, DayInput input,
+    static V001Session.History join(CalendarDay day, RadarsHistory raw, DayInput input,
                                             HistoricalRunConfig config, StartLabeledBarGrid.Projection startGrid) {
         var sourceBars = new ArrayList<RadarsHistory.Candle>();
         var candles = new ArrayList<RadarsV001Adapter.CandleEvidence>();

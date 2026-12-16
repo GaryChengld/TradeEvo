@@ -23,7 +23,7 @@ import com.tradeevo.strategies.spxv001.Valuations.Source;
 import static com.tradeevo.strategies.spxv001.HistoricalAtomicSimulator.earlier;
 import static com.tradeevo.strategies.spxv001.SessionInputs.CLOSE;
 
-/** Development adapter with supplied sources. No filesystem history loader or runtime registry is attached. */
+/** Session adapter with supplied sources. Historical authorization is enforced by the filesystem bridge. */
 final class V001HistoricalAdapter {
     record Manifest(String strategyId, String version, String specificationRevision, String specificationCommit,
                     String pivotIndexBasis,
@@ -100,8 +100,8 @@ final class V001HistoricalAdapter {
                     V001Session.SOURCE_COMMIT, V001Diagnostics.PIVOT_INDEX_BASIS, prepared.day().date(),
                     calendar.revision(), calendar.provenance(),
                     prepared.provenance(), config, "SIMULATED_ATOMIC / " + config.fees().kind(),
-                    "022c9af66ef37e16135985e8c054aaf7971462b3",
-                    "development candidate; strategyCheckpoint identifies the r4 baseline", false);
+                    "d02c1c409e7c75b14af2df212c215211178447ba",
+                    "82b794a978ffd3f9be00edeab74cd89e1f6df96b / adapter baseline", false);
         }
 
         /** Incremental and batched advances share this driver. No horizon substitutes for finality or settlement. */

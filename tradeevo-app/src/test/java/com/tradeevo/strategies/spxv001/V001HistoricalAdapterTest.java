@@ -37,6 +37,81 @@ class V001HistoricalAdapterTest {
             Vintage.ARCHIVED_VINTAGE_UNKNOWN, Vintage.ARCHIVED_VINTAGE_UNKNOWN, "synthetic fixture labels");
     private static final Eligibility ELIGIBILITY = new Eligibility(SERIES, at("09:00"), "synthetic PM series evidence");
 
+    @Test
+    void bridgeUsesApprovedFeeAndKeepsHistoricalEvaluationDisabled() throws Exception {
+        var day = input(radars(false), SettlementKind.OFFICIAL, List.of(official("16:20", "6010")));
+        var config = V001HistoricalBridge.approvedSettings(pricingPath());
+        var result = V001HistoricalBridge.synthetic(V001HistoricalBridge.Mode.SYNTHETIC, NORMAL_CALENDAR, day,
+                config, fixture("1.12", "0.20", false));
+        assertThat(result).isEqualTo(V001HistoricalBridge.synthetic(V001HistoricalBridge.Mode.SYNTHETIC,
+                NORMAL_CALENDAR, day, config, fixture("1.12", "0.20", false)));
+        var economics = V001HistoricalBridge.economics(result);
+        assertThat(economics.executionFeeAdjusted()).isEqualByComparingTo(economics.gross().subtract(bd("6.00")));
+        assertThat(economics.status()).isEqualTo("FILL_FEES_ONLY");
+        assertThatThrownBy(() -> V001HistoricalBridge.main(new String[]{"HISTORICAL"}))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("not authorized");
+        assertThatThrownBy(() -> V001HistoricalBridge.synthetic(V001HistoricalBridge.Mode.PREFLIGHT,
+                NORMAL_CALENDAR, day, config, (a, b, c, d) -> { throw new AssertionError("Pricer called"); }))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void sourceOnlyBridgeDistinguishesAbsentInvalidAndLate() throws Exception {
+        var config = V001HistoricalBridge.approvedSettings(pricingPath());
+        var raw = radars(false);
+        var rows = (ArrayNode) raw.path("market_data").path("spx").path("candles_5m");
+        rows.addObject().put("t", "16:00").put("o", 1).put("h", 1).put("l", 1).put("c", 1);
+        rows.insert(1, rows.get(0).deepCopy());
+        ((ObjectNode) rows.get(1)).put("c", 6002.25);
+        var conflicting = V001HistoricalBridge.inspect(input(raw, SettlementKind.OFFICIAL, List.of()), config);
+        assertThat(conflicting.first()).isEqualTo(SessionInputs.BarStatus.INVALID);
+        assertThat(conflicting.excludedCloseRows()).isEqualTo(1);
+        rows.remove(1);
+        rows.remove(0);
+        var missing = V001HistoricalBridge.inspect(input(raw, SettlementKind.OFFICIAL, List.of()), config);
+        assertThat(missing.first()).isEqualTo(SessionInputs.BarStatus.MISSING);
+        assertThat(missing.second()).isEqualTo(SessionInputs.BarStatus.VALID);
+        assertThat(V001HistoricalBridge.inspect(input(null, SettlementKind.OFFICIAL, List.of()), config).source())
+                .isEqualTo(V001HistoricalBridge.SourceState.ABSENT_FILE);
+
+        var late = new DayInput(DAY, radars(false), "late fixture", LABELS, ELIGIBILITY,
+                Map.of(0, new Arrival(at("09:45:01"), true, "recorded test arrival")), Map.of(), List.of(),
+                ListingKind.SIMULATED_FIVE_POINT, List.of(), "fixture", SettlementKind.OFFICIAL, List.of());
+        assertThat(V001HistoricalBridge.inspect(late, config).first()).isEqualTo(SessionInputs.BarStatus.MISSING);
+    }
+
+    @Test
+    void bridgeKeepsResidualSettlementFeesAndUnresolvedOutcomesDistinct() throws Exception {
+        var config = V001HistoricalBridge.approvedSettings(pricingPath());
+        var expired = V001HistoricalBridge.synthetic(V001HistoricalBridge.Mode.SYNTHETIC, NORMAL_CALENDAR,
+                input(radars(false), SettlementKind.OFFICIAL, List.of(official("16:20", "6010"))),
+                config, fixture("1.12", "0.90", true));
+        var econ = V001HistoricalBridge.economics(expired);
+        assertThat(econ.status()).isEqualTo("UNQUALIFIED_NON_FILL_CHARGE");
+        assertThat(econ.fullNet()).isNull();
+        assertThat(econ.executionFeeAdjusted()).isEqualByComparingTo(econ.gross().subtract(bd("3.00")));
+        var unresolved = V001HistoricalBridge.synthetic(V001HistoricalBridge.Mode.SYNTHETIC, NORMAL_CALENDAR,
+                input(radars(false), SettlementKind.OFFICIAL, List.of()), config, fixture("1.12", "0.90", true));
+        assertThat(V001HistoricalBridge.economics(unresolved).status()).isEqualTo("UNRESOLVED");
+        assertThat(V001HistoricalBridge.economics(unresolved).gross()).isNull();
+    }
+
+    @Test
+    void officialMappingRejectsWrongSeriesAndSeparatesExpirationFromDelivery() {
+        String identity = "SPXW:" + DAY + ":PM";
+        var series = MAPPER.createObjectNode().put("seriesId", identity).put("expiration", DAY.toString())
+                .put("expirationType", "PM").put("status", "MATCHED_RETROSPECTIVE").put("archiveResponseSha256", "fixture");
+        var value = MAPPER.createObjectNode().put("seriesId", identity).put("value", "6010")
+                .put("valueSource", "OFFICIAL_CBOE_SPXW_SPX").put("availabilitySource", "MODELED_EXPIRATION_PLUS_1200S")
+                .put("archiveResponseSha256", "fixture");
+        var settlement = V001HistoricalBridge.official(DAY, series, value);
+        assertThat(settlement.occurred()).isEqualTo(at("16:00"));
+        assertThat(settlement.available()).isEqualTo(at("16:20"));
+        value.put("seriesId", "SPX:" + DAY + ":AM");
+        assertThatThrownBy(() -> V001HistoricalBridge.official(DAY, series, value))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
     @ParameterizedTest
     @CsvSource({"false,0.20,EXIT_TARGET", "true,0.20,EXIT_TARGET", "false,2.35,EXIT_STOP", "false,0.90,EXIT_TIME"})
     void syntheticRadarsPathPricesEntersAndExitsThroughTheLedger(boolean calls, String exitMark,
@@ -345,10 +420,14 @@ class V001HistoricalAdapterTest {
     }
 
     private static HistoricalRunConfig.Model configuredModel() {
+        return HistoricalRunConfig.Model.from(new SpreadPricers(pricingPath(), MAPPER).create(null),
+                "config/pricing-models.json at reviewed checkpoint; unchanged parameters");
+    }
+
+    private static Path pricingPath() {
         Path path = Path.of("config", "pricing-models.json");
         if (!java.nio.file.Files.exists(path)) path = Path.of("..").resolve(path);
-        return HistoricalRunConfig.Model.from(new SpreadPricers(path, MAPPER).create(null),
-                "config/pricing-models.json at reviewed checkpoint; unchanged parameters");
+        return path;
     }
 
     private static HistoricalRunConfig.Fees fees() {
