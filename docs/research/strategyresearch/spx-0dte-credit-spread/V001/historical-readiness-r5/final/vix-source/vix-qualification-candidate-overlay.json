@@ -1,0 +1,33 @@
+﻿{
+  "schema": "v001-r5-vix-source-qualification-overlay-1",
+  "status": "PREPARATION_ONLY",
+  "appliesTo": {
+    "candidate": "../candidate-historical-configuration-final.json",
+    "candidateSha256": "bb261be23b71186f03da5ec173841da492c610d2a69405d6af17cca71e4abb0a",
+    "readinessBaseline": "4fd10ac9bc9a0e74d8b531b98fe84457da54d408"
+  },
+  "C2": "OPEN",
+  "OD-H03": {
+    "ownerApproved": true,
+    "appliesOnlyTo": "EVIDENCED_MINUTE_TRUNCATED_ET_CAPTURE",
+    "observationProxy": "CAPTURE_MINUTE_START_ET",
+    "modeledAvailability": "CAPTURE_MINUTE_END_PLUS_30_SECONDS",
+    "sourceQualification": "NOT_SATISFIED",
+    "qualifiedRows": 0,
+    "qualifiedEvidenceDigest": null,
+    "actualProviderObservation": "UNKNOWN",
+    "actualArrival": "UNKNOWN",
+    "firstReleaseVintage": "UNKNOWN"
+  },
+  "addShift": {
+    "confirmedRows": 0,
+    "suspectedRows": 24,
+    "ambiguousInRangeRows": 2,
+    "productionExclusionRuleInstalled": false,
+    "precedingValueSubstitutionEnabled": false,
+    "diagnosticSummarySha256": "80a9c41fc1904703f08b907dc81dcdc99d0d218eca5957a2fc0cfb5ab6649384",
+    "controlledEvidenceSha256": "3dda492930f0e4ba35ad1bf0651b4bd4de4c4ecd633135800f1847db6a77c02e"
+  },
+  "historicalExecutionAuthorized": false,
+  "ownerGrant": null
+}

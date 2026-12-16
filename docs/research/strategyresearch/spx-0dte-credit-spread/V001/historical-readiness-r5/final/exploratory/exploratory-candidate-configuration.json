@@ -1,0 +1,84 @@
+{
+  "schema": "v001-r5-exploratory-preparation-1",
+  "scope": "EXPLORATORY_HISTORICAL_MODEL_EVALUATION",
+  "status": "PREPARATION_ONLY",
+  "phase": "PENDING_OD_H05_AND_FINAL_REVIEW",
+  "runtimeConfig": false,
+  "historicalExecutionAuthorized": false,
+  "ownerGrant": null,
+  "frozenStrategyRevision": null,
+  "runId": null,
+  "baseQualifiedCandidate": {
+    "path": "../candidate-historical-configuration-final.json",
+    "sha256": "bb261be23b71186f03da5ec173841da492c610d2a69405d6af17cca71e4abb0a"
+  },
+  "baseVixQualificationOverlay": {
+    "path": "../vix-source/vix-qualification-candidate-overlay.json",
+    "sha256": "82e0b110f1eb505e0e320557f380b1ec48a25b3cdd7fb5df7b2c583302cd5ea9"
+  },
+  "inherits": [
+    "SPX source",
+    "calendar and population",
+    "V001 r5 strategy and inputs",
+    "PM series and synthetic strikes",
+    "MODEL pricing",
+    "execution simulator and slippage",
+    "USD 1.50 per filled contract-leg",
+    "official settlement",
+    "three-layer reporting contract",
+    "historical authorization requirements"
+  ],
+  "strategyDesignCommit": "86e93134bd6f8049b7bee9fe99409039dc88ebb0",
+  "strategyImplementationCommit": "d02c1c409e7c75b14af2df212c215211178447ba",
+  "existingHistoricalRunnerCommit": "7b3d03a09b1196c6e119536a528758c61b7489a4",
+  "exploratoryRunnerCommit": null,
+  "amendment": "exploratory-evaluation-preparation.md",
+  "population": {
+    "start": "2026-04-01",
+    "end": "2026-11-24",
+    "calendarDates": 238,
+    "scheduledNormal": 165,
+    "presentSourceFiles": 148,
+    "absentScheduledFiles": 17,
+    "closedDates": 73,
+    "manifestSha256": "090b7d57c6587fe969e43d3a6ffbffb1605ec00d7144f1124976c9aed497047e"
+  },
+  "qualifiedScope": {
+    "C2": "NOT_EVIDENCE_QUALIFIED",
+    "backtestReady": "NOT_READY",
+    "captureMinuteEvidenceDigest": null
+  },
+  "proposedVixOverride": {
+    "source": "RADARS_TRADINGVIEW_VIX_ARCHIVE",
+    "exchangeZone": "America/New_York",
+    "observationProxy": "UNVERIFIED_RADARS_LABEL",
+    "availability": "ASSUMED_EXPLORATORY",
+    "modeledAvailabilityDelaySecondsFromArchivedLabel": 90,
+    "actualObservationTime": "UNKNOWN",
+    "actualAvailabilityTime": "UNKNOWN",
+    "archiveVintage": "UNKNOWN",
+    "suspectedAddShift": "SOURCE_UNUSABLE",
+    "ambiguousInRangeEquality": "RETAIN_FLAGGED",
+    "precedingSelection": "EXISTING_V001_R5_SELECTION_ONLY",
+    "sidecar": {
+      "file": "proposed-exploratory-vix-quality-sidecar.json",
+      "sha256": "2a1ef58d5bcbd3175a156486e88257596eb00bc948f47d6cf61c05f568bdc351"
+    }
+  },
+  "sourceOnlyCoverage": {
+    "status": "DIAGNOSTIC_ONLY",
+    "summarySha256": "80a9c41fc1904703f08b907dc81dcdc99d0d218eca5957a2fc0cfb5ab6649384",
+    "ruler": {
+      "covered": 144,
+      "total": 148
+    },
+    "decision": {
+      "covered": 3561,
+      "total": 3700
+    },
+    "adapter": {
+      "covered": 10907,
+      "total": 11396
+    }
+  }
+}

@@ -1,0 +1,398 @@
+{
+  "format": "tradeevo-v001-r5-exploratory-freeze/1",
+  "freezeIdentity": "v001-r5-exploratory-freeze-2026-12-16",
+  "frozenOnExchangeDate": "2026-12-16",
+  "authorizationSource": "Owner formal exploratory readiness acceptance and freeze instruction",
+  "actingRole": "TradeEVO engineering and freeze record",
+  "scope": "EXPLORATORY_HISTORICAL_MODEL_EVALUATION",
+  "strategy": {
+    "id": "spx-0dte-credit-spread",
+    "version": "V001",
+    "revision": "r5",
+    "name": "Higher-Low / Lower-High Structural Credit Spread",
+    "strategyStatus": "DRAFT",
+    "validationStatus": "NOT_VALIDATED",
+    "freezeStatus": "FROZEN",
+    "domainScope": "S1"
+  },
+  "revisions": {
+    "strategyResearchDesign": "86e93134bd6f8049b7bee9fe99409039dc88ebb0",
+    "strategyResearchGovernance": "0d12d392a9511aed92b5bece5e104badf6e129f9",
+    "tradeEvoStrategyImplementation": "d02c1c409e7c75b14af2df212c215211178447ba",
+    "frozenExecutableCode": "4ec67b5528ff7e7ed07e3cc51faa68dec5530f8d",
+    "exploratoryRunner": "4ec67b5528ff7e7ed07e3cc51faa68dec5530f8d",
+    "sourceNormalization": "34f1645764e8b3733f7c0f6eae347a07564009da",
+    "historicalAdapter": "82b794a978ffd3f9be00edeab74cd89e1f6df96b",
+    "priorHistoricalRunner": "7b3d03a09b1196c6e119536a528758c61b7489a4",
+    "approvalOdH05": "e5fb4fa874c946e61dc7da89a30c2b435162f6d1",
+    "reviewedReadinessCheckpoint": "d0b5b336a24643d01577534ffcb1a9cbdb7ca127",
+    "modelImplementationTree": "022c9af66ef37e16135985e8c054aaf7971462b3"
+  },
+  "normativeResearchArtifacts": [
+    {
+      "path": "strategies/spx-0dte-credit-spread/versions/V001/strategy.md",
+      "revision": "r5",
+      "gitBlob": "a444e8f6f424e9a782ebae3b2a9549cb9c02ab1d",
+      "sha256": "6080feb38f944cefa77491867d7624e34645b430bf874d87f94e039c84f9a63f",
+      "convention": "GIT_BLOB_BYTES"
+    },
+    {
+      "path": "strategies/spx-0dte-credit-spread/trading-specification.md",
+      "revision": "0.4",
+      "gitBlob": "465f00ea7a26f5d3f4cf938be46327f1e77cfa7d",
+      "sha256": "0058a0d94e8d2a135a65641d8799b6ffb168d9d412e45f2b8c7ddc7e92b03b61",
+      "convention": "GIT_BLOB_BYTES"
+    },
+    {
+      "path": "strategies/spx-0dte-credit-spread/data-specification.md",
+      "revision": "0.6",
+      "gitBlob": "b1fd95989ac8e4d9965057d9b5a7cbd3d073364d",
+      "sha256": "f7f0783509c49b3c07821ca94d37cd86c166fa386477f2eaeb9495bab6f07e12",
+      "convention": "GIT_BLOB_BYTES"
+    },
+    {
+      "path": "strategies/spx-0dte-credit-spread/research-objectives.md",
+      "revision": "0.3",
+      "gitBlob": "ac89b3e0deae4d7598b8da43d874e444d9aa52e9",
+      "sha256": "ea455e478f5b95a93142b8bd55ad272f29ec4d9e710322ef2a7c18f4e7da233c",
+      "convention": "GIT_BLOB_BYTES"
+    },
+    {
+      "path": "strategies/spx-0dte-credit-spread/versions/V001/report-questions.md",
+      "revision": "design-commit",
+      "gitBlob": "147f3afa172f58f9eb6071e4e83e9d73255b8ed8",
+      "sha256": "33dbede2c7a3f9df673318bfc9fcd6bfa4928248835cd8ea9483a0e4ba1c2119",
+      "convention": "GIT_BLOB_BYTES"
+    }
+  ],
+  "artifacts": {
+    "finalReview": {
+      "path": "docs/research/strategyresearch/spx-0dte-credit-spread/V001/historical-readiness-r5/final/exploratory/final-exploratory-historical-readiness-report.md",
+      "storage": "TRADEEVO",
+      "sha256": "38e5db1b0ea075c7ba6cb2813dc9da479e5b4a6059f49469aaccdd6dad508aba",
+      "convention": "RAW_BYTES"
+    },
+    "reviewedCandidate": {
+      "path": "docs/research/strategyresearch/spx-0dte-credit-spread/V001/historical-readiness-r5/final/exploratory/final-exploratory-candidate-configuration.json",
+      "storage": "TRADEEVO",
+      "sha256": "d9398056b9e6e8d8a190cff63f1980da7cddd0932070b08688bd2da712b69798",
+      "convention": "RAW_BYTES"
+    },
+    "reviewedInventory": {
+      "path": "docs/research/strategyresearch/spx-0dte-credit-spread/V001/historical-readiness-r5/final/exploratory/exploratory-candidate-freeze-inventory.md",
+      "storage": "TRADEEVO",
+      "sha256": "53e2b92a11a4238cdb6cfda6add5cd1fab99f18635f161ce7bd057c7c8b2f402",
+      "convention": "RAW_BYTES"
+    },
+    "odH05Amendment": {
+      "path": "docs/research/strategyresearch/spx-0dte-credit-spread/V001/historical-readiness-r5/final/exploratory/accepted-od-h05-amendment.md",
+      "storage": "TRADEEVO",
+      "sha256": "50ad6d4873b43244e94360ca449576ae0b115a6115e8a0d376c538e8b49fdf23",
+      "convention": "LF_NORMALIZED"
+    },
+    "approvedQualitySidecar": {
+      "path": "proposed-exploratory-vix-quality-sidecar.json",
+      "storage": "CONTROLLED_EXTERNAL",
+      "sha256": "2a1ef58d5bcbd3175a156486e88257596eb00bc948f47d6cf61c05f568bdc351",
+      "convention": "RAW_BYTES"
+    },
+    "baseContract": {
+      "path": "docs/research/strategyresearch/spx-0dte-credit-spread/V001/historical-readiness-r5/accepted-historical-contract.md",
+      "storage": "TRADEEVO",
+      "sha256": "59e068a04668d400d3ba267cbda7e8326c5a90bf52fec00ba112b6bd1a6186fe",
+      "convention": "LF_NORMALIZED"
+    },
+    "baseAmendment": {
+      "path": "docs/research/strategyresearch/spx-0dte-credit-spread/V001/historical-readiness-r5/final/historical-contract-amendment.md",
+      "storage": "TRADEEVO",
+      "sha256": "6a81c1d6a3b4afdfa7a57b0383b85b4f6af89664b7274db68a62ac89f0c6091e",
+      "convention": "LF_NORMALIZED"
+    },
+    "ownerDecisionsOdH01To02": {
+      "path": "docs/research/strategyresearch/spx-0dte-credit-spread/V001/historical-readiness-r5/owner-decisions.md",
+      "storage": "TRADEEVO",
+      "sha256": "6502a8c3e179b71831d3c49e1068b4bc4e9532a2f474d3bc4ba3f35072888f5e",
+      "convention": "LF_NORMALIZED"
+    },
+    "ownerDecisionsOdH03To04": {
+      "path": "docs/research/strategyresearch/spx-0dte-credit-spread/V001/historical-readiness-r5/final/supplemental-owner-decisions.md",
+      "storage": "TRADEEVO",
+      "sha256": "8980b6518413e314d48561a0aefae9f3791f3aaa10cb04e8fecaab515058f8b7",
+      "convention": "LF_NORMALIZED"
+    },
+    "populationWithOriginalFileFingerprints": {
+      "path": "docs/research/strategyresearch/spx-0dte-credit-spread/V001/historical-readiness-r5/population-and-pm-series.json",
+      "storage": "TRADEEVO",
+      "sha256": "090b7d57c6587fe969e43d3a6ffbffb1605ec00d7144f1124976c9aed497047e",
+      "convention": "LF_NORMALIZED"
+    },
+    "sourceCensus": {
+      "path": "docs/research/strategyresearch/spx-0dte-credit-spread/V001/owner-confirmed-spx-r4/historical-source-session-census-r4-owner-confirmed.csv",
+      "storage": "TRADEEVO",
+      "sha256": "336c1af486f0be58918e739d953ed35561a26751181ad09a490ba16dc7e87852",
+      "convention": "RAW_BYTES"
+    },
+    "pmEligibility": {
+      "path": "docs/research/strategyresearch/spx-0dte-credit-spread/V001/historical-readiness-r5/final/modeled-pm-eligibility.json",
+      "storage": "TRADEEVO",
+      "sha256": "8e7acd2dee1047f2ce0dffeb7fc3c49e1a7975ed5c5e7b69497cfd5483a861ce",
+      "convention": "LF_NORMALIZED"
+    },
+    "controlledSettlement": {
+      "path": "official-pm-settlement-mapping-r5.json",
+      "storage": "CONTROLLED_EXTERNAL",
+      "sha256": "535a00e94a38e39a65c553315e820517bfa89898d738a443e74ce9d20d60765b",
+      "convention": "RAW_BYTES"
+    },
+    "modelPricingConfiguration": {
+      "path": "config/pricing-models.json",
+      "storage": "TRADEEVO",
+      "sha256": "932458277ec0ab178bdc57680235cbc46d5dcce2e34372d643bf443cfe3815ce",
+      "convention": "LF_NORMALIZED"
+    },
+    "reportingSchema": {
+      "path": "docs/research/strategyresearch/spx-0dte-credit-spread/V001/historical-readiness-r5/first-evaluation-reporting.md",
+      "storage": "TRADEEVO",
+      "sha256": "592f671b371b24229a56fc359d9100f48173dba8a76401ab58bcfb93dd43dbf8",
+      "convention": "LF_NORMALIZED"
+    },
+    "sourceCoverageEvidence": {
+      "path": "vix-add-shift-source-summary.json",
+      "storage": "CONTROLLED_EXTERNAL",
+      "sha256": "80a9c41fc1904703f08b907dc81dcdc99d0d218eca5957a2fc0cfb5ab6649384",
+      "convention": "RAW_BYTES"
+    }
+  },
+  "formalReadiness": {
+    "coordinatorReview": "ACCEPTED",
+    "exploratoryReadiness": "OWNER_ACCEPTED",
+    "exploratoryBacktestReady": "READY",
+    "historicalReadinessPreparation": "CLOSED",
+    "B2": "ACCEPTED",
+    "B3": "ENGINEERING_REVIEW_ACCEPTED",
+    "OD-H05": "OWNER_APPROVED_AND_ENGINEERING_VERIFIED",
+    "OD-H03": "OWNER_APPROVED_BUT_NOT_EVIDENCE_QUALIFIED",
+    "originalC2": "NOT_EVIDENCE_QUALIFIED",
+    "qualifiedBacktestReady": "NOT_READY",
+    "paperTradingReady": "NOT_READY",
+    "liveTradingReady": "NOT_READY",
+    "exploratoryC": {
+      "C1": "ACCEPTED",
+      "C2": "OWNER_ACCEPTED_EXPLORATORY_LIMITATION",
+      "C3": "ACCEPTED",
+      "C4": "ACCEPTED",
+      "C5": "ACCEPTED",
+      "C6": "ACCEPTED_WITH_LIMITED_FEE_SCOPE",
+      "C7": "ACCEPTED"
+    },
+    "exploratoryG": {
+      "G1": "ACCEPTED",
+      "G2": "ACCEPTED",
+      "G3": "ACCEPTED",
+      "G4": "ACCEPTED",
+      "G5": "ACCEPTED",
+      "G6": "ACCEPTED",
+      "G7": "ACCEPTED"
+    }
+  },
+  "population": {
+    "inclusiveStart": "2026-04-01",
+    "inclusiveEnd": "2026-11-24",
+    "exchangeZone": "America/New_York",
+    "manifest": "population-and-pm-series.json",
+    "manifestLfSha256": "090b7d57c6587fe969e43d3a6ffbffb1605ec00d7144f1124976c9aed497047e",
+    "archiveSha256": "93a1073e3bb7581f5110acaaa55b3286708a935706661323f8321050166c6716",
+    "censusSha256": "336c1af486f0be58918e739d953ed35561a26751181ad09a490ba16dc7e87852",
+    "calendar": "Cboe 2026 Options RTH snapshot 2026-12-15",
+    "holidayCalendarSha256": "c9a311442e71ba66c5d63a53683aa382aca635d3b504b0763e83b7d4dfb70912",
+    "expirationCalendarSha256": "421a0699055b99ebc2dea6da53666939bc0918882d1f615da5664582a52b3c9e",
+    "normalOpenEt": "09:30",
+    "normalCloseEt": "16:00",
+    "scheduledNormal": 165,
+    "closed": 73,
+    "earlyClose": 0,
+    "absentFileDisposition": "UNAVAILABLE_UNATTEMPTED",
+    "calendarDates": 238,
+    "presentSourceFiles": 148,
+    "absentScheduledFiles": 17
+  },
+  "inputPolicies": {
+    "spx": {
+      "spx": "RADARS Yahoo Finance start-labeled five-minute bars",
+      "spxModeledDelaySecondsFromBarEnd": 30,
+      "firstDecisiveBarFinality": true,
+      "barGraceSeconds": 600,
+      "decisionDelaySeconds": 60,
+      "preferRecordedUsableArrivals": true
+    },
+    "vix": {
+      "source": "RADARS_TRADINGVIEW_VIX_ARCHIVE",
+      "exchangeZone": "America/New_York",
+      "observationProxy": "UNVERIFIED_RADARS_LABEL",
+      "availability": "ASSUMED_EXPLORATORY",
+      "modeledAvailabilityDelaySecondsFromArchivedLabel": 90,
+      "actualObservationTime": "UNKNOWN",
+      "actualAvailabilityTime": "UNKNOWN",
+      "archiveVintage": "UNKNOWN",
+      "suspectedAddShift": "SOURCE_UNUSABLE",
+      "ambiguousInRangeEquality": "RETAIN_FLAGGED",
+      "precedingSelection": "EXISTING_V001_R5_SELECTION_ONLY",
+      "sidecar": {
+        "file": "proposed-exploratory-vix-quality-sidecar.json",
+        "sha256": "2a1ef58d5bcbd3175a156486e88257596eb00bc948f47d6cf61c05f568bdc351"
+      },
+      "clockQualification": "NOT_EVIDENCE_QUALIFIED",
+      "potentialHistoricalLookAheadBias": "NOT_EXCLUDED",
+      "qualifiedCaptureRows": 0
+    },
+    "sourceOnlyCoverage": {
+      "status": "DIAGNOSTIC_ONLY",
+      "summarySha256": "80a9c41fc1904703f08b907dc81dcdc99d0d218eca5957a2fc0cfb5ab6649384",
+      "ruler": {
+        "covered": 144,
+        "total": 148
+      },
+      "decision": {
+        "covered": 3561,
+        "total": 3700
+      },
+      "adapter": {
+        "covered": 10907,
+        "total": 11396
+      }
+    }
+  },
+  "economics": {
+    "adjustedMinimumEntryCreditPoints": 1.0,
+    "series": {
+      "identity": "SPXW:<expiration-date>:PM",
+      "cutoffEligibility": "RULE_BASED_MODELED_09:30_ET",
+      "strikes": "SIMULATED_FIVE_POINT",
+      "volatilityScaleRadius": 2.5,
+      "spreadWidth": 10,
+      "modeledManifest": "modeled-pm-eligibility.json",
+      "ruleQualifiedDates": 165,
+      "actualListingTimestamp": "UNKNOWN"
+    },
+    "model": {
+      "type": "MODEL",
+      "implementation": "ZeroDteOptionPricer / BlackScholes",
+      "tree": "022c9af66ef37e16135985e8c054aaf7971462b3",
+      "file": "config/pricing-models.json",
+      "lfSha256": "932458277ec0ab178bdc57680235cbc46d5dcce2e34372d643bf443cfe3815ce",
+      "time": {
+        "tradingDaysPerYear": 252,
+        "sessionMinutes": 390,
+        "open": "09:30",
+        "expiration": "16:00"
+      },
+      "parameters": {
+        "ivMultiplier": 0.42,
+        "vixRef": 20,
+        "multiplierMin": 0.35,
+        "multiplierMax": 1,
+        "timeSlope": 0.35,
+        "putSkew": 0.23,
+        "callSkew": 0,
+        "skew": 0,
+        "rate": 0,
+        "dividend": 0
+      },
+      "nominalStartEt": "09:35",
+      "nominalEndEt": "15:55",
+      "nominalStepSeconds": 300,
+      "completionSecondsAfterNominal": 60,
+      "extraLatencySeconds": 0
+    },
+    "simulator": {
+      "type": "HistoricalAtomicSimulator",
+      "initialMatchDelaySeconds": 1,
+      "fillReportDelaySeconds": 1,
+      "inclusiveMarkAgeSeconds": 300,
+      "expirySecondsAfterSubmit": 300,
+      "strictMatchCutoffEt": "16:00",
+      "unmatchedFinalityBoundSeconds": 2,
+      "retry": "NEWLY_COMPLETED_ELIGIBLE_SNAPSHOT_ONLY",
+      "tieOrder": [
+        "DUE_EXECUTION_REPORTS",
+        "SNAPSHOT_COMPLETION",
+        "ELIGIBLE_MATCH",
+        "INGEST_EXECUTION_AND_SETTLEMENT",
+        "GRID_AND_TIMERS"
+      ],
+      "adversePointsPerFilledLeg": 0.01,
+      "sellFloorPoints": 0,
+      "minimumEntryComboCreditAfterAdjustment": 1.0
+    },
+    "fees": {
+      "usdPerFilledContractLeg": 1.5,
+      "scope": "OPEN_CLOSE_AND_APPLICABLE_CORRECTIVE",
+      "nonFillChargeUsd": null,
+      "unknownRequiredChargeDisposition": "FULL_NET_UNAVAILABLE"
+    },
+    "settlement": {
+      "source": "OFFICIAL_CBOE_SPXW_SPX",
+      "availability": "MODELED_EXPIRATION_PLUS_1200S",
+      "delaySeconds": 1200,
+      "valueManifest": "EXTERNALLY_SUPPLIED_CONTROLLED_official-pm-settlement-mapping-r5.json",
+      "valueManifestSha256": "535a00e94a38e39a65c553315e820517bfa89898d738a443e74ce9d20d60765b",
+      "proxyEnabled": false,
+      "g7": "EVIDENCE_QUALIFIED_RECOMMENDED_PENDING_FORMAL_ACCEPTANCE"
+    }
+  },
+  "reporting": {
+    "schema": "v001-r5-first-evaluation-1",
+    "hypotheses": [
+      "HYP-1",
+      "HYP-2",
+      "HYP-3",
+      "HYP-4",
+      "HYP-5",
+      "HYP-6",
+      "HYP-7"
+    ],
+    "interpretationLimits": [
+      "F15",
+      "F16",
+      "POTENTIAL_HISTORICAL_LOOK_AHEAD_BIAS_NOT_EXCLUDED"
+    ],
+    "layers": [
+      "Historical Market Evidence",
+      "Strategy Behavior",
+      "MODEL Economics"
+    ]
+  },
+  "verification": {
+    "runnerAndTestsCommit": "4ec67b5528ff7e7ed07e3cc51faa68dec5530f8d",
+    "evidenceReport": "final-exploratory-historical-readiness-report.md",
+    "jdk": "25.0.4.1",
+    "mavenWrapper": "3.9.11",
+    "platform": "Windows PowerShell, offline",
+    "focused": {
+      "passed": 101,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    "reactor": {
+      "passed": 711,
+      "core": 63,
+      "app": 648,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    "completeNormativeExamplesCovered": 30,
+    "reviewDesignation": "DOCUMENT_LEVEL_FIDELITY_REVIEW_ACCEPTED",
+    "independentCoordinatorSourceCodeAudit": "NOT_PERFORMED",
+    "independentCoordinatorTestExecution": "NOT_PERFORMED"
+  },
+  "execution": {
+    "status": "PENDING_OWNER_APPROVAL",
+    "actualExecutionAuthorized": false,
+    "proposedRunId": "v001-r5-exploratory-001",
+    "ownerGrant": null,
+    "trustedDeployment": null,
+    "canonicalOutputParent": null
+  }
+}

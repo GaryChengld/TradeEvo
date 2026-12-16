@@ -1,0 +1,217 @@
+package com.tradeevo.strategies.spxv001;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import com.tradeevo.pricing.OptionType;
+import com.tradeevo.pricing.SpreadDirection;
+import com.tradeevo.pricing.SpreadPricer;
+
+public final class Valuations {
+    public static final int WIDTH = 10;
+    public static final BigDecimal MIN_CREDIT = new BigDecimal("1.00");
+    static final BigDecimal MAX_SELECTION = new BigDecimal("1.20");
+    private static final BigDecimal TARGET = new BigDecimal("1.10");
+
+    public enum Source { MODEL, QUOTE }
+    public record Series(String id, LocalDate expiration) {
+        public Series {
+            if (id.isBlank()) {
+                throw new IllegalArgumentException("Missing PM-settled series identity");
+            }
+            Objects.requireNonNull(expiration);
+        }
+    }
+
+    public record Pair(Series series, SpreadDirection side, BigDecimal shortStrike, BigDecimal longStrike) {
+        public Pair {
+            Objects.requireNonNull(series);
+            Objects.requireNonNull(side);
+            shortStrike = strike(shortStrike);
+            longStrike = strike(longStrike);
+        }
+    }
+
+    public record Leg(Series series, OptionType type, BigDecimal strike) {
+        public Leg {
+            Objects.requireNonNull(series);
+            Objects.requireNonNull(type);
+            strike = Valuations.strike(strike);
+        }
+    }
+
+    /** Each listing is explicitly known as of the supplied availability time. */
+    public record Listing(Series series, OptionType type, Set<BigDecimal> strikes, Instant available) {
+        public Listing {
+            Objects.requireNonNull(series);
+            Objects.requireNonNull(type);
+            Objects.requireNonNull(available);
+            strikes = strikes.stream().map(Valuations::strike).collect(Collectors.toUnmodifiableSet());
+        }
+    }
+
+    /** A null points value represents missing; a false usable value represents a rejected result. */
+    public record Value(BigDecimal points, Instant available, boolean usable) {
+        public Value {
+            Objects.requireNonNull(available);
+        }
+
+        boolean valid() {
+            return usable && points != null;
+        }
+    }
+
+    /** Provider-certified coherent set. The provider supplies its completion availability. */
+    public record Snapshot(Instant observed, Instant completed, Source source,
+                           Map<Pair, Value> pairValues, Map<Leg, Value> legValues, String identity) {
+        public Snapshot(Instant observed, Instant completed, Source source,
+                        Map<Pair, Value> pairValues, Map<Leg, Value> legValues) {
+            this(observed, completed, source, pairValues, legValues, "");
+        }
+
+        public Snapshot {
+            SessionInputs.requireArrival(observed, completed);
+            Objects.requireNonNull(source);
+            Objects.requireNonNull(identity);
+            pairValues = Map.copyOf(pairValues);
+            legValues = Map.copyOf(legValues);
+            for (var value : pairValues.values()) {
+                SessionInputs.requireArrival(observed, value.available());
+            }
+            for (var value : legValues.values()) {
+                SessionInputs.requireArrival(observed, value.available());
+            }
+        }
+
+        Snapshot visibleAt(Instant cutoff) {
+            return new Snapshot(observed, completed, source, visible(pairValues, cutoff), visible(legValues, cutoff),
+                    identity);
+        }
+
+        private static <K> Map<K, Value> visible(Map<K, Value> values, Instant cutoff) {
+            return values.entrySet().stream().filter(e -> !e.getValue().available().isAfter(cutoff))
+                    .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
+        }
+
+        public Mark mark(Pair pair) {
+            Value direct = pairValues.get(pair);
+            Derived legs = legValue(pair);
+            Comparison comparison = comparison(direct, legs);
+            if (direct != null) {
+                return direct.valid() && inRange(pair, direct.points())
+                        ? new Mark(rounded(direct.points()), source, observed, direct.available(), comparison) : null;
+            }
+            return legs != null && inRange(pair, legs.points())
+                    ? new Mark(rounded(legs.points()), source, observed, legs.available(), null) : null;
+        }
+
+        Comparison comparison(Pair pair) {
+            return comparison(pairValues.get(pair), legValue(pair));
+        }
+
+        private static Comparison comparison(Value direct, Derived legs) {
+            return direct != null && legs != null
+                    ? new Comparison(legs.points(), direct.points() == null ? null : direct.points().subtract(legs.points()))
+                    : null;
+        }
+
+        private Derived legValue(Pair pair) {
+            var type = pair.side().optionType();
+            Value s = legValues.get(new Leg(pair.series(), type, pair.shortStrike()));
+            Value l = legValues.get(new Leg(pair.series(), type, pair.longStrike()));
+            if (s == null || l == null || !s.valid() || !l.valid()
+                    || s.points().signum() < 0 || l.points().signum() < 0) {
+                return null;
+            }
+            return new Derived(s.points().subtract(l.points()),
+                    s.available().isAfter(l.available()) ? s.available() : l.available());
+        }
+    }
+
+    private record Derived(BigDecimal points, Instant available) {}
+    public record Comparison(BigDecimal legDerived, BigDecimal directMinusDerived) {}
+    public record Mark(BigDecimal points, Source source, Instant observed, Instant available, Comparison comparison) {}
+    public record Candidate(Pair pair, Mark mark, Comparison comparison) {}
+    record SnapshotChoice(Snapshot snapshot, Instant conflictAt) {}
+    record Selection(boolean complete, List<Candidate> candidates, Candidate selected) {}
+
+    /** Creates a MODEL snapshot using the supplied TradeEVO pricer and caller-evidenced timing. */
+    public static Snapshot modelSnapshot(SpreadPricer model, double spx, double vix, LocalTime modelTime,
+                                         List<Pair> pairs, Instant observed, Instant available) {
+        Map<Pair, Value> values = pairs.stream().collect(Collectors.toUnmodifiableMap(pair -> pair, pair -> {
+            double points = model.price(spx, vix, modelTime, pair.side(),
+                    pair.shortStrike().doubleValue(), pair.longStrike().doubleValue());
+            return new Value(BigDecimal.valueOf(points), available, true);
+        }));
+        return new Snapshot(observed, available, Source.MODEL, values, Map.of());
+    }
+
+    static SnapshotChoice snapshotAt(List<Snapshot> snapshots, Instant nominal, Instant cutoff, Duration age,
+                                     Source source) {
+        Instant earliest = nominal.minus(age);
+        List<Snapshot> eligible = snapshots.stream()
+                .filter(s -> s.source() == source && !s.observed().isBefore(earliest)
+                        && !s.observed().isAfter(cutoff) && !s.completed().isAfter(cutoff))
+                .map(s -> s.visibleAt(cutoff)).distinct()
+                .sorted(Comparator.comparing(Snapshot::observed).reversed()).toList();
+        if (eligible.isEmpty()) {
+            return new SnapshotChoice(null, null);
+        }
+        if (eligible.size() > 1 && eligible.get(0).observed().equals(eligible.get(1).observed())) {
+            return new SnapshotChoice(null, eligible.getFirst().observed());
+        }
+        return new SnapshotChoice(eligible.getFirst(), null);
+    }
+
+    static List<Pair> candidatePairs(Listing listing, SpreadDirection side, double spot, double sigmaRem) {
+        return listing.strikes().stream().sorted().filter(k -> {
+            double distance = side.distance(spot, k.doubleValue());
+            return distance > 0 && distance <= 2.5 * sigmaRem;
+        }).map(k -> new Pair(listing.series(), side, k, k.add(BigDecimal.valueOf(
+                side == SpreadDirection.BULL_PUT ? -WIDTH : WIDTH))))
+                .filter(pair -> listing.strikes().contains(pair.longStrike())).toList();
+    }
+
+    static Selection select(List<Pair> pairs, Snapshot snapshot, SpreadDirection side) {
+        var candidates = pairs.stream()
+                .map(pair -> snapshot == null ? new Candidate(pair, null, null)
+                        : new Candidate(pair, snapshot.mark(pair), snapshot.comparison(pair))).toList();
+        if (candidates.stream().anyMatch(c -> c.mark() == null)) {
+            return new Selection(false, candidates, null);
+        }
+        var best = candidates.stream().filter(c -> c.mark().points().compareTo(MIN_CREDIT) >= 0
+                        && c.mark().points().compareTo(MAX_SELECTION) <= 0)
+                .min(Comparator.<Candidate, BigDecimal>comparing(c -> c.mark().points().subtract(TARGET).abs())
+                        .thenComparing(c -> c.pair().shortStrike(),
+                                side == SpreadDirection.BULL_PUT ? Comparator.<BigDecimal>naturalOrder()
+                                        : Comparator.<BigDecimal>reverseOrder())).orElse(null);
+        return new Selection(true, candidates, best);
+    }
+
+    private static BigDecimal rounded(BigDecimal value) {
+        return value.scale() > 2 ? value.setScale(2, RoundingMode.HALF_UP) : value;
+    }
+
+    private static boolean inRange(Pair pair, BigDecimal points) {
+        return points.signum() >= 0 && points.compareTo(pair.shortStrike().subtract(pair.longStrike()).abs()) <= 0;
+    }
+
+    private static BigDecimal strike(BigDecimal value) {
+        if (value.signum() <= 0) {
+            throw new IllegalArgumentException("Strike must be positive");
+        }
+        return value.stripTrailingZeros();
+    }
+
+    private Valuations() {}
+}
