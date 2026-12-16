@@ -34,10 +34,10 @@ import static com.tradeevo.strategies.spxv001.SessionInputs.*;
 /** Source-only filesystem entry point. The execution driver is exercised separately with synthetic inputs. */
 public final class V001HistoricalBridge {
     private static final ObjectMapper JSON = new ObjectMapper();
-    private static final LocalDate START = LocalDate.parse("2026-04-01");
-    private static final LocalDate END = LocalDate.parse("2026-11-24");
-    private static final String POPULATION_SHA = "090b7d57c6587fe969e43d3a6ffbffb1605ec00d7144f1124976c9aed497047e";
-    private static final String SETTLEMENT_SHA = "535a00e94a38e39a65c553315e820517bfa89898d738a443e74ce9d20d60765b";
+    static final LocalDate START = LocalDate.parse("2026-04-01");
+    static final LocalDate END = LocalDate.parse("2026-11-24");
+    static final String POPULATION_SHA = "090b7d57c6587fe969e43d3a6ffbffb1605ec00d7144f1124976c9aed497047e";
+    static final String SETTLEMENT_SHA = "535a00e94a38e39a65c553315e820517bfa89898d738a443e74ce9d20d60765b";
     private static final String PRICING_SHA = "932458277ec0ab178bdc57680235cbc46d5dcce2e34372d643bf443cfe3815ce";
     private static final Duration DELIVERY_DELAY = Duration.ofSeconds(30);
     private static final Duration SETTLEMENT_DELAY = Duration.ofSeconds(1200);
@@ -56,6 +56,10 @@ public final class V001HistoricalBridge {
 
     public static void main(String[] args) throws IOException {
         if (args.length == 0) throw new IllegalArgumentException("Expected PREFLIGHT and four input paths");
+        if (Mode.valueOf(args[0]) == Mode.HISTORICAL) {
+            V001HistoricalRunner.historical(args);
+            return;
+        }
         requireMode(Mode.valueOf(args[0]), Mode.PREFLIGHT);
         if (args.length != 5) {
             throw new IllegalArgumentException("Expected population, settlement, pricing and RADARS directory paths");
@@ -199,7 +203,7 @@ public final class V001HistoricalBridge {
         readPinnedText(pricing, PRICING_SHA);
     }
 
-    private static byte[] readPinnedText(Path path, String digest) throws IOException {
+    static byte[] readPinnedText(Path path, String digest) throws IOException {
         byte[] normalized = Files.readString(path, StandardCharsets.UTF_8).replace("\r\n", "\n")
                 .getBytes(StandardCharsets.UTF_8);
         verify(normalized, digest, path);
@@ -215,7 +219,7 @@ public final class V001HistoricalBridge {
         if (actual != expected) throw new IllegalArgumentException("Mode unavailable for this entry point: " + actual);
     }
 
-    private static JsonNode readPinned(Path path, String digest) throws IOException {
+    static JsonNode readPinned(Path path, String digest) throws IOException {
         byte[] bytes = Files.readAllBytes(path);
         verify(bytes, digest, path);
         return JSON.readTree(bytes);

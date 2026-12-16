@@ -1,12 +1,18 @@
 package com.tradeevo.strategies.spxv001;
 
 import java.math.BigDecimal;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.KeyPairGenerator;
+import java.security.Signature;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -20,6 +26,7 @@ import com.tradeevo.strategies.spxv001.SessionInputs.Day;
 import com.tradeevo.strategies.spxv001.V001HistoricalInputs.*;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -36,6 +43,128 @@ class V001HistoricalAdapterTest {
     private static final Labels LABELS = new Labels(BarLabel.INTERVAL_START_ET, PointLabel.OBSERVATION_ET,
             Vintage.ARCHIVED_VINTAGE_UNKNOWN, Vintage.ARCHIVED_VINTAGE_UNKNOWN, "synthetic fixture labels");
     private static final Eligibility ELIGIBILITY = new Eligibility(SERIES, at("09:00"), "synthetic PM series evidence");
+
+    @Test
+    void qualifiedCaptureClockKeepsProxyAndCutoffSeparate() throws Exception {
+        var config = V001HistoricalBridge.approvedSettings(pricingPath());
+        var raw = radars(false);
+        var points = (ArrayNode) raw.path("market_data").path("other_indexes_history");
+        points.removeAll().addObject().put("time", "09:55").put("vix", 22);
+        var day = NORMAL_CALENDAR.forDate(DAY);
+        var input = V001HistoricalRunner.input(DAY, raw, "synthetic", ELIGIBILITY, null, Set.of(0));
+        var parsed = com.tradeevo.market.RadarsHistory.read(raw);
+        var grid = com.tradeevo.market.StartLabeledBarGrid.project(parsed.candles(),
+                at("09:30").atZone(SessionInputs.EXCHANGE), t("16:00"));
+        var history = V001HistoricalInputs.join(day, parsed, input, config, grid);
+        assertThat(history.vix()).singleElement().satisfies(vix -> {
+            assertThat(vix.observed()).isEqualTo(at("09:55"));
+            assertThat(vix.available()).isEqualTo(at("09:56:30"));
+        });
+        assertThat(SessionInputs.vixAt(history.vix(), at("09:35"), at("09:55"), at("09:56:29"), true)).isNull();
+        assertThat(SessionInputs.vixAt(history.vix(), at("09:35"), at("09:55"), at("09:56:30"), true)).isNotNull();
+        assertThat(SessionInputs.vixAt(history.vix(), at("09:55:01"), at("10:00"), at("09:56:30"), true)).isNull();
+        var unqualified = V001HistoricalRunner.input(DAY, raw, "synthetic", ELIGIBILITY, null, Set.of());
+        assertThat(V001HistoricalInputs.join(day, parsed, unqualified, config, grid).vix().getFirst().usable()).isFalse();
+    }
+
+    @Test
+    void sharedRunnerUsesModeledSourcesAndControlledOutput(@TempDir Path output) throws Exception {
+        var config = V001HistoricalBridge.approvedSettings(pricingPath());
+        var raw = radars(false);
+        ((ArrayNode) raw.path("market_data").path("spx").path("candles_5m")).remove(0);
+        var clockRows = IntStream.range(0, raw.path("market_data").path("other_indexes_history").size())
+                .boxed().collect(Collectors.toSet());
+        var modeled = MAPPER.createObjectNode().put("seriesId", "SPXW:" + DAY + ":PM")
+                .put("expiration", DAY.toString()).put("expirationType", "PM").put("status", "RULE_BASED_MODELED")
+                .put("modeledAvailableAt", DAY + "T09:30:00").put("zone", "America/New_York")
+                .put("rule", "WEEKLY_PM").put("retrospectiveReconciliation", "MATCHED");
+        var series = V001HistoricalRunner.eligibility(DAY, modeled);
+        assertThat(series.available()).isEqualTo(at("09:30"));
+        var settlement = new Official(series.series(), bd("6010"), at("16:00"), at("16:20"), "synthetic official");
+        var inputs = Map.of(DAY, V001HistoricalRunner.input(DAY, raw, "synthetic RADARS fixture",
+                series, settlement, clockRows));
+        var missing = DAY.plusDays(1);
+        var calendar = new Calendar("fixture", "fixture", Map.of(DAY, Day.NORMAL, missing, Day.NORMAL));
+        var one = V001HistoricalRunner.synthetic(calendar, inputs, config, fixture("1.12", "0.90", true), output, "one");
+        var two = V001HistoricalRunner.synthetic(calendar, inputs, config, fixture("1.12", "0.90", true), output, "two");
+        assertThat(one.sessions()).isEqualTo(two.sessions());
+        assertThat(one.sessions()).extracting(V001HistoricalRunner.SessionReport::disposition)
+                .containsExactly("ATTEMPTED", "UNAVAILABLE_UNATTEMPTED");
+        var data = MAPPER.readTree(Files.readAllBytes(output.resolve("one/report.json")));
+        var completed = data.path("sessions").get(0);
+        assertThat(completed.path("strategyBehavior").toString()).contains("BAR2_FALLBACK");
+        assertThat(completed.path("modelEconomics").path("totals").path("status").asText())
+                .isEqualTo("UNQUALIFIED_NON_FILL_CHARGE");
+        assertThat(completed.path("modelEconomics").path("terminalAccounting").path("settlementsApplied").size())
+                .isEqualTo(1);
+        assertThatThrownBy(() -> V001HistoricalRunner.synthetic(calendar, inputs, config,
+                fixture("1.12", "0.90", true), output, "../escape")).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> V001HistoricalRunner.synthetic(calendar, inputs, config,
+                fixture("1.12", "0.90", true), output, "one")).isInstanceOf(java.nio.file.FileAlreadyExistsException.class);
+        modeled.put("retrospectiveReconciliation", "UNRESOLVED");
+        assertThat(V001HistoricalRunner.eligibility(DAY, modeled)).isNull();
+        modeled.put("expirationType", "AM");
+        assertThatThrownBy(() -> V001HistoricalRunner.eligibility(DAY, modeled)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> V001HistoricalRunner.synthetic(new Calendar("fixture", "fixture",
+                Map.of(LocalDate.parse("2026-04-01"), Day.NORMAL)), Map.of(), config,
+                fixture("1.12", "0.90", true), output, "invalid")).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void releaseGrantRejectsPreparationTamperingAndMismatchedBindings() throws Exception {
+        // Fixture trust and signatures never enter deployment resources or a historical data path.
+        var key = KeyPairGenerator.getInstance("Ed25519").generateKeyPair();
+        var binding = new V001HistoricalRunner.Binding("frozen-fixture", "runner-fixture", "contract-fixture",
+                "amendment-fixture", "population-fixture", "config-fixture", "test-run", "synthetic-output");
+        var runConfig = MAPPER.createObjectNode().put("status", "HISTORICAL_RELEASE").put("runId", "test-run");
+        var grant = MAPPER.createObjectNode().put("scope", "OWNER_AUTHORIZED_HISTORICAL")
+                .put("notBefore", "2000-01-01T00:00:00Z").put("expiresAt", "2000-01-02T00:00:00Z");
+        grant.set("binding", MAPPER.valueToTree(binding));
+        byte[] bytes = MAPPER.writeValueAsBytes(grant);
+        var signer = Signature.getInstance("Ed25519");
+        signer.initSign(key.getPrivate());
+        signer.update(bytes);
+        var signed = signer.sign();
+        var now = Instant.parse("2000-01-01T00:00:00Z");
+        V001HistoricalRunner.verifyGrant(key.getPublic(), binding, runConfig, bytes, signed, now);
+        assertThatThrownBy(() -> V001HistoricalRunner.verifyGrant(null, binding, runConfig, bytes, signed, now))
+                .isInstanceOf(IllegalStateException.class);
+        var mismatch = new V001HistoricalRunner.Binding("frozen-fixture", "runner-fixture", "contract-fixture",
+                "amendment-fixture", "population-fixture", "wrong-digest", "test-run", "different-output");
+        assertThatThrownBy(() -> V001HistoricalRunner.verifyGrant(key.getPublic(), mismatch, runConfig, bytes, signed, now))
+                .isInstanceOf(IllegalStateException.class);
+        bytes[0] ^= 1;
+        assertThatThrownBy(() -> V001HistoricalRunner.verifyGrant(key.getPublic(), binding, runConfig, bytes, signed, now))
+                .isInstanceOf(IllegalStateException.class);
+        runConfig.put("status", "PREPARATION_ONLY");
+        assertThatThrownBy(() -> V001HistoricalRunner.verifyGrant(key.getPublic(), binding, runConfig, bytes, signed, now))
+                .isInstanceOf(IllegalStateException.class);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"complete,1.12,BAR1,FILL_FEES_ONLY", "invalid,1.12,NOT_INITIALIZED,NO_ECONOMIC_OUTCOME",
+        "internal,1.12,NO_TRADE_DATA_GAP,NO_ECONOMIC_OUTCOME", "complete,1.01,BELOW_LIMIT,NO_ECONOMIC_OUTCOME"})
+    void sharedRunnerReportsOpeningGapsAndLimitOutcomes(String shape, String credit, String traceEvidence,
+                                                        String disposition, @TempDir Path output) throws Exception {
+        var raw = radars(false);
+        var bars = (ArrayNode) raw.path("market_data").path("spx").path("candles_5m");
+        if (shape.equals("invalid")) ((ObjectNode) bars.get(0)).put("l", -1);
+        if (shape.equals("internal")) bars.remove(2);
+        var rows = IntStream.range(0, raw.path("market_data").path("other_indexes_history").size())
+                .boxed().collect(Collectors.toSet());
+        var input = V001HistoricalRunner.input(DAY, raw, "synthetic", ELIGIBILITY, null, rows);
+        var config = V001HistoricalBridge.approvedSettings(pricingPath());
+        V001HistoricalRunner.synthetic(NORMAL_CALENDAR, Map.of(DAY, input), config,
+                fixture(credit, "0.20", false), output, "run");
+        var row = MAPPER.readTree(Files.readAllBytes(output.resolve("run/report.json"))).path("sessions").get(0);
+        assertThat(row.toString()).contains(traceEvidence);
+        var totals = row.path("modelEconomics").path("totals");
+        assertThat(totals.path("status").asText()).isEqualTo(disposition);
+        if (disposition.equals("FILL_FEES_ONLY")) {
+            assertThat(totals.path("gross").decimalValue().subtract(totals.path("executionFeeAdjusted").decimalValue()))
+                    .isEqualByComparingTo("6.00");
+        }
+    }
 
     @Test
     void bridgeUsesApprovedFeeAndKeepsHistoricalEvaluationDisabled() throws Exception {

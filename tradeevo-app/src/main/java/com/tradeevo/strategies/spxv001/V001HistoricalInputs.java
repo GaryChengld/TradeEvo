@@ -41,7 +41,7 @@ import static com.tradeevo.strategies.spxv001.SessionInputs.*;
 /** Adapt caller-supplied, evidenced daily inputs without changing the RADARS payload. */
 final class V001HistoricalInputs {
     enum BarLabel { INTERVAL_START_ET, INTERVAL_END_ET }
-    enum PointLabel { OBSERVATION_ET }
+    enum PointLabel { OBSERVATION_ET, CAPTURE_MINUTE_PROXY_ET }
     enum Vintage { FIRST_RELEASE_EVIDENCED, ARCHIVED_VINTAGE_UNKNOWN }
     enum ListingKind { ARCHIVED, SIMULATED_FIVE_POINT }
     enum SettlementKind { OFFICIAL, FINAL_CLOSE_PROXY }
@@ -102,7 +102,15 @@ final class V001HistoricalInputs {
     record DayInput(LocalDate date, JsonNode radars, String observedSource, Labels labels, Eligibility eligibility,
                     Map<Integer, Arrival> barArrivals, Map<Integer, Arrival> vixArrivals,
                     List<Missing> declarations, ListingKind listingKind, List<Listing> archive, String listingEvidence,
-                    SettlementKind settlementKind, List<Official> official) {
+                    SettlementKind settlementKind, List<Official> official, Set<Integer> qualifiedCaptureRows) {
+        DayInput(LocalDate date, JsonNode radars, String observedSource, Labels labels, Eligibility eligibility,
+                 Map<Integer, Arrival> barArrivals, Map<Integer, Arrival> vixArrivals,
+                 List<Missing> declarations, ListingKind listingKind, List<Listing> archive, String listingEvidence,
+                 SettlementKind settlementKind, List<Official> official) {
+            this(date, radars, observedSource, labels, eligibility, barArrivals, vixArrivals, declarations,
+                    listingKind, archive, listingEvidence, settlementKind, official, Set.of());
+        }
+
         DayInput {
             Objects.requireNonNull(date);
             Objects.requireNonNull(labels);
@@ -117,6 +125,10 @@ final class V001HistoricalInputs {
             declarations = List.copyOf(declarations);
             archive = List.copyOf(archive);
             official = List.copyOf(official);
+            qualifiedCaptureRows = Set.copyOf(qualifiedCaptureRows);
+            if (!qualifiedCaptureRows.isEmpty() && labels.vix() != PointLabel.CAPTURE_MINUTE_PROXY_ET) {
+                throw new IllegalArgumentException("Capture row evidence requires a capture-minute clock");
+            }
             if (listingKind == ListingKind.SIMULATED_FIVE_POINT && !archive.isEmpty()) {
                 throw new IllegalArgumentException("Do not mix a synthetic grid with historical listings");
             }
@@ -169,6 +181,9 @@ final class V001HistoricalInputs {
         RadarsHistory raw = payload == null ? new RadarsHistory(List.of(), List.of()) : RadarsHistory.read(payload);
         validateRows(input.barArrivals(), raw.candles().size());
         validateRows(input.vixArrivals(), raw.indexPoints().size());
+        if (input.qualifiedCaptureRows().stream().anyMatch(i -> i < 0 || i >= raw.indexPoints().size())) {
+            throw new IllegalArgumentException("Capture evidence references an absent RADARS row");
+        }
         var startGrid = input.labels().bars() == BarLabel.INTERVAL_START_ET
                 ? StartLabeledBarGrid.project(raw.candles(), day.at(OPEN).atZone(EXCHANGE), CLOSE) : null;
         V001Session.History joined = join(day, raw, input, config, startGrid);
@@ -220,12 +235,15 @@ final class V001HistoricalInputs {
             }
         }
         var points = new ArrayList<RadarsV001Adapter.VixEvidence>();
+        boolean capture = input.labels().vix() == PointLabel.CAPTURE_MINUTE_PROXY_ET;
         for (int i = 0; i < raw.indexPoints().size(); i++) {
             var row = raw.indexPoints().get(i);
             Instant observed = day.at(row.label());
             Arrival actual = input.vixArrivals().get(i);
+            boolean qualified = !capture || input.qualifiedCaptureRows().contains(i);
+            Instant modeled = (capture ? observed.plusSeconds(60) : observed).plus(config.vixDelay());
             points.add(new RadarsV001Adapter.VixEvidence(row.label(), observed,
-                    actual == null ? observed.plus(config.vixDelay()) : actual.available(), actual == null || actual.usable()));
+                    actual == null ? modeled : actual.available(), qualified && (actual == null || actual.usable())));
         }
         var regularHistory = new RadarsHistory(sourceBars, raw.indexPoints());
         return new RadarsV001Adapter().adapt(day, regularHistory, candles, points, input.declarations(), List.of(), List.of());
