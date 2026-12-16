@@ -2,18 +2,14 @@ package com.tradeevo.strategies.spxv001;
 
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.security.GeneralSecurityException;
-import java.security.KeyFactory;
 import java.security.MessageDigest;
-import java.security.PublicKey;
-import java.security.Signature;
-import java.security.spec.X509EncodedKeySpec;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Base64;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -27,6 +23,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.tradeevo.core.engine.EngineVersion;
+import com.tradeevo.research.LocalBacktestAuthorization;
 import com.tradeevo.strategies.spxv001.SessionInputs.CalendarDay;
 import com.tradeevo.strategies.spxv001.SessionInputs.Day;
 import com.tradeevo.strategies.spxv001.V001HistoricalInputs.Calendar;
@@ -38,7 +36,7 @@ import com.tradeevo.strategies.spxv001.Valuations.Series;
 import static com.tradeevo.strategies.spxv001.SessionInputs.*;
 import static com.tradeevo.strategies.spxv001.V001HistoricalBridge.*;
 
-/** The signed historical release and the in-memory synthetic path share the session and reporting driver. */
+/** The authorized local historical release and the in-memory synthetic path share the reporting driver. */
 final class V001HistoricalRunner {
     static final String MODEL_ELIGIBILITY_DIGEST = "8e7acd2dee1047f2ce0dffeb7fc3c49e1a7975ed5c5e7b69497cfd5483a861ce";
     private static final String IMPLEMENTATION = "d02c1c409e7c75b14af2df212c215211178447ba";
@@ -47,7 +45,8 @@ final class V001HistoricalRunner {
     static final String OD_H05_AMENDMENT_DIGEST = "50ad6d4873b43244e94360ca449576ae0b115a6115e8a0d376c538e8b49fdf23";
     private static final String CONTRACT_DIGEST = "59e068a04668d400d3ba267cbda7e8326c5a90bf52fec00ba112b6bd1a6186fe";
     private static final String BASE_AMENDMENT_DIGEST = "6a81c1d6a3b4afdfa7a57b0383b85b4f6af89664b7274db68a62ac89f0c6091e";
-    private static final String RELEASE_RESOURCE = "v001-r5-owner-release-trust.json";
+    static final String FROZEN_STRATEGY_REVISION = "4ec67b5528ff7e7ed07e3cc51faa68dec5530f8d";
+    static final String AUTHORIZATION_MODE = "LOCAL_OWNER_RECORD";
     private static final ObjectMapper JSON = new ObjectMapper().findAndRegisterModules()
             .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
     private static final V001HistoricalInputs.Labels CAPTURE_LABELS = new V001HistoricalInputs.Labels(
@@ -111,39 +110,28 @@ final class V001HistoricalRunner {
     private V001HistoricalRunner() {}
 
     static void historical(String[] args) throws IOException {
-        // This trust anchor is provisioned only in a separately reviewed release artifact, never from CLI/config.
-        JsonNode trust;
-        try (var resource = V001HistoricalRunner.class.getResourceAsStream(RELEASE_RESOURCE)) {
-            if (resource == null || args.length != 6) {
-                throw new IllegalStateException("Historical strategy execution is not authorized");
-            }
-            trust = JSON.readTree(resource);
+        if (args.length != 5 || !Files.isRegularFile(Path.of(args[2]))) {
+            throw new IllegalStateException("Historical strategy execution is not authorized: local Owner record required");
         }
-
+        byte[] authorizationBytes = Files.readAllBytes(Path.of(args[2]));
         Path releaseConfig = Path.of(args[1]);
         byte[] configBytes = Files.readAllBytes(releaseConfig);
         var config = JSON.readTree(configBytes);
-        if (!"HISTORICAL_RELEASE".equals(config.path("status").asText())) {
-            throw new IllegalStateException("Historical strategy execution is not authorized");
-        }
         var scope = Scope.valueOf(config.required("evaluationScope").asText());
-        var output = Path.of(args[5]).toRealPath();
+        var output = Path.of(args[4]).toRealPath();
         String runId = config.required("runId").asText();
-        var binding = new Binding(trust.required("frozenStrategyRevision").asText(),
-                trust.required("runnerRevision").asText(), config.required("contractDigest").asText(),
+        var engine = EngineVersion.current();
+        var binding = new Binding(FROZEN_STRATEGY_REVISION,
+                requirePackagedRevision(engine), config.required("contractDigest").asText(),
                 config.required("amendmentDigest").asText(), POPULATION_SHA, sha(configBytes), runId, output.toString(),
                 scope, config.required("ownerDecision").asText(), config.path("exploratoryAmendmentDigest").asText(null),
                 config.required("vixEvidenceDigest").asText());
-        try {
-            var key = KeyFactory.getInstance("Ed25519").generatePublic(new X509EncodedKeySpec(
-                    Base64.getDecoder().decode(trust.required("publicKey").asText())));
-            verifyGrant(key, binding, config, Files.readAllBytes(Path.of(args[2])),
-                    Files.readAllBytes(Path.of(args[3])), Instant.now());
-        } catch (GeneralSecurityException ex) {
-            throw new IllegalStateException("Historical strategy execution is not authorized", ex);
-        }
+        verifyLocalAuthorization(binding, config, authorizationBytes, Instant.now());
         validateReleaseConfig(config, binding);
-        Path bundle = Path.of(args[4]);
+        if (Files.exists(runDirectory(output, runId), LinkOption.NOFOLLOW_LINKS)) {
+            throw new java.nio.file.FileAlreadyExistsException("Historical output already exists for " + runId);
+        }
+        Path bundle = Path.of(args[3]);
         verifyAmendment(bundle, binding);
         var population = JSON.readTree(readPinnedText(bundle.resolve("population-and-pm-series.json"), POPULATION_SHA));
         var dates = population.required("dates");
@@ -211,29 +199,27 @@ final class V001HistoricalRunner {
         }
         var calendar = new Calendar("Cboe 2026 RTH WF-242411", POPULATION_SHA, calendarDays);
         var adapter = new V001HistoricalAdapter(settings, calendar);
-        drive("HISTORICAL", scope, binding, calendar, sessions, adapter::prepare, output, runId);
+        drive("HISTORICAL", scope, binding, calendar, sessions, adapter::prepare, output, runId,
+                Map.of("local-authorization.json", authorizationBytes, "release-configuration.json", configBytes));
     }
 
-    static void verifyGrant(PublicKey trust, Binding binding, JsonNode config, byte[] grantBytes, byte[] signature,
-                            Instant now) throws IOException, GeneralSecurityException {
-        if (trust == null || !"HISTORICAL_RELEASE".equals(config.path("status").asText())
+    static String requirePackagedRevision(EngineVersion engine) {
+        if (engine.dirty() || !engine.commit().matches("[0-9a-f]{40}")) {
+            throw new IllegalStateException("Historical strategy execution is not authorized: exact packaged runner revision required");
+        }
+        return engine.commit();
+    }
+
+    static void verifyLocalAuthorization(Binding binding, JsonNode config, byte[] authorizationBytes, Instant now) {
+        if (!"HISTORICAL_RELEASE".equals(config.path("status").asText())
+                || !AUTHORIZATION_MODE.equals(config.path("authorizationMode").asText())
                 || !config.path("runId").asText().equals(binding.runId())
                 || !binding.evaluationScope().name().equals(config.path("evaluationScope").asText())
                 || !binding.evaluationScope().decision.equals(binding.ownerDecision())
                 || !binding.ownerDecision().equals(config.path("ownerDecision").asText())) {
             throw new IllegalStateException("Historical strategy execution is not authorized");
         }
-        var verifier = Signature.getInstance("Ed25519");
-        verifier.initVerify(trust);
-        verifier.update(grantBytes);
-        if (!verifier.verify(signature)) throw new IllegalStateException("Invalid Owner authorization signature");
-        var grant = JSON.readTree(grantBytes);
-        if (!"OWNER_AUTHORIZED_HISTORICAL".equals(grant.path("scope").asText())
-                || !JSON.valueToTree(binding).equals(grant.required("binding"))
-                || now.isBefore(Instant.parse(grant.required("notBefore").asText()))
-                || !now.isBefore(Instant.parse(grant.required("expiresAt").asText()))) {
-            throw new IllegalStateException("Owner authorization does not match this historical run");
-        }
+        LocalBacktestAuthorization.verify(authorizationBytes, JSON.valueToTree(binding), now);
     }
 
     static void validateReleaseConfig(JsonNode config, Binding binding) {
@@ -331,19 +317,29 @@ final class V001HistoricalRunner {
             }
         }
         var adapter = new V001HistoricalAdapter(config, calendar, fixture);
-        return drive("SYNTHETIC", scope, null, calendar, inputs, adapter::prepare, output.toRealPath(), id);
+        return drive("SYNTHETIC", scope, null, calendar, inputs, adapter::prepare, output.toRealPath(), id, Map.of());
+    }
+
+    private static Path runDirectory(Path output, String id) {
+        if (!id.matches("[A-Za-z0-9][A-Za-z0-9_-]{0,79}") || !Files.isDirectory(output)) {
+            throw new IllegalArgumentException("Invalid run identity or output directory");
+        }
+        return output.resolve(id);
     }
 
     private static RunReport drive(String mode, Scope scope, Binding binding, Calendar calendar, Map<LocalDate, DayInput> inputs,
-                                  Function<DayInput, V001HistoricalAdapter.Run> prepare, Path output, String id)
+                                  Function<DayInput, V001HistoricalAdapter.Run> prepare, Path output, String id,
+                                  Map<String, byte[]> executionRecords)
             throws IOException {
-        if (!id.matches("[A-Za-z0-9][A-Za-z0-9_-]{0,79}") || !Files.isDirectory(output)
-                || !calendar.sessions().keySet().containsAll(inputs.keySet())
+        if (!calendar.sessions().keySet().containsAll(inputs.keySet())
                 || inputs.values().stream().anyMatch(input -> input.labels().vix() != scope.labels.vix())) {
-            throw new IllegalArgumentException("Invalid run identity, output directory, census or VIX scope");
+            throw new IllegalArgumentException("Invalid run census or VIX scope");
         }
         // Reserve the exact authorized destination before any evaluator or pricer runs. Never overwrite a run.
-        var directory = Files.createDirectory(output.resolve(id));
+        var directory = Files.createDirectory(runDirectory(output, id));
+        for (var record : executionRecords.entrySet()) {
+            Files.write(directory.resolve(record.getKey()), record.getValue(), StandardOpenOption.CREATE_NEW);
+        }
         var sessions = new ArrayList<SessionReport>();
         var context = EvaluationContext.forScope(scope);
         boolean complete = true;

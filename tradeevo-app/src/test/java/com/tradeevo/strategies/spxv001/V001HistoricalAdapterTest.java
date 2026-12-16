@@ -3,8 +3,6 @@ package com.tradeevo.strategies.spxv001;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.KeyPairGenerator;
-import java.security.Signature;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -100,8 +98,12 @@ class V001HistoricalAdapterTest {
                 .isEqualTo(1);
         assertThatThrownBy(() -> V001HistoricalRunner.synthetic(calendar, inputs, config,
                 fixture("1.12", "0.90", true), output, "../escape")).isInstanceOf(IllegalArgumentException.class);
+        var report = output.resolve("one/report.json");
+        byte[] original = Files.readAllBytes(report);
         assertThatThrownBy(() -> V001HistoricalRunner.synthetic(calendar, inputs, config,
-                fixture("1.12", "0.90", true), output, "one")).isInstanceOf(java.nio.file.FileAlreadyExistsException.class);
+                (a, b, c, d) -> { throw new AssertionError("duplicate run reached pricing"); }, output, "one"))
+                .isInstanceOf(java.nio.file.FileAlreadyExistsException.class);
+        assertThat(Files.readAllBytes(report)).containsExactly(original);
         modeled.put("retrospectiveReconciliation", "UNRESOLVED");
         assertThat(V001HistoricalRunner.eligibility(DAY, modeled)).isNull();
         modeled.put("expirationType", "AM");
@@ -109,40 +111,6 @@ class V001HistoricalAdapterTest {
         assertThatThrownBy(() -> V001HistoricalRunner.synthetic(new Calendar("fixture", "fixture",
                 Map.of(LocalDate.parse("2026-04-01"), Day.NORMAL)), Map.of(), config,
                 fixture("1.12", "0.90", true), output, "invalid")).isInstanceOf(IllegalArgumentException.class);
-    }
-
-    @Test
-    void releaseGrantRejectsPreparationTamperingAndMismatchedBindings() throws Exception {
-        // Fixture trust and signatures never enter deployment resources or a historical data path.
-        var key = KeyPairGenerator.getInstance("Ed25519").generateKeyPair();
-        var binding = new V001HistoricalRunner.Binding("frozen-fixture", "runner-fixture", "contract-fixture",
-                "amendment-fixture", "population-fixture", "config-fixture", "test-run", "synthetic-output",
-                QUALIFIED_HISTORICAL_EVALUATION, "OD-H03", null, "qualified-fixture");
-        var runConfig = MAPPER.createObjectNode().put("status", "HISTORICAL_RELEASE").put("runId", "test-run")
-                .put("evaluationScope", QUALIFIED_HISTORICAL_EVALUATION.name()).put("ownerDecision", "OD-H03");
-        var grant = MAPPER.createObjectNode().put("scope", "OWNER_AUTHORIZED_HISTORICAL")
-                .put("notBefore", "2000-01-01T00:00:00Z").put("expiresAt", "2000-01-02T00:00:00Z");
-        grant.set("binding", MAPPER.valueToTree(binding));
-        byte[] bytes = MAPPER.writeValueAsBytes(grant);
-        var signer = Signature.getInstance("Ed25519");
-        signer.initSign(key.getPrivate());
-        signer.update(bytes);
-        var signed = signer.sign();
-        var now = Instant.parse("2000-01-01T00:00:00Z");
-        V001HistoricalRunner.verifyGrant(key.getPublic(), binding, runConfig, bytes, signed, now);
-        assertThatThrownBy(() -> V001HistoricalRunner.verifyGrant(null, binding, runConfig, bytes, signed, now))
-                .isInstanceOf(IllegalStateException.class);
-        var mismatch = new V001HistoricalRunner.Binding("frozen-fixture", "runner-fixture", "contract-fixture",
-                "amendment-fixture", "population-fixture", "wrong-digest", "test-run", "different-output",
-                QUALIFIED_HISTORICAL_EVALUATION, "OD-H03", null, "qualified-fixture");
-        assertThatThrownBy(() -> V001HistoricalRunner.verifyGrant(key.getPublic(), mismatch, runConfig, bytes, signed, now))
-                .isInstanceOf(IllegalStateException.class);
-        bytes[0] ^= 1;
-        assertThatThrownBy(() -> V001HistoricalRunner.verifyGrant(key.getPublic(), binding, runConfig, bytes, signed, now))
-                .isInstanceOf(IllegalStateException.class);
-        runConfig.put("status", "PREPARATION_ONLY");
-        assertThatThrownBy(() -> V001HistoricalRunner.verifyGrant(key.getPublic(), binding, runConfig, bytes, signed, now))
-                .isInstanceOf(IllegalStateException.class);
     }
 
     @Test
@@ -289,44 +257,6 @@ class V001HistoricalAdapterTest {
         assertThat(session.path("disposition").asText()).isEqualTo("ATTEMPTED_UNRESOLVED");
         assertThat(session.path("modelEconomics").path("terminalAccounting").isNull()).isTrue();
         assertThat(report.path("sessions").get(1).path("reason").asText()).isEqualTo("ABSENT_FILE");
-    }
-
-    @ParameterizedTest
-    @CsvSource({"QUALIFIED_HISTORICAL_EVALUATION,OD-H03,EXPLORATORY_HISTORICAL_MODEL_EVALUATION,OD-H05",
-        "EXPLORATORY_HISTORICAL_MODEL_EVALUATION,OD-H05,QUALIFIED_HISTORICAL_EVALUATION,OD-H03"})
-    void signedGrantCannotCrossEvaluationScopes(V001HistoricalRunner.Scope from, String fromDecision,
-                                                V001HistoricalRunner.Scope to, String toDecision) throws Exception {
-        var keys = KeyPairGenerator.getInstance("Ed25519").generateKeyPair();
-        var source = new V001HistoricalRunner.Binding("fixture-frozen", "fixture-runner", "fixture-contract",
-                "fixture-amendment", "fixture-population", "fixture-config", "fixture-run", "fixture-output",
-                from, fromDecision, "fixture-od-h05", "fixture-quality");
-        var target = new V001HistoricalRunner.Binding("fixture-frozen", "fixture-runner", "fixture-contract",
-                "fixture-amendment", "fixture-population", "fixture-config", "fixture-run", "fixture-output",
-                to, toDecision, "fixture-od-h05", "fixture-quality");
-        var grant = MAPPER.createObjectNode().put("scope", "OWNER_AUTHORIZED_HISTORICAL")
-                .put("notBefore", "2000-01-01T00:00:00Z").put("expiresAt", "2000-01-02T00:00:00Z");
-        grant.set("binding", MAPPER.valueToTree(source));
-        var bytes = MAPPER.writeValueAsBytes(grant);
-        var signer = Signature.getInstance("Ed25519");
-        signer.initSign(keys.getPrivate());
-        signer.update(bytes);
-        var signature = signer.sign();
-        var config = MAPPER.createObjectNode().put("status", "HISTORICAL_RELEASE")
-                .put("runId", "fixture-run").put("evaluationScope", from.name()).put("ownerDecision", fromDecision);
-        var now = Instant.parse("2000-01-01T00:00:00Z");
-        V001HistoricalRunner.verifyGrant(keys.getPublic(), source, config, bytes, signature, now);
-        var unrelatedTrust = KeyPairGenerator.getInstance("Ed25519").generateKeyPair().getPublic();
-        assertThatThrownBy(() -> V001HistoricalRunner.verifyGrant(unrelatedTrust, source, config, bytes, signature, now))
-                .isInstanceOfAny(IllegalStateException.class, java.security.SignatureException.class);
-        config.put("evaluationScope", to.name()).put("ownerDecision", toDecision);
-        assertThatThrownBy(() -> V001HistoricalRunner.verifyGrant(keys.getPublic(), target, config, bytes, signature, now))
-                .hasMessageContaining("does not match");
-        config.remove("evaluationScope");
-        assertThatThrownBy(() -> V001HistoricalRunner.verifyGrant(keys.getPublic(), target, config, bytes, signature, now))
-                .hasMessageContaining("not authorized");
-        assertThatThrownBy(() -> V001HistoricalBridge.main(new String[]{
-                "HISTORICAL", "fixture-config", "fixture-grant", "fixture-signature", "fixture-bundle", "fixture-output"}))
-                .hasMessageContaining("not authorized");
     }
 
     @Test
