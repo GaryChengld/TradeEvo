@@ -19,6 +19,7 @@ import java.util.TreeSet;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.tradeevo.core.json.CanonicalJson;
 import com.tradeevo.market.RadarsHistory;
+import com.tradeevo.market.StartLabeledBarGrid;
 import com.tradeevo.pricing.OptionType;
 import com.tradeevo.strategies.spxv001.Execution.Settlement;
 import com.tradeevo.strategies.spxv001.Execution.SettlementSource;
@@ -133,7 +134,8 @@ final class V001HistoricalInputs {
                            int recordedVixArrivalRows, int modeledVixArrivalRows, String seriesEvidence,
                            ListingKind listings, String listingEvidence, String valuation,
                            SettlementKind settlement, String settlementEvidence,
-                           Map<Integer, Arrival> barEvidence, Map<Integer, Arrival> vixEvidence) {}
+                           Map<Integer, Arrival> barEvidence, Map<Integer, Arrival> vixEvidence,
+                           List<StartLabeledBarGrid.Boundary> excludedCloseRows) {}
     record PricingEvidence(String snapshot, Instant nominal, Instant completed, Instant barEnd, Instant barAvailable,
                            Instant vixObserved, Instant vixAvailable) {}
     record Prepared(CalendarDay day, Series series, V001Session.History history, Settlement settlement,
@@ -167,7 +169,9 @@ final class V001HistoricalInputs {
         RadarsHistory raw = payload == null ? new RadarsHistory(List.of(), List.of()) : RadarsHistory.read(payload);
         validateRows(input.barArrivals(), raw.candles().size());
         validateRows(input.vixArrivals(), raw.indexPoints().size());
-        V001Session.History joined = join(day, raw, input, config);
+        var startGrid = input.labels().bars() == BarLabel.INTERVAL_START_ET
+                ? StartLabeledBarGrid.project(raw.candles(), day.at(OPEN).atZone(EXCHANGE), CLOSE) : null;
+        V001Session.History joined = join(day, raw, input, config, startGrid);
         var listings = new ArrayList<>(input.archive());
         for (Listing listing : listings) {
             if (!listing.series().equals(series) || listing.available().isBefore(eligibility.available())) {
@@ -189,27 +193,33 @@ final class V001HistoricalInputs {
                 : input.observedSource() + " / final completed SPX close and selected bar availability";
         return new Prepared(day, series, new V001Session.History(joined.bars(), joined.vix(), listings, snapshots),
                 settlement, List.copyOf(issues), provenance(input, raw.candles().size(), raw.indexPoints().size(),
-                        settlementEvidence, modelEvidence, true), List.copyOf(pricingEvidence));
+                        settlementEvidence, modelEvidence, true, startGrid), List.copyOf(pricingEvidence));
     }
 
     private static Prepared unprocessed(CalendarDay day, DayInput input, List<CoverageIssue> issues,
                                         String modelEvidence) {
         return new Prepared(day, null, new V001Session.History(List.of(), List.of(), List.of(), List.of()),
-                null, List.copyOf(issues), provenance(input, 0, 0, null, modelEvidence, false), List.of());
+                null, List.copyOf(issues), provenance(input, 0, 0, null, modelEvidence, false, null), List.of());
     }
 
     private static V001Session.History join(CalendarDay day, RadarsHistory raw, DayInput input,
-                                            HistoricalRunConfig config) {
+                                            HistoricalRunConfig config, StartLabeledBarGrid.Projection startGrid) {
+        var sourceBars = new ArrayList<RadarsHistory.Candle>();
         var candles = new ArrayList<RadarsV001Adapter.CandleEvidence>();
-        var points = new ArrayList<RadarsV001Adapter.VixEvidence>();
-        for (int i = 0; i < raw.candles().size(); i++) {
-            var row = raw.candles().get(i);
-            Instant end = day.at(row.label());
-            if (input.labels().bars() == BarLabel.INTERVAL_START_ET) end = end.plus(Duration.ofMinutes(5));
-            Arrival actual = input.barArrivals().get(i);
-            candles.add(new RadarsV001Adapter.CandleEvidence(row.label(), end,
-                    actual == null ? end.plus(config.barDelay()) : actual.available(), actual == null || actual.usable()));
+        if (startGrid == null) {
+            for (int i = 0; i < raw.candles().size(); i++) {
+                var row = raw.candles().get(i);
+                sourceBars.add(row);
+                candles.add(candleEvidence(row, day.at(row.label()), input.barArrivals().get(i), config.barDelay()));
+            }
+        } else {
+            for (var row : startGrid.bars()) {
+                sourceBars.add(row.candle());
+                candles.add(candleEvidence(row.candle(), row.end(), input.barArrivals().get(row.sourceRow()),
+                        config.barDelay()));
+            }
         }
+        var points = new ArrayList<RadarsV001Adapter.VixEvidence>();
         for (int i = 0; i < raw.indexPoints().size(); i++) {
             var row = raw.indexPoints().get(i);
             Instant observed = day.at(row.label());
@@ -217,7 +227,14 @@ final class V001HistoricalInputs {
             points.add(new RadarsV001Adapter.VixEvidence(row.label(), observed,
                     actual == null ? observed.plus(config.vixDelay()) : actual.available(), actual == null || actual.usable()));
         }
-        return new RadarsV001Adapter().adapt(day, raw, candles, points, input.declarations(), List.of(), List.of());
+        var regularHistory = new RadarsHistory(sourceBars, raw.indexPoints());
+        return new RadarsV001Adapter().adapt(day, regularHistory, candles, points, input.declarations(), List.of(), List.of());
+    }
+
+    private static RadarsV001Adapter.CandleEvidence candleEvidence(RadarsHistory.Candle row, Instant end,
+                                                                  Arrival actual, Duration modeledDelay) {
+        return new RadarsV001Adapter.CandleEvidence(row.label(), end,
+                actual == null ? end.plus(modeledDelay) : actual.available(), actual == null || actual.usable());
     }
 
     private static List<Snapshot> buildSnapshots(CalendarDay day, DayInput input, HistoricalRunConfig config,
@@ -321,16 +338,20 @@ final class V001HistoricalInputs {
     }
 
     private static InputProvenance provenance(DayInput input, int bars, int points, String settlementEvidence,
-                                              String modelEvidence, boolean processed) {
+                                              String modelEvidence, boolean processed,
+                                              StartLabeledBarGrid.Projection startGrid) {
         JsonNode payload = processed ? input.radars() : null;
         Map<Integer, Arrival> barEvidence = processed ? input.barArrivals() : Map.of();
+        List<StartLabeledBarGrid.Boundary> excluded = startGrid == null ? List.of() : startGrid.closeBoundaryRows();
+        int excludedArrivals = (int) excluded.stream().filter(row -> barEvidence.containsKey(row.sourceRow())).count();
+        int recordedBarRows = barEvidence.size() - excludedArrivals;
         Map<Integer, Arrival> vixEvidence = processed ? input.vixArrivals() : Map.of();
         return new InputProvenance(input.observedSource(), payload == null ? null : CanonicalJson.sha256(payload),
                 input.labels(),
-                barEvidence.size(), bars - barEvidence.size(), vixEvidence.size(), points - vixEvidence.size(),
+                recordedBarRows, bars - excluded.size() - recordedBarRows, vixEvidence.size(), points - vixEvidence.size(),
                 input.eligibility() == null ? null : input.eligibility().evidence(),
                 input.listingKind(), input.listingEvidence(), modelEvidence, input.settlementKind(), settlementEvidence,
-                barEvidence, vixEvidence);
+                barEvidence, vixEvidence, excluded);
     }
 
     private static void validateRows(Map<Integer, Arrival> arrivals, int count) {
