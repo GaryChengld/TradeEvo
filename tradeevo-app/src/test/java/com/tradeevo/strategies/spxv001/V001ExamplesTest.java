@@ -344,12 +344,19 @@ class V001ExamplesTest {
     void e23OpeningBarFailurePrecedesMissingVixReference() {
         var f = new ExampleFixture();
         f.bars.removeFirst();
+        f.bars.removeFirst();
         f.vix.removeIf(v -> v.observed().isBefore(at("09:57")));
         var tick = f.to("10:00");
         assertThat(tick.entry().steps().getFirst().reason()).isEqualTo(NO_TRADE_DATA_GAP);
         assertThat(tick.entry().primary()).isEqualTo(NO_TRADE_DATA_GAP);
         assertThat(tick.entry().steps().subList(3, 8)).allMatch(step -> step.status() == NOT_EVALUABLE);
         assertThat(tick.after()).isEqualTo(DONE_NO_TRADE);
+        assertThat(tick.initPath()).isEqualTo(V001Session.InitPath.NOT_INITIALIZED);
+        assertThat(tick.f()).isNull();
+        assertThat(tick.bar1Status()).isEqualTo(BarStatus.MISSING);
+        assertThat(tick.bar2Status()).isEqualTo(BarStatus.MISSING);
+        assertThat(f.trace.stream().flatMap(grid -> grid.notes().stream()).map(V001Session.Note::reason))
+                .containsOnlyOnce(OPENING_BAR_MISSING);
     }
 
     @ParameterizedTest(name = "{0}")

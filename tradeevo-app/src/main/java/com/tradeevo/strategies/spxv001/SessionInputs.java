@@ -38,13 +38,16 @@ public final class SessionInputs {
         }
     }
 
-    /** Approved r4 P16 timing. */
+    /** P16 timing introduced in r4 and retained in r5. */
     public record Timing(Duration evaluationDelay, Duration barGrace, Duration valuationAge) {
         public static final Timing R4 = new Timing(Duration.ofMinutes(1), Duration.ofMinutes(10), Duration.ofMinutes(5));
 
         public Timing {
             if (evaluationDelay.isNegative() || barGrace.isNegative() || valuationAge.isNegative()) {
                 throw new IllegalArgumentException("Timing durations must be nonnegative");
+            }
+            if (barGrace.compareTo(Duration.ofMinutes(20).plus(evaluationDelay)) > 0) {
+                throw new IllegalArgumentException("Bar 2 must be terminal at the 10:00 evaluation cutoff");
             }
         }
     }
@@ -151,8 +154,12 @@ public final class SessionInputs {
             return slots.stream().map(slot -> slot.check).toList();
         }
 
-        List<Ohlc> prefix() {
-            return slots.stream().map(slot -> slot.check)
+        BarStatus status(int offset) {
+            return offset < slots.size() ? slots.get(offset).check.status() : BarStatus.PENDING;
+        }
+
+        List<Ohlc> prefix(int offset) {
+            return slots.stream().skip(offset).map(slot -> slot.check)
                     .takeWhile(check -> check.status() == BarStatus.VALID)
                     .map(check -> check.firstDelivery().bar()).toList();
         }

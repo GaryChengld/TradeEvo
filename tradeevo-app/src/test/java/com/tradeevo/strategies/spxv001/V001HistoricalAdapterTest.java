@@ -9,7 +9,10 @@ import java.util.Map;
 import java.util.Set;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.tradeevo.core.json.CanonicalJson;
+import com.tradeevo.market.StartLabeledBarGrid.Boundary;
 import com.tradeevo.pricing.OptionType;
 import com.tradeevo.pricing.SpreadPricers;
 import com.tradeevo.strategies.spxv001.Execution.Order;
@@ -263,6 +266,65 @@ class V001HistoricalAdapterTest {
         assertThat(snapshot.completed()).isEqualTo(at("10:31"));
         assertThat(model.parameters().ivMultiplier()).isEqualTo(0.42);
         assertThat(model.parameters().putSkew()).isEqualTo(0.23);
+    }
+
+    @Test
+    void startLabelsPreserveAnOpeningGapAndKeepTheCloseBoundaryOutOfStrategyHistory() {
+        var raw = radars(false);
+        var candles = (ArrayNode) raw.at("/market_data/spx/candles_5m");
+        candles.remove(0);
+        candles.insertObject(0).put("t", "16:00").put("o", 1).put("h", 1).put("l", 1).put("c", 1);
+        var original = raw.deepCopy();
+        var base = input(raw, SettlementKind.OFFICIAL, List.of());
+        var arrival = new Arrival(at("09:45:15"), true, "synthetic original row receipt");
+        var closeArrival = new Arrival(at("16:00:20"), true, "synthetic excluded row receipt");
+        var source = new DayInput(DAY, raw, base.observedSource(), LABELS, ELIGIBILITY,
+                Map.of(0, closeArrival, 2, arrival), Map.of(), List.of(), base.listingKind(), List.of(),
+                base.listingEvidence(), base.settlementKind(), List.of());
+        var config = HistoricalRunConfig.candidate(fees(), configuredModel());
+        var prepared = V001HistoricalInputs.prepare(NORMAL_CALENDAR, source, config, fixture("1.12", "0.90", false),
+                "synthetic mark provenance");
+
+        assertThat(raw).isEqualTo(original);
+        assertThat(source.radars()).isEqualTo(original);
+        assertThat(prepared.provenance().radarsPayloadSha256())
+                .isEqualTo(CanonicalJson.sha256(original));
+        assertThat(prepared.provenance().excludedCloseRows()).singleElement()
+                .extracting(Boundary::sourceRow).isEqualTo(0);
+        assertThat(prepared.provenance().recordedBarArrivalRows()).isEqualTo(1);
+        assertThat(prepared.provenance().modeledBarArrivalRows()).isEqualTo(76);
+        var bars = prepared.history().bars();
+        assertThat(bars).hasSize(77);
+        assertThat(bars.getFirst().end()).isEqualTo(at("09:40"));
+        assertThat(bars.getFirst().available()).isEqualTo(at("09:40:30"));
+        assertThat(bars.get(1).available()).isEqualTo(arrival.available());
+        assertThat(bars.getLast().end()).isEqualTo(at("16:00"));
+        assertThat(bars.getLast().available()).isEqualTo(at("16:00:30"));
+
+        var causal = new SessionInputs.Bars(prepared.day(), SessionInputs.Timing.R4.barGrace());
+        causal.advance(t("09:40"), at("09:40:29"), bars);
+        assertThat(causal.checks().getLast().status()).isEqualTo(SessionInputs.BarStatus.PENDING);
+        causal.advance(t("09:40"), at("09:40:30"), bars);
+        assertThat(causal.checks().getLast().status()).isEqualTo(SessionInputs.BarStatus.VALID);
+
+        var session = adapter(NORMAL_CALENDAR, "1.12", "0.90", false).prepare(source);
+        session.advanceTo(at("10:31"));
+        assertThat(session.result().manifest().pivotIndexBasis()).isEqualTo("ONE_BASED_EXPECTED_SESSION_SLOT");
+        assertThat(session.result().orders()).singleElement().satisfies(order -> {
+            assertThat(order.pair()).isEqualTo(E1_PAIR);
+            assertThat(order.submitted()).isEqualTo(at("10:31"));
+            assertThat(order.validUntil()).isEqualTo(at("10:36"));
+        });
+        assertThat(session.result().coverageIssues()).contains(new CoverageIssue(Issue.MISSING_BAR, at("09:35")));
+        var tick = session.result().trace().stream().filter(grid -> at("10:30").equals(grid.nominal()))
+                .findFirst().orElseThrow();
+        assertThat(tick.initPath()).isEqualTo(V001Session.InitPath.BAR2_FALLBACK);
+        assertThat(tick.f()).isEqualTo(2);
+        assertThat(tick.bar1Status()).isEqualTo(SessionInputs.BarStatus.MISSING);
+        assertThat(tick.bar2Status()).isEqualTo(SessionInputs.BarStatus.VALID);
+        assertThat(tick.entry().ruler().spotBar()).isEqualTo(at("09:40"));
+        assertThat(session.result().trace().stream().flatMap(t -> t.notes().stream()))
+                .anyMatch(note -> note.reason() == OPENING_BAR_MISSING);
     }
 
     private static V001HistoricalAdapter adapter(Calendar calendar, String entry, String exit, boolean missAtCutoff) {

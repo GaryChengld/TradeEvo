@@ -75,11 +75,17 @@ class V001IntegrationTest {
         String commit = "1234567890abcdef1234567890abcdef12345678";
         var store = new RunArtifactStore(storeDir, mapper);
         V001Diagnostics.save(store, "SYNTHETIC-001", commit, NORMAL, Source.MODEL, trace);
-        var output = storeDir.resolve("runs/SYNTHETIC-001/artifacts/spx-0dte-credit-spread-2000-01-03-r4.json");
+        var output = storeDir.resolve("runs/SYNTHETIC-001/artifacts/spx-0dte-credit-spread-2000-01-03-r5.json");
         var record = mapper.readTree(Files.readString(output));
         assertThat(record.path("implementationCommit").asText()).isEqualTo(commit);
         assertThat(record.path("sourceCommit").asText()).isEqualTo(V001Session.SOURCE_COMMIT);
-        assertThat(record.path("ticks").get(trace.size() - 1).path("entry").path("steps").size()).isEqualTo(8);
+        assertThat(record.path("pivotIndexBasis").asText()).isEqualTo("ONE_BASED_EXPECTED_SESSION_SLOT");
+        var tick = record.path("ticks").get(trace.size() - 1);
+        assertThat(tick.path("entry").path("steps").size()).isEqualTo(8);
+        assertThat(tick.path("init_path").asText()).isEqualTo("BAR1");
+        assertThat(tick.path("f").asInt()).isEqualTo(1);
+        assertThat(tick.path("bar1Status").asText()).isEqualTo("VALID");
+        assertThat(tick.path("bar2Status").asText()).isEqualTo("VALID");
         assertThatThrownBy(() -> V001Diagnostics.save(store, "SYNTHETIC-001", commit, NORMAL, Source.MODEL, trace))
                 .isInstanceOf(ConflictException.class);
         assertThat(ExternalReportPath.analysis("another-strategy", "V007", "RUN-042"))
@@ -116,7 +122,7 @@ class V001IntegrationTest {
         assertThat(bars.checks()).extracting(BarCheck::status).containsExactly(BarStatus.VALID,
                 BarStatus.MISSING, BarStatus.INVALID, BarStatus.MISSING);
         assertThat(bars.checks().getFirst().firstDelivery()).isEqualTo(first);
-        assertThat(bars.prefix()).hasSize(1);
+        assertThat(bars.prefix(0)).hasSize(1);
         assertThat(bars.exceptions()).extracting(BarException::flag).containsExactly(
                 BarFlag.LATE_BAR, BarFlag.LATE_BAR, BarFlag.BAR_REVISION_IGNORED, BarFlag.LATE_BAR);
         bars.advance(t("09:55"), at("09:56"), history);

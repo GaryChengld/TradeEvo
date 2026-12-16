@@ -36,7 +36,7 @@ public final class EntryEvaluation {
         EXIT_STOP_SETTLED, EXIT_TARGET_SETTLED, EXIT_TIME_SETTLED,
         EXCEPTION_FLATTENED, EXCEPTION_SETTLED, EXECUTION_EXCEPTION, FILL_ABOVE_SELECTION_BAND,
         LATE_ENTRY_FILL, SUPERSEDED, EXIT_CHECK_UNAVAILABLE, VIX_OBS_CONFLICT,
-        VALUATION_SNAPSHOT_CONFLICT, EXECUTION_CONTRACT_VIOLATION
+        VALUATION_SNAPSHOT_CONFLICT, EXECUTION_CONTRACT_VIOLATION, OPENING_BAR_MISSING
     }
 
     public enum Applicability { APPLICABLE, NOT_APPLICABLE }
@@ -91,20 +91,23 @@ public final class EntryEvaluation {
     }
 
     static Decision evaluate(LocalTime time, Instant cutoff, List<BarCheck> checks, List<Ohlc> prefix,
-                             Ruler ruler, CausalSwings swings, Vix vix, List<Listing> listings,
+                             Integer firstBar, Ruler ruler, CausalSwings swings, Vix vix, List<Listing> listings,
                              Supplier<Snapshot> snapshotAt, java.time.LocalDate date) {
         var steps = new ArrayList<Step>();
         boolean gap = checks.stream().anyMatch(c -> c.status() == BarStatus.INVALID || c.status() == BarStatus.MISSING);
         boolean complete = checks.size() == prefix.size();
-        steps.add(ruler != null ? pass(1) : checks.getFirst().status() == BarStatus.VALID
+        steps.add(ruler != null ? pass(1) : firstBar != null
                 ? fail(1, Reason.NO_TRADE_NO_RULER, "ruler not formed at 10:00")
-                : fail(1, Reason.NO_TRADE_DATA_GAP, "bar 1 INVALID or MISSING"));
+                : fail(1, Reason.NO_TRADE_DATA_GAP, "no valid opening initialization"));
         steps.add(gap ? fail(2, Reason.NO_TRADE_DATA_GAP, "INVALID or MISSING")
                 : complete ? pass(2) : fail(2, Reason.WAIT_BAR_PENDING, "PENDING"));
         steps.add(vix == null ? fail(3, Reason.WAIT_VIX_STALE, "no eligible VIX") : pass(3));
 
         Direction direction = swings == null ? Direction.NONE : swings.direction();
-        List<Pivot> pivots = swings == null ? List.of() : swings.pivots();
+        // The swing engine uses zero-based observed offsets. V001 reports one-based expected session indices.
+        List<Pivot> pivots = swings == null ? List.of() : swings.pivots().stream()
+                .map(p -> new Pivot(p.kind(), p.price(), p.index() + firstBar, p.occurrence(),
+                        p.confirmationIndex() + firstBar, p.confirmation())).toList();
         Structure pcs = null;
         Structure ccs = null;
         Structure eligible = null;

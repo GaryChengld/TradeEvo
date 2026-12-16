@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.PriorityQueue;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.tradeevo.execution.FillLedger;
 import com.tradeevo.market.CausalSwings;
 import com.tradeevo.market.CausalSwings.Pivot;
@@ -45,15 +46,24 @@ import com.tradeevo.strategies.spxv001.Valuations.Source;
 
 import static com.tradeevo.strategies.spxv001.SessionInputs.*;
 
-/** V001 r4 draft. Runs only through an explicit technical harness and remains outside production registries. */
+/** V001 r5 draft. Runs through the explicit technical harness. */
 public final class V001Session {
     public static final String STRATEGY_ID = "spx-0dte-credit-spread";
     public static final String VERSION = "V001";
-    public static final String REVISION = "r4";
-    public static final String SOURCE_COMMIT = "fac43e87fda13ce885a8acc621ebd0a77084431b";
+    public static final String REVISION = "r5";
+    public static final String SOURCE_COMMIT = "86e93134bd6f8049b7bee9fe99409039dc88ebb0";
 
     public enum State { OBSERVE, SEEK, ENTRY_PENDING, IN_POSITION, EXIT_PENDING, EXCEPTION, CLOSED, DONE_NO_TRADE }
     public enum OrderEventType { SUBMIT, STATUS, CANCEL_REQUEST, SETTLEMENT }
+    public enum InitPath {
+        BAR1(1), BAR2_FALLBACK(2), NOT_INITIALIZED(null);
+
+        private final Integer origin;
+
+        InitPath(Integer origin) {
+            this.origin = origin;
+        }
+    }
 
     /** Accumulated evidenced data. Future observations and arrivals are excluded at each decision. */
     public record History(List<BarEvent> bars, List<Vix> vix, List<Listing> listings, List<Snapshot> snapshots) {
@@ -89,7 +99,8 @@ public final class V001Session {
                        List<BarCheck> bars, List<BarException> dataExceptions, List<Note> notes,
                        List<OrderEvent> orderEvents, Position position, ExitCheck exit, Closure closure,
                        List<InputIssue> inputIssues, List<Closure> superseded, Map<Leg, Integer> exposure,
-                       boolean executionBlocked) {
+                       boolean executionBlocked, @JsonProperty("init_path") InitPath initPath,
+                       Integer f, BarStatus bar1Status, BarStatus bar2Status) {
         public Tick {
             bars = List.copyOf(bars);
             dataExceptions = List.copyOf(dataExceptions);
@@ -139,6 +150,8 @@ public final class V001Session {
     private boolean closeProcessed;
     private boolean executionBlocked;
     private int exceptionsSeen;
+    private InitPath initPath = InitPath.NOT_INITIALIZED;
+    private boolean openingMissingLogged;
     private Ruler ruler;
     private CausalSwings swings;
     private long sequence;
@@ -264,11 +277,16 @@ public final class V001Session {
             return null;
         }
         bars.advance(time, cutoff, history.bars());
-        List<Ohlc> prefix = bars.prefix();
+        if (!openingMissingLogged && bars.status(0) == BarStatus.MISSING) {
+            note(Reason.OPENING_BAR_MISSING, time);
+            openingMissingLogged = true;
+        }
         if (time.equals(FIRST_ENTRY)) {
-            initializeRuler(prefix, cutoff, history.vix());
+            initializeRuler(cutoff, history.vix());
             state = State.SEEK;
         }
+        int originOffset = initPath.origin == null ? 0 : initPath.origin - 1;
+        List<Ohlc> prefix = bars.prefix(originOffset);
         if (swings != null) {
             while (swings.size() < prefix.size()) swings.append(prefix.get(swings.size()));
         }
@@ -282,7 +300,9 @@ public final class V001Session {
         if (state != State.SEEK || time.isBefore(FIRST_ENTRY) || time.isAfter(LAST_ENTRY)) return null;
         Vix vix = vixAt(history.vix(), calendar.at(time).minus(Duration.ofMinutes(10)), cutoff, cutoff, false,
                 o -> inputIssue(Reason.VIX_OBS_CONFLICT, o));
-        Decision entry = EntryEvaluation.evaluate(time, cutoff, bars.checks(), prefix, ruler, swings, vix,
+        var checks = bars.checks();
+        Decision entry = EntryEvaluation.evaluate(time, cutoff, checks.subList(originOffset, checks.size()), prefix,
+                initPath.origin, ruler, swings, vix,
                 history.listings(), () -> snapshot(time, cutoff, history), calendar.date());
         note(entry.primary(), time);
         if (entry.enters()) {
@@ -305,11 +325,16 @@ public final class V001Session {
         return choice.snapshot();
     }
 
-    private void initializeRuler(List<Ohlc> prefix, Instant cutoff, List<Vix> points) {
+    private void initializeRuler(Instant cutoff, List<Vix> points) {
+        if (bars.status(0) == BarStatus.VALID) {
+            initPath = InitPath.BAR1;
+        } else if (bars.status(0) == BarStatus.MISSING && bars.status(1) == BarStatus.VALID) {
+            initPath = InitPath.BAR2_FALLBACK;
+        }
         Vix reference = vixAt(points, calendar.at(LocalTime.of(9, 35)), calendar.at(LocalTime.of(9, 55)),
                 cutoff, true, o -> inputIssue(Reason.VIX_OBS_CONFLICT, o));
-        if (!prefix.isEmpty() && reference != null) {
-            Ohlc opening = prefix.getFirst();
+        if (initPath.origin != null && reference != null) {
+            Ohlc opening = bars.checks().get(initPath.origin - 1).firstDelivery().bar();
             ruler = new Ruler(opening.close() * (reference.value() / 100) / Math.sqrt(252), reference, opening.end());
             swings = new CausalSwings(ruler.reversal());
         }
@@ -587,6 +612,7 @@ public final class V001Session {
         exceptionsSeen = allExceptions.size();
         return new Tick(nominal == null ? null : calendar.at(nominal), cutoff, before, state, entry, bars.checks(),
                 newExceptions, notes, orderEvents, position, exit, closure, inputIssues, superseded,
-                closure == null ? ledger.exposure() : Map.of(), executionBlocked);
+                closure == null ? ledger.exposure() : Map.of(), executionBlocked,
+                initPath, initPath.origin, bars.status(0), bars.status(1));
     }
 }
