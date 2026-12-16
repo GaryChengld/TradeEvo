@@ -1,0 +1,83 @@
+{
+  "format": "TRADEEVO_V001_R5_LOCAL_HISTORICAL_RUNNER_FREEZE_V1",
+  "originalFreeze": {
+    "tag": "v001-r5-exploratory-freeze-2026-12-16",
+    "tagObject": "9d971d0b603a6164416447ea1e9d4b7ece2a1688",
+    "recordCommit": "4a916098caa9fd94396ed5afc62e0cd12f915351",
+    "manifestSha256": "4c50b522752810a6eec7c3b3cf7e4a1d1acf2d0a573188d2253544079a2cadf6"
+  },
+  "supplementalFreezeTag": "v001-r5-exploratory-local-runner-freeze-2026-12-16",
+  "strategyImplementation": "d02c1c409e7c75b14af2df212c215211178447ba",
+  "frozenStrategyRevision": "4ec67b5528ff7e7ed07e3cc51faa68dec5530f8d",
+  "updatedRunnerRevision": "24635d495f41bbc225e9e5689d4d0e6a91c70ea4",
+  "authorization": {
+    "mode": "LOCAL_OWNER_RECORD",
+    "recordFormat": "LOCAL_HISTORICAL_BACKTEST_AUTHORIZATION_V1",
+    "explicitOwnerApprovalRequired": true,
+    "identityAuthenticated": false,
+    "signatureRequired": false,
+    "firstRunAuthorization": "PENDING_OWNER_APPROVAL"
+  },
+  "release": {
+    "file": "release-configuration.json",
+    "sha256": "efc47ae1f06ceaa1e6e8bd27622668a12b9a2ae0b37ef7ed6f348738564c1dc4",
+    "strategyDesign": "86e93134bd6f8049b7bee9fe99409039dc88ebb0",
+    "governance": "0d12d392a9511aed92b5bece5e104badf6e129f9",
+    "runId": "v001-r5-exploratory-001",
+    "evaluationScope": "EXPLORATORY_HISTORICAL_MODEL_EVALUATION",
+    "outputParent": "C:\\Workspaces\\sharedData\\ODTE-SPX\\V001\\backtest-restuls",
+    "periodInclusive": [
+      "2026-04-01",
+      "2026-11-24"
+    ],
+    "populationDigest": "090b7d57c6587fe969e43d3a6ffbffb1605ec00d7144f1124976c9aed497047e"
+  },
+  "evidenceBundleSha256": {
+    "accepted-historical-contract.md": "59e068a04668d400d3ba267cbda7e8326c5a90bf52fec00ba112b6bd1a6186fe",
+    "historical-contract-amendment.md": "6a81c1d6a3b4afdfa7a57b0383b85b4f6af89664b7274db68a62ac89f0c6091e",
+    "accepted-od-h05-amendment.md": "50ad6d4873b43244e94360ca449576ae0b115a6115e8a0d376c538e8b49fdf23",
+    "population-and-pm-series.json": "090b7d57c6587fe969e43d3a6ffbffb1605ec00d7144f1124976c9aed497047e",
+    "modeled-pm-eligibility.json": "8e7acd2dee1047f2ce0dffeb7fc3c49e1a7975ed5c5e7b69497cfd5483a861ce",
+    "pricing-models.json": "932458277ec0ab178bdc57680235cbc46d5dcce2e34372d643bf443cfe3815ce",
+    "official-pm-settlement-mapping-r5.json": "535a00e94a38e39a65c553315e820517bfa89898d738a443e74ce9d20d60765b",
+    "proposed-exploratory-vix-quality-sidecar.json": "2a1ef58d5bcbd3175a156486e88257596eb00bc948f47d6cf61c05f568bdc351"
+  },
+  "deployment": {
+    "runnerRevision": "24635d495f41bbc225e9e5689d4d0e6a91c70ea4",
+    "originalFrozenStrategyRevision": "4ec67b5528ff7e7ed07e3cc51faa68dec5530f8d",
+    "jarSha256": "9c4bc01afff957d1e7faf2dac5792499bbdc37ef823bd14235afbbe1559f685f",
+    "orderedClasspathSha256": "4450364c258ddb5da22747524819cfd56d092c0f7d01f5f25f13ad5d6a35fe85",
+    "classpathEntries": 37,
+    "javaExeSha256": "65c411a0be023cbe3e96d1f165d4652593b6c62c189eb742efd6fd097e42cf71",
+    "javaRuntimeModulesSha256": "0f1529eebc5d0ace2a70b3795cce08d26b4ecb7663dafb916665d04aefd5f145",
+    "authorizationMode": "LOCAL_OWNER_RECORD",
+    "unchangedPriorAppClassCountOutsideRunner": 245,
+    "nonCoreDependenciesByteIdentical": true
+  },
+  "deploymentFingerprintsSha256": "9320d37e081377239e6998575937a4402cf88f00e76d26349eb253177abd9558",
+  "verification": {
+    "focusedPassed": 112,
+    "fullReactorPassed": 722,
+    "corePassed": 63,
+    "appPassed": 659,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "normativeExamplesCovered": 30,
+    "javaVersion": "25.0.4.1",
+    "mavenWrapper": "3.9.11",
+    "sourceOnlyPreflight": {
+      "status": "PASS",
+      "logSha256": "0903faba8dc739942accb9509173695848be254f0d794e7ba8c9dde2d7d9f9e1",
+      "calendarDates": 238,
+      "scheduledNormal": 165,
+      "present": 148,
+      "closed": 73,
+      "absentScheduled": 17
+    }
+  },
+  "strategyRulesChanged": false,
+  "strategyParametersChanged": false,
+  "strategyFreezeStatus": "FROZEN",
+  "historicalEvaluationStarted": false
+}
