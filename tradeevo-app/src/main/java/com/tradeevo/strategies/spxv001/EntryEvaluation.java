@@ -36,7 +36,11 @@ public final class EntryEvaluation {
         EXIT_STOP_SETTLED, EXIT_TARGET_SETTLED, EXIT_TIME_SETTLED,
         EXCEPTION_FLATTENED, EXCEPTION_SETTLED, EXECUTION_EXCEPTION, FILL_ABOVE_SELECTION_BAND,
         LATE_ENTRY_FILL, SUPERSEDED, EXIT_CHECK_UNAVAILABLE, VIX_OBS_CONFLICT,
-        VALUATION_SNAPSHOT_CONFLICT, EXECUTION_CONTRACT_VIOLATION, OPENING_BAR_MISSING
+        VALUATION_SNAPSHOT_CONFLICT, EXECUTION_CONTRACT_VIOLATION, OPENING_BAR_MISSING,
+        PRE_WINDOW, WAIT_STATE, WAIT_PERSISTENCE, WAIT_SIDE_TIE, HOLD_LATE,
+        EXIT_SURVIVAL_CAP, EXIT_DATA_GAP, EXIT_DEEP_BREAK, EXIT_DETERIORATION, EXIT_HARVEST, EXIT_LATE_DATA,
+        EXIT_SURVIVAL_CAP_SETTLED, EXIT_DATA_GAP_SETTLED, EXIT_DEEP_BREAK_SETTLED,
+        EXIT_DETERIORATION_SETTLED, EXIT_HARVEST_SETTLED, EXIT_LATE_DATA_SETTLED, SETTLED_LATE_HOLD
     }
 
     public enum Applicability { APPLICABLE, NOT_APPLICABLE }
@@ -126,9 +130,9 @@ public final class EntryEvaluation {
 
         var last = checks.getLast();
         Double spot = last.status() == BarStatus.VALID ? last.firstDelivery().close() : null;
-        Double sigma5 = spot != null && vix != null ? spot * (vix.value() / 100) / Math.sqrt(252 * 78) : null;
-        Double sigmaRemaining = sigma5 == null ? null : sigma5
-                * Math.sqrt(Duration.between(time, SessionInputs.CLOSE).toMinutes() / 5.0);
+        Double sigma5 = spot != null && vix != null ? com.tradeevo.market.SessionRuler.fiveMinute(spot, vix.value()) : null;
+        Double sigmaRemaining = sigma5 == null ? null : com.tradeevo.market.SessionRuler.remainingFromFiveMinute(
+                sigma5, Duration.between(time, SessionInputs.CLOSE).toMinutes() / 5.0);
         int window = Math.min(12, checks.size());
         var recent = checks.subList(checks.size() - window, checks.size());
         Activity activity = null;
@@ -195,7 +199,7 @@ public final class EntryEvaluation {
         return structure.firstFailure() + (call ? "′" : "");
     }
 
-    private static Listing listingAt(List<Listing> listings, SpreadDirection side, java.time.LocalDate date,
+    public static Listing listingAt(List<Listing> listings, SpreadDirection side, java.time.LocalDate date,
                                      Instant cutoff) {
         var eligible = listings.stream()
                 .filter(l -> l.series().expiration().equals(date) && l.type() == side.optionType()

@@ -334,7 +334,8 @@ final class V001HistoricalInputs {
     /** V001-specific reach: cover both r4 search bounds plus the long-leg width. No eligibility filters here. */
     private static Set<BigDecimal> grid(double spot, double vix, LocalTime time) {
         double remaining = Duration.between(time, CLOSE).toMinutes() / 5.0;
-        double reach = 2.5 * spot * vix / 100 * Math.sqrt(remaining / (252 * 78)) + Valuations.WIDTH;
+        double reach = com.tradeevo.market.SessionRuler.remainingFromAnnualPoints(2.5 * spot * vix / 100, remaining)
+                + Valuations.WIDTH;
         BigDecimal step = BigDecimal.valueOf(5);
         long low = Math.max(1, BigDecimal.valueOf(spot - reach).divide(step, 0, RoundingMode.FLOOR).longValueExact());
         long high = BigDecimal.valueOf(spot + reach).divide(step, 0, RoundingMode.CEILING).longValueExact();

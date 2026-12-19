@@ -50,7 +50,7 @@ public record HistoricalRunConfig(String revision, Duration barDelay, Duration v
             }
         }
 
-        BigDecimal forFilledContracts(long contractLegs) {
+        public BigDecimal forFilledContracts(long contractLegs) {
             return dollarsPerContractLeg == null ? null
                     : dollarsPerContractLeg.multiply(BigDecimal.valueOf(contractLegs));
         }
