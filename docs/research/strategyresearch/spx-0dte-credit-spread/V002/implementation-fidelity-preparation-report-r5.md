@@ -1,0 +1,49 @@
+# V002 r5 implementation and fidelity preparation report
+
+**Owner and Coordinator review · O1 PARTIAL · implementation fidelity NOT_VERIFIED.**
+
+## Baselines and checkpoint history
+
+| Repository checkpoint | Identity |
+| --- | --- |
+| Frozen specification | `ceabb539e313e7a03694e6b6f98583b9df845628` |
+| Inherited V001 design | `86e93134bd6f8049b7bee9fe99409039dc88ebb0` |
+| Initial O1 checkpoint, report accepted | `0bb65a070b784f56d2dff7c29cfc82c2c5aeb4a1` |
+| Batch 1 checkpoint, progress accepted | `a7a7ddd1929cdac27484527712219978c43f25de` |
+| Batch 1 continuation, awaiting Coordinator review | `f3e8ddb2b5a24bd18eb8ff5032891e89a58fb9bf` |
+
+Implementation branch: `strategy/strategyresearch-spx-v002`. [Draft pull request #1](https://github.com/GaryChengld/TradeEvo/pull/1).
+
+## Current source architecture
+
+Java source paths are relative to `tradeevo-app/src/main/java/com/tradeevo/strategies/`.
+
+| Component | Source | Status |
+| --- | --- | --- |
+| Input and source contracts | `spxv002/V002Inputs.java`, `ForwardObservations.java`, `HistoricalObservations.java` | Partial |
+| Session processing | `spxv002/V002Session.java`, existing V001 session and normalization infrastructure | Partial |
+| Deterministic decisions | `spxv002/PressureEvidence.java`, `TradingDecisions.java`, `Vwap.java`, `PriorLevels.java` | Partial |
+| Valuation and execution foundations | Existing V001 services and `spxv002/ControlledRun.java` | Partial |
+| Recording | `spxv002/V002Journal.java`, `V002Session.java` | Partial |
+| Replay preparation | `spxv002/ReplayPrerequisites.java` | Incomplete |
+
+All seven authorized work packages remain partial. Existing raw-data infrastructure and applicable foundational services are reused. V001 regression verification remains pending. Shared lifecycle callbacks were adapted at the earlier Batch 1 checkpoint. The continuation did not modify V001 source.
+
+## Open engineering issues
+
+| Issue | Status |
+| --- | --- |
+| E-01 Recording envelope and completeness | Partial |
+| E-02 Decision and diagnostic completeness | Partial |
+| E-03 Lifecycle and accounting recording | Partial |
+| E-04 Acceptance and regression preparation | Partial |
+| E-05 Historical runner and valuation binding | Open |
+| E-06 Replay verification preparation | Open |
+
+The [continuation report](implementation-batch-1-continuation-report-r5.md) records requirement-level progress. The [verification inventory](implementation-verification-inventory-r5.md) distinguishes mapping, source preparation and execution status.
+
+## Authority and verification
+
+O1 was authorized and remains partial. O2, historical data qualification, backtest, forward, paper and live operation remain unauthorized. No build, compilation, test, model, simulation or replay execution has occurred in these O1 checkpoints. Implementation fidelity and V001 behavior preservation are not verified.
+
+This public report is a review index and source-level summary of the private implementation report, which remains retained locally.
