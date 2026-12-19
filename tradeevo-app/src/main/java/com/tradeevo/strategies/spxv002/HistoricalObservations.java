@@ -48,6 +48,23 @@ public final class HistoricalObservations {
 
     public record ArchiveObservation(String symbol, String archiveIdentity, Object row,
                                      Instant modeledVisibility, String disposition) {}
+    public record AddRowAudit(AddRow row, Instant modeledVisibility, Boolean repeat, boolean afterNominalEnd) {}
+
+    /** Descriptive history, bounded by modeled visibility. No additional eligibility rule. */
+    public static List<AddRowAudit> addAuditAt(CalendarDay day, List<AddRow> input, int origin, int slot) {
+        List<AddRowAudit> result = new ArrayList<>();
+        AddRow prior = null;
+        for (AddRow row : input.stream().filter(r -> r.label() != null && r.value() != null
+                && r.label().isAfter(end(day,origin-1)) && !r.label().isAfter(end(day,78))
+                && !r.label().plusSeconds(90).isAfter(cutoff(day,slot)))
+                .sorted(Comparator.comparing(AddRow::label)).toList()) {
+            result.add(new AddRowAudit(row,row.label().plusSeconds(90),
+                    prior == null ? null : row.value().compareTo(prior.value()) == 0,
+                    row.label().isAfter(end(day,slot))));
+            prior = row;
+        }
+        return List.copyOf(result);
+    }
 
     public record Projection(V001Session.History history, List<AddRow> addRows, List<ModeledInput> modeledInputs) {
         public Projection {

@@ -83,4 +83,27 @@ class V002Batch1PreparationTest {
         }
         assertTrue(decision.authorizationSteps().stream().allMatch(s -> "NOT_EVALUABLE".equals(s.status())));
     }
+
+    @Test void malformedEnvelopeRetainsEvidenceWithoutInventingVisibility() {
+        var journal = new V002Journal();
+        var payload = new ObjectMapper().createObjectNode().put("value",18);
+        var failed = new V002Session.Receipt(null,3L,Evidence.CONTROLLED,payload,null,null,V002Journal.Requirement.R1);
+        journal.recordEnvelopeFailure(failed,day.at(LocalTime.of(10,0)),"missing visibility");
+        assertEquals(2,journal.records().size());
+        assertTrue(journal.records().stream().allMatch(r -> r.visibleAt() == null));
+        assertEquals(List.of(1L,2L),journal.records().stream().map(V002Journal.Record::ordinal).toList());
+        var good = new V002Session.Receipt(day.at(LocalTime.of(10,0)),3L,Evidence.CONTROLLED,payload,null,
+                null,V002Journal.Requirement.R1);
+        journal.recordReceipt(good,V002Journal.ProjectionStatus.UNPROJECTED,null);
+        assertEquals(4,journal.records().size());
+    }
+
+    @Test void standaloneRawJournalPayloadIsDefensivelyCopied() {
+        var journal = new V002Journal();
+        var payload = new ObjectMapper().createObjectNode().put("value",18);
+        journal.append(V002Journal.Requirement.R1,null,null,null,null,Evidence.CONTROLLED,payload);
+        payload.put("value",20);
+        ((ObjectNode) journal.records().getFirst().input()).put("value",21);
+        assertEquals(18,((ObjectNode) journal.records().getFirst().input()).get("value").intValue());
+    }
 }

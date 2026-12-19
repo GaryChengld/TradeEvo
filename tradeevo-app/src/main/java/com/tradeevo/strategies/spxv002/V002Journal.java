@@ -47,6 +47,8 @@ public final class V002Journal {
                          Evidence evidence, Object input) {}
     public enum ProjectionStatus { PROJECTED, UNPROJECTED, REJECTED_CONTRACT }
     public record ReceiptAudit(V002Session.Receipt receipt, ProjectionStatus status, String detail) {}
+    /** A rejected envelope has a journal ordinal even if its runtime identity is unusable. */
+    public record EnvelopeFailure(V002Session.Receipt receipt, Instant requestedWatermark, String reason) {}
     private final List<Record> records = new ArrayList<>();
     private Long lastReceiptSequence;
 
@@ -67,14 +69,34 @@ public final class V002Journal {
         lastReceiptSequence = receipt.runtimeSequence();
     }
 
-    public void append(Requirement requirement, Instant at, Long runtimeSequence, Instant occurred,
-                       Long providerSequence, Evidence evidence, Object input) {
-        records.add(new Record(records.size() + 1L, Objects.requireNonNull(requirement), at,
-                runtimeSequence, occurred, providerSequence, Objects.requireNonNull(evidence),
-                Objects.requireNonNull(input)));
+    public void recordEnvelopeFailure(V002Session.Receipt receipt, Instant requestedWatermark, String reason) {
+        var failure = new EnvelopeFailure(receipt,requestedWatermark,reason);
+        append(receipt.category() == null ? Requirement.R1 : receipt.category(),receipt.available(),
+                receipt.runtimeSequence(),null,null,receipt.evidence(),failure);
+        append(Requirement.R2,receipt.available(),receipt.runtimeSequence(),null,null,receipt.evidence(),failure);
     }
 
-    public List<Record> records() { return List.copyOf(records); }
+    public void append(Requirement requirement, Instant at, Long runtimeSequence, Instant occurred,
+                       Long providerSequence, Evidence evidence, Object input) {
+        Object retained = input instanceof com.fasterxml.jackson.databind.JsonNode json ? json.deepCopy() : input;
+        records.add(new Record(records.size() + 1L, Objects.requireNonNull(requirement), at,
+                runtimeSequence, occurred, providerSequence, Objects.requireNonNull(evidence),
+                Objects.requireNonNull(retained)));
+    }
+
+    public List<Record> records() {
+        return records.stream().map(record -> record.input() instanceof com.fasterxml.jackson.databind.JsonNode json
+                ? new Record(record.ordinal(),record.requirement(),record.visibleAt(),record.runtimeSequence(),
+                    record.occurred(),record.providerSequence(),record.evidence(),json.deepCopy()) : record).toList();
+    }
+
+    public long lastOrdinal() { return records.size(); }
+
+    /** Stable journal identity is the session artifact plus its append ordinal. */
+    public List<Record> recordsAfter(long ordinal) {
+        if (ordinal < 0 || ordinal > lastOrdinal()) throw new IllegalArgumentException("Unknown journal ordinal");
+        return List.copyOf(records().subList(Math.toIntExact(ordinal),records.size()));
+    }
 
     public void save(RunArtifactStore store, String runId, String artifactId) {
         store.save(runId, artifactId, records());
