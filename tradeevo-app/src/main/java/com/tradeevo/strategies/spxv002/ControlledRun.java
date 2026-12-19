@@ -17,8 +17,12 @@ import com.tradeevo.strategies.spxv002.V002Inputs.*;
 public final class ControlledRun {
     public record DriverFailure(Instant requestedWatermark,Instant priorCompletedWatermark,Instant processingTime,
                                 String stage,int cursorBefore,int cursorAfter,long sequenceBefore,long sequenceAfter,
-                                List<V002Session.Receipt> collectedReceipts,String failureType,String failureMessage) {
-        public DriverFailure { collectedReceipts = List.copyOf(collectedReceipts); }
+                                List<V002Session.Receipt> collectedReceipts,String failureType,String failureMessage,
+                                String applicationBoundary,Instant sessionCompletedWatermark,
+                                List<Execution.Report> simulatorReports,SourceEnvelope.FailureEvidence envelopeFailure) {
+        public DriverFailure {
+            collectedReceipts = List.copyOf(collectedReceipts); simulatorReports=List.copyOf(simulatorReports);
+        }
     }
     public record Input(Instant available, long order, Object original, Object projected,
                         Evidence evidence, V002Session.SourceMetadata metadata, V002Journal.Requirement category) {
@@ -46,6 +50,16 @@ public final class ControlledRun {
                          List<HistoricalObservations.AddRow> add, HistoricalObservations.SpyArchive spy,
                          Series series, HistoricalRunConfig config, List<Snapshot> modelSnapshots,
                          List<Input> inputs, V002Journal journal) {
+        journal.requireEnvelopeIntegrity();
+        // Scheduling needs a supplied availability. Preserve a malformed input before rejecting construction.
+        for (Input input : List.copyOf(inputs)) {
+            if (input.available()==null) {
+                var envelope=SourceEnvelope.capture(V002Session.category(input.projected(),input.category()),
+                        input.metadata()==null?null:input.metadata().sourceId(),null,null,input.evidence(),
+                        input.metadata(),input.original());
+                SourceEnvelope.reject(journal,envelope,"Controlled input has no supplied scheduling visibility");
+            }
+        }
         simulator = new HistoricalAtomicSimulator(series,context.day().at(LocalTime.of(16,0)),config,modelSnapshots);
         this.config = config;
         this.journal = journal;
@@ -93,10 +107,12 @@ public final class ControlledRun {
         long beforeSequence = sequence;
         String stage = "NEXT_EVENT";
         List<V002Session.Receipt> receipts = new ArrayList<>();
+        List<Execution.Report> simulatorReports=List.of();
         try {
             while ((time = nextTime()) != null && !time.isAfter(watermark)) {
                 stage = "COLLECT_INPUTS";
                 receipts = new ArrayList<>();
+                simulatorReports=List.of();
                 while (cursor < inputs.size() && inputs.get(cursor).available().equals(time)) {
                     Input input = inputs.get(cursor++);
                     long stamp = ++sequence;
@@ -108,8 +124,11 @@ public final class ControlledRun {
                     receipts.add(SourceEnvelope.receipt(journal,envelope,() -> suppliedProjection instanceof Reading r
                             ? r.visibleAt(visibleAt,stamp,input.evidence()) : suppliedProjection));
                 }
+                session.requireAdvanceable();
                 stage = "SIMULATOR_ADVANCE";
-                for (Execution.Report report : simulator.advanceTo(time)) {
+                simulatorReports=List.copyOf(simulator.advanceTo(time));
+                stage = "SIMULATOR_RECEIPTS";
+                for (Execution.Report report : simulatorReports) {
                     receipts.add(SourceEnvelope.receipt(journal,
                             SourceEnvelope.capture(V002Journal.Requirement.R8,null,time,++sequence,Evidence.CONTROLLED,null,report),
                             () -> report));
@@ -122,18 +141,36 @@ public final class ControlledRun {
                 }
                 stage = "SESSION_ADVANCE";
                 ticks.addAll(session.advanceTo(time,receipts));
+                receipts=List.of();
+                simulatorReports=List.of();
+                time=null;
                 stage = "NEXT_EVENT";
             }
             stage = "FINAL_SESSION_ADVANCE";
             time = watermark;
             receipts = List.of();
+            simulatorReports=List.of();
             ticks.addAll(session.advanceTo(watermark,List.of()));
             through = watermark;
             return List.copyOf(ticks);
         } catch (RuntimeException | Error failure) {
+            boolean cleanSessionRejection=session.runStatus()==V002Session.RunStatus.ACTIVE
+                    && session.lastRejectedWindow()!=null
+                    && java.util.Objects.equals(time,session.lastRejectedWindow().requestedWatermark());
+            String boundary=switch (stage) {
+                case "COLLECT_INPUTS","NEXT_EVENT" -> "CURRENT_WINDOW_BEFORE_SIMULATOR";
+                case "SIMULATOR_ADVANCE" -> "SIMULATOR_APPLICATION_POSSIBLE";
+                case "SIMULATOR_RECEIPTS" -> "SIMULATOR_RETURNED_BEFORE_SESSION_APPLICATION";
+                case "SESSION_ADVANCE" -> cleanSessionRejection ? "SESSION_PREFLIGHT_REJECTED_AFTER_SIMULATOR"
+                        : "SESSION_APPLICATION_POSSIBLE_AFTER_SIMULATOR";
+                case "FINAL_SESSION_ADVANCE" -> cleanSessionRejection ? "FINAL_SESSION_PREFLIGHT_REJECTED"
+                        : "FINAL_SESSION_APPLICATION_POSSIBLE";
+                default -> "APPLICATION_BOUNDARY_UNKNOWN";
+            };
             session.quarantine("DRIVER_"+stage,failure);
             lastDriverFailure = new DriverFailure(watermark,through,time,stage,beforeCursor,cursor,beforeSequence,sequence,
-                    receipts,failure.getClass().getName(),failure.getMessage());
+                    receipts,failure.getClass().getName(),failure.getMessage(),boundary,session.completedWatermark(),
+                    simulatorReports,journal.envelopeFailureEvidence(failure));
             try {
                 journal.append(V002Journal.Requirement.R2,null,null,null,null,Evidence.CONTROLLED,lastDriverFailure);
             } catch (RuntimeException | Error recordingFailure) {

@@ -44,3 +44,8 @@ Starting checkpoint `f0b5319dbbed54a74ea184d94af311afd17ba77e`. A6 restricted ex
 ## Category A source completion update
 
 Starting checkpoint `77bb884b853d2cdc6777218fbbe0b77d5e455163`. Sixteen additional generic methods in `V002CategoryARecordingPreparationTest.java` cover source capture, typed retrieval, historical and forward attribution, shared valuation and listing trace, quality census, actual V002 normal/exception/late lifecycle and interruption evidence. None executed. Original exact source inventory remains 44/226, mapped 226/226. Supplemental exact source inventory remains 16/18 with separate component bindings. See `implementation-category-a-completion-report-r5.md` for source-level mapping, limitations and Coordinator review scope.
+
+
+## Batch 1 final static closure review
+
+Starting head 847811c6ee8c525d2da19287fcbb638d42fe1b9d. CR27-CR30 corrections add 19 supplemental generic methods in V002StaticClosurePreparationTest.java, separate from original frozen and S1 inventories. Original exact source 44/226, mapped 226/226; separate supplemental exact 16/18. All verification remains NOT_EXECUTED. See the final static closure section of the Category A completion report for the individual requirement assessment and test-source references.

@@ -336,13 +336,17 @@ public final class V002Session {
         if (controlledStageProbe != null) controlledStageProbe.accept(stage);
     }
     public RunIdentity runIdentity() { return runIdentity; }
-    public RunStatus runStatus() { return quarantineCause == null ? RunStatus.ACTIVE : RunStatus.TECHNICALLY_INCOMPLETE; }
+    public RunStatus runStatus() {
+        return quarantineCause==null && journal.envelopeIntegrityCause()==null ? RunStatus.ACTIVE : RunStatus.TECHNICALLY_INCOMPLETE;
+    }
     public Quarantine quarantine() { return quarantine; }
-    public Throwable quarantineCause() { return quarantineCause; }
+    public Throwable quarantineCause() { return quarantineCause==null ? journal.envelopeIntegrityCause() : quarantineCause; }
     public RejectedWindow lastRejectedWindow() { return lastRejectedWindow; }
     public Instant completedWatermark() { return watermark; }
 
     void requireAdvanceable() {
+        if (quarantineCause==null && journal.envelopeIntegrityCause()!=null)
+            quarantine("SOURCE_ENVELOPE_RECORDING",journal.envelopeIntegrityCause());
         if (quarantineCause != null) throw new IllegalStateException("Session is quarantined",quarantineCause);
     }
 
@@ -355,6 +359,13 @@ public final class V002Session {
             journal.append(V002Journal.Requirement.R2,null,null,null,null,evidence,quarantine);
         } catch (RuntimeException | Error captureFailure) {
             if (captureFailure != failure) failure.addSuppressed(captureFailure);
+        }
+        // Envelope capture may have failed before the original record could be appended.
+        var envelopeFailure=journal.envelopeFailureEvidence(failure);
+        if (envelopeFailure!=null) try {
+            journal.append(V002Journal.Requirement.R2,null,null,null,null,evidence,envelopeFailure);
+        } catch (RuntimeException | Error captureFailure) {
+            if (captureFailure!=failure) failure.addSuppressed(captureFailure);
         }
     }
 

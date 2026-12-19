@@ -118,7 +118,7 @@ final class RecordedPayload {
                 || value instanceof java.util.UUID;
     }
 
-    private static boolean stableKey(Object value) {
+    static boolean stableKey(Object value) {
         return value == null || scalar(value) || value instanceof V002Inputs.NativeKey
                 || value instanceof V002Inputs.Identity || value instanceof com.tradeevo.strategies.spxv001.Valuations.Leg
                 || value instanceof com.tradeevo.strategies.spxv001.Valuations.Pair;

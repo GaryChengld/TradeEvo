@@ -22,7 +22,7 @@ import com.tradeevo.strategies.spxv002.V002Inputs.Variant;
 /** Append-only session recording. Providers must supply their original payload and provenance. */
 public final class V002Journal {
     public static final int STORAGE_SCHEMA = 2;
-    public enum ReconstructionStatus { DIRECT, STRUCTURED, CAPTURE_LIMITED, INCOMPLETE, UNSUPPORTED, UNKNOWN_SCHEMA }
+    public enum ReconstructionStatus { DIRECT, STRUCTURED, CAPTURE_LIMITED, INCOMPLETE, MALFORMED, INCOMPATIBLE_TYPE, UNSUPPORTED, UNKNOWN_SCHEMA, LEGACY_DECODER_AVAILABLE }
     public enum Requirement { R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11 }
     public record SupplementIdentity(String supplement, String specificationCommit) {}
     public record Identity(String version, String revision, String specificationCommit,
@@ -91,58 +91,102 @@ public final class V002Journal {
             return input == null ? null : RecordedPayload.copyJson(input);
         }
         /** The caller chooses the supported payload type; no class is loaded from recorded metadata. */
-        public <T> T readInput(Class<T> type,com.fasterxml.jackson.databind.ObjectMapper mapper) {
+        public <T> T readInput(Class<T> type,ObjectMapper mapper) {
             if (!type.getName().equals(inputType)) throw new IllegalArgumentException("Stored payload type differs");
-            var reconstruction = reconstructionStatus(type);
-            if (reconstruction != ReconstructionStatus.DIRECT && reconstruction != ReconstructionStatus.STRUCTURED
-                    && reconstruction != ReconstructionStatus.CAPTURE_LIMITED)
-                throw new IllegalArgumentException("Stored payload requires an explicit typed decoder: "+reconstruction);
-            if (schemaVersion == STORAGE_SCHEMA)
-                return JournalTypedEvidence.decode(typedEvidence,type);
+            if (schemaVersion == STORAGE_SCHEMA) {
+                if (typedEvidence==null) throw new IllegalArgumentException("Stored reconstruction INCOMPLETE: missing typed evidence");
+                var assessment=assessStored(type);
+                if (!assessment.reconstructableAs(type))
+                    throw new IllegalArgumentException("Stored reconstruction "+assessment.status()+": "+assessment.detail());
+                return type.cast(assessment.value());
+            }
+            var eligibility=legacyDecoderStatus(type);
+            if (eligibility!=ReconstructionStatus.LEGACY_DECODER_AVAILABLE)
+                throw new IllegalArgumentException("Stored payload requires an explicit typed decoder: "+eligibility);
+            return readLegacy(type,mapper);
+        }
+
+        private <T> T readLegacy(Class<T> type,ObjectMapper mapper) {
             try {
-                if (type == com.tradeevo.strategies.spxv001.Valuations.Snapshot.class)
-                    return type.cast(readSnapshot(mapper));
-                if (type == Execution.Report.class) return type.cast(readReport(mapper));
-                if (type == V001Session.OrderAccounting.class) return type.cast(readOrderAccounting(mapper));
-                if (type == V001Session.Closure.class) return type.cast(readClosure(mapper));
-                return mapper.treeToValue(input(),type);
-            } catch (com.fasterxml.jackson.core.JsonProcessingException failure) {
-                throw new IllegalArgumentException("Stored payload requires its typed decoder",failure);
+                mapper=strictLegacyMapper(mapper);
+                T result;
+                if (type == Valuations.Snapshot.class) result=type.cast(readSnapshot(mapper));
+                else if (type == Execution.Report.class) result=type.cast(readReport(mapper));
+                else if (type == V001Session.OrderAccounting.class) result=type.cast(readOrderAccounting(mapper));
+                else if (type == V001Session.Closure.class) result=type.cast(readClosure(mapper));
+                else result=mapper.treeToValue(input(),type);
+                if (!type.isInstance(result)) throw new IllegalArgumentException("Legacy payload type differs");
+                return result;
+            } catch (com.fasterxml.jackson.core.JsonProcessingException | RuntimeException failure) {
+                throw new IllegalArgumentException("Legacy payload reconstruction failed",failure);
             }
         }
 
+        /** Schema 2 actually constructs and validates the captured value before reporting a successful status. */
         public ReconstructionStatus reconstructionStatus(Class<?> type) {
             if (schemaVersion < 0 || schemaVersion > STORAGE_SCHEMA) return ReconstructionStatus.UNKNOWN_SCHEMA;
-            if (!type.getName().equals(inputType)) return ReconstructionStatus.UNSUPPORTED;
-            if (schemaVersion == STORAGE_SCHEMA) {
-                if (typedEvidence == null) return ReconstructionStatus.INCOMPLETE;
-                if (!JournalTypedEvidence.supported(typedEvidence)) return ReconstructionStatus.UNSUPPORTED;
-                if (JournalTypedEvidence.limited(typedEvidence) || !JournalTypedEvidence.canDecodeAs(typedEvidence,type))
-                    return ReconstructionStatus.CAPTURE_LIMITED;
-                return ReconstructionStatus.STRUCTURED;
+            if (!type.getName().equals(inputType)) return ReconstructionStatus.INCOMPATIBLE_TYPE;
+            if (schemaVersion != STORAGE_SCHEMA) return legacyDecoderStatus(type);
+            if (typedEvidence == null) return ReconstructionStatus.INCOMPLETE;
+            return switch (assessStored(type).status()) {
+                case RECONSTRUCTABLE -> ReconstructionStatus.STRUCTURED;
+                case CAPTURE_LIMITED -> ReconstructionStatus.CAPTURE_LIMITED;
+                case INCOMPATIBLE_TYPE -> ReconstructionStatus.INCOMPATIBLE_TYPE;
+                case MALFORMED -> ReconstructionStatus.MALFORMED;
+                case UNSUPPORTED -> ReconstructionStatus.UNSUPPORTED;
+            };
+        }
+
+        private JournalTypedEvidence.Assessment assessStored(Class<?> type) {
+            var assessment=JournalTypedEvidence.assess(typedEvidence,type);
+            // Journal inputType records a concrete received class, never a declared supertype.
+            if (assessment.reconstructableAs(type) && assessment.value().getClass()!=type)
+                return new JournalTypedEvidence.Assessment(JournalTypedEvidence.DecodeStatus.INCOMPATIBLE_TYPE,
+                        assessment.value(),"Stored concrete payload identity differs");
+            return assessment;
+        }
+
+        /** Legacy JSON lacks complete type evidence. A decoder is only a capability until it succeeds. */
+        public ReconstructionStatus reconstructionStatus(Class<?> type,ObjectMapper mapper) {
+            var status=reconstructionStatus(type);
+            if (status!=ReconstructionStatus.LEGACY_DECODER_AVAILABLE) return status;
+            try {
+                readLegacy(type,mapper);
+                return ReconstructionStatus.CAPTURE_LIMITED;
+            } catch (RuntimeException failure) {
+                return ReconstructionStatus.MALFORMED;
             }
-            if (type == com.tradeevo.strategies.spxv001.Valuations.Snapshot.class) {
-                return mapEvidenceComplete("pairValues") && mapEvidenceComplete("legValues")
-                        ? ReconstructionStatus.STRUCTURED : ReconstructionStatus.INCOMPLETE;
-            }
+        }
+
+        private ReconstructionStatus legacyDecoderStatus(Class<?> type) {
+            if (schemaVersion < 0 || schemaVersion >= STORAGE_SCHEMA) return ReconstructionStatus.UNKNOWN_SCHEMA;
+            if (type == Valuations.Snapshot.class)
+                return legacyAvailable(mapEvidenceComplete("pairValues") && mapEvidenceComplete("legValues"));
             if (type == Execution.Report.class) {
-                var field = input == null ? null : input.get("finalQuantities");
-                return field != null && (field.isNull() || mapEvidenceComplete("finalQuantities"))
-                        ? ReconstructionStatus.STRUCTURED : ReconstructionStatus.INCOMPLETE;
+                var field=input==null ? null : input.get("finalQuantities");
+                return legacyAvailable(field!=null && (field.isNull() || mapEvidenceComplete("finalQuantities")));
             }
             if (type == V001Session.OrderAccounting.class)
-                return mapEvidenceComplete("filled") && mapEvidenceComplete("signed")
-                        ? ReconstructionStatus.STRUCTURED : ReconstructionStatus.INCOMPLETE;
-            if (type == V001Session.Closure.class)
-                return mapEvidenceComplete("settledExposure") ? ReconstructionStatus.STRUCTURED : ReconstructionStatus.INCOMPLETE;
-            return DIRECT_DECODERS.contains(type) ? ReconstructionStatus.DIRECT : ReconstructionStatus.UNSUPPORTED;
+                return legacyAvailable(mapEvidenceComplete("filled") && mapEvidenceComplete("signed"));
+            if (type == V001Session.Closure.class) return legacyAvailable(mapEvidenceComplete("settledExposure"));
+            return DIRECT_DECODERS.contains(type) ? legacyAvailable(input!=null) : ReconstructionStatus.UNSUPPORTED;
+        }
+
+        private static ReconstructionStatus legacyAvailable(boolean available) {
+            return available ? ReconstructionStatus.LEGACY_DECODER_AVAILABLE : ReconstructionStatus.INCOMPLETE;
         }
 
         /** Retrieves the captured representation even when original provider identity is unavailable. */
         public Object readCapturedEvidence() {
-            if (schemaVersion != STORAGE_SCHEMA || !JournalTypedEvidence.supported(typedEvidence))
+            if (schemaVersion != STORAGE_SCHEMA)
                 throw new IllegalArgumentException("Captured evidence has no supported typed sidecar");
             return RecordedPayload.copy(JournalTypedEvidence.decode(typedEvidence,Object.class));
+        }
+
+        private static ObjectMapper strictLegacyMapper(ObjectMapper mapper) {
+            return mapper.copy().disable(com.fasterxml.jackson.databind.MapperFeature.ALLOW_COERCION_OF_SCALARS)
+                    .enable(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
+                    .enable(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_NUMBERS_FOR_ENUMS);
         }
 
         private boolean mapEvidenceComplete(String field) {
@@ -160,10 +204,13 @@ public final class V002Journal {
                 throw new IllegalArgumentException("Unknown stored journal schema");
             if (!JournalMapEvidence.supportsDomainKey(keyType))
                 throw new IllegalArgumentException("Unsupported domain key type");
+            if (schemaVersion == STORAGE_SCHEMA)
+                return JournalTypedEvidence.decodeMapAt(typedEvidence,path,keyType,valueType);
             if (!DIRECT_DECODERS.contains(valueType) && valueType != Integer.class && valueType != Long.class
                     && valueType != String.class && valueType != java.math.BigDecimal.class
                     && valueType != com.tradeevo.strategies.spxv001.Valuations.Value.class)
                 throw new IllegalArgumentException("Unsupported domain map value decoder");
+            mapper=strictLegacyMapper(mapper);
             var matches = structuredMaps.stream().filter(m -> m.path().equals(path)).toList();
             if (matches.size() != 1) throw new IllegalArgumentException("Missing or duplicate structured map: "+path);
             var result = new java.util.LinkedHashMap<K,V>();
@@ -286,7 +333,11 @@ public final class V002Journal {
             V002Session.EventId.class);
 
     /** Potential schema-2 supported domain type; each stored graph is checked independently. */
-    public static boolean supportsTypedRead(Class<?> type) { return JournalTypedEvidence.supportsType(type); }
+    public static boolean supportsTypedRead(Class<?> type) {
+        return type!=null && type!=Object.class && !type.isPrimitive()
+                && (type.isArray() || !type.isInterface() && !java.lang.reflect.Modifier.isAbstract(type.getModifiers()))
+                && JournalTypedEvidence.supportsType(type);
+    }
     public enum ProjectionStatus { PROJECTED, UNPROJECTED, REJECTED_CONTRACT }
     public record ReceiptAudit(V002Session.Receipt receipt, ProjectionStatus status, String detail) {}
     /** A rejected envelope has a journal ordinal even if its runtime identity is unusable. */
@@ -295,6 +346,36 @@ public final class V002Journal {
                                   String windowReason) {}
     private final List<Record> records = new ArrayList<>();
     private Long lastReceiptSequence;
+    private Throwable envelopeIntegrityCause;
+    private Throwable lastEnvelopeFailureCause;
+    private SourceEnvelope.FailureEvidence lastEnvelopeFailure;
+    private SourceEnvelope.FailureEvidence firstEnvelopeIntegrityEvidence;
+
+    /** First failed envelope recording is retained independently of successful journal persistence. */
+    void markEnvelopeIntegrityFailure(Throwable failure) {
+        if (envelopeIntegrityCause==null) envelopeIntegrityCause=Objects.requireNonNull(failure);
+    }
+    Throwable envelopeIntegrityCause() { return envelopeIntegrityCause; }
+    void retainEnvelopeFailure(Throwable failure,SourceEnvelope.FailureEvidence detail) {
+        lastEnvelopeFailureCause=failure;
+        lastEnvelopeFailure=detail;
+        if (envelopeIntegrityCause==failure && firstEnvelopeIntegrityEvidence==null)
+            firstEnvelopeIntegrityEvidence=detail;
+    }
+    SourceEnvelope.FailureEvidence envelopeFailureEvidence(Throwable failure) {
+        var marker=SourceEnvelope.failureEvidence(failure);
+        if (marker!=null) return marker;
+        var visited=java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<Throwable,Boolean>());
+        for (Throwable current=failure;current!=null && visited.add(current);current=current.getCause()) {
+            if (current==envelopeIntegrityCause && firstEnvelopeIntegrityEvidence!=null) return firstEnvelopeIntegrityEvidence;
+            if (current==lastEnvelopeFailureCause) return lastEnvelopeFailure;
+        }
+        return null;
+    }
+    void requireEnvelopeIntegrity() {
+        if (envelopeIntegrityCause!=null)
+            throw new IllegalStateException("Source-envelope recording integrity is incomplete",envelopeIntegrityCause);
+    }
     private java.util.function.Consumer<Record> controlledAppendProbe;
 
     /** Fixture-only fault injection prior to an append. Non-controlled records are never probed. */
