@@ -65,7 +65,7 @@ public final class SessionInputs {
             requireArrival(end, available);
         }
 
-        boolean valid() {
+        public boolean valid() {
             return usable && low > 0 && Ohlc.valid(open, high, low, close);
         }
 
@@ -85,7 +85,7 @@ public final class SessionInputs {
             requireArrival(observed, available);
         }
 
-        boolean valid() {
+        public boolean valid() {
             return usable && Double.isFinite(value) && value > 0;
         }
     }

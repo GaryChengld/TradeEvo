@@ -94,7 +94,7 @@ public final class V002Session {
         public AdvanceEvidence { pendingTransitions = List.copyOf(pendingTransitions); }
     }
     public record OrderCause(DecisionId originalDecision, Long parentOrder, V001Session.LifecycleCause directCause,
-                             List<Long> receiptSequences, Reason originalExitReason, long lifecycleOrdinal) {
+                             List<Long> receiptSequences, Reason originalExitReason, long lifecycleOrdinal,Long submissionBoundaryOrdinal) {
         public OrderCause { receiptSequences = List.copyOf(receiptSequences); }
     }
     public record RecordedOrderEvent(V001Session.OrderEvent event, V001Session.LifecycleCause cause,
@@ -119,6 +119,29 @@ public final class V002Session {
         }
     }
     public record ReceiptCount(String category, Evidence evidence, String disposition, long count) {}
+    public record DecisionQuality(DecisionId decision,Map<BarStatus,Long> spx,Boolean addPresent,
+                                  long alignedAddSamples,List<Notice> addNotices,Map<SpyState,Long> spy,
+                                  Map<Vwap.Status,Long> vwap,boolean vixSelected,List<Notice> spyNotices) {
+        public DecisionQuality {
+            spx=Map.copyOf(spx); addNotices=List.copyOf(addNotices); spy=Map.copyOf(spy);
+            vwap=Map.copyOf(vwap); spyNotices=List.copyOf(spyNotices);
+        }
+    }
+    public record EvidenceDisposition(long journalOrdinal,String category,Evidence evidence,String disposition) {}
+    public record MarketReceiptQuality(long runtimeSequence,Evidence evidence,String symbol,String rawValidity,
+                                       Instant label,BarStatus finalBarStatus,Boolean matchesFinalFirstDelivery,
+                                       List<BarFlag> barFlags,Boolean matchesSelectedVixValue,Boolean afterBarGrace,Boolean afterFinalMarketCutoff) {
+        public MarketReceiptQuality { barFlags=List.copyOf(barFlags); }
+    }
+    public record SessionQuality(Instant assessedThrough,Instant previouslyCompletedWatermark,List<DecisionQuality> decisions,List<EvidenceDisposition> rawDispositions,
+                                 List<BarCheck> finalizedBars,List<BarException> finalBarExceptions,RunStatus runStatus,
+                                 List<MarketReceiptQuality> marketReceipts) {
+        public SessionQuality {
+            decisions=List.copyOf(decisions); rawDispositions=List.copyOf(rawDispositions);
+            finalizedBars=List.copyOf(finalizedBars); finalBarExceptions=List.copyOf(finalBarExceptions);
+            marketReceipts=List.copyOf(marketReceipts);
+        }
+    }
     public record InputCensus(long attemptedReceiptCount,long journaledIngressCount,long recognizedJournaledIngressCount,
                               long nativeReadingReceiptCount,long completeNativeIdentityCount,
                               long unidentifiedNativeReadingReceiptCount,long archiveRecordCount,
@@ -138,15 +161,33 @@ public final class V002Session {
                                List<BarCheck> bars) {
         public PostExitPath { bars = List.copyOf(bars); }
     }
+    public record ReconciliationRecord(long journalOrdinal,V001Session.ReconciliationBoundary boundary,
+                                       DecisionId decision,List<Long> receiptSequences,List<Long> timerOrdinals,
+                                       Long directParentOrder,Long entryOrder,List<Long> ordersWithFillsInResidualContracts,
+                                       Long previousOrderSubmissionBoundary) {
+        public ReconciliationRecord {
+            receiptSequences=List.copyOf(receiptSequences); timerOrdinals=List.copyOf(timerOrdinals);
+            ordersWithFillsInResidualContracts=List.copyOf(ordersWithFillsInResidualContracts);
+        }
+    }
+    public record TerminalSupersession(long journalOrdinal,Long supersededTerminalOrdinal,
+                                       V001Session.Closure superseded,V001Session.LifecycleCause cause,long reconciliationSequence) {}
+    public record FeeCorrection(String declaredRecordId,String declaredSupersedes,List<Long> matchingPriorReceipts,String disposition) {
+        public FeeCorrection { matchingPriorReceipts=List.copyOf(matchingPriorReceipts); }
+    }
+    public record TerminalFeeEvidence(long terminalOrdinal,Instant assessedThrough,FeeReceipt fee,
+                                      FillLedger.Fill<Leg> fill,V001Session.OrderAccounting order,
+                                      FeeCorrection correction) {}
     public record FillLedgerLink(long accountingOrdinal, Instant accountingAt, FillLedger.Fill<Leg> fill) {}
     public record FeeAssociation(FeeReceipt receipt, Instant assessedThrough, Long accountingOrdinal,
                                  Instant accountingAt, FillLedger.Fill<Leg> fill, String disposition,
-                                 FillLedgerLink firstRecordedFill, List<Long> priorFeeReceiptSequences) {
+                                 FillLedgerLink firstRecordedFill, List<Long> priorFeeReceiptSequences,FeeCorrection correction,
+                                 V001Session.OrderAccounting orderAccounting) {
         public FeeAssociation { priorFeeReceiptSequences = List.copyOf(priorFeeReceiptSequences); }
     }
     public record ValuationAssessment(DecisionId decision, Snapshot selected, Instant conflictAt,
                                       List<Long> visibleValuationReceiptSequences,
-                                      List<Long> visibleListingReceiptSequences) {
+                                      List<Long> visibleListingReceiptSequences,Valuations.SnapshotTrace trace) {
         public ValuationAssessment {
             visibleValuationReceiptSequences = List.copyOf(visibleValuationReceiptSequences);
             visibleListingReceiptSequences = List.copyOf(visibleListingReceiptSequences);
@@ -162,6 +203,22 @@ public final class V002Session {
             memberHistoryAtSourceCutoff = List.copyOf(memberHistoryAtSourceCutoff);
             laterMemberEvidence = List.copyOf(laterMemberEvidence);
         }
+    }
+    public record ArchiveConcordance(DecisionId decision,String symbol,int targetSlot,Integer sourceSlot,
+                                     int archiveRowOrdinal,String disposition,List<Long> archiveOrdinals,
+                                     List<Long> modeledReceiptSequences) {
+        public ArchiveConcordance { archiveOrdinals = List.copyOf(archiveOrdinals); modeledReceiptSequences = List.copyOf(modeledReceiptSequences); }
+    }
+    public record HistoricalSpyDecision(DecisionId decision,HistoricalObservations.SpyEvaluation evaluation) {}
+    public record ForwardSpyDecision(DecisionId decision,ForwardObservations.SpyEvaluation evaluation) {}
+    public record LateWarningEvidence(DecisionId decision,Volatility state) {}
+    public record DecisionContextEvidence(DecisionId decision,Map<SpreadDirection,String> sideAvailability,
+                                          List<LateWarningEvidence> lateWarningInputs,Boolean crossedStoredLine,
+                                          String lineCrossingDisposition) {
+        public DecisionContextEvidence { sideAvailability=Map.copyOf(sideAvailability); lateWarningInputs=List.copyOf(lateWarningInputs); }
+    }
+    public record DecisionVixWindows(DecisionId decision,List<PressureEvidence.VixWindow> windows) {
+        public DecisionVixWindows { windows = List.copyOf(windows); }
     }
     public record LifecycleIdentity(long journalOrdinal, V001Session.LifecycleCause cause,
                                     Instant appliedAt, List<Long> timerOrdinals, List<Long> receiptSequences) {
@@ -247,6 +304,9 @@ public final class V002Session {
     private final Map<String,FillLedgerLink> firstRecordedFills = new LinkedHashMap<>();
     private final java.util.Set<Long> matchedFees = new java.util.HashSet<>();
     private final java.util.Set<Long> assessedFees = new java.util.HashSet<>();
+    private record ArchiveRowKey(String symbol,int ordinal) {}
+    private final Map<ArchiveRowKey,Long> archiveJournalOrdinals = new LinkedHashMap<>();
+    private final Map<ArchiveRowKey,List<Receipt>> archiveReceipts = new LinkedHashMap<>();
     private final List<Receipt> acceptedReceipts = new ArrayList<>();
     private Instant watermark;
     private Long lastRuntimeSequence;
@@ -255,6 +315,7 @@ public final class V002Session {
     private AccountingChange lastAccounting;
     private Long lastAccountingOrdinal;
     private Instant lastAccountingAt;
+    private Long lastTerminalOrdinal;
     private ExitStart lifecycleExitStart;
     private List<BarCheck> finalizedMarketPath = List.of();
     private V001Session.Closure lastReportedPathClosure;
@@ -355,8 +416,11 @@ public final class V002Session {
                 journal.append(V002Journal.Requirement.R4,null,null,null,null,evidence,archivedSpy);
             }
             // Archive provenance is distinct from modeled visibility receipts generated by a driver.
-            for (var row : HistoricalObservations.archiveObservations(context.day(),archivedAdd,archivedSpy))
+            for (var row : HistoricalObservations.archiveObservations(context.day(),archivedAdd,archivedSpy)) {
                 journal.append(V002Journal.Requirement.R1,null,null,null,null,evidence,row);
+                if (row.archiveRowOrdinal()!=null)
+                    archiveJournalOrdinals.put(new ArchiveRowKey(row.symbol(),row.archiveRowOrdinal()),journal.lastOrdinal());
+            }
         }
         lifecycle = new V001Session(context.day(),Source.MODEL,execution,new Policy());
     }
@@ -435,6 +499,8 @@ public final class V002Session {
                         ? V002Journal.ProjectionStatus.PROJECTED : V002Journal.ProjectionStatus.UNPROJECTED,null);
                 lastRuntimeSequence = recorded.runtimeSequence();
                 acceptedReceipts.add(recorded);
+                if (recorded.projected() instanceof HistoricalObservations.ArchiveObservation archive && archive.archiveRowOrdinal()!=null)
+                    archiveReceipts.computeIfAbsent(new ArchiveRowKey(archive.symbol(),archive.archiveRowOrdinal()),ignored -> new ArrayList<>()).add(recorded);
                 journaled++;
             }
             stage = AdvanceStage.PROJECTION;
@@ -557,6 +623,11 @@ public final class V002Session {
             } catch (RuntimeException | Error recordingFailure) {
                 if (recordingFailure != failure) failure.addSuppressed(recordingFailure);
             }
+            try {
+                recordSessionQuality(through);
+            } catch (RuntimeException | Error qualityFailure) {
+                if (qualityFailure != failure) failure.addSuppressed(qualityFailure);
+            }
             throw failure;
         }
     }
@@ -580,11 +651,32 @@ public final class V002Session {
                 failure == null ? null : failure.getMessage(),lifecycle.pendingStateTransitions(),partial,captureFailure);
     }
 
+    private FeeCorrection feeCorrection(FeeReceipt fee,Instant through) {
+        var metadata = fee.metadata();
+        String declaredId = metadata==null ? null : metadata.recordId();
+        String supersedes = metadata==null ? null : metadata.supersedes();
+        var links = feeReceipts.stream().filter(prior -> prior.runtimeSequence()<fee.runtimeSequence()
+                && !prior.fee().available().isAfter(through) && prior.metadata()!=null
+                && supersedes!=null && supersedes.equals(prior.metadata().recordId())
+                && metadata.sourceId()!=null && metadata.sourceId().equals(prior.metadata().sourceId())
+                && Objects.equals(fee.fee().fillId(),prior.fee().fillId())).map(FeeReceipt::runtimeSequence).toList();
+        return new FeeCorrection(declaredId,supersedes,links,supersedes==null ? "NO_DECLARED_CORRECTION"
+                : links.size()==1 ? "DECLARED_CORRECTION_LINKED" : links.isEmpty() ? "DECLARED_CORRECTION_UNRESOLVED"
+                : "DECLARED_CORRECTION_AMBIGUOUS");
+    }
+
+    private V001Session.OrderAccounting feeOrder(FillLedger.Fill<Leg> fill) {
+        return fill==null || lastAccounting==null ? null : lastAccounting.orders().stream()
+                .filter(o -> o.order().id()==fill.orderId()).findFirst().orElse(null);
+    }
+
     private void associateFees(Instant assessedThrough) {
         for (FeeReceipt fee : feeReceipts) {
             if (fee.fee().available().isAfter(assessedThrough) || matchedFees.contains(fee.runtimeSequence())) continue;
             var fill = lastAccounting == null ? null : lastAccounting.fills().get(fee.fee().fillId());
             if (fill == null && assessedFees.contains(fee.runtimeSequence())) continue;
+            var correction = feeCorrection(fee,assessedThrough);
+            var order = feeOrder(fill);
             journal.append(V002Journal.Requirement.R9,assessedThrough,fee.runtimeSequence(),null,null,
                     fee.fee().evidence(),new FeeAssociation(fee,assessedThrough,lastAccountingOrdinal,lastAccountingAt,fill,
                             fill == null ? "UNMATCHED_AS_OF_ASSESSMENT" : "REPORTED_PER_FILL",
@@ -592,7 +684,10 @@ public final class V002Session {
                                     .filter(prior -> prior.runtimeSequence() < fee.runtimeSequence()
                                             && !prior.fee().available().isAfter(assessedThrough)
                                             && Objects.equals(prior.fee().fillId(),fee.fee().fillId()))
-                                    .map(FeeReceipt::runtimeSequence).toList()));
+                                    .map(FeeReceipt::runtimeSequence).toList(),correction,order));
+            if (lastTerminalOrdinal!=null && lastAccounting!=null && lastAccounting.closure()!=null && fill!=null)
+                journal.append(V002Journal.Requirement.R9,assessedThrough,fee.runtimeSequence(),null,null,fee.fee().evidence(),
+                        new TerminalFeeEvidence(lastTerminalOrdinal,assessedThrough,fee,fill,order,correction));
             assessedFees.add(fee.runtimeSequence());
             if (fill != null) matchedFees.add(fee.runtimeSequence());
         }
@@ -635,6 +730,69 @@ public final class V002Session {
                 new SessionEvidenceCensus(context,variant,through,entries,last == null ? null :
                         new DecisionId(context.day().date(),last.nominal(),last.cutoff()),lifecycle.state(),lifecycle.closure(),
                         forward == null ? null : forward.sessionReadingAudit(through),archive,inputCensus));
+        recordSessionQuality(through);
+    }
+
+    private void recordSessionQuality(Instant through) {
+        List<DecisionQuality> decisions = new ArrayList<>();
+        for (DecisionSnapshot s : snapshots) {
+            Map<BarStatus,Long> spx = new EnumMap<>(BarStatus.class);
+            Map<SpyState,Long> spy = new EnumMap<>(SpyState.class);
+            Map<Vwap.Status,Long> vwaps = new EnumMap<>(Vwap.Status.class);
+            s.bars().forEach(b -> spx.merge(b.status(),1L,Long::sum));
+            s.spy().forEach(v -> spy.merge(v.state(),1L,Long::sum));
+            s.vwap().forEach(v -> vwaps.merge(v.status(),1L,Long::sum));
+            decisions.add(new DecisionQuality(new DecisionId(context.day().date(),s.nominal(),s.cutoff()),spx,
+                    s.add()==null ? null : s.add().present(),s.add()==null ? 0 : s.add().samples().stream().filter(Objects::nonNull).count(),
+                    s.add()==null ? List.of() : s.add().notices(),spy,vwaps,s.currentVix()!=null,s.spyNotices()));
+        }
+        List<EvidenceDisposition> raw = new ArrayList<>();
+        FinalMarket finalMarket = null;
+        for (var record : journal.records()) {
+            Object input = record.input();
+            if (input instanceof FinalMarket market) finalMarket = market;
+            else if (record.requirement()==V002Journal.Requirement.R2 && input instanceof V002Journal.EnvelopeFailure failure)
+                raw.add(new EvidenceDisposition(record.ordinal(),receiptCategory(failure.receipt()),record.evidence(),
+                        failure.individuallyRejected()?failure.reason():"WINDOW_NOT_APPLIED"));
+            else if (input instanceof ProjectionBoundary projection)
+                raw.add(new EvidenceDisposition(record.ordinal(),projection.category(),record.evidence(),projection.disposition()));
+            else if (input instanceof HistoricalObservations.ArchiveObservation archive)
+                raw.add(new EvidenceDisposition(record.ordinal(),archive.symbol(),record.evidence(),archive.disposition()));
+            else if (input instanceof HistoricalObservations.ModeledInput modeled)
+                raw.add(new EvidenceDisposition(record.ordinal(),modeled.symbol(),record.evidence(),modeled.disposition()));
+            else if (input instanceof SourceEnvelope.Captured captured) {
+                Object original=captured.original();
+                String disposition=original==null ? "SOURCE_ENVELOPE_ABSENT_ORIGINAL"
+                        : original instanceof RecordedPayload.OpaqueCapture || original instanceof RecordedPayload.ContainerCapture
+                        ? "SOURCE_ENVELOPE_CAPTURE_LIMITED" : "SOURCE_ENVELOPE_CAPTURED";
+                raw.add(new EvidenceDisposition(record.ordinal(),captured.category().name(),record.evidence(),disposition));
+            } else if (input instanceof SourceEnvelope.Projection projection)
+                raw.add(new EvidenceDisposition(record.ordinal(),record.requirement().name(),record.evidence(),projection.disposition()));
+        }
+        List<BarCheck> finalBars=finalMarket==null?List.of():finalMarket.bars();
+        List<BarException> barFlags=finalMarket==null?List.of():finalMarket.exceptions();
+        List<MarketReceiptQuality> marketQuality=new ArrayList<>();
+        for (Receipt receipt : acceptedReceipts) {
+            Object projected=receipt.projected();
+            if (projected instanceof BarEvent bar) {
+                var check=finalBars.stream().filter(b -> b.end().equals(bar.end())).findFirst().orElse(null);
+                marketQuality.add(new MarketReceiptQuality(receipt.runtimeSequence(),receipt.evidence(),"SPX",
+                        bar instanceof Missing ? "MISSING_DECLARATION" : ((Delivery)bar).valid() ? "VALID_DELIVERY" : "INVALID_DELIVERY",
+                        bar.end(),check==null?null:check.status(),check==null?null:bar.equals(check.firstDelivery()),
+                        barFlags.stream().filter(f -> bar.equals(f.event())).map(BarException::flag).toList(),null,
+                        bar.available().isAfter(bar.end().plus(Timing.R4.barGrace())),
+                        context.day().day()==Day.NORMAL ? receipt.available().isAfter(context.day().at(LocalTime.of(16,10))) : null));
+            } else if (projected instanceof Vix point) {
+                boolean selected=snapshots.stream().anyMatch(s -> point.equals(s.currentVix()) || point.equals(s.rulerVix())
+                        || s.sides().values().stream().anyMatch(side -> point.equals(side.volatility().current())
+                                || point.equals(side.volatility().reference())));
+                marketQuality.add(new MarketReceiptQuality(receipt.runtimeSequence(),receipt.evidence(),"VIX",
+                        point.valid()?"VALID_LABEL_VALUE":"INVALID_LABEL_VALUE",point.observed(),null,null,List.of(),selected,null,
+                        context.day().day()==Day.NORMAL ? receipt.available().isAfter(context.day().at(LocalTime.of(16,10))) : null));
+            }
+        }
+        journal.append(V002Journal.Requirement.R11,through,null,null,null,evidence,new SessionQuality(through,watermark,decisions,raw,
+                finalBars,barFlags,runStatus(),marketQuality));
     }
 
     private static String receiptCategory(Receipt receipt) {
@@ -659,12 +817,15 @@ public final class V002Session {
     }
 
     private static V002Journal.Requirement category(Receipt receipt) {
-        Object value = receipt.projected();
+        return category(receipt.projected(),receipt.category());
+    }
+
+    static V002Journal.Requirement category(Object value,V002Journal.Requirement fallback) {
         if (value instanceof Listing || value instanceof Snapshot) return V002Journal.Requirement.R7;
         if (value instanceof Execution.Settlement) return V002Journal.Requirement.R10;
         if (value instanceof Execution.Event) return V002Journal.Requirement.R8;
         if (value instanceof FillFee) return V002Journal.Requirement.R9;
-        return receipt.category() == null ? V002Journal.Requirement.R1 : receipt.category();
+        return fallback == null ? V002Journal.Requirement.R1 : fallback;
     }
 
     private static boolean recognizedProjection(Object value) {
@@ -715,19 +876,21 @@ public final class V002Session {
         private EntryReference entryReference;
         private boolean allowanceUsed;
         private final Map<Long,OrderCause> orderCauses = new LinkedHashMap<>();
+        private final Map<Long,Long> submissionBoundaries = new LinkedHashMap<>();
         private final List<Long> timerOrdinals = new ArrayList<>();
         private V001Session.Closure lastClosure;
         private List<BarException> marketExceptions = List.of();
         private final List<PressureEvidence.VixConflict> rulerConflicts = new ArrayList<>();
 
         private Snapshot valuation(V001Session.History history,LocalTime time,Instant cutoff) {
-            var choice = Valuations.snapshotAt(history.snapshots(),context.day().at(time),cutoff,Timing.R4.valuationAge(),Source.MODEL);
+            List<Valuations.SnapshotTrace> traces = new ArrayList<>();
+            var choice = Valuations.snapshotAt(history.snapshots(),context.day().at(time),cutoff,Timing.R4.valuationAge(),Source.MODEL,traces::add);
             if (choice.conflictAt() != null) journal.append(V002Journal.Requirement.R7,cutoff,null,null,null,evidence,
                     new Notice("VALUATION_SNAPSHOT_CONFLICT",choice.conflictAt().toString(),null,null,cutoff));
             journal.append(V002Journal.Requirement.R7,cutoff,null,null,null,evidence,
                     new ValuationAssessment(new DecisionId(context.day().date(),time,cutoff),choice.snapshot(),
                             choice.conflictAt(),visibleReceiptSequences(Snapshot.class,cutoff),
-                            visibleReceiptSequences(Listing.class,cutoff)));
+                            visibleReceiptSequences(Listing.class,cutoff),traces.getFirst()));
             return choice.snapshot();
         }
 
@@ -748,11 +911,11 @@ public final class V002Session {
             if (slot < 6) return new Directive(Action.NONE,null,null,null);
             String reason = null;
             Action action = Action.NONE;
+            List<PressureEvidence.VixWindow> vixWindows = new ArrayList<>();
             if (slot == 6) {
                 origin = SessionInputs.openingOrigin(checks.get(0).status(),checks.get(1).status());
-                rulerVix = SessionInputs.vixAt(history.vix(),context.day().at(LocalTime.of(9,35)),
-                        context.day().at(LocalTime.of(9,55)),cutoff,true,
-                        label -> rulerConflicts.add(new PressureEvidence.VixConflict("RULER",label,cutoff)));
+                rulerVix = PressureEvidence.vixWindow(history.vix(),"RULER",context.day().at(LocalTime.of(9,35)),
+                        context.day().at(LocalTime.of(9,55)),cutoff,true,rulerConflicts,vixWindows);
                 prior = PriorLevels.from(context.prior());
                 journal.append(V002Journal.Requirement.R11,cutoff,null,null,null,evidence,new PriorContext(context,prior));
                 if (origin == null || rulerVix == null) {
@@ -765,17 +928,26 @@ public final class V002Session {
                 }
             }
             List<PressureEvidence.VixConflict> vixConflicts = new ArrayList<>(rulerConflicts);
-            Vix current = SessionInputs.vixAt(history.vix(),end(context.day(),slot).minusSeconds(600),
-                    cutoff,cutoff,false,label -> vixConflicts.add(new PressureEvidence.VixConflict("CURRENT",label,cutoff)));
+            Vix current = PressureEvidence.vixWindow(history.vix(),"CURRENT",end(context.day(),slot).minusSeconds(600),
+                    cutoff,cutoff,false,vixConflicts,vixWindows);
             AddView add = null;
             List<SpySlot> spy = List.of();
+            HistoricalObservations.SpyEvaluation historicalSpy = null;
+            ForwardObservations.SpyEvaluation forwardSpy = null;
             List<Notice> spyNotices = List.of();
             List<Vwap.Value> vwaps = List.of();
             if (variant.participation()) {
                 if (origin != null) add = variant.forward() ? forward.addAt(slot,origin)
                         : HistoricalObservations.addAt(context.day(),variant,archivedAdd,origin,slot);
-                spy = variant.forward() ? forward.spyAt(slot) : HistoricalObservations.spyAt(context.day(),archivedSpy,slot);
-                if (variant.forward()) spyNotices = forward.spyNoticesAt(slot);
+                if (variant.forward()) {
+                    forwardSpy = forward.spyEvaluationAt(slot);
+                    spy = forwardSpy.slots();
+                }
+                else {
+                    historicalSpy = HistoricalObservations.evaluateSpy(context.day(),archivedSpy,slot);
+                    spy = historicalSpy.slots();
+                }
+                if (variant.forward()) spyNotices = forward.spyNoticesAt(slot,spy);
                 vwaps = Vwap.asOf(checks,spy,variant.forward() || (archivedSpy != null && archivedSpy.eligible()));
             }
             Map<SpreadDirection,SideView> views = new EnumMap<>(SpreadDirection.class);
@@ -788,6 +960,7 @@ public final class V002Session {
             }
             Entry entry = null;
             ExitCheck exit = null;
+            List<LateWarningEvidence> lateWarningInputs = new ArrayList<>();
             Pair pair = null;
             Double entrySpot = null;
             if (state == V001Session.State.IN_POSITION && slot <= 75
@@ -797,8 +970,14 @@ public final class V002Session {
                 if (slot == 75) {
                     for (DecisionSnapshot past : snapshots)
                         if (!past.nominal().isBefore(LocalTime.of(15,15)) && past.sides().containsKey(position.pair().side()))
-                            lateWarnings.add(past.sides().get(position.pair().side()).volatility().state());
-                    lateWarnings.add(views.get(position.pair().side()).volatility().state());
+                            {
+                                var warning=past.sides().get(position.pair().side()).volatility().state();
+                                lateWarnings.add(warning);
+                                lateWarningInputs.add(new LateWarningEvidence(new DecisionId(context.day().date(),past.nominal(),past.cutoff()),warning));
+                            }
+                    var warning=views.get(position.pair().side()).volatility().state();
+                    lateWarnings.add(warning);
+                    lateWarningInputs.add(new LateWarningEvidence(new DecisionId(context.day().date(),time,cutoff),warning));
                 }
                 exit = TradingDecisions.exit(slot,entryReference,position.credit(),checks,views.get(position.pair().side()),
                         activity,lateWarnings,selectedValuation,state == V001Session.State.LATE_HOLD);
@@ -843,15 +1022,45 @@ public final class V002Session {
                 Sample sample = add.samples().get(i);
                 if (sample == null) continue;
                 Instant sampleCutoff = cutoff(context.day(),sample.sourceSlot() == null ? i+1 : sample.sourceSlot());
+                Integer historicalRow = add.historicalAssignments().isEmpty() ? null
+                        : add.historicalAssignments().get(i).candidates().stream()
+                            .filter(c -> "SELECTED".equals(c.disposition())).map(HistoricalObservations.HistoricalCandidate::archiveRowOrdinal)
+                            .findFirst().orElse(null);
                 List<Long> matches = acceptedReceipts.stream().filter(r -> !r.available().isAfter(sampleCutoff))
-                        .filter(r -> matchesSample(r,sample)).map(Receipt::runtimeSequence).toList();
+                        .filter(r -> matchesSample(r,sample,historicalRow)).map(Receipt::runtimeSequence).toList();
                 List<Long> earlierHistory = acceptedReceipts.stream().filter(r -> !r.available().isAfter(sampleCutoff))
-                        .filter(r -> matchesSampleMember(r,sample)).map(Receipt::runtimeSequence).toList();
+                        .filter(r -> matchesSampleMember(r,sample,historicalRow)).map(Receipt::runtimeSequence).toList();
                 List<Long> laterHistory = acceptedReceipts.stream().filter(r -> r.available().isAfter(sampleCutoff)
                                 && !r.available().isAfter(cutoff))
-                        .filter(r -> matchesSampleMember(r,sample)).map(Receipt::runtimeSequence).toList();
+                        .filter(r -> matchesSampleMember(r,sample,historicalRow)).map(Receipt::runtimeSequence).toList();
                 journal.append(V002Journal.Requirement.R5,cutoff,null,null,null,evidence,
                         new SampleReceiptLink(i+1,sample.sourceSlot(),sample,sampleCutoff,cutoff,matches,earlierHistory,laterHistory));
+            }
+            DecisionId decisionId = new DecisionId(context.day().date(),time,cutoff);
+            journal.append(V002Journal.Requirement.R5,cutoff,null,null,null,evidence,new DecisionVixWindows(decisionId,vixWindows));
+            Map<SpreadDirection,String> sideAvailability = new EnumMap<>(SpreadDirection.class);
+            for (var side : SpreadDirection.values()) {
+                var view=views.get(side);
+                sideAvailability.put(side,view==null ? ruler==null ? "RULER_UNAVAILABLE" : "LATE_GRID_NO_SIDE_CLASSIFICATION"
+                        : view.evaluable() ? "EVALUATED" : "PRICE_UNOBSERVED");
+            }
+            var positionEvidence=decision.positionDiagnostics();
+            Boolean crossed=positionEvidence==null || positionEvidence.beyondStoredLine()==null
+                    || positionEvidence.priorCheckBeyondStoredLine()==null ? null
+                    : !positionEvidence.priorCheckBeyondStoredLine() && positionEvidence.beyondStoredLine();
+            journal.append(V002Journal.Requirement.R5,cutoff,null,null,null,evidence,
+                    new DecisionContextEvidence(decisionId,sideAvailability,lateWarningInputs,crossed,
+                            crossed==null ? "CROSSING_NOT_DETERMINABLE" : "DESCRIPTIVE_CONSECUTIVE_CHECK_COMPARISON"));
+            if (forwardSpy != null) journal.append(V002Journal.Requirement.R5,cutoff,null,null,null,evidence,
+                    new ForwardSpyDecision(decisionId,forwardSpy));
+            if (historicalSpy != null) {
+                DecisionId id = new DecisionId(context.day().date(),time,cutoff);
+                journal.append(V002Journal.Requirement.R5,cutoff,null,null,null,evidence,new HistoricalSpyDecision(id,historicalSpy));
+                for (var assignment : historicalSpy.assignments()) for (var candidate : assignment.candidates())
+                    archiveConcordance(id,"SPY",assignment.slot(),assignment.slot(),candidate.rowOrdinal(),candidate.disposition());
+                if (add != null) for (var assignment : add.historicalAssignments()) for (var candidate : assignment.candidates())
+                    archiveConcordance(id,"ADD",assignment.targetSlot(),assignment.sourceSlot(),
+                            candidate.archiveRowOrdinal(),candidate.disposition());
             }
             if (slot == 76 && variant.participation() && !spy.isEmpty()) {
                 List<Integer> unresolved = new ArrayList<>();
@@ -862,21 +1071,32 @@ public final class V002Session {
             return new Directive(action,sharedReason(reason,action),pair,entrySpot);
         }
 
-        private boolean matchesSample(Receipt receipt, Sample sample) {
+        private void archiveConcordance(DecisionId id,String symbol,int target,int source,int row,String disposition) {
+            var key = new ArchiveRowKey(symbol,row);
+            Long ordinal = archiveJournalOrdinals.get(key);
+            List<Long> original = ordinal==null ? List.of() : List.of(ordinal);
+            List<Long> modeled = archiveReceipts.getOrDefault(key,List.of()).stream()
+                    .filter(r -> !r.available().isAfter(id.cutoff())).map(Receipt::runtimeSequence).toList();
+            journal.append(V002Journal.Requirement.R5,id.cutoff(),null,null,null,evidence,
+                    new ArchiveConcordance(id,symbol,target,source,row,disposition,original,modeled));
+        }
+
+        private boolean matchesSample(Receipt receipt, Sample sample,Integer historicalRow) {
             if (receipt.projected() instanceof Reading reading)
                 return sample.provenance().stream().anyMatch(p -> p.identity().equals(reading.identity())
                         && Objects.equals(p.revision(),reading.revision()));
             return receipt.projected() instanceof HistoricalObservations.ArchiveObservation
-                    && matchesSampleMember(receipt,sample);
+                    && matchesSampleMember(receipt,sample,historicalRow);
         }
 
-        private boolean matchesSampleMember(Receipt receipt,Sample sample) {
+        private boolean matchesSampleMember(Receipt receipt,Sample sample,Integer historicalRow) {
             if (receipt.projected() instanceof Reading reading)
                 return sample.provenance().stream().anyMatch(p -> p.identity().equals(reading.identity()));
             if (receipt.projected() instanceof ClockNotice notice)
                 return sample.provenance().stream().anyMatch(p -> p.identity().equals(notice.identity()));
             if (receipt.projected() instanceof HistoricalObservations.ArchiveObservation archived)
-                return "ADD".equals(archived.symbol()) && Objects.equals(sample.archiveIdentity(),archived.archiveIdentity());
+                return "ADD".equals(archived.symbol()) && historicalRow!=null
+                        && Objects.equals(historicalRow,archived.archiveRowOrdinal());
             return false;
         }
 
@@ -951,6 +1171,39 @@ public final class V002Session {
             journal.append(V002Journal.Requirement.R3,at,null,null,null,evidence,new Timer(kind,order));
             timerOrdinals.add(journal.lastOrdinal());
         }
+        @Override public void reconciliation(V001Session.ReconciliationBoundary boundary) {
+            var cause = boundary.cause();
+            var event = cause==null ? null : cause.event();
+            var sequences = event==null ? List.<Long>of() : eventReceipts.getOrDefault(
+                    new EventId(event.available(),event.sequence()),List.of());
+            Long parent = event instanceof Execution.Report report ? Long.valueOf(report.orderId())
+                    : cause==null || cause.timerOrder()==null ? null : Long.valueOf(cause.timerOrder().id());
+            DecisionId decision = cause==null || cause.nominal()==null ? null
+                    : new DecisionId(context.day().date(),cause.nominal(),boundary.at());
+            if (decision==null && parent!=null && orderCauses.containsKey(parent))
+                decision=orderCauses.get(parent).originalDecision();
+            Long entryId = boundary.entryOrder()==null ? null : boundary.entryOrder().id();
+            var contributing = boundary.fills().values().stream()
+                    .filter(fill -> boundary.exposure().containsKey(fill.contract())).map(FillLedger.Fill::orderId).distinct().sorted().toList();
+            long ordinal = journal.lastOrdinal()+1;
+            journal.append(V002Journal.Requirement.R9,boundary.at(),null,null,null,evidence,
+                    new ReconciliationRecord(ordinal,boundary,decision,sequences,timerOrdinals,parent,entryId,contributing,
+                            boundary.order()==null ? null : submissionBoundaries.get(boundary.order().id())));
+            if ("SUBMISSION_INTENT".equals(boundary.disposition()))
+                submissionBoundaries.put(boundary.order().id(),ordinal);
+            if ("FILL_LEDGER_APPLIED".equals(boundary.disposition())) {
+                allowanceUsed=true;
+                firstRecordedFills.putIfAbsent(boundary.fill().id(),new FillLedgerLink(ordinal,boundary.at(),boundary.fill()));
+            }
+            if ("CLOSURE_SUPERSEDED".equals(boundary.disposition()) || "NO_TRADE_SUPERSEDED".equals(boundary.disposition())) {
+                long supersessionOrdinal=journal.lastOrdinal()+1;
+                journal.append(V002Journal.Requirement.R10,boundary.at(),null,null,null,evidence,
+                        new TerminalSupersession(supersessionOrdinal,lastTerminalOrdinal,boundary.supersededClosure(),
+                                cause,boundary.sequence()));
+                lastTerminalOrdinal=null;
+            }
+        }
+
         @Override public void lifecycleAudit(V001Session.LifecycleAudit audit) {
             var cause = audit.cause();
             Instant at = audit.at();
@@ -963,11 +1216,11 @@ public final class V002Session {
             for (var event : audit.events()) {
                 if (event.type() == V001Session.OrderEventType.SUBMIT) {
                     DecisionId decision = cause.nominal() == null ? null : new DecisionId(context.day().date(),cause.nominal(),at);
-                    Long parent = cause.event() instanceof Execution.Report report ? report.orderId()
-                            : cause.timerOrder() == null ? null : cause.timerOrder().id();
+                    Long parent = cause.event() instanceof Execution.Report report ? Long.valueOf(report.orderId())
+                            : cause.timerOrder() == null ? null : Long.valueOf(cause.timerOrder().id());
                     OrderCause previous = parent == null ? null : orderCauses.get(parent);
                     if (decision == null && previous != null) decision = previous.originalDecision();
-                    orderCauses.put(event.order().id(),new OrderCause(decision,parent,cause,sequences,audit.originalExitReason(),lifecycleOrdinal));
+                    orderCauses.put(event.order().id(),new OrderCause(decision,parent,cause,sequences,audit.originalExitReason(),lifecycleOrdinal,submissionBoundaries.get(event.order().id())));
                 }
                 var entry = new RecordedOrderEvent(event,cause,sequences,event.order() == null ? null : orderCauses.get(event.order().id()),lifecycleOrdinal);
                 journal.append(event.type() == V001Session.OrderEventType.SETTLEMENT ? V002Journal.Requirement.R10
@@ -993,10 +1246,16 @@ public final class V002Session {
             audit.fills().forEach((id,fill) -> firstRecordedFills.putIfAbsent(id,
                     new FillLedgerLink(lastAccountingOrdinal,at,fill)));
             associateFees(at);
-            if (audit.closure() != null && !audit.closure().equals(lastClosure)) {
+            if (audit.closure() != null && (lastTerminalOrdinal==null || !audit.closure().equals(lastClosure))) {
                 journal.append(V002Journal.Requirement.R10,at,null,null,null,evidence,audit.closure());
+                lastTerminalOrdinal=journal.lastOrdinal()+1;
                 journal.append(V002Journal.Requirement.R10,at,null,null,null,evidence,
                         new TerminalAccounting(audit.closure(),lastAccounting));
+                for (FeeReceipt fee : fees) {
+                    var fill=audit.fills().get(fee.fee().fillId());
+                    journal.append(V002Journal.Requirement.R9,at,fee.runtimeSequence(),null,null,fee.fee().evidence(),
+                            new TerminalFeeEvidence(lastTerminalOrdinal,at,fee,fill,feeOrder(fill),feeCorrection(fee,at)));
+                }
             }
             lastClosure = audit.closure();
         }

@@ -36,14 +36,25 @@ public final class PressureEvidence {
                           List<EvidenceFlag> flags, boolean active) {
         public Attempt { flags = List.copyOf(flags); }
     }
-    public record Displacement(int referenceSlot, Double z) {}
-    public record AddSummary(Add outcome, List<Integer> priceNew) {
-        public AddSummary { priceNew = List.copyOf(priceNew); }
+    public record Displacement(int referenceSlot, Double z,Integer elapsedSlots) {
+        public Displacement(int referenceSlot,Double z) { this(referenceSlot,z,null); }
+    }
+    public record AddComparison(int slot,Sample sample,BigDecimal priorExtreme,Boolean newExtreme,String disposition) {}
+    public record AddSummary(Add outcome, List<Integer> priceNew,Boolean feedPresent,Sample alignedCurrent,
+                             List<AddComparison> comparisons) {
+        public AddSummary { priceNew = List.copyOf(priceNew); comparisons = List.copyOf(comparisons); }
+        public AddSummary(Add outcome,List<Integer> priceNew) { this(outcome,priceNew,null,null,List.of()); }
     }
     public record VixConflict(String window, Instant label, Instant cutoff) {}
+    public record VixWindow(String name,Instant start,Instant end,Instant cutoff,Vix selected,List<Vix> visible,
+                            List<VixConflict> conflicts) {
+        public VixWindow { visible = List.copyOf(visible); conflicts = List.copyOf(conflicts); }
+    }
     public record VixSummary(Volatility state, Vix current, Vix reference, Instant referenceTime,
-                             Double deltaV, Double deltaS, List<VixConflict> conflicts) {
-        public VixSummary { conflicts = List.copyOf(conflicts); }
+                             Double deltaV, Double deltaS, List<VixConflict> conflicts,List<VixWindow> windows) {
+        public VixSummary { conflicts = List.copyOf(conflicts); windows = List.copyOf(windows); }
+        public VixSummary(Volatility state,Vix current,Vix reference,Instant referenceTime,Double deltaV,Double deltaS,
+                          List<VixConflict> conflicts) { this(state,current,reference,referenceTime,deltaV,deltaS,conflicts,List.of()); }
         public VixSummary(Volatility state,Vix current,Vix reference,Instant referenceTime,Double deltaV,Double deltaS) {
             this(state,current,reference,referenceTime,deltaV,deltaS,List.of());
         }
@@ -51,10 +62,21 @@ public final class PressureEvidence {
     public record Classification(int row, State state, List<String> reasons) {
         public Classification { reasons = List.copyOf(reasons); }
     }
+    public record ReclaimComparison(int slot,Double close,Vwap.Value vwap,String disposition) {}
+    public record SideDiagnostics(Attempt before,Boolean burstZ3,Boolean burstPreviousExtreme,Boolean burstCurrentExtreme,
+                                  Boolean persistentZ6,Boolean persistentZ12,Double reversalDistance,
+                                  List<ReclaimComparison> reclaimComparisons,String disposition) {
+        public SideDiagnostics { reclaimComparisons = List.copyOf(reclaimComparisons); }
+    }
     public record SideView(SpreadDirection side, boolean evaluable, Price price, VixSummary volatility,
                            AddSummary add, State state, Classification classification, Attempt attempt, Displacement z3, Displacement z6,
-                           Displacement z12, boolean burst, boolean persistent, List<String> events) {
+                           Displacement z12, boolean burst, boolean persistent, List<String> events,SideDiagnostics diagnostics) {
         public SideView { events = List.copyOf(events); }
+        public SideView(SpreadDirection side,boolean evaluable,Price price,VixSummary volatility,
+                        AddSummary add,State state,Classification classification,Attempt attempt,Displacement z3,
+                        Displacement z6,Displacement z12,boolean burst,boolean persistent,List<String> events) {
+            this(side,evaluable,price,volatility,add,state,classification,attempt,z3,z6,z12,burst,persistent,events,null);
+        }
     }
     public record Extreme(double price, int slot) {}
     private final Variant variant;
@@ -85,7 +107,7 @@ public final class PressureEvidence {
     public static Displacement displacement(List<BarCheck> bars, int f, int n, int window, int sign, double ruler) {
         for (int m = Math.max(n - window, f); m >= f; m--) {
             if (valid(bars, m)) return new Displacement(m, n == m ? null
-                    : sign * (close(bars,n) - close(bars,m)) / (ruler * Math.sqrt(n - m)));
+                    : sign * (close(bars,n) - close(bars,m)) / (ruler * Math.sqrt(n - m)),n-m);
         }
         return new Displacement(0, null);
     }
@@ -110,39 +132,42 @@ public final class PressureEvidence {
         List<Integer> priceNew = new ArrayList<>();
         for (int j = Math.max(f,n-1); j <= n; j++)
             if (newExtreme(bars, f, j, sign, true)) priceNew.add(j);
-        if (!view.present()) return new AddSummary(Add.MISSING, priceNew);
+        Sample aligned = n>0 && n<=view.samples().size() ? view.samples().get(n-1) : null;
+        List<AddComparison> comparisons = new ArrayList<>();
+        if (!view.present()) return new AddSummary(Add.MISSING,priceNew,false,aligned,comparisons);
         if (view.samples().subList(f - 1, Math.max(f - 1,n - 2)).stream().allMatch(s -> s == null))
-            return new AddSummary(Add.INSUFFICIENT, priceNew);
+            return new AddSummary(Add.INSUFFICIENT,priceNew,true,aligned,comparisons);
         for (int j = Math.max(f,n-1); j <= n; j++) {
             Sample current = view.samples().get(j - 1);
-            if (current == null) continue;
+            if (current == null) { comparisons.add(new AddComparison(j,null,null,null,"NO_SAMPLE")); continue; }
             BigDecimal extreme = null;
             for (int k = f; k < j; k++) {
                 Sample sample = view.samples().get(k - 1);
                 if (sample != null && (extreme == null || sign * sample.value().compareTo(extreme) > 0))
                     extreme = sample.value();
             }
-            if (extreme != null && sign * current.value().compareTo(extreme) > 0)
-                return new AddSummary(Add.CONFIRMATION, priceNew);
+            Boolean newExtreme = extreme==null ? null : sign * current.value().compareTo(extreme)>0;
+            comparisons.add(new AddComparison(j,current,extreme,newExtreme,extreme==null ? "NO_BASELINE" : "COMPARED"));
+            if (Boolean.TRUE.equals(newExtreme))
+                return new AddSummary(Add.CONFIRMATION,priceNew,true,aligned,comparisons);
         }
-        if (priceNew.isEmpty()) return new AddSummary(Add.NEUTRAL, priceNew);
+        if (priceNew.isEmpty()) return new AddSummary(Add.NEUTRAL,priceNew,true,aligned,comparisons);
         return new AddSummary(priceNew.stream().allMatch(j -> view.samples().get(j-1) != null)
-                ? Add.DIVERGENCE : Add.UNMATCHED, priceNew);
+                ? Add.DIVERGENCE : Add.UNMATCHED,priceNew,true,aligned,comparisons);
     }
 
     public static VixSummary volatility(CalendarDay day, List<Vix> points, List<BarCheck> bars, int n,
                                         int sign, double ruler, Displacement z6) {
         Instant t = end(day,n), c = cutoff(day,n);
         List<VixConflict> conflicts = new ArrayList<>();
-        Vix current = SessionInputs.vixAt(points, t.minusSeconds(600), c, c, false,
-                label -> conflicts.add(new VixConflict("CURRENT",label,c)));
+        List<VixWindow> windows = new ArrayList<>();
+        Vix current = vixWindow(points,"CURRENT",t.minusSeconds(600),c,c,false,conflicts,windows);
         Vix reference = null;
         Instant referenceTime = null;
         for (int minutes : new int[]{30,35,25}) {
             Instant r = t.minusSeconds(minutes * 60L);
             Instant rc = r.plusSeconds(60);
-            reference = SessionInputs.vixAt(points, r.minusSeconds(600), rc, rc, false,
-                    label -> conflicts.add(new VixConflict("REFERENCE_" + minutes,label,rc)));
+            reference = vixWindow(points,"REFERENCE_"+minutes,r.minusSeconds(600),rc,rc,false,conflicts,windows);
             if (reference != null) {
                 referenceTime = r;
                 break;
@@ -152,15 +177,35 @@ public final class PressureEvidence {
         Double dv = current == null || reference == null ? null : Math.log(current.value() / reference.value());
         Volatility state = dv == null || ds == null ? Volatility.U
                 : dv >= 0.05 && ds >= sign * 0.25 * ruler * Math.sqrt(6) ? Volatility.Y : Volatility.N;
-        return new VixSummary(state,current,reference,referenceTime,dv,ds,conflicts);
+        return new VixSummary(state,current,reference,referenceTime,dv,ds,conflicts,windows);
     }
 
-    private static boolean reclaim(List<BarCheck> bars, List<Vwap.Value> vwaps, int f, int n, int sign) {
-        Double now = vwaps.get(n - 1).value();
-        if (now == null || sign * (close(bars,n) - now) >= 0) return false;
-        for (int i = Math.max(f,n-2); i < n; i++) {
-            Double old = vwaps.get(i - 1).value();
-            if (old != null && valid(bars,i) && sign * (close(bars,i) - old) > 0) return true;
+    static Vix vixWindow(List<Vix> points,String name,Instant start,Instant end,Instant cutoff,boolean first,
+                         List<VixConflict> conflicts,List<VixWindow> windows) {
+        List<VixConflict> actual = new ArrayList<>();
+        Vix selected = SessionInputs.vixAt(points,start,end,cutoff,first,label -> actual.add(new VixConflict(name,label,cutoff)));
+        conflicts.addAll(actual);
+        windows.add(new VixWindow(name,start,end,cutoff,selected,points.stream().filter(p -> !p.available().isAfter(cutoff)
+                && !p.observed().isBefore(start) && !p.observed().isAfter(end)).toList(),actual));
+        return selected;
+    }
+
+    private static boolean reclaim(List<BarCheck> bars,List<Vwap.Value> vwaps,int f,int n,int sign,
+                                   List<ReclaimComparison> trace) {
+        var current = vwaps.get(n-1);
+        Double now = current.value();
+        if (now == null) { trace.add(new ReclaimComparison(n,null,current,"VWAP_UNAVAILABLE")); return false; }
+        double close = close(bars,n);
+        if (sign*(close-now)>=0) { trace.add(new ReclaimComparison(n,close,current,"NOT_FAVORABLE")); return false; }
+        trace.add(new ReclaimComparison(n,close,current,"FAVORABLE"));
+        for (int i=Math.max(f,n-2);i<n;i++) {
+            var old = vwaps.get(i-1);
+            if (old.value()==null) { trace.add(new ReclaimComparison(i,null,old,"VWAP_UNAVAILABLE")); continue; }
+            if (!valid(bars,i)) { trace.add(new ReclaimComparison(i,null,old,"PRICE_UNOBSERVED")); continue; }
+            double earlier = close(bars,i);
+            boolean adverse = sign*(earlier-old.value())>0;
+            trace.add(new ReclaimComparison(i,earlier,old,adverse ? "ADVERSE" : "NOT_ADVERSE"));
+            if (adverse) return true;
         }
         return false;
     }
@@ -168,19 +213,28 @@ public final class PressureEvidence {
     public SideView advance(SpreadDirection side, CalendarDay day, List<BarCheck> bars, List<Vix> vix,
                             AddView add, List<Vwap.Value> vwaps, int f, int n, double ruler, boolean holding) {
         Attempt attempt = attempts.get(side);
+        Attempt before = attempt;
         List<String> events = new ArrayList<>();
         if (!valid(bars,n)) {
             previousEvaluable.put(side,false);
             return new SideView(side,false,null,new VixSummary(Volatility.U,null,null,null,null,null),
                     null,State.CONFLICTED_DATA,classifyDetailed(variant,false,null,Volatility.U,null,holding),
-                    attempt,null,null,null,false,false,List.of("FROZEN","PRICE_UNOBSERVED"));
+                    attempt,null,null,null,false,false,List.of("FROZEN","PRICE_UNOBSERVED"),
+                    new SideDiagnostics(before,null,null,null,null,null,null,List.of(),"PRICE_UNOBSERVED"));
         }
         int sign = sign(side);
         var z3 = displacement(bars,f,n,3,sign,ruler);
         var z6 = displacement(bars,f,n,6,sign,ruler);
         var z12 = displacement(bars,f,n,12,sign,ruler);
-        boolean burst = atLeast(z3.z(),1.0) || newExtreme(bars,f,n-1,sign,false) || newExtreme(bars,f,n,sign,false);
-        boolean persistent = atLeast(z6.z(),1.5) || atLeast(z12.z(),1.5);
+        boolean burstZ3 = atLeast(z3.z(),1.0);
+        Boolean burstPrevious = burstZ3 ? null : newExtreme(bars,f,n-1,sign,false);
+        Boolean burstCurrent = burstZ3 || Boolean.TRUE.equals(burstPrevious) ? null : newExtreme(bars,f,n,sign,false);
+        boolean burst = burstZ3 || Boolean.TRUE.equals(burstPrevious) || Boolean.TRUE.equals(burstCurrent);
+        boolean persistentZ6 = atLeast(z6.z(),1.5);
+        Boolean persistentZ12 = persistentZ6 ? null : atLeast(z12.z(),1.5);
+        boolean persistent = persistentZ6 || Boolean.TRUE.equals(persistentZ12);
+        Double reversalDistance = null;
+        List<ReclaimComparison> reclaimTrace = new ArrayList<>();
         VixSummary v = volatility(day,vix,bars,n,sign,ruler,z6);
         AddSummary a = variant.participation() ? addSummary(bars, add, f,n,sign) : null;
         if (attempt != null && n - attempt.lastActive() >= 12) {
@@ -215,12 +269,13 @@ public final class PressureEvidence {
                     events.add("FLAGS_CLEARED");
                 }
             }
-            if (sign * (x - close(bars,n)) >= ruler * Math.sqrt(3))
+            reversalDistance = sign * (x - close(bars,n));
+            if (reversalDistance >= ruler * Math.sqrt(3))
                 flag(flags,events,Flag.REVERSAL,n,n > xSlot);
             if (variant.participation()) {
                 if (a.outcome() == Add.DIVERGENCE)
                     for (int j : a.priceNew()) flag(flags,events,Flag.ADD_DIV,j,j >= xSlot && j >= attempt.start());
-                if (reclaim(bars,vwaps,f,n,sign)) flag(flags,events,Flag.VWAP_RECLAIM,n,n > xSlot);
+                if (reclaim(bars,vwaps,f,n,sign,reclaimTrace)) flag(flags,events,Flag.VWAP_RECLAIM,n,n > xSlot);
             }
             attempt = new Attempt(attempt.id(),attempt.openSlot(),attempt.start(),attempt.lastActive(),
                     x,xSlot,flags,burst);
@@ -230,7 +285,9 @@ public final class PressureEvidence {
         Price price = persistent ? Price.P : burst ? Price.B : attempt == null ? Price.NONE
                 : attempt.flags().isEmpty() ? Price.A_UNRESOLVED : Price.A_CONTRADICTED;
         Classification classification = classifyDetailed(variant,true,price,v.state(),a == null ? null : a.outcome(),holding);
-        return new SideView(side,true,price,v,a,classification.state(),classification,attempt,z3,z6,z12,burst,persistent,events);
+        return new SideView(side,true,price,v,a,classification.state(),classification,attempt,z3,z6,z12,burst,persistent,events,
+                new SideDiagnostics(before,burstZ3,burstPrevious,burstCurrent,persistentZ6,persistentZ12,
+                        reversalDistance,reclaimTrace,"EVALUATED"));
     }
 
     private static void flag(List<EvidenceFlag> flags, List<String> events, Flag type, int slot, boolean eligible) {

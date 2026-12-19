@@ -20,29 +20,49 @@ public final class ForwardObservations {
     public enum SpyState { SPY_PENDING, SPY_VALID, SPY_CONFLICT }
     public enum Pending { NO_RECORD, ONLY_INELIGIBLE, ONLY_INVALID }
     public record SpySlot(SpyState state, Pending pending, BigDecimal volume, Instant decisiveAt) {}
+    public record AddCandidate(Identity identity,int revision,Instant observation,Instant firstAvailable,BigDecimal value,
+                               String disposition) {}
+    public record AddSlotAssessment(int slot,Instant sourceCutoff,Sample selected,List<AddCandidate> candidates,List<Notice> notices) {
+        public AddSlotAssessment { candidates=List.copyOf(candidates); notices=List.copyOf(notices); }
+    }
     public record ReadingAudit(Reading reading, String eligibility, boolean repeatedRevision,
                                boolean afterNominalEnd, List<Long> priorNativeReceipts,
                                List<Long> sameRevisionDifferentValue, List<Long> declaredSupersedesReceipts,
-                               Integer alignedSpySlot, String spyVolumeEvidence) {
+                               Integer alignedSpySlot, String spyVolumeEvidence,Integer alignedAddSlot,Boolean afterAddSlotCutoff) {
         public ReadingAudit {
             priorNativeReceipts = List.copyOf(priorNativeReceipts);
             sameRevisionDifferentValue = List.copyOf(sameRevisionDifferentValue);
             declaredSupersedesReceipts = List.copyOf(declaredSupersedesReceipts);
         }
     }
-    public record SessionReadingAudit(Instant assessedThrough,List<ReadingAudit> add,List<ReadingAudit> spy) {
-        public SessionReadingAudit { add = List.copyOf(add); spy = List.copyOf(spy); }
+    public record SpyInputAssessment(Reading reading,Integer alignedSlot,String disposition) {}
+    public record SpyEvaluation(Instant cutoff,List<SpySlot> slots,List<SpyInputAssessment> assessments) {
+        public SpyEvaluation { slots = List.copyOf(slots); assessments = List.copyOf(assessments); }
+    }
+    public record SessionReadingAudit(Instant assessedThrough,List<ReadingAudit> add,List<ReadingAudit> spy,
+                                      List<Notice> addResolutionNotices,List<ClockNotice> clockNotices,
+                                      SpyEvaluation finalSpyAssessment,List<AddSlotAssessment> fixedAddAssessments) {
+        public SessionReadingAudit {
+            add = List.copyOf(add); spy = List.copyOf(spy);
+            addResolutionNotices = List.copyOf(addResolutionNotices); clockNotices = List.copyOf(clockNotices);
+            fixedAddAssessments=List.copyOf(fixedAddAssessments);
+        }
     }
     public record AddView(boolean present, List<Sample> samples, List<Notice> notices,
-                          List<ReadingAudit> readings,List<HistoricalObservations.SampleAssignment> historicalAssignments) {
+                          List<ReadingAudit> readings,List<HistoricalObservations.SampleAssignment> historicalAssignments,
+                          List<AddSlotAssessment> forwardAssignments) {
         public AddView {
             samples = java.util.Collections.unmodifiableList(new ArrayList<>(samples));
             notices = List.copyOf(notices);
             readings = List.copyOf(readings);
-            historicalAssignments = List.copyOf(historicalAssignments);
+            historicalAssignments = List.copyOf(historicalAssignments); forwardAssignments=List.copyOf(forwardAssignments);
+        }
+        public AddView(boolean present,List<Sample> samples,List<Notice> notices,List<ReadingAudit> readings,
+                       List<HistoricalObservations.SampleAssignment> historicalAssignments) {
+            this(present,samples,notices,readings,historicalAssignments,List.of());
         }
         public AddView(boolean present,List<Sample> samples,List<Notice> notices,List<ReadingAudit> readings) {
-            this(present,samples,notices,readings,List.of());
+            this(present,samples,notices,readings,List.of(),List.of());
         }
         public AddView(boolean present,List<Sample> samples,List<Notice> notices) {
             this(present,samples,notices,List.of(),List.of());
@@ -56,6 +76,7 @@ public final class ForwardObservations {
     private final List<ClockNotice> clockNotices = new ArrayList<>();
     private final Map<Integer, Sample> fixed = new HashMap<>();
     private final Map<Integer, List<Notice>> fixedConflicts = new HashMap<>();
+    private final Map<Integer,AddSlotAssessment> fixedAssignments = new LinkedHashMap<>();
     private Instant watermark;
 
     public Instant completedWatermark() { return watermark; }
@@ -177,12 +198,31 @@ public final class ForwardObservations {
                 List<Provenance> provenance = tied.stream()
                         .sorted(Comparator.comparing(r -> r.first.key()))
                         .map(r -> new Provenance(r.first.identity(), r.revision)).toList();
-                return new Sample(best.value, best.first.observation(), best.firstAvailable, provenance, slot, null);
+                Sample sample = new Sample(best.value,best.first.observation(),best.firstAvailable,provenance,slot,null);
+                recordAddAssignment(slot,c,set,conflicts,sample);
+                return sample;
             }
             tied.forEach(r -> conflicts.add(notice("ADD_OBS_CONFLICT","SLOT_TIE",r.first)));
             index = finish;
         }
+        recordAddAssignment(slot,c,set,conflicts,null);
         return null;
+    }
+
+    private void recordAddAssignment(int slot,Instant cutoff,AddSet set,List<Notice> conflicts,Sample selected) {
+        List<AddCandidate> candidates = new ArrayList<>();
+        for (Resolved item : set.readings()) {
+            if (item.first().observation().isAfter(end(day,slot)) || !item.first().observation().isAfter(end(day,slot-1))) continue;
+            String disposition = item.value()==null ? "VALUE_CONFLICT" : !aligned(item,slot) ? "NOT_CONTAINED"
+                    : conflicts.stream().anyMatch(n -> item.first().identity().equals(n.identity())) ? "SLOT_TIE_CONFLICT"
+                    : selected!=null && selected.provenance().contains(new Provenance(item.first().identity(),item.revision()))
+                    ? "SELECTED_EQUIVALENCE_MEMBER" : "NOT_SELECTED";
+            candidates.add(new AddCandidate(item.first().identity(),item.revision(),item.first().observation(),
+                    item.firstAvailable(),item.value(),disposition));
+        }
+        List<Notice> notices = new ArrayList<>(set.notices());
+        notices.addAll(conflicts);
+        fixedAssignments.put(slot,new AddSlotAssessment(slot,cutoff,selected,candidates,notices));
     }
 
     public AddView addAt(int slot, int origin) {
@@ -232,14 +272,19 @@ public final class ForwardObservations {
             }
         }
         List<ReadingAudit> readings = readingAudits(Symbol.ADD,c,end(day,slot));
-        return new AddView(present, samples, notices.stream().distinct().toList(),readings);
+        return new AddView(present,samples,notices.stream().distinct().toList(),readings,List.of(),
+                fixedAssignments.values().stream().filter(a -> a.slot()>=origin && a.slot()<=slot).toList());
     }
 
     /** Receipt classifications as of the supplied watermark; independent of the final trading check. */
     public SessionReadingAudit sessionReadingAudit(Instant through) {
         requireVisibleThrough(through);
+        int observedSlots = 0;
+        while (observedSlots<76 && !cutoff(day,observedSlots+1).isAfter(through)) observedSlots++;
         return new SessionReadingAudit(through,readingAudits(Symbol.ADD,through,end(day,78)),
-                readingAudits(Symbol.SPY,through,end(day,78)));
+                readingAudits(Symbol.SPY,through,end(day,78)),addSet(through).notices(),
+                clockNotices.stream().filter(n -> !n.visibleAt().isAfter(through)).toList(),
+                evaluateSpy(observedSlots,through),List.copyOf(fixedAssignments.values()));
     }
 
     private List<ReadingAudit> readingAudits(Symbol symbol,Instant visibility,Instant nominalEnd) {
@@ -254,7 +299,7 @@ public final class ForwardObservations {
             boolean identified = r.session() != null && r.source() != null && r.symbol() != null && r.key() != null;
             var related = identified ? priorRecords.stream().filter(p -> p.identity().equals(r.identity())).toList()
                     : List.<Reading>of();
-            boolean repeated = priorRecords.stream().anyMatch(p -> p.identity().equals(r.identity())
+            boolean repeated = identified && priorRecords.stream().anyMatch(p -> p.identity().equals(r.identity())
                     && Objects.equals(p.revision(),r.revision()) && equalValue(p.value(),r.value()));
             Integer alignedSlot = null;
             String volumeEvidence = null;
@@ -269,29 +314,53 @@ public final class ForwardObservations {
                         : r.value().signum() == 0 ? "ZERO_VOLUME" : positiveInteger(r.value()) ? "POSITIVE_INTEGER"
                         : "NON_POSITIVE_OR_NON_INTEGER";
             }
+            Integer addSlot = null;
+            if (symbol==Symbol.ADD && r.observation()!=null) for (int i=1;i<=78;i++)
+                if (r.observation().isAfter(end(day,i-1)) && !r.observation().isAfter(end(day,i))) { addSlot=i; break; }
             readings.add(new ReadingAudit(r,eligibility,repeated,
                     r.observation() != null && r.observation().isAfter(nominalEnd),
                     related.stream().map(Reading::sequence).toList(),
                     related.stream().filter(p -> Objects.equals(p.revision(),r.revision())
                             && !equalValue(p.value(),r.value())).map(Reading::sequence).toList(),
                     related.stream().filter(p -> r.supersedes() != null && r.supersedes().equals(p.recordId()))
-                            .map(Reading::sequence).toList(),alignedSlot,volumeEvidence));
+                            .map(Reading::sequence).toList(),alignedSlot,volumeEvidence,addSlot,
+                    addSlot==null ? null : r.available().isAfter(cutoff(day,addSlot))));
             priorRecords.add(r);
         }
         return List.copyOf(readings);
     }
 
-    public List<SpySlot> spyAt(int slot) {
-        Instant c = cutoff(day, slot);
+    public List<SpySlot> spyAt(int slot) { return spyEvaluationAt(slot).slots(); }
+
+    public SpyEvaluation spyEvaluationAt(int slot) {
+        Instant c = cutoff(day,slot);
         requireVisibleThrough(c);
-        return java.util.stream.IntStream.rangeClosed(1, slot).mapToObj(j -> spySlot(j, c)).toList();
+        return evaluateSpy(slot,c);
     }
 
-    public List<Notice> spyNoticesAt(int slot) {
+    private SpyEvaluation evaluateSpy(int slot,Instant asOf) {
+        List<SpySlot> slots = new ArrayList<>();
+        List<SpyInputAssessment> assessments = new ArrayList<>();
+        for (int j=1;j<=slot;j++) slots.add(spySlot(j,asOf,assessments));
+        for (Reading r : records) {
+            if (r.symbol()!=Symbol.SPY || r.available().isAfter(asOf)) continue;
+            Integer aligned = null;
+            for (int j=1;j<=78 && r.interval()!=null;j++)
+                if (end(day,j-1).equals(r.interval().start()) && end(day,j).equals(r.interval().end())) { aligned=j; break; }
+            String reason = !day.date().equals(r.session()) ? "OTHER_SESSION"
+                    : r.available().isAfter(cutoff(day,76)) ? "AFTER_FINAL_CUTOFF"
+                    : aligned==null ? "INTERVAL_NOT_ALIGNED" : aligned>slot ? "SLOT_NOT_EVALUATED" : null;
+            if (reason!=null) assessments.add(new SpyInputAssessment(r,aligned,reason));
+        }
+        return new SpyEvaluation(asOf,slots,assessments);
+    }
+
+    public List<Notice> spyNoticesAt(int slot) { return spyNoticesAt(slot,spyAt(slot)); }
+
+    public List<Notice> spyNoticesAt(int slot,List<SpySlot> slots) {
         Instant c = cutoff(day, slot);
         requireVisibleThrough(c);
         List<Notice> notices = new ArrayList<>();
-        List<SpySlot> slots = spyAt(slot);
         for (Reading r : records) {
             if (r.symbol() != Symbol.SPY || r.available().isAfter(c) || !day.date().equals(r.session())) continue;
             if (r.available().isAfter(cutoff(day,76))) {
@@ -315,7 +384,7 @@ public final class ForwardObservations {
         return List.copyOf(notices);
     }
 
-    private SpySlot spySlot(int slot, Instant c) {
+    private SpySlot spySlot(int slot, Instant c,List<SpyInputAssessment> trace) {
         Instant start = end(day, slot - 1), finish = end(day, slot);
         Instant finalCutoff = cutoff(day, 76);
         Instant limit = c.isBefore(finalCutoff) ? c : finalCutoff;
@@ -328,14 +397,23 @@ public final class ForwardObservations {
                 && r.semantics() == Semantics.INTERVAL && !r.available().isBefore(finish)).toList();
         List<Reading> valid = eligible.stream().filter(r -> positiveInteger(r.value()))
                 .sorted(Comparator.comparing(Reading::available)).toList();
+        Reading first = valid.isEmpty() ? null : valid.getFirst();
+        boolean conflict = first!=null && valid.stream().anyMatch(r -> r.available().equals(first.available())
+                && !equalValue(r.value(),first.value()));
+        for (Reading reading : matching) {
+            String status = !eligible.contains(reading) ? reading.semantics()!=Semantics.INTERVAL ? "WRONG_SEMANTICS"
+                    : reading.available().isBefore(finish) ? "PREMATURE"
+                    : "INELIGIBLE"
+                    : !valid.contains(reading) ? "INVALID_VOLUME"
+                    : reading.available().equals(first.available()) ? conflict ? "DECISIVE_CONFLICT" : "DECISIVE_VALID"
+                    : equalValue(reading.value(),first.value()) ? "LATER_EQUAL_IGNORED" : "LATER_DIFFERENT_IGNORED";
+            trace.add(new SpyInputAssessment(reading,slot,status));
+        }
         if (valid.isEmpty()) {
             Pending reason = matching.isEmpty() ? Pending.NO_RECORD
                     : eligible.isEmpty() ? Pending.ONLY_INELIGIBLE : Pending.ONLY_INVALID;
             return new SpySlot(SpyState.SPY_PENDING, reason, null, null);
         }
-        Reading first = valid.getFirst();
-        boolean conflict = valid.stream().anyMatch(r -> r.available().equals(first.available())
-                && !equalValue(r.value(), first.value()));
         return new SpySlot(conflict ? SpyState.SPY_CONFLICT : SpyState.SPY_VALID, null,
                 conflict ? null : first.value(), first.available());
     }

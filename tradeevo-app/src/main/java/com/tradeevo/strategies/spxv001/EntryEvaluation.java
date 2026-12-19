@@ -199,19 +199,42 @@ public final class EntryEvaluation {
         return structure.firstFailure() + (call ? "′" : "");
     }
 
+    public record ListingAssessment(Listing listing,String disposition) {}
+    public record ListingTrace(Listing selected,String disposition,List<ListingAssessment> assessments) {
+        public ListingTrace { assessments = List.copyOf(assessments); }
+    }
+
     public static Listing listingAt(List<Listing> listings, SpreadDirection side, java.time.LocalDate date,
                                      Instant cutoff) {
+        return listingAt(listings,side,date,cutoff,null);
+    }
+
+    /** Optional diagnostic trace from the existing listing gate. V001 callers keep the original interface. */
+    public static Listing listingAt(List<Listing> listings,SpreadDirection side,java.time.LocalDate date,
+                                    Instant cutoff,java.util.function.Consumer<ListingTrace> trace) {
         var eligible = listings.stream()
                 .filter(l -> l.series().expiration().equals(date) && l.type() == side.optionType()
                         && !l.available().isAfter(cutoff))
                 .sorted(Comparator.comparing(Listing::available).reversed()).toList();
-        if (eligible.isEmpty()) {
-            return null;
+        Listing newest = eligible.isEmpty() ? null : eligible.getFirst();
+        boolean conflict = newest != null && eligible.stream().anyMatch(l -> !l.series().equals(newest.series())
+                || (l.available().equals(newest.available()) && !l.strikes().equals(newest.strikes())));
+        Listing selected = conflict ? null : newest;
+        if (trace != null) {
+            List<ListingAssessment> assessments = new ArrayList<>();
+            for (Listing listing : listings) {
+                if (listing.available().isAfter(cutoff)) continue; // Not visible to this decision.
+                String status = !listing.series().expiration().equals(date) ? "EXPIRATION_MISMATCH"
+                        : listing.type()!=side.optionType() ? "SIDE_MISMATCH"
+                        : conflict ? !listing.series().equals(newest.series()) ? "SERIES_CONFLICT"
+                        : listing.available().equals(newest.available()) && !listing.strikes().equals(newest.strikes())
+                                ? "STRIKE_SET_CONFLICT" : "ELIGIBLE_GATE_CONFLICT"
+                        : listing.equals(selected) ? "SELECTED" : "OLDER_ELIGIBLE";
+                assessments.add(new ListingAssessment(listing,status));
+            }
+            trace.accept(new ListingTrace(selected,conflict ? "CONFLICT" : selected==null ? "NONE_ELIGIBLE" : "SELECTED",assessments));
         }
-        Listing newest = eligible.getFirst();
-        return eligible.stream().anyMatch(l -> !l.series().equals(newest.series())
-                || (l.available().equals(newest.available()) && !l.strikes().equals(newest.strikes())))
-                ? null : newest;
+        return selected;
     }
 
     private static Structure structure(SpreadDirection side, Direction direction, List<Pivot> pivots,

@@ -125,12 +125,14 @@ final class RecordedPayload {
     }
 
     private static final Set<Class<?>> TRUSTED_OWNERS = Set.of(V002Session.class,V002Journal.class,V002Inputs.class,
-            ControlledRun.class,HistoricalObservations.class,ForwardObservations.class,TradingDecisions.class,
+            ControlledRun.class,SourceEnvelope.class,HistoricalObservations.class,ForwardObservations.class,TradingDecisions.class,
             PressureEvidence.class,Vwap.class,RetracementDiagnostics.class,RecordedPayload.class,
             com.tradeevo.strategies.spxv001.SessionInputs.class,com.tradeevo.strategies.spxv001.Valuations.class,
             com.tradeevo.strategies.spxv001.Execution.class,com.tradeevo.strategies.spxv001.V001Session.class,
             com.tradeevo.strategies.spxv001.EntryEvaluation.class,com.tradeevo.market.CausalSwings.class,
             com.tradeevo.market.MarketStructure.class);
+
+    static Set<Class<?>> domainOwners() { return TRUSTED_OWNERS; }
 
     static boolean trustedRecord(Object value) {
         if (value instanceof com.tradeevo.execution.FillLedger.Fill<?> fill)

@@ -21,8 +21,8 @@ import com.tradeevo.strategies.spxv002.V002Inputs.Variant;
 
 /** Append-only session recording. Providers must supply their original payload and provenance. */
 public final class V002Journal {
-    public static final int STORAGE_SCHEMA = 1;
-    public enum ReconstructionStatus { DIRECT, STRUCTURED, INCOMPLETE, UNSUPPORTED, UNKNOWN_SCHEMA }
+    public static final int STORAGE_SCHEMA = 2;
+    public enum ReconstructionStatus { DIRECT, STRUCTURED, CAPTURE_LIMITED, INCOMPLETE, UNSUPPORTED, UNKNOWN_SCHEMA }
     public enum Requirement { R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11 }
     public record SupplementIdentity(String supplement, String specificationCommit) {}
     public record Identity(String version, String revision, String specificationCommit,
@@ -70,12 +70,19 @@ public final class V002Journal {
         public StoredKeyedMap { entries = List.copyOf(entries); }
     }
     private record PersistedRecord(long ordinal,Requirement requirement,Instant visibleAt,Long runtimeSequence,
-                                   Instant occurred,Long providerSequence,Evidence evidence,String inputType,Object input,
-                                   List<JournalMapEvidence.KeyedMap> structuredMaps, int schemaVersion) {}
+                                   Instant occurred,Long providerSequence,Evidence evidence,String inputType,JsonNode input,
+                                   List<StoredKeyedMap> structuredMaps, int schemaVersion,
+                                   JournalTypedEvidence.Node typedEvidence) {}
     public record StoredRecord(long ordinal, Requirement requirement, Instant visibleAt,
                                Long runtimeSequence, Instant occurred, Long providerSequence,
                                Evidence evidence, String inputType, com.fasterxml.jackson.databind.JsonNode input,
-                               List<StoredKeyedMap> structuredMaps, int schemaVersion) {
+                               List<StoredKeyedMap> structuredMaps, int schemaVersion, JournalTypedEvidence.Node typedEvidence) {
+        public StoredRecord(long ordinal,Requirement requirement,Instant visibleAt,Long runtimeSequence,Instant occurred,
+                Long providerSequence,Evidence evidence,String inputType,JsonNode input,List<StoredKeyedMap> structuredMaps,
+                int schemaVersion) {
+            this(ordinal,requirement,visibleAt,runtimeSequence,occurred,providerSequence,evidence,inputType,input,structuredMaps,
+                    schemaVersion,null);
+        }
         public StoredRecord {
             input = copyNode(input);
             structuredMaps = structuredMaps == null ? List.of() : List.copyOf(structuredMaps);
@@ -87,8 +94,11 @@ public final class V002Journal {
         public <T> T readInput(Class<T> type,com.fasterxml.jackson.databind.ObjectMapper mapper) {
             if (!type.getName().equals(inputType)) throw new IllegalArgumentException("Stored payload type differs");
             var reconstruction = reconstructionStatus(type);
-            if (reconstruction != ReconstructionStatus.DIRECT && reconstruction != ReconstructionStatus.STRUCTURED)
+            if (reconstruction != ReconstructionStatus.DIRECT && reconstruction != ReconstructionStatus.STRUCTURED
+                    && reconstruction != ReconstructionStatus.CAPTURE_LIMITED)
                 throw new IllegalArgumentException("Stored payload requires an explicit typed decoder: "+reconstruction);
+            if (schemaVersion == STORAGE_SCHEMA)
+                return JournalTypedEvidence.decode(typedEvidence,type);
             try {
                 if (type == com.tradeevo.strategies.spxv001.Valuations.Snapshot.class)
                     return type.cast(readSnapshot(mapper));
@@ -102,8 +112,15 @@ public final class V002Journal {
         }
 
         public ReconstructionStatus reconstructionStatus(Class<?> type) {
-            if (schemaVersion != STORAGE_SCHEMA && schemaVersion != 0) return ReconstructionStatus.UNKNOWN_SCHEMA;
+            if (schemaVersion < 0 || schemaVersion > STORAGE_SCHEMA) return ReconstructionStatus.UNKNOWN_SCHEMA;
             if (!type.getName().equals(inputType)) return ReconstructionStatus.UNSUPPORTED;
+            if (schemaVersion == STORAGE_SCHEMA) {
+                if (typedEvidence == null) return ReconstructionStatus.INCOMPLETE;
+                if (!JournalTypedEvidence.supported(typedEvidence)) return ReconstructionStatus.UNSUPPORTED;
+                if (JournalTypedEvidence.limited(typedEvidence) || !JournalTypedEvidence.canDecodeAs(typedEvidence,type))
+                    return ReconstructionStatus.CAPTURE_LIMITED;
+                return ReconstructionStatus.STRUCTURED;
+            }
             if (type == com.tradeevo.strategies.spxv001.Valuations.Snapshot.class) {
                 return mapEvidenceComplete("pairValues") && mapEvidenceComplete("legValues")
                         ? ReconstructionStatus.STRUCTURED : ReconstructionStatus.INCOMPLETE;
@@ -121,6 +138,13 @@ public final class V002Journal {
             return DIRECT_DECODERS.contains(type) ? ReconstructionStatus.DIRECT : ReconstructionStatus.UNSUPPORTED;
         }
 
+        /** Retrieves the captured representation even when original provider identity is unavailable. */
+        public Object readCapturedEvidence() {
+            if (schemaVersion != STORAGE_SCHEMA || !JournalTypedEvidence.supported(typedEvidence))
+                throw new IllegalArgumentException("Captured evidence has no supported typed sidecar");
+            return RecordedPayload.copy(JournalTypedEvidence.decode(typedEvidence,Object.class));
+        }
+
         private boolean mapEvidenceComplete(String field) {
             var raw = input == null ? null : input.get(field);
             if (raw == null || !raw.isObject()) return false;
@@ -132,7 +156,7 @@ public final class V002Journal {
         /** Decode a recorded structured map without interpreting JSON property names as domain keys. */
         public <K,V> Map<K,V> readKeyedMap(String path,Class<K> keyType,Class<V> valueType,
                                             com.fasterxml.jackson.databind.ObjectMapper mapper) {
-            if (schemaVersion != STORAGE_SCHEMA && schemaVersion != 0)
+            if (schemaVersion < 0 || schemaVersion > STORAGE_SCHEMA)
                 throw new IllegalArgumentException("Unknown stored journal schema");
             if (!JournalMapEvidence.supportsDomainKey(keyType))
                 throw new IllegalArgumentException("Unsupported domain key type");
@@ -144,7 +168,7 @@ public final class V002Journal {
             if (matches.size() != 1) throw new IllegalArgumentException("Missing or duplicate structured map: "+path);
             var result = new java.util.LinkedHashMap<K,V>();
             for (var entry : matches.getFirst().entries()) {
-                if (schemaVersion == STORAGE_SCHEMA && (!keyType.getName().equals(entry.keyType())
+                if (schemaVersion >= 1 && (!keyType.getName().equals(entry.keyType())
                         || (entry.valueType() != null && !valueType.getName().equals(entry.valueType()))))
                     throw new IllegalArgumentException("Stored structured map component type differs: "+path);
                 try {
@@ -261,9 +285,8 @@ public final class V002Journal {
             V002Session.ProjectionBoundary.class,V002Session.ForwardBoundary.class,
             V002Session.EventId.class);
 
-    /** Closed set of record shapes with concrete, non-polymorphic JSON fields. */
-    public static boolean supportsTypedRead(Class<?> type) { return DIRECT_DECODERS.contains(type) || type == Valuations.Snapshot.class || type == Execution.Report.class
-            || type == V001Session.OrderAccounting.class || type == V001Session.Closure.class; }
+    /** Potential schema-2 supported domain type; each stored graph is checked independently. */
+    public static boolean supportsTypedRead(Class<?> type) { return JournalTypedEvidence.supportsType(type); }
     public enum ProjectionStatus { PROJECTED, UNPROJECTED, REJECTED_CONTRACT }
     public record ReceiptAudit(V002Session.Receipt receipt, ProjectionStatus status, String detail) {}
     /** A rejected envelope has a journal ordinal even if its runtime identity is unusable. */
@@ -347,9 +370,18 @@ public final class V002Journal {
     }
 
     public void save(RunArtifactStore store, String runId, String artifactId) {
-        var persisted = records().stream().map(record -> new PersistedRecord(record.ordinal(),record.requirement(),
-                record.visibleAt(),record.runtimeSequence(),record.occurred(),record.providerSequence(),record.evidence(),
-                record.inputType(),record.input(),JournalMapEvidence.from(record.input()),STORAGE_SCHEMA)).toList();
+        var persisted = records().stream().map(record -> {
+            Object captured=record.input();
+            var typed=JournalTypedEvidence.encode(captured);
+            var maps=JournalMapEvidence.from(captured).stream().map(map -> new StoredKeyedMap(map.path(),
+                    map.entries().stream().map(entry -> new StoredMapEntry(
+                            JournalTypedEvidence.display(JournalTypedEvidence.encode(entry.key())),
+                            JournalTypedEvidence.display(JournalTypedEvidence.encode(entry.value())),
+                            entry.keyType(),entry.valueType())).toList())).toList();
+            return new PersistedRecord(record.ordinal(),record.requirement(),record.visibleAt(),record.runtimeSequence(),
+                    record.occurred(),record.providerSequence(),record.evidence(),record.inputType(),
+                    JournalTypedEvidence.display(typed),maps,STORAGE_SCHEMA,typed);
+        }).toList();
         store.save(runId, artifactId, persisted);
     }
 

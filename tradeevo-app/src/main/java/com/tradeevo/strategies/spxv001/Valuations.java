@@ -7,6 +7,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Comparator;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -103,16 +104,28 @@ public final class Valuations {
                     .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
         }
 
-        public Mark mark(Pair pair) {
+        public Mark mark(Pair pair) { return mark(pair,null); }
+
+        public Mark mark(Pair pair,java.util.function.Consumer<MarkAssessment> trace) {
             Value direct = pairValues.get(pair);
             Derived legs = legValue(pair);
             Comparison comparison = comparison(direct, legs);
+            Mark result;
+            String disposition;
             if (direct != null) {
-                return direct.valid() && inRange(pair, direct.points())
+                result = direct.valid() && inRange(pair, direct.points())
                         ? new Mark(rounded(direct.points()), source, observed, direct.available(), comparison) : null;
+                disposition = result!=null ? "DIRECT" : !direct.valid() ? "DIRECT_INVALID" : "DIRECT_OUT_OF_RANGE";
+            } else {
+                result = legs != null && inRange(pair, legs.points())
+                        ? new Mark(rounded(legs.points()), source, observed, legs.available(), null) : null;
+                disposition = result!=null ? "LEG_DERIVED" : legs==null ? "LEGS_UNAVAILABLE_OR_INVALID" : "LEG_VALUE_OUT_OF_RANGE";
             }
-            return legs != null && inRange(pair, legs.points())
-                    ? new Mark(rounded(legs.points()), source, observed, legs.available(), null) : null;
+            if (trace!=null) trace.accept(new MarkAssessment(pair,direct,
+                    legValues.get(new Leg(pair.series(),pair.side().optionType(),pair.shortStrike())),
+                    legValues.get(new Leg(pair.series(),pair.side().optionType(),pair.longStrike())),
+                    legs==null ? null : legs.points(),result,disposition));
+            return result;
         }
 
         Comparison comparison(Pair pair) {
@@ -142,6 +155,8 @@ public final class Valuations {
     public record Comparison(BigDecimal legDerived, BigDecimal directMinusDerived) {}
     public record Mark(BigDecimal points, Source source, Instant observed, Instant available, Comparison comparison) {}
     public record Candidate(Pair pair, Mark mark, Comparison comparison) {}
+    public record MarkAssessment(Pair pair,Value direct,Value shortLeg,Value longLeg,
+                                 BigDecimal derivedPoints,Mark result,String disposition) {}
     public record SnapshotChoice(Snapshot snapshot, Instant conflictAt) {}
     record Selection(boolean complete, List<Candidate> candidates, Candidate selected) {}
 
@@ -156,30 +171,70 @@ public final class Valuations {
         return new Snapshot(observed, available, Source.MODEL, values, Map.of());
     }
 
-    public static SnapshotChoice snapshotAt(List<Snapshot> snapshots, Instant nominal, Instant cutoff, Duration age,
-                                     Source source) {
-        Instant earliest = nominal.minus(age);
-        List<Snapshot> eligible = snapshots.stream()
-                .filter(s -> s.source() == source && !s.observed().isBefore(earliest)
-                        && !s.observed().isAfter(cutoff) && !s.completed().isAfter(cutoff))
-                .map(s -> s.visibleAt(cutoff)).distinct()
-                .sorted(Comparator.comparing(Snapshot::observed).reversed()).toList();
-        if (eligible.isEmpty()) {
-            return new SnapshotChoice(null, null);
-        }
-        if (eligible.size() > 1 && eligible.get(0).observed().equals(eligible.get(1).observed())) {
-            return new SnapshotChoice(null, eligible.getFirst().observed());
-        }
-        return new SnapshotChoice(eligible.getFirst(), null);
+    public record SnapshotAssessment(String identity,Instant observed,Instant completed,Source source,Snapshot visible,String disposition) {}
+    public record SnapshotTrace(SnapshotChoice choice,List<SnapshotAssessment> assessments) {
+        public SnapshotTrace { assessments = List.copyOf(assessments); }
     }
 
+    public static SnapshotChoice snapshotAt(List<Snapshot> snapshots, Instant nominal, Instant cutoff, Duration age,
+                                     Source source) {
+        return snapshotAt(snapshots,nominal,cutoff,age,source,null);
+    }
+
+    public static SnapshotChoice snapshotAt(List<Snapshot> snapshots,Instant nominal,Instant cutoff,Duration age,
+                                            Source source,java.util.function.Consumer<SnapshotTrace> trace) {
+        Instant earliest = nominal.minus(age);
+        List<Snapshot> eligible = new ArrayList<>();
+        List<SnapshotAssessment> assessments = new ArrayList<>();
+        for (Snapshot snapshot : snapshots) {
+            if (snapshot.completed().isAfter(cutoff)) continue;
+            String rejection = snapshot.source()!=source ? "SOURCE_MISMATCH" : snapshot.observed().isBefore(earliest)
+                    ? "STALE" : snapshot.observed().isAfter(cutoff) ? "OBSERVATION_AFTER_CUTOFF" : null;
+            if (rejection!=null) {
+                if (trace!=null) assessments.add(new SnapshotAssessment(snapshot.identity(),snapshot.observed(),snapshot.completed(),snapshot.source(),null,rejection));
+            } else {
+                Snapshot visible = snapshot.visibleAt(cutoff);
+                eligible.add(visible);
+                if (trace!=null) assessments.add(new SnapshotAssessment(snapshot.identity(),snapshot.observed(),snapshot.completed(),snapshot.source(),visible,"ELIGIBLE"));
+            }
+        }
+        var ordered = eligible.stream().distinct().sorted(Comparator.comparing(Snapshot::observed).reversed()).toList();
+        SnapshotChoice choice = ordered.isEmpty() ? new SnapshotChoice(null,null)
+                : ordered.size()>1 && ordered.get(0).observed().equals(ordered.get(1).observed())
+                ? new SnapshotChoice(null,ordered.getFirst().observed()) : new SnapshotChoice(ordered.getFirst(),null);
+        if (trace!=null) {
+            var finalAssessments = assessments.stream().map(a -> a.visible()==null ? a : new SnapshotAssessment(
+                    a.identity(),a.observed(),a.completed(),a.source(),a.visible(),choice.conflictAt()!=null && a.visible().observed().equals(choice.conflictAt())
+                            ? "LATEST_CONFLICT" : a.visible().equals(choice.snapshot()) ? "SELECTED" : "OTHER_ELIGIBLE")).toList();
+            trace.accept(new SnapshotTrace(choice,finalAssessments));
+        }
+        return choice;
+    }
+
+    public record StrikeAssessment(BigDecimal strike,double distance,Pair pair,String disposition) {}
+
     public static List<Pair> candidatePairs(Listing listing, SpreadDirection side, double spot, double sigmaRem) {
-        return listing.strikes().stream().sorted().filter(k -> {
-            double distance = side.distance(spot, k.doubleValue());
-            return distance > 0 && distance <= 2.5 * sigmaRem;
-        }).map(k -> new Pair(listing.series(), side, k, k.add(BigDecimal.valueOf(
-                side == SpreadDirection.BULL_PUT ? -WIDTH : WIDTH))))
-                .filter(pair -> listing.strikes().contains(pair.longStrike())).toList();
+        return candidatePairs(listing,side,spot,sigmaRem,null);
+    }
+
+    /** Capture the actual strike-grid filtering without running a second selection. */
+    public static List<Pair> candidatePairs(Listing listing,SpreadDirection side,double spot,double sigmaRem,
+                                            java.util.function.Consumer<StrikeAssessment> trace) {
+        List<Pair> result = new ArrayList<>();
+        for (BigDecimal strike : listing.strikes().stream().sorted().toList()) {
+            double distance = side.distance(spot,strike.doubleValue());
+            if (!(distance > 0 && distance <= 2.5*sigmaRem)) {
+                if (trace!=null) trace.accept(new StrikeAssessment(strike,distance,null,
+                        distance<=0 ? "NOT_ADVERSE_SIDE" : "OUTSIDE_BOUNDARY"));
+                continue;
+            }
+            Pair pair = new Pair(listing.series(),side,strike,strike.add(BigDecimal.valueOf(
+                    side == SpreadDirection.BULL_PUT ? -WIDTH : WIDTH)));
+            boolean listed = listing.strikes().contains(pair.longStrike());
+            if (trace!=null) trace.accept(new StrikeAssessment(strike,distance,pair,listed ? "CANDIDATE" : "LONG_STRIKE_UNLISTED"));
+            if (listed) result.add(pair);
+        }
+        return List.copyOf(result);
     }
 
     static Selection select(List<Pair> pairs, Snapshot snapshot, SpreadDirection side) {

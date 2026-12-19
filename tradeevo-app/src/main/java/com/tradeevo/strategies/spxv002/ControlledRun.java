@@ -100,18 +100,24 @@ public final class ControlledRun {
                 while (cursor < inputs.size() && inputs.get(cursor).available().equals(time)) {
                     Input input = inputs.get(cursor++);
                     long stamp = ++sequence;
-                    Object projected = input.projected();
-                    if (projected instanceof Reading r) {
-                        projected = r.visibleAt(time,stamp,input.evidence());
-                    }
-                    receipts.add(new V002Session.Receipt(time,stamp,input.evidence(),input.original(),projected,input.metadata(),input.category()));
+                    Instant visibleAt = time;
+                    Object suppliedProjection = input.projected();
+                    var envelope = SourceEnvelope.capture(V002Session.category(suppliedProjection,input.category()),
+                            input.metadata()==null ? null : input.metadata().sourceId(),visibleAt,stamp,input.evidence(),
+                            input.metadata(),input.original());
+                    receipts.add(SourceEnvelope.receipt(journal,envelope,() -> suppliedProjection instanceof Reading r
+                            ? r.visibleAt(visibleAt,stamp,input.evidence()) : suppliedProjection));
                 }
                 stage = "SIMULATOR_ADVANCE";
                 for (Execution.Report report : simulator.advanceTo(time)) {
-                    receipts.add(new V002Session.Receipt(time,++sequence,Evidence.CONTROLLED,report,report));
+                    receipts.add(SourceEnvelope.receipt(journal,
+                            SourceEnvelope.capture(V002Journal.Requirement.R8,null,time,++sequence,Evidence.CONTROLLED,null,report),
+                            () -> report));
                     for (var fill : report.fills()) {
                         var fee = new V002Session.FillFee(fill.id(),config.fees().forFilledContracts(Math.abs(fill.quantity())),time,Evidence.CONTROLLED);
-                        receipts.add(new V002Session.Receipt(time,++sequence,Evidence.CONTROLLED,fee,fee));
+                        receipts.add(SourceEnvelope.receipt(journal,
+                                SourceEnvelope.capture(V002Journal.Requirement.R9,null,time,++sequence,Evidence.CONTROLLED,null,fee),
+                                () -> fee));
                     }
                 }
                 stage = "SESSION_ADVANCE";

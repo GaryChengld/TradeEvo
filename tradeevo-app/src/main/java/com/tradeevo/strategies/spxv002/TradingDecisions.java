@@ -34,15 +34,25 @@ public final class TradingDecisions {
     public record CandidateAssessment(Pair pair, Mark mark, String disposition) {}
     public record EntryReference(Pair pair, double spot, double vix, double cushion, Line line,
                                  double buffer, State state, String valuationIdentity) {}
+    public record ContractTrace(EntryEvaluation.ListingTrace listing,List<StrikeAssessment> strikes,
+                                List<MarkAssessment> marks,Double sigmaRemaining,Double cushionMinusDeep,
+                                Double cushionMinusPressure) {
+        public ContractTrace { strikes = List.copyOf(strikes); marks = List.copyOf(marks); }
+    }
     public record SideEntry(SpreadDirection side, int step, String reason, List<Candidate> candidates,
-                            Pair selected, Double cushion, EntryReference entry, List<LineAssessment> lines) {
+                            Pair selected, Double cushion, EntryReference entry, List<LineAssessment> lines,
+                            ContractTrace contractTrace) {
         public SideEntry {
             candidates = List.copyOf(candidates);
             lines = List.copyOf(lines);
         }
         public SideEntry(SpreadDirection side,int step,String reason,List<Candidate> candidates,
+                         Pair selected,Double cushion,EntryReference entry,List<LineAssessment> lines) {
+            this(side,step,reason,candidates,selected,cushion,entry,lines,null);
+        }
+        public SideEntry(SpreadDirection side,int step,String reason,List<Candidate> candidates,
                          Pair selected,Double cushion,EntryReference entry) {
-            this(side,step,reason,candidates,selected,cushion,entry,List.of());
+            this(side,step,reason,candidates,selected,cushion,entry,List.of(),null);
         }
         @com.fasterxml.jackson.annotation.JsonProperty("steps")
         public List<StepEvaluation> steps() {
@@ -88,11 +98,24 @@ public final class TradingDecisions {
     }
     public enum ExitReason { EXIT_SURVIVAL_CAP, EXIT_DATA_GAP, EXIT_DEEP_BREAK, EXIT_DETERIORATION,
         EXIT_HARVEST, EXIT_TIME, EXIT_LATE_DATA }
+    public record ExitInputs(boolean lateHold,Double spot,Double sigmaRemaining,BigDecimal survivalCap,
+                             MarkAssessment valuation,SideView side,Double activity,Boolean beyondStoredLine,
+                             Boolean deteriorationGate,Boolean dataGap,List<Volatility> lateWarnings,
+                             List<String> nonApplicableRules) {
+        public ExitInputs { lateWarnings = List.copyOf(lateWarnings); nonApplicableRules=List.copyOf(nonApplicableRules); }
+    }
     public record ExitCheck(ExitReason reason, List<ExitReason> fired, String deterioration, boolean hold,
                             boolean dataConservative, boolean markUnavailable, Double cushion, Double lateCushion,
                             BigDecimal debit, String valuationIdentity, BigDecimal harvestNumerator, int harvestDenominator,
-                            BigDecimal baseHarvestNumerator, List<RuleEvaluation> evaluated, LateConditions lateConditions) {
+                            BigDecimal baseHarvestNumerator, List<RuleEvaluation> evaluated, LateConditions lateConditions,ExitInputs inputs) {
         public ExitCheck { fired = List.copyOf(fired); evaluated = List.copyOf(evaluated); }
+        public ExitCheck(ExitReason reason,List<ExitReason> fired,String deterioration,boolean hold,
+                         boolean dataConservative,boolean markUnavailable,Double cushion,Double lateCushion,
+                         BigDecimal debit,String valuationIdentity,BigDecimal harvestNumerator,int harvestDenominator,
+                         BigDecimal baseHarvestNumerator,List<RuleEvaluation> evaluated,LateConditions lateConditions) {
+            this(reason,fired,deterioration,hold,dataConservative,markUnavailable,cushion,lateCushion,debit,valuationIdentity,
+                    harvestNumerator,harvestDenominator,baseHarvestNumerator,evaluated,lateConditions,null);
+        }
     }
     public record RuleEvaluation(String rule, String status, String detail) {}
     public record LateConditions(boolean priceValid, Boolean vixDeterminate, Boolean stateFavorable,
@@ -181,24 +204,31 @@ public final class TradingDecisions {
                                       double spot, double vix, double sigma, int f, int n, Instant cutoff,
                                       List<BarCheck> bars, List<Listing> listings, Supplier<Snapshot> valuation,
                                       List<Vwap.Value> vwaps, PriorLevels prior) {
-        Listing listing = EntryEvaluation.listingAt(listings,side,date,cutoff);
-        if (listing == null) return failure(side,"WAIT_NO_VALUATION",List.of(),null,null);
-        List<Pair> pairs = Valuations.candidatePairs(listing,side,spot,sigma);
-        if (pairs.isEmpty()) return failure(side,"NO_CONTRACT(EMPTY)",List.of(),null,null);
+        List<EntryEvaluation.ListingTrace> listingTrace = new ArrayList<>();
+        List<StrikeAssessment> strikeTrace = new ArrayList<>();
+        List<MarkAssessment> markTrace = new ArrayList<>();
+        Listing listing = EntryEvaluation.listingAt(listings,side,date,cutoff,listingTrace::add);
+        if (listing == null) return failure(side,"WAIT_NO_VALUATION",List.of(),null,null,
+                new ContractTrace(listingTrace.getFirst(),strikeTrace,markTrace,sigma,null,null));
+        List<Pair> pairs = Valuations.candidatePairs(listing,side,spot,sigma,strikeTrace::add);
+        if (pairs.isEmpty()) return failure(side,"NO_CONTRACT(EMPTY)",List.of(),null,null,
+                new ContractTrace(listingTrace.getFirst(),strikeTrace,markTrace,sigma,null,null));
         Snapshot snapshot = valuation.get();
         List<Candidate> candidates = pairs.stream().map(p -> new Candidate(p,
-                snapshot == null ? null : snapshot.mark(p), null)).toList();
+                snapshot == null ? null : snapshot.mark(p,markTrace::add), null)).toList();
+        ContractTrace initialTrace = new ContractTrace(listingTrace.getFirst(),strikeTrace,markTrace,sigma,null,null);
         if (candidates.stream().anyMatch(c -> c.mark() == null))
-            return failure(side,"WAIT_NO_VALUATION",candidates,null,null);
+            return failure(side,"WAIT_NO_VALUATION",candidates,null,null,initialTrace);
         Candidate selected = candidates.stream().filter(c -> c.mark().points().compareTo(Valuations.MIN_CREDIT) >= 0)
                 .max(Comparator.comparingDouble(c -> side.distance(spot,c.pair().shortStrike().doubleValue()))).orElse(null);
-        if (selected == null) return failure(side,"NO_CONTRACT(FLOOR)",candidates,null,null);
+        if (selected == null) return failure(side,"NO_CONTRACT(FLOOR)",candidates,null,null,initialTrace);
         Pair pair = selected.pair();
         if (selected.mark().points().compareTo(CREDIT_CAP) > 0)
-            return failure(side,"NO_CONTRACT(CAP)",candidates,pair,null);
+            return failure(side,"NO_CONTRACT(CAP)",candidates,pair,null,initialTrace);
         double strike = pair.shortStrike().doubleValue();
         double c0 = side.distance(spot,strike) / sigma;
-        if (c0 <= 0.40) return failure(side,"NO_CONTRACT(PLACEMENT)",candidates,pair,c0);
+        ContractTrace placementTrace = new ContractTrace(listingTrace.getFirst(),strikeTrace,markTrace,sigma,c0-0.40,c0-0.70);
+        if (c0 <= 0.40) return failure(side,"NO_CONTRACT(PLACEMENT)",candidates,pair,c0,placementTrace);
         int sign = sign(side);
         Extreme range = extreme(bars,f,n,sign,false);
         List<Line> possible = new ArrayList<>();
@@ -223,7 +253,7 @@ public final class TradingDecisions {
                 qualifiesLine(candidate,sign,spot,strike,sigma),candidate.equals(line)));
         double buffer = sign * (strike - range.price()) / sigma;
         return new SideEntry(side,8,"PASS",candidates,pair,c0,
-                new EntryReference(pair,spot,vix,c0,line,buffer,view.state(),snapshot.identity()),assessed);
+                new EntryReference(pair,spot,vix,c0,line,buffer,view.state(),snapshot.identity()),assessed,placementTrace);
     }
     private static boolean qualifiesLine(Line line,int sign,double spot,double strike,double sigma) {
         return sign * (line.price() - spot) > 0 && sign * (strike - line.price()) > 0
@@ -232,8 +262,9 @@ public final class TradingDecisions {
     private static void addLine(List<Line> lines, Double value, LineType type) {
         if (value != null) lines.add(new Line(value,type));
     }
-    private static SideEntry failure(SpreadDirection side,String reason,List<Candidate> candidates,Pair pair,Double c) {
-        return new SideEntry(side,7,reason,candidates,pair,c,null);
+    private static SideEntry failure(SpreadDirection side,String reason,List<Candidate> candidates,Pair pair,Double c,
+                                     ContractTrace trace) {
+        return new SideEntry(side,7,reason,candidates,pair,c,null,List.of(),trace);
     }
 
     public static boolean dataGap(List<BarCheck> bars) {
@@ -254,15 +285,18 @@ public final class TradingDecisions {
     public static ExitCheck exit(int slot, EntryReference entry, BigDecimal credit, List<BarCheck> bars,
                                  SideView view, Double activity, List<Volatility> lateWarnings,
                                  Snapshot snapshot, boolean lateHold) {
-        Mark mark = snapshot == null ? null : snapshot.mark(entry.pair());
+        List<MarkAssessment> markTrace = new ArrayList<>();
+        Mark mark = snapshot == null ? null : snapshot.mark(entry.pair(),markTrace::add);
         BigDecimal debit = mark == null ? null : mark.points();
         List<ExitReason> fired = new ArrayList<>();
-        if (debit != null && debit.compareTo(credit.multiply(FOUR)) >= 0)
+        BigDecimal cap = credit == null ? null : credit.multiply(FOUR);
+        if (debit != null && debit.compareTo(cap) >= 0)
             fired.add(ExitReason.EXIT_SURVIVAL_CAP);
         boolean evaluable = valid(bars,slot);
         Double spot = evaluable ? close(bars,slot) : null;
-        Double c = evaluable ? entry.pair().side().distance(spot,entry.pair().shortStrike().doubleValue())
-                / remainingSigma(entry.spot(),entry.vix(),slot) : null;
+        Double sigma = evaluable ? remainingSigma(entry.spot(),entry.vix(),slot) : null;
+        Double c = evaluable ? entry.pair().side().distance(spot,entry.pair().shortStrike().doubleValue()) / sigma : null;
+        Boolean gap = null, beyondEvidence = null, deteriorationGate = null;
         boolean conservative = false;
         String deterioration = null;
         boolean hold = false;
@@ -275,12 +309,15 @@ public final class TradingDecisions {
             if (!evaluable) fired.add(ExitReason.EXIT_LATE_DATA);
             else if (c <= 0.40) fired.add(ExitReason.EXIT_DEEP_BREAK);
         } else {
-            if (dataGap(bars)) fired.add(ExitReason.EXIT_DATA_GAP);
+            gap = dataGap(bars);
+            if (gap) fired.add(ExitReason.EXIT_DATA_GAP);
             if (evaluable) {
                 if (c <= 0.40) fired.add(ExitReason.EXIT_DEEP_BREAK);
                 boolean beyond = entry.line() != null
                         && sign(entry.pair().side()) * (spot - entry.line().price()) > 0;
-                if (view.state().building() || activity > 1.50) {
+                beyondEvidence = beyond;
+                deteriorationGate = view.state().building() || activity > 1.50;
+                if (deteriorationGate) {
                     if (c <= 0.70) deterioration = "CUSHION";
                     else if (beyond) deterioration = "STRUCTURE";
                     if (deterioration != null) fired.add(ExitReason.EXIT_DETERIORATION);
@@ -323,14 +360,18 @@ public final class TradingDecisions {
         } else {
             evaluated.add(rule("D",true,fired.contains(ExitReason.EXIT_DATA_GAP),null));
             evaluated.add(rule("R2",evaluable,fired.contains(ExitReason.EXIT_DEEP_BREAK),evaluable ? null : "PRICE_UNOBSERVED"));
-            evaluated.add(rule("R3",evaluable,fired.contains(ExitReason.EXIT_DETERIORATION),deterioration));
+            evaluated.add(rule("R3",evaluable,fired.contains(ExitReason.EXIT_DETERIORATION),
+                    !evaluable ? "PRICE_UNOBSERVED" : !Boolean.TRUE.equals(deteriorationGate) ? "DETERIORATION_GATE_FALSE" : deterioration));
             evaluated.add(rule("H",evaluable && debit != null,fired.contains(ExitReason.EXIT_HARVEST),
                     !evaluable ? "PRICE_UNOBSERVED" : debit == null ? "MARK_UNAVAILABLE" : null));
             if (slot == 75) evaluated.add(lateConditions == null ? new RuleEvaluation("L","NOT_EVALUATED","EARLIER_EXIT")
                     : new RuleEvaluation("L",hold ? "HOLD" : "FIRED",null));
         }
         return new ExitCheck(reason,fired,deterioration,hold && reason == null,conservative,debit == null,c,
-                lateCushion,debit,snapshot == null ? null : snapshot.identity(),numerator,denominator,baseNumerator,evaluated,lateConditions);
+                lateCushion,debit,snapshot == null ? null : snapshot.identity(),numerator,denominator,baseNumerator,evaluated,lateConditions,
+                new ExitInputs(lateHold,spot,sigma,cap,markTrace.isEmpty()?null:markTrace.getFirst(),view,activity,
+                        beyondEvidence,deteriorationGate,gap,lateWarnings,
+                        lateHold ? List.of("D","R3","H","L") : slot==75 ? List.of("EXIT_LATE_DATA") : List.of("EXIT_LATE_DATA","L")));
     }
     private static RuleEvaluation rule(String rule,boolean evaluated,boolean fired,String detail) {
         return new RuleEvaluation(rule,evaluated ? fired ? "FIRED" : "NO_TRIGGER" : "NOT_EVALUABLE",detail);

@@ -40,3 +40,7 @@ These stages require separate O2 authorization. Historical archive qualification
 ## Batch 1 completion assessment update
 
 Starting checkpoint `f0b5319dbbed54a74ea184d94af311afd17ba77e`. A6 restricted exact source added. Current original inventory: 40/215 normative, 4/11 annex, 44/226 total. All 226 mapped; 182 remaining exact sources scheduled for Batch 3, with N1 integration requiring E06. ZF1?ZF16 exact source retained (16/18), ZF17 and ZF18 component binding limitations remain; ZF18 controlled R5 snapshot and variant evidence assertions were added privately. Fourteen distinct engineering integrity methods and four additional generic capture/reconstruction/assignment methods prepared, none included in the frozen counts. Existing generic valuation Snapshot round-trip assertion updated for the structured decoder. No execution. See the Batch 1 completion assessment for scope and gaps.
+
+## Category A source completion update
+
+Starting checkpoint `77bb884b853d2cdc6777218fbbe0b77d5e455163`. Sixteen additional generic methods in `V002CategoryARecordingPreparationTest.java` cover source capture, typed retrieval, historical and forward attribution, shared valuation and listing trace, quality census, actual V002 normal/exception/late lifecycle and interruption evidence. None executed. Original exact source inventory remains 44/226, mapped 226/226. Supplemental exact source inventory remains 16/18 with separate component bindings. See `implementation-category-a-completion-report-r5.md` for source-level mapping, limitations and Coordinator review scope.

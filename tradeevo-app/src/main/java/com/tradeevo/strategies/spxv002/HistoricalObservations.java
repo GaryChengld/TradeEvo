@@ -50,12 +50,24 @@ public final class HistoricalObservations {
     }
 
     public record ArchiveObservation(String symbol, String archiveIdentity, Object row,
-                                     Instant modeledVisibility, String disposition) {
+                                     Instant modeledVisibility, String disposition, Integer archiveRowOrdinal) {
+        public ArchiveObservation(String symbol,String archiveIdentity,Object row,Instant modeledVisibility,String disposition) {
+            this(symbol,archiveIdentity,row,modeledVisibility,disposition,null);
+        }
         public ArchiveObservation { row = RecordedPayload.copy(row); }
         @Override public Object row() { return RecordedPayload.copy(row); }
     }
+    public record SpyCandidate(int rowOrdinal,SpyRow row,Instant modeledVisibility,String disposition) {}
+    public record SpyAssignment(int slot,SpySlot actual,List<SpyCandidate> candidates,String representationDisposition) {
+        public SpyAssignment { candidates = List.copyOf(candidates); }
+    }
+    public record SpyEvaluation(String archiveIdentity,Representation representation,boolean sessionQualified,
+                                boolean eligible,List<SpySlot> slots,List<SpyAssignment> assignments) {
+        public SpyEvaluation { slots = List.copyOf(slots); assignments = List.copyOf(assignments); }
+    }
+
     public record HistoricalCandidate(AddRow row, Instant modeledVisibility, boolean repeat,
-                                      String disposition) {}
+                                      String disposition,int archiveRowOrdinal) {}
     public record SampleAssignment(Variant variant,int targetSlot,int sourceSlot,Instant sourceCutoff,
                                    Sample selected,List<HistoricalCandidate> candidates,String disposition) {
         public SampleAssignment { candidates = List.copyOf(candidates); }
@@ -91,6 +103,11 @@ public final class HistoricalObservations {
     /** Caller supplies JSON, not a file or an archive path. */
     public static Projection project(JsonNode payload, CalendarDay day, V002Journal journal, Evidence evidence) {
         if (evidence == Evidence.OBSERVED) throw new IllegalArgumentException("Archive projection has modeled availability");
+        return SourceEnvelope.project(journal,SourceEnvelope.capture(V002Journal.Requirement.R1,"RADARS_ARCHIVE",
+                null,null,evidence,null,payload),() -> projectCaptured(payload,day,journal,evidence));
+    }
+
+    private static Projection projectCaptured(JsonNode payload,CalendarDay day,V002Journal journal,Evidence evidence) {
         journal.append(V002Journal.Requirement.R1,null,null,null,null,evidence,payload.deepCopy());
         var market = payload.path("market_data");
         var candleRows = market.path("spx").path("candles_5m");
@@ -154,15 +171,19 @@ public final class HistoricalObservations {
 
     public static List<ArchiveObservation> archiveObservations(CalendarDay day, List<AddRow> add, SpyArchive spy) {
         List<ArchiveObservation> result = new ArrayList<>();
-        for (AddRow row : add) result.add(new ArchiveObservation("ADD",row.archiveIdentity(),row,
-                row.value() == null || row.label() == null ? null : row.label().plusSeconds(90),
-                row.value() == null || row.label() == null ? "NO_NUMERIC_OBSERVATION" : "MODELED_LABEL"));
-        if (spy != null) for (SpyRow row : spy.rows()) {
+        for (int i=0;i<add.size();i++) {
+            AddRow row = add.get(i);
+            result.add(new ArchiveObservation("ADD",row.archiveIdentity(),row,
+                    row.value() == null || row.label() == null ? null : row.label().plusSeconds(90),
+                    row.value() == null || row.label() == null ? "NO_NUMERIC_OBSERVATION" : "MODELED_LABEL",i));
+        }
+        if (spy != null) for (int i=0;i<spy.rows().size();i++) {
+            SpyRow row = spy.rows().get(i);
             boolean hasRecord = spy.eligible() && (row.match() == Match.RAW || row.match() == Match.MATCHED);
             String reason = !spy.eligible() ? "SPY_PROVENANCE_UNVERIFIED" : !hasRecord ? "NO_RECORD"
                     : ForwardObservations.positiveInteger(row.volume()) ? "MODELED_INTERVAL" : "INVALID_VOLUME";
             result.add(new ArchiveObservation("SPY",row.archiveIdentity(),row,
-                    hasRecord ? end(day,row.slot()).plusSeconds(30) : null,reason));
+                    hasRecord ? end(day,row.slot()).plusSeconds(30) : null,reason,i));
         }
         return List.copyOf(result);
     }
@@ -170,10 +191,11 @@ public final class HistoricalObservations {
     public static AddView addAt(CalendarDay day, Variant variant, List<AddRow> input, int origin, int slot) {
         if (variant.forward() || !variant.participation())
             throw new IllegalArgumentException("Expected a participating historical variant");
-        List<AddRow> rows = input.stream().filter(r -> r.value() != null && r.label() != null
-                && r.label().isAfter(end(day, origin - 1)) && !r.label().isAfter(end(day, 78)))
-                .sorted(Comparator.comparing(AddRow::label)).toList();
-        boolean present = rows.stream().anyMatch(r -> !r.label().isBefore(end(day, slot).minusSeconds(600))
+        List<Integer> rowOrdinals = java.util.stream.IntStream.range(0,input.size()).boxed()
+                .filter(i -> { var r = input.get(i); return r.value()!=null && r.label()!=null
+                        && r.label().isAfter(end(day,origin-1)) && !r.label().isAfter(end(day,78)); })
+                .sorted(Comparator.comparing(i -> input.get(i).label())).toList();
+        boolean present = rowOrdinals.stream().map(input::get).anyMatch(r -> !r.label().isBefore(end(day, slot).minusSeconds(600))
                 && !r.label().plusSeconds(90).isAfter(cutoff(day, slot)));
         List<Sample> samples = new ArrayList<>();
         List<SampleAssignment> assignments = new ArrayList<>();
@@ -184,7 +206,8 @@ public final class HistoricalObservations {
             List<HistoricalCandidate> candidates = new ArrayList<>();
             int selectedIndex = -1;
             if (source >= origin) {
-                for (AddRow row : rows) {
+                for (int rowOrdinal : rowOrdinals) {
+                    AddRow row = input.get(rowOrdinal);
                     boolean repeat = previous != null && row.value().compareTo(previous.value()) == 0;
                     previous = row;
                     if (row.label().isAfter(end(day, source - 1)) && !row.label().isAfter(end(day, source))) {
@@ -197,12 +220,12 @@ public final class HistoricalObservations {
                             if (selectedIndex >= 0) {
                                 var former = candidates.get(selectedIndex);
                                 candidates.set(selectedIndex,new HistoricalCandidate(former.row(),former.modeledVisibility(),
-                                        former.repeat(),"SUPERSEDED_BY_LATER_ELIGIBLE"));
+                                        former.repeat(),"SUPERSEDED_BY_LATER_ELIGIBLE",former.archiveRowOrdinal()));
                             }
                             selected = row;
                             selectedIndex = candidates.size();
                         }
-                        candidates.add(new HistoricalCandidate(row,visible,repeat,disposition));
+                        candidates.add(new HistoricalCandidate(row,visible,repeat,disposition,rowOrdinal));
                     }
                 }
             }
@@ -212,7 +235,7 @@ public final class HistoricalObservations {
             if (selectedIndex >= 0) {
                 var candidate = candidates.get(selectedIndex);
                 candidates.set(selectedIndex,new HistoricalCandidate(candidate.row(),candidate.modeledVisibility(),
-                        candidate.repeat(),"SELECTED"));
+                        candidate.repeat(),"SELECTED",candidate.archiveRowOrdinal()));
             }
             assignments.add(new SampleAssignment(variant,target,source,source < origin ? null : cutoff(day,source),
                     sample,candidates,source < origin ? "SOURCE_BEFORE_ORIGIN" : sample == null ? "NO_SAMPLE" : "SELECTED"));
@@ -221,23 +244,45 @@ public final class HistoricalObservations {
     }
 
     public static List<SpySlot> spyAt(CalendarDay day, SpyArchive archive, int slot) {
-        if (archive == null || !archive.eligible()) return List.of();
+        return evaluateSpy(day,archive,slot).slots();
+    }
+
+    /** The same historical classification used by VWAP, with actual row-level evidence retained. */
+    public static SpyEvaluation evaluateSpy(CalendarDay day,SpyArchive archive,int slot) {
+        boolean qualified = archive != null && archive.eligible();
         List<SpySlot> slots = new ArrayList<>();
-        for (int j = 1; j <= slot; j++) {
+        List<SpyAssignment> assignments = new ArrayList<>();
+        for (int j=1;j<=slot;j++) {
             final int index = j;
-            List<SpyRow> present = archive.rows().stream().filter(r -> r.slot() == index
-                    && (r.match() == Match.RAW || r.match() == Match.MATCHED)).toList();
+            List<SpyRow> present = qualified ? archive.rows().stream().filter(r -> r.slot() == index
+                    && (r.match() == Match.RAW || r.match() == Match.MATCHED)).toList() : List.of();
             List<SpyRow> valid = present.stream().filter(r -> ForwardObservations.positiveInteger(r.volume())).toList();
-            if (valid.isEmpty()) {
-                slots.add(new SpySlot(SpyState.SPY_PENDING,
-                        present.isEmpty() ? Pending.NO_RECORD : Pending.ONLY_INVALID, null, null));
-            } else {
-                BigDecimal first = valid.getFirst().volume();
-                boolean conflict = valid.stream().anyMatch(r -> r.volume().compareTo(first) != 0);
-                slots.add(new SpySlot(conflict ? SpyState.SPY_CONFLICT : SpyState.SPY_VALID, null,
-                        conflict ? null : first, end(day, j).plusSeconds(30)));
+            SpySlot actual = null;
+            if (qualified) {
+                if (valid.isEmpty()) actual = new SpySlot(SpyState.SPY_PENDING,
+                        present.isEmpty() ? Pending.NO_RECORD : Pending.ONLY_INVALID,null,null);
+                else {
+                    BigDecimal first = valid.getFirst().volume();
+                    boolean conflict = valid.stream().anyMatch(r -> r.volume().compareTo(first) != 0);
+                    actual = new SpySlot(conflict ? SpyState.SPY_CONFLICT : SpyState.SPY_VALID,null,
+                            conflict ? null : first,end(day,j).plusSeconds(30));
+                }
+                slots.add(actual);
             }
+            List<SpyCandidate> candidates = new ArrayList<>();
+            if (archive != null) for (int i=0;i<archive.rows().size();i++) {
+                var row = archive.rows().get(i);
+                if (row.slot()!=j) continue;
+                boolean hasRecord = qualified && (row.match()==Match.RAW || row.match()==Match.MATCHED);
+                String status = !qualified ? "SPY_PROVENANCE_UNVERIFIED" : !hasRecord ? "NO_RECORD"
+                        : row.volume()==null ? "NON_NUMERIC" : row.volume().signum()==0 ? "ZERO_VOLUME"
+                        : !ForwardObservations.positiveInteger(row.volume()) ? "INVALID_VOLUME"
+                        : actual.state()==SpyState.SPY_CONFLICT ? "SAME_AVAILABILITY_CONFLICT" : "DECISIVE_VALID";
+                candidates.add(new SpyCandidate(i,row,hasRecord ? end(day,j).plusSeconds(30) : null,status));
+            }
+            assignments.add(new SpyAssignment(j,actual,candidates,qualified ? "ELIGIBLE" : "SPY_PROVENANCE_UNVERIFIED"));
         }
-        return List.copyOf(slots);
+        return new SpyEvaluation(archive==null ? null : archive.identity(),archive==null ? null : archive.representation(),
+                archive!=null && archive.sessionQualified(),qualified,slots,assignments);
     }
 }
