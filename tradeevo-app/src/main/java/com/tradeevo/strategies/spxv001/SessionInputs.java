@@ -15,12 +15,14 @@ import com.tradeevo.market.Ohlc;
 
 /** Conditional input contract internal to TradeEVO. Arrival and quality must come from a provider. */
 public final class SessionInputs {
-    static final ZoneId EXCHANGE = ZoneId.of("America/New_York");
-    static final LocalTime OPEN = LocalTime.of(9, 30);
+    public static final ZoneId EXCHANGE = ZoneId.of("America/New_York");
+    public static final LocalTime OPEN = LocalTime.of(9, 30);
     static final LocalTime FIRST_ENTRY = LocalTime.of(10, 0);
     static final LocalTime LAST_ENTRY = LocalTime.NOON;
     static final LocalTime TIME_EXIT = LocalTime.of(15, 45);
-    static final LocalTime CLOSE = LocalTime.of(16, 0);
+    public static final LocalTime CLOSE = LocalTime.of(16, 0);
+
+    public static LocalTime slotEnd(int slot) { return OPEN.plusMinutes(5L * slot); }
 
     public enum Day { CLOSED, NORMAL, EARLY_CLOSE }
     public enum BarStatus { PENDING, VALID, INVALID, MISSING }
@@ -33,7 +35,7 @@ public final class SessionInputs {
             Objects.requireNonNull(day);
         }
 
-        Instant at(LocalTime time) {
+        public Instant at(LocalTime time) {
             return date.atTime(time).atZone(EXCHANGE).toInstant();
         }
     }
@@ -91,6 +93,13 @@ public final class SessionInputs {
     public record BarCheck(Instant end, BarStatus status, Instant statusTime, Delivery firstDelivery) {}
     public record BarException(BarFlag flag, BarEvent event) {}
 
+    /** The unchanged OD-10 opening-origin classification, using one-based slots. */
+    public static Integer openingOrigin(BarStatus first, BarStatus second) {
+        if (first == BarStatus.VALID) return 1;
+        if (first == BarStatus.MISSING && second == BarStatus.VALID) return 2;
+        return null;
+    }
+
     static void requireArrival(Instant observed, Instant available) {
         Objects.requireNonNull(observed);
         if (available.isBefore(observed)) {
@@ -105,7 +114,7 @@ public final class SessionInputs {
         return vixAt(points, start, end, cutoff, first, ignored -> {});
     }
 
-    static Vix vixAt(List<Vix> points, Instant start, Instant end, Instant cutoff, boolean first,
+    public static Vix vixAt(List<Vix> points, Instant start, Instant end, Instant cutoff, boolean first,
                      Consumer<Instant> conflict) {
         List<Vix> eligible = points.stream().filter(Vix::valid)
                 .filter(p -> !p.observed().isBefore(start) && !p.observed().isAfter(end)
@@ -129,32 +138,32 @@ public final class SessionInputs {
     }
 
     /** Processes each slot independently and preserves terminal classifications and first-delivery evidence. */
-    static final class Bars {
+    public static final class Bars {
         private final CalendarDay calendar;
         private final Duration grace;
         private final List<Slot> slots = new ArrayList<>();
         private final List<BarException> exceptions = new ArrayList<>();
 
-        Bars(CalendarDay calendar, Duration grace) {
+        public Bars(CalendarDay calendar, Duration grace) {
             this.calendar = calendar;
             this.grace = grace;
         }
 
-        void advance(LocalTime time, Instant cutoff, List<BarEvent> history) {
+        public void advance(LocalTime time, Instant cutoff, List<BarEvent> history) {
             int count = (int) Duration.between(OPEN, time).toMinutes() / 5;
             while (slots.size() < count) {
-                slots.add(new Slot(calendar.at(OPEN.plusMinutes(5L * (slots.size() + 1)))));
+                slots.add(new Slot(calendar.at(slotEnd(slots.size() + 1))));
             }
             for (Slot slot : slots) {
                 slot.advance(history, cutoff);
             }
         }
 
-        List<BarCheck> checks() {
+        public List<BarCheck> checks() {
             return slots.stream().map(slot -> slot.check).toList();
         }
 
-        BarStatus status(int offset) {
+        public BarStatus status(int offset) {
             return offset < slots.size() ? slots.get(offset).check.status() : BarStatus.PENDING;
         }
 
@@ -164,7 +173,7 @@ public final class SessionInputs {
                     .map(check -> check.firstDelivery().bar()).toList();
         }
 
-        List<BarException> exceptions() {
+        public List<BarException> exceptions() {
             return List.copyOf(exceptions);
         }
 

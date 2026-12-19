@@ -142,7 +142,7 @@ public final class Valuations {
     public record Comparison(BigDecimal legDerived, BigDecimal directMinusDerived) {}
     public record Mark(BigDecimal points, Source source, Instant observed, Instant available, Comparison comparison) {}
     public record Candidate(Pair pair, Mark mark, Comparison comparison) {}
-    record SnapshotChoice(Snapshot snapshot, Instant conflictAt) {}
+    public record SnapshotChoice(Snapshot snapshot, Instant conflictAt) {}
     record Selection(boolean complete, List<Candidate> candidates, Candidate selected) {}
 
     /** Creates a MODEL snapshot using the supplied TradeEVO pricer and caller-evidenced timing. */
@@ -156,7 +156,7 @@ public final class Valuations {
         return new Snapshot(observed, available, Source.MODEL, values, Map.of());
     }
 
-    static SnapshotChoice snapshotAt(List<Snapshot> snapshots, Instant nominal, Instant cutoff, Duration age,
+    public static SnapshotChoice snapshotAt(List<Snapshot> snapshots, Instant nominal, Instant cutoff, Duration age,
                                      Source source) {
         Instant earliest = nominal.minus(age);
         List<Snapshot> eligible = snapshots.stream()
@@ -173,7 +173,7 @@ public final class Valuations {
         return new SnapshotChoice(eligible.getFirst(), null);
     }
 
-    static List<Pair> candidatePairs(Listing listing, SpreadDirection side, double spot, double sigmaRem) {
+    public static List<Pair> candidatePairs(Listing listing, SpreadDirection side, double spot, double sigmaRem) {
         return listing.strikes().stream().sorted().filter(k -> {
             double distance = side.distance(spot, k.doubleValue());
             return distance > 0 && distance <= 2.5 * sigmaRem;

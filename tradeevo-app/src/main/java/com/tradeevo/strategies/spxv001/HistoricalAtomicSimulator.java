@@ -21,7 +21,7 @@ import com.tradeevo.strategies.spxv001.Valuations.Snapshot;
 import com.tradeevo.strategies.spxv001.Valuations.Source;
 
 /** Models X1 using eligible completed marks; owns no signals, risk triggers, or settlement. */
-final class HistoricalAtomicSimulator implements Execution {
+public final class HistoricalAtomicSimulator implements Execution {
     enum Check { FILLED, NO_ELIGIBLE_MARK, INCONSISTENT_PAIR, BELOW_LIMIT }
     record Attempt(long orderId, Instant at, String snapshot, BigDecimal modeledNetCredit, Check result) {}
 
@@ -57,7 +57,7 @@ final class HistoricalAtomicSimulator implements Execution {
     private long sequence;
     private Instant now;
 
-    HistoricalAtomicSimulator(Series series, Instant cutoff, HistoricalRunConfig config, List<Snapshot> snapshots) {
+    public HistoricalAtomicSimulator(Series series, Instant cutoff, HistoricalRunConfig config, List<Snapshot> snapshots) {
         this.series = Objects.requireNonNull(series);
         this.cutoff = Objects.requireNonNull(cutoff);
         this.config = Objects.requireNonNull(config);
@@ -129,7 +129,7 @@ final class HistoricalAtomicSimulator implements Execution {
         }
     }
 
-    Instant nextTime() {
+    public Instant nextTime() {
         Instant next = nextSnapshot < snapshots.size() ? snapshots.get(nextSnapshot).completed() : null;
         for (Pending state : pending.values()) {
             next = earlier(next, state.reportAt);
@@ -142,7 +142,7 @@ final class HistoricalAtomicSimulator implements Execution {
     }
 
     /** Match clocks are independent of the strategy grid. Due reports are emitted before new matches. */
-    List<Report> advanceTo(Instant target) {
+    public List<Report> advanceTo(Instant target) {
         if (now != null && target.isBefore(now)) throw new IllegalArgumentException("Clock cannot move backward");
         List<Report> reports = new ArrayList<>();
         Instant next;
