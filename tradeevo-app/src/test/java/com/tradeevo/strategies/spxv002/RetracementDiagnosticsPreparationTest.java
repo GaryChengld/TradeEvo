@@ -41,4 +41,15 @@ class RetracementDiagnosticsPreparationTest {
         assertEquals(Integer.valueOf(2),later.occurrenceSlot());
         assertEquals(RetracementDiagnostics.Status.DEFINED,later.status());
     }
+
+    @Test void laterVisibleBarCannotEnterAnEarlierDiagnostic() {
+        var delivered = new Delivery(end(day,2),cutoff(day,2).plusSeconds(1),110,111,109,110,true);
+        var checks = List.of(valid(1,100),new BarCheck(end(day,2),BarStatus.VALID,delivered.available(),delivered),valid(3,105));
+        var earlier = RetracementDiagnostics.at(SpreadDirection.BULL_PUT,1,2,cutoff(day,2),checks,2.0);
+        assertEquals(RetracementDiagnostics.Reason.CURRENT_CLOSE_NOT_VALID,earlier.reason());
+        assertEquals(Integer.valueOf(1),earlier.occurrenceSlot());
+        var later = RetracementDiagnostics.at(SpreadDirection.BULL_PUT,1,3,cutoff(day,3),checks,2.0);
+        assertEquals(Integer.valueOf(2),later.occurrenceSlot());
+        assertEquals(Integer.valueOf(1),earlier.occurrenceSlot());
+    }
 }

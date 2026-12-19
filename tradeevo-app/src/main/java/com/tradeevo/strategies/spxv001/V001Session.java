@@ -136,13 +136,29 @@ public final class V001Session {
         public OrderAccounting { filled = Map.copyOf(filled); signed = Map.copyOf(signed); }
     }
     public record LifecycleCause(String clock, LocalTime nominal, Event event, String timer, Order timerOrder) {}
+    public record StateTransition(State before,State after) {}
+    /** In-memory evidence after an interrupted call; does not attest provider-side order outcomes. */
+    public record PartialLifecycleEvidence(Instant completedWatermark,State state,LocalTime nextDecision,
+                                          boolean executionBlocked,boolean closeProcessed, int receivedEventCount,
+                                          List<Event> queuedEvents,List<OrderEvent> currentOrderEvents,List<Note> currentNotes,
+                                          List<OrderAccounting> orders,Map<Leg,Integer> exposure,
+                                          Map<String,FillLedger.Fill<Leg>> fills,BigDecimal proceeds,Closure closure,
+                                          List<StateTransition> transitions) {
+        public PartialLifecycleEvidence {
+            queuedEvents = List.copyOf(queuedEvents); currentOrderEvents = List.copyOf(currentOrderEvents);
+            currentNotes = List.copyOf(currentNotes); orders = List.copyOf(orders); exposure = Map.copyOf(exposure);
+            fills = Map.copyOf(fills); transitions = List.copyOf(transitions);
+        }
+    }
     public record LifecycleAudit(LifecycleCause cause, Instant at, State before, State after, Position position,
                                  Map<Leg,Integer> exposure, Closure closure, List<OrderEvent> events,
                                  List<Note> notes, Map<String,FillLedger.Fill<Leg>> fills, BigDecimal proceeds,
-                                 List<OrderAccounting> orders, List<Closure> superseded, Reason originalExitReason) {
+                                 List<OrderAccounting> orders, List<Closure> superseded, Reason originalExitReason,
+                                 List<StateTransition> transitions) {
         public LifecycleAudit {
             exposure = Map.copyOf(exposure); events = List.copyOf(events); notes = List.copyOf(notes);
             fills = Map.copyOf(fills); orders = List.copyOf(orders); superseded = List.copyOf(superseded);
+            transitions = List.copyOf(transitions);
         }
     }
 
@@ -181,6 +197,7 @@ public final class V001Session {
             .thenComparingLong(Event::sequence));
     private final List<OrderEvent> orderEvents = new ArrayList<>();
     private final List<Note> notes = new ArrayList<>();
+    private final List<StateTransition> stateTransitions = new ArrayList<>();
     private final List<InputIssue> inputIssues = new ArrayList<>();
     private final List<Closure> superseded = new ArrayList<>();
     private State state = State.OBSERVE;
@@ -228,6 +245,15 @@ public final class V001Session {
         return closure;
     }
 
+    /** The completed processing watermark; a failed advance need not leave the lifecycle unchanged. */
+    public Instant completedWatermark() { return through; }
+    public List<StateTransition> pendingStateTransitions() { return List.copyOf(stateTransitions); }
+    public PartialLifecycleEvidence partialLifecycleEvidence() {
+        return new PartialLifecycleEvidence(through,state,next,executionBlocked,closeProcessed,received.size(),
+                events.stream().sorted(Comparator.comparing(Event::available).thenComparingLong(Event::sequence)).toList(),
+                orderEvents,notes,orderAccounting(),ledger.exposure(),ledger.fills(),ledger.proceeds(),closure,stateTransitions);
+    }
+
     /** Next grid, order timer, settlement or queued execution time. */
     public Instant nextEventTime() { return nextInstant(); }
 
@@ -273,6 +299,7 @@ public final class V001Session {
             inputIssues.clear();
             superseded.clear();
             exit = null;
+            stateTransitions.clear();
             while (!events.isEmpty() && events.peek().available().equals(at)) {
                 Event event = events.remove();
                 State previous = state;
@@ -329,11 +356,20 @@ public final class V001Session {
     private void recordLifecycle(LifecycleCause cause, Instant at, State before, int eventStart, int noteStart,
                                  int supersededStart) {
         if (gridPolicy == null) return;
-        var orderSnapshot = orders.values().stream().map(o -> new OrderAccounting(o.order,o.filled,o.signed,o.proceeds,
-                o.costs,o.finalAt,o.cancellationAt,o.expiryFired)).toList();
         gridPolicy.lifecycleAudit(new LifecycleAudit(cause,at,before,state,position,ledger.exposure(),closure,
                 orderEvents.subList(eventStart,orderEvents.size()),notes.subList(noteStart,notes.size()),ledger.fills(),
-                ledger.proceeds(),orderSnapshot,superseded.subList(supersededStart,superseded.size()),exitReason));
+                ledger.proceeds(),orderAccounting(),superseded.subList(supersededStart,superseded.size()),exitReason,stateTransitions));
+        stateTransitions.clear();
+    }
+
+    private List<OrderAccounting> orderAccounting() {
+        return orders.values().stream().map(o -> new OrderAccounting(o.order,o.filled,o.signed,o.proceeds,
+                o.costs,o.finalAt,o.cancellationAt,o.expiryFired)).toList();
+    }
+
+    private void transitionTo(State nextState) {
+        if (gridPolicy != null && state != nextState) stateTransitions.add(new StateTransition(state,nextState));
+        state = nextState;
     }
 
     private Instant nextInstant() {
@@ -359,7 +395,7 @@ public final class V001Session {
         next = time.isBefore(lastGrid) ? time.plusMinutes(5) : null;
         if (calendar.day() == Day.EARLY_CLOSE) {
             next = null;
-            state = State.DONE_NO_TRADE;
+            transitionTo(State.DONE_NO_TRADE);
             note(Reason.NO_TRADE_EARLY_CLOSE, time);
             return null;
         }
@@ -377,7 +413,7 @@ public final class V001Session {
         }
         if (time.equals(FIRST_ENTRY)) {
             initializeRuler(cutoff, history.vix());
-            state = State.SEEK;
+            transitionTo(State.SEEK);
         }
         int originOffset = initPath.origin == null ? 0 : initPath.origin - 1;
         List<Ohlc> prefix = bars.prefix(originOffset);
@@ -401,11 +437,11 @@ public final class V001Session {
         note(entry.primary(), time);
         if (entry.enters()) {
             entryIntent = entry;
-            state = State.ENTRY_PENDING;
+            transitionTo(State.ENTRY_PENDING);
             var pair = entry.selected().pair();
             entryOrder = submit(Action.SELL_LIMIT, pair, time, cutoff, spreadLegs(pair, -1));
         } else if (entry.primary() == Reason.NO_TRADE_NO_RULER || entry.primary() == Reason.NO_TRADE_DATA_GAP) {
-            state = State.DONE_NO_TRADE;
+            transitionTo(State.DONE_NO_TRADE);
         } else if (time.equals(LAST_ENTRY)) {
             expireWindow(time);
         }
@@ -418,29 +454,29 @@ public final class V001Session {
             case NONE -> { }
             case SEEK -> {
                 if (state != State.OBSERVE) throw new IllegalStateException("Unexpected initialization");
-                state = State.SEEK;
+                transitionTo(State.SEEK);
             }
             case DONE_NO_TRADE -> {
                 if (state != State.OBSERVE && state != State.SEEK) throw new IllegalStateException("Unexpected no-trade transition");
-                state = State.DONE_NO_TRADE;
+                transitionTo(State.DONE_NO_TRADE);
                 if (time.equals(gridPolicy.lastEntry()) && directive.reason() != Reason.NO_TRADE_DATA_GAP)
                     note(Reason.NO_TRADE_WINDOW_EXPIRED, time);
             }
             case ENTER -> {
                 if (state != State.SEEK || time.isAfter(gridPolicy.lastEntry())) throw new IllegalStateException("Unexpected entry intent");
                 policyEntrySpot = directive.entrySpot();
-                state = State.ENTRY_PENDING;
+                transitionTo(State.ENTRY_PENDING);
                 entryOrder = submit(Action.SELL_LIMIT, directive.pair(), time, cutoff, spreadLegs(directive.pair(), -1));
             }
             case EXIT -> {
                 if (state != State.IN_POSITION && state != State.LATE_HOLD) throw new IllegalStateException("Unexpected exit intent");
                 exitReason = Objects.requireNonNull(directive.reason());
-                state = State.EXIT_PENDING;
+                transitionTo(State.EXIT_PENDING);
                 submit(Action.BUY_TO_CLOSE, position.pair(), time, cutoff, spreadLegs(position.pair(), 1));
             }
             case HOLD -> {
                 if (state != State.IN_POSITION || !time.equals(TIME_EXIT)) throw new IllegalStateException("Unexpected late hold");
-                state = State.LATE_HOLD;
+                transitionTo(State.LATE_HOLD);
             }
         }
     }
@@ -489,7 +525,7 @@ public final class V001Session {
         if (trigger != null) {
             note(trigger, time);
             exitReason = trigger;
-            state = State.EXIT_PENDING;
+            transitionTo(State.EXIT_PENDING);
             submit(Action.BUY_TO_CLOSE, position.pair(), time, cutoff, spreadLegs(position.pair(), 1));
         }
     }
@@ -616,7 +652,7 @@ public final class V001Session {
             position = new Position(order.order.pair(), order.proceeds, order.costs, occurred, at,
                     order.order.nominal(), null, policyEntrySpot);
         }
-        state = State.IN_POSITION;
+        transitionTo(State.IN_POSITION);
         if (at.isAfter(order.order.validUntil())) note(Reason.LATE_ENTRY_FILL, order.order.nominal());
         if (order.proceeds.compareTo(gridPolicy == null ? Valuations.MAX_SELECTION : gridPolicy.selectionCap()) > 0) {
             note(Reason.FILL_ABOVE_SELECTION_BAND, order.order.nominal());
@@ -628,7 +664,7 @@ public final class V001Session {
         if (at.isAfter(gridAt(gridPolicy == null ? LAST_ENTRY : gridPolicy.lastEntry()))) {
             expireWindow(local(at));
         } else {
-            state = State.SEEK;
+            transitionTo(State.SEEK);
         }
     }
 
@@ -641,7 +677,7 @@ public final class V001Session {
             } else if (state == State.DONE_NO_TRADE) {
                 note(Reason.SUPERSEDED, local(at));
             }
-            state = State.EXCEPTION;
+            transitionTo(State.EXCEPTION);
             note(Reason.EXECUTION_EXCEPTION, local(at));
         }
         if (lateEntry) note(Reason.LATE_ENTRY_FILL, local(at));
@@ -691,7 +727,7 @@ public final class V001Session {
                 residual && selected != null && applied.contains(selected) ? selected.source() : null, applied,
                 ledger.exposure());
         position = null;
-        state = State.CLOSED;
+        transitionTo(State.CLOSED);
         note(outcome, local(at));
     }
 
@@ -714,7 +750,7 @@ public final class V001Session {
     }
 
     private void expireWindow(LocalTime time) {
-        state = State.DONE_NO_TRADE;
+        transitionTo(State.DONE_NO_TRADE);
         note(Reason.NO_TRADE_WINDOW_EXPIRED, time);
     }
 

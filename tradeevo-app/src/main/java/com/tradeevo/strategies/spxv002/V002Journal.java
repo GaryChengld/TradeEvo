@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 import com.tradeevo.store.RunArtifactStore;
 import com.tradeevo.strategies.spxv002.V002Inputs.Evidence;
@@ -49,16 +50,32 @@ public final class V002Journal {
         public Record { input = RecordedPayload.copy(input); }
         @Override public Object input() { return RecordedPayload.copy(input); }
     }
+    public record StoredMapEntry(com.fasterxml.jackson.databind.JsonNode key,com.fasterxml.jackson.databind.JsonNode value) {
+        public StoredMapEntry { key = copyNode(key); value = copyNode(value); }
+        @Override public com.fasterxml.jackson.databind.JsonNode key() { return copyNode(key); }
+        @Override public com.fasterxml.jackson.databind.JsonNode value() { return copyNode(value); }
+    }
+    public record StoredKeyedMap(String path,List<StoredMapEntry> entries) {
+        public StoredKeyedMap { entries = List.copyOf(entries); }
+    }
+    private record PersistedRecord(long ordinal,Requirement requirement,Instant visibleAt,Long runtimeSequence,
+                                   Instant occurred,Long providerSequence,Evidence evidence,String inputType,Object input,
+                                   List<JournalMapEvidence.KeyedMap> structuredMaps) {}
     public record StoredRecord(long ordinal, Requirement requirement, Instant visibleAt,
                                Long runtimeSequence, Instant occurred, Long providerSequence,
-                               Evidence evidence, String inputType, com.fasterxml.jackson.databind.JsonNode input) {
-        public StoredRecord { input = input == null ? null : RecordedPayload.copyJson(input); }
+                               Evidence evidence, String inputType, com.fasterxml.jackson.databind.JsonNode input,
+                               List<StoredKeyedMap> structuredMaps) {
+        public StoredRecord {
+            input = copyNode(input);
+            structuredMaps = structuredMaps == null ? List.of() : List.copyOf(structuredMaps);
+        }
         @Override public com.fasterxml.jackson.databind.JsonNode input() {
             return input == null ? null : RecordedPayload.copyJson(input);
         }
         /** The caller chooses the supported payload type; no class is loaded from recorded metadata. */
         public <T> T readInput(Class<T> type,com.fasterxml.jackson.databind.ObjectMapper mapper) {
             if (!type.getName().equals(inputType)) throw new IllegalArgumentException("Stored payload type differs");
+            if (!supportsTypedRead(type)) throw new IllegalArgumentException("Stored payload requires an explicit typed decoder");
             try {
                 return mapper.treeToValue(input(),type);
             } catch (com.fasterxml.jackson.core.JsonProcessingException failure) {
@@ -66,6 +83,28 @@ public final class V002Journal {
             }
         }
     }
+    private static com.fasterxml.jackson.databind.JsonNode copyNode(com.fasterxml.jackson.databind.JsonNode node) {
+        return node == null ? null : RecordedPayload.copyJson(node);
+    }
+    private static final Set<Class<?>> DIRECT_DECODERS = Set.of(
+            SupplementIdentity.class,Identity.class,V002Inputs.NativeKey.class,V002Inputs.Identity.class,
+            V002Inputs.Interval.class,V002Inputs.Reading.class,V002Inputs.Designation.class,V002Inputs.Provenance.class,
+            V002Inputs.Sample.class,V002Inputs.Notice.class,V002Inputs.ClockNotice.class,
+            V002Inputs.SessionContext.class,V002Inputs.PriorSession.class,PriorLevels.class,
+            V002Session.SourceMetadata.class,V002Session.FillFee.class,V002Session.DecisionId.class,
+            RetracementDiagnostics.Value.class,Vwap.Value.class,
+            com.tradeevo.strategies.spxv001.SessionInputs.Delivery.class,
+            com.tradeevo.strategies.spxv001.SessionInputs.Missing.class,
+            com.tradeevo.strategies.spxv001.SessionInputs.Vix.class,
+            com.tradeevo.strategies.spxv001.SessionInputs.BarCheck.class,
+            com.tradeevo.strategies.spxv001.Valuations.Series.class,
+            com.tradeevo.strategies.spxv001.Valuations.Pair.class,
+            com.tradeevo.strategies.spxv001.Valuations.Leg.class,
+            com.tradeevo.strategies.spxv001.Valuations.Listing.class,
+            com.tradeevo.strategies.spxv001.Execution.Settlement.class);
+
+    /** Closed set of record shapes with concrete, non-polymorphic JSON fields. */
+    public static boolean supportsTypedRead(Class<?> type) { return DIRECT_DECODERS.contains(type); }
     public enum ProjectionStatus { PROJECTED, UNPROJECTED, REJECTED_CONTRACT }
     public record ReceiptAudit(V002Session.Receipt receipt, ProjectionStatus status, String detail) {}
     /** A rejected envelope has a journal ordinal even if its runtime identity is unusable. */
@@ -87,8 +126,12 @@ public final class V002Journal {
         Long providerSequence = projected instanceof com.tradeevo.strategies.spxv001.Execution.Event event
                 ? event.sequence() : null;
         var audit = new ReceiptAudit(receipt,status,detail);
-        append(receipt.category(),receipt.available(),receipt.runtimeSequence(),occurred,providerSequence,receipt.evidence(),audit);
-        append(Requirement.R2,receipt.available(),receipt.runtimeSequence(),occurred,providerSequence,receipt.evidence(),audit);
+        long ordinal = lastOrdinal()+1;
+        var payload = new Record(ordinal,receipt.category(),receipt.available(),receipt.runtimeSequence(),occurred,
+                providerSequence,receipt.evidence(),audit.getClass().getName(),audit);
+        var order = new Record(ordinal+1,Requirement.R2,receipt.available(),receipt.runtimeSequence(),occurred,
+                providerSequence,receipt.evidence(),audit.getClass().getName(),audit);
+        records.addAll(List.of(payload,order));
         lastReceiptSequence = receipt.runtimeSequence();
     }
 
@@ -119,6 +162,7 @@ public final class V002Journal {
     }
 
     public long lastOrdinal() { return records.size(); }
+    public Long lastReceiptSequence() { return lastReceiptSequence; }
 
     /** Stable journal identity is the session artifact plus its append ordinal. */
     public List<Record> recordsAfter(long ordinal) {
@@ -132,11 +176,18 @@ public final class V002Journal {
     }
 
     public void save(RunArtifactStore store, String runId, String artifactId) {
-        store.save(runId, artifactId, records());
+        var persisted = records().stream().map(record -> new PersistedRecord(record.ordinal(),record.requirement(),
+                record.visibleAt(),record.runtimeSequence(),record.occurred(),record.providerSequence(),record.evidence(),
+                record.inputType(),record.input(),JournalMapEvidence.from(record.input()))).toList();
+        store.save(runId, artifactId, persisted);
     }
 
     public static List<StoredRecord> read(RunArtifactStore store,String runId,String artifactId) {
-        return List.of(store.read(runId,artifactId,StoredRecord[].class));
+        List<StoredRecord> records = List.of(store.read(runId,artifactId,StoredRecord[].class));
+        for (int i = 0; i < records.size(); i++) {
+            if (records.get(i).ordinal() != i+1L) throw new IllegalArgumentException("Stored journal ordinal sequence differs");
+        }
+        return records;
     }
 
     public static StoredRecord readAt(RunArtifactStore store,String runId,String artifactId,long ordinal) {

@@ -3,6 +3,7 @@ package com.tradeevo.strategies.spxv002;
 import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -21,73 +22,143 @@ final class RecordedPayload {
         OpaqueCapture { representation = representation == null ? null : copyJson(representation); }
         @Override public JsonNode representation() { return representation == null ? null : copyJson(representation); }
     }
+    /** Explicit detached representation where Java container identity cannot be retained. */
+    record ContainerCapture(String originalType, String captureStatus, List<Object> elements) {
+        public ContainerCapture { elements = copyElements(elements); }
+        @Override public List<Object> elements() { return copyElements(elements); }
+    }
+    record CapturedEntry(Object key,Object value) {
+        public CapturedEntry { key = copy(key); value = copy(value); }
+        @Override public Object key() { return copy(key); }
+        @Override public Object value() { return copy(value); }
+    }
 
     private RecordedPayload() {}
 
     static Object copy(Object value) {
+        return copy(value,new IdentityHashMap<>());
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<Object> copyElements(List<Object> elements) {
+        return (List<Object>) copy(elements);
+    }
+
+    private static Object copy(Object value,IdentityHashMap<Object,Boolean> active) {
         if (value == null) return null;
-        if (value instanceof JsonNode json) return copyJson(json);
-        if (value instanceof List<?> list) {
-            List<Object> result = new ArrayList<>(list.size());
-            list.forEach(item -> result.add(copy(item)));
-            return Collections.unmodifiableList(result);
-        }
-        if (value instanceof Set<?> set) {
-            Set<Object> result = new LinkedHashSet<>();
-            set.forEach(item -> result.add(copy(item)));
-            return Collections.unmodifiableSet(result);
-        }
-        if (value instanceof Map<?,?> map) {
-            Map<Object,Object> result = new LinkedHashMap<>();
-            map.forEach((key,item) -> result.put(copy(key),copy(item)));
-            return Collections.unmodifiableMap(result);
-        }
-        if (value.getClass().isArray()) {
-            int length = Array.getLength(value);
-            Class<?> component = value.getClass().getComponentType();
-            if (component.isPrimitive()) {
+        if (active.put(value,Boolean.TRUE) != null)
+            return new OpaqueCapture(value.getClass().getName(),null,"CYCLIC_REFERENCE_NOT_LOSSLESS");
+        try {
+            if (value instanceof JsonNode json) return copyJsonContent(json,active);
+            if (value instanceof List<?> list) {
+                List<Object> result = new ArrayList<>(list.size());
+                list.forEach(item -> result.add(copy(item,active)));
+                return Collections.unmodifiableList(result);
+            }
+            if (value instanceof Set<?> set) {
+                if (set.stream().anyMatch(item -> !stableKey(item)) || new LinkedHashSet<>(set).size() != set.size()) {
+                    List<Object> items = new ArrayList<>();
+                    set.forEach(item -> items.add(copy(item,active)));
+                    return new ContainerCapture(value.getClass().getName(),"SET_ELEMENT_IDENTITY_NOT_RETAINED",items);
+                }
+                Set<Object> result = new LinkedHashSet<>();
+                set.forEach(item -> result.add(copy(item,active)));
+                return Collections.unmodifiableSet(result);
+            }
+            if (value instanceof Map<?,?> map) {
+                if (map instanceof IdentityHashMap<?,?> || map.keySet().stream().anyMatch(key -> !stableKey(key))
+                        || new LinkedHashSet<>(map.keySet()).size() != map.size()) {
+                    List<Object> entries = new ArrayList<>();
+                    map.forEach((key,item) -> entries.add(new CapturedEntry(copy(key,active),copy(item,active))));
+                    return new ContainerCapture(value.getClass().getName(),"MAP_KEY_IDENTITY_NOT_RETAINED",entries);
+                }
+                Map<Object,Object> result = new LinkedHashMap<>();
+                map.forEach((key,item) -> result.put(copy(key,active),copy(item,active)));
+                return Collections.unmodifiableMap(result);
+            }
+            if (value.getClass().isArray()) {
+                int length = Array.getLength(value);
+                Class<?> component = value.getClass().getComponentType();
+                if (component.isPrimitive()) {
+                    Object result = Array.newInstance(component,length);
+                    System.arraycopy(value,0,result,0,length);
+                    return result;
+                }
+                Object[] items = new Object[length];
+                for (int i = 0; i < length; i++) items[i] = copy(Array.get(value,i),active);
+                if (java.util.Arrays.stream(items).anyMatch(item -> item != null && !component.isInstance(item)))
+                    return new ContainerCapture(value.getClass().getName(),"ARRAY_COMPONENT_TYPE_NOT_RETAINED",java.util.Arrays.asList(items));
                 Object result = Array.newInstance(component,length);
-                System.arraycopy(value,0,result,0,length);
+                System.arraycopy(items,0,result,0,length);
                 return result;
             }
-            Object[] items = new Object[length];
-            for (int i = 0; i < length; i++) items[i] = copy(Array.get(value,i));
-            if (java.util.Arrays.stream(items).anyMatch(item -> item != null && !component.isInstance(item))) return items;
-            Object result = Array.newInstance(component,length);
-            System.arraycopy(items,0,result,0,length);
-            return result;
-        }
-        if (value instanceof String || value instanceof Boolean || value instanceof Character || value instanceof Enum<?>
-                || value instanceof Byte || value instanceof Short || value instanceof Integer || value instanceof Long
-                || value instanceof Float || value instanceof Double || value instanceof java.math.BigDecimal
-                || value instanceof java.math.BigInteger || value instanceof java.time.temporal.TemporalAccessor
-                || value instanceof java.time.Duration || value instanceof java.time.Period || value instanceof java.util.UUID)
-            return value;
-        String type = value.getClass().getName();
-        if (value.getClass().isRecord() && (type.startsWith("com.tradeevo.strategies.spxv001.")
-                || type.startsWith("com.tradeevo.strategies.spxv002.")
-                || type.startsWith("com.tradeevo.execution.FillLedger$"))) return value;
-        try {
-            JsonNode encoded = new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules().valueToTree(value);
-            return new OpaqueCapture(type,encoded,"DETACHED_JSON_REPRESENTATION");
-        } catch (IllegalArgumentException failure) {
-            return new OpaqueCapture(type,null,"UNSERIALIZABLE_ORIGINAL");
+            if (scalar(value)) return value;
+            if (trustedRecord(value)) return value;
+            String type = value.getClass().getName();
+            try {
+                JsonNode encoded = new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules().valueToTree(value);
+                return new OpaqueCapture(type,encoded,"DETACHED_JSON_REPRESENTATION");
+            } catch (IllegalArgumentException failure) {
+                return new OpaqueCapture(type,null,"UNSERIALIZABLE_ORIGINAL");
+            }
+        } finally {
+            active.remove(value);
         }
     }
 
+    private static boolean scalar(Object value) {
+        return value instanceof String || value instanceof Boolean || value instanceof Character
+                || value instanceof Enum<?> e && e.getDeclaringClass().getPackageName().startsWith("com.tradeevo.")
+                || value instanceof Byte || value instanceof Short || value instanceof Integer || value instanceof Long
+                || value instanceof Float || value instanceof Double || value.getClass() == java.math.BigDecimal.class
+                || value.getClass() == java.math.BigInteger.class || value.getClass().getPackageName().equals("java.time")
+                || value instanceof java.util.UUID;
+    }
+
+    private static boolean stableKey(Object value) {
+        return value == null || scalar(value) || value instanceof V002Inputs.NativeKey
+                || value instanceof V002Inputs.Identity || value instanceof com.tradeevo.strategies.spxv001.Valuations.Leg
+                || value instanceof com.tradeevo.strategies.spxv001.Valuations.Pair;
+    }
+
+    private static final Set<Class<?>> TRUSTED_OWNERS = Set.of(V002Session.class,V002Journal.class,V002Inputs.class,
+            ControlledRun.class,HistoricalObservations.class,ForwardObservations.class,TradingDecisions.class,
+            PressureEvidence.class,Vwap.class,RetracementDiagnostics.class,RecordedPayload.class,
+            com.tradeevo.strategies.spxv001.SessionInputs.class,com.tradeevo.strategies.spxv001.Valuations.class,
+            com.tradeevo.strategies.spxv001.Execution.class,com.tradeevo.strategies.spxv001.V001Session.class,
+            com.tradeevo.strategies.spxv001.EntryEvaluation.class,com.tradeevo.market.CausalSwings.class,
+            com.tradeevo.market.MarketStructure.class);
+
+    static boolean trustedRecord(Object value) {
+        if (value instanceof com.tradeevo.execution.FillLedger.Fill<?> fill)
+            return fill.contract() instanceof com.tradeevo.strategies.spxv001.Valuations.Leg;
+        Class<?> owner = value.getClass().getEnclosingClass();
+        return value instanceof PriorLevels || value.getClass().isRecord() && owner != null
+                && TRUSTED_OWNERS.contains(owner);
+    }
+
     static JsonNode copyJson(JsonNode node) {
+        Object result = copy(node);
+        return result instanceof JsonNode json ? json : new POJONode(result);
+    }
+
+    private static JsonNode copyJsonContent(JsonNode node,IdentityHashMap<Object,Boolean> active) {
         if (node.isObject()) {
             var result = JsonNodeFactory.instance.objectNode();
-            node.fields().forEachRemaining(entry -> result.set(entry.getKey(),copyJson(entry.getValue())));
+            node.fields().forEachRemaining(entry -> result.set(entry.getKey(),asJson(copy(entry.getValue(),active))));
             return result;
         }
         if (node.isArray()) {
             var result = JsonNodeFactory.instance.arrayNode();
-            node.forEach(item -> result.add(copyJson(item)));
+            node.forEach(item -> result.add(asJson(copy(item,active))));
             return result;
         }
         if (node instanceof BinaryNode binary) return BinaryNode.valueOf(binary.binaryValue().clone());
-        if (node instanceof POJONode pojo) return new POJONode(copy(pojo.getPojo()));
+        if (node instanceof POJONode pojo) return new POJONode(copy(pojo.getPojo(),active));
         return node.deepCopy();
+    }
+
+    private static JsonNode asJson(Object value) {
+        return value instanceof JsonNode json ? json : new POJONode(value);
     }
 }

@@ -64,6 +64,22 @@ public final class V002Session {
     public record FeeReceipt(long runtimeSequence, FillFee fee, SourceMetadata metadata) {}
     public record DecisionId(java.time.LocalDate session, LocalTime nominal, Instant cutoff) {}
     public record EventId(Instant available, long providerSequence) {}
+    public enum AdvanceStage { ATTEMPT_RECORD, RECEIPT_JOURNAL, PROJECTION, FORWARD_RECEIVE, LIFECYCLE,
+                               FINAL_MARKET, FEE_ASSOCIATION, SESSION_CENSUS, COMPLETION_RECORD }
+    public record WindowAttempt(long ordinal, Instant requestedWatermark, Instant previousWatermark,
+                                Long previousReceiptSequence, Long earlierIncompleteAttempt, List<Receipt> receipts) {
+        public WindowAttempt { receipts = List.copyOf(receipts); }
+    }
+    public record AdvanceEvidence(long attemptOrdinal,Instant requestedWatermark,WindowAttempt attempt,
+                                  AdvanceStage stage, String disposition,
+                                  int journaledReceipts, int projectionProcessedReceipts, int recognizedProjections, long lastJournalOrdinal,
+                                  Long journalReceiptSequence, Long lastReceiptSequence, Instant sessionWatermark, Instant forwardWatermark,
+                                  Instant lifecycleWatermark, V001Session.State lifecycleState,
+                                  LocalTime nextDecision, V001Session.Closure closure, String failureType,
+                                  String failureMessage,List<V001Session.StateTransition> pendingTransitions,
+                                  V001Session.PartialLifecycleEvidence partialLifecycle,String partialCaptureFailure) {
+        public AdvanceEvidence { pendingTransitions = List.copyOf(pendingTransitions); }
+    }
     public record OrderCause(DecisionId originalDecision, Long parentOrder, V001Session.LifecycleCause directCause,
                              List<Long> receiptSequences, Reason originalExitReason, long lifecycleOrdinal) {
         public OrderCause { receiptSequences = List.copyOf(receiptSequences); }
@@ -90,11 +106,16 @@ public final class V002Session {
         }
     }
     public record ReceiptCount(String category, Evidence evidence, String disposition, long count) {}
+    public record InputCensus(long attemptedReceiptCount,long journaledIngressCount,long recognizedJournaledIngressCount,
+                              long nativeReadingReceiptCount,long completeNativeIdentityCount,
+                              long unidentifiedNativeReadingReceiptCount,long archiveRecordCount,
+                              Long lastCheckValidSpxBars,Long lastCheckSelectedAddSamples,
+                              Long lastCheckValidSpySlots,Boolean lastCheckVixSelected) {}
     public record SessionEvidenceCensus(SessionContext context, Variant variant, Instant assessedThrough,
                                         List<ReceiptCount> receipts, DecisionId lastCheck,
                                         V001Session.State state, V001Session.Closure closure,
                                         ForwardObservations.SessionReadingAudit forwardReadingAudit,
-                                        List<HistoricalObservations.ArchiveObservation> archiveRecords) {
+                                        List<HistoricalObservations.ArchiveObservation> archiveRecords,InputCensus inputCensus) {
         public SessionEvidenceCensus { receipts = List.copyOf(receipts); archiveRecords = List.copyOf(archiveRecords); }
     }
     public record ExitStart(Instant at, DecisionId decision, V001Session.LifecycleCause cause,
@@ -168,7 +189,7 @@ public final class V002Session {
                                    BigDecimal signedProceeds, V001Session.LifecycleCause directCause,
                                    List<Long> receiptSequences, List<V001Session.OrderAccounting> orders,
                                    List<FeeReceipt> feeReceipts, List<V001Session.Closure> superseded,
-                                   Reason originalExitReason, long lifecycleOrdinal) {
+                                   Reason originalExitReason, long lifecycleOrdinal,List<V001Session.StateTransition> transitions) {
         public AccountingChange {
             exposure = Map.copyOf(exposure);
             causes = List.copyOf(causes);
@@ -177,6 +198,7 @@ public final class V002Session {
             orders = List.copyOf(orders);
             feeReceipts = List.copyOf(feeReceipts);
             superseded = List.copyOf(superseded);
+            transitions = List.copyOf(transitions);
         }
     }
 
@@ -211,6 +233,7 @@ public final class V002Session {
     private List<BarCheck> finalizedMarketPath = List.of();
     private V001Session.Closure lastReportedPathClosure;
     private boolean exitPathRecorded;
+    private AdvanceEvidence lastIncompleteAdvance;
 
     public V002Session(SessionContext context, V002Journal.Identity identity, Evidence evidence,
                        Designation designation, List<HistoricalObservations.AddRow> archivedAdd,
@@ -259,6 +282,8 @@ public final class V002Session {
     public Instant nextEventTime() { return lifecycle.nextEventTime(); }
     public V001Session.Closure closure() { return lifecycle.closure(); }
     public List<DecisionSnapshot> snapshots() { return List.copyOf(snapshots); }
+    /** Evidence only. A subsequent invocation is not a determination that recovery is safe. */
+    public AdvanceEvidence lastIncompleteAdvance() { return lastIncompleteAdvance; }
 
     /** All records visible through the inclusive watermark, in runtime sequence order. */
     public List<V001Session.Tick> advanceTo(Instant through, List<Receipt> incoming) {
@@ -297,92 +322,141 @@ public final class V002Session {
             recordRejectedWindow(through,incoming,failures,windowReason);
             throw new IllegalArgumentException(windowReason);
         }
-        for (Receipt recorded : normalized) {
-            journal.recordReceipt(recorded,recognizedProjection(recorded.projected())
-                    ? V002Journal.ProjectionStatus.PROJECTED : V002Journal.ProjectionStatus.UNPROJECTED,null);
-            lastRuntimeSequence = recorded.runtimeSequence();
-            acceptedReceipts.add(recorded);
-        }
-        List<Reading> nativeRecords = new ArrayList<>();
-        List<Execution.Event> execution = new ArrayList<>();
-        for (Receipt recorded : normalized) {
-            Object value = recorded.projected();
-            if (value instanceof Reading reading) {
-                nativeRecords.add(reading);
-                if (reading.symbol() == Symbol.SPY && reading.available().isAfter(cutoff(context.day(),76)))
-                    journal.append(V002Journal.Requirement.R1,reading.available(),recorded.runtimeSequence(),null,null,
-                            recorded.evidence(),new Notice("SPY_AFTER_FINAL_CUTOFF",null,reading.identity(),
-                                    reading.recordId(),reading.available()));
+        WindowAttempt attempt = new WindowAttempt(journal.lastOrdinal()+1,through,watermark,lastRuntimeSequence,
+                lastIncompleteAdvance == null ? null : lastIncompleteAdvance.attemptOrdinal(),incoming);
+        AdvanceStage stage = AdvanceStage.ATTEMPT_RECORD;
+        int journaled = 0;
+        int projected = 0;
+        int recognized = 0;
+        try {
+            journal.append(V002Journal.Requirement.R2,null,null,null,null,evidence,attempt);
+            stage = AdvanceStage.RECEIPT_JOURNAL;
+            for (Receipt recorded : normalized) {
+                journal.recordReceipt(recorded,recognizedProjection(recorded.projected())
+                        ? V002Journal.ProjectionStatus.PROJECTED : V002Journal.ProjectionStatus.UNPROJECTED,null);
+                lastRuntimeSequence = recorded.runtimeSequence();
+                acceptedReceipts.add(recorded);
+                journaled++;
             }
-            else if (value instanceof ClockNotice notice) forward.clockNotice(notice);
-            else if (value instanceof BarEvent bar) bars.add(bar);
-            else if (value instanceof Vix point) vix.add(point);
-            else if (value instanceof Listing listing) listings.add(listing);
-            else if (value instanceof Snapshot snapshot) valuations.add(snapshot);
-            else if (value instanceof Execution.Event event) {
-                execution.add(event);
-                eventReceipts.computeIfAbsent(new EventId(event.available(),event.sequence()),ignored -> new ArrayList<>())
-                        .add(recorded.runtimeSequence());
-            } else if (value instanceof FillFee fee) feeReceipts.add(new FeeReceipt(recorded.runtimeSequence(),fee,recorded.metadata()));
-        }
-        if (forward != null) forward.receive(nativeRecords,through);
-        var ticks = lifecycle.advanceTo(through,new V001Session.History(bars,vix,listings,valuations),execution);
-        if (!finalMarketRecorded && context.day().day() == Day.NORMAL
-                && !through.isBefore(context.day().at(LocalTime.of(16,10)))) {
-            var finalBars = new SessionInputs.Bars(context.day(),Timing.R4.barGrace());
-            finalBars.advance(LocalTime.of(16,0),context.day().at(LocalTime.of(16,10)),bars);
-            var late = snapshots.stream().filter(s -> s.nominal().equals(LATE_CHECK) && s.exit() != null).findFirst().orElse(null);
-            BarStatus lateStatus = late == null ? null : late.bars().get(75).status();
-            BarStatus lateFinalStatus = finalBars.checks().get(75).status();
-            Double lateCounterfactual = null;
-            if (late != null && late.exit().fired().contains(ExitReason.EXIT_LATE_DATA)
-                    && lateFinalStatus == BarStatus.VALID) {
-                EntryReference reference = late.storedEntry();
-                lateCounterfactual = reference.pair().side().distance(
-                        PressureEvidence.close(finalBars.checks(),76),reference.pair().shortStrike().doubleValue())
-                        / TradingDecisions.remainingSigma(reference.spot(),reference.vix(),76);
+            stage = AdvanceStage.PROJECTION;
+            List<Reading> nativeRecords = new ArrayList<>();
+            List<Execution.Event> execution = new ArrayList<>();
+            for (Receipt recorded : normalized) {
+                Object value = recorded.projected();
+                if (value instanceof Reading reading) {
+                    nativeRecords.add(reading);
+                    if (reading.symbol() == Symbol.SPY && reading.available().isAfter(cutoff(context.day(),76)))
+                        journal.append(V002Journal.Requirement.R1,reading.available(),recorded.runtimeSequence(),null,null,
+                                recorded.evidence(),new Notice("SPY_AFTER_FINAL_CUTOFF",null,reading.identity(),
+                                        reading.recordId(),reading.available()));
+                }
+                else if (value instanceof ClockNotice notice) forward.clockNotice(notice);
+                else if (value instanceof BarEvent bar) bars.add(bar);
+                else if (value instanceof Vix point) vix.add(point);
+                else if (value instanceof Listing listing) listings.add(listing);
+                else if (value instanceof Snapshot snapshot) valuations.add(snapshot);
+                else if (value instanceof Execution.Event event) {
+                    execution.add(event);
+                    eventReceipts.computeIfAbsent(new EventId(event.available(),event.sequence()),ignored -> new ArrayList<>())
+                            .add(recorded.runtimeSequence());
+                } else if (value instanceof FillFee fee) feeReceipts.add(new FeeReceipt(recorded.runtimeSequence(),fee,recorded.metadata()));
+                if (recognizedProjection(value)) recognized++;
+                projected++;
             }
-            journal.append(V002Journal.Requirement.R11,context.day().at(LocalTime.of(16,10)),null,null,null,evidence,
-                    new FinalMarket(finalBars.checks(),finalBars.exceptions(),lifecycle.closure(),late == null ? null :
-                            new DecisionId(context.day().date(),late.nominal(),late.cutoff()),late == null ? null : late.exit(),lateStatus,lateFinalStatus,
-                            lateCounterfactual));
-            DecisionSnapshot last = snapshots.isEmpty() ? null : snapshots.getLast();
-            List<Notice> addNotices = snapshots.stream().filter(s -> s.add() != null)
-                    .flatMap(s -> s.add().notices().stream()).distinct().toList();
-            List<Notice> spyNotices = snapshots.stream().flatMap(s -> s.spyNotices().stream()).distinct().toList();
-            Map<String,Long> addClassifications = new LinkedHashMap<>();
-            long repeatedReads = 0;
-            if (last != null && last.add() != null) for (var reading : last.add().readings()) {
-                addClassifications.merge(reading.eligibility(),1L,Long::sum);
-                if (reading.repeatedRevision()) repeatedReads++;
+            stage = AdvanceStage.FORWARD_RECEIVE;
+            if (forward != null) forward.receive(nativeRecords,through);
+            stage = AdvanceStage.LIFECYCLE;
+            var ticks = lifecycle.advanceTo(through,new V001Session.History(bars,vix,listings,valuations),execution);
+            stage = AdvanceStage.FINAL_MARKET;
+            if (!finalMarketRecorded && context.day().day() == Day.NORMAL
+                    && !through.isBefore(context.day().at(LocalTime.of(16,10)))) {
+                var finalBars = new SessionInputs.Bars(context.day(),Timing.R4.barGrace());
+                finalBars.advance(LocalTime.of(16,0),context.day().at(LocalTime.of(16,10)),bars);
+                var late = snapshots.stream().filter(s -> s.nominal().equals(LATE_CHECK) && s.exit() != null).findFirst().orElse(null);
+                BarStatus lateStatus = late == null ? null : late.bars().get(75).status();
+                BarStatus lateFinalStatus = finalBars.checks().get(75).status();
+                Double lateCounterfactual = null;
+                if (late != null && late.exit().fired().contains(ExitReason.EXIT_LATE_DATA)
+                        && lateFinalStatus == BarStatus.VALID) {
+                    EntryReference reference = late.storedEntry();
+                    lateCounterfactual = reference.pair().side().distance(
+                            PressureEvidence.close(finalBars.checks(),76),reference.pair().shortStrike().doubleValue())
+                            / TradingDecisions.remainingSigma(reference.spot(),reference.vix(),76);
+                }
+                journal.append(V002Journal.Requirement.R11,context.day().at(LocalTime.of(16,10)),null,null,null,evidence,
+                        new FinalMarket(finalBars.checks(),finalBars.exceptions(),lifecycle.closure(),late == null ? null :
+                                new DecisionId(context.day().date(),late.nominal(),late.cutoff()),late == null ? null : late.exit(),lateStatus,lateFinalStatus,
+                                lateCounterfactual));
+                DecisionSnapshot last = snapshots.isEmpty() ? null : snapshots.getLast();
+                List<Notice> addNotices = snapshots.stream().filter(s -> s.add() != null)
+                        .flatMap(s -> s.add().notices().stream()).distinct().toList();
+                List<Notice> spyNotices = snapshots.stream().flatMap(s -> s.spyNotices().stream()).distinct().toList();
+                Map<String,Long> addClassifications = new LinkedHashMap<>();
+                long repeatedReads = 0;
+                if (last != null && last.add() != null) for (var reading : last.add().readings()) {
+                    addClassifications.merge(reading.eligibility(),1L,Long::sum);
+                    if (reading.repeatedRevision()) repeatedReads++;
+                }
+                Map<Vwap.Status,Long> vwapStatuses = new EnumMap<>(Vwap.Status.class);
+                if (last != null) for (var value : last.vwap()) vwapStatuses.merge(value.status(),1L,Long::sum);
+                journal.append(V002Journal.Requirement.R11,through,null,null,null,evidence,
+                        new SessionDiagnostics(variant,last == null ? null : last.origin(),last == null ? null : last.ruler(),
+                                last == null ? null : last.rulerVix(),last == null ? null : last.prior(),designation,last,
+                                addNotices,spyNotices,addClassifications,repeatedReads,vwapStatuses,lifecycle.state(),lifecycle.closure()));
+                finalizedMarketPath = List.copyOf(finalBars.checks());
+                finalMarketRecorded = true;
             }
-            Map<Vwap.Status,Long> vwapStatuses = new EnumMap<>(Vwap.Status.class);
-            if (last != null) for (var value : last.vwap()) vwapStatuses.merge(value.status(),1L,Long::sum);
-            journal.append(V002Journal.Requirement.R11,through,null,null,null,evidence,
-                    new SessionDiagnostics(variant,last == null ? null : last.origin(),last == null ? null : last.ruler(),
-                            last == null ? null : last.rulerVix(),last == null ? null : last.prior(),designation,last,
-                            addNotices,spyNotices,addClassifications,repeatedReads,vwapStatuses,lifecycle.state(),lifecycle.closure()));
-            finalizedMarketPath = List.copyOf(finalBars.checks());
-            finalMarketRecorded = true;
+            if (finalMarketRecorded && lifecycleExitStart != null
+                    && (!exitPathRecorded || !Objects.equals(lastReportedPathClosure,lifecycle.closure()))) {
+                Instant anchor = lifecycleExitStart.decision() == null ? lifecycleExitStart.at()
+                        : context.day().at(lifecycleExitStart.decision().nominal());
+                journal.append(V002Journal.Requirement.R5,through,null,null,null,evidence,
+                        new PostExitPath(lifecycleExitStart,through,lifecycle.closure(),
+                                finalizedMarketPath.stream().filter(b -> b.end().isAfter(anchor)).toList()));
+                exitPathRecorded = true;
+                lastReportedPathClosure = lifecycle.closure();
+            }
+            stage = AdvanceStage.FEE_ASSOCIATION;
+            associateFees(through);
+            stage = AdvanceStage.SESSION_CENSUS;
+            if ((finalMarketRecorded || context.day().day() != Day.NORMAL)
+                    && (!censusRecorded || !incoming.isEmpty() || !ticks.isEmpty())) {
+                recordSessionEvidenceCensus(through);
+                censusRecorded = true;
+            }
+            stage = AdvanceStage.COMPLETION_RECORD;
+            journal.append(V002Journal.Requirement.R2,null,null,null,null,evidence,
+                    advanceEvidence(attempt,stage,"COMPLETED",journaled,projected,recognized,through,null));
+            watermark = through;
+            return ticks;
+        } catch (RuntimeException failure) {
+            lastIncompleteAdvance = advanceEvidence(attempt,stage,"FAILED_PARTIAL_APPLICATION_POSSIBLE",journaled,projected,recognized,watermark,failure);
+            try {
+                journal.append(V002Journal.Requirement.R2,null,null,null,null,evidence,lastIncompleteAdvance);
+            } catch (RuntimeException recordingFailure) {
+                if (recordingFailure != failure) failure.addSuppressed(recordingFailure);
+            }
+            throw failure;
         }
-        if (finalMarketRecorded && lifecycleExitStart != null
-                && (!exitPathRecorded || !Objects.equals(lastReportedPathClosure,lifecycle.closure()))) {
-            Instant anchor = lifecycleExitStart.decision() == null ? lifecycleExitStart.at()
-                    : context.day().at(lifecycleExitStart.decision().nominal());
-            journal.append(V002Journal.Requirement.R5,through,null,null,null,evidence,
-                    new PostExitPath(lifecycleExitStart,through,lifecycle.closure(),
-                            finalizedMarketPath.stream().filter(b -> b.end().isAfter(anchor)).toList()));
-            exitPathRecorded = true;
-            lastReportedPathClosure = lifecycle.closure();
+    }
+
+    private AdvanceEvidence advanceEvidence(WindowAttempt attempt,AdvanceStage stage,String disposition,
+                                            int journaled,int projected,int recognized,Instant completed,RuntimeException failure) {
+        V001Session.PartialLifecycleEvidence partial = null;
+        String captureFailure = null;
+        if (failure != null) {
+            try {
+                partial = lifecycle.partialLifecycleEvidence();
+            } catch (RuntimeException problem) {
+                captureFailure = problem.getClass().getName()+": "+problem.getMessage();
+                if (problem != failure) failure.addSuppressed(problem);
+            }
         }
-        associateFees(through);
-        if ((finalMarketRecorded || context.day().day() != Day.NORMAL)
-                && (!censusRecorded || !incoming.isEmpty() || !ticks.isEmpty())) {
-            recordSessionEvidenceCensus(through);
-            censusRecorded = true;
-        }
-        watermark = through;
-        return ticks;
+        return new AdvanceEvidence(attempt.ordinal(),attempt.requestedWatermark(),failure == null ? null : attempt,
+                stage,disposition,journaled,projected,recognized,journal.lastOrdinal(),journal.lastReceiptSequence(),lastRuntimeSequence,
+                completed,forward == null ? null : forward.completedWatermark(),lifecycle.completedWatermark(),
+                lifecycle.state(),lifecycle.nextDecision(),lifecycle.closure(),failure == null ? null : failure.getClass().getName(),
+                failure == null ? null : failure.getMessage(),lifecycle.pendingStateTransitions(),partial,captureFailure);
     }
 
     private void associateFees(Instant assessedThrough) {
@@ -415,11 +489,26 @@ public final class V002Session {
         var entries = counts.entrySet().stream().map(e -> new ReceiptCount(e.getKey().category(),
                 e.getKey().evidence(),e.getKey().disposition(),e.getValue())).toList();
         DecisionSnapshot last = snapshots.isEmpty() ? null : snapshots.getLast();
+        var archive = forward == null ? HistoricalObservations.archiveObservations(context.day(),archivedAdd,archivedSpy)
+                : List.<HistoricalObservations.ArchiveObservation>of();
+        long attempted = journal.records().stream().filter(r -> r.requirement() == V002Journal.Requirement.R2)
+                .mapToLong(r -> r.input() instanceof WindowAttempt a ? a.receipts().size()
+                        : r.input() instanceof V002Journal.EnvelopeFailure ? 1 : 0).sum();
+        var nativeReadings = acceptedReceipts.stream().map(Receipt::projected).filter(Reading.class::isInstance)
+                .map(Reading.class::cast).toList();
+        var identified = nativeReadings.stream().filter(r -> r.session() != null && r.source() != null
+                && r.symbol() != null && r.key() != null).toList();
+        var inputCensus = new InputCensus(attempted,acceptedReceipts.size(),
+                acceptedReceipts.stream().filter(r -> recognizedProjection(r.projected())).count(),nativeReadings.size(),
+                identified.stream().map(Reading::identity).distinct().count(),nativeReadings.size()-identified.size(),archive.size(),
+                last == null ? null : last.bars().stream().filter(b -> b.status() == BarStatus.VALID).count(),
+                last == null || last.add() == null ? null : last.add().samples().stream().filter(Objects::nonNull).count(),
+                last == null || !variant.participation() ? null : last.spy().stream().filter(s -> s.state() == SpyState.SPY_VALID).count(),
+                last == null ? null : last.currentVix() != null);
         journal.append(V002Journal.Requirement.R11,through,null,null,null,evidence,
                 new SessionEvidenceCensus(context,variant,through,entries,last == null ? null :
                         new DecisionId(context.day().date(),last.nominal(),last.cutoff()),lifecycle.state(),lifecycle.closure(),
-                        forward == null ? null : forward.sessionReadingAudit(through),forward == null
-                                ? HistoricalObservations.archiveObservations(context.day(),archivedAdd,archivedSpy) : List.of()));
+                        forward == null ? null : forward.sessionReadingAudit(through),archive,inputCensus));
     }
 
     private static String receiptCategory(Receipt receipt) {
@@ -751,18 +840,18 @@ public final class V002Session {
             }
             if (audit.position() != null || !audit.exposure().isEmpty() || audit.events().stream().anyMatch(e -> e.report() != null
                     && !e.report().fills().isEmpty())) allowanceUsed = true;
-            if (lifecycleExitStart == null && allowanceUsed && audit.before() != audit.after()
-                    && (audit.after() == V001Session.State.EXIT_PENDING || audit.after() == V001Session.State.EXCEPTION
-                        || audit.after() == V001Session.State.CLOSED)) {
+            var exitTransition = audit.transitions().stream().filter(t -> t.after() == V001Session.State.EXIT_PENDING
+                    || t.after() == V001Session.State.EXCEPTION || t.after() == V001Session.State.CLOSED).findFirst().orElse(null);
+            if (lifecycleExitStart == null && allowanceUsed && exitTransition != null) {
                 DecisionId trigger = cause.nominal() == null ? null : new DecisionId(context.day().date(),cause.nominal(),at);
-                lifecycleExitStart = new ExitStart(at,trigger,cause,audit.before(),audit.after(),audit.originalExitReason(),lifecycleOrdinal);
+                lifecycleExitStart = new ExitStart(at,trigger,cause,exitTransition.before(),exitTransition.after(),audit.originalExitReason(),lifecycleOrdinal);
                 journal.append(V002Journal.Requirement.R9,at,null,null,null,evidence,lifecycleExitStart);
             }
             var fees = feeReceipts.stream().filter(f -> !f.fee().available().isAfter(at)
                     && audit.fills().containsKey(f.fee().fillId())).toList();
             lastAccounting = new AccountingChange(cause.clock(),audit.before(),audit.after(),audit.position(),audit.exposure(),audit.closure(),
                             entryReference,allowanceUsed,audit.notes(),audit.fills(),audit.proceeds(),cause,sequences,
-                            audit.orders(),fees,audit.superseded(),audit.originalExitReason(),lifecycleOrdinal);
+                            audit.orders(),fees,audit.superseded(),audit.originalExitReason(),lifecycleOrdinal,audit.transitions());
             lastAccountingOrdinal = journal.lastOrdinal()+1;
             lastAccountingAt = at;
             journal.append(V002Journal.Requirement.R9,at,null,null,null,evidence,lastAccounting);

@@ -2,17 +2,17 @@
 
 **Private fixture source retained locally · execution NOT_EXECUTED.**
 
-Historical source checkpoint: `f3e8ddb2b5a24bd18eb8ff5032891e89a58fb9bf`. Current inventory includes the subsequent unified continuation starting at `9132c58d151d3d6ba8d21a794d0dd942933f0f23`.
+Historical source checkpoints: `f3e8ddb2b5a24bd18eb8ff5032891e89a58fb9bf` and `ff421c8e95564eb468cf89b526f05bee765dc5ec`. Current inventory includes the focused correction starting from the latter checkpoint.
 
 | Scope | Mapped | Exact test source prepared | Exact test source remaining |
 | --- | ---: | ---: | ---: |
-| Normative examples | 215 | 31 | 184 |
+| Normative examples | 215 | 39 | 176 |
 | Historical annex examples | 11 | 4 | 7 |
-| Total | 226 | 35 | 191 |
+| Total | 226 | 43 | 183 |
 
-Previously prepared exact cases: E1–E18, D11, D13, F1–F6 and HX1–HX4. Unified continuation source prepared: C26, D16, D17, D20 and G17. N1 controlled fixture sequences are defined; full integration binding depends on E-06. The remaining 190 examples have fixture definitions but exact test source is pending.
+Previously prepared exact cases: E1–E18, D11, D13, F1–F6 and HX1–HX4. Unified continuation source prepared: C26, D16, D17, D20 and G17. Focused correction source prepared: A1–A5, D8, D9 and G20. N1 controlled fixture sequences are defined; full integration binding depends on E-06. The remaining 182 examples have fixture definitions but exact test source is pending.
 
-Eighteen generic engineering test methods exist in the public V002 preparation classes. They are distinct from the frozen acceptance count. All tests remain unexecuted.
+Twenty-three generic engineering test methods exist in the public V002 preparation classes. They are distinct from the frozen acceptance count. All tests remain unexecuted. The focused correction adds five generic source cases for interrupted application evidence, nested container capture, durable structured map evidence, causal S1 visibility and shared lifecycle transition instrumentation.
 
 ## Supplemental S1 inventory
 

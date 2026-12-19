@@ -171,4 +171,99 @@ class V002Batch1PreparationTest {
                 .readInput(V002Journal.SupplementIdentity.class,mapper));
         assertThrows(com.tradeevo.core.error.ConflictException.class,() -> journal.save(store,"controlled-run","journal"));
     }
+
+    @Test void failedLifecycleWindowRetainsAttemptAndActualWatermarks() {
+        var journal = new V002Journal();
+        var execution = new com.tradeevo.strategies.spxv001.Execution() {
+            @Override public void submit(Order order) { fail("No orders expected"); }
+            @Override public void cancel(Order order,java.time.Instant requested) { fail("No cancel expected"); }
+        };
+        var session = new V002Session(new SessionContext(day,LocalTime.of(16,0),null,"controlled"),
+                new V002Journal.Identity(V002Session.VERSION,V002Session.REVISION,V002Session.SOURCE_COMMIT,
+                        "controlled","controlled",Map.of(),Variant.E0_F,V002Journal.effectiveParameters()),
+                Evidence.CONTROLLED,new Designation(null,null,null,Evidence.CONTROLLED),List.of(),null,execution,journal);
+        var at = day.at(LocalTime.of(9,31));
+        var event = new com.tradeevo.strategies.spxv001.Execution.Report(1,99,
+                com.tradeevo.strategies.spxv001.Execution.Status.WORKING,at,at,List.of(),null,null);
+        var receipt = new V002Session.Receipt(at,1,Evidence.CONTROLLED,event,event);
+        assertThrows(IllegalArgumentException.class,() -> session.advanceTo(at,List.of(receipt)));
+        var failure = session.lastIncompleteAdvance();
+        assertEquals(V002Session.AdvanceStage.LIFECYCLE,failure.stage());
+        assertEquals(1,failure.journaledReceipts());
+        assertEquals(at,failure.forwardWatermark());
+        assertNull(failure.sessionWatermark());
+        assertNull(failure.lifecycleWatermark());
+        assertEquals(event,failure.attempt().receipts().getFirst().original());
+        assertTrue(journal.records().stream().anyMatch(r -> r.input().equals(failure)));
+    }
+
+    @Test void cyclicAndIdentityKeyedPayloadsAreExplicitlyCaptured() {
+        var self = new java.util.ArrayList<Object>();
+        self.add(self);
+        var copied = (List<?>) RecordedPayload.copy(self);
+        assertEquals("CYCLIC_REFERENCE_NOT_LOSSLESS",((RecordedPayload.OpaqueCapture) copied.getFirst()).captureStatus());
+        var identityMap = new java.util.IdentityHashMap<Object,Object>();
+        identityMap.put(new String("same"),1);
+        identityMap.put(new String("same"),2);
+        var captured = (RecordedPayload.ContainerCapture) RecordedPayload.copy(identityMap);
+        assertEquals("MAP_KEY_IDENTITY_NOT_RETAINED",captured.captureStatus());
+        assertEquals(2,captured.elements().size());
+    }
+
+    @Test void durableJournalDistinguishesDirectDecodersAndStructuredDomainKeys(
+            @org.junit.jupiter.api.io.TempDir java.nio.file.Path directory) {
+        var journal = new V002Journal();
+        var mapper = new ObjectMapper().findAndRegisterModules();
+        var store = new com.tradeevo.store.RunArtifactStore(directory,mapper);
+        var key = new NativeKey(new byte[]{0,1,2});
+        journal.append(V002Journal.Requirement.R1,null,null,null,null,Evidence.CONTROLLED,key);
+        var series = new com.tradeevo.strategies.spxv001.Valuations.Series("fixture",day.date());
+        var leg = new com.tradeevo.strategies.spxv001.Valuations.Leg(series,com.tradeevo.pricing.OptionType.PUT,
+                new java.math.BigDecimal("100"));
+        var at = day.at(LocalTime.of(10,0));
+        var snapshot = new com.tradeevo.strategies.spxv001.Valuations.Snapshot(at,at,
+                com.tradeevo.strategies.spxv001.Valuations.Source.MODEL,Map.of(),
+                Map.of(leg,new com.tradeevo.strategies.spxv001.Valuations.Value(java.math.BigDecimal.ONE,at,true)),"controlled");
+        journal.append(V002Journal.Requirement.R7,at,null,null,null,Evidence.CONTROLLED,snapshot);
+        journal.save(store,"controlled-run","mixed");
+        assertEquals(key,V002Journal.readAt(store,"controlled-run","mixed",1).readInput(NativeKey.class,mapper));
+        var stored = V002Journal.readAt(store,"controlled-run","mixed",2);
+        assertThrows(IllegalArgumentException.class,() -> stored.readInput(snapshot.getClass(),mapper));
+        var map = stored.structuredMaps().stream().filter(m -> m.path().equals("input.legValues")).findFirst().orElseThrow();
+        assertEquals("fixture",map.entries().getFirst().key().path("series").path("id").asText());
+        assertEquals(100,map.entries().getFirst().key().path("strike").asInt());
+        assertEquals(1,map.entries().getFirst().value().path("points").asInt());
+    }
+
+    @Test void sharedEarlyCloseTransitionAuditDoesNotChangeOutcome() {
+        var calendar = new CalendarDay(day.date(),Day.EARLY_CLOSE);
+        var execution = new com.tradeevo.strategies.spxv001.Execution() {
+            @Override public void submit(Order order) { fail("No orders expected"); }
+            @Override public void cancel(Order order,java.time.Instant requested) { fail("No cancel expected"); }
+        };
+        var audits = new java.util.ArrayList<com.tradeevo.strategies.spxv001.V001Session.LifecycleAudit>();
+        var policy = new com.tradeevo.strategies.spxv001.V001Session.GridPolicy() {
+            @Override public LocalTime lastEntry() { return LocalTime.NOON; }
+            @Override public LocalTime lastGrid() { return LocalTime.of(15,45); }
+            @Override public java.math.BigDecimal selectionCap() { return java.math.BigDecimal.ONE; }
+            @Override public Directive evaluate(LocalTime nominal,java.time.Instant cutoff,
+                    com.tradeevo.strategies.spxv001.V001Session.State state,
+                    com.tradeevo.strategies.spxv001.V001Session.Position position,
+                    com.tradeevo.strategies.spxv001.V001Session.History history,List<BarCheck> bars) {
+                throw new AssertionError("Early-close policy must not evaluate");
+            }
+            @Override public void lifecycleAudit(com.tradeevo.strategies.spxv001.V001Session.LifecycleAudit audit) { audits.add(audit); }
+        };
+        var history = new com.tradeevo.strategies.spxv001.V001Session.History(List.of(),List.of(),List.of(),List.of());
+        var plain = new com.tradeevo.strategies.spxv001.V001Session(calendar,
+                com.tradeevo.strategies.spxv001.Valuations.Source.MODEL,execution);
+        var observed = new com.tradeevo.strategies.spxv001.V001Session(calendar,
+                com.tradeevo.strategies.spxv001.Valuations.Source.MODEL,execution,policy);
+        var at = cutoff(calendar,1);
+        assertEquals(plain.advanceTo(at,history,List.of()),observed.advanceTo(at,history,List.of()));
+        assertEquals(List.of(new com.tradeevo.strategies.spxv001.V001Session.StateTransition(
+                com.tradeevo.strategies.spxv001.V001Session.State.OBSERVE,
+                com.tradeevo.strategies.spxv001.V001Session.State.DONE_NO_TRADE)),audits.getFirst().transitions());
+        assertEquals(plain.state(),observed.state());
+    }
 }

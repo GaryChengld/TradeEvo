@@ -28,7 +28,7 @@ public final class RetracementDiagnostics {
         Double favorable = null;
         Integer occurrence = null;
         for (int j = entrySlot; j <= checkSlot; j++) {
-            if (!PressureEvidence.valid(bars,j)) continue;
+            if (!validAt(bars,j,cutoff)) continue;
             double close = PressureEvidence.close(bars,j);
             if (favorable == null || (sign < 0 ? close > favorable : close < favorable)) {
                 favorable = close;
@@ -41,7 +41,7 @@ public final class RetracementDiagnostics {
         Reason reason;
         Double value = null;
         if (occurrence == null) reason = Reason.NO_ELIGIBLE_REFERENCE;
-        else if (!PressureEvidence.valid(bars,checkSlot)) reason = Reason.CURRENT_CLOSE_NOT_VALID;
+        else if (!validAt(bars,checkSlot,cutoff)) reason = Reason.CURRENT_CLOSE_NOT_VALID;
         else if (!validRuler) reason = Reason.RULER_UNAVAILABLE;
         else if (elapsed == 0) reason = Reason.ZERO_ELAPSED_SLOT;
         else {
@@ -52,5 +52,13 @@ public final class RetracementDiagnostics {
         ReferenceStatus availability = occurrence == null ? ReferenceStatus.UNAVAILABLE : ReferenceStatus.AVAILABLE;
         return new Value(entrySlot,checkSlot,cutoff,sign,availability,favorable,availability,occurrence,elapsed,
                 usedRuler,reason == null ? Status.DEFINED : Status.UNDEFINED,value,reason);
+    }
+
+    /** Existing VALID status is usable only when its recorded visibility is at or before the check cutoff. */
+    private static boolean validAt(List<BarCheck> bars,int slot,Instant cutoff) {
+        if (!PressureEvidence.valid(bars,slot)) return false;
+        BarCheck check = bars.get(slot-1);
+        return check.statusTime() != null && !check.statusTime().isAfter(cutoff)
+                && check.firstDelivery() != null && !check.firstDelivery().available().isAfter(cutoff);
     }
 }

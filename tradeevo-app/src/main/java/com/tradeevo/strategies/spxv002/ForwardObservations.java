@@ -46,6 +46,8 @@ public final class ForwardObservations {
     private final Map<Integer, List<Notice>> fixedConflicts = new HashMap<>();
     private Instant watermark;
 
+    public Instant completedWatermark() { return watermark; }
+
     public ForwardObservations(CalendarDay day, Designation designation, V002Journal journal) {
         this.day = day;
         this.designation = designation;
@@ -62,8 +64,8 @@ public final class ForwardObservations {
             if (r.available() == null || r.available().isAfter(through)
                     || (watermark != null && !r.available().isAfter(watermark)))
                 throw new IllegalArgumentException("Receipt not in the new visibility window");
-            records.add(r);
         }
+        records.addAll(arrivals);
         watermark = through;
     }
 
