@@ -129,6 +129,23 @@ public final class V001Session {
 
     private record EventKey(Instant available, long sequence) {}
 
+    /** Read-only accounting view of the already reconciled orders. */
+    public record OrderAccounting(Order order, Map<Leg,Integer> filled, Map<Leg,Integer> signed,
+                                  BigDecimal proceeds, BigDecimal costs, Instant finalAt,
+                                  Instant cancellationAt, boolean expiryFired) {
+        public OrderAccounting { filled = Map.copyOf(filled); signed = Map.copyOf(signed); }
+    }
+    public record LifecycleCause(String clock, LocalTime nominal, Event event, String timer, Order timerOrder) {}
+    public record LifecycleAudit(LifecycleCause cause, Instant at, State before, State after, Position position,
+                                 Map<Leg,Integer> exposure, Closure closure, List<OrderEvent> events,
+                                 List<Note> notes, Map<String,FillLedger.Fill<Leg>> fills, BigDecimal proceeds,
+                                 List<OrderAccounting> orders, List<Closure> superseded, Reason originalExitReason) {
+        public LifecycleAudit {
+            exposure = Map.copyOf(exposure); events = List.copyOf(events); notes = List.copyOf(notes);
+            fills = Map.copyOf(fills); orders = List.copyOf(orders); superseded = List.copyOf(superseded);
+        }
+    }
+
     /** Strategy-specific grid decisions; the existing lifecycle remains the sole order and fill owner. */
     public interface GridPolicy {
         enum Action { NONE, SEEK, DONE_NO_TRADE, ENTER, EXIT, HOLD }
@@ -138,11 +155,16 @@ public final class V001Session {
         BigDecimal selectionCap();
         Directive evaluate(LocalTime nominal, Instant cutoff, State state, Position position,
                            History history, List<BarCheck> bars);
+        default void marketIssues(List<BarException> exceptions) {}
         default void timer(String kind, Instant at, Order order) {}
         default void lifecycle(String clock, Instant at, State before, State after, Position position,
                                Map<Leg, Integer> exposure, Closure closure, List<OrderEvent> orderEvents,
                                List<Note> notes, Map<String, FillLedger.Fill<Leg>> fills,
                                BigDecimal proceeds) {}
+        default void lifecycleAudit(LifecycleAudit audit) {
+            lifecycle(audit.cause().clock(),audit.at(),audit.before(),audit.after(),audit.position(),audit.exposure(),
+                    audit.closure(),audit.events(),audit.notes(),audit.fills(),audit.proceeds());
+        }
     }
 
     private final CalendarDay calendar;
@@ -256,8 +278,10 @@ public final class V001Session {
                 State previous = state;
                 int start = orderEvents.size();
                 int noteStart = notes.size();
+                int supersededStart = superseded.size();
                 apply(event, at);
-                recordLifecycle(event instanceof Settlement ? "X2" : "E", at, previous, start, noteStart);
+                recordLifecycle(new LifecycleCause(event instanceof Settlement ? "X2" : "E",null,event,null,null),
+                        at,previous,start,noteStart,supersededStart);
             }
             List<TrackedOrder> due = unfinalOrders().stream()
                     .filter(order -> !order.expiryFired && !order.order.validUntil().isAfter(now))
@@ -266,40 +290,50 @@ public final class V001Session {
                 if (gridPolicy != null) gridPolicy.timer("ORDER_EXPIRY", at, order.order);
                 int start = orderEvents.size();
                 int noteStart = notes.size();
+                int supersededStart = superseded.size();
                 State previous = state;
                 order.expiryFired = true;
                 requestCancel(order, at, false);
-                recordLifecycle("TIMER", at, previous, start, noteStart);
+                recordLifecycle(new LifecycleCause("TIMER",null,null,"ORDER_EXPIRY",order.order),
+                        at,previous,start,noteStart,supersededStart);
             }
             if (!closeProcessed && at.equals(closeTime)) {
                 if (gridPolicy != null) gridPolicy.timer("SESSION_CLOSE", at, null);
                 int start = orderEvents.size();
                 int noteStart = notes.size();
+                int supersededStart = superseded.size();
                 State previous = state;
                 closeProcessed = true;
                 for (TrackedOrder order : unfinalOrders()) {
                     requestCancel(order, at, true);
                 }
                 completeIfPossible(at);
-                recordLifecycle("TIMER", at, previous, start, noteStart);
+                recordLifecycle(new LifecycleCause("TIMER",null,null,"SESSION_CLOSE",null),
+                        at,previous,start,noteStart,supersededStart);
             }
             LocalTime grid = next != null && gridAt(next).equals(at) ? next : null;
             if (grid != null && gridPolicy != null) gridPolicy.timer("GRID_CUTOFF", at, null);
             State beforeGrid = state;
             int start = orderEvents.size();
             int noteStart = notes.size();
+            int supersededStart = superseded.size();
             Decision entry = grid == null ? null : evaluateGrid(grid, at, history);
-            if (grid != null) recordLifecycle("D", at, beforeGrid, start, noteStart);
+            if (grid != null) recordLifecycle(new LifecycleCause("D",grid,null,null,null),
+                    at,beforeGrid,start,noteStart,supersededStart);
             ticks.add(tick(grid, at, before, entry));
         }
         through = cutoff;
         return List.copyOf(ticks);
     }
 
-    private void recordLifecycle(String clock, Instant at, State before, int eventStart, int noteStart) {
-        if (gridPolicy != null) gridPolicy.lifecycle(clock, at, before, state, position, ledger.exposure(), closure,
-                List.copyOf(orderEvents.subList(eventStart, orderEvents.size())),
-                List.copyOf(notes.subList(noteStart, notes.size())), ledger.fills(), ledger.proceeds());
+    private void recordLifecycle(LifecycleCause cause, Instant at, State before, int eventStart, int noteStart,
+                                 int supersededStart) {
+        if (gridPolicy == null) return;
+        var orderSnapshot = orders.values().stream().map(o -> new OrderAccounting(o.order,o.filled,o.signed,o.proceeds,
+                o.costs,o.finalAt,o.cancellationAt,o.expiryFired)).toList();
+        gridPolicy.lifecycleAudit(new LifecycleAudit(cause,at,before,state,position,ledger.exposure(),closure,
+                orderEvents.subList(eventStart,orderEvents.size()),notes.subList(noteStart,notes.size()),ledger.fills(),
+                ledger.proceeds(),orderSnapshot,superseded.subList(supersededStart,superseded.size()),exitReason));
     }
 
     private Instant nextInstant() {
@@ -331,7 +365,10 @@ public final class V001Session {
         }
         bars.advance(time, cutoff, history.bars());
         if (gridPolicy != null) {
-            if (!executionBlocked) applyDirective(gridPolicy.evaluate(time, cutoff, state, position, history, bars.checks()), time, cutoff);
+            if (!executionBlocked) {
+                gridPolicy.marketIssues(bars.exceptions());
+                applyDirective(gridPolicy.evaluate(time, cutoff, state, position, history, bars.checks()), time, cutoff);
+            }
             return null;
         }
         if (!openingMissingLogged && bars.status(0) == BarStatus.MISSING) {

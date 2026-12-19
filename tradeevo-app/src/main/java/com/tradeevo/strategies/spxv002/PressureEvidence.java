@@ -40,8 +40,14 @@ public final class PressureEvidence {
     public record AddSummary(Add outcome, List<Integer> priceNew) {
         public AddSummary { priceNew = List.copyOf(priceNew); }
     }
+    public record VixConflict(String window, Instant label, Instant cutoff) {}
     public record VixSummary(Volatility state, Vix current, Vix reference, Instant referenceTime,
-                             Double deltaV, Double deltaS) {}
+                             Double deltaV, Double deltaS, List<VixConflict> conflicts) {
+        public VixSummary { conflicts = List.copyOf(conflicts); }
+        public VixSummary(Volatility state,Vix current,Vix reference,Instant referenceTime,Double deltaV,Double deltaS) {
+            this(state,current,reference,referenceTime,deltaV,deltaS,List.of());
+        }
+    }
     public record Classification(int row, State state, List<String> reasons) {
         public Classification { reasons = List.copyOf(reasons); }
     }
@@ -127,13 +133,16 @@ public final class PressureEvidence {
     public static VixSummary volatility(CalendarDay day, List<Vix> points, List<BarCheck> bars, int n,
                                         int sign, double ruler, Displacement z6) {
         Instant t = end(day,n), c = cutoff(day,n);
-        Vix current = SessionInputs.vixAt(points, t.minusSeconds(600), c, c, false, ignored -> {});
+        List<VixConflict> conflicts = new ArrayList<>();
+        Vix current = SessionInputs.vixAt(points, t.minusSeconds(600), c, c, false,
+                label -> conflicts.add(new VixConflict("CURRENT",label,c)));
         Vix reference = null;
         Instant referenceTime = null;
         for (int minutes : new int[]{30,35,25}) {
             Instant r = t.minusSeconds(minutes * 60L);
             Instant rc = r.plusSeconds(60);
-            reference = SessionInputs.vixAt(points, r.minusSeconds(600), rc, rc, false, ignored -> {});
+            reference = SessionInputs.vixAt(points, r.minusSeconds(600), rc, rc, false,
+                    label -> conflicts.add(new VixConflict("REFERENCE_" + minutes,label,rc)));
             if (reference != null) {
                 referenceTime = r;
                 break;
@@ -143,7 +152,7 @@ public final class PressureEvidence {
         Double dv = current == null || reference == null ? null : Math.log(current.value() / reference.value());
         Volatility state = dv == null || ds == null ? Volatility.U
                 : dv >= 0.05 && ds >= sign * 0.25 * ruler * Math.sqrt(6) ? Volatility.Y : Volatility.N;
-        return new VixSummary(state,current,reference,referenceTime,dv,ds);
+        return new VixSummary(state,current,reference,referenceTime,dv,ds,conflicts);
     }
 
     private static boolean reclaim(List<BarCheck> bars, List<Vwap.Value> vwaps, int f, int n, int sign) {

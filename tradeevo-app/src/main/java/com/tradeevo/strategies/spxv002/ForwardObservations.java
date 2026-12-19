@@ -20,10 +20,17 @@ public final class ForwardObservations {
     public enum SpyState { SPY_PENDING, SPY_VALID, SPY_CONFLICT }
     public enum Pending { NO_RECORD, ONLY_INELIGIBLE, ONLY_INVALID }
     public record SpySlot(SpyState state, Pending pending, BigDecimal volume, Instant decisiveAt) {}
-    public record AddView(boolean present, List<Sample> samples, List<Notice> notices) {
+    public record ReadingAudit(Reading reading, String eligibility, boolean repeatedRevision,
+                               boolean afterNominalEnd) {}
+    public record AddView(boolean present, List<Sample> samples, List<Notice> notices,
+                          List<ReadingAudit> readings) {
         public AddView {
             samples = java.util.Collections.unmodifiableList(new ArrayList<>(samples));
             notices = List.copyOf(notices);
+            readings = List.copyOf(readings);
+        }
+        public AddView(boolean present,List<Sample> samples,List<Notice> notices) {
+            this(present,samples,notices,List.of());
         }
     }
     private record Resolved(Reading first, Instant firstAvailable, int revision, BigDecimal value) {}
@@ -193,7 +200,21 @@ public final class ForwardObservations {
                 }
             }
         }
-        return new AddView(present, samples, notices);
+        List<ReadingAudit> readings = new ArrayList<>();
+        List<Reading> priorRecords = new ArrayList<>();
+        for (Reading r : records) {
+            if (r.symbol() != Symbol.ADD || r.available().isAfter(c)) continue;
+            String eligibility = !day.date().equals(r.session()) ? "OTHER_SESSION"
+                    : designation.addSource() == null || !designation.addSource().equals(r.source())
+                    ? "SOURCE_NOT_DESIGNATED" : r.unattestedReason();
+            if (eligibility == null) eligibility = r.evidence() == Evidence.MODELED ? "MODELED" : "ATTESTED";
+            boolean repeated = priorRecords.stream().anyMatch(p -> p.identity().equals(r.identity())
+                    && Objects.equals(p.revision(),r.revision()) && equalValue(p.value(),r.value()));
+            readings.add(new ReadingAudit(r,eligibility,repeated,
+                    r.observation() != null && r.observation().isAfter(end(day,slot))));
+            priorRecords.add(r);
+        }
+        return new AddView(present, samples, notices,readings);
     }
 
     public List<SpySlot> spyAt(int slot) {

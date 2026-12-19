@@ -45,7 +45,27 @@ public final class V002Journal {
     public record Record(long ordinal, Requirement requirement, Instant visibleAt,
                          Long runtimeSequence, Instant occurred, Long providerSequence,
                          Evidence evidence, Object input) {}
+    public enum ProjectionStatus { PROJECTED, UNPROJECTED, REJECTED_CONTRACT }
+    public record ReceiptAudit(V002Session.Receipt receipt, ProjectionStatus status, String detail) {}
     private final List<Record> records = new ArrayList<>();
+    private Long lastReceiptSequence;
+
+    /** Record the received payload and its runtime-order index once, linked by sequence. */
+    public void recordReceipt(V002Session.Receipt receipt, ProjectionStatus status, String detail) {
+        if (lastReceiptSequence != null && receipt.runtimeSequence() <= lastReceiptSequence)
+            throw new IllegalArgumentException("Runtime sequence is not strictly increasing");
+        Objects.requireNonNull(receipt.available());
+        Objects.requireNonNull(receipt.category());
+        Object projected = receipt.projected();
+        Instant occurred = projected instanceof com.tradeevo.strategies.spxv001.Execution.Event event
+                ? event.occurred() : null;
+        Long providerSequence = projected instanceof com.tradeevo.strategies.spxv001.Execution.Event event
+                ? event.sequence() : null;
+        var audit = new ReceiptAudit(receipt,status,detail);
+        append(receipt.category(),receipt.available(),receipt.runtimeSequence(),occurred,providerSequence,receipt.evidence(),audit);
+        append(Requirement.R2,receipt.available(),receipt.runtimeSequence(),occurred,providerSequence,receipt.evidence(),audit);
+        lastReceiptSequence = receipt.runtimeSequence();
+    }
 
     public void append(Requirement requirement, Instant at, Long runtimeSequence, Instant occurred,
                        Long providerSequence, Evidence evidence, Object input) {

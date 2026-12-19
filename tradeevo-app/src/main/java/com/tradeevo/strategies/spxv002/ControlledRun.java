@@ -15,7 +15,12 @@ import com.tradeevo.strategies.spxv002.V002Inputs.*;
 
 /** Controlled orchestration of the existing simulator, using supplied fixture records only. */
 public final class ControlledRun {
-    public record Input(Instant available, long order, Object original, Object projected) {}
+    public record Input(Instant available, long order, Object original, Object projected,
+                        Evidence evidence, V002Session.SourceMetadata metadata, V002Journal.Requirement category) {
+        public Input(Instant available,long order,Object original,Object projected) {
+            this(available,order,original,projected,Evidence.CONTROLLED,null,null);
+        }
+    }
     private final HistoricalAtomicSimulator simulator;
     private final V002Session session;
     private final HistoricalRunConfig config;
@@ -35,7 +40,30 @@ public final class ControlledRun {
                         modelSnapshots.stream().sorted(Comparator.comparing(Snapshot::completed)).toList()))
             throw new IllegalArgumentException("Strategy and simulator require the same controlled valuation snapshots");
         session = new V002Session(context,identity,Evidence.CONTROLLED,designation,add,spy,simulator,journal);
-        this.inputs = inputs.stream().sorted(Comparator.comparing(Input::available).thenComparingLong(Input::order)).toList();
+        List<Input> scheduled = new ArrayList<>(inputs);
+        if (!identity.variant().forward()) {
+            long order = scheduled.stream().mapToLong(Input::order).max().orElse(0);
+            for (var row : HistoricalObservations.archiveObservations(context.day(),add,spy)) {
+                if (row.modeledVisibility() == null) continue;
+                scheduled.add(new Input(row.modeledVisibility(),++order,row,row,Evidence.MODELED,null,
+                        V002Journal.Requirement.R1));
+            }
+        }
+        this.inputs = scheduled.stream().sorted(Comparator.comparing(Input::available).thenComparingLong(Input::order)).toList();
+    }
+
+    /** Convert original RADARS projection rows, without opening files or assigning native identities. */
+    public static List<Input> historicalMarketInputs(HistoricalObservations.Projection projection) {
+        List<Input> result = new ArrayList<>();
+        for (var row : projection.modeledInputs()) {
+            // ADD comes from the session's complete archived ADD list; do not assign duplicate receipts.
+            if (row.symbol().equals("ADD") || row.visibleAt() == null) continue;
+            var metadata = new V002Session.SourceMetadata(row.symbol(),null,null,null,null,null,row.interval(),null,
+                    null,null,null,null,null,row.storedLabel(),null,null,null);
+            result.add(new Input(row.visibleAt(),result.size()+1L,row.source(),row.projected(),Evidence.MODELED,metadata,
+                    V002Journal.Requirement.R1));
+        }
+        return List.copyOf(result);
     }
 
     public V002Session session() { return session; }
@@ -52,9 +80,9 @@ public final class ControlledRun {
                 long stamp = ++sequence;
                 Object projected = input.projected();
                 if (projected instanceof Reading r) {
-                    projected = r.visibleAt(time,stamp,Evidence.CONTROLLED);
+                    projected = r.visibleAt(time,stamp,input.evidence());
                 }
-                receipts.add(new V002Session.Receipt(time,stamp,Evidence.CONTROLLED,input.original(),projected));
+                receipts.add(new V002Session.Receipt(time,stamp,input.evidence(),input.original(),projected,input.metadata(),input.category()));
             }
             for (Execution.Report report : simulator.advanceTo(time)) {
                 receipts.add(new V002Session.Receipt(time,++sequence,Evidence.CONTROLLED,report,report));
