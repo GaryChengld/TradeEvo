@@ -85,6 +85,7 @@ public final class ControlledRun {
 
     /** Controlled event driver. Its use requires separate verification authority. */
     public List<V001Session.Tick> advanceTo(Instant watermark) {
+        session.requireAdvanceable();
         if (through != null && watermark.isBefore(through)) throw new IllegalArgumentException("Watermark moved backward");
         List<V001Session.Tick> ticks = new ArrayList<>();
         Instant time = null;
@@ -123,12 +124,13 @@ public final class ControlledRun {
             ticks.addAll(session.advanceTo(watermark,List.of()));
             through = watermark;
             return List.copyOf(ticks);
-        } catch (RuntimeException failure) {
+        } catch (RuntimeException | Error failure) {
+            session.quarantine("DRIVER_"+stage,failure);
             lastDriverFailure = new DriverFailure(watermark,through,time,stage,beforeCursor,cursor,beforeSequence,sequence,
                     receipts,failure.getClass().getName(),failure.getMessage());
             try {
                 journal.append(V002Journal.Requirement.R2,null,null,null,null,Evidence.CONTROLLED,lastDriverFailure);
-            } catch (RuntimeException recordingFailure) {
+            } catch (RuntimeException | Error recordingFailure) {
                 if (recordingFailure != failure) failure.addSuppressed(recordingFailure);
             }
             throw failure;

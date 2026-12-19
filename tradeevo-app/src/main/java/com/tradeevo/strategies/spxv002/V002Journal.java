@@ -8,11 +8,21 @@ import java.util.Objects;
 import java.util.Set;
 
 import com.tradeevo.store.RunArtifactStore;
+import com.tradeevo.execution.FillLedger;
+import com.tradeevo.strategies.spxv001.Execution;
+import com.tradeevo.strategies.spxv001.V001Session;
+import com.tradeevo.strategies.spxv001.Valuations;
+import com.tradeevo.strategies.spxv001.EntryEvaluation;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.math.BigDecimal;
 import com.tradeevo.strategies.spxv002.V002Inputs.Evidence;
 import com.tradeevo.strategies.spxv002.V002Inputs.Variant;
 
 /** Append-only session recording. Providers must supply their original payload and provenance. */
 public final class V002Journal {
+    public static final int STORAGE_SCHEMA = 1;
+    public enum ReconstructionStatus { DIRECT, STRUCTURED, INCOMPLETE, UNSUPPORTED, UNKNOWN_SCHEMA }
     public enum Requirement { R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11 }
     public record SupplementIdentity(String supplement, String specificationCommit) {}
     public record Identity(String version, String revision, String specificationCommit,
@@ -50,7 +60,8 @@ public final class V002Journal {
         public Record { input = RecordedPayload.copy(input); }
         @Override public Object input() { return RecordedPayload.copy(input); }
     }
-    public record StoredMapEntry(com.fasterxml.jackson.databind.JsonNode key,com.fasterxml.jackson.databind.JsonNode value) {
+    public record StoredMapEntry(com.fasterxml.jackson.databind.JsonNode key,com.fasterxml.jackson.databind.JsonNode value,
+                                 String keyType,String valueType) {
         public StoredMapEntry { key = copyNode(key); value = copyNode(value); }
         @Override public com.fasterxml.jackson.databind.JsonNode key() { return copyNode(key); }
         @Override public com.fasterxml.jackson.databind.JsonNode value() { return copyNode(value); }
@@ -60,11 +71,11 @@ public final class V002Journal {
     }
     private record PersistedRecord(long ordinal,Requirement requirement,Instant visibleAt,Long runtimeSequence,
                                    Instant occurred,Long providerSequence,Evidence evidence,String inputType,Object input,
-                                   List<JournalMapEvidence.KeyedMap> structuredMaps) {}
+                                   List<JournalMapEvidence.KeyedMap> structuredMaps, int schemaVersion) {}
     public record StoredRecord(long ordinal, Requirement requirement, Instant visibleAt,
                                Long runtimeSequence, Instant occurred, Long providerSequence,
                                Evidence evidence, String inputType, com.fasterxml.jackson.databind.JsonNode input,
-                               List<StoredKeyedMap> structuredMaps) {
+                               List<StoredKeyedMap> structuredMaps, int schemaVersion) {
         public StoredRecord {
             input = copyNode(input);
             structuredMaps = structuredMaps == null ? List.of() : List.copyOf(structuredMaps);
@@ -75,19 +86,164 @@ public final class V002Journal {
         /** The caller chooses the supported payload type; no class is loaded from recorded metadata. */
         public <T> T readInput(Class<T> type,com.fasterxml.jackson.databind.ObjectMapper mapper) {
             if (!type.getName().equals(inputType)) throw new IllegalArgumentException("Stored payload type differs");
-            if (!supportsTypedRead(type)) throw new IllegalArgumentException("Stored payload requires an explicit typed decoder");
+            var reconstruction = reconstructionStatus(type);
+            if (reconstruction != ReconstructionStatus.DIRECT && reconstruction != ReconstructionStatus.STRUCTURED)
+                throw new IllegalArgumentException("Stored payload requires an explicit typed decoder: "+reconstruction);
             try {
+                if (type == com.tradeevo.strategies.spxv001.Valuations.Snapshot.class)
+                    return type.cast(readSnapshot(mapper));
+                if (type == Execution.Report.class) return type.cast(readReport(mapper));
+                if (type == V001Session.OrderAccounting.class) return type.cast(readOrderAccounting(mapper));
+                if (type == V001Session.Closure.class) return type.cast(readClosure(mapper));
                 return mapper.treeToValue(input(),type);
             } catch (com.fasterxml.jackson.core.JsonProcessingException failure) {
                 throw new IllegalArgumentException("Stored payload requires its typed decoder",failure);
             }
+        }
+
+        public ReconstructionStatus reconstructionStatus(Class<?> type) {
+            if (schemaVersion != STORAGE_SCHEMA && schemaVersion != 0) return ReconstructionStatus.UNKNOWN_SCHEMA;
+            if (!type.getName().equals(inputType)) return ReconstructionStatus.UNSUPPORTED;
+            if (type == com.tradeevo.strategies.spxv001.Valuations.Snapshot.class) {
+                return mapEvidenceComplete("pairValues") && mapEvidenceComplete("legValues")
+                        ? ReconstructionStatus.STRUCTURED : ReconstructionStatus.INCOMPLETE;
+            }
+            if (type == Execution.Report.class) {
+                var field = input == null ? null : input.get("finalQuantities");
+                return field != null && (field.isNull() || mapEvidenceComplete("finalQuantities"))
+                        ? ReconstructionStatus.STRUCTURED : ReconstructionStatus.INCOMPLETE;
+            }
+            if (type == V001Session.OrderAccounting.class)
+                return mapEvidenceComplete("filled") && mapEvidenceComplete("signed")
+                        ? ReconstructionStatus.STRUCTURED : ReconstructionStatus.INCOMPLETE;
+            if (type == V001Session.Closure.class)
+                return mapEvidenceComplete("settledExposure") ? ReconstructionStatus.STRUCTURED : ReconstructionStatus.INCOMPLETE;
+            return DIRECT_DECODERS.contains(type) ? ReconstructionStatus.DIRECT : ReconstructionStatus.UNSUPPORTED;
+        }
+
+        private boolean mapEvidenceComplete(String field) {
+            var raw = input == null ? null : input.get(field);
+            if (raw == null || !raw.isObject()) return false;
+            if (raw.isEmpty()) return true;
+            var matches = structuredMaps.stream().filter(m -> m.path().equals("input."+field)).toList();
+            return matches.size() == 1 && matches.getFirst().entries().size() == raw.size();
+        }
+
+        /** Decode a recorded structured map without interpreting JSON property names as domain keys. */
+        public <K,V> Map<K,V> readKeyedMap(String path,Class<K> keyType,Class<V> valueType,
+                                            com.fasterxml.jackson.databind.ObjectMapper mapper) {
+            if (schemaVersion != STORAGE_SCHEMA && schemaVersion != 0)
+                throw new IllegalArgumentException("Unknown stored journal schema");
+            if (!JournalMapEvidence.supportsDomainKey(keyType))
+                throw new IllegalArgumentException("Unsupported domain key type");
+            if (!DIRECT_DECODERS.contains(valueType) && valueType != Integer.class && valueType != Long.class
+                    && valueType != String.class && valueType != java.math.BigDecimal.class
+                    && valueType != com.tradeevo.strategies.spxv001.Valuations.Value.class)
+                throw new IllegalArgumentException("Unsupported domain map value decoder");
+            var matches = structuredMaps.stream().filter(m -> m.path().equals(path)).toList();
+            if (matches.size() != 1) throw new IllegalArgumentException("Missing or duplicate structured map: "+path);
+            var result = new java.util.LinkedHashMap<K,V>();
+            for (var entry : matches.getFirst().entries()) {
+                if (schemaVersion == STORAGE_SCHEMA && (!keyType.getName().equals(entry.keyType())
+                        || (entry.valueType() != null && !valueType.getName().equals(entry.valueType()))))
+                    throw new IllegalArgumentException("Stored structured map component type differs: "+path);
+                try {
+                    K key = mapper.treeToValue(entry.key(),keyType);
+                    V value = mapper.treeToValue(entry.value(),valueType);
+                    if (key == null || result.containsKey(key))
+                        throw new IllegalArgumentException("Null or duplicate reconstructed key: "+path);
+                    result.put(key,value);
+                } catch (com.fasterxml.jackson.core.JsonProcessingException failure) {
+                    throw new IllegalArgumentException("Unsupported structured map component: "+path,failure);
+                }
+            }
+            return java.util.Collections.unmodifiableMap(result);
+        }
+
+        private Execution.Report readReport(ObjectMapper mapper) throws com.fasterxml.jackson.core.JsonProcessingException {
+            var node = input();
+            var fills = new ArrayList<FillLedger.Fill<Valuations.Leg>>();
+            var encodedFills = node.get("fills");
+            if (encodedFills == null || !encodedFills.isArray()) throw new IllegalArgumentException("Missing fill array");
+            for (JsonNode fill : encodedFills) {
+                fills.add(new FillLedger.Fill<>(field(fill,"id",String.class,mapper),
+                        field(fill,"orderId",Long.class,mapper),field(fill,"contract",Valuations.Leg.class,mapper),
+                        field(fill,"quantity",Integer.class,mapper),field(fill,"price",BigDecimal.class,mapper),
+                        field(fill,"occurred",Instant.class,mapper)));
+            }
+            return new Execution.Report(field(node,"sequence",Long.class,mapper),field(node,"orderId",Long.class,mapper),
+                    field(node,"status",Execution.Status.class,mapper),field(node,"occurred",Instant.class,mapper),
+                    field(node,"available",Instant.class,mapper),fills,
+                    node.get("finalQuantities").isNull() ? null : readLegQuantities("finalQuantities",mapper),
+                    field(node,"costs",BigDecimal.class,mapper));
+        }
+
+        private V001Session.OrderAccounting readOrderAccounting(ObjectMapper mapper)
+                throws com.fasterxml.jackson.core.JsonProcessingException {
+            var node = input();
+            return new V001Session.OrderAccounting(field(node,"order",Execution.Order.class,mapper),
+                    readLegQuantities("filled",mapper),readLegQuantities("signed",mapper),
+                    field(node,"proceeds",BigDecimal.class,mapper),field(node,"costs",BigDecimal.class,mapper),
+                    field(node,"finalAt",Instant.class,mapper),field(node,"cancellationAt",Instant.class,mapper),
+                    field(node,"expiryFired",Boolean.class,mapper));
+        }
+
+        private V001Session.Closure readClosure(ObjectMapper mapper) throws com.fasterxml.jackson.core.JsonProcessingException {
+            var node = input();
+            var settlements = new ArrayList<Execution.Settlement>();
+            var encoded = node.get("settlementsApplied");
+            if (encoded == null || !encoded.isArray()) throw new IllegalArgumentException("Missing settlement array");
+            for (JsonNode item : encoded) settlements.add(mapper.treeToValue(item,Execution.Settlement.class));
+            return new V001Session.Closure(field(node,"reason",EntryEvaluation.Reason.class,mapper),
+                    field(node,"originalTrigger",EntryEvaluation.Reason.class,mapper),field(node,"debit",BigDecimal.class,mapper),
+                    field(node,"gross",BigDecimal.class,mapper),field(node,"net",BigDecimal.class,mapper),
+                    field(node,"terminalAt",Instant.class,mapper),field(node,"settlementSpot",BigDecimal.class,mapper),
+                    field(node,"settlementAvailable",Instant.class,mapper),
+                    field(node,"settlementSource",Execution.SettlementSource.class,mapper),settlements,
+                    readLegQuantities("settledExposure",mapper));
+        }
+
+        private Map<Valuations.Leg,Integer> readLegQuantities(String field,ObjectMapper mapper) {
+            if (!mapEvidenceComplete(field)) throw new IllegalArgumentException("Incomplete quantity map: "+field);
+            return input.get(field).isEmpty() ? Map.of()
+                    : readKeyedMap("input."+field,Valuations.Leg.class,Integer.class,mapper);
+        }
+
+        private static <T> T field(JsonNode node,String field,Class<T> type,ObjectMapper mapper)
+                throws com.fasterxml.jackson.core.JsonProcessingException {
+            var value = node.get(field);
+            if (value == null) throw new IllegalArgumentException("Missing recorded field: "+field);
+            return value.isNull() ? null : mapper.treeToValue(value,type);
+        }
+
+        private com.tradeevo.strategies.spxv001.Valuations.Snapshot readSnapshot(
+                com.fasterxml.jackson.databind.ObjectMapper mapper) throws com.fasterxml.jackson.core.JsonProcessingException {
+            var node = input();
+            var pairs = readSnapshotMap(node,"pairValues",com.tradeevo.strategies.spxv001.Valuations.Pair.class,mapper);
+            var legs = readSnapshotMap(node,"legValues",com.tradeevo.strategies.spxv001.Valuations.Leg.class,mapper);
+            return new com.tradeevo.strategies.spxv001.Valuations.Snapshot(
+                    mapper.treeToValue(node.get("observed"),Instant.class),
+                    mapper.treeToValue(node.get("completed"),Instant.class),
+                    mapper.treeToValue(node.get("source"),com.tradeevo.strategies.spxv001.Valuations.Source.class),
+                    pairs,legs,mapper.treeToValue(node.get("identity"),String.class));
+        }
+
+        private <K> Map<K,com.tradeevo.strategies.spxv001.Valuations.Value> readSnapshotMap(
+                com.fasterxml.jackson.databind.JsonNode node,String field,Class<K> key,
+                com.fasterxml.jackson.databind.ObjectMapper mapper) {
+            var raw = node.get(field);
+            if (raw == null || !raw.isObject()) throw new IllegalArgumentException("Missing valuation map: "+field);
+            if (raw.isEmpty()) return Map.of();
+            var result = readKeyedMap("input."+field,key,com.tradeevo.strategies.spxv001.Valuations.Value.class,mapper);
+            if (result.size() != raw.size()) throw new IllegalArgumentException("Incomplete valuation map: "+field);
+            return result;
         }
     }
     private static com.fasterxml.jackson.databind.JsonNode copyNode(com.fasterxml.jackson.databind.JsonNode node) {
         return node == null ? null : RecordedPayload.copyJson(node);
     }
     private static final Set<Class<?>> DIRECT_DECODERS = Set.of(
-            SupplementIdentity.class,Identity.class,V002Inputs.NativeKey.class,V002Inputs.Identity.class,
+            SupplementIdentity.class,Identity.class,V002Session.RunIdentity.class,V002Session.Quarantine.class,V002Inputs.NativeKey.class,V002Inputs.Identity.class,
             V002Inputs.Interval.class,V002Inputs.Reading.class,V002Inputs.Designation.class,V002Inputs.Provenance.class,
             V002Inputs.Sample.class,V002Inputs.Notice.class,V002Inputs.ClockNotice.class,
             V002Inputs.SessionContext.class,V002Inputs.PriorSession.class,PriorLevels.class,
@@ -101,10 +257,13 @@ public final class V002Journal {
             com.tradeevo.strategies.spxv001.Valuations.Pair.class,
             com.tradeevo.strategies.spxv001.Valuations.Leg.class,
             com.tradeevo.strategies.spxv001.Valuations.Listing.class,
-            com.tradeevo.strategies.spxv001.Execution.Settlement.class);
+            Execution.Order.class,Execution.Settlement.class,
+            V002Session.ProjectionBoundary.class,V002Session.ForwardBoundary.class,
+            V002Session.EventId.class);
 
     /** Closed set of record shapes with concrete, non-polymorphic JSON fields. */
-    public static boolean supportsTypedRead(Class<?> type) { return DIRECT_DECODERS.contains(type); }
+    public static boolean supportsTypedRead(Class<?> type) { return DIRECT_DECODERS.contains(type) || type == Valuations.Snapshot.class || type == Execution.Report.class
+            || type == V001Session.OrderAccounting.class || type == V001Session.Closure.class; }
     public enum ProjectionStatus { PROJECTED, UNPROJECTED, REJECTED_CONTRACT }
     public record ReceiptAudit(V002Session.Receipt receipt, ProjectionStatus status, String detail) {}
     /** A rejected envelope has a journal ordinal even if its runtime identity is unusable. */
@@ -113,6 +272,14 @@ public final class V002Journal {
                                   String windowReason) {}
     private final List<Record> records = new ArrayList<>();
     private Long lastReceiptSequence;
+    private java.util.function.Consumer<Record> controlledAppendProbe;
+
+    /** Fixture-only fault injection prior to an append. Non-controlled records are never probed. */
+    void controlledAppendProbe(java.util.function.Consumer<Record> probe) { controlledAppendProbe = probe; }
+    private void probe(Record record) {
+        if (controlledAppendProbe != null && record.evidence() == Evidence.CONTROLLED)
+            controlledAppendProbe.accept(record);
+    }
 
     /** Record the received payload and its runtime-order index once, linked by sequence. */
     public void recordReceipt(V002Session.Receipt receipt, ProjectionStatus status, String detail) {
@@ -131,6 +298,8 @@ public final class V002Journal {
                 providerSequence,receipt.evidence(),audit.getClass().getName(),audit);
         var order = new Record(ordinal+1,Requirement.R2,receipt.available(),receipt.runtimeSequence(),occurred,
                 providerSequence,receipt.evidence(),audit.getClass().getName(),audit);
+        probe(payload);
+        probe(order);
         records.addAll(List.of(payload,order));
         lastReceiptSequence = receipt.runtimeSequence();
     }
@@ -152,9 +321,11 @@ public final class V002Journal {
 
     public void append(Requirement requirement, Instant at, Long runtimeSequence, Instant occurred,
                        Long providerSequence, Evidence evidence, Object input) {
-        records.add(new Record(records.size() + 1L, Objects.requireNonNull(requirement), at,
+        var record = new Record(records.size() + 1L, Objects.requireNonNull(requirement), at,
                 runtimeSequence, occurred, providerSequence, Objects.requireNonNull(evidence),
-                Objects.requireNonNull(input).getClass().getName(),input));
+                Objects.requireNonNull(input).getClass().getName(),input);
+        probe(record);
+        records.add(record);
     }
 
     public List<Record> records() {
@@ -178,7 +349,7 @@ public final class V002Journal {
     public void save(RunArtifactStore store, String runId, String artifactId) {
         var persisted = records().stream().map(record -> new PersistedRecord(record.ordinal(),record.requirement(),
                 record.visibleAt(),record.runtimeSequence(),record.occurred(),record.providerSequence(),record.evidence(),
-                record.inputType(),record.input(),JournalMapEvidence.from(record.input()))).toList();
+                record.inputType(),record.input(),JournalMapEvidence.from(record.input()),STORAGE_SCHEMA)).toList();
         store.save(runId, artifactId, persisted);
     }
 

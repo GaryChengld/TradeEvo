@@ -21,19 +21,31 @@ public final class ForwardObservations {
     public enum Pending { NO_RECORD, ONLY_INELIGIBLE, ONLY_INVALID }
     public record SpySlot(SpyState state, Pending pending, BigDecimal volume, Instant decisiveAt) {}
     public record ReadingAudit(Reading reading, String eligibility, boolean repeatedRevision,
-                               boolean afterNominalEnd) {}
+                               boolean afterNominalEnd, List<Long> priorNativeReceipts,
+                               List<Long> sameRevisionDifferentValue, List<Long> declaredSupersedesReceipts,
+                               Integer alignedSpySlot, String spyVolumeEvidence) {
+        public ReadingAudit {
+            priorNativeReceipts = List.copyOf(priorNativeReceipts);
+            sameRevisionDifferentValue = List.copyOf(sameRevisionDifferentValue);
+            declaredSupersedesReceipts = List.copyOf(declaredSupersedesReceipts);
+        }
+    }
     public record SessionReadingAudit(Instant assessedThrough,List<ReadingAudit> add,List<ReadingAudit> spy) {
         public SessionReadingAudit { add = List.copyOf(add); spy = List.copyOf(spy); }
     }
     public record AddView(boolean present, List<Sample> samples, List<Notice> notices,
-                          List<ReadingAudit> readings) {
+                          List<ReadingAudit> readings,List<HistoricalObservations.SampleAssignment> historicalAssignments) {
         public AddView {
             samples = java.util.Collections.unmodifiableList(new ArrayList<>(samples));
             notices = List.copyOf(notices);
             readings = List.copyOf(readings);
+            historicalAssignments = List.copyOf(historicalAssignments);
+        }
+        public AddView(boolean present,List<Sample> samples,List<Notice> notices,List<ReadingAudit> readings) {
+            this(present,samples,notices,readings,List.of());
         }
         public AddView(boolean present,List<Sample> samples,List<Notice> notices) {
-            this(present,samples,notices,List.of());
+            this(present,samples,notices,List.of(),List.of());
         }
     }
     private record Resolved(Reading first, Instant firstAvailable, int revision, BigDecimal value) {}
@@ -239,10 +251,31 @@ public final class ForwardObservations {
                     : designation.source(symbol) == null || !designation.source(symbol).equals(r.source())
                     ? "SOURCE_NOT_DESIGNATED" : r.unattestedReason();
             if (eligibility == null) eligibility = r.evidence() == Evidence.MODELED ? "MODELED" : "ATTESTED";
+            boolean identified = r.session() != null && r.source() != null && r.symbol() != null && r.key() != null;
+            var related = identified ? priorRecords.stream().filter(p -> p.identity().equals(r.identity())).toList()
+                    : List.<Reading>of();
             boolean repeated = priorRecords.stream().anyMatch(p -> p.identity().equals(r.identity())
                     && Objects.equals(p.revision(),r.revision()) && equalValue(p.value(),r.value()));
+            Integer alignedSlot = null;
+            String volumeEvidence = null;
+            if (symbol == Symbol.SPY) {
+                for (int j=1; j<=78 && r.interval()!=null; j++) {
+                    if (end(day,j-1).equals(r.interval().start()) && end(day,j).equals(r.interval().end())) {
+                        alignedSlot = j;
+                        break;
+                    }
+                }
+                volumeEvidence = !r.valueFieldPresent() ? "FIELD_ABSENT" : r.value() == null ? "NON_NUMERIC"
+                        : r.value().signum() == 0 ? "ZERO_VOLUME" : positiveInteger(r.value()) ? "POSITIVE_INTEGER"
+                        : "NON_POSITIVE_OR_NON_INTEGER";
+            }
             readings.add(new ReadingAudit(r,eligibility,repeated,
-                    r.observation() != null && r.observation().isAfter(nominalEnd)));
+                    r.observation() != null && r.observation().isAfter(nominalEnd),
+                    related.stream().map(Reading::sequence).toList(),
+                    related.stream().filter(p -> Objects.equals(p.revision(),r.revision())
+                            && !equalValue(p.value(),r.value())).map(Reading::sequence).toList(),
+                    related.stream().filter(p -> r.supersedes() != null && r.supersedes().equals(p.recordId()))
+                            .map(Reading::sequence).toList(),alignedSlot,volumeEvidence));
             priorRecords.add(r);
         }
         return List.copyOf(readings);

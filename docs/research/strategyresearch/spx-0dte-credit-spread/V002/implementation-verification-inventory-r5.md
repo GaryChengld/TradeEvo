@@ -36,3 +36,7 @@ Exact sources prepared for ZF1–ZF16. ZF17 has a controlled reconstruction comp
 8. Independent implementation fidelity assessment.
 
 These stages require separate O2 authorization. Historical archive qualification and economic evaluation are separately governed. Exact private inputs, expected outputs, acceptance documents and fixture source remain in the local restricted review package.
+
+## Batch 1 completion assessment update
+
+Starting checkpoint `f0b5319dbbed54a74ea184d94af311afd17ba77e`. A6 restricted exact source added. Current original inventory: 40/215 normative, 4/11 annex, 44/226 total. All 226 mapped; 182 remaining exact sources scheduled for Batch 3, with N1 integration requiring E06. ZF1?ZF16 exact source retained (16/18), ZF17 and ZF18 component binding limitations remain; ZF18 controlled R5 snapshot and variant evidence assertions were added privately. Fourteen distinct engineering integrity methods and four additional generic capture/reconstruction/assignment methods prepared, none included in the frozen counts. Existing generic valuation Snapshot round-trip assertion updated for the structured decoder. No execution. See the Batch 1 completion assessment for scope and gaps.

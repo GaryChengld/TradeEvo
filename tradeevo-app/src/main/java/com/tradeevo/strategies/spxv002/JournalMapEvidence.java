@@ -6,7 +6,8 @@ import java.util.Map;
 
 /** Preserve structured map keys alongside ordinary JSON, whose object keys are strings. */
 final class JournalMapEvidence {
-    record Entry(Object key,Object value) {
+    record Entry(Object key,Object value,String keyType,String valueType) {
+        Entry(Object key,Object value) { this(key,value,key == null ? null : key.getClass().getName(),value == null ? null : value.getClass().getName()); }
         Entry { key = RecordedPayload.copy(key); value = RecordedPayload.copy(value); }
         @Override public Object key() { return RecordedPayload.copy(key); }
         @Override public Object value() { return RecordedPayload.copy(value); }
@@ -35,6 +36,9 @@ final class JournalMapEvidence {
         } else if (value instanceof Iterable<?> items) {
             int index = 0;
             for (Object item : items) collect(item,path+"["+index++ +"]",result);
+        } else if (value.getClass().isArray()) {
+            for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)
+                collect(java.lang.reflect.Array.get(value,i),path+"["+i+"]",result);
         } else if (RecordedPayload.trustedRecord(value)) {
             for (var component : value.getClass().getRecordComponents()) {
                 try {
@@ -47,8 +51,12 @@ final class JournalMapEvidence {
     }
 
     private static boolean domainKey(Object key) {
-        return key instanceof com.tradeevo.strategies.spxv001.Valuations.Pair
-                || key instanceof com.tradeevo.strategies.spxv001.Valuations.Leg
-                || key instanceof V002Inputs.Identity || key instanceof V002Inputs.NativeKey;
+        return key != null && supportsDomainKey(key.getClass());
+    }
+
+    static boolean supportsDomainKey(Class<?> type) {
+        return type == com.tradeevo.strategies.spxv001.Valuations.Pair.class
+                || type == com.tradeevo.strategies.spxv001.Valuations.Leg.class
+                || type == V002Inputs.Identity.class || type == V002Inputs.NativeKey.class;
     }
 }

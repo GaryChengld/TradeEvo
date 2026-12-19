@@ -228,11 +228,103 @@ class V002Batch1PreparationTest {
         journal.save(store,"controlled-run","mixed");
         assertEquals(key,V002Journal.readAt(store,"controlled-run","mixed",1).readInput(NativeKey.class,mapper));
         var stored = V002Journal.readAt(store,"controlled-run","mixed",2);
-        assertThrows(IllegalArgumentException.class,() -> stored.readInput(snapshot.getClass(),mapper));
+        assertEquals(V002Journal.ReconstructionStatus.STRUCTURED,stored.reconstructionStatus(snapshot.getClass()));
+        assertEquals(snapshot,stored.readInput(snapshot.getClass(),mapper));
         var map = stored.structuredMaps().stream().filter(m -> m.path().equals("input.legValues")).findFirst().orElseThrow();
         assertEquals("fixture",map.entries().getFirst().key().path("series").path("id").asText());
         assertEquals(100,map.entries().getFirst().key().path("strike").asInt());
         assertEquals(1,map.entries().getFirst().value().path("points").asInt());
+    }
+
+    @Test void recordedNestedNativeKeyAndArraysRetainIndependentValues() {
+        var bytes = new byte[]{3,4};
+        var key = new NativeKey(bytes);
+        var array = new byte[]{7,8};
+        var tree = new ObjectMapper().createObjectNode().put("value",9);
+        var journal = new V002Journal();
+        journal.append(V002Journal.Requirement.R1,null,null,null,null,Evidence.CONTROLLED,
+                Map.of(key,List.of(array,tree)));
+        bytes[0] = 99;
+        array[0] = 99;
+        tree.put("value",99);
+        var recorded = (Map<?,?>) journal.records().getFirst().input();
+        var items = (List<?>) recorded.get(new NativeKey(new byte[]{3,4}));
+        assertArrayEquals(new byte[]{7,8},(byte[]) items.get(0));
+        assertEquals(9,((ObjectNode) items.get(1)).get("value").intValue());
+        ((byte[]) items.get(0))[0] = 10;
+        ((ObjectNode) items.get(1)).put("value",10);
+        var again = (List<?>) ((Map<?,?>) journal.records().getFirst().input()).get(key);
+        assertArrayEquals(new byte[]{7,8},(byte[]) again.get(0));
+        assertEquals(9,((ObjectNode) again.get(1)).get("value").intValue());
+    }
+
+    @Test void historicalAssignmentsRetainSourceSlotAndModeledSelection() {
+        var first = new HistoricalObservations.AddRow(end(day,2).minusSeconds(60),
+                java.math.BigDecimal.valueOf(19),"first");
+        var repeated = new HistoricalObservations.AddRow(end(day,3).minusSeconds(60),
+                java.math.BigDecimal.valueOf(19),"repeat");
+        var absentLabel = new HistoricalObservations.AddRow(null,java.math.BigDecimal.ONE,"no-label");
+        var rows = List.of(first,repeated,absentLabel);
+        var h1 = HistoricalObservations.addAt(day,Variant.EP_H1,rows,1,4);
+        var h2 = HistoricalObservations.addAt(day,Variant.EP_H2,rows,1,4);
+        var h3 = HistoricalObservations.addAt(day,Variant.EP_H3,rows,1,4);
+        assertEquals("repeat",h1.samples().get(2).archiveIdentity());
+        assertNull(h2.samples().get(2));
+        assertEquals("REPEAT_EXCLUDED",h2.historicalAssignments().get(2).candidates().getFirst().disposition());
+        var shifted = h3.historicalAssignments().get(3);
+        assertEquals(4,shifted.targetSlot());
+        assertEquals(3,shifted.sourceSlot());
+        assertEquals("repeat",shifted.selected().archiveIdentity());
+        assertEquals(repeated.label().plusSeconds(90),shifted.selected().firstAvailable());
+        assertEquals("NO_NUMERIC_OBSERVATION",HistoricalObservations.archiveObservations(day,rows,null).getLast().disposition());
+    }
+
+    @Test void incompatibleSchemaAndMissingStructuredMapAreExplicit() {
+        var mapper = new ObjectMapper().findAndRegisterModules();
+        var type = com.tradeevo.strategies.spxv001.Valuations.Snapshot.class;
+        var raw = mapper.createObjectNode();
+        raw.putObject("pairValues").put("unqualified key",1);
+        raw.putObject("legValues");
+        var missing = new V002Journal.StoredRecord(1,V002Journal.Requirement.R7,null,null,null,null,
+                Evidence.CONTROLLED,type.getName(),raw,List.of(),V002Journal.STORAGE_SCHEMA);
+        assertEquals(V002Journal.ReconstructionStatus.INCOMPLETE,missing.reconstructionStatus(type));
+        assertThrows(IllegalArgumentException.class,() -> missing.readInput(type,mapper));
+        var unknown = new V002Journal.StoredRecord(1,V002Journal.Requirement.R7,null,null,null,null,
+                Evidence.CONTROLLED,type.getName(),raw,List.of(),99);
+        assertEquals(V002Journal.ReconstructionStatus.UNKNOWN_SCHEMA,unknown.reconstructionStatus(type));
+        assertThrows(IllegalArgumentException.class,() -> unknown.readInput(type,mapper));
+    }
+
+    @Test void structuredExecutionAndLedgerRoundTrip(
+            @org.junit.jupiter.api.io.TempDir java.nio.file.Path directory) {
+        var journal = new V002Journal();
+        var mapper = new ObjectMapper().findAndRegisterModules();
+        var store = new com.tradeevo.store.RunArtifactStore(directory,mapper);
+        var at = day.at(LocalTime.of(10,0));
+        var series = new com.tradeevo.strategies.spxv001.Valuations.Series("fixture",day.date());
+        var leg = new com.tradeevo.strategies.spxv001.Valuations.Leg(series,com.tradeevo.pricing.OptionType.PUT,
+                java.math.BigDecimal.valueOf(100));
+        var fill = new com.tradeevo.execution.FillLedger.Fill<>("fill",1L,leg,-1,java.math.BigDecimal.ONE,at);
+        var report = new com.tradeevo.strategies.spxv001.Execution.Report(1L,1L,
+                com.tradeevo.strategies.spxv001.Execution.Status.FILLED,at,at,List.of(fill),Map.of(leg,1),java.math.BigDecimal.ONE);
+        var order = new com.tradeevo.strategies.spxv001.Execution.Order(1L,
+                com.tradeevo.strategies.spxv001.Execution.Action.FLATTEN_RESIDUAL,null,1,null,
+                LocalTime.of(10,0),at,at.plusSeconds(60),
+                List.of(new com.tradeevo.strategies.spxv001.Execution.Exposure(leg,-1)));
+        var accounting = new com.tradeevo.strategies.spxv001.V001Session.OrderAccounting(order,Map.of(leg,1),
+                Map.of(leg,-1),java.math.BigDecimal.ONE,java.math.BigDecimal.ONE,at,null,false);
+        var settlement = new com.tradeevo.strategies.spxv001.Execution.Settlement(2,series,
+                java.math.BigDecimal.valueOf(101),at,at,com.tradeevo.strategies.spxv001.Execution.SettlementSource.MODELED_PROXY);
+        var closure = new com.tradeevo.strategies.spxv001.V001Session.Closure(null,null,java.math.BigDecimal.ZERO,
+                java.math.BigDecimal.ONE,java.math.BigDecimal.ZERO,at,settlement.spot(),at,
+                settlement.source(),List.of(settlement),Map.of(leg,-1));
+        journal.append(V002Journal.Requirement.R8,at,null,null,null,Evidence.CONTROLLED,report);
+        journal.append(V002Journal.Requirement.R9,at,null,null,null,Evidence.CONTROLLED,accounting);
+        journal.append(V002Journal.Requirement.R10,at,null,null,null,Evidence.CONTROLLED,closure);
+        journal.save(store,"controlled-run","execution-ledger");
+        assertEquals(report,V002Journal.readAt(store,"controlled-run","execution-ledger",1).readInput(report.getClass(),mapper));
+        assertEquals(accounting,V002Journal.readAt(store,"controlled-run","execution-ledger",2).readInput(accounting.getClass(),mapper));
+        assertEquals(closure,V002Journal.readAt(store,"controlled-run","execution-ledger",3).readInput(closure.getClass(),mapper));
     }
 
     @Test void sharedEarlyCloseTransitionAuditDoesNotChangeOutcome() {

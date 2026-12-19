@@ -54,6 +54,13 @@ public final class HistoricalObservations {
         public ArchiveObservation { row = RecordedPayload.copy(row); }
         @Override public Object row() { return RecordedPayload.copy(row); }
     }
+    public record HistoricalCandidate(AddRow row, Instant modeledVisibility, boolean repeat,
+                                      String disposition) {}
+    public record SampleAssignment(Variant variant,int targetSlot,int sourceSlot,Instant sourceCutoff,
+                                   Sample selected,List<HistoricalCandidate> candidates,String disposition) {
+        public SampleAssignment { candidates = List.copyOf(candidates); }
+    }
+
     public record AddRowAudit(AddRow row, Instant modeledVisibility, Boolean repeat, boolean afterNominalEnd) {}
 
     /** Descriptive history, bounded by modeled visibility. No additional eligibility rule. */
@@ -163,29 +170,54 @@ public final class HistoricalObservations {
     public static AddView addAt(CalendarDay day, Variant variant, List<AddRow> input, int origin, int slot) {
         if (variant.forward() || !variant.participation())
             throw new IllegalArgumentException("Expected a participating historical variant");
-        List<AddRow> rows = input.stream().filter(r -> r.value() != null
+        List<AddRow> rows = input.stream().filter(r -> r.value() != null && r.label() != null
                 && r.label().isAfter(end(day, origin - 1)) && !r.label().isAfter(end(day, 78)))
                 .sorted(Comparator.comparing(AddRow::label)).toList();
         boolean present = rows.stream().anyMatch(r -> !r.label().isBefore(end(day, slot).minusSeconds(600))
                 && !r.label().plusSeconds(90).isAfter(cutoff(day, slot)));
         List<Sample> samples = new ArrayList<>();
+        List<SampleAssignment> assignments = new ArrayList<>();
         for (int target = 1; target <= slot; target++) {
             int source = variant == Variant.EP_H3 ? target - 1 : target;
             AddRow selected = null;
             AddRow previous = null;
+            List<HistoricalCandidate> candidates = new ArrayList<>();
+            int selectedIndex = -1;
             if (source >= origin) {
                 for (AddRow row : rows) {
                     boolean repeat = previous != null && row.value().compareTo(previous.value()) == 0;
                     previous = row;
-                    if (row.label().isAfter(end(day, source - 1)) && !row.label().isAfter(end(day, source))
-                            && !row.label().plusSeconds(90).isAfter(cutoff(day, source))
-                            && (variant != Variant.EP_H2 || !repeat)) selected = row;
+                    if (row.label().isAfter(end(day, source - 1)) && !row.label().isAfter(end(day, source))) {
+                        Instant visible = row.label().plusSeconds(90);
+                        // Capture at the current decision boundary; later archive rows remain separate R1 evidence.
+                        if (visible.isAfter(cutoff(day,slot))) continue;
+                        String disposition = visible.isAfter(cutoff(day,source)) ? "AFTER_SOURCE_CUTOFF"
+                                : variant == Variant.EP_H2 && repeat ? "REPEAT_EXCLUDED" : "ELIGIBLE";
+                        if ("ELIGIBLE".equals(disposition)) {
+                            if (selectedIndex >= 0) {
+                                var former = candidates.get(selectedIndex);
+                                candidates.set(selectedIndex,new HistoricalCandidate(former.row(),former.modeledVisibility(),
+                                        former.repeat(),"SUPERSEDED_BY_LATER_ELIGIBLE"));
+                            }
+                            selected = row;
+                            selectedIndex = candidates.size();
+                        }
+                        candidates.add(new HistoricalCandidate(row,visible,repeat,disposition));
+                    }
                 }
             }
-            samples.add(selected == null ? null : new Sample(selected.value(), selected.label(),
-                    selected.label().plusSeconds(90), List.of(), source, selected.archiveIdentity()));
+            Sample sample = selected == null ? null : new Sample(selected.value(), selected.label(),
+                    selected.label().plusSeconds(90), List.of(), source, selected.archiveIdentity());
+            samples.add(sample);
+            if (selectedIndex >= 0) {
+                var candidate = candidates.get(selectedIndex);
+                candidates.set(selectedIndex,new HistoricalCandidate(candidate.row(),candidate.modeledVisibility(),
+                        candidate.repeat(),"SELECTED"));
+            }
+            assignments.add(new SampleAssignment(variant,target,source,source < origin ? null : cutoff(day,source),
+                    sample,candidates,source < origin ? "SOURCE_BEFORE_ORIGIN" : sample == null ? "NO_SAMPLE" : "SELECTED"));
         }
-        return new AddView(present, samples, List.of());
+        return new AddView(present, samples, List.of(),List.of(),assignments);
     }
 
     public static List<SpySlot> spyAt(CalendarDay day, SpyArchive archive, int slot) {

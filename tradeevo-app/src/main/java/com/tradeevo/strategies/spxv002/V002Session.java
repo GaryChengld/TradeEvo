@@ -65,7 +65,20 @@ public final class V002Session {
     public record DecisionId(java.time.LocalDate session, LocalTime nominal, Instant cutoff) {}
     public record EventId(Instant available, long providerSequence) {}
     public enum AdvanceStage { ATTEMPT_RECORD, RECEIPT_JOURNAL, PROJECTION, FORWARD_RECEIVE, LIFECYCLE,
-                               FINAL_MARKET, FEE_ASSOCIATION, SESSION_CENSUS, COMPLETION_RECORD }
+                               FINAL_MARKET, FEE_ASSOCIATION, SESSION_CENSUS, COMPLETION_RECORD, FAILURE_EVIDENCE }
+    public enum RunStatus { ACTIVE, TECHNICALLY_INCOMPLETE }
+    public record RunIdentity(java.util.UUID id, java.util.UUID failedRunId) {}
+    public record Quarantine(RunIdentity run, String stage, Instant completedWatermark,
+                             String failureType, String failureMessage) {}
+    public record RejectedWindow(Instant requestedWatermark, Instant completedWatermark,
+                                 List<Receipt> receipts, Map<Integer,String> reasons, String reason) {
+        public RejectedWindow { receipts = List.copyOf(receipts); reasons = Map.copyOf(reasons); }
+    }
+    public record ProjectionBoundary(long attemptOrdinal, long receiptSequence, String category,
+                                     String disposition) {}
+    public record ForwardBoundary(long attemptOrdinal, Instant watermark, List<Long> nativeReceiptSequences) {
+        public ForwardBoundary { nativeReceiptSequences = List.copyOf(nativeReceiptSequences); }
+    }
     public record WindowAttempt(long ordinal, Instant requestedWatermark, Instant previousWatermark,
                                 Long previousReceiptSequence, Long earlierIncompleteAttempt, List<Receipt> receipts) {
         public WindowAttempt { receipts = List.copyOf(receipts); }
@@ -125,8 +138,20 @@ public final class V002Session {
                                List<BarCheck> bars) {
         public PostExitPath { bars = List.copyOf(bars); }
     }
+    public record FillLedgerLink(long accountingOrdinal, Instant accountingAt, FillLedger.Fill<Leg> fill) {}
     public record FeeAssociation(FeeReceipt receipt, Instant assessedThrough, Long accountingOrdinal,
-                                 Instant accountingAt, FillLedger.Fill<Leg> fill, String disposition) {}
+                                 Instant accountingAt, FillLedger.Fill<Leg> fill, String disposition,
+                                 FillLedgerLink firstRecordedFill, List<Long> priorFeeReceiptSequences) {
+        public FeeAssociation { priorFeeReceiptSequences = List.copyOf(priorFeeReceiptSequences); }
+    }
+    public record ValuationAssessment(DecisionId decision, Snapshot selected, Instant conflictAt,
+                                      List<Long> visibleValuationReceiptSequences,
+                                      List<Long> visibleListingReceiptSequences) {
+        public ValuationAssessment {
+            visibleValuationReceiptSequences = List.copyOf(visibleValuationReceiptSequences);
+            visibleListingReceiptSequences = List.copyOf(visibleListingReceiptSequences);
+        }
+    }
     public record TerminalAccounting(V001Session.Closure closure, AccountingChange ledger) {}
     public record DecisionIdentity(DecisionId id, DecisionSnapshot snapshot) {}
     public record SampleReceiptLink(int targetSlot, Integer sourceSlot, Sample sample,
@@ -219,6 +244,7 @@ public final class V002Session {
     private final List<DecisionSnapshot> snapshots = new ArrayList<>();
     private final Map<EventId,List<Long>> eventReceipts = new LinkedHashMap<>();
     private final List<FeeReceipt> feeReceipts = new ArrayList<>();
+    private final Map<String,FillLedgerLink> firstRecordedFills = new LinkedHashMap<>();
     private final java.util.Set<Long> matchedFees = new java.util.HashSet<>();
     private final java.util.Set<Long> assessedFees = new java.util.HashSet<>();
     private final List<Receipt> acceptedReceipts = new ArrayList<>();
@@ -234,11 +260,47 @@ public final class V002Session {
     private V001Session.Closure lastReportedPathClosure;
     private boolean exitPathRecorded;
     private AdvanceEvidence lastIncompleteAdvance;
+    private final RunIdentity runIdentity;
+    private Quarantine quarantine;
+    private Throwable quarantineCause;
+    private RejectedWindow lastRejectedWindow;
+    private java.util.function.Consumer<AdvanceStage> controlledStageProbe;
+
+    /** Only controlled fixtures can install a fault probe. Never used by trading rules. */
+    void controlledStageProbe(java.util.function.Consumer<AdvanceStage> probe) {
+        if (evidence != Evidence.CONTROLLED) throw new IllegalStateException("Controlled evidence required");
+        controlledStageProbe = probe;
+    }
+    private void probe(AdvanceStage stage) {
+        if (controlledStageProbe != null) controlledStageProbe.accept(stage);
+    }
+    public RunIdentity runIdentity() { return runIdentity; }
+    public RunStatus runStatus() { return quarantineCause == null ? RunStatus.ACTIVE : RunStatus.TECHNICALLY_INCOMPLETE; }
+    public Quarantine quarantine() { return quarantine; }
+    public Throwable quarantineCause() { return quarantineCause; }
+    public RejectedWindow lastRejectedWindow() { return lastRejectedWindow; }
+    public Instant completedWatermark() { return watermark; }
+
+    void requireAdvanceable() {
+        if (quarantineCause != null) throw new IllegalStateException("Session is quarantined",quarantineCause);
+    }
+
+    /** Set integrity state before attempting any recording; never calls an execution service. */
+    void quarantine(String stage, Throwable failure) {
+        if (quarantineCause != null) return;
+        quarantineCause = failure;
+        try {
+            quarantine = new Quarantine(runIdentity,stage,watermark,failure.getClass().getName(),failure.getMessage());
+            journal.append(V002Journal.Requirement.R2,null,null,null,null,evidence,quarantine);
+        } catch (RuntimeException | Error captureFailure) {
+            if (captureFailure != failure) failure.addSuppressed(captureFailure);
+        }
+    }
 
     public V002Session(SessionContext context, V002Journal.Identity identity, Evidence evidence,
                        Designation designation, List<HistoricalObservations.AddRow> archivedAdd,
                        HistoricalObservations.SpyArchive archivedSpy, Execution execution, V002Journal journal) {
-        this(context,identity,evidence,designation,archivedAdd,archivedSpy,execution,journal,null);
+        this(context,identity,evidence,designation,archivedAdd,archivedSpy,execution,journal,null,null);
     }
 
     /** Controlled-fixture-only projection seam for checking isolation of recorded diagnostic fields. */
@@ -246,6 +308,24 @@ public final class V002Session {
                 Designation designation,List<HistoricalObservations.AddRow> archivedAdd,
                 HistoricalObservations.SpyArchive archivedSpy,Execution execution,V002Journal journal,
                 java.util.function.UnaryOperator<RetracementDiagnostics.Value> diagnosticTestProjection) {
+        this(context,identity,evidence,designation,archivedAdd,archivedSpy,execution,journal,diagnosticTestProjection,null);
+    }
+
+    /** Construct a fresh controlled session linked to failed evidence, without reusing any state. */
+    public static V002Session freshAfterFailure(SessionContext context, V002Journal.Identity identity,
+            Designation designation, List<HistoricalObservations.AddRow> archivedAdd,
+            HistoricalObservations.SpyArchive archivedSpy, Execution execution, V002Journal journal,
+            Quarantine failedRun) {
+        Objects.requireNonNull(failedRun);
+        return new V002Session(context,identity,Evidence.CONTROLLED,designation,archivedAdd,archivedSpy,
+                execution,journal,null,failedRun.run().id());
+    }
+
+    private V002Session(SessionContext context, V002Journal.Identity identity, Evidence evidence,
+                Designation designation,List<HistoricalObservations.AddRow> archivedAdd,
+                HistoricalObservations.SpyArchive archivedSpy,Execution execution,V002Journal journal,
+                java.util.function.UnaryOperator<RetracementDiagnostics.Value> diagnosticTestProjection,
+                java.util.UUID failedRunId) {
         if (diagnosticTestProjection != null && evidence != Evidence.CONTROLLED)
             throw new IllegalArgumentException("Diagnostic test projection requires controlled evidence");
         this.diagnosticTestProjection = diagnosticTestProjection;
@@ -255,12 +335,16 @@ public final class V002Session {
         this.archivedAdd = List.copyOf(archivedAdd);
         this.archivedSpy = archivedSpy;
         this.journal = Objects.requireNonNull(journal);
+        this.runIdentity = new RunIdentity(java.util.UUID.randomUUID(),failedRunId);
+        if (failedRunId != null && journal.lastOrdinal() != 0)
+            throw new IllegalArgumentException("Fresh run requires a new journal");
         this.designation = designation;
         if (variant.forward() && (!archivedAdd.isEmpty() || archivedSpy != null || evidence == Evidence.MODELED))
             throw new IllegalArgumentException("Historical provenance cannot enter the F path");
         if (!variant.forward() && evidence == Evidence.OBSERVED)
             throw new IllegalArgumentException("Historical availability is modeled");
         journal.append(V002Journal.Requirement.R6,null,null,null,null,evidence,identity);
+        journal.append(V002Journal.Requirement.R6,null,null,null,null,evidence,runIdentity);
         journal.append(V002Journal.Requirement.R6,null,null,null,null,evidence,
                 new V002Journal.SupplementIdentity(RetracementDiagnostics.SUPPLEMENT,RetracementDiagnostics.SOURCE_COMMIT));
         journal.append(V002Journal.Requirement.R11,null,null,null,null,evidence,context);
@@ -282,11 +366,14 @@ public final class V002Session {
     public Instant nextEventTime() { return lifecycle.nextEventTime(); }
     public V001Session.Closure closure() { return lifecycle.closure(); }
     public List<DecisionSnapshot> snapshots() { return List.copyOf(snapshots); }
-    /** Evidence only. A subsequent invocation is not a determination that recovery is safe. */
+    /** Evidence from an interrupted application; quarantine is independently retained. */
     public AdvanceEvidence lastIncompleteAdvance() { return lastIncompleteAdvance; }
 
     /** All records visible through the inclusive watermark, in runtime sequence order. */
     public List<V001Session.Tick> advanceTo(Instant through, List<Receipt> incoming) {
+        requireAdvanceable();
+        Objects.requireNonNull(through);
+        incoming = List.copyOf(incoming);
         boolean backward = watermark != null && through.isBefore(watermark);
         Map<Integer,String> failures = new LinkedHashMap<>();
         Long sequence = lastRuntimeSequence;
@@ -319,8 +406,18 @@ public final class V002Session {
         if (backward || !failures.isEmpty()) {
             String windowReason = backward ? "Watermark moved backward"
                     : invalidWindow ? "Incomplete or unordered receipt window" : firstFailure;
-            recordRejectedWindow(through,incoming,failures,windowReason);
-            throw new IllegalArgumentException(windowReason);
+            lastRejectedWindow = new RejectedWindow(through,watermark,incoming,failures,windowReason);
+            var rejection = new IllegalArgumentException(windowReason);
+            try {
+                recordRejectedWindow(through,incoming,failures,windowReason);
+                if (incoming.isEmpty())
+                    journal.append(V002Journal.Requirement.R2,null,null,null,null,evidence,lastRejectedWindow);
+            } catch (RuntimeException | Error captureFailure) {
+                rejection.addSuppressed(captureFailure);
+                // No market or lifecycle application has taken place, but recording integrity is unknown.
+                quarantine("PREFLIGHT_EVIDENCE",rejection);
+            }
+            throw rejection;
         }
         WindowAttempt attempt = new WindowAttempt(journal.lastOrdinal()+1,through,watermark,lastRuntimeSequence,
                 lastIncompleteAdvance == null ? null : lastIncompleteAdvance.attemptOrdinal(),incoming);
@@ -329,8 +426,10 @@ public final class V002Session {
         int projected = 0;
         int recognized = 0;
         try {
+            probe(stage);
             journal.append(V002Journal.Requirement.R2,null,null,null,null,evidence,attempt);
             stage = AdvanceStage.RECEIPT_JOURNAL;
+            probe(stage);
             for (Receipt recorded : normalized) {
                 journal.recordReceipt(recorded,recognizedProjection(recorded.projected())
                         ? V002Journal.ProjectionStatus.PROJECTED : V002Journal.ProjectionStatus.UNPROJECTED,null);
@@ -339,6 +438,7 @@ public final class V002Session {
                 journaled++;
             }
             stage = AdvanceStage.PROJECTION;
+            probe(stage);
             List<Reading> nativeRecords = new ArrayList<>();
             List<Execution.Event> execution = new ArrayList<>();
             for (Receipt recorded : normalized) {
@@ -360,14 +460,29 @@ public final class V002Session {
                     eventReceipts.computeIfAbsent(new EventId(event.available(),event.sequence()),ignored -> new ArrayList<>())
                             .add(recorded.runtimeSequence());
                 } else if (value instanceof FillFee fee) feeReceipts.add(new FeeReceipt(recorded.runtimeSequence(),fee,recorded.metadata()));
-                if (recognizedProjection(value)) recognized++;
+                boolean recognizedValue = recognizedProjection(value);
+                if (recognizedValue) recognized++;
                 projected++;
+                String disposition = value instanceof Reading || value instanceof Execution.Event
+                        ? "STAGED_FOR_APPLICATION" : value instanceof HistoricalObservations.ArchiveObservation
+                        ? "ARCHIVE_EVIDENCE_ONLY" : recognizedValue ? "PROJECTED_TO_SESSION" : "UNPROJECTED";
+                journal.append(V002Journal.Requirement.R2,recorded.available(),recorded.runtimeSequence(),null,null,
+                        recorded.evidence(),new ProjectionBoundary(attempt.ordinal(),recorded.runtimeSequence(),
+                                receiptCategory(recorded),disposition));
             }
             stage = AdvanceStage.FORWARD_RECEIVE;
-            if (forward != null) forward.receive(nativeRecords,through);
+            probe(stage);
+            if (forward != null) {
+                forward.receive(nativeRecords,through);
+                journal.append(V002Journal.Requirement.R2,through,null,null,null,evidence,
+                        new ForwardBoundary(attempt.ordinal(),through,normalized.stream()
+                                .filter(r -> r.projected() instanceof Reading).map(Receipt::runtimeSequence).toList()));
+            }
             stage = AdvanceStage.LIFECYCLE;
+            probe(stage);
             var ticks = lifecycle.advanceTo(through,new V001Session.History(bars,vix,listings,valuations),execution);
             stage = AdvanceStage.FINAL_MARKET;
+            probe(stage);
             if (!finalMarketRecorded && context.day().day() == Day.NORMAL
                     && !through.isBefore(context.day().at(LocalTime.of(16,10)))) {
                 var finalBars = new SessionInputs.Bars(context.day(),Timing.R4.barGrace());
@@ -417,23 +532,29 @@ public final class V002Session {
                 lastReportedPathClosure = lifecycle.closure();
             }
             stage = AdvanceStage.FEE_ASSOCIATION;
+            probe(stage);
             associateFees(through);
             stage = AdvanceStage.SESSION_CENSUS;
+            probe(stage);
             if ((finalMarketRecorded || context.day().day() != Day.NORMAL)
                     && (!censusRecorded || !incoming.isEmpty() || !ticks.isEmpty())) {
                 recordSessionEvidenceCensus(through);
                 censusRecorded = true;
             }
             stage = AdvanceStage.COMPLETION_RECORD;
+            probe(stage);
             journal.append(V002Journal.Requirement.R2,null,null,null,null,evidence,
                     advanceEvidence(attempt,stage,"COMPLETED",journaled,projected,recognized,through,null));
             watermark = through;
             return ticks;
-        } catch (RuntimeException failure) {
-            lastIncompleteAdvance = advanceEvidence(attempt,stage,"FAILED_PARTIAL_APPLICATION_POSSIBLE",journaled,projected,recognized,watermark,failure);
+        } catch (RuntimeException | Error failure) {
+            quarantine(stage.name(),failure);
             try {
+                lastIncompleteAdvance = advanceEvidence(attempt,stage,"QUARANTINED_TECHNICALLY_INCOMPLETE",
+                        journaled,projected,recognized,watermark,failure);
+                probe(AdvanceStage.FAILURE_EVIDENCE);
                 journal.append(V002Journal.Requirement.R2,null,null,null,null,evidence,lastIncompleteAdvance);
-            } catch (RuntimeException recordingFailure) {
+            } catch (RuntimeException | Error recordingFailure) {
                 if (recordingFailure != failure) failure.addSuppressed(recordingFailure);
             }
             throw failure;
@@ -441,13 +562,13 @@ public final class V002Session {
     }
 
     private AdvanceEvidence advanceEvidence(WindowAttempt attempt,AdvanceStage stage,String disposition,
-                                            int journaled,int projected,int recognized,Instant completed,RuntimeException failure) {
+                                            int journaled,int projected,int recognized,Instant completed,Throwable failure) {
         V001Session.PartialLifecycleEvidence partial = null;
         String captureFailure = null;
         if (failure != null) {
             try {
                 partial = lifecycle.partialLifecycleEvidence();
-            } catch (RuntimeException problem) {
+            } catch (RuntimeException | Error problem) {
                 captureFailure = problem.getClass().getName()+": "+problem.getMessage();
                 if (problem != failure) failure.addSuppressed(problem);
             }
@@ -466,7 +587,12 @@ public final class V002Session {
             if (fill == null && assessedFees.contains(fee.runtimeSequence())) continue;
             journal.append(V002Journal.Requirement.R9,assessedThrough,fee.runtimeSequence(),null,null,
                     fee.fee().evidence(),new FeeAssociation(fee,assessedThrough,lastAccountingOrdinal,lastAccountingAt,fill,
-                            fill == null ? "UNMATCHED_AS_OF_ASSESSMENT" : "REPORTED_PER_FILL"));
+                            fill == null ? "UNMATCHED_AS_OF_ASSESSMENT" : "REPORTED_PER_FILL",
+                            firstRecordedFills.get(fee.fee().fillId()),feeReceipts.stream()
+                                    .filter(prior -> prior.runtimeSequence() < fee.runtimeSequence()
+                                            && !prior.fee().available().isAfter(assessedThrough)
+                                            && Objects.equals(prior.fee().fillId(),fee.fee().fillId()))
+                                    .map(FeeReceipt::runtimeSequence).toList()));
             assessedFees.add(fee.runtimeSequence());
             if (fill != null) matchedFees.add(fee.runtimeSequence());
         }
@@ -598,7 +724,16 @@ public final class V002Session {
             var choice = Valuations.snapshotAt(history.snapshots(),context.day().at(time),cutoff,Timing.R4.valuationAge(),Source.MODEL);
             if (choice.conflictAt() != null) journal.append(V002Journal.Requirement.R7,cutoff,null,null,null,evidence,
                     new Notice("VALUATION_SNAPSHOT_CONFLICT",choice.conflictAt().toString(),null,null,cutoff));
+            journal.append(V002Journal.Requirement.R7,cutoff,null,null,null,evidence,
+                    new ValuationAssessment(new DecisionId(context.day().date(),time,cutoff),choice.snapshot(),
+                            choice.conflictAt(),visibleReceiptSequences(Snapshot.class,cutoff),
+                            visibleReceiptSequences(Listing.class,cutoff)));
             return choice.snapshot();
+        }
+
+        private List<Long> visibleReceiptSequences(Class<?> type,Instant cutoff) {
+            return acceptedReceipts.stream().filter(r -> !r.available().isAfter(cutoff)
+                    && type.isInstance(r.projected())).map(Receipt::runtimeSequence).toList();
         }
 
         @Override public LocalTime lastEntry() { return LAST_ENTRY; }
@@ -855,6 +990,8 @@ public final class V002Session {
             lastAccountingOrdinal = journal.lastOrdinal()+1;
             lastAccountingAt = at;
             journal.append(V002Journal.Requirement.R9,at,null,null,null,evidence,lastAccounting);
+            audit.fills().forEach((id,fill) -> firstRecordedFills.putIfAbsent(id,
+                    new FillLedgerLink(lastAccountingOrdinal,at,fill)));
             associateFees(at);
             if (audit.closure() != null && !audit.closure().equals(lastClosure)) {
                 journal.append(V002Journal.Requirement.R10,at,null,null,null,evidence,audit.closure());

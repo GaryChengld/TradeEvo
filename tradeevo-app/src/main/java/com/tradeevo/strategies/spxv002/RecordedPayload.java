@@ -56,7 +56,8 @@ final class RecordedPayload {
                 return Collections.unmodifiableList(result);
             }
             if (value instanceof Set<?> set) {
-                if (set.stream().anyMatch(item -> !stableKey(item)) || new LinkedHashSet<>(set).size() != set.size()) {
+                if (set instanceof java.util.SortedSet<?> sorted && sorted.comparator() != null
+                        || set.stream().anyMatch(item -> !stableKey(item)) || new LinkedHashSet<>(set).size() != set.size()) {
                     List<Object> items = new ArrayList<>();
                     set.forEach(item -> items.add(copy(item,active)));
                     return new ContainerCapture(value.getClass().getName(),"SET_ELEMENT_IDENTITY_NOT_RETAINED",items);
@@ -66,7 +67,9 @@ final class RecordedPayload {
                 return Collections.unmodifiableSet(result);
             }
             if (value instanceof Map<?,?> map) {
-                if (map instanceof IdentityHashMap<?,?> || map.keySet().stream().anyMatch(key -> !stableKey(key))
+                if (map instanceof IdentityHashMap<?,?>
+                        || map instanceof java.util.SortedMap<?,?> sorted && sorted.comparator() != null
+                        || map.keySet().stream().anyMatch(key -> !stableKey(key))
                         || new LinkedHashSet<>(map.keySet()).size() != map.size()) {
                     List<Object> entries = new ArrayList<>();
                     map.forEach((key,item) -> entries.add(new CapturedEntry(copy(key,active),copy(item,active))));
@@ -98,7 +101,7 @@ final class RecordedPayload {
             try {
                 JsonNode encoded = new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules().valueToTree(value);
                 return new OpaqueCapture(type,encoded,"DETACHED_JSON_REPRESENTATION");
-            } catch (IllegalArgumentException failure) {
+            } catch (IllegalArgumentException | StackOverflowError failure) {
                 return new OpaqueCapture(type,null,"UNSERIALIZABLE_ORIGINAL");
             }
         } finally {
@@ -146,16 +149,25 @@ final class RecordedPayload {
         if (node.isObject()) {
             var result = JsonNodeFactory.instance.objectNode();
             node.fields().forEachRemaining(entry -> result.set(entry.getKey(),asJson(copy(entry.getValue(),active))));
-            return result;
+            return customJsonContainer(node,result);
         }
         if (node.isArray()) {
             var result = JsonNodeFactory.instance.arrayNode();
             node.forEach(item -> result.add(asJson(copy(item,active))));
-            return result;
+            return customJsonContainer(node,result);
         }
         if (node instanceof BinaryNode binary) return BinaryNode.valueOf(binary.binaryValue().clone());
         if (node instanceof POJONode pojo) return new POJONode(copy(pojo.getPojo(),active));
-        return node.deepCopy();
+        if (node.getClass().getPackageName().equals("com.fasterxml.jackson.databind.node"))
+            return node.deepCopy();
+        // Custom leaf nodes may return themselves from deepCopy while retaining mutable provider state.
+        // Retain only an explicitly limited detached representation; do not expose the provider object.
+        return new POJONode(new OpaqueCapture(node.getClass().getName(),null,"CUSTOM_JSON_LEAF_NOT_LOSSLESS"));
+    }
+
+    private static JsonNode customJsonContainer(JsonNode source,JsonNode detached) {
+        return source.getClass().getPackageName().equals("com.fasterxml.jackson.databind.node") ? detached
+                : new POJONode(new OpaqueCapture(source.getClass().getName(),detached,"CUSTOM_JSON_CONTAINER_NOT_LOSSLESS"));
     }
 
     private static JsonNode asJson(Object value) {
