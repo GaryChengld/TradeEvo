@@ -2,6 +2,8 @@
 
 **Coordinator review requested · partial checkpoint.**
 
+This is the historical report for the earlier continuation. Its E02-D1 deferred disposition is accurate for the source checkpoint below. See the [unified continuation report](implementation-batch-1-unified-continuation-report-r5.md) for subsequent S1 acceptance and implementation progress.
+
 Starting source checkpoint: `a7a7ddd1929cdac27484527712219978c43f25de`.
 
 Reviewed continuation source checkpoint: `f3e8ddb2b5a24bd18eb8ff5032891e89a58fb9bf`.

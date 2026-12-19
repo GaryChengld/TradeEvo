@@ -11,6 +11,8 @@
 | Initial O1 checkpoint, report accepted | `0bb65a070b784f56d2dff7c29cfc82c2c5aeb4a1` |
 | Batch 1 checkpoint, progress accepted | `a7a7ddd1929cdac27484527712219978c43f25de` |
 | Batch 1 continuation, awaiting Coordinator review | `f3e8ddb2b5a24bd18eb8ff5032891e89a58fb9bf` |
+| Documentation checkpoint, accepted as partial progress | `9132c58d151d3d6ba8d21a794d0dd942933f0f23` |
+| S1 diagnostic supplement (separate authority) | `ec7187825dc77f9589b3acddac7dadff3e807a33` |
 
 Implementation branch: `strategy/strategyresearch-spx-v002`. [Draft pull request #1](https://github.com/GaryChengld/TradeEvo/pull/1).
 
@@ -40,7 +42,7 @@ All seven authorized work packages remain partial. Existing raw-data infrastruct
 | E-05 Historical runner and valuation binding | Open |
 | E-06 Replay verification preparation | Open |
 
-The [continuation report](implementation-batch-1-continuation-report-r5.md) records requirement-level progress. The [verification inventory](implementation-verification-inventory-r5.md) distinguishes mapping, source preparation and execution status.
+The [earlier continuation report](implementation-batch-1-continuation-report-r5.md) records historical progress. The [unified continuation report](implementation-batch-1-unified-continuation-report-r5.md) records the subsequent source changes and open review findings. The [verification inventory](implementation-verification-inventory-r5.md) distinguishes mapping, source preparation and execution status.
 
 ## Authority and verification
 

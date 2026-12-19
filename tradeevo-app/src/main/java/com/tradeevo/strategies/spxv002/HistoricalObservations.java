@@ -38,16 +38,22 @@ public final class HistoricalObservations {
     }
     /** Archived row locator and original representation; does not assert source-native identity. */
     public record ArchiveSource(LocalDate session, String array, int ordinal, JsonNode original) {
-        public ArchiveSource { original = original.deepCopy(); }
-        @Override public JsonNode original() { return original.deepCopy(); }
+        public ArchiveSource { original = RecordedPayload.copyJson(original); }
+        @Override public JsonNode original() { return RecordedPayload.copyJson(original); }
     }
 
     /** A modeled visibility, not a recovered provider arrival or delivery sequence. */
     public record ModeledInput(String symbol, Instant visibleAt, ArchiveSource source, Object projected,
-                               Instant storedLabel, Interval interval, String disposition) {}
+                               Instant storedLabel, Interval interval, String disposition) {
+        public ModeledInput { projected = RecordedPayload.copy(projected); }
+        @Override public Object projected() { return RecordedPayload.copy(projected); }
+    }
 
     public record ArchiveObservation(String symbol, String archiveIdentity, Object row,
-                                     Instant modeledVisibility, String disposition) {}
+                                     Instant modeledVisibility, String disposition) {
+        public ArchiveObservation { row = RecordedPayload.copy(row); }
+        @Override public Object row() { return RecordedPayload.copy(row); }
+    }
     public record AddRowAudit(AddRow row, Instant modeledVisibility, Boolean repeat, boolean afterNominalEnd) {}
 
     /** Descriptive history, bounded by modeled visibility. No additional eligibility rule. */

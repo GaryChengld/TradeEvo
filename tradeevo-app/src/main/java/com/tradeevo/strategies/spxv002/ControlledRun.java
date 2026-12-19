@@ -17,6 +17,12 @@ import com.tradeevo.strategies.spxv002.V002Inputs.*;
 public final class ControlledRun {
     public record Input(Instant available, long order, Object original, Object projected,
                         Evidence evidence, V002Session.SourceMetadata metadata, V002Journal.Requirement category) {
+        public Input {
+            original = RecordedPayload.copy(original);
+            projected = RecordedPayload.copy(projected);
+        }
+        @Override public Object original() { return RecordedPayload.copy(original); }
+        @Override public Object projected() { return RecordedPayload.copy(projected); }
         public Input(Instant available,long order,Object original,Object projected) {
             this(available,order,original,projected,Evidence.CONTROLLED,null,null);
         }

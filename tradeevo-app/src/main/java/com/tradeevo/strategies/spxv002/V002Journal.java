@@ -13,6 +13,7 @@ import com.tradeevo.strategies.spxv002.V002Inputs.Variant;
 /** Append-only session recording. Providers must supply their original payload and provenance. */
 public final class V002Journal {
     public enum Requirement { R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11 }
+    public record SupplementIdentity(String supplement, String specificationCommit) {}
     public record Identity(String version, String revision, String specificationCommit,
                            String implementation, String model, Map<String, String> modelConfiguration,
                            Variant variant, Map<String, String> parameters) {
@@ -44,11 +45,33 @@ public final class V002Journal {
     }
     public record Record(long ordinal, Requirement requirement, Instant visibleAt,
                          Long runtimeSequence, Instant occurred, Long providerSequence,
-                         Evidence evidence, Object input) {}
+                         Evidence evidence, String inputType, Object input) {
+        public Record { input = RecordedPayload.copy(input); }
+        @Override public Object input() { return RecordedPayload.copy(input); }
+    }
+    public record StoredRecord(long ordinal, Requirement requirement, Instant visibleAt,
+                               Long runtimeSequence, Instant occurred, Long providerSequence,
+                               Evidence evidence, String inputType, com.fasterxml.jackson.databind.JsonNode input) {
+        public StoredRecord { input = input == null ? null : RecordedPayload.copyJson(input); }
+        @Override public com.fasterxml.jackson.databind.JsonNode input() {
+            return input == null ? null : RecordedPayload.copyJson(input);
+        }
+        /** The caller chooses the supported payload type; no class is loaded from recorded metadata. */
+        public <T> T readInput(Class<T> type,com.fasterxml.jackson.databind.ObjectMapper mapper) {
+            if (!type.getName().equals(inputType)) throw new IllegalArgumentException("Stored payload type differs");
+            try {
+                return mapper.treeToValue(input(),type);
+            } catch (com.fasterxml.jackson.core.JsonProcessingException failure) {
+                throw new IllegalArgumentException("Stored payload requires its typed decoder",failure);
+            }
+        }
+    }
     public enum ProjectionStatus { PROJECTED, UNPROJECTED, REJECTED_CONTRACT }
     public record ReceiptAudit(V002Session.Receipt receipt, ProjectionStatus status, String detail) {}
     /** A rejected envelope has a journal ordinal even if its runtime identity is unusable. */
-    public record EnvelopeFailure(V002Session.Receipt receipt, Instant requestedWatermark, String reason) {}
+    public record EnvelopeFailure(V002Session.Receipt receipt, Instant requestedWatermark, String reason,
+                                  long attemptOrdinal, int windowIndex, int windowSize, boolean individuallyRejected,
+                                  String windowReason) {}
     private final List<Record> records = new ArrayList<>();
     private Long lastReceiptSequence;
 
@@ -70,24 +93,29 @@ public final class V002Journal {
     }
 
     public void recordEnvelopeFailure(V002Session.Receipt receipt, Instant requestedWatermark, String reason) {
-        var failure = new EnvelopeFailure(receipt,requestedWatermark,reason);
+        recordEnvelopeFailure(receipt,requestedWatermark,reason,lastOrdinal()+1,0,1,true,reason);
+    }
+
+    public void recordEnvelopeFailure(V002Session.Receipt receipt, Instant requestedWatermark, String reason,
+                                      long attemptOrdinal,int index,int size,boolean individuallyRejected,String windowReason) {
+        var failure = new EnvelopeFailure(receipt,requestedWatermark,reason,attemptOrdinal,index,size,
+                individuallyRejected,windowReason);
+        var event = receipt.projected() instanceof com.tradeevo.strategies.spxv001.Execution.Event e ? e : null;
         append(receipt.category() == null ? Requirement.R1 : receipt.category(),receipt.available(),
-                receipt.runtimeSequence(),null,null,receipt.evidence(),failure);
-        append(Requirement.R2,receipt.available(),receipt.runtimeSequence(),null,null,receipt.evidence(),failure);
+                receipt.runtimeSequence(),event == null ? null : event.occurred(),event == null ? null : event.sequence(),receipt.evidence(),failure);
+        append(Requirement.R2,receipt.available(),receipt.runtimeSequence(),event == null ? null : event.occurred(),
+                event == null ? null : event.sequence(),receipt.evidence(),failure);
     }
 
     public void append(Requirement requirement, Instant at, Long runtimeSequence, Instant occurred,
                        Long providerSequence, Evidence evidence, Object input) {
-        Object retained = input instanceof com.fasterxml.jackson.databind.JsonNode json ? json.deepCopy() : input;
         records.add(new Record(records.size() + 1L, Objects.requireNonNull(requirement), at,
                 runtimeSequence, occurred, providerSequence, Objects.requireNonNull(evidence),
-                Objects.requireNonNull(retained)));
+                Objects.requireNonNull(input).getClass().getName(),input));
     }
 
     public List<Record> records() {
-        return records.stream().map(record -> record.input() instanceof com.fasterxml.jackson.databind.JsonNode json
-                ? new Record(record.ordinal(),record.requirement(),record.visibleAt(),record.runtimeSequence(),
-                    record.occurred(),record.providerSequence(),record.evidence(),json.deepCopy()) : record).toList();
+        return List.copyOf(records);
     }
 
     public long lastOrdinal() { return records.size(); }
@@ -98,7 +126,21 @@ public final class V002Journal {
         return List.copyOf(records().subList(Math.toIntExact(ordinal),records.size()));
     }
 
+    public <T> T inputAt(long ordinal,Class<T> type) {
+        if (ordinal < 1 || ordinal > lastOrdinal()) throw new IllegalArgumentException("Unknown journal ordinal");
+        return type.cast(records.get(Math.toIntExact(ordinal-1)).input());
+    }
+
     public void save(RunArtifactStore store, String runId, String artifactId) {
         store.save(runId, artifactId, records());
+    }
+
+    public static List<StoredRecord> read(RunArtifactStore store,String runId,String artifactId) {
+        return List.of(store.read(runId,artifactId,StoredRecord[].class));
+    }
+
+    public static StoredRecord readAt(RunArtifactStore store,String runId,String artifactId,long ordinal) {
+        return read(store,runId,artifactId).stream().filter(record -> record.ordinal() == ordinal).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Unknown stored journal ordinal"));
     }
 }

@@ -106,4 +106,69 @@ class V002Batch1PreparationTest {
         ((ObjectNode) journal.records().getFirst().input()).put("value",21);
         assertEquals(18,((ObjectNode) journal.records().getFirst().input()).get("value").intValue());
     }
+
+    @Test void rejectedWindowRecordsIndividualAndWithheldReceiptsAndRetry() {
+        var journal = new V002Journal();
+        var execution = new com.tradeevo.strategies.spxv001.Execution() {
+            @Override public void submit(Order order) { fail("No orders expected"); }
+            @Override public void cancel(Order order,java.time.Instant requested) { fail("No cancel expected"); }
+        };
+        var session = new V002Session(new SessionContext(day,LocalTime.of(16,0),null,"controlled"),
+                new V002Journal.Identity(V002Session.VERSION,V002Session.REVISION,V002Session.SOURCE_COMMIT,
+                        "controlled","controlled",Map.of(),Variant.E0_F,V002Journal.effectiveParameters()),
+                Evidence.CONTROLLED,new Designation(null,null,null,Evidence.CONTROLLED),List.of(),null,execution,journal);
+        var at = day.at(LocalTime.of(9,31));
+        var good = new V002Session.Receipt(at,1,Evidence.CONTROLLED,"a",null);
+        var bad = new V002Session.Receipt(null,2,Evidence.CONTROLLED,"b",null);
+        assertThrows(IllegalArgumentException.class,() -> session.advanceTo(at,List.of(good,bad)));
+        assertTrue(session.snapshots().isEmpty());
+        var failed = journal.records().stream().filter(r -> r.requirement() == V002Journal.Requirement.R2)
+                .map(V002Journal.Record::input).filter(V002Journal.EnvelopeFailure.class::isInstance)
+                .map(V002Journal.EnvelopeFailure.class::cast).toList();
+        assertEquals(2,failed.size());
+        assertEquals(failed.get(0).attemptOrdinal(),failed.get(1).attemptOrdinal());
+        assertEquals(List.of(0,1),failed.stream().map(V002Journal.EnvelopeFailure::windowIndex).toList());
+        assertFalse(failed.get(0).individuallyRejected());
+        assertTrue(failed.get(1).individuallyRejected());
+        assertEquals("MISSING_RUNTIME_VISIBILITY",failed.get(1).reason());
+        session.advanceTo(at,List.of(good));
+        assertEquals(1,journal.records().stream().filter(r -> r.requirement() == V002Journal.Requirement.R2)
+                .filter(r -> r.input() instanceof V002Journal.ReceiptAudit).count());
+    }
+
+    @Test void nestedRawCollectionsAndArrayCopiesRemainIndependent() {
+        var journal = new V002Journal();
+        byte[] bytes = {1,2};
+        var json = new ObjectMapper().createObjectNode().put("value",10);
+        var list = new java.util.ArrayList<Object>(List.of(bytes,json));
+        journal.append(V002Journal.Requirement.R1,null,null,null,null,Evidence.CONTROLLED,Map.of("data",list));
+        bytes[0] = 9;
+        json.put("value",20);
+        list.clear();
+        var stored = (List<?>) journal.inputAt(1,Map.class).get("data");
+        assertArrayEquals(new byte[]{1,2},(byte[]) stored.get(0));
+        assertEquals(10,((ObjectNode) stored.get(1)).get("value").intValue());
+        ((byte[]) stored.get(0))[0] = 8;
+        ((ObjectNode) stored.get(1)).put("value",30);
+        var again = (List<?>) journal.inputAt(1,Map.class).get("data");
+        assertArrayEquals(new byte[]{1,2},(byte[]) again.get(0));
+        assertEquals(10,((ObjectNode) again.get(1)).get("value").intValue());
+    }
+
+    @Test void durableJournalRetainsTypeAndOrdinal(@org.junit.jupiter.api.io.TempDir java.nio.file.Path directory) {
+        var journal = new V002Journal();
+        var mapper = new ObjectMapper().findAndRegisterModules();
+        var store = new com.tradeevo.store.RunArtifactStore(directory,mapper);
+        journal.append(V002Journal.Requirement.R1,null,null,null,null,Evidence.CONTROLLED,mapper.createObjectNode().put("value",19));
+        var identity = new V002Journal.SupplementIdentity("controlled","controlled-source");
+        journal.append(V002Journal.Requirement.R6,null,null,null,null,Evidence.CONTROLLED,identity);
+        journal.save(store,"controlled-run","journal");
+        var stored = V002Journal.read(store,"controlled-run","journal").getFirst();
+        assertEquals(1L,stored.ordinal());
+        assertEquals(ObjectNode.class.getName(),stored.inputType());
+        assertEquals(19,stored.input().get("value").intValue());
+        assertEquals(identity,V002Journal.readAt(store,"controlled-run","journal",2)
+                .readInput(V002Journal.SupplementIdentity.class,mapper));
+        assertThrows(com.tradeevo.core.error.ConflictException.class,() -> journal.save(store,"controlled-run","journal"));
+    }
 }

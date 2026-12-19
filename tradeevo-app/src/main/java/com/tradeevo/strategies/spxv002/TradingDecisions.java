@@ -31,6 +31,7 @@ public final class TradingDecisions {
     public record StepEvaluation(int step, String status, String reason) {}
     public record LineAssessment(LineType type, Double price, String availability, Boolean qualifies,
                                  Boolean selected) {}
+    public record CandidateAssessment(Pair pair, Mark mark, String disposition) {}
     public record EntryReference(Pair pair, double spot, double vix, double cushion, Line line,
                                  double buffer, State state, String valuationIdentity) {}
     public record SideEntry(SpreadDirection side, int step, String reason, List<Candidate> candidates,
@@ -52,6 +53,18 @@ public final class TradingDecisions {
                 result.add(new StepEvaluation(i,status,i == step ? reason : null));
             }
             return List.copyOf(result);
+        }
+        @com.fasterxml.jackson.annotation.JsonProperty("candidateAssessments")
+        public List<CandidateAssessment> candidateAssessments() {
+            return candidates.stream().map(candidate -> {
+                String disposition;
+                if (candidate.mark() == null) disposition = "VALUATION_UNAVAILABLE";
+                else if ("WAIT_NO_VALUATION".equals(reason)) disposition = "SELECTION_NOT_EVALUATED";
+                else if (candidate.mark().points().compareTo(Valuations.MIN_CREDIT) < 0) disposition = "BELOW_FLOOR";
+                else if (!candidate.pair().equals(selected)) disposition = "OTHER_FLOOR_ELIGIBLE_CANDIDATE";
+                else disposition = entry == null ? reason : "SELECTED_FOR_SIDE";
+                return new CandidateAssessment(candidate.pair(),candidate.mark(),disposition);
+            }).toList();
         }
     }
     public record Entry(String reason, List<SideEntry> sides, EntryReference selected, String valuationIdentity,

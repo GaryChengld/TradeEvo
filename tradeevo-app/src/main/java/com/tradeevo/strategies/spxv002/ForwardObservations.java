@@ -22,6 +22,9 @@ public final class ForwardObservations {
     public record SpySlot(SpyState state, Pending pending, BigDecimal volume, Instant decisiveAt) {}
     public record ReadingAudit(Reading reading, String eligibility, boolean repeatedRevision,
                                boolean afterNominalEnd) {}
+    public record SessionReadingAudit(Instant assessedThrough,List<ReadingAudit> add,List<ReadingAudit> spy) {
+        public SessionReadingAudit { add = List.copyOf(add); spy = List.copyOf(spy); }
+    }
     public record AddView(boolean present, List<Sample> samples, List<Notice> notices,
                           List<ReadingAudit> readings) {
         public AddView {
@@ -200,21 +203,47 @@ public final class ForwardObservations {
                 }
             }
         }
+        // A member can disappear from the current resolved reading set after an identity conflict.
+        // Its fixed-sample provenance still owns subsequent revision notices.
+        for (int j = origin; j <= slot; j++) {
+            Sample sample = fixed.get(j);
+            if (sample == null) continue;
+            Instant fixedCutoff = cutoff(day,j);
+            for (Provenance member : sample.provenance()) {
+                for (Reading r : records) {
+                    if (!member.identity().equals(r.identity()) || r.revision() == null || r.revision() == 0
+                            || !r.available().isAfter(fixedCutoff) || r.available().isAfter(c)) continue;
+                    notices.add(notice("ADD_REVISION_AFTER_SNAPSHOT",null,r));
+                }
+            }
+        }
+        List<ReadingAudit> readings = readingAudits(Symbol.ADD,c,end(day,slot));
+        return new AddView(present, samples, notices.stream().distinct().toList(),readings);
+    }
+
+    /** Receipt classifications as of the supplied watermark; independent of the final trading check. */
+    public SessionReadingAudit sessionReadingAudit(Instant through) {
+        requireVisibleThrough(through);
+        return new SessionReadingAudit(through,readingAudits(Symbol.ADD,through,end(day,78)),
+                readingAudits(Symbol.SPY,through,end(day,78)));
+    }
+
+    private List<ReadingAudit> readingAudits(Symbol symbol,Instant visibility,Instant nominalEnd) {
         List<ReadingAudit> readings = new ArrayList<>();
         List<Reading> priorRecords = new ArrayList<>();
         for (Reading r : records) {
-            if (r.symbol() != Symbol.ADD || r.available().isAfter(c)) continue;
+            if (r.symbol() != symbol || r.available().isAfter(visibility)) continue;
             String eligibility = !day.date().equals(r.session()) ? "OTHER_SESSION"
-                    : designation.addSource() == null || !designation.addSource().equals(r.source())
+                    : designation.source(symbol) == null || !designation.source(symbol).equals(r.source())
                     ? "SOURCE_NOT_DESIGNATED" : r.unattestedReason();
             if (eligibility == null) eligibility = r.evidence() == Evidence.MODELED ? "MODELED" : "ATTESTED";
             boolean repeated = priorRecords.stream().anyMatch(p -> p.identity().equals(r.identity())
                     && Objects.equals(p.revision(),r.revision()) && equalValue(p.value(),r.value()));
             readings.add(new ReadingAudit(r,eligibility,repeated,
-                    r.observation() != null && r.observation().isAfter(end(day,slot))));
+                    r.observation() != null && r.observation().isAfter(nominalEnd)));
             priorRecords.add(r);
         }
-        return new AddView(present, samples, notices,readings);
+        return List.copyOf(readings);
     }
 
     public List<SpySlot> spyAt(int slot) {
