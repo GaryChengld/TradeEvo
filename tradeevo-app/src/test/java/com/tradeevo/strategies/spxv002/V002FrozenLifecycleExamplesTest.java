@@ -167,6 +167,48 @@ class V002FrozenLifecycleExamplesTest {
     @Test void I13(){var f=es();f.absentFrom(37);f.bar(38,6000,6000,5976,"12:40:20",true);f.open();f.check(39);assertFalse(f.snap(39).exit().fired().contains(EXIT_DATA_GAP));f.check(41);assertEquals(BarStatus.MISSING,f.snap(41).bars().get(38).status());assertEquals(BarStatus.PENDING,f.snap(41).bars().get(39).status());gap(f,42);}
     private Fixture lateDeep(){var f=esu();f.bar(76,5958,5959,5957,"15:50:20",true);f.mark(76,"1.90");f.open();f.hold();f.trigger(76,EXIT_DEEP_BREAK);assertEquals(t("15:56"),f.orders.getLast().validUntil());return f;}
     private Fixture lateGap(boolean recovered){var f=esu();f.absent(76);if(recovered)f.bar(76,5975,5976,5974,"15:52",true);f.mark(76,"0.06");f.open();f.hold();f.trigger(76,EXIT_LATE_DATA);assertTrue(f.snap(76).exit().dataConservative());assertEquals(t("15:56"),f.orders.getLast().validUntil());return f;}
+    @Test void e2MissingVixProductionPath(){
+        for(String debit:List.of("0.02","0.09")) {
+            var f=esu();
+            // Make the adverse displacement old enough to expire before the late decision.
+            for(int slot=58;slot<=75;slot++)
+                f.bar(slot,5980,5981,5979,end(slot).plusSeconds(20).toString(),true);
+            f.pending.removeIf(o->o instanceof Vix v&&!v.observed().isBefore(end(day,73))&&!v.observed().isAfter(end(day,75)));
+            f.mark(75,debit);
+            f.open();
+            boolean harvest=debit.equals("0.09");
+            f.trigger(75,harvest?EXIT_HARVEST:EXIT_TIME);
+            var snapshot=f.snap(75);
+            var side=snapshot.sides().get(PCS);
+            var exit=snapshot.exit();
+            assertEquals(BarStatus.VALID,snapshot.bars().getLast().status());
+            assertTrue(side.evaluable());assertNull(side.volatility().current());
+            assertEquals(PressureEvidence.Volatility.U,side.volatility().state());
+            assertEquals(PressureEvidence.Price.NONE,side.price());
+            assertEquals(PressureEvidence.State.CONFLICTED_DATA,side.state());
+            assertEquals(3,side.classification().row());assertEquals(List.of("VIX_UNDETERMINED"),side.classification().reasons());
+            assertEquals(List.of(PressureEvidence.Volatility.N,PressureEvidence.Volatility.N,PressureEvidence.Volatility.N,
+                    PressureEvidence.Volatility.N,PressureEvidence.Volatility.N,PressureEvidence.Volatility.N,
+                    PressureEvidence.Volatility.U),exit.inputs().lateWarnings());
+            assertEquals(0,bd("1.08").compareTo(snapshot.positionDiagnostics().openingCredit()));
+            assertNull(snapshot.storedEntry().line());
+            assertEquals(0,bd("0.324").compareTo(exit.harvestNumerator()));assertEquals(1,exit.harvestDenominator());
+            assertEquals(0,bd("4.86").compareTo(exit.baseHarvestNumerator()));
+            assertEquals(25/(6000*.1402/Math.sqrt(19656)*Math.sqrt(3)),exit.cushion(),1e-12);
+            assertEquals(List.of(harvest?EXIT_HARVEST:EXIT_TIME),exit.fired());
+            assertEquals(harvest,exit.dataConservative());assertFalse(exit.hold());
+            assertEquals(List.of("NO_TRIGGER","NO_TRIGGER","NO_TRIGGER","NO_TRIGGER",harvest?"FIRED":"NO_TRIGGER",harvest?"NOT_EVALUATED":"FIRED"),
+                    exit.evaluated().stream().map(TradingDecisions.RuleEvaluation::status).toList());
+            if(harvest)assertNull(exit.lateConditions());
+            else {
+                var late=exit.lateConditions();
+                assertTrue(late.priceValid());assertFalse(late.vixDeterminate());assertFalse(late.stateFavorable());
+                assertNull(late.effectiveVix());assertNull(exit.lateCushion());assertNull(late.cushionPass());
+                assertTrue(late.linePass());assertTrue(late.warningsPass());
+            }
+            assertEquals(2,f.orders.size());assertEquals(Execution.Action.BUY_TO_CLOSE,f.orders.getLast().action());
+        }
+    }
     @Test void J11(){lateDeep();}
     @Test void J12(){var f=lateDeep();f.advance(t("15:56"));f.finalZero(1,"15:56:20",Execution.Status.CANCELLED);assertEquals(t("15:56:20"),f.orders.getLast().submitted());assertEquals(t("16:01:20"),f.orders.getLast().validUntil());f.advance(t("16:00"));f.finalZero(2,"16:00:10",Execution.Status.CANCELLED);f.settle("5952.30");closed(f,"EXIT_DEEP_BREAK_SETTLED","2.70");assertEquals(3,f.orders.size());}
     @Test void J13(){var f=esu();f.bar(76,5975,5976,5974,"15:50:20",true);f.mark(76,"0.05");f.open();f.hold();f.check(76);assertNull(f.snap(76).exit().reason());f.settle("5978.10");closed(f,"SETTLED_LATE_HOLD","0.00");}

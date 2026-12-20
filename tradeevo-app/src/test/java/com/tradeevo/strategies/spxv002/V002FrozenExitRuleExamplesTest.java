@@ -36,19 +36,28 @@ class V002FrozenExitRuleExamplesTest {
         }
         return checks;
     }
-    private SideView view(SpreadDirection side,State state,Double vix,int slot) {
-        boolean evaluable=state!=State.CONFLICTED_DATA || vix!=null;
-        Vix current=vix==null?null:new Vix(vix,end(day,slot),end(day,slot).plusSeconds(20),true);
-        return new SideView(side,evaluable,Price.NONE,new VixSummary(vix==null?Volatility.U:Volatility.N,
-                current,null,null,null,null),null,state,null,null,null,null,null,false,false,List.of());
+    private SideView view(SpreadDirection side,State state,Double vix,int slot,BarStatus bar) {
+        boolean evaluable=bar==BarStatus.VALID;
+        Vix current=!evaluable||vix==null?null:new Vix(vix,end(day,slot),end(day,slot).plusSeconds(20),true);
+        var volatility=new VixSummary(current==null?Volatility.U:Volatility.N,current,null,null,null,null);
+        Classification classification=null;
+        if(!evaluable || vix==null) {
+            classification=classifyDetailed(Variant.EP_F,evaluable,evaluable?Price.NONE:null,volatility.state(),Add.NEUTRAL,true);
+            assertEquals(state,classification.state());
+        }
+        return new SideView(side,evaluable,evaluable?Price.NONE:null,volatility,null,state,classification,
+                null,null,null,null,false,false,List.of());
     }
     private ExitCheck check(SpreadDirection side,boolean structured,int slot,double spot,BarStatus bar,
                             State state,double activity,Double vix,String debit,List<Volatility> warnings,boolean late) {
+        return check(side,structured,slot,bars(slot,spot,bar),view(side,state,vix,slot,bar),activity,debit,warnings,late);
+    }
+    private ExitCheck check(SpreadDirection side,boolean structured,int slot,List<BarCheck> bars,SideView view,
+                            double activity,String debit,List<Volatility> warnings,boolean late) {
         var e=entry(side,structured);
         var at=end(day,slot).plusSeconds(20);
         var snapshot=debit==null?null:new Snapshot(end(day,slot),at,Source.MODEL,Map.of(e.pair(),new com.tradeevo.strategies.spxv001.Valuations.Value(bd(debit),at,true)),Map.of(),"fixture-exit");
-        var v=view(side,state,vix,slot);
-        return exit(slot,e,bd(side==PCS?"1.08":"1.06"),bars(slot,spot,bar),v,activity,warnings,snapshot,late);
+        return exit(slot,e,bd(side==PCS?"1.08":"1.06"),bars,view,activity,warnings,snapshot,late);
     }
     private ExitCheck h(double spot,State state,double activity,String debit) {
         return check(PCS,true,42,spot,BarStatus.VALID,state,activity,14.02,debit,List.of(),false);
@@ -60,9 +69,12 @@ class V002FrozenExitRuleExamplesTest {
         return check(PCS,structured,75,spot,bar,state,0.70,vix,debit,warnings,false);
     }
     private ExitCheck late50(double spot,BarStatus bar,String debit) {
-        return check(PCS,false,76,spot,bar,State.QUIET,0.70,14.02,debit,List.of(),true);
+        return check(PCS,false,76,spot,bar,bar==BarStatus.VALID?State.QUIET:State.CONFLICTED_DATA,0.70,14.02,debit,List.of(),true);
     }
     private List<Volatility> none() { return java.util.Collections.nCopies(7,Volatility.N); }
+    private List<Volatility> missingCurrentVix() {
+        var warnings=new ArrayList<>(none());warnings.set(6,Volatility.U);return warnings;
+    }
     private void reason(ExitCheck actual,ExitReason expected) { assertEquals(expected,actual.reason()); }
     private void deterioration(ExitCheck actual,String expected) {
         reason(actual,ExitReason.EXIT_DETERIORATION);
@@ -156,10 +168,61 @@ class V002FrozenExitRuleExamplesTest {
     @Test void J3(){var actual=late(5980,BarStatus.VALID,State.QUIET,13.0,"0.09",false,none());assertTrue(actual.hold());assertEquals(14.02,actual.lateConditions().effectiveVix());}
     @Test void J4(){var warnings=new ArrayList<>(none());warnings.set(1,Volatility.Y);reason(late(5980,BarStatus.VALID,State.QUIET,14.02,"0.09",false,warnings),ExitReason.EXIT_TIME);assertTrue(late(5980,BarStatus.VALID,State.QUIET,14.02,"0.09",false,none()).hold());}
     @Test void J5(){var warnings=new ArrayList<>(none());warnings.set(3,Volatility.U);assertTrue(late(5980,BarStatus.VALID,State.QUIET,14.02,"0.09",false,warnings).hold());}
-    @Test void J6(){reason(late(5980,BarStatus.VALID,State.QUIET,null,"0.09",false,none()),ExitReason.EXIT_TIME);}
+    @Test void J6(){
+        var actual=late(5980,BarStatus.VALID,State.CONFLICTED_DATA,null,"0.02",false,missingCurrentVix());
+        assertE2MissingVix(actual);
+        assertE2Exit(actual,ExitReason.EXIT_TIME,false);
+        var conditions=actual.lateConditions();
+        assertTrue(conditions.priceValid());assertFalse(conditions.vixDeterminate());assertFalse(conditions.stateFavorable());
+        assertNull(conditions.effectiveVix());assertNull(actual.lateCushion());assertNull(conditions.cushionPass());
+        assertTrue(conditions.linePass());assertTrue(conditions.warningsPass());
+    }
+    @Test void J6a(){
+        var actual=late(5980,BarStatus.VALID,State.CONFLICTED_DATA,null,"0.09",false,missingCurrentVix());
+        assertE2MissingVix(actual);
+        assertE2Exit(actual,ExitReason.EXIT_HARVEST,true);
+    }
     @Test void J7(){reason(late(5980,BarStatus.PENDING,State.CONFLICTED_DATA,14.02,"0.09",false,none()),ExitReason.EXIT_TIME);}
     @Test void J8(){assertTrue(late(5980,BarStatus.VALID,State.DEFICIT,14.02,"0.09",false,none()).hold());}
-    @Test void J9(){reason(late(5980,BarStatus.VALID,State.CONFLICTED_UNRESOLVED,14.02,"0.09",false,none()),ExitReason.EXIT_TIME);}
+    @Test void J9(){
+        var actual=late(5980,BarStatus.VALID,State.CONFLICTED_UNRESOLVED,14.02,"0.09",false,none());
+        assertE2Unresolved(actual);
+        assertE2Exit(actual,ExitReason.EXIT_HARVEST,false);
+    }
+    @Test void J9a(){
+        var actual=late(5980,BarStatus.VALID,State.CONFLICTED_UNRESOLVED,14.02,"0.02",false,none());
+        assertE2Unresolved(actual);
+        assertE2Exit(actual,ExitReason.EXIT_TIME,false);
+        var conditions=actual.lateConditions();
+        assertTrue(conditions.priceValid());assertTrue(conditions.vixDeterminate());assertFalse(conditions.stateFavorable());
+        assertEquals(14.02,conditions.effectiveVix());assertTrue(conditions.cushionPass());
+        assertTrue(conditions.linePass());assertTrue(conditions.warningsPass());
+    }
+    private void assertE2MissingVix(ExitCheck actual){
+        var side=actual.inputs().side();
+        assertTrue(side.evaluable());assertNull(side.volatility().current());assertEquals(Volatility.U,side.volatility().state());
+        assertEquals(State.CONFLICTED_DATA,side.state());assertEquals(3,side.classification().row());
+        assertEquals(List.of("VIX_UNDETERMINED"),side.classification().reasons());
+        assertEquals(missingCurrentVix(),actual.inputs().lateWarnings());
+    }
+    private void assertE2Unresolved(ExitCheck actual){
+        var side=actual.inputs().side();
+        assertEquals(State.CONFLICTED_UNRESOLVED,side.state());
+        assertEquals(Volatility.N,side.volatility().state());assertEquals(14.02,side.volatility().current().value());
+        assertEquals(none(),actual.inputs().lateWarnings());
+    }
+    private void assertE2Exit(ExitCheck actual,ExitReason expected,boolean conservative){
+        reason(actual,expected);assertEquals(List.of(expected),actual.fired());assertEquals(conservative,actual.dataConservative());
+        assertTrue(actual.inputs().side().evaluable());assertFalse(actual.hold());
+        decimal(bd("0.324"),actual.harvestNumerator());assertEquals(1,actual.harvestDenominator());
+        decimal(bd("4.86"),actual.baseHarvestNumerator());
+        assertEquals(25/(6000*.1402/Math.sqrt(19656)*Math.sqrt(3)),actual.cushion(),1e-12);
+        var statuses=actual.evaluated().stream().map(RuleEvaluation::status).toList();
+        boolean harvest=expected==ExitReason.EXIT_HARVEST;
+        assertEquals(List.of("NO_TRIGGER","NO_TRIGGER","NO_TRIGGER","NO_TRIGGER",harvest?"FIRED":"NO_TRIGGER",harvest?"NOT_EVALUATED":"FIRED"),statuses);
+        if(harvest){assertNull(actual.lateConditions());assertTrue(actual.debit().compareTo(bd("0.0405"))>0);}
+        else {assertTrue(actual.debit().compareTo(bd("0.03"))<0);assertNotNull(actual.lateConditions());}
+    }
     @Test void J10(){reason(late(5991,BarStatus.VALID,State.QUIET,14.02,"0.09",true,none()),ExitReason.EXIT_TIME);assertTrue(late(5992,BarStatus.VALID,State.QUIET,14.02,"0.09",true,none()).hold());}
     @Test void J14(){reason(late50(6000,BarStatus.VALID,"4.40"),ExitReason.EXIT_SURVIVAL_CAP);}
     @Test void J17(){var actual=late50(6000,BarStatus.MISSING,null);reason(actual,ExitReason.EXIT_LATE_DATA);assertTrue(actual.markUnavailable());assertTrue(actual.dataConservative());}
@@ -176,7 +239,8 @@ class V002FrozenExitRuleExamplesTest {
         var bars=bars(42,5978,BarStatus.VALID);var at=end(day,36);var d=new Delivery(at,at.plusSeconds(20),5979,5980,5978,5979,true);bars.set(35,new BarCheck(at,BarStatus.VALID,d.available(),d));
         var reference=new Vix(14.02,at,at.plusSeconds(20),true);var now=new Vix(14.74,end(day,42),end(day,42).plusSeconds(20),true);
         double ruler=6000*.1402/Math.sqrt(19656);var v=volatility(day,List.of(reference,now),bars,42,-1,ruler,displacement(bars,1,42,6,-1,ruler));
-        assertEquals(Volatility.Y,v.state());var state=classify(Variant.EP_F,true,Price.NONE,v.state(),Add.NEUTRAL,true);assertEquals(State.BUILDING_OBSERVED,state);
-        var after=check(PCS,true,42,5978,BarStatus.VALID,state,.70,14.74,"1.50",List.of(),false);deterioration(after,"CUSHION");
+        assertEquals(Volatility.Y,v.state());var classification=classifyDetailed(Variant.EP_F,true,Price.NONE,v.state(),Add.NEUTRAL,true);assertEquals(State.BUILDING_OBSERVED,classification.state());
+        var observed=new SideView(PCS,true,Price.NONE,v,null,classification.state(),classification,null,null,null,null,false,false,List.of());
+        var after=check(PCS,true,42,bars,observed,.70,"1.50",List.of(),false);deterioration(after,"CUSHION");
         assertEquals(23/(6000*.1402/Math.sqrt(19656)*Math.sqrt(36)),after.cushion(),1e-12);
     }}

@@ -61,6 +61,7 @@ class V002FrozenS1FullDiagnosticsExamplesTest {
         double result=actual.retracement();
         assertTrue(Double.isFinite(result) && result >= 0);
         double expected=numerator/(SIGMA*Math.sqrt(n-q));
+        assertTrue(Double.isFinite(expected) && expected >= 0);
         if (expected==0.0) assertTrue(result==0.0);
         else assertTrue(Math.abs(result-expected)<=1e-12+1e-12*Math.abs(expected));
     }
