@@ -575,6 +575,7 @@ final class JournalTypedEvidence {
     private static JsonNode jsonValue(Object value) {
         if (value instanceof String v) return JSON.textNode(v);
         if (value instanceof Boolean v) return JSON.booleanNode(v);
+        if (value instanceof Byte v) return JSON.numberNode(v.intValue());
         if (value instanceof Short v) return JSON.numberNode(v);
         if (value instanceof Integer v) return JSON.numberNode(v);
         if (value instanceof Long v) return JSON.numberNode(v);

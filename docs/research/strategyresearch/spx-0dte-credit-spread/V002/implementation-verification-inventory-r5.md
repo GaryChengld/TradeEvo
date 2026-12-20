@@ -59,3 +59,7 @@ Starting checkpoint `b675fb9d1677d60f9dfa8ca1d1d2209455ca41ec`, with Category A 
 Starting checkpoint `1671d27b50e5d07075169cc1e0686d761559380f`. The approved V002-r5-E1 publication checkpoint is `8ccd72c291f933b224c36234b95944e2bbe30843`. Both D21 fixture corrections are prepared in the restricted integrated test source. The source exercises raw SPX and attested SPY visibility, shared VWAP computation, carried attempt state, immutable first decision snapshot and entry persistence checks. D14 and other original sources are unchanged.
 
 Original mapping 226/226, original exact source 226/226 (215 normative and 11 annex). S1 mapping and exact source 18/18 separately. All 244 cases remain `NOT_EXECUTED`. Static inventory checks confirmed unique example identifiers, selected source-file existence and method names, and 14 unique selected test classes. Only the consolidated S1 class is selected. O1-D21-01 is source-resolved; no independent source blocker remains identified. This is a source-preparation assessment subject to independent Coordinator review and separately authorized O2. Restricted fixture source, numerical expectations and detailed inventories remain outside TradeEVO.
+
+## O2 authoritative inventory
+
+Owner policy approved 2026-12-20 supersedes historical private staging references above. See [implementation-verification-cases-r5.json](implementation-verification-cases-r5.json) for all 244 case identities, normal test class binding, execution status and evidence. Test evidence is retained in the external strategy-version run directory.

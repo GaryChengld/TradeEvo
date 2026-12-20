@@ -1,0 +1,2185 @@
+[
+  {
+    "id": "A1",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:55` (A. Initialization origin (V001 OD-10, restored)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.1–3.3,§5.1. Component: SessionInputs.openingOrigin; V002Session.Policy.evaluate; PressureEvidence.",
+    "testSource": "V002FrozenFocusedOriginalExamplesTest.java",
+    "status": "SOURCE_PREPARED_FOCUSED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "A2",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:56` (A. Initialization origin (V001 OD-10, restored)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.1–3.3,§5.1. Component: SessionInputs.openingOrigin; V002Session.Policy.evaluate; PressureEvidence.",
+    "testSource": "V002FrozenFocusedOriginalExamplesTest.java",
+    "status": "SOURCE_PREPARED_FOCUSED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "A3",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:57` (A. Initialization origin (V001 OD-10, restored)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.1–3.3,§5.1. Component: SessionInputs.openingOrigin; V002Session.Policy.evaluate; PressureEvidence.",
+    "testSource": "V002FrozenFocusedOriginalExamplesTest.java",
+    "status": "SOURCE_PREPARED_FOCUSED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "A4",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:58` (A. Initialization origin (V001 OD-10, restored)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.1–3.3,§5.1. Component: SessionInputs.openingOrigin; V002Session.Policy.evaluate; PressureEvidence.",
+    "testSource": "V002FrozenFocusedOriginalExamplesTest.java",
+    "status": "SOURCE_PREPARED_FOCUSED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "A5",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:59` (A. Initialization origin (V001 OD-10, restored)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.1–3.3,§5.1. Component: SessionInputs.openingOrigin; V002Session.Policy.evaluate; PressureEvidence.",
+    "testSource": "V002FrozenFocusedOriginalExamplesTest.java",
+    "status": "SOURCE_PREPARED_FOCUSED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "A6",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:60` (A. Initialization origin (V001 OD-10, restored)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.1–3.3,§5.1. Component: SessionInputs.openingOrigin; V002Session.Policy.evaluate; PressureEvidence.",
+    "testSource": "V002FrozenCompletionOriginalExamplesTest.java",
+    "status": "SOURCE_PREPARED_COMPLETION_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "A7",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:61` (A. Initialization origin (V001 OD-10, restored)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.1–3.3,§5.1. Component: SessionInputs.openingOrigin; V002Session.Policy.evaluate; PressureEvidence.",
+    "testSource": "V002FrozenSelectionExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "A8",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:62` (A. Initialization origin (V001 OD-10, restored)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.1–3.3,§5.1. Component: SessionInputs.openingOrigin; V002Session.Policy.evaluate; PressureEvidence.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "A9",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:63` (A. Initialization origin (V001 OD-10, restored)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.1–3.3,§5.1. Component: SessionInputs.openingOrigin; V002Session.Policy.evaluate; PressureEvidence.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "A10",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:64` (A. Initialization origin (V001 OD-10, restored)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.1–3.3,§5.1. Component: SessionInputs.openingOrigin; V002Session.Policy.evaluate; PressureEvidence.",
+    "testSource": "V002FrozenAddExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "B1",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:81` (B. Price evidence and attempt lifecycle) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.4–3.6. Component: PressureEvidence.advance.",
+    "testSource": "V002FrozenAttemptExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "B2",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:82` (B. Price evidence and attempt lifecycle) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.4–3.6. Component: PressureEvidence.advance.",
+    "testSource": "V002FrozenAttemptExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "B3",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:83` (B. Price evidence and attempt lifecycle) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.4–3.6. Component: PressureEvidence.advance.",
+    "testSource": "V002FrozenAttemptExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "B4",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:84` (B. Price evidence and attempt lifecycle) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.4–3.6. Component: PressureEvidence.advance.",
+    "testSource": "V002FrozenAttemptExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "B5",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:85` (B. Price evidence and attempt lifecycle) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.4–3.6. Component: PressureEvidence.advance.",
+    "testSource": "V002FrozenAttemptExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "B6",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:86` (B. Price evidence and attempt lifecycle) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.4–3.6. Component: PressureEvidence.advance.",
+    "testSource": "V002FrozenAttemptExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "B7",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:87` (B. Price evidence and attempt lifecycle) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.4–3.6. Component: PressureEvidence.advance.",
+    "testSource": "V002FrozenAttemptExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "B8",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:88` (B. Price evidence and attempt lifecycle) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.4–3.6. Component: PressureEvidence.advance.",
+    "testSource": "V002FrozenAttemptExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "B9",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:89` (B. Price evidence and attempt lifecycle) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.4–3.6. Component: PressureEvidence.advance.",
+    "testSource": "V002FrozenAttemptExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "B10",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:90` (B. Price evidence and attempt lifecycle) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.4–3.6. Component: PressureEvidence.advance.",
+    "testSource": "V002FrozenAttemptExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "B11",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:91` (B. Price evidence and attempt lifecycle) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.4–3.6. Component: PressureEvidence.advance.",
+    "testSource": "V002FrozenAttemptExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "B12",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:92` (B. Price evidence and attempt lifecycle) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.4–3.6. Component: PressureEvidence.advance.",
+    "testSource": "V002FrozenAttemptExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "B13",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:93` (B. Price evidence and attempt lifecycle) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.4–3.6. Component: PressureEvidence.advance.",
+    "testSource": "V002FrozenAttemptExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "B14",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:94` (B. Price evidence and attempt lifecycle) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.4–3.6. Component: PressureEvidence.advance.",
+    "testSource": "V002FrozenAttemptExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "B15",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:95` (B. Price evidence and attempt lifecycle) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.4–3.6. Component: PressureEvidence.advance.",
+    "testSource": "V002FrozenAttemptExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "B16",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:96` (B. Price evidence and attempt lifecycle) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.4–3.6. Component: PressureEvidence.advance.",
+    "testSource": "V002FrozenAttemptExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "B17",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:97` (B. Price evidence and attempt lifecycle) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.4–3.6. Component: PressureEvidence.advance.",
+    "testSource": "V002FrozenAttemptExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "B18",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:98` (B. Price evidence and attempt lifecycle) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.4–3.6. Component: PressureEvidence.advance.",
+    "testSource": "V002FrozenAttemptExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "B19",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:99` (B. Price evidence and attempt lifecycle) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.4–3.6. Component: PressureEvidence.advance.",
+    "testSource": "V002FrozenAttemptExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "B20",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:100` (B. Price evidence and attempt lifecycle) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.4–3.6. Component: PressureEvidence.advance.",
+    "testSource": "V002FrozenAttemptExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "B21",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:101` (B. Price evidence and attempt lifecycle) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.4–3.6. Component: PressureEvidence.advance.",
+    "testSource": "V002FrozenAttemptExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "B22",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:102` (B. Price evidence and attempt lifecycle) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.4–3.6. Component: PressureEvidence.advance.",
+    "testSource": "V002FrozenAttemptExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "B23",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:103` (B. Price evidence and attempt lifecycle) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.4–3.6. Component: PressureEvidence.advance.",
+    "testSource": "V002FrozenAttemptExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "B24",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:104` (B. Price evidence and attempt lifecycle) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.4–3.6. Component: PressureEvidence.advance.",
+    "testSource": "V002FrozenAttemptExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "C1",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:112` (C. ADD summary) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §2A,§3.8. Component: ForwardObservations.addAt; PressureEvidence.addSummary.",
+    "testSource": "V002FrozenAddExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "C2",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:113` (C. ADD summary) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §2A,§3.8. Component: ForwardObservations.addAt; PressureEvidence.addSummary.",
+    "testSource": "V002FrozenAttemptExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "C3",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:114` (C. ADD summary) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §2A,§3.8. Component: ForwardObservations.addAt; PressureEvidence.addSummary.",
+    "testSource": "V002FrozenAddExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "C4",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:115` (C. ADD summary) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §2A,§3.8. Component: ForwardObservations.addAt; PressureEvidence.addSummary.",
+    "testSource": "V002FrozenAddExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "C5",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:116` (C. ADD summary) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §2A,§3.8. Component: ForwardObservations.addAt; PressureEvidence.addSummary.",
+    "testSource": "V002FrozenAddExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "C6",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:117` (C. ADD summary) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §2A,§3.8. Component: ForwardObservations.addAt; PressureEvidence.addSummary.",
+    "testSource": "V002FrozenAddExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "C7",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:118` (C. ADD summary) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §2A,§3.8. Component: ForwardObservations.addAt; PressureEvidence.addSummary.",
+    "testSource": "V002FrozenAddExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "C8",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:119` (C. ADD summary) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §2A,§3.8. Component: ForwardObservations.addAt; PressureEvidence.addSummary.",
+    "testSource": "V002FrozenAddExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "C9",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:120` (C. ADD summary) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §2A,§3.8. Component: ForwardObservations.addAt; PressureEvidence.addSummary.",
+    "testSource": "V002FrozenAddExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "C10",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:121` (C. ADD summary) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §2A,§3.8. Component: ForwardObservations.addAt; PressureEvidence.addSummary.",
+    "testSource": "V002FrozenAddExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "C11",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:122` (C. ADD summary) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §2A,§3.8. Component: ForwardObservations.addAt; PressureEvidence.addSummary.",
+    "testSource": "V002FrozenAddExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "C12",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:123` (C. ADD summary) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §2A,§3.8. Component: ForwardObservations.addAt; PressureEvidence.addSummary.",
+    "testSource": "V002FrozenAddExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "C13",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:124` (C. ADD summary) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §2A,§3.8. Component: ForwardObservations.addAt; PressureEvidence.addSummary.",
+    "testSource": "V002FrozenAddExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "C14",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:125` (C. ADD summary) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §2A,§3.8. Component: ForwardObservations.addAt; PressureEvidence.addSummary.",
+    "testSource": "V002FrozenAddExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "C15",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:126` (C. ADD summary) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §2A,§3.8. Component: ForwardObservations.addAt; PressureEvidence.addSummary.",
+    "testSource": "V002FrozenAddExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "C16",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:127` (C. ADD summary) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §2A,§3.8. Component: ForwardObservations.addAt; PressureEvidence.addSummary.",
+    "testSource": "V002FrozenAddExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "C17",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:128` (C. ADD summary) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §2A,§3.8. Component: ForwardObservations.addAt; PressureEvidence.addSummary.",
+    "testSource": "V002FrozenAddExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "C18",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:129` (C. ADD summary) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §2A,§3.8. Component: ForwardObservations.addAt; PressureEvidence.addSummary.",
+    "testSource": "V002FrozenAddExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "C19",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:130` (C. ADD summary) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §2A,§3.8. Component: ForwardObservations.addAt; PressureEvidence.addSummary.",
+    "testSource": "V002FrozenAddExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "C20",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:131` (C. ADD summary) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §2A,§3.8. Component: ForwardObservations.addAt; PressureEvidence.addSummary.",
+    "testSource": "V002FrozenAddExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "C21",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:132` (C. ADD summary) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §2A,§3.8. Component: ForwardObservations.addAt; PressureEvidence.addSummary.",
+    "testSource": "V002FrozenAddExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "C22",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:133` (C. ADD summary) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §2A,§3.8. Component: ForwardObservations.addAt; PressureEvidence.addSummary.",
+    "testSource": "V002FrozenAddExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "C23",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:134` (C. ADD summary) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §2A,§3.8. Component: ForwardObservations.addAt; PressureEvidence.addSummary.",
+    "testSource": "V002FrozenAddExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "C24",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:135` (C. ADD summary) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §2A,§3.8. Component: ForwardObservations.addAt; PressureEvidence.addSummary.",
+    "testSource": "V002FrozenAddExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "C25",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:136` (C. ADD summary) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §2A,§3.8. Component: ForwardObservations.addAt; PressureEvidence.addSummary.",
+    "testSource": "V002FrozenAttemptExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "C26",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:137` (C. ADD summary) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §2A,§3.8. Component: ForwardObservations.addAt; PressureEvidence.addSummary.",
+    "testSource": "V002FrozenAddExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "D1",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:145` (D. VWAP and structural lines) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.9–3.10,§4.2. Component: Vwap.asOf; PriorLevels.from; TradingDecisions.enter.",
+    "testSource": "V002FrozenAttemptExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "D2",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:146` (D. VWAP and structural lines) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.9–3.10,§4.2. Component: Vwap.asOf; PriorLevels.from; TradingDecisions.enter.",
+    "testSource": "V002FrozenAttemptExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "D3",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:147` (D. VWAP and structural lines) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.9–3.10,§4.2. Component: Vwap.asOf; PriorLevels.from; TradingDecisions.enter.",
+    "testSource": "V002FrozenSelectionExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "D4",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:148` (D. VWAP and structural lines) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.9–3.10,§4.2. Component: Vwap.asOf; PriorLevels.from; TradingDecisions.enter.",
+    "testSource": "V002FrozenSelectionExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "D5",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:149` (D. VWAP and structural lines) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.9–3.10,§4.2. Component: Vwap.asOf; PriorLevels.from; TradingDecisions.enter.",
+    "testSource": "V002FrozenSelectionExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "D6",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:150` (D. VWAP and structural lines) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.9–3.10,§4.2. Component: Vwap.asOf; PriorLevels.from; TradingDecisions.enter.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "D7",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:151` (D. VWAP and structural lines) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.9–3.10,§4.2. Component: Vwap.asOf; PriorLevels.from; TradingDecisions.enter.",
+    "testSource": "V002FrozenSelectionExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "D8",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:152` (D. VWAP and structural lines) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.9–3.10,§4.2. Component: Vwap.asOf; PriorLevels.from; TradingDecisions.enter.",
+    "testSource": "V002FrozenFocusedOriginalExamplesTest.java",
+    "status": "SOURCE_PREPARED_FOCUSED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "D9",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:153` (D. VWAP and structural lines) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.9–3.10,§4.2. Component: Vwap.asOf; PriorLevels.from; TradingDecisions.enter.",
+    "testSource": "V002FrozenFocusedOriginalExamplesTest.java",
+    "status": "SOURCE_PREPARED_FOCUSED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "D10",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:154` (D. VWAP and structural lines) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.9–3.10,§4.2. Component: Vwap.asOf; PriorLevels.from; TradingDecisions.enter.",
+    "testSource": "V002FrozenSelectionExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "D11",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:155` (D. VWAP and structural lines) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.9–3.10,§4.2. Component: Vwap.asOf; PriorLevels.from; TradingDecisions.enter.",
+    "testSource": "V002FrozenContinuationExamplesTest.java",
+    "status": "SOURCE_PREPARED_CONTINUATION_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "D12",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:156` (D. VWAP and structural lines) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.9–3.10,§4.2. Component: Vwap.asOf; PriorLevels.from; TradingDecisions.enter.",
+    "testSource": "V002FrozenAttemptExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "D13",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:157` (D. VWAP and structural lines) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.9–3.10,§4.2. Component: Vwap.asOf; PriorLevels.from; TradingDecisions.enter.",
+    "testSource": "V002FrozenContinuationExamplesTest.java",
+    "status": "SOURCE_PREPARED_CONTINUATION_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "D14",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:158` (D. VWAP and structural lines) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.9–3.10,§4.2. Component: Vwap.asOf; PriorLevels.from; TradingDecisions.enter.",
+    "testSource": "V002FrozenReplayExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "D15",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:159` (D. VWAP and structural lines) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.9–3.10,§4.2. Component: Vwap.asOf; PriorLevels.from; TradingDecisions.enter.",
+    "testSource": "V002FrozenVolumeAndAnnexExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "D16",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:160` (D. VWAP and structural lines) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.9–3.10,§4.2. Component: Vwap.asOf; PriorLevels.from; TradingDecisions.enter.",
+    "testSource": "V002FrozenUnifiedOriginalExamplesTest.java",
+    "status": "SOURCE_PREPARED_UNIFIED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "D17",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:161` (D. VWAP and structural lines) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.9–3.10,§4.2. Component: Vwap.asOf; PriorLevels.from; TradingDecisions.enter.",
+    "testSource": "V002FrozenUnifiedOriginalExamplesTest.java",
+    "status": "SOURCE_PREPARED_UNIFIED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "D18",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:162` (D. VWAP and structural lines) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.9–3.10,§4.2. Component: Vwap.asOf; PriorLevels.from; TradingDecisions.enter.",
+    "testSource": "V002FrozenVolumeAndAnnexExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "D19",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:163` (D. VWAP and structural lines) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.9–3.10,§4.2. Component: Vwap.asOf; PriorLevels.from; TradingDecisions.enter.",
+    "testSource": "V002FrozenSelectionExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "D20",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:164` (D. VWAP and structural lines) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.9–3.10,§4.2. Component: Vwap.asOf; PriorLevels.from; TradingDecisions.enter.",
+    "testSource": "V002FrozenUnifiedOriginalExamplesTest.java",
+    "status": "SOURCE_PREPARED_UNIFIED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "D21",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:165` (D. VWAP and structural lines) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.9–3.10,§4.2. Component: Vwap.asOf; PriorLevels.from; TradingDecisions.enter.",
+    "testSource": "V002FrozenAttemptExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED",
+    "erratumCommit": "8ccd72c291f933b224c36234b95944e2bbe30843",
+    "erratumSource": "strategies/spx-0dte-credit-spread/versions/V002/erratum-e1-d21-fixture.md sections 9 and 11; linked acceptance note d12c63a9159b4fafdafce64de66bd8bf40b97c7c",
+    "frozenCommit": "ceabb539e313e7a03694e6b6f98583b9df845628",
+    "supplementCommit": "ec7187825dc77f9589b3acddac7dadff3e807a33",
+    "exactMethod": "D21"
+  },
+  {
+    "id": "E1",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:171` (E. State classification rows (rule-level; summaries supplied)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.11. Component: PressureEvidence.classifyDetailed.",
+    "testSource": "V002FrozenStateExamplesTest.java",
+    "status": "SOURCE_PREPARED_PREVIOUS",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "E2",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:172` (E. State classification rows (rule-level; summaries supplied)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.11. Component: PressureEvidence.classifyDetailed.",
+    "testSource": "V002FrozenStateExamplesTest.java",
+    "status": "SOURCE_PREPARED_PREVIOUS",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "E3",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:173` (E. State classification rows (rule-level; summaries supplied)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.11. Component: PressureEvidence.classifyDetailed.",
+    "testSource": "V002FrozenStateExamplesTest.java",
+    "status": "SOURCE_PREPARED_PREVIOUS",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "E4",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:174` (E. State classification rows (rule-level; summaries supplied)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.11. Component: PressureEvidence.classifyDetailed.",
+    "testSource": "V002FrozenStateExamplesTest.java",
+    "status": "SOURCE_PREPARED_PREVIOUS",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "E5",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:175` (E. State classification rows (rule-level; summaries supplied)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.11. Component: PressureEvidence.classifyDetailed.",
+    "testSource": "V002FrozenStateExamplesTest.java",
+    "status": "SOURCE_PREPARED_PREVIOUS",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "E6",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:176` (E. State classification rows (rule-level; summaries supplied)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.11. Component: PressureEvidence.classifyDetailed.",
+    "testSource": "V002FrozenStateExamplesTest.java",
+    "status": "SOURCE_PREPARED_PREVIOUS",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "E7",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:177` (E. State classification rows (rule-level; summaries supplied)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.11. Component: PressureEvidence.classifyDetailed.",
+    "testSource": "V002FrozenStateExamplesTest.java",
+    "status": "SOURCE_PREPARED_PREVIOUS",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "E8",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:178` (E. State classification rows (rule-level; summaries supplied)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.11. Component: PressureEvidence.classifyDetailed.",
+    "testSource": "V002FrozenStateExamplesTest.java",
+    "status": "SOURCE_PREPARED_PREVIOUS",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "E9",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:179` (E. State classification rows (rule-level; summaries supplied)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.11. Component: PressureEvidence.classifyDetailed.",
+    "testSource": "V002FrozenStateExamplesTest.java",
+    "status": "SOURCE_PREPARED_PREVIOUS",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "E10",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:180` (E. State classification rows (rule-level; summaries supplied)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.11. Component: PressureEvidence.classifyDetailed.",
+    "testSource": "V002FrozenStateExamplesTest.java",
+    "status": "SOURCE_PREPARED_PREVIOUS",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "E11",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:181` (E. State classification rows (rule-level; summaries supplied)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.11. Component: PressureEvidence.classifyDetailed.",
+    "testSource": "V002FrozenStateExamplesTest.java",
+    "status": "SOURCE_PREPARED_PREVIOUS",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "E12",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:182` (E. State classification rows (rule-level; summaries supplied)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.11. Component: PressureEvidence.classifyDetailed.",
+    "testSource": "V002FrozenStateExamplesTest.java",
+    "status": "SOURCE_PREPARED_PREVIOUS",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "E13",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:183` (E. State classification rows (rule-level; summaries supplied)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.11. Component: PressureEvidence.classifyDetailed.",
+    "testSource": "V002FrozenStateExamplesTest.java",
+    "status": "SOURCE_PREPARED_PREVIOUS",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "E14",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:184` (E. State classification rows (rule-level; summaries supplied)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.11. Component: PressureEvidence.classifyDetailed.",
+    "testSource": "V002FrozenStateExamplesTest.java",
+    "status": "SOURCE_PREPARED_PREVIOUS",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "E15",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:185` (E. State classification rows (rule-level; summaries supplied)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.11. Component: PressureEvidence.classifyDetailed.",
+    "testSource": "V002FrozenStateExamplesTest.java",
+    "status": "SOURCE_PREPARED_PREVIOUS",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "E16",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:186` (E. State classification rows (rule-level; summaries supplied)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.11. Component: PressureEvidence.classifyDetailed.",
+    "testSource": "V002FrozenStateExamplesTest.java",
+    "status": "SOURCE_PREPARED_PREVIOUS",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "E17",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:187` (E. State classification rows (rule-level; summaries supplied)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.11. Component: PressureEvidence.classifyDetailed.",
+    "testSource": "V002FrozenStateExamplesTest.java",
+    "status": "SOURCE_PREPARED_PREVIOUS",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "E18",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:188` (E. State classification rows (rule-level; summaries supplied)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.11. Component: PressureEvidence.classifyDetailed.",
+    "testSource": "V002FrozenStateExamplesTest.java",
+    "status": "SOURCE_PREPARED_PREVIOUS",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "F1",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:194` (F. VIX evidence (decision 12:00; ΔS uses C_m with m = 24 from the Z(6) look-back)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.7. Component: PressureEvidence.volatility.",
+    "testSource": "V002FrozenContinuationExamplesTest.java",
+    "status": "SOURCE_PREPARED_CONTINUATION_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "F2",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:195` (F. VIX evidence (decision 12:00; ΔS uses C_m with m = 24 from the Z(6) look-back)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.7. Component: PressureEvidence.volatility.",
+    "testSource": "V002FrozenContinuationExamplesTest.java",
+    "status": "SOURCE_PREPARED_CONTINUATION_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "F3",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:196` (F. VIX evidence (decision 12:00; ΔS uses C_m with m = 24 from the Z(6) look-back)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.7. Component: PressureEvidence.volatility.",
+    "testSource": "V002FrozenContinuationExamplesTest.java",
+    "status": "SOURCE_PREPARED_CONTINUATION_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "F4",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:197` (F. VIX evidence (decision 12:00; ΔS uses C_m with m = 24 from the Z(6) look-back)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.7. Component: PressureEvidence.volatility.",
+    "testSource": "V002FrozenContinuationExamplesTest.java",
+    "status": "SOURCE_PREPARED_CONTINUATION_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "F5",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:198` (F. VIX evidence (decision 12:00; ΔS uses C_m with m = 24 from the Z(6) look-back)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.7. Component: PressureEvidence.volatility.",
+    "testSource": "V002FrozenContinuationExamplesTest.java",
+    "status": "SOURCE_PREPARED_CONTINUATION_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "F6",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:199` (F. VIX evidence (decision 12:00; ΔS uses C_m with m = 24 from the Z(6) look-back)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.7. Component: PressureEvidence.volatility.",
+    "testSource": "V002FrozenContinuationExamplesTest.java",
+    "status": "SOURCE_PREPARED_CONTINUATION_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "G1",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:207` (G. Entry) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §4–5. Component: TradingDecisions.enter; V002Session.Policy.evaluate.",
+    "testSource": "V002FrozenSelectionExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "G2",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:208` (G. Entry) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §4–5. Component: TradingDecisions.enter; V002Session.Policy.evaluate.",
+    "testSource": "V002FrozenSelectionExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "G3",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:209` (G. Entry) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §4–5. Component: TradingDecisions.enter; V002Session.Policy.evaluate.",
+    "testSource": "V002FrozenSelectionExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "G4",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:210` (G. Entry) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §4–5. Component: TradingDecisions.enter; V002Session.Policy.evaluate.",
+    "testSource": "V002FrozenSelectionExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "G5",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:211` (G. Entry) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §4–5. Component: TradingDecisions.enter; V002Session.Policy.evaluate.",
+    "testSource": "V002FrozenSelectionExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "G6",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:212` (G. Entry) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §4–5. Component: TradingDecisions.enter; V002Session.Policy.evaluate.",
+    "testSource": "V002FrozenSelectionExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "G7",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:213` (G. Entry) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §4–5. Component: TradingDecisions.enter; V002Session.Policy.evaluate.",
+    "testSource": "V002FrozenSelectionExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "G8",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:214` (G. Entry) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §4–5. Component: TradingDecisions.enter; V002Session.Policy.evaluate.",
+    "testSource": "V002FrozenSelectionExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "G9",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:215` (G. Entry) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §4–5. Component: TradingDecisions.enter; V002Session.Policy.evaluate.",
+    "testSource": "V002FrozenSelectionExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "G10",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:216` (G. Entry) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §4–5. Component: TradingDecisions.enter; V002Session.Policy.evaluate.",
+    "testSource": "V002FrozenSelectionExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "G11",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:217` (G. Entry) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §4–5. Component: TradingDecisions.enter; V002Session.Policy.evaluate.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "G12",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:218` (G. Entry) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §4–5. Component: TradingDecisions.enter; V002Session.Policy.evaluate.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "G13",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:219` (G. Entry) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §4–5. Component: TradingDecisions.enter; V002Session.Policy.evaluate.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "G14",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:220` (G. Entry) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §4–5. Component: TradingDecisions.enter; V002Session.Policy.evaluate.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "G15",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:221` (G. Entry) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §4–5. Component: TradingDecisions.enter; V002Session.Policy.evaluate.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "G16",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:222` (G. Entry) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §4–5. Component: TradingDecisions.enter; V002Session.Policy.evaluate.",
+    "testSource": "V002FrozenSelectionExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "G17",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:223` (G. Entry) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §4–5. Component: TradingDecisions.enter; V002Session.Policy.evaluate.",
+    "testSource": "V002FrozenUnifiedOriginalExamplesTest.java",
+    "status": "SOURCE_PREPARED_UNIFIED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "G18",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:224` (G. Entry) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §4–5. Component: TradingDecisions.enter; V002Session.Policy.evaluate.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "G19",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:225` (G. Entry) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §4–5. Component: TradingDecisions.enter; V002Session.Policy.evaluate.",
+    "testSource": "V002FrozenSelectionExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "G20",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:226` (G. Entry) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §4–5. Component: TradingDecisions.enter; V002Session.Policy.evaluate.",
+    "testSource": "V002FrozenFocusedOriginalExamplesTest.java",
+    "status": "SOURCE_PREPARED_FOCUSED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "G21",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:227` (G. Entry) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §4–5. Component: TradingDecisions.enter; V002Session.Policy.evaluate.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "G22",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:228` (G. Entry) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §4–5. Component: TradingDecisions.enter; V002Session.Policy.evaluate.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "G23",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:229` (G. Entry) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §4–5. Component: TradingDecisions.enter; V002Session.Policy.evaluate.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "G24",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:230` (G. Entry) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §4–5. Component: TradingDecisions.enter; V002Session.Policy.evaluate.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "G25",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:231` (G. Entry) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §4–5. Component: TradingDecisions.enter; V002Session.Policy.evaluate.",
+    "testSource": "V002FrozenSelectionExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "G26",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:232` (G. Entry) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §4–5. Component: TradingDecisions.enter; V002Session.Policy.evaluate.",
+    "testSource": "V002FrozenSelectionExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "G27",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:233` (G. Entry) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §4–5. Component: TradingDecisions.enter; V002Session.Policy.evaluate.",
+    "testSource": "V002FrozenSelectionExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "G28",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:234` (G. Entry) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §4–5. Component: TradingDecisions.enter; V002Session.Policy.evaluate.",
+    "testSource": "V002FrozenSelectionExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "G29",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:235` (G. Entry) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §4–5. Component: TradingDecisions.enter; V002Session.Policy.evaluate.",
+    "testSource": "V002FrozenSelectionExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "H1",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:243` (H. Exits (position ES or ESU; defaults from §0.2)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.1–6.6. Component: TradingDecisions.exit.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "H2",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:244` (H. Exits (position ES or ESU; defaults from §0.2)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.1–6.6. Component: TradingDecisions.exit.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "H3",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:245` (H. Exits (position ES or ESU; defaults from §0.2)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.1–6.6. Component: TradingDecisions.exit.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "H4",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:246` (H. Exits (position ES or ESU; defaults from §0.2)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.1–6.6. Component: TradingDecisions.exit.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "H5",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:247` (H. Exits (position ES or ESU; defaults from §0.2)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.1–6.6. Component: TradingDecisions.exit.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "H6",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:248` (H. Exits (position ES or ESU; defaults from §0.2)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.1–6.6. Component: TradingDecisions.exit.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "H7",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:249` (H. Exits (position ES or ESU; defaults from §0.2)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.1–6.6. Component: TradingDecisions.exit.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "H8",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:250` (H. Exits (position ES or ESU; defaults from §0.2)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.1–6.6. Component: TradingDecisions.exit.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "H9",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:251` (H. Exits (position ES or ESU; defaults from §0.2)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.1–6.6. Component: TradingDecisions.exit.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "H10",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:252` (H. Exits (position ES or ESU; defaults from §0.2)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.1–6.6. Component: TradingDecisions.exit.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "H11",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:253` (H. Exits (position ES or ESU; defaults from §0.2)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.1–6.6. Component: TradingDecisions.exit.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "H12",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:254` (H. Exits (position ES or ESU; defaults from §0.2)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.1–6.6. Component: TradingDecisions.exit.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "H13",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:255` (H. Exits (position ES or ESU; defaults from §0.2)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.1–6.6. Component: TradingDecisions.exit.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "H14",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:256` (H. Exits (position ES or ESU; defaults from §0.2)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.1–6.6. Component: TradingDecisions.exit.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "H15",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:257` (H. Exits (position ES or ESU; defaults from §0.2)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.1–6.6. Component: TradingDecisions.exit.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "H16",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:258` (H. Exits (position ES or ESU; defaults from §0.2)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.1–6.6. Component: TradingDecisions.exit.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "H17",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:259` (H. Exits (position ES or ESU; defaults from §0.2)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.1–6.6. Component: TradingDecisions.exit.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "H18",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:260` (H. Exits (position ES or ESU; defaults from §0.2)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.1–6.6. Component: TradingDecisions.exit.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "H19",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:261` (H. Exits (position ES or ESU; defaults from §0.2)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.1–6.6. Component: TradingDecisions.exit.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "H20",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:262` (H. Exits (position ES or ESU; defaults from §0.2)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.1–6.6. Component: TradingDecisions.exit.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "H21",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:263` (H. Exits (position ES or ESU; defaults from §0.2)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.1–6.6. Component: TradingDecisions.exit.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "H22",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:264` (H. Exits (position ES or ESU; defaults from §0.2)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.1–6.6. Component: TradingDecisions.exit.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "H23",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:265` (H. Exits (position ES or ESU; defaults from §0.2)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.1–6.6. Component: TradingDecisions.exit.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "H24",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:266` (H. Exits (position ES or ESU; defaults from §0.2)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.1–6.6. Component: TradingDecisions.exit.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "H25",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:267` (H. Exits (position ES or ESU; defaults from §0.2)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.1–6.6. Component: TradingDecisions.exit.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "H26",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:268` (H. Exits (position ES or ESU; defaults from §0.2)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.1–6.6. Component: TradingDecisions.exit.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "I1",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:276` (I. Missing and PENDING SPX data (holding ES; last VALID slot v = 36, E_v = 12:30 unless stated)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.1,§6.4–6.5. Component: SessionInputs.Bars; TradingDecisions.dataGap; V002Session.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "I2",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:277` (I. Missing and PENDING SPX data (holding ES; last VALID slot v = 36, E_v = 12:30 unless stated)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.1,§6.4–6.5. Component: SessionInputs.Bars; TradingDecisions.dataGap; V002Session.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "I3",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:278` (I. Missing and PENDING SPX data (holding ES; last VALID slot v = 36, E_v = 12:30 unless stated)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.1,§6.4–6.5. Component: SessionInputs.Bars; TradingDecisions.dataGap; V002Session.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "I4",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:279` (I. Missing and PENDING SPX data (holding ES; last VALID slot v = 36, E_v = 12:30 unless stated)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.1,§6.4–6.5. Component: SessionInputs.Bars; TradingDecisions.dataGap; V002Session.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "I5",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:280` (I. Missing and PENDING SPX data (holding ES; last VALID slot v = 36, E_v = 12:30 unless stated)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.1,§6.4–6.5. Component: SessionInputs.Bars; TradingDecisions.dataGap; V002Session.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "I6",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:281` (I. Missing and PENDING SPX data (holding ES; last VALID slot v = 36, E_v = 12:30 unless stated)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.1,§6.4–6.5. Component: SessionInputs.Bars; TradingDecisions.dataGap; V002Session.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "I7",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:282` (I. Missing and PENDING SPX data (holding ES; last VALID slot v = 36, E_v = 12:30 unless stated)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.1,§6.4–6.5. Component: SessionInputs.Bars; TradingDecisions.dataGap; V002Session.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "I8",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:283` (I. Missing and PENDING SPX data (holding ES; last VALID slot v = 36, E_v = 12:30 unless stated)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.1,§6.4–6.5. Component: SessionInputs.Bars; TradingDecisions.dataGap; V002Session.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "I9",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:284` (I. Missing and PENDING SPX data (holding ES; last VALID slot v = 36, E_v = 12:30 unless stated)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.1,§6.4–6.5. Component: SessionInputs.Bars; TradingDecisions.dataGap; V002Session.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "I10",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:285` (I. Missing and PENDING SPX data (holding ES; last VALID slot v = 36, E_v = 12:30 unless stated)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.1,§6.4–6.5. Component: SessionInputs.Bars; TradingDecisions.dataGap; V002Session.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "I11",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:286` (I. Missing and PENDING SPX data (holding ES; last VALID slot v = 36, E_v = 12:30 unless stated)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.1,§6.4–6.5. Component: SessionInputs.Bars; TradingDecisions.dataGap; V002Session.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "I12",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:287` (I. Missing and PENDING SPX data (holding ES; last VALID slot v = 36, E_v = 12:30 unless stated)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.1,§6.4–6.5. Component: SessionInputs.Bars; TradingDecisions.dataGap; V002Session.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "I13",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:288` (I. Missing and PENDING SPX data (holding ES; last VALID slot v = 36, E_v = 12:30 unless stated)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3.1,§6.4–6.5. Component: SessionInputs.Bars; TradingDecisions.dataGap; V002Session.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "J1",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:296` (J. Late decision and Option B (position ESU unless stated; σ_rem(15:45) 10.3923; σ_rem(15:50) 8.4853; k = 0.03; v = N at 15:15–15:45 unless stated)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.7,§7. Component: TradingDecisions.exit; V002Session; V001Session.GridPolicy.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "J2",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:297` (J. Late decision and Option B (position ESU unless stated; σ_rem(15:45) 10.3923; σ_rem(15:50) 8.4853; k = 0.03; v = N at 15:15–15:45 unless stated)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.7,§7. Component: TradingDecisions.exit; V002Session; V001Session.GridPolicy.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "J3",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:298` (J. Late decision and Option B (position ESU unless stated; σ_rem(15:45) 10.3923; σ_rem(15:50) 8.4853; k = 0.03; v = N at 15:15–15:45 unless stated)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.7,§7. Component: TradingDecisions.exit; V002Session; V001Session.GridPolicy.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "J4",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:299` (J. Late decision and Option B (position ESU unless stated; σ_rem(15:45) 10.3923; σ_rem(15:50) 8.4853; k = 0.03; v = N at 15:15–15:45 unless stated)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.7,§7. Component: TradingDecisions.exit; V002Session; V001Session.GridPolicy.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "J5",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:300` (J. Late decision and Option B (position ESU unless stated; σ_rem(15:45) 10.3923; σ_rem(15:50) 8.4853; k = 0.03; v = N at 15:15–15:45 unless stated)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.7,§7. Component: TradingDecisions.exit; V002Session; V001Session.GridPolicy.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "J6",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:301` (J. Late decision and Option B (position ESU unless stated; σ_rem(15:45) 10.3923; σ_rem(15:50) 8.4853; k = 0.03; v = N at 15:15–15:45 unless stated)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.7,§7. Component: TradingDecisions.exit; V002Session; V001Session.GridPolicy.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "J7",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:302` (J. Late decision and Option B (position ESU unless stated; σ_rem(15:45) 10.3923; σ_rem(15:50) 8.4853; k = 0.03; v = N at 15:15–15:45 unless stated)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.7,§7. Component: TradingDecisions.exit; V002Session; V001Session.GridPolicy.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "J8",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:303` (J. Late decision and Option B (position ESU unless stated; σ_rem(15:45) 10.3923; σ_rem(15:50) 8.4853; k = 0.03; v = N at 15:15–15:45 unless stated)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.7,§7. Component: TradingDecisions.exit; V002Session; V001Session.GridPolicy.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "J9",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:304` (J. Late decision and Option B (position ESU unless stated; σ_rem(15:45) 10.3923; σ_rem(15:50) 8.4853; k = 0.03; v = N at 15:15–15:45 unless stated)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.7,§7. Component: TradingDecisions.exit; V002Session; V001Session.GridPolicy.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "J10",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:305` (J. Late decision and Option B (position ESU unless stated; σ_rem(15:45) 10.3923; σ_rem(15:50) 8.4853; k = 0.03; v = N at 15:15–15:45 unless stated)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.7,§7. Component: TradingDecisions.exit; V002Session; V001Session.GridPolicy.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "J11",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:306` (J. Late decision and Option B (position ESU unless stated; σ_rem(15:45) 10.3923; σ_rem(15:50) 8.4853; k = 0.03; v = N at 15:15–15:45 unless stated)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.7,§7. Component: TradingDecisions.exit; V002Session; V001Session.GridPolicy.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "J12",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:307` (J. Late decision and Option B (position ESU unless stated; σ_rem(15:45) 10.3923; σ_rem(15:50) 8.4853; k = 0.03; v = N at 15:15–15:45 unless stated)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.7,§7. Component: TradingDecisions.exit; V002Session; V001Session.GridPolicy.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "J13",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:308` (J. Late decision and Option B (position ESU unless stated; σ_rem(15:45) 10.3923; σ_rem(15:50) 8.4853; k = 0.03; v = N at 15:15–15:45 unless stated)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.7,§7. Component: TradingDecisions.exit; V002Session; V001Session.GridPolicy.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "J14",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:309` (J. Late decision and Option B (position ESU unless stated; σ_rem(15:45) 10.3923; σ_rem(15:50) 8.4853; k = 0.03; v = N at 15:15–15:45 unless stated)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.7,§7. Component: TradingDecisions.exit; V002Session; V001Session.GridPolicy.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "J15",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:310` (J. Late decision and Option B (position ESU unless stated; σ_rem(15:45) 10.3923; σ_rem(15:50) 8.4853; k = 0.03; v = N at 15:15–15:45 unless stated)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.7,§7. Component: TradingDecisions.exit; V002Session; V001Session.GridPolicy.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "J16",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:311` (J. Late decision and Option B (position ESU unless stated; σ_rem(15:45) 10.3923; σ_rem(15:50) 8.4853; k = 0.03; v = N at 15:15–15:45 unless stated)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.7,§7. Component: TradingDecisions.exit; V002Session; V001Session.GridPolicy.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "J17",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:312` (J. Late decision and Option B (position ESU unless stated; σ_rem(15:45) 10.3923; σ_rem(15:50) 8.4853; k = 0.03; v = N at 15:15–15:45 unless stated)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.7,§7. Component: TradingDecisions.exit; V002Session; V001Session.GridPolicy.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "J18",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:313` (J. Late decision and Option B (position ESU unless stated; σ_rem(15:45) 10.3923; σ_rem(15:50) 8.4853; k = 0.03; v = N at 15:15–15:45 unless stated)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.7,§7. Component: TradingDecisions.exit; V002Session; V001Session.GridPolicy.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "J19",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:314` (J. Late decision and Option B (position ESU unless stated; σ_rem(15:45) 10.3923; σ_rem(15:50) 8.4853; k = 0.03; v = N at 15:15–15:45 unless stated)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.7,§7. Component: TradingDecisions.exit; V002Session; V001Session.GridPolicy.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "J20",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:315` (J. Late decision and Option B (position ESU unless stated; σ_rem(15:45) 10.3923; σ_rem(15:50) 8.4853; k = 0.03; v = N at 15:15–15:45 unless stated)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.7,§7. Component: TradingDecisions.exit; V002Session; V001Session.GridPolicy.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "J21",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:316` (J. Late decision and Option B (position ESU unless stated; σ_rem(15:45) 10.3923; σ_rem(15:50) 8.4853; k = 0.03; v = N at 15:15–15:45 unless stated)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.7,§7. Component: TradingDecisions.exit; V002Session; V001Session.GridPolicy.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "J22",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:317` (J. Late decision and Option B (position ESU unless stated; σ_rem(15:45) 10.3923; σ_rem(15:50) 8.4853; k = 0.03; v = N at 15:15–15:45 unless stated)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.7,§7. Component: TradingDecisions.exit; V002Session; V001Session.GridPolicy.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "J23",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:318` (J. Late decision and Option B (position ESU unless stated; σ_rem(15:45) 10.3923; σ_rem(15:50) 8.4853; k = 0.03; v = N at 15:15–15:45 unless stated)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.7,§7. Component: TradingDecisions.exit; V002Session; V001Session.GridPolicy.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "J24",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:319` (J. Late decision and Option B (position ESU unless stated; σ_rem(15:45) 10.3923; σ_rem(15:50) 8.4853; k = 0.03; v = N at 15:15–15:45 unless stated)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.7,§7. Component: TradingDecisions.exit; V002Session; V001Session.GridPolicy.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "K1",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:327` (K. Execution, settlement and abnormal exposure) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.1,§7. Component: V002Session; V001Session; FillLedger.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "K2",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:328` (K. Execution, settlement and abnormal exposure) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.1,§7. Component: V002Session; V001Session; FillLedger.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "K3",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:329` (K. Execution, settlement and abnormal exposure) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.1,§7. Component: V002Session; V001Session; FillLedger.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "K4",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:330` (K. Execution, settlement and abnormal exposure) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.1,§7. Component: V002Session; V001Session; FillLedger.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "K5",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:331` (K. Execution, settlement and abnormal exposure) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §6.1,§7. Component: V002Session; V001Session; FillLedger.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "M1",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:339` (M. CCS mirror cases (CR5-10)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3–6 mirrored CCS. Component: PressureEvidence; TradingDecisions.",
+    "testSource": "V002FrozenSelectionExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "M2",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:340` (M. CCS mirror cases (CR5-10)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3–6 mirrored CCS. Component: PressureEvidence; TradingDecisions.",
+    "testSource": "V002FrozenSelectionExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "M3",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:341` (M. CCS mirror cases (CR5-10)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3–6 mirrored CCS. Component: PressureEvidence; TradingDecisions.",
+    "testSource": "V002FrozenSelectionExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "M4",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:342` (M. CCS mirror cases (CR5-10)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3–6 mirrored CCS. Component: PressureEvidence; TradingDecisions.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "M5",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:343` (M. CCS mirror cases (CR5-10)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3–6 mirrored CCS. Component: PressureEvidence; TradingDecisions.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "M6",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:344` (M. CCS mirror cases (CR5-10)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3–6 mirrored CCS. Component: PressureEvidence; TradingDecisions.",
+    "testSource": "V002FrozenExitRuleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "M7",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:345` (M. CCS mirror cases (CR5-10)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3–6 mirrored CCS. Component: PressureEvidence; TradingDecisions.",
+    "testSource": "V002FrozenLifecycleExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "M8",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:346` (M. CCS mirror cases (CR5-10)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3–6 mirrored CCS. Component: PressureEvidence; TradingDecisions.",
+    "testSource": "V002FrozenAttemptExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "M9",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:347` (M. CCS mirror cases (CR5-10)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3–6 mirrored CCS. Component: PressureEvidence; TradingDecisions.",
+    "testSource": "V002FrozenAttemptExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "M10",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:348` (M. CCS mirror cases (CR5-10)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3–6 mirrored CCS. Component: PressureEvidence; TradingDecisions.",
+    "testSource": "V002FrozenAttemptExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "M11",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:349` (M. CCS mirror cases (CR5-10)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3–6 mirrored CCS. Component: PressureEvidence; TradingDecisions.",
+    "testSource": "V002FrozenAttemptExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "M12",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:350` (M. CCS mirror cases (CR5-10)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §3–6 mirrored CCS. Component: PressureEvidence; TradingDecisions.",
+    "testSource": "V002FrozenRemainingExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "N1",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/acceptance-examples.md:356` (N. Recording and verification modes (FR5-01; future requirements; no replay is authorized)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: §2D R1–11. Component: V002Journal; ReplayPrerequisites.",
+    "testSource": "V002FrozenReplayExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "HX1",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/historical-exploratory-annex.md:150` (6. Annex examples (counted separately from the normative strategy examples)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: annex §§2–4,6. Component: HistoricalObservations; Vwap.asOf; PressureEvidence.",
+    "testSource": "V002FrozenContinuationExamplesTest.java",
+    "status": "SOURCE_PREPARED_CONTINUATION_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "HX2",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/historical-exploratory-annex.md:151` (6. Annex examples (counted separately from the normative strategy examples)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: annex §§2–4,6. Component: HistoricalObservations; Vwap.asOf; PressureEvidence.",
+    "testSource": "V002FrozenContinuationExamplesTest.java",
+    "status": "SOURCE_PREPARED_CONTINUATION_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "HX3",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/historical-exploratory-annex.md:152` (6. Annex examples (counted separately from the normative strategy examples)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: annex §§2–4,6. Component: HistoricalObservations; Vwap.asOf; PressureEvidence.",
+    "testSource": "V002FrozenContinuationExamplesTest.java",
+    "status": "SOURCE_PREPARED_CONTINUATION_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "HX4",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/historical-exploratory-annex.md:153` (6. Annex examples (counted separately from the normative strategy examples)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: annex §§2–4,6. Component: HistoricalObservations; Vwap.asOf; PressureEvidence.",
+    "testSource": "V002FrozenContinuationExamplesTest.java",
+    "status": "SOURCE_PREPARED_CONTINUATION_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "HX5",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/historical-exploratory-annex.md:154` (6. Annex examples (counted separately from the normative strategy examples)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: annex §§2–4,6. Component: HistoricalObservations; Vwap.asOf; PressureEvidence.",
+    "testSource": "V002FrozenVolumeAndAnnexExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "HX6",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/historical-exploratory-annex.md:155` (6. Annex examples (counted separately from the normative strategy examples)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: annex §§2–4,6. Component: HistoricalObservations; Vwap.asOf; PressureEvidence.",
+    "testSource": "V002FrozenVolumeAndAnnexExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "HX7",
+    "type": "R",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/historical-exploratory-annex.md:156` (6. Annex examples (counted separately from the normative strategy examples)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: annex §§2–4,6. Component: HistoricalObservations; Vwap.asOf; PressureEvidence.",
+    "testSource": "V002FrozenRemainingExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "HX8",
+    "type": "I",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/historical-exploratory-annex.md:157` (6. Annex examples (counted separately from the normative strategy examples)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: annex §§2–4,6. Component: HistoricalObservations; Vwap.asOf; PressureEvidence.",
+    "testSource": "V002FrozenAttemptExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "HX9",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/historical-exploratory-annex.md:158` (6. Annex examples (counted separately from the normative strategy examples)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: annex §§2–4,6. Component: HistoricalObservations; Vwap.asOf; PressureEvidence.",
+    "testSource": "V002FrozenVolumeAndAnnexExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "HX10",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/historical-exploratory-annex.md:159` (6. Annex examples (counted separately from the normative strategy examples)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: annex §§2–4,6. Component: HistoricalObservations; Vwap.asOf; PressureEvidence.",
+    "testSource": "V002FrozenVolumeAndAnnexExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "HX11",
+    "type": "C",
+    "source": "- Source: `strategies/spx-0dte-credit-spread/versions/V002/historical-exploratory-annex.md:160` (6. Annex examples (counted separately from the normative strategy examples)) at frozen commit. Common and section-specific setting from same source, including all Assumes; normative §0.2 and annex §6 common settings.",
+    "requirements": "- Requirements: annex §§2–4,6. Component: HistoricalObservations; Vwap.asOf; PressureEvidence.",
+    "testSource": "V002FrozenRemainingExamplesTest.java",
+    "status": "SOURCE_PREPARED_STATIC_ONLY",
+    "execution": "NOT_EXECUTED"
+  },
+  {
+    "id": "ZF1",
+    "type": "C",
+    "source": "versions/V002/specification-supplement-s1-e02-d1.md:172",
+    "sourceStatus": "SOURCE_PREPARED_STATIC_ONLY",
+    "executionStatus": "NOT_EXECUTED",
+    "testSource": "V002FrozenS1FullDiagnosticsExamplesTest.java"
+  },
+  {
+    "id": "ZF2",
+    "type": "C",
+    "source": "versions/V002/specification-supplement-s1-e02-d1.md:173",
+    "sourceStatus": "SOURCE_PREPARED_STATIC_ONLY",
+    "executionStatus": "NOT_EXECUTED",
+    "testSource": "V002FrozenS1FullDiagnosticsExamplesTest.java"
+  },
+  {
+    "id": "ZF3",
+    "type": "R",
+    "source": "versions/V002/specification-supplement-s1-e02-d1.md:174",
+    "sourceStatus": "SOURCE_PREPARED_STATIC_ONLY",
+    "executionStatus": "NOT_EXECUTED",
+    "testSource": "V002FrozenS1FullDiagnosticsExamplesTest.java"
+  },
+  {
+    "id": "ZF4",
+    "type": "R",
+    "source": "versions/V002/specification-supplement-s1-e02-d1.md:175",
+    "sourceStatus": "SOURCE_PREPARED_STATIC_ONLY",
+    "executionStatus": "NOT_EXECUTED",
+    "testSource": "V002FrozenS1FullDiagnosticsExamplesTest.java"
+  },
+  {
+    "id": "ZF5",
+    "type": "C",
+    "source": "versions/V002/specification-supplement-s1-e02-d1.md:176",
+    "sourceStatus": "SOURCE_PREPARED_STATIC_ONLY",
+    "executionStatus": "NOT_EXECUTED",
+    "testSource": "V002FrozenS1FullDiagnosticsExamplesTest.java"
+  },
+  {
+    "id": "ZF6",
+    "type": "C",
+    "source": "versions/V002/specification-supplement-s1-e02-d1.md:177",
+    "sourceStatus": "SOURCE_PREPARED_STATIC_ONLY",
+    "executionStatus": "NOT_EXECUTED",
+    "testSource": "V002FrozenS1FullDiagnosticsExamplesTest.java"
+  },
+  {
+    "id": "ZF7",
+    "type": "R",
+    "source": "versions/V002/specification-supplement-s1-e02-d1.md:178",
+    "sourceStatus": "SOURCE_PREPARED_STATIC_ONLY",
+    "executionStatus": "NOT_EXECUTED",
+    "testSource": "V002FrozenS1FullDiagnosticsExamplesTest.java"
+  },
+  {
+    "id": "ZF8",
+    "type": "I",
+    "source": "versions/V002/specification-supplement-s1-e02-d1.md:179",
+    "sourceStatus": "SOURCE_PREPARED_STATIC_ONLY",
+    "executionStatus": "NOT_EXECUTED",
+    "testSource": "V002FrozenS1FullDiagnosticsExamplesTest.java"
+  },
+  {
+    "id": "ZF9",
+    "type": "I",
+    "source": "versions/V002/specification-supplement-s1-e02-d1.md:180",
+    "sourceStatus": "SOURCE_PREPARED_STATIC_ONLY",
+    "executionStatus": "NOT_EXECUTED",
+    "testSource": "V002FrozenS1FullDiagnosticsExamplesTest.java"
+  },
+  {
+    "id": "ZF10",
+    "type": "C",
+    "source": "versions/V002/specification-supplement-s1-e02-d1.md:181",
+    "sourceStatus": "SOURCE_PREPARED_STATIC_ONLY",
+    "executionStatus": "NOT_EXECUTED",
+    "testSource": "V002FrozenS1FullDiagnosticsExamplesTest.java"
+  },
+  {
+    "id": "ZF11",
+    "type": "I",
+    "source": "versions/V002/specification-supplement-s1-e02-d1.md:182",
+    "sourceStatus": "SOURCE_PREPARED_STATIC_ONLY",
+    "executionStatus": "NOT_EXECUTED",
+    "testSource": "V002FrozenS1FullDiagnosticsExamplesTest.java"
+  },
+  {
+    "id": "ZF12",
+    "type": "I",
+    "source": "versions/V002/specification-supplement-s1-e02-d1.md:183",
+    "sourceStatus": "SOURCE_PREPARED_STATIC_ONLY",
+    "executionStatus": "NOT_EXECUTED",
+    "testSource": "V002FrozenS1FullDiagnosticsExamplesTest.java"
+  },
+  {
+    "id": "ZF13",
+    "type": "I",
+    "source": "versions/V002/specification-supplement-s1-e02-d1.md:184",
+    "sourceStatus": "SOURCE_PREPARED_STATIC_ONLY",
+    "executionStatus": "NOT_EXECUTED",
+    "testSource": "V002FrozenS1FullDiagnosticsExamplesTest.java"
+  },
+  {
+    "id": "ZF14",
+    "type": "I",
+    "source": "versions/V002/specification-supplement-s1-e02-d1.md:185",
+    "sourceStatus": "SOURCE_PREPARED_STATIC_ONLY",
+    "executionStatus": "NOT_EXECUTED",
+    "testSource": "V002FrozenS1FullDiagnosticsExamplesTest.java"
+  },
+  {
+    "id": "ZF15",
+    "type": "I",
+    "source": "versions/V002/specification-supplement-s1-e02-d1.md:186",
+    "sourceStatus": "SOURCE_PREPARED_STATIC_ONLY",
+    "executionStatus": "NOT_EXECUTED",
+    "testSource": "V002FrozenS1FullDiagnosticsExamplesTest.java"
+  },
+  {
+    "id": "ZF16",
+    "type": "R",
+    "source": "versions/V002/specification-supplement-s1-e02-d1.md:187",
+    "sourceStatus": "SOURCE_PREPARED_STATIC_ONLY",
+    "executionStatus": "NOT_EXECUTED",
+    "testSource": "V002FrozenS1FullDiagnosticsExamplesTest.java"
+  },
+  {
+    "id": "ZF17",
+    "type": "I",
+    "source": "versions/V002/specification-supplement-s1-e02-d1.md:188",
+    "sourceStatus": "SOURCE_PREPARED_STATIC_ONLY",
+    "executionStatus": "NOT_EXECUTED",
+    "testSource": "V002FrozenS1FullDiagnosticsExamplesTest.java"
+  },
+  {
+    "id": "ZF18",
+    "type": "C",
+    "source": "versions/V002/specification-supplement-s1-e02-d1.md:189",
+    "sourceStatus": "SOURCE_PREPARED_STATIC_ONLY",
+    "executionStatus": "NOT_EXECUTED",
+    "testSource": "V002FrozenS1FullDiagnosticsExamplesTest.java"
+  }
+]

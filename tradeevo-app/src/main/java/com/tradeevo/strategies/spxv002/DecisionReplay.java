@@ -16,6 +16,8 @@ import com.tradeevo.strategies.spxv001.Valuations.*;
 import com.tradeevo.strategies.spxv002.V002Inputs.*;
 import com.tradeevo.strategies.spxv002.V002Session.*;
 import static com.tradeevo.strategies.spxv002.LifecycleReplay.*;
+import static com.tradeevo.strategies.spxv002.V002Session.FIRST_ENTRY;
+import static com.tradeevo.strategies.spxv002.V002Session.LAST_ENTRY;
 
 /** Snapshot rule evaluation and independent decision-input reconstruction have separate entry points. */
 public final class DecisionReplay {
