@@ -1,6 +1,6 @@
 # V002 r5 O1 consolidated implementation and fidelity preparation checkpoint
 
-Status **PARTIAL — source review requested**. Batch 1 source closure is accepted at the starting checkpoint. This continuation implements the historical and replay source paths and prepares 225 of 226 original exact cases and all 18 supplement cases. One frozen integrated fixture requires a Coordinator disposition. Source assessment and independent fidelity verification remain distinct.
+Status **SOURCE_COMPLETE — final O1 Coordinator review requested**. Batch 1 source closure remains accepted. Historical and replay source paths are prepared, and the Owner-approved E1 fixture correction completes the original exact acceptance-source inventory. All 226 original and 18 supplemental cases are prepared. Execution verification remains pending.
 
 ## Identity and authority
 
@@ -10,6 +10,8 @@ Status **PARTIAL — source review requested**. Batch 1 source closure is accept
 | Branch | `strategy/strategyresearch-spx-v002` |
 | Frozen specification | `ceabb539e313e7a03694e6b6f98583b9df845628` |
 | Approved diagnostic supplement | V002-r5-S1, `ec7187825dc77f9589b3acddac7dadff3e807a33`, V002-SUPP-001 |
+| Approved fixture erratum | V002-r5-E1, publication checkpoint 8ccd72c291f933b224c36234b95944e2bbe30843 |
+| Final O1 starting checkpoint | 1671d27b50e5d07075169cc1e0686d761559380f |
 | Category A | 20/20, accepted at baseline |
 | O2, historical evaluation and operational execution | Not authorized |
 
@@ -22,7 +24,7 @@ This report refers to the frozen strategy §2D and historical annex §§2–4, a
 | E01 | SOURCE_COMPLETE proposed for supplied contracts. E01-06 historical binding, raw/projection records and modeled receipts connected by `HistoricalRun.run` and `ControlledRun`. E01-08 persisted typed receipt retrieval and causal metadata validation used by replay. Actual mode-specific recording completeness remains unverified. |
 | E02 | SOURCE_COMPLETE proposed. E02-07 preserved. E02-10 historical snapshots and diagnostics through the same policy. E02-11 A/B1/B2 paths compare reconstructed decisions, valuation assessments, decision context, VIX windows, forward/historical SPY and ADD provenance, and archive concordance. |
 | E03 | SOURCE_COMPLETE proposed. E03-07 uses existing simulator, reconciled fee/ledger and settlement receipts with modeled provenance. E03-08 compares reconstructed events, state/accounting changes, reconciliation, timers, post-exit paths, terminal state and normalized causal fee/correction links. |
-| E04 | PARTIAL. 225/226 original exact test sources and 18/18 S1 exact sources. D21 integrated fixture has a concrete specification-input conflict; its independent component source is prepared separately. |
+| E04 | SOURCE_COMPLETE proposed. 226/226 original exact sources and 18/18 S1 exact sources. D21 now has a raw-input integrated two-decision source bound to approved E1. |
 | E05 | SOURCE_COMPLETE proposed within O1 supplied-input scope. `HistoricalRun.run` and `runFamily` bind distinct historical runs, keep H1/H2/H3 separate, reuse the existing simulator and shared MODEL leg-mark generation, and save create-only artifacts. External qualification, population, release authorization and actual source delivery remain separate dependencies. |
 | E06 | SOURCE_COMPLETE proposed for supported typed inputs. Distinct Replay A, B1 and B2 paths, explicit incomplete results, typed validation, independent B1 decision-input reconstruction, B2 lifecycle reconstruction and causal evidence comparison exist. Independent record completeness, prior-session event reconstruction and replay execution remain pending. |
 
@@ -36,9 +38,9 @@ This report refers to the frozen strategy §2D and historical annex §§2–4, a
 | WP3.2 lifecycle adaptation | SOURCE_COMPLETE proposed. Shared execution, ledger and settlement services with modeled historical and B2 controlled integration. |
 | WP4 independent strategy | SOURCE_COMPLETE proposed. Frozen strategy and diagnostic policy preserved, only the concrete missing-attestation diagnostic defect corrected, and rule-level fixture seams extracted. |
 | WP5.1 historical processing capability | SOURCE_COMPLETE proposed for supplied contracts and predeclared historical variants; actual historical data qualification and evaluation remain separately governed. |
-| WP6.1 verification preparation | PARTIAL. One integrated frozen example requires clarification. Independent component obligation prepared. |
+| WP6.1 verification preparation | SOURCE_COMPLETE proposed. All original and supplemental exact test sources prepared; O2 execution pending. |
 
-Six of seven O1 work packages are proposed as source-complete. This is an implementation assessment, pending Coordinator review and O2. Batch 1 source closure remains accepted.
+Seven of seven O1 work packages are proposed as source-complete. This is an implementation assessment, pending Coordinator review and O2. Batch 1 source closure remains accepted.
 
 ## Recording traceability
 
@@ -73,7 +75,7 @@ All eleven recording-category source mechanisms exist. Completeness for actual o
 | Inventory | Current |
 | --- | --- |
 | Original mapping | 226/226 |
-| Original exact sources | 225/226 (214/215 normative and 11/11 annex); D21 integrated fixture pending |
+| Original exact sources | 226/226 (215/215 normative and 11/11 annex); D21 integrated source prepared |
 | Supplemental mapping | 18/18 |
 | Supplemental exact sources | 18/18; ZF17 B1 and ZF18 six-variant decision-path recording sources added |
 | Generic new methods | 10 total: 8 in `V002ReplayAndHistoricalPreparationTest.java`, 1 V001 shared valuation extraction regression, 1 causal fee/terminal B2 integration in `V002CategoryARecordingPreparationTest.java` |
@@ -82,7 +84,7 @@ Restricted exact fixture sources and 226-row/18-row inventories are retained loc
 
 ## Outstanding closure obligations and external dependencies
 
-**O1-D21-01 — frozen acceptance fixture input conflict.** D21 retains the D14 typical-price input for a VALID bar while prescribing a close and a strict low bound whose minimum possible typical price already exceeds the inherited value. The prescribed raw OHLC and typical-price input cannot coexist. This affects the exact integrated D21 fixture source, not the strategy's deterministic VWAP calculation or recovery behavior. Its independent supplied-summary component is prepared. The raw-integrated case remains pending a Coordinator/specification disposition; no replacement input or expected result was assumed. Exact numerical proof and references are in the local restricted package. No other independent source omission is identified in this static checkpoint. Full O1 closure is blocked by D21 and remains subject to independent review.
+**O1-D21-01 — SOURCE_RESOLVED.** The approved V002-r5-E1 erratum resolves the D21 fixture inconsistency and the supplied attempt-range correction. The restricted D21 source now feeds causally visible raw SPX and SPY records into the shared bar and VWAP paths, advances the supplied attempt through both decision cutoffs, checks the immutable initial snapshot and verifies the expected entry-persistence outcome in source. D14 and other fixtures retain their prior sources. Frozen rules and production code were not modified in this final continuation. The independent source-blocker inventory is empty, pending Coordinator review. Restricted values and numerical expectations remain private.
 
 External dependencies remain the actual approved historical evaluation/release contract and population, archive SPY/ADD qualification, authoritative calendar and prior finality records, MODEL identity/configuration and actual listing/settlement inputs, actual attested forward producers and actual X1/X2 providers. These do not waive deterministic implementation obligations. No historical investigation or actual external capability claim was made.
 
