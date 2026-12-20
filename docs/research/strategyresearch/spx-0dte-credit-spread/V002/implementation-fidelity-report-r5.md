@@ -257,3 +257,7 @@ The final inventory contains the source identities and method-to-case execution 
 **Readiness recommendation:** propose verified implementation fidelity within the controlled O2 scope, subject to Coordinator acceptance. A subsequent historical evaluation still requires separate Owner authorization, approved evaluation contract and population, actual archive ADD/SPY qualification and source evidence, historical calendar/prior finality, approved model configuration and qualified inputs. Scientific or economic strategy validity and actual provider behavior remain unverified. No historical economic backtest, actual order submission, paper or live trading, strategy modification, or Version ID creation occurred.
 
 `V002_R5_O2_FINAL_VERIFICATION_READY_FOR_COORDINATOR_REVIEW`. Stop at the O2 handoff; no automatic progression to historical evaluation.
+
+## 11. Accepted engineering closeout (2026-12-20)
+
+Coordinator and Owner accepted and closed O1 and O2 under StrategyResearch decision V002-O2-003 at `bc06614b0c5c7d18b127657c3e6d0b878fb6f31d`. E1, S1 and E2, O2-S01, E2-X1 and GAP-S1-N1 are verified and accepted. Implementation fidelity is verified within O2 scope, with 246/246 mapped obligations, 1,063/1,063 JUnit and 113/113 V001 regression methods passed; nine ordinary engineering defects resolved. The Owner subsequently authorized V002-specific historical integration and first comparable exploratory historical MODEL evaluation. These are a separate authorized execution phase and do not revise the closed fidelity evidence or assert scientific validity.

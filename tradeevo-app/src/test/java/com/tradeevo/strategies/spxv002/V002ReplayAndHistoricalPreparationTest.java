@@ -71,6 +71,22 @@ class V002ReplayAndHistoricalPreparationTest {
         }
     }
 
+    @Test void inheritedHistoricalPreparationPreservesUnusableVixAndSourceIdentity() throws Exception {
+        var archive=mapper.readTree("{\"market_data\":{\"spx\":{\"candles_5m\":[]},\"other_indexes_history\":[{\"time\":\"09:35\",\"vix\":14.02,\"add\":-500}]}}");
+        var label=day.at(LocalTime.of(9,35));
+        var supplied=new Vix(14.02,label,label.plusSeconds(90),false);
+        var inherited=new V001Session.History(List.of(),List.of(supplied),List.of(),List.of());
+        var binding=new HistoricalRun.Binding(UUID.randomUUID(),identity(Variant.EP_H1),context(),new Series("fixture",day.date()),config(),day.at(LocalTime.of(16,20)));
+        var journal=new V002Journal();
+        var result=HistoricalRun.runPrepared(binding,archive,null,inherited,null,journal,new RunArtifactStore(output,mapper));
+        assertEquals(HistoricalRun.Status.COMPLETED,result.status());
+        // The accepted historical raw receipt exposes the inherited VIX, not a newly qualified point.
+        var audit=journal.records().stream().filter(r->r.inputType().equals(V002Journal.ReceiptAudit.class.getName()))
+                .map(r->(V002Journal.ReceiptAudit)r.input()).filter(r->supplied.equals(r.receipt().projected())).findFirst().orElseThrow();
+        var original=assertInstanceOf(HistoricalObservations.ArchiveSource.class,audit.receipt().original());
+        assertEquals(14.02,original.original().required("vix").asDouble());
+    }
+
     private List<V002Journal.StoredRecord> recordedNoTrade() {
         var journal=new V002Journal();
         Execution port=new Execution() {

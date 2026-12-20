@@ -102,12 +102,19 @@ public final class HistoricalObservations {
 
     /** Caller supplies JSON, not a file or an archive path. */
     public static Projection project(JsonNode payload, CalendarDay day, V002Journal journal, Evidence evidence) {
-        if (evidence == Evidence.OBSERVED) throw new IllegalArgumentException("Archive projection has modeled availability");
-        return SourceEnvelope.project(journal,SourceEnvelope.capture(V002Journal.Requirement.R1,"RADARS_ARCHIVE",
-                null,null,evidence,null,payload),() -> projectCaptured(payload,day,journal,evidence));
+        return project(payload,day,journal,evidence,null);
     }
 
-    private static Projection projectCaptured(JsonNode payload,CalendarDay day,V002Journal journal,Evidence evidence) {
+    /** Use the inherited historical preparation's exact normalized market events when supplied. */
+    static Projection project(JsonNode payload, CalendarDay day, V002Journal journal, Evidence evidence,
+                              V001Session.History sharedHistory) {
+        if (evidence == Evidence.OBSERVED) throw new IllegalArgumentException("Archive projection has modeled availability");
+        return SourceEnvelope.project(journal,SourceEnvelope.capture(V002Journal.Requirement.R1,"RADARS_ARCHIVE",
+                null,null,evidence,null,payload),() -> projectCaptured(payload,day,journal,evidence,sharedHistory));
+    }
+
+    private static Projection projectCaptured(JsonNode payload,CalendarDay day,V002Journal journal,Evidence evidence,
+                                              V001Session.History sharedHistory) {
         journal.append(V002Journal.Requirement.R1,null,null,null,null,evidence,payload.deepCopy());
         var market = payload.path("market_data");
         var candleRows = market.path("spx").path("candles_5m");
@@ -125,12 +132,15 @@ public final class HistoricalObservations {
             return new RadarsV001Adapter.VixEvidence(p.label(), label, label.plusSeconds(90), true);
         }).toList();
         var regular = new RadarsHistory(grid.bars().stream().map(StartLabeledBarGrid.Bar::candle).toList(), raw.indexPoints());
-        var history = new RadarsV001Adapter().adapt(day, regular, candleEvidence, vixEvidence,
-                List.of(), List.of(), List.of());
+        var history = sharedHistory==null ? new RadarsV001Adapter().adapt(day, regular, candleEvidence, vixEvidence,
+                List.of(), List.of(), List.of()) : sharedHistory;
+        if (history.bars().size()!=grid.bars().size() || history.vix().size()!=raw.indexPoints().size())
+            throw new IllegalArgumentException("Inherited market events do not concord with archive rows");
         List<ModeledInput> modeled = new ArrayList<>();
         for (int i = 0; i < grid.bars().size(); i++) {
             var bar = grid.bars().get(i);
             var event = history.bars().get(i);
+            if (!event.end().equals(bar.end())) throw new IllegalArgumentException("Inherited bar interval differs");
             modeled.add(new ModeledInput("SPX",event.available(),candleSources.get(bar.sourceRow()),event,
                     day.at(bar.candle().label()),new Interval(bar.end().minusSeconds(300),bar.end()),"PROJECTED"));
         }
@@ -145,7 +155,9 @@ public final class HistoricalObservations {
             var label = day.at(raw.indexPoints().get(i).label());
             var value = historyRows.get(i).path("add");
             var point = history.vix().get(i);
-            modeled.add(new ModeledInput("VIX",point.available(),historySources.get(i),point,label,null,"PROJECTED"));
+            if (!point.observed().equals(label)) throw new IllegalArgumentException("Inherited VIX label differs");
+            modeled.add(new ModeledInput("VIX",point.available(),historySources.get(i),point,label,null,
+                    sharedHistory!=null&&!point.usable()?"SOURCE_UNUSABLE":"PROJECTED"));
             if (value.isNumber()) {
                 var row = new AddRow(label,value.decimalValue(),day.date() + "/" + label,historySources.get(i));
                 add.add(row);

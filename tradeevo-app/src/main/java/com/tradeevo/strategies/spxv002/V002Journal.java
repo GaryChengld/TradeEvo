@@ -458,7 +458,10 @@ public final class V002Journal {
     }
 
     public void save(RunArtifactStore store, String runId, String artifactId) {
-        var persisted = records().stream().map(record -> {
+        // Materialize one persisted row at a time; the full-session MODEL evidence can be large.
+        // Jackson writes the same ordered JSON array through the existing create-only store.
+        var snapshot=records();
+        Iterable<PersistedRecord> persisted = () -> snapshot.stream().map(record -> {
             Object captured=record.input();
             var typed=JournalTypedEvidence.encode(captured);
             var maps=JournalMapEvidence.from(captured).stream().map(map -> new StoredKeyedMap(map.path(),
@@ -469,7 +472,7 @@ public final class V002Journal {
             return new PersistedRecord(record.ordinal(),record.requirement(),record.visibleAt(),record.runtimeSequence(),
                     record.occurred(),record.providerSequence(),record.evidence(),record.inputType(),
                     JournalTypedEvidence.display(typed),maps,STORAGE_SCHEMA,typed);
-        }).toList();
+        }).iterator();
         store.save(runId, artifactId, persisted);
     }
 

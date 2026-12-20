@@ -94,6 +94,28 @@ public final class HistoricalRun {
     static Result run(Binding binding, JsonNode archive, HistoricalObservations.SpyArchive spy,
                              List<ControlledRun.Input> providerInputs, V002Journal journal,
                              RunArtifactStore artifacts) {
+        return run(binding,archive,spy,providerInputs,journal,artifacts,null);
+    }
+
+    /** Production historical integration: identical inherited market/listing/MODEL/settlement inputs. */
+    public static Result runPrepared(Binding binding, JsonNode archive, HistoricalObservations.SpyArchive spy,
+                                     V001Session.History prepared, Execution.Settlement settlement,
+                                     V002Journal journal, RunArtifactStore artifacts) {
+        Objects.requireNonNull(prepared);
+        if (binding.valuationMode()!=ValuationMode.SUPPLIED_MODEL)
+            throw new IllegalArgumentException("Prepared MODEL records must not be regenerated");
+        List<ControlledRun.Input> inputs=new ArrayList<>();
+        for (var listing:prepared.listings())
+            inputs.add(new ControlledRun.Input(listing.available(),inputs.size()+1L,listing,listing,Evidence.MODELED,null,V002Journal.Requirement.R7));
+        for (var mark:prepared.snapshots())
+            inputs.add(new ControlledRun.Input(mark.completed(),inputs.size()+1L,mark,mark,Evidence.MODELED,null,V002Journal.Requirement.R7));
+        if (settlement!=null) inputs.add(new ControlledRun.Input(settlement.available(),inputs.size()+1L,settlement,settlement,Evidence.MODELED,null,V002Journal.Requirement.R10));
+        return run(binding,archive,spy,inputs,journal,artifacts,prepared);
+    }
+
+    private static Result run(Binding binding, JsonNode archive, HistoricalObservations.SpyArchive spy,
+                             List<ControlledRun.Input> providerInputs, V002Journal journal,
+                             RunArtifactStore artifacts,V001Session.History sharedHistory) {
         Objects.requireNonNull(binding);
         Objects.requireNonNull(binding.runId());
         Objects.requireNonNull(artifacts);
@@ -112,7 +134,7 @@ public final class HistoricalRun {
             journal.append(V002Journal.Requirement.R6,null,null,null,null,Evidence.MODELED,binding);
             HistoricalObservations.Projection projection;
             if (archive!=null && binding.context().day().day()==com.tradeevo.strategies.spxv001.SessionInputs.Day.NORMAL) {
-                projection=HistoricalObservations.project(archive,binding.context().day(),journal,Evidence.MODELED);
+                projection=HistoricalObservations.project(archive,binding.context().day(),journal,Evidence.MODELED,sharedHistory);
             } else {
                 // Preserve missing input, or a supplied non-normal-day archive, without inventing normal-grid bars.
                 SourceEnvelope.project(journal,SourceEnvelope.capture(V002Journal.Requirement.R1,"RADARS_ARCHIVE",null,null,
