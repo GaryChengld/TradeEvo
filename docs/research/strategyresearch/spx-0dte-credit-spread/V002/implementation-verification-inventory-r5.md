@@ -63,3 +63,5 @@ Original mapping 226/226, original exact source 226/226 (215 normative and 11 an
 ## O2 authoritative inventory
 
 Owner policy approved 2026-12-20 supersedes historical private staging references above. See [implementation-verification-cases-r5.json](implementation-verification-cases-r5.json) for all 244 case identities, normal test class binding, execution status and evidence. Test evidence is retained in the external strategy-version run directory.
+
+The authoritative [O2 verification report](implementation-fidelity-report-r5.md) records final run `O2-20261220-02`: 214/215 normative, 11/11 historical annex and 18/18 S1 cases passed (243/244 combined). All 252 mapped test methods executed, with J9 the sole failing method and no skips. The independent frozen-rule versus acceptance-oracle issue O2-S01 blocks O2 closure. Controlled artifact retention run `O2-20261220-04` passed 66 methods and retains 42 generated JSON artifacts externally. No historical evaluation is authorized or executed.
