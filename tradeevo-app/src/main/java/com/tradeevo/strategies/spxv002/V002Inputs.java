@@ -65,7 +65,7 @@ public final class V002Inputs {
             if (origin == Origin.MANUAL) return "MANUAL_ORIGIN";
             if (session == null || symbol == null || source == null || key == null || sourceTime == null
                     || semantics == null || recordId == null || revision == null || revision < 0
-                    || origin == null || producerReceipt == null || producerCommit == null || available == null
+                    || origin == null || clock == null || producerReceipt == null || producerCommit == null || available == null
                     || !valueFieldPresent || evidence == null || (symbol == Symbol.ADD && value == null)
                     || (semantics == Semantics.INTERVAL && (interval == null
                     || interval.start() == null || interval.end() == null))) return "FIELD_MISSING";

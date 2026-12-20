@@ -356,6 +356,13 @@ public final class V002Journal {
         if (envelopeIntegrityCause==null) envelopeIntegrityCause=Objects.requireNonNull(failure);
     }
     Throwable envelopeIntegrityCause() { return envelopeIntegrityCause; }
+    private Throwable historicalRunFailure;
+    /** Retain the original failure independently of whether historical result artifacts can be written. */
+    void retainHistoricalRunFailure(Throwable failure) {
+        if (historicalRunFailure==null) historicalRunFailure=Objects.requireNonNull(failure);
+        else if (historicalRunFailure!=failure) historicalRunFailure.addSuppressed(failure);
+    }
+    Throwable historicalRunFailure() { return historicalRunFailure; }
     void retainEnvelopeFailure(Throwable failure,SourceEnvelope.FailureEvidence detail) {
         lastEnvelopeFailureCause=failure;
         lastEnvelopeFailure=detail;

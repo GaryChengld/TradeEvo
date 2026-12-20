@@ -309,6 +309,7 @@ public final class V002Session {
     private final Map<ArchiveRowKey,List<Receipt>> archiveReceipts = new LinkedHashMap<>();
     private final List<Receipt> acceptedReceipts = new ArrayList<>();
     private Instant watermark;
+    private boolean decisionReconstructionOnly;
     private Long lastRuntimeSequence;
     private boolean finalMarketRecorded;
     private boolean censusRecorded;
@@ -441,11 +442,55 @@ public final class V002Session {
     public Instant nextEventTime() { return lifecycle.nextEventTime(); }
     public V001Session.Closure closure() { return lifecycle.closure(); }
     public List<DecisionSnapshot> snapshots() { return List.copyOf(snapshots); }
+
+    /** Verification-only input reconstruction. It uses recorded lifecycle state, never invokes the
+     * lifecycle driver and never submits an order. A dedicated fresh instance is required. */
+    final class DecisionReconstruction {
+        private final Policy policy = new Policy();
+        private final SessionInputs.Bars replayBars = new SessionInputs.Bars(context.day(),Timing.R4.barGrace());
+        private Instant through;
+
+        DecisionReconstruction() {
+            if (decisionReconstructionOnly || watermark!=null || !acceptedReceipts.isEmpty() || !snapshots.isEmpty())
+                throw new IllegalStateException("Decision reconstruction requires a fresh verification session");
+            decisionReconstructionOnly=true;
+        }
+
+        DecisionSnapshot check(LocalTime nominal,Instant cutoff,V001Session.State state,
+                               V001Session.Position position,List<Receipt> newlyVisible,boolean evaluated) {
+            if (through!=null && !cutoff.isAfter(through)) throw new IllegalArgumentException("Replay cutoff order differs");
+            List<Reading> nativeRecords = new ArrayList<>();
+            for (Receipt incoming : newlyVisible) {
+                if (incoming.available().isAfter(cutoff) || through!=null && !incoming.available().isAfter(through))
+                    throw new IllegalArgumentException("Replay receipt outside causal window");
+                Receipt receipt = normalize(incoming);
+                acceptedReceipts.add(receipt);
+                Object value = receipt.projected();
+                if (value instanceof Reading reading) nativeRecords.add(reading);
+                else if (value instanceof ClockNotice notice) forward.clockNotice(notice);
+                else if (value instanceof BarEvent bar) bars.add(bar);
+                else if (value instanceof Vix point) vix.add(point);
+                else if (value instanceof Listing listing) listings.add(listing);
+                else if (value instanceof Snapshot snapshot) valuations.add(snapshot);
+                else if (value instanceof HistoricalObservations.ArchiveObservation archive && archive.archiveRowOrdinal()!=null)
+                    archiveReceipts.computeIfAbsent(new ArchiveRowKey(archive.symbol(),archive.archiveRowOrdinal()),ignored -> new ArrayList<>()).add(receipt);
+            }
+            if (forward!=null) forward.receive(nativeRecords,cutoff);
+            replayBars.advance(nominal,cutoff,bars);
+            through=cutoff;
+            if (!evaluated) return null;
+            policy.marketIssues(replayBars.exceptions());
+            int before=snapshots.size();
+            policy.evaluate(nominal,cutoff,state,position,new V001Session.History(bars,vix,listings,valuations),replayBars.checks());
+            return snapshots.size()==before ? null : snapshots.getLast();
+        }
+    }
     /** Evidence from an interrupted application; quarantine is independently retained. */
     public AdvanceEvidence lastIncompleteAdvance() { return lastIncompleteAdvance; }
 
     /** All records visible through the inclusive watermark, in runtime sequence order. */
     public List<V001Session.Tick> advanceTo(Instant through, List<Receipt> incoming) {
+        if (decisionReconstructionOnly) throw new IllegalStateException("Decision-input replay cannot advance execution lifecycle");
         requireAdvanceable();
         Objects.requireNonNull(through);
         incoming = List.copyOf(incoming);

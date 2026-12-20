@@ -117,6 +117,10 @@ public final class ForwardObservations {
 
     private boolean eligible(Reading r, Symbol symbol, Instant c, List<Notice> notices) {
         if (r.symbol() != symbol || !day.date().equals(r.session()) || r.available().isAfter(c)) return false;
+        if (r.source()==null) {
+            notices.add(notice(symbol + "_UNATTESTED",r.unattestedReason(),r));
+            return false;
+        }
         String source = designation.source(symbol);
         if (source == null || !source.equals(r.source())) {
             notices.add(notice("SOURCE_NOT_DESIGNATED", null, r));
@@ -293,6 +297,7 @@ public final class ForwardObservations {
         for (Reading r : records) {
             if (r.symbol() != symbol || r.available().isAfter(visibility)) continue;
             String eligibility = !day.date().equals(r.session()) ? "OTHER_SESSION"
+                    : r.source()==null ? r.unattestedReason()
                     : designation.source(symbol) == null || !designation.source(symbol).equals(r.source())
                     ? "SOURCE_NOT_DESIGNATED" : r.unattestedReason();
             if (eligibility == null) eligibility = r.evidence() == Evidence.MODELED ? "MODELED" : "ATTESTED";

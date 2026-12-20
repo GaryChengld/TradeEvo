@@ -359,6 +359,33 @@ class V002CategoryARecordingPreparationTest {
         assertEquals(4,terminal.ledger().fills().size());
     }
 
+    @Test void lifecycleReplayComparesCausalFeesRetryAndTerminalAccounting(@TempDir java.nio.file.Path dir) {
+        var f=new LifecycleFixture();
+        f.seedEntry();
+        f.open();
+        var opening=f.submitted.getFirst();
+        f.fee(opening,"fee1",null,"0.75",day.at(LocalTime.of(10,32)));
+        f.fee(opening,"fee2","fee1","0.80",day.at(LocalTime.of(10,33)));
+        f.triggerHarvest();
+        var exit=f.submitted.getLast();
+        Instant zero=day.at(LocalTime.of(10,36,20));
+        f.advance(zero,List.of(f.report(exit,Execution.Status.CANCELLED,zero,List.of(),Map.of(),BigDecimal.ZERO)));
+        var retry=f.submitted.getLast();
+        Instant closed=day.at(LocalTime.of(10,37));
+        f.advance(closed,List.of(f.report(retry,Execution.Status.FILLED,closed,
+                List.of(f.fill("closing-short",retry,f.shortLeg,1,"0.50",closed),f.fill("closing-long",retry,f.longLeg,-1,"0.20",closed)),
+                Map.of(f.shortLeg,1,f.longLeg,1),new BigDecimal("1.50"))));
+        assertEquals(0,new BigDecimal("80.00").compareTo(f.session.closure().gross()));
+        assertEquals(0,new BigDecimal("77.00").compareTo(f.session.closure().net()));
+        var mapper=new ObjectMapper().findAndRegisterModules();
+        var store=new RunArtifactStore(dir,mapper);
+        f.journal.save(store,"fixture","full-replay");
+        var replay=LifecycleReplay.verify(V002Journal.read(store,"fixture","full-replay"),
+                java.util.EnumSet.allOf(V002Journal.Requirement.class),false);
+        assertEquals(LifecycleReplay.Status.MATCH,replay.status(),replay.toString());
+        assertEquals(f.session.snapshots().size(),replay.reconstructedDecisions());
+    }
+
     @Test void lateDecisionExpiryRetryAndResidualSettlementAreCausallyRecorded() {
         var f=new LifecycleFixture();
         f.seedEntry(); f.open();

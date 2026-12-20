@@ -125,12 +125,13 @@ final class RecordedPayload {
     }
 
     private static final Set<Class<?>> TRUSTED_OWNERS = Set.of(V002Session.class,V002Journal.class,V002Inputs.class,
-            ControlledRun.class,SourceEnvelope.class,HistoricalObservations.class,ForwardObservations.class,TradingDecisions.class,
+            ControlledRun.class,HistoricalRun.class,SourceEnvelope.class,HistoricalObservations.class,ForwardObservations.class,TradingDecisions.class,
             PressureEvidence.class,Vwap.class,RetracementDiagnostics.class,RecordedPayload.class,
             com.tradeevo.strategies.spxv001.SessionInputs.class,com.tradeevo.strategies.spxv001.Valuations.class,
             com.tradeevo.strategies.spxv001.Execution.class,com.tradeevo.strategies.spxv001.V001Session.class,
             com.tradeevo.strategies.spxv001.EntryEvaluation.class,com.tradeevo.market.CausalSwings.class,
-            com.tradeevo.market.MarketStructure.class);
+            com.tradeevo.market.MarketStructure.class,com.tradeevo.strategies.spxv001.HistoricalRunConfig.class,
+            com.tradeevo.strategies.spxv001.HistoricalModelValuation.class);
 
     static Set<Class<?>> domainOwners() { return TRUSTED_OWNERS; }
 
@@ -138,7 +139,9 @@ final class RecordedPayload {
         if (value instanceof com.tradeevo.execution.FillLedger.Fill<?> fill)
             return fill.contract() instanceof com.tradeevo.strategies.spxv001.Valuations.Leg;
         Class<?> owner = value.getClass().getEnclosingClass();
-        return value instanceof PriorLevels || value.getClass().isRecord() && owner != null
+        return value instanceof PriorLevels || value instanceof com.tradeevo.strategies.spxv001.HistoricalRunConfig
+                || value instanceof com.tradeevo.pricing.TimeParams || value instanceof com.tradeevo.pricing.BlackScholesParams
+                || value.getClass().isRecord() && owner != null
                 && TRUSTED_OWNERS.contains(owner);
     }
 

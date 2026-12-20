@@ -40,6 +40,7 @@ public final class ControlledRun {
     private final V002Session session;
     private final V002Journal journal;
     private final HistoricalRunConfig config;
+    private final Evidence runEvidence;
     private final List<Input> inputs;
     private int cursor;
     private long sequence;
@@ -50,6 +51,16 @@ public final class ControlledRun {
                          List<HistoricalObservations.AddRow> add, HistoricalObservations.SpyArchive spy,
                          Series series, HistoricalRunConfig config, List<Snapshot> modelSnapshots,
                          List<Input> inputs, V002Journal journal) {
+        this(context,identity,designation,add,spy,series,config,modelSnapshots,inputs,journal,Evidence.CONTROLLED);
+    }
+
+    ControlledRun(SessionContext context, V002Journal.Identity identity, Designation designation,
+                  List<HistoricalObservations.AddRow> add, HistoricalObservations.SpyArchive spy,
+                  Series series, HistoricalRunConfig config, List<Snapshot> modelSnapshots,
+                  List<Input> inputs, V002Journal journal, Evidence runEvidence) {
+        if (runEvidence == Evidence.OBSERVED || runEvidence == Evidence.MODELED && identity.variant().forward())
+            throw new IllegalArgumentException("Simulator cannot supply observed forward execution");
+        this.runEvidence = runEvidence;
         journal.requireEnvelopeIntegrity();
         // Scheduling needs a supplied availability. Preserve a malformed input before rejecting construction.
         for (Input input : List.copyOf(inputs)) {
@@ -60,14 +71,20 @@ public final class ControlledRun {
                 SourceEnvelope.reject(journal,envelope,"Controlled input has no supplied scheduling visibility");
             }
         }
-        simulator = new HistoricalAtomicSimulator(series,context.day().at(LocalTime.of(16,0)),config,modelSnapshots);
+        if (series==null && (runEvidence!=Evidence.MODELED || !modelSnapshots.isEmpty()))
+            throw new IllegalArgumentException("A controlled simulator requires a series; historical unavailability requires no MODEL snapshots");
+        simulator = series==null?null:new HistoricalAtomicSimulator(series,context.day().at(LocalTime.of(16,0)),config,modelSnapshots);
         this.config = config;
         this.journal = journal;
         if (!inputs.stream().map(Input::projected).filter(Snapshot.class::isInstance).map(Snapshot.class::cast)
                 .sorted(Comparator.comparing(Snapshot::completed)).toList().equals(
                         modelSnapshots.stream().sorted(Comparator.comparing(Snapshot::completed)).toList()))
             throw new IllegalArgumentException("Strategy and simulator require the same controlled valuation snapshots");
-        session = new V002Session(context,identity,Evidence.CONTROLLED,designation,add,spy,simulator,journal);
+        Execution execution=simulator==null?new Execution() {
+            @Override public void submit(Order order) { throw new IllegalStateException("Order submitted without a supplied eligible series"); }
+            @Override public void cancel(Order order,Instant requested) { throw new IllegalStateException("Cancellation without a supplied eligible series"); }
+        }:simulator;
+        session = new V002Session(context,identity,runEvidence,designation,add,spy,execution,journal);
         List<Input> scheduled = new ArrayList<>(inputs);
         if (!identity.variant().forward()) {
             long order = scheduled.stream().mapToLong(Input::order).max().orElse(0);
@@ -126,16 +143,16 @@ public final class ControlledRun {
                 }
                 session.requireAdvanceable();
                 stage = "SIMULATOR_ADVANCE";
-                simulatorReports=List.copyOf(simulator.advanceTo(time));
+                simulatorReports=simulator==null?List.of():List.copyOf(simulator.advanceTo(time));
                 stage = "SIMULATOR_RECEIPTS";
                 for (Execution.Report report : simulatorReports) {
                     receipts.add(SourceEnvelope.receipt(journal,
-                            SourceEnvelope.capture(V002Journal.Requirement.R8,null,time,++sequence,Evidence.CONTROLLED,null,report),
+                            SourceEnvelope.capture(V002Journal.Requirement.R8,null,time,++sequence,runEvidence,null,report),
                             () -> report));
                     for (var fill : report.fills()) {
-                        var fee = new V002Session.FillFee(fill.id(),config.fees().forFilledContracts(Math.abs(fill.quantity())),time,Evidence.CONTROLLED);
+                        var fee = new V002Session.FillFee(fill.id(),config.fees().forFilledContracts(Math.abs(fill.quantity())),time,runEvidence);
                         receipts.add(SourceEnvelope.receipt(journal,
-                                SourceEnvelope.capture(V002Journal.Requirement.R9,null,time,++sequence,Evidence.CONTROLLED,null,fee),
+                                SourceEnvelope.capture(V002Journal.Requirement.R9,null,time,++sequence,runEvidence,null,fee),
                                 () -> fee));
                     }
                 }
@@ -172,7 +189,7 @@ public final class ControlledRun {
                     receipts,failure.getClass().getName(),failure.getMessage(),boundary,session.completedWatermark(),
                     simulatorReports,journal.envelopeFailureEvidence(failure));
             try {
-                journal.append(V002Journal.Requirement.R2,null,null,null,null,Evidence.CONTROLLED,lastDriverFailure);
+                journal.append(V002Journal.Requirement.R2,null,null,null,null,runEvidence,lastDriverFailure);
             } catch (RuntimeException | Error recordingFailure) {
                 if (recordingFailure != failure) failure.addSuppressed(recordingFailure);
             }
@@ -182,7 +199,7 @@ public final class ControlledRun {
 
     private Instant nextTime() {
         Instant next = session.nextEventTime();
-        next = earlier(next,simulator.nextTime());
+        if (simulator!=null) next = earlier(next,simulator.nextTime());
         if (cursor < inputs.size()) next = earlier(next,inputs.get(cursor).available());
         return next;
     }

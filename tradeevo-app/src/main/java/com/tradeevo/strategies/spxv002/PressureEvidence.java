@@ -86,6 +86,15 @@ public final class PressureEvidence {
 
     public PressureEvidence(Variant variant) { this.variant = variant; }
 
+    /** Controlled source-verification seam for frozen component examples with supplied prior attempts. */
+    static PressureEvidence withSuppliedAttempt(Variant variant,SpreadDirection side,Attempt attempt,boolean precedingEvaluable) {
+        var evidence=new PressureEvidence(variant);
+        evidence.attempts.put(side,attempt);
+        evidence.previousEvaluable.put(side,precedingEvaluable);
+        evidence.nextId=attempt.id();
+        return evidence;
+    }
+
     public static int sign(SpreadDirection side) { return side == SpreadDirection.BULL_PUT ? -1 : 1; }
     public static boolean valid(List<BarCheck> bars, int slot) {
         return slot > 0 && slot <= bars.size() && bars.get(slot - 1).status() == BarStatus.VALID;

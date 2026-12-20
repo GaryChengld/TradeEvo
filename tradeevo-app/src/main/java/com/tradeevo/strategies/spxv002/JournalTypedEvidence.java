@@ -72,6 +72,8 @@ final class JournalTypedEvidence {
         for (Class<?> type : BOXED.keySet()) result.put(type.getTypeName(),type);
         for (Class<?> type : JSON_TYPES) result.put(type.getTypeName(),type);
         for (Class<?> type : List.of(Object.class,PriorLevels.class,FillLedger.Fill.class,SpreadDirection.class,
+                com.tradeevo.strategies.spxv001.HistoricalRunConfig.class,
+                com.tradeevo.pricing.TimeParams.class,com.tradeevo.pricing.BlackScholesParams.class,
                 OptionType.class,Number.class,Map.class,List.class,Set.class,Collection.class,
                 com.tradeevo.strategies.spxv001.Execution.Event.class,
                 com.tradeevo.strategies.spxv001.SessionInputs.BarEvent.class))

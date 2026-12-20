@@ -170,6 +170,20 @@ public final class TradingDecisions {
             String reason = String.join(" / ", checks.stream().filter(c -> c.step() == step).map(SideEntry::reason).toList());
             return new Entry(reason,checks,null,snapshotId,globalPassed(),notAuthorized("NO_SIDE_PASSED"),null);
         }
+        SideChoice choice=selectSide(passed);
+        EntryReference selected=choice.selected();
+        String rule=choice.rule();
+        if (selected==null) return new Entry("WAIT_SIDE_TIE",checks,null,snapshotId,globalPassed(),
+                List.of(new StepEvaluation(9,"FAIL","WAIT_SIDE_TIE"),new StepEvaluation(10,"NOT_EVALUABLE",null)),rule);
+        String reason = selected.pair().side() == SpreadDirection.BULL_PUT ? "ENTER_PCS" : "ENTER_CCS";
+        return new Entry(reason,checks,selected,snapshotId,globalPassed(),
+                List.of(new StepEvaluation(9,"PASS",rule),new StepEvaluation(10,"PASS",reason)),rule);
+    }
+
+    record SideChoice(EntryReference selected,String rule) {}
+
+    /** Shared pure selection for supplied-buffer rule-level verification. */
+    static SideChoice selectSide(List<EntryReference> passed) {
         EntryReference selected = passed.getFirst();
         String rule = "ONLY_ELIGIBLE_SIDE";
         if (passed.size() == 2) {
@@ -180,12 +194,9 @@ public final class TradingDecisions {
             } else if (Math.abs(selected.buffer() - other.buffer()) >= 0.25) {
                 rule = "RANGE_BUFFER";
                 if (other.buffer() > selected.buffer()) selected = other;
-            } else return new Entry("WAIT_SIDE_TIE",checks,null,snapshotId,globalPassed(),
-                    List.of(new StepEvaluation(9,"FAIL","WAIT_SIDE_TIE"),new StepEvaluation(10,"NOT_EVALUABLE",null)),"WAIT_SIDE_TIE");
+            } else return new SideChoice(null,"WAIT_SIDE_TIE");
         }
-        String reason = selected.pair().side() == SpreadDirection.BULL_PUT ? "ENTER_PCS" : "ENTER_CCS";
-        return new Entry(reason,checks,selected,snapshotId,globalPassed(),
-                List.of(new StepEvaluation(9,"PASS",rule),new StepEvaluation(10,"PASS",reason)),rule);
+        return new SideChoice(selected,rule);
     }
 
     private static List<StepEvaluation> globalPassed() {
@@ -228,7 +239,7 @@ public final class TradingDecisions {
         double strike = pair.shortStrike().doubleValue();
         double c0 = side.distance(spot,strike) / sigma;
         ContractTrace placementTrace = new ContractTrace(listingTrace.getFirst(),strikeTrace,markTrace,sigma,c0-0.40,c0-0.70);
-        if (c0 <= 0.40) return failure(side,"NO_CONTRACT(PLACEMENT)",candidates,pair,c0,placementTrace);
+        if (placementRejected(c0)) return failure(side,"NO_CONTRACT(PLACEMENT)",candidates,pair,c0,placementTrace);
         int sign = sign(side);
         Extreme range = extreme(bars,f,n,sign,false);
         List<Line> possible = new ArrayList<>();
@@ -255,6 +266,7 @@ public final class TradingDecisions {
         return new SideEntry(side,8,"PASS",candidates,pair,c0,
                 new EntryReference(pair,spot,vix,c0,line,buffer,view.state(),snapshot.identity()),assessed,placementTrace);
     }
+    static boolean placementRejected(double cushion) { return cushion<=0.40; }
     private static boolean qualifiesLine(Line line,int sign,double spot,double strike,double sigma) {
         return sign * (line.price() - spot) > 0 && sign * (strike - line.price()) > 0
                 && sign * (strike - line.price()) / sigma > 0.70;
@@ -325,8 +337,7 @@ public final class TradingDecisions {
                 baseNumerator = credit.multiply(RHO).multiply(BigDecimal.valueOf(Math.min(120, (78-slot)*5)));
                 numerator = view.state().favorable() ? baseNumerator : credit.multiply(RHO);
                 denominator = view.state().favorable() ? 120 : 1;
-                if (debit != null && debit.compareTo(HARVEST_FEE) >= 0
-                        && debit.multiply(BigDecimal.valueOf(denominator)).compareTo(numerator) <= 0)
+                if (harvestEligible(debit,HARVEST_FEE,numerator,denominator))
                     fired.add(ExitReason.EXIT_HARVEST);
                 if (slot == 75 && fired.isEmpty()) {
                     Vix current = view.volatility().current();
@@ -373,6 +384,14 @@ public final class TradingDecisions {
                         beyondEvidence,deteriorationGate,gap,lateWarnings,
                         lateHold ? List.of("D","R3","H","L") : slot==75 ? List.of("EXIT_LATE_DATA") : List.of("EXIT_LATE_DATA","L")));
     }
+
+    /** Pure formula for rule-level verification of the specification's hypothetical fee cases.
+     * The production decision always supplies the frozen HARVEST_FEE. */
+    static boolean harvestEligible(BigDecimal debit,BigDecimal fee,BigDecimal numerator,int denominator) {
+        return debit != null && debit.compareTo(fee) >= 0
+                && debit.multiply(BigDecimal.valueOf(denominator)).compareTo(numerator) <= 0;
+    }
+
     private static RuleEvaluation rule(String rule,boolean evaluated,boolean fired,String detail) {
         return new RuleEvaluation(rule,evaluated ? fired ? "FIRED" : "NO_TRIGGER" : "NOT_EVALUABLE",detail);
     }

@@ -8,7 +8,6 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.EnumSet;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -299,22 +298,16 @@ final class V001HistoricalInputs {
                 for (OptionType type : OptionType.values()) listings.add(new Listing(series, type, strikes, asOf));
             }
             // Keep previously listed legs priceable for an open order/position even as today's modeled search range moves.
-            Map<Leg, Value> marks = new HashMap<>();
             EnumSet<OptionType> covered = EnumSet.noneOf(OptionType.class);
             Instant available = asOf.plus(config.snapshotLatency());
             for (Listing listing : listings) {
                 if (!listing.available().isAfter(asOf)) {
                     if (!listing.strikes().isEmpty()) covered.add(listing.type());
-                    for (BigDecimal strike : listing.strikes()) {
-                        var leg = new Leg(series, listing.type(), strike);
-                        var markTime = time;
-                        marks.computeIfAbsent(leg, k -> {
-                            BigDecimal value = model.price(spot, vix.value(), markTime, k);
-                            return new Value(value, available, value != null && value.signum() >= 0);
-                        });
-                    }
                 }
             }
+            var markTime = time;
+            Map<Leg, Value> marks = HistoricalModelValuation.priceVisibleLegs(series,listings,asOf,available,
+                    leg -> model.price(spot,vix.value(),markTime,leg));
             if (covered.size() < OptionType.values().length) {
                 issues.add(new CoverageIssue(Issue.NO_LISTING, nominal));
             }
