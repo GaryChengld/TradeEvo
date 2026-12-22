@@ -2,6 +2,8 @@
 
 Reads recorded JSONL only; no strategy code is run. Money is exact Decimal. Outputs are create-only.
 
+  coverage   <original-run> <new-coverage.json>
+  handoff    <new-zip> <file-or-directory>...
   partitions <original-run> <settlement-mapping.json> <new-output-dir>
   gate       <original-run> <control-output> <new-gate.json>
   report     <original-run> <control-output> <gate.json> <treatment-output> <settlement-mapping.json> <new-output-dir>
@@ -10,6 +12,7 @@ import csv
 import hashlib
 import json
 import sys
+import zipfile
 from decimal import Decimal
 from pathlib import Path
 
@@ -34,8 +37,47 @@ SUPPRESSED = {'A1_NO_R2': {'R2'}, 'A2_NO_HARVEST': {'H'}, 'A3_HOLD': {'R1', 'D',
 RULE_REASON = {'R1': 'EXIT_SURVIVAL_CAP', 'D': 'EXIT_DATA_GAP', 'R2': 'EXIT_DEEP_BREAK', 'R3': 'EXIT_DETERIORATION',
                'H': 'EXIT_HARVEST', 'EXIT_LATE_DATA': 'EXIT_LATE_DATA'}
 MARKET_FIELDS = ('origin', 'ruler', 'activity', 'barStatus', 'currentVix', 'sides', 'vwapStatus')
-# Decision fields compared by the gate. journalOrdinal and runId are run-specific; entry is the replayed input.
-DECISION_FIELDS = ('nominal', 'cutoff', 'reason', 'lifecycleState', 'exit', 'storedEntry', 'positionDiagnostics') + MARKET_FIELDS
+# Everything else in both record files is compared. Each exclusion is run-specific or not produced by design.
+SESSION_EXCLUDED = {
+    '.runId': 'run UUID; mapped one to one and reported',
+    '.result.binding.runId': 'run UUID, same mapping',
+    '.result.sessionRun.id': 'random session-run UUID',
+    '.result.binding.identity.implementation': 'execution source commit, recorded in the run manifest',
+    '.result.journalRecords': 'count of journal records; replay writes no entry-selection records and adds the arm identity',
+    '.finalAccounting.lifecycleOrdinal': 'journal position counter, shifted by the same records',
+}
+DECISION_EXCLUDED = {
+    '.runId': 'run UUID',
+    '.journalOrdinal': 'journal position counter',
+    '.entry': 'entry selection is not rerun (protocol section 5); its reason and selected entry are checked separately',
+}
+# Protocol sections 5 and 7.1: item -> record paths. A trailing ? may be null.
+MANDATORY = [
+    ('Session and original run identity', 'session', ['date', 'runId', 'result.binding.runId']),
+    ('Entry decision identity and time', 'session', ['position.entryDecision']),
+    ('Entry and exit fills: identity, price, quantity, time', 'fill', ['id', 'orderId', 'price', 'quantity', 'occurred']),
+    ('Fill time and position activation', 'session', ['position.filled', 'position.fillAvailable']),
+    ('Contract: side, strikes', 'session', ['position.pair.side', 'position.pair.shortStrike', 'position.pair.longStrike']),
+    ('Credit and entry fees', 'session', ['position.credit', 'position.entryCosts']),
+    ('Entry scale and stored line', 'session', ['position.entrySpot', 'finalAccounting.entry.vix',
+                                                'finalAccounting.entry.line?', 'finalAccounting.entry.buffer']),
+    ('Side states and attempt records', 'decision', ['sides']),
+    ('Pre-entry context and conventions', 'session', ['result.binding.context', 'result.binding.configuration',
+                                                      'result.binding.identity.modelConfiguration']),
+    ('Filled and unfilled orders: sequence, times, quantity', 'order', [
+        'order.id', 'order.action', 'order.quantity', 'order.legs', 'order.submitted', 'order.validUntil', 'finalAt',
+        'cancellationAt?', 'expiryFired', 'filled', 'costs']),
+    ('Exit decision time and reason', 'decision', ['nominal', 'cutoff', 'reason?']),
+    ('Exit reason at each held check', 'exit', ['reason?']),
+    ('Primary and co-trigger rule statuses (mechanism ledger)', 'exit', ['evaluated', 'fired']),
+    ('DATA_CONSERVATIVE label', 'exit', ['dataConservative']),
+    ('Fee receipts', 'fee', ['fee.fillId', 'fee.dollars', 'fee.available', 'fee.evidence', 'runtimeSequence']),
+    ('Closure and settlement', 'closure', ['reason', 'originalTrigger?', 'debit', 'gross', 'net', 'terminalAt',
+                                           'settlementSpot?']),
+    ('Terminal causes and receipt sequences', 'session', [
+        'finalAccounting.directCause', 'finalAccounting.receiptSequences', 'finalAccounting.causes',
+        'finalAccounting.transitions']),
+]
 
 
 def parse(text):
@@ -86,12 +128,34 @@ def trade(row):
     out = dict(date=row['date'], status=result['status'], side=position['pair']['side'],
                shortStrike=position['pair']['shortStrike'], longStrike=position['pair']['longStrike'],
                credit=position['credit'], knownFees=D(fees), assessable=closure is not None and result['status'] == 'COMPLETED')
+    settled = out['assessable'] and bool(closure.get('settledExposure'))
+    out['settlementCharges'] = 'UNKNOWN' if settled or not out['assessable'] else 'NOT_APPLICABLE'
+    out['completeNet'] = 'UNAVAILABLE' if settled or not out['assessable'] else D(closure['gross']) - fees
     if not out['assessable']:
         out.update(reason=None, trigger=None, gross=None, knownFeeAdjusted=None, debit=None, settled=None)
         return out
     out.update(reason=closure['reason'], trigger=closure.get('originalTrigger'), gross=D(closure['gross']),
                knownFeeAdjusted=D(closure['gross']) - fees, debit=closure.get('debit'),
                settled=bool(closure.get('settledExposure')))
+    return out
+
+
+def entry_view(row):
+    accounting = row.get('finalAccounting') or {}
+    entry_orders = [o for o in orders_of(row) if o['order']['action'] == 'SELL_LIMIT']
+    ids = {o['order']['id'] for o in entry_orders}
+    return dict(position=row.get('position'), orders=entry_orders,
+                fills={k: f for k, f in (accounting.get('fills') or {}).items() if f['orderId'] in ids},
+                entry=accounting.get('entry'))
+
+
+def fixed_entry(original, run, arm):
+    out = []
+    for date in all_dates(original):
+        a, b = entry_view(original.sessions[date]), entry_view(run.sessions.get(date, {}))
+        changed = [p for p, _, _ in differences(a, b)]
+        out.append(dict(arm=arm, date=date, traded=a['position'] is not None, entryOrders=len(a['orders']),
+                        status='PASS' if not changed else 'FAIL', differingFields=';'.join(changed[:5])))
     return out
 
 
@@ -211,17 +275,31 @@ def differences(a, b, path=''):
         yield path, a, b
 
 
-def accounting_view(row):
-    """Run-specific journal sequences and ordinals are left out."""
-    fa = row.get('finalAccounting') or {}
-    view = {k: fa.get(k) for k in ('before', 'after', 'exposure', 'closure', 'entry', 'allowanceUsed', 'causes', 'fills',
-                                   'signedProceeds', 'orders', 'superseded', 'originalExitReason', 'transitions')}
-    view['fees'] = sorted((f['fee']['fillId'], f['fee']['dollars']) for f in fa.get('feeReceipts') or [])
-    return view
+def without(row, excluded):
+    """A copy of the row without the excluded dotted paths."""
+    out = dict(row)
+    for path in excluded:
+        keys = path[1:].split('.')
+        node = out
+        for key in keys[:-1]:
+            if not isinstance(node.get(key), dict):
+                break
+            node[key] = dict(node[key])
+            node = node[key]
+        else:
+            node.pop(keys[-1], None)
+    return out
+
+
+def counts(values):
+    out = {}
+    for value in values:
+        out[value] = out.get(value, 0) + 1
+    return out
 
 
 def gate(original, control):
-    found = []
+    found, entry_checks = [], 0
 
     def compare(date, part, a, b):
         for path, x, y in differences(a, b, part):
@@ -229,37 +307,101 @@ def gate(original, control):
 
     compare('*', 'excludedDates', original.excluded, control.excluded)
     compare('*', 'sessionDates', all_dates(original), all_dates(control))
+    run_ids = {}
     for date in sorted(set(original.sessions) & set(control.sessions)):
         a, b = original.sessions[date], control.sessions[date]
-        compare(date, 'status', a['result']['status'], b['result']['status'])
-        compare(date, 'closure', a['result'].get('closure'), b['result'].get('closure'))
-        compare(date, 'position', a.get('position'), b.get('position'))
-        compare(date, 'accounting', accounting_view(a), accounting_view(b))
+        run_ids[date] = [a.get('runId'), b.get('runId')]
+        compare(date, 'session', without(a, SESSION_EXCLUDED), without(b, SESSION_EXCLUDED))
         da, db = original.decisions.get(date, []), control.decisions.get(date, [])
         compare(date, 'decisionCount', len(da), len(db))
         for x, y in zip(da, db):
-            for field in DECISION_FIELDS:
-                compare(date, f'{x["nominal"]}.{field}', x.get(field), y.get(field))
+            at = x.get('nominal')
+            compare(date, f'decision.{at}', without(x, DECISION_EXCLUDED), without(y, DECISION_EXCLUDED))
+            if x.get('entry'):
+                entry_checks += 1
+                compare(date, f'decision.{at}.entry.reason', x['entry'].get('reason'), y.get('reason'))
+                if x['entry'].get('selected'):
+                    compare(date, f'decision.{at}.entry.selected', x['entry']['selected'], y.get('storedEntry'))
+                compare(date, f'decision.{at}.replayedEntry', None, y.get('entry'))
     trades = {d: t for d, t in control.trades.items() if t}
-    totals = []
+    totals, per_trade = [], []
     if all(t['assessable'] for t in trades.values()):
         total = lambda key: sum((t[key] for t in trades.values()), ZERO)
+        for date, t in sorted(trades.items()):
+            o = original.trades.get(date) or {}
+            row, same = dict(date=date), True
+            for key in ('gross', 'knownFees', 'knownFeeAdjusted'):
+                row[key + 'Original'], row[key + 'Control'] = o.get(key), t[key]
+                same = same and o.get(key) == t[key]
+            per_trade.append(dict(row, status='PASS' if same else 'FAIL'))
         # Every unfilled closing order, including the one cancelled at the 16:00 close.
         expired = [(d, o) for d, row in control.sessions.items() for o in orders_of(row)
                    if o['order']['action'] != 'SELL_LIMIT' and not o['filled']]
         totals = [check('sessions', 148, len(control.sessions)), check('trades', 143, len(trades)),
+                  check('noTradeDates', NO_TRADE, sorted(d for d, t in control.trades.items() if t is None)),
+                  check('exitReasons', REASONS, counts(t['reason'] for t in trades.values())),
+                  check('closedByFill', TARGETS['closedByFill'], sum(1 for t in trades.values() if not t['settled'])),
                   check('gross', TARGETS['gross'], total('gross')),
                   check('knownFees', TARGETS['knownFees'], total('knownFees')),
                   check('knownFeeAdjusted', TARGETS['knownFeeAdjusted'], total('knownFeeAdjusted')),
+                  check('perTradeAccounting', 143, sum(p['status'] == 'PASS' for p in per_trade)),
                   check('maxDrawdown', TARGETS['maxDrawdown'], drawdown(session_pnl(control, 'knownFeeAdjusted'))),
                   check('expiredClosingAttempts', ['2026-04-01'] * 3, sorted(d for d, _ in expired))]
     passed = not found and bool(totals) and all(c['status'] == 'PASS' for c in totals)
-    return dict(CONTROL_REPLAY_FIDELITY='PASS' if passed else 'FAIL', differenceCount=len(found),
-                differences=found[:500], targets=totals,
+    return dict(CONTROL_REPLAY_FIDELITY='PASS' if passed else 'FAIL', JOURNAL_LEVEL_REPRODUCIBILITY='NOT_ASSESSABLE',
+                differenceCount=len(found), differences=found[:500], targets=totals,
                 comparisonConvention='Exact equality; no tolerance. (Accepted float convention, not applied here: '
                                      '1e-12 absolute plus 1e-12 relative; cushion residual <= 3.33e-16.)',
-                permittedExclusions=['runId', 'journalOrdinal', 'receiptSequences', 'lifecycleOrdinal', 'directCause',
-                                     'fee runtime sequences', 'decision.entry (replayed input)'])
+                sessionsCompared=len(set(original.sessions) & set(control.sessions)),
+                decisionsCompared=sum(len(d) for d in original.decisions.values()), entryChecksCompared=entry_checks,
+                excludedSessionPaths=SESSION_EXCLUDED, excludedDecisionPaths=DECISION_EXCLUDED,
+                runIdMapping=run_ids, perTrade=per_trade)
+
+
+def records(run, kind):
+    for row in run.sessions.values():
+        accounting = row.get('finalAccounting') or {}
+        closure = row['result'].get('closure')
+        if kind == 'session' and row.get('position'):
+            yield row
+        elif kind == 'order':
+            yield from orders_of(row)
+        elif kind == 'fill':
+            yield from (accounting.get('fills') or {}).values()
+        elif kind == 'fee':
+            yield from accounting.get('feeReceipts') or []
+        elif kind == 'closure' and closure:
+            yield closure
+    for decisions in run.decisions.values():
+        for d in decisions:
+            if kind == 'decision':
+                yield d
+            elif kind == 'exit' and d.get('exit'):
+                yield d['exit']
+
+
+def coverage_matrix(run):
+    """CR-A01: every mandatory path must be present in the retained records."""
+    matrix = []
+    for item, kind, paths in MANDATORY:
+        found_rows = list(records(run, kind))
+        for path in paths:
+            optional = path.endswith('?')
+            keys = path.rstrip('?').split('.')
+            present = filled = 0
+            for row in found_rows:
+                node, found = row, True
+                for key in keys:
+                    if not isinstance(node, dict) or key not in node:
+                        found = False
+                        break
+                    node = node[key]
+                present += found
+                filled += found and node is not None
+            ok = found_rows and present == len(found_rows) and (optional or filled == len(found_rows))
+            matrix.append(dict(item=item, record=kind, field=path.rstrip('?'), records=len(found_rows),
+                               present=present, nonNull=filled, status='COVERED' if ok else 'MISSING'))
+    return matrix
 
 
 def first_suppressed(run, date, arm):
@@ -583,6 +725,11 @@ def suppressed_triggers(control, treated, arm, spots):
             firstCushion=first['exit']['cushion'], firstDebit=first['exit']['debit'],
             firstActualTrigger=trigger['exit']['reason'] if trigger else None,
             triggerNominal=trigger['nominal'] if trigger else None, outcome=b['reason'],
+            executionOrSettlementTime=execution_time(treated, date), entrySpot=entry['spot'],
+            laterChecks=len(later) - 1, checksFavorable=sum(m > 0 for m in moves),
+            checksAdverse=sum(m < 0 for m in moves),
+            checksAtOrBelowDeepCushion=sum(c <= D('0.40') for c in cushions),
+            cushionMaximum=max(cushions) if cushions else None,
             additionalMinutes=times(treated, date)[0] - times(control, date)[0] if b['assessable'] else None,
             underlyingLargestFavorable=max(moves + [ZERO]), underlyingLargestAdverse=min(moves + [ZERO]),
             underlyingLastMove=moves[-1] if moves else None,
@@ -596,15 +743,29 @@ def suppressed_triggers(control, treated, arm, spots):
     return records, checks
 
 
+def execution_time(run, date):
+    row = run.sessions[date]
+    closure = row['result'].get('closure') or {}
+    if closure.get('settledExposure'):
+        return closure.get('terminalAt')
+    ids = {o['order']['id'] for o in orders_of(row) if o['order']['action'] != 'SELL_LIMIT'}
+    return max((f['occurred'] for f in row['finalAccounting']['fills'].values() if f['orderId'] in ids), default=None)
+
+
 def coverage(run, arm):
-    counts = {}
+    tally = {}
     for date in all_dates(run):
         for d in holding_checks(run, date):
             for rule, status in evaluated(d).items():
-                counts[(rule, status)] = counts.get((rule, status), 0) + 1
+                tally[(rule, status)] = tally.get((rule, status), 0) + 1
                 if RULE_REASON.get(rule) == d['exit']['reason'] and status == 'FIRED':
-                    counts[(rule, 'PRIMARY')] = counts.get((rule, 'PRIMARY'), 0) + 1
-    return [dict(arm=arm, rule=r, status=s, checks=n) for (r, s), n in sorted(counts.items())]
+                    tally[(rule, 'PRIMARY')] = tally.get((rule, 'PRIMARY'), 0) + 1
+    vocabulary = {'NO_TRIGGER': 'EVALUATED_FALSE'}
+    reached = {r for r, _ in tally}
+    out = [dict(arm=arm, rule=r, status=s, protocolStatus=vocabulary.get(s, s), checks=n)
+           for (r, s), n in sorted(tally.items())]
+    return out + [dict(arm=arm, rule=r, status='NOT_REACHED', protocolStatus='NOT_REACHED', checks=0)
+                  for r in ('R1', 'D', 'R2', 'R3', 'H', 'L') if r not in reached]
 
 
 def late_exposure(run, arm):
@@ -626,6 +787,14 @@ CRITERIA = [
     ('E-H13', 'A0-A2 observations', 'No; partial at most', 'late-exposure.csv'),
     ('Other E-H and E-M; K1-K8', 'none', 'No', 'not addressed'),
 ]
+
+DECISIONS = {
+    'OD-A-1': '143 recorded E-0/H entries and all 148 sessions; no E-P pooling',
+    'OD-A-2': 'suppress ordinary R2 through 15:45 only; keep the 15:50 deep break; record diagnostics',
+    'OD-A-3': 'no strategy closing order; keep settlement, safeguards, reconciliation, unknown charges',
+    'OD-A-4': 'directional interpretation matrix with Coordinator corrections (research scope)',
+    'OD-A-5': 'no materiality thresholds',
+}
 
 DICTIONARY = """# EXP-V002-A data dictionary
 
@@ -703,7 +872,20 @@ def report(original_dir, control_dir, gate_path, treatment_dir, mapping, out):
         inputs={str(p): sha256(p) for p in [Path(mapping), Path(gate_path), Path(__file__),
                                             Path(original_dir) / 'sessions.jsonl', Path(original_dir) / 'decisions.jsonl',
                                             *[r.root / n for r in runs.values() for n in ('sessions.jsonl', 'decisions.jsonl')]]}))
-    write_json(out / 'arm-definitions.json', {a: sorted(SUPPRESSED.get(a, set())) for a in runs})
+    write_json(out / 'arm-definitions.json', dict(
+        suppressedRules={a: sorted(SUPPRESSED.get(a, set())) for a in runs},
+        notes={'A1_NO_R2': '15:50 deep break retained', 'A3_HOLD': 'no strategy closing order; research comparator'},
+        approvedDecisions=DECISIONS))
+    entries = [e for arm, run in runs.items() for e in fixed_entry(original, run, arm)]
+    write_csv(out / 'fixed-entry-reconciliation.csv', entries)
+    write_csv(out / 'field-coverage-matrix.csv', coverage_matrix(original))
+    durations = {}
+    for arm, run in runs.items():
+        completion = run.root / 'arm-completion.json'
+        if completion.exists():
+            done = parse(completion.read_text(encoding='utf-8'))
+            durations[arm] = dict(done, seconds=epoch(done['finishedAt']) - epoch(done['startedAt']))
+    write_json(out / 'arm-durations.json', durations)
     write_json(out / 'partition-reconciliation.json', partitions(original, spots))
     write_json(out / 'control-fidelity.json', accepted)
     write_json(out / 'invariance.json', invariances)
@@ -735,6 +917,8 @@ def report(original_dir, control_dir, gate_path, treatment_dir, mapping, out):
         '<treatment-output> <settlement-mapping.json> <new-output-dir>\nLifecycle preflight and controlled '
         'verification results are referenced by identity in the engineering report.\n', encoding='utf-8')
     write_json(out / 'SHA256.json', {p.name: sha256(p) for p in sorted(out.iterdir())})
+    if any(e['status'] != 'PASS' for e in entries):
+        raise SystemExit(f'FIXED ENTRY RECONCILIATION FAIL. Evidence preserved in {out}')
     failed = [i['arm'] for i in invariances if i['status'] != 'PASS']
     if failed:
         raise SystemExit(f'INVARIANCE FAIL, interpretation stops for: {failed}. Evidence preserved in {out}')
@@ -761,7 +945,39 @@ def reconciliation(runs, spots):
     return out
 
 
+def handoff(target, sources):
+    """Zip the named files and directories with a checksum manifest. Raw run journals (runs/) stay in place."""
+    members = {}
+    for source in map(Path, sources):
+        files = [source] if source.is_file() else sorted(
+            p for p in source.rglob('*') if p.is_file() and 'runs' not in p.relative_to(source).parts)
+        for f in files:
+            name = f.name if source.is_file() else (Path(source.name) / f.relative_to(source)).as_posix()
+            if name in members:
+                raise SystemExit(f'Two files would share the name {name}')
+            members[name] = f
+    with zipfile.ZipFile(target, 'x', zipfile.ZIP_DEFLATED) as z:
+        manifest = {}
+        for name, f in members.items():
+            z.write(f, name)
+            manifest[name] = dict(sha256=sha256(f), bytes=f.stat().st_size, source=str(f))
+        z.writestr('MANIFEST.json', json.dumps(manifest, indent=1))
+    print(len(members), 'files;', sha256(target))
+
+
 def main(argv):
+    if len(argv) == 3 and argv[0] == 'coverage':
+        matrix = coverage_matrix(Run(argv[1]))
+        missing = [m for m in matrix if m['status'] != 'COVERED']
+        write_json(argv[2], dict(JOURNAL_LEVEL_REPRODUCIBILITY='NOT_ASSESSABLE', missing=len(missing), matrix=matrix,
+                                 excludedSessionPaths=SESSION_EXCLUDED, excludedDecisionPaths=DECISION_EXCLUDED))
+        for m in missing:
+            print('MISSING', m['item'], m['field'], m['present'], m['nonNull'], 'of', m['records'])
+        print(len(matrix), 'fields;', len(missing), 'missing')
+        return 1 if missing else 0
+    if len(argv) >= 3 and argv[0] == 'handoff':
+        handoff(argv[1], argv[2:])
+        return 0
     if len(argv) == 4 and argv[0] == 'partitions':
         result = partitions(Run(argv[1]), settlements(argv[2]))
         out = Path(argv[3])

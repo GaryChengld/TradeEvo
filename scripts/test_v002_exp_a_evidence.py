@@ -91,24 +91,54 @@ class Pairing(unittest.TestCase):
                           summary['KNOWN_FEE_ADJUSTED_DIRECTION']))
 
 
+class Settlement(unittest.TestCase):
+    """CR-A03: a settled call spread in the evidence tool."""
+
+    def row(self, debit):
+        gross = (D('1.20') - D(debit)) * 100
+        order = dict(order=dict(id=1, action='SELL_LIMIT'), filled={'s': 1, 'l': 1}, costs=D('3.00'))
+        return dict(date='d', position=dict(pair=dict(side='BEAR_CALL', shortStrike=D(6025), longStrike=D(6035)),
+                                             credit=D('1.20')),
+                    finalAccounting=dict(orders=[order]),
+                    result=dict(status='COMPLETED', closure=dict(reason='SETTLED_HOLD_COMPARATOR', gross=gross,
+                                                                  debit=D(debit), settledExposure={'s': -1, 'l': 1})))
+
+    def test_settlement_charges_stay_unknown_and_complete_net_unavailable(self):
+        for spot, debit in (('6024', '0'), ('6027.30', '2.30'), ('6050', '10')):
+            got = exp.trade(self.row(debit))
+            self.assertEqual(D(debit), exp.terminal_payoff(got, D(spot)))
+            self.assertEqual((D(3), 'UNKNOWN', 'UNAVAILABLE'),
+                             (got['knownFees'], got['settlementCharges'], got['completeNet']))
+            self.assertEqual((D('1.20') - D(debit)) * 100 - 3, got['knownFeeAdjusted'])
+
+
 @unittest.skipUnless((ORIGINAL / 'sessions.jsonl').is_file(), 'original run not present')
 class OriginalEvidence(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.original = exp.Run(ORIGINAL)
+        # What a faithful control looks like: the same records without a recomputed entry selection.
+        cls.replay = copy.copy(cls.original)
+        cls.replay.decisions = {date: [dict(d, entry=None) for d in rows]
+                                for date, rows in cls.original.decisions.items()}
 
     def test_a_settled_position_makes_complete_net_unavailable(self):
         got = exp.measures(self.original)
         self.assertEqual(('UNAVAILABLE', 1, 3), (got['completeNet'], got['settled'], got['unfilledAttempts']))
 
     def test_gate_passes_on_identical_records(self):
-        got = exp.gate(self.original, self.original)
+        got = exp.gate(self.original, self.replay)
         self.assertEqual('PASS', got['CONTROL_REPLAY_FIDELITY'], got['differences'][:5])
+        self.assertEqual(307, got['entryChecksCompared'])
+
+    def test_gate_rejects_a_control_that_reran_entry_selection(self):
+        got = exp.gate(self.original, self.original)
+        self.assertEqual(('FAIL', 307), (got['CONTROL_REPLAY_FIDELITY'], got['differenceCount']))
 
     def test_gate_fails_on_one_changed_value(self):
         for path in (('result', 'closure', 'gross'), ('finalAccounting', 'signedProceeds')):
-            changed = copy.copy(self.original)
-            changed.sessions = dict(self.original.sessions)
+            changed = copy.copy(self.replay)
+            changed.sessions = dict(self.replay.sessions)
             date = '2026-04-01'
             row = copy.deepcopy(changed.sessions[date])
             node = row
@@ -118,9 +148,44 @@ class OriginalEvidence(unittest.TestCase):
             changed.sessions[date] = row
             self.assertEqual('FAIL', exp.gate(self.original, changed)['CONTROL_REPLAY_FIDELITY'], path)
 
+    def test_gate_compares_receipts_causes_and_configuration(self):
+        def fee(row):
+            row['finalAccounting']['feeReceipts'][0]['fee']['available'] += 'x'
+
+        def cause(row):
+            row['finalAccounting']['directCause']['clock'] += 'x'
+
+        def receipts(row):
+            row['finalAccounting']['receiptSequences'].append(1)
+
+        def configuration(row):
+            row['result']['binding']['configuration']['adversePointsPerLeg'] += 1
+
+        for change in (fee, cause, receipts, configuration):
+            changed = copy.copy(self.replay)
+            changed.sessions = dict(self.replay.sessions)
+            row = copy.deepcopy(changed.sessions['2026-04-06'])
+            change(row)
+            changed.sessions['2026-04-06'] = row
+            got = exp.gate(self.original, changed)
+            self.assertEqual(1, got['differenceCount'], change.__name__)
+            self.assertEqual('FAIL', got['CONTROL_REPLAY_FIDELITY'])
+
+    def test_run_identifiers_are_the_only_permitted_session_changes(self):
+        changed = copy.copy(self.replay)
+        changed.sessions = dict(self.replay.sessions)
+        row = copy.deepcopy(changed.sessions['2026-04-06'])
+        row['runId'] = row['result']['binding']['runId'] = 'other'
+        row['result']['binding']['identity']['implementation'] = 'other'
+        changed.sessions['2026-04-06'] = row
+        self.assertEqual('PASS', exp.gate(self.original, changed)['CONTROL_REPLAY_FIDELITY'])
+
+    def test_every_mandatory_field_is_retained(self):
+        self.assertEqual([], [m for m in exp.coverage_matrix(self.original) if m['status'] != 'COVERED'])
+
     def test_gate_fails_on_a_changed_rule_status(self):
-        changed = copy.copy(self.original)
-        changed.decisions = dict(self.original.decisions)
+        changed = copy.copy(self.replay)
+        changed.decisions = dict(self.replay.decisions)
         rows = copy.deepcopy(changed.decisions['2026-04-01'])
         next(d for d in rows if d['exit'])['exit']['evaluated'][0]['status'] = 'FIRED'
         changed.decisions['2026-04-01'] = rows

@@ -57,11 +57,12 @@ public final class ExpAReplay {
     public static void main(String[] args) throws IOException {
         if (args.length < 5) throw new IllegalArgumentException("Expected PREFLIGHT bundle archive original-run new-output"
                 + " | CONTROL bundle archive original-run new-output source-commit authorization"
-                + " | TREATMENTS ... source-commit authorization control-output gate-json");
+                + " | TREATMENTS ... source-commit authorization control-output gate-json [single-arm]");
         String mode = args[0];
         Path bundle = Path.of(args[1]), archive = Path.of(args[2]), originalRun = Path.of(args[3]), output = Path.of(args[4]);
         if (!List.of("PREFLIGHT","CONTROL","TREATMENTS").contains(mode)
-                || args.length != (mode.equals("PREFLIGHT") ? 5 : mode.equals("CONTROL") ? 7 : 9))
+                || args.length != (mode.equals("PREFLIGHT") ? 5 : mode.equals("CONTROL") ? 7 : 9)
+                && !(mode.equals("TREATMENTS") && args.length == 10))
             throw new IllegalArgumentException("Unknown mode or argument count");
         List<ExitArm> arms = List.of();
         String source = "preflight";
@@ -71,6 +72,12 @@ public final class ExpAReplay {
             arms = mode.equals("CONTROL") ? List.of(ExitArm.A0_CONTROL)
                     : List.of(ExitArm.A1_NO_R2,ExitArm.A2_NO_HARVEST,ExitArm.A3_HOLD);
             if (mode.equals("TREATMENTS")) requirePassedGate(Path.of(args[7]),Path.of(args[8]),source);
+            // One arm alone, to repeat an interrupted arm in a new directory; arms share no state.
+            if (args.length == 10) {
+                ExitArm single = ExitArm.valueOf(args[9]);
+                if (!arms.contains(single)) throw new IllegalArgumentException("Not a treatment arm: " + single);
+                arms = List.of(single);
+            }
         }
         Original original = original(originalRun);
         var population = V002HistoricalPopulation.population(bundle,archive);
@@ -142,9 +149,19 @@ public final class ExpAReplay {
         for (var row : rows(root.resolve("sessions.jsonl")))
             if ("E0_H".equals(row.path("variant").asText())) sessions.put(LocalDate.parse(row.required("date").asText()),row);
         Map<LocalDate,List<JsonNode>> decisions = new TreeMap<>();
-        for (var row : rows(root.resolve("decisions.jsonl")))
-            if ("E0_H".equals(row.path("variant").asText()))
-                decisions.computeIfAbsent(LocalDate.parse(row.required("date").asText()),d -> new ArrayList<>()).add(row);
+        // Only entry-window decisions are replay inputs, so nothing recorded after an entry is retained.
+        try (var reader = Files.newBufferedReader(root.resolve("decisions.jsonl"))) {
+            for (String line; (line = reader.readLine()) != null;) {
+                var row = JSON.readTree(line);
+                if (!"E0_H".equals(row.path("variant").asText()) || !"SEEK".equals(row.path("lifecycleState").asText()))
+                    continue;
+                if (row.path("entry") instanceof com.fasterxml.jackson.databind.node.ObjectNode entry)
+                    entry.retain("selected");
+                var kept = JSON.createObjectNode();
+                for (String field : List.of("nominal","lifecycleState","reason","entry")) kept.set(field,row.get(field));
+                decisions.computeIfAbsent(LocalDate.parse(row.required("date").asText()),d -> new ArrayList<>()).add(kept);
+            }
+        }
         return new Original(root,JSON.readTree(Files.readString(root.resolve("run-manifest.json"))),sessions,decisions,checksums);
     }
 
@@ -249,6 +266,7 @@ public final class ExpAReplay {
                                 String source, ExitArm arm) throws IOException {
         Files.createDirectory(output);
         var artifacts = new RunArtifactStore(output,JSON);
+        Instant started = Instant.now();
         try (var sessionRows = Files.newBufferedWriter(output.resolve("sessions.jsonl"),StandardOpenOption.CREATE_NEW);
              var decisionRows = Files.newBufferedWriter(output.resolve("decisions.jsonl"),StandardOpenOption.CREATE_NEW)) {
             sessions(p,archive,new SessionVisitor() {
@@ -264,6 +282,8 @@ public final class ExpAReplay {
                     var binding = new HistoricalRun.Binding(UUID.randomUUID(),identity,context,prepared.series(),
                             p.configuration(),prepared.day().at(CLOSE).plusSeconds(1200));
                     var journal = new V002Journal();
+                    artifacts.save(binding.runId().toString(),"v001-preparation",Map.of("provenance",prepared.provenance(),
+                            "coverageIssues",prepared.issues(),"pricingEvidence",prepared.pricingEvidence()));
                     var result = HistoricalRun.runPrepared(binding,raw,null,prepared.history(),prepared.settlement(),
                             journal,artifacts,new FixedEntry.Experiment(arm,entry));
                     V002HistoricalPopulation.summarize(sessionRows,decisionRows,result,journal);
@@ -272,6 +292,8 @@ public final class ExpAReplay {
                 }
             });
         }
+        V002HistoricalPopulation.writeNew(output.resolve("arm-completion.json"),
+                Map.of("arm",arm,"startedAt",started,"finishedAt",Instant.now()));
     }
 
     /** A technical failure or an abnormal exposure stops the experiment; the written evidence is kept. */

@@ -59,7 +59,10 @@ class ExpAReplayTest {
     private Day1 day(boolean settled) { return day(settled,"0.20"); }
 
     /** lateCredit is the model credit from 11:30; 0.20 reaches harvest, 1.20 holds to settlement. */
-    private Day1 day(boolean settled, String lateCredit) {
+    private Day1 day(boolean settled, String lateCredit) { return day(settled,lateCredit,OptionType.PUT,"6000"); }
+
+    /** Credit sits on puts from 5970, or mirrored on calls up to 6030. */
+    private Day1 day(boolean settled, String lateCredit, OptionType side, String settlement) {
         var archive = MAPPER.createObjectNode();
         var market = archive.putObject("market_data");
         var bars = market.putObject("spx").putArray("candles_5m");
@@ -70,7 +73,8 @@ class ExpAReplayTest {
             vix.addObject().put("time",label.plusMinutes(5).toString()).put("vix",14.0);
         }
         V001HistoricalInputs.LegModel model = (spot,v,time,leg) -> {
-            if (leg.type() != OptionType.PUT || leg.strike().compareTo(bd("5970")) < 0) return bd("2.00");
+            if (leg.type() != side || (side == OptionType.PUT ? leg.strike().compareTo(bd("5970")) < 0
+                    : leg.strike().compareTo(bd("6030")) > 0)) return bd("2.00");
             String credit = time.isBefore(t("10:45")) ? "1.01" : time.isBefore(t("11:30")) ? "1.20" : lateCredit;
             return bd("2.00").add(bd(credit));
         };
@@ -79,7 +83,7 @@ class ExpAReplayTest {
         var input = new DayInput(ExampleFixture.DATE,archive,"synthetic",labels,
                 new Eligibility(ExampleFixture.SERIES,at("09:00"),"synthetic"),Map.of(),Map.of(),List.of(),
                 ListingKind.SIMULATED_FIVE_POINT,List.of(),"synthetic",SettlementKind.OFFICIAL,settled
-                ? List.of(new Official(ExampleFixture.SERIES,bd("6000"),at("16:00"),at("16:20"),"synthetic")) : List.of());
+                ? List.of(new Official(ExampleFixture.SERIES,bd(settlement),at("16:00"),at("16:20"),"synthetic")) : List.of());
         return new Day1(archive,V001HistoricalInputs.prepare(CALENDAR,input,config,model,"synthetic"));
     }
 
@@ -155,6 +159,10 @@ class ExpAReplayTest {
     /** Writes synthetic arm outputs for the evidence tool smoke run when -DexpA.dump is given. */
     private void dump(String folder, Row row) throws IOException {
         String root = System.getProperty("expA.dump");
+        if (root != null) try (var files = Files.walk(output)) {
+            System.out.println("expA.dump artifact bytes " + files.filter(Files::isRegularFile)
+                    .mapToLong(f -> f.toFile().length()).sum() + " after " + folder);
+        }
         if (root == null) return;
         Path target = Files.createDirectories(Path.of(root,folder));
         Files.writeString(target.resolve("sessions.jsonl"),MAPPER.writeValueAsString(row.session()) + "\n");
@@ -196,6 +204,32 @@ class ExpAReplayTest {
         // Residual settlement: entry legs only are charged.
         assertThat(held.session().path("finalAccounting").path("orders").findValues("costs").stream()
                 .map(c -> c.decimalValue()).reduce(java.math.BigDecimal.ZERO,java.math.BigDecimal::add)).isEqualByComparingTo("3.00");
+    }
+
+    /** CR-A03: hold comparator on a call spread, settled out of the money, partial width and full width. */
+    @Test void holdComparatorSettlesCallSpreads() throws Exception {
+        var original = run(day(true,"1.20",OptionType.CALL,"6000"),null);
+        var position = original.session().path("position");
+        assertThat(position.path("pair").path("side").asText()).isEqualTo("BEAR_CALL");
+        var shortStrike = position.path("pair").path("shortStrike").decimalValue();
+        var credit = position.path("credit").decimalValue();
+        var entry = FixedEntry.from(original.session(),original.decisions());
+        String[][] cases = {{"-1.00","0"},{"2.30","2.30"},{"25.00","10"}};
+        for (String[] expected : cases) {
+            var spot = shortStrike.add(bd(expected[0])).toPlainString();
+            var row = run(day(true,"1.20",OptionType.CALL,spot),new FixedEntry.Experiment(ExitArm.A3_HOLD,entry));
+            var closure = closure(row);
+            assertThat(closure.path("reason").asText()).isEqualTo("SETTLED_HOLD_COMPARATOR");
+            assertThat(closure.path("debit").decimalValue()).isEqualByComparingTo(expected[1]);
+            assertThat(closure.path("gross").decimalValue())
+                    .isEqualByComparingTo(credit.subtract(bd(expected[1])).multiply(bd("100")));
+            assertThat(closure.path("settledExposure")).hasSize(2);
+            assertThat(orders(row)).noneMatch(o -> o.contains("BUY_TO_CLOSE") || o.contains("FLATTEN"));
+            assertThat(row.session().path("finalAccounting").path("feeReceipts")).hasSize(2);
+            assertThat(row.session().path("finalAccounting").path("orders").findValues("costs").stream()
+                    .map(c -> c.decimalValue()).reduce(java.math.BigDecimal.ZERO,java.math.BigDecimal::add))
+                    .isEqualByComparingTo("3.00");
+        }
     }
 
     @Test void aChangedRecordedEntryStopsTheReplay() throws Exception {
