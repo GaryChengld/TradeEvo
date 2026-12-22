@@ -40,7 +40,7 @@ public final class V002HistoricalPopulation {
     private static final String E2 = "dd890e67b34562e8376b6dd2b2f98fd67a376ff6";
     private static final String CLOSURE = "bc06614b0c5c7d18b127657c3e6d0b878fb6f31d";
 
-    private record Population(JsonNode data, JsonNode modeled, JsonNode settlements,
+    record Population(JsonNode data, JsonNode modeled, JsonNode settlements,
                               ExploratoryVixQuality quality,V001HistoricalInputs.Calendar calendar,
                               HistoricalRunConfig configuration) {}
 
@@ -74,7 +74,7 @@ public final class V002HistoricalPopulation {
         execute(population,archive,output,args[4]);
     }
 
-    private static Population population(Path bundle,Path archive) throws IOException {
+    static Population population(Path bundle,Path archive) throws IOException {
         var data=JSON.readTree(readPinnedText(bundle.resolve("population-and-pm-series.json"),POPULATION_SHA));
         var dates=data.required("dates");
         var modeled=JSON.readTree(readPinnedText(bundle.resolve("modeled-pm-eligibility.json"),V001HistoricalRunner.MODEL_ELIGIBILITY_DIGEST));
@@ -92,12 +92,12 @@ public final class V002HistoricalPopulation {
         return new Population(data,modeled,settlements,quality,new V001HistoricalInputs.Calendar("Cboe 2026 RTH WF-242411",POPULATION_SHA,calendar),config);
     }
 
-    private static JsonNode raw(Population p,Path archive,LocalDate date) throws IOException {
+    static JsonNode raw(Population p,Path archive,LocalDate date) throws IOException {
         var pin=p.data().required("dates").required(date.toString()).required("archiveSha256");
         return pin.isNull()?null:readPinned(archive.resolve(date+".json"),pin.asText());
     }
 
-    private static Object preflight(Population p,Path archive) throws IOException {
+    static Object preflight(Population p,Path archive) throws IOException {
         int present=0, missing=0, closed=0, spyIntervalArrays=0, flaggedVix=0;
         for (var day: new TreeMap<>(p.calendar().sessions()).entrySet()) {
             if(day.getValue()!=Day.NORMAL){closed++;continue;}
@@ -155,7 +155,7 @@ public final class V002HistoricalPopulation {
         writeNew(output.resolve("completion.json"),Map.of("finishedAt",Instant.now(),"status","POPULATION_PROCESSED"));
     }
 
-    private static void summarize(BufferedWriter sessions,BufferedWriter decisions,HistoricalRun.Result result,V002Journal journal) throws IOException {
+    static void summarize(BufferedWriter sessions,BufferedWriter decisions,HistoricalRun.Result result,V002Journal journal) throws IOException {
         var row=JSON.createObjectNode();
         row.put("date",result.binding().context().day().date().toString());row.put("variant",result.binding().identity().variant().name());
         row.put("runId",result.binding().runId().toString());row.put("disposition",result.status().name());
@@ -183,10 +183,10 @@ public final class V002HistoricalPopulation {
         line(sessions,row);
     }
 
-    private static void writeNew(Path path,Object data) throws IOException {
+    static void writeNew(Path path,Object data) throws IOException {
         Files.writeString(path,JSON.writerWithDefaultPrettyPrinter().writeValueAsString(data),StandardOpenOption.CREATE_NEW);
     }
-    private static void line(BufferedWriter writer,Object data) throws IOException {
+    static void line(BufferedWriter writer,Object data) throws IOException {
         writer.write(JSON.writeValueAsString(data));writer.newLine();writer.flush();
     }
 }

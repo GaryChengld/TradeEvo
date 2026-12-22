@@ -37,6 +37,7 @@ public final class ControlledRun {
         }
     }
     private final HistoricalAtomicSimulator simulator;
+    private final FixedEntry.Port replay;
     private final V002Session session;
     private final V002Journal journal;
     private final HistoricalRunConfig config;
@@ -58,6 +59,13 @@ public final class ControlledRun {
                   List<HistoricalObservations.AddRow> add, HistoricalObservations.SpyArchive spy,
                   Series series, HistoricalRunConfig config, List<Snapshot> modelSnapshots,
                   List<Input> inputs, V002Journal journal, Evidence runEvidence) {
+        this(context,identity,designation,add,spy,series,config,modelSnapshots,inputs,journal,runEvidence,null);
+    }
+
+    ControlledRun(SessionContext context, V002Journal.Identity identity, Designation designation,
+                  List<HistoricalObservations.AddRow> add, HistoricalObservations.SpyArchive spy,
+                  Series series, HistoricalRunConfig config, List<Snapshot> modelSnapshots,
+                  List<Input> inputs, V002Journal journal, Evidence runEvidence, FixedEntry.Experiment experiment) {
         if (runEvidence == Evidence.OBSERVED || runEvidence == Evidence.MODELED && identity.variant().forward())
             throw new IllegalArgumentException("Simulator cannot supply observed forward execution");
         this.runEvidence = runEvidence;
@@ -80,11 +88,13 @@ public final class ControlledRun {
                 .sorted(Comparator.comparing(Snapshot::completed)).toList().equals(
                         modelSnapshots.stream().sorted(Comparator.comparing(Snapshot::completed)).toList()))
             throw new IllegalArgumentException("Strategy and simulator require the same controlled valuation snapshots");
-        Execution execution=simulator==null?new Execution() {
+        replay = experiment==null || experiment.entry()==null || simulator==null ? null
+                : new FixedEntry.Port(experiment.entry(),simulator);
+        Execution execution=replay!=null?replay:simulator==null?new Execution() {
             @Override public void submit(Order order) { throw new IllegalStateException("Order submitted without a supplied eligible series"); }
             @Override public void cancel(Order order,Instant requested) { throw new IllegalStateException("Cancellation without a supplied eligible series"); }
         }:simulator;
-        session = new V002Session(context,identity,runEvidence,designation,add,spy,execution,journal);
+        session = new V002Session(context,identity,runEvidence,designation,add,spy,execution,journal,experiment);
         List<Input> scheduled = new ArrayList<>(inputs);
         if (!identity.variant().forward()) {
             long order = scheduled.stream().mapToLong(Input::order).max().orElse(0);
@@ -112,6 +122,7 @@ public final class ControlledRun {
     }
 
     public V002Session session() { return session; }
+    void requireRecordedEntriesConsumed() { if (replay!=null) replay.requireConsumed(); }
     public DriverFailure lastDriverFailure() { return lastDriverFailure; }
 
     /** Controlled event driver. Its use requires separate verification authority. */
@@ -143,7 +154,8 @@ public final class ControlledRun {
                 }
                 session.requireAdvanceable();
                 stage = "SIMULATOR_ADVANCE";
-                simulatorReports=simulator==null?List.of():List.copyOf(simulator.advanceTo(time));
+                simulatorReports=replay!=null?List.copyOf(replay.advanceTo(time))
+                        :simulator==null?List.of():List.copyOf(simulator.advanceTo(time));
                 stage = "SIMULATOR_RECEIPTS";
                 for (Execution.Report report : simulatorReports) {
                     receipts.add(SourceEnvelope.receipt(journal,
@@ -199,7 +211,8 @@ public final class ControlledRun {
 
     private Instant nextTime() {
         Instant next = session.nextEventTime();
-        if (simulator!=null) next = earlier(next,simulator.nextTime());
+        if (replay!=null) next = earlier(next,replay.nextTime());
+        else if (simulator!=null) next = earlier(next,simulator.nextTime());
         if (cursor < inputs.size()) next = earlier(next,inputs.get(cursor).available());
         return next;
     }

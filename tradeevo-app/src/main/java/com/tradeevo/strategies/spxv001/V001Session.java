@@ -178,6 +178,8 @@ public final class V001Session {
         record Directive(Action action, Reason reason, Pair pair, Double entrySpot) {}
         LocalTime lastEntry();
         LocalTime lastGrid();
+        /** Outcome label for a position held past the exit grid; only a research comparator overrides it. */
+        default Reason heldSettlementOutcome() { return Reason.SETTLED_LATE_HOLD; }
         BigDecimal selectionCap();
         Directive evaluate(LocalTime nominal, Instant cutoff, State state, Position position,
                            History history, List<BarCheck> bars);
@@ -768,7 +770,7 @@ public final class V001Session {
         BigDecimal gross = ledger.proceeds().add(settlementProceeds).movePointRight(2);
         boolean exceptional = state == State.EXCEPTION;
         Reason outcome = exceptional ? (residual ? Reason.EXCEPTION_SETTLED : Reason.EXCEPTION_FLATTENED)
-                : state == State.LATE_HOLD ? Reason.SETTLED_LATE_HOLD
+                : state == State.LATE_HOLD ? gridPolicy.heldSettlementOutcome()
                 : residual ? Reason.valueOf(exitReason.name() + "_SETTLED") : exitReason;
         BigDecimal debit = exceptional ? null : position.credit().subtract(gross.movePointLeft(2));
         BigDecimal net = orders.values().stream().anyMatch(o -> o.costs == null) ? null : gross.subtract(

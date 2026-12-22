@@ -94,13 +94,21 @@ public final class HistoricalRun {
     static Result run(Binding binding, JsonNode archive, HistoricalObservations.SpyArchive spy,
                              List<ControlledRun.Input> providerInputs, V002Journal journal,
                              RunArtifactStore artifacts) {
-        return run(binding,archive,spy,providerInputs,journal,artifacts,null);
+        return run(binding,archive,spy,providerInputs,journal,artifacts,null,null);
     }
 
     /** Production historical integration: identical inherited market/listing/MODEL/settlement inputs. */
     public static Result runPrepared(Binding binding, JsonNode archive, HistoricalObservations.SpyArchive spy,
                                      V001Session.History prepared, Execution.Settlement settlement,
                                      V002Journal journal, RunArtifactStore artifacts) {
+        return runPrepared(binding,archive,spy,prepared,settlement,journal,artifacts,null);
+    }
+
+    /** Research-only EXP-V002-A entry point. A null experiment is the ordinary historical path. */
+    public static Result runPrepared(Binding binding, JsonNode archive, HistoricalObservations.SpyArchive spy,
+                                     V001Session.History prepared, Execution.Settlement settlement,
+                                     V002Journal journal, RunArtifactStore artifacts,
+                                     FixedEntry.Experiment experiment) {
         Objects.requireNonNull(prepared);
         if (binding.valuationMode()!=ValuationMode.SUPPLIED_MODEL)
             throw new IllegalArgumentException("Prepared MODEL records must not be regenerated");
@@ -110,12 +118,13 @@ public final class HistoricalRun {
         for (var mark:prepared.snapshots())
             inputs.add(new ControlledRun.Input(mark.completed(),inputs.size()+1L,mark,mark,Evidence.MODELED,null,V002Journal.Requirement.R7));
         if (settlement!=null) inputs.add(new ControlledRun.Input(settlement.available(),inputs.size()+1L,settlement,settlement,Evidence.MODELED,null,V002Journal.Requirement.R10));
-        return run(binding,archive,spy,inputs,journal,artifacts,prepared);
+        return run(binding,archive,spy,inputs,journal,artifacts,prepared,experiment);
     }
 
     private static Result run(Binding binding, JsonNode archive, HistoricalObservations.SpyArchive spy,
                              List<ControlledRun.Input> providerInputs, V002Journal journal,
-                             RunArtifactStore artifacts,V001Session.History sharedHistory) {
+                             RunArtifactStore artifacts,V001Session.History sharedHistory,
+                             FixedEntry.Experiment experiment) {
         Objects.requireNonNull(binding);
         Objects.requireNonNull(binding.runId());
         Objects.requireNonNull(artifacts);
@@ -181,8 +190,9 @@ public final class HistoricalRun {
             var snapshots = inputs.stream().map(ControlledRun.Input::projected).filter(Snapshot.class::isInstance)
                     .map(Snapshot.class::cast).toList();
             driver = new ControlledRun(binding.context(),binding.identity(),null,projection.addRows(),spy,
-                    binding.series(),binding.configuration(),snapshots,inputs,journal,Evidence.MODELED);
+                    binding.series(),binding.configuration(),snapshots,inputs,journal,Evidence.MODELED,experiment);
             driver.advanceTo(binding.horizon());
+            driver.requireRecordedEntriesConsumed();
             var session = driver.session();
             Status status = binding.context().day().day()==com.tradeevo.strategies.spxv001.SessionInputs.Day.CLOSED?Status.NO_SESSION
                     : session.state()==V001Session.State.CLOSED || session.state()==V001Session.State.DONE_NO_TRADE

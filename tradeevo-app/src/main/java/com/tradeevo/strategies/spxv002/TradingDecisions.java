@@ -297,6 +297,15 @@ public final class TradingDecisions {
     public static ExitCheck exit(int slot, EntryReference entry, BigDecimal credit, List<BarCheck> bars,
                                  SideView view, Double activity, List<Volatility> lateWarnings,
                                  Snapshot snapshot, boolean lateHold) {
+        return exit(slot,entry,credit,bars,view,activity,lateWarnings,snapshot,lateHold,null);
+    }
+
+    /** arm is null for the frozen stack. A suppressed condition is still computed and recorded. */
+    static ExitCheck exit(int slot, EntryReference entry, BigDecimal credit, List<BarCheck> bars,
+                          SideView view, Double activity, List<Volatility> lateWarnings,
+                          Snapshot snapshot, boolean lateHold, ExitArm arm) {
+        boolean comparator = arm == ExitArm.A3_HOLD;
+        List<ExitReason> met = new ArrayList<>();
         List<MarkAssessment> markTrace = new ArrayList<>();
         Mark mark = snapshot == null ? null : snapshot.mark(entry.pair(),markTrace::add);
         BigDecimal debit = mark == null ? null : mark.points();
@@ -320,6 +329,7 @@ public final class TradingDecisions {
         if (lateHold) {
             if (!evaluable) fired.add(ExitReason.EXIT_LATE_DATA);
             else if (c <= 0.40) fired.add(ExitReason.EXIT_DEEP_BREAK);
+            suppress(arm,true,fired,met);
         } else {
             gap = dataGap(bars);
             if (gap) fired.add(ExitReason.EXIT_DATA_GAP);
@@ -339,7 +349,11 @@ public final class TradingDecisions {
                 denominator = view.state().favorable() ? 120 : 1;
                 if (harvestEligible(debit,HARVEST_FEE,numerator,denominator))
                     fired.add(ExitReason.EXIT_HARVEST);
+            }
+            suppress(arm,false,fired,met);
+            if (evaluable) {
                 if (slot == 75 && fired.isEmpty()) {
+                    boolean beyond = Boolean.TRUE.equals(beyondEvidence);
                     Vix current = view.volatility().current();
                     Double effectiveVix = current == null ? null : Math.max(entry.vix(),current.value());
                     if (effectiveVix != null) lateCushion = c * entry.vix() / effectiveVix;
@@ -352,9 +366,11 @@ public final class TradingDecisions {
             }
             if (slot == 75 && fired.isEmpty() && !hold) {
                 if (lateConditions == null) lateConditions = new LateConditions(false,null,null,null,null,null,null);
-                fired.add(ExitReason.EXIT_TIME);
+                if (!comparator) fired.add(ExitReason.EXIT_TIME);
             }
         }
+        boolean lateEligible = hold;
+        if (comparator && !lateHold && slot == 75) hold = true;
         ExitReason reason = fired.isEmpty() ? null : fired.getFirst();
         if (reason != null) {
             conservative = reason == ExitReason.EXIT_DATA_GAP || reason == ExitReason.EXIT_LATE_DATA
@@ -364,6 +380,12 @@ public final class TradingDecisions {
                     && (view.state() == State.CONFLICTED_DATA || view.state() == State.BUILDING_CONSERVATIVE));
         }
         List<RuleEvaluation> evaluated = new ArrayList<>();
+        // Statuses describe every condition met; suppressed ones are relabelled below.
+        List<ExitReason> acted = fired;
+        if (arm != null) {
+            fired = new ArrayList<>(met);
+            if (acted.contains(ExitReason.EXIT_TIME)) fired.add(ExitReason.EXIT_TIME);
+        }
         evaluated.add(rule("R1",debit != null,fired.contains(ExitReason.EXIT_SURVIVAL_CAP),debit == null ? "MARK_UNAVAILABLE" : null));
         if (lateHold) {
             evaluated.add(rule("EXIT_LATE_DATA",true,fired.contains(ExitReason.EXIT_LATE_DATA),null));
@@ -378,11 +400,35 @@ public final class TradingDecisions {
             if (slot == 75) evaluated.add(lateConditions == null ? new RuleEvaluation("L","NOT_EVALUATED","EARLIER_EXIT")
                     : new RuleEvaluation("L",hold ? "HOLD" : "FIRED",null));
         }
+        if (arm != null) evaluated.replaceAll(e -> relabel(arm,lateHold,lateEligible,e));
+        fired = acted;
         return new ExitCheck(reason,fired,deterioration,hold && reason == null,conservative,debit == null,c,
                 lateCushion,debit,snapshot == null ? null : snapshot.identity(),numerator,denominator,baseNumerator,evaluated,lateConditions,
                 new ExitInputs(lateHold,spot,sigma,cap,markTrace.isEmpty()?null:markTrace.getFirst(),view,activity,
                         beyondEvidence,deteriorationGate,gap,lateWarnings,
                         lateHold ? List.of("D","R3","H","L") : slot==75 ? List.of("EXIT_LATE_DATA") : List.of("EXIT_LATE_DATA","L")));
+    }
+
+    private static void suppress(ExitArm arm, boolean lateHold, List<ExitReason> fired, List<ExitReason> met) {
+        if (arm == null) return;
+        met.addAll(fired);
+        fired.removeIf(reason -> arm.suppresses(reason,lateHold));
+    }
+
+    private static RuleEvaluation relabel(ExitArm arm, boolean lateHold, boolean lateEligible, RuleEvaluation e) {
+        if (e.rule().equals("L")) return arm == ExitArm.A3_HOLD
+                ? new RuleEvaluation("L",lateEligible ? "SUPPRESSED_CONDITION_FALSE" : "SUPPRESSED_CONDITION_TRUE",null) : e;
+        ExitReason reason = switch (e.rule()) {
+            case "R1" -> ExitReason.EXIT_SURVIVAL_CAP;
+            case "D" -> ExitReason.EXIT_DATA_GAP;
+            case "R2" -> ExitReason.EXIT_DEEP_BREAK;
+            case "R3" -> ExitReason.EXIT_DETERIORATION;
+            case "H" -> ExitReason.EXIT_HARVEST;
+            default -> ExitReason.EXIT_LATE_DATA;
+        };
+        if (!arm.suppresses(reason,lateHold) || e.status().equals("NOT_EVALUABLE")) return e;
+        return new RuleEvaluation(e.rule(),e.status().equals("FIRED") ? "SUPPRESSED_CONDITION_TRUE"
+                : "SUPPRESSED_CONDITION_FALSE",e.detail());
     }
 
     /** Pure formula for rule-level verification of the specification's hypothetical fee cases.
