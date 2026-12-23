@@ -40,6 +40,8 @@ NOT_ASSESSABLE = {
     'journal-level records': 'the original run journals are not retained',
     'MODEL mark values, unaffected sessions': 'no ledger-only journals are retained for these sessions',
 }
+# Listing strikes are a java.util.Set (Set.copyOf), whose iteration order differs on every JVM launch.
+UNORDERED_FIELDS = {'strikes': 'listing strikes are a set; compared sorted by value, every member still exact'}
 FLAGS = ('DIRECT_VIX_INPUT_CHANGE', 'DOWNSTREAM_MODEL_INPUT_CHANGE', 'LISTING_UNIVERSE_CHANGE',
          'STRATEGY_STATE_CHANGE', 'ENTRY_CHANGE', 'CONTRACT_SELECTION_CHANGE', 'EXIT_CHANGE', 'ACCOUNTING_CHANGE')
 
@@ -79,11 +81,30 @@ def decision_groups(root):
             yield key, list(group)
 
 
+def canonical(value, key=None):
+    """The same record with every unordered list field sorted."""
+    if isinstance(value, dict):
+        return {k: canonical(v, k) for k, v in value.items()}
+    if isinstance(value, list):
+        items = [canonical(v) for v in value]
+        numbers = all(isinstance(x, (int, D)) and not isinstance(x, bool) for x in items)
+        return sorted(items) if key in UNORDERED_FIELDS and numbers else items
+    return value
+
+
+def order_sensitive_differs(da, db):
+    """Whether the decisions differ when set-valued lists are compared as written."""
+    strip = lambda ds: [exp.without(d, DECISION_EXCLUDED) for d in ds]
+    return next(exp.differences(strip(da), strip(db)), None) is not None
+
+
 def session_differences(a, b):
-    return list(exp.differences(exp.without(a, SESSION_EXCLUDED), exp.without(b, SESSION_EXCLUDED), 'session'))
+    return list(exp.differences(canonical(exp.without(a, SESSION_EXCLUDED)),
+                                canonical(exp.without(b, SESSION_EXCLUDED)), 'session'))
 
 
 def decision_differences(a, b):
+    a, b = canonical(a), canonical(b)
     found = list(exp.differences(len(a), len(b), 'decisions.count'))
     for x, y in zip(a, b):
         found += exp.differences(exp.without(x, DECISION_EXCLUDED), exp.without(y, DECISION_EXCLUDED),
@@ -108,6 +129,7 @@ def trade_of(row, decisions):
 
 def change_flags(a, b, da, db):
     """Observable differences between two records of one session-variant; no causal statement."""
+    a, b, da, db = canonical(a), canonical(b), canonical(da), canonical(db)
     pair = lambda row: (row.get('position') or {}).get('pair')
     closure = lambda row: (row.get('result') or {}).get('closure') or {}
     state = lambda ds: [(d.get('nominal'), d.get('lifecycleState'), d.get('sides')) for d in ds]
@@ -174,9 +196,11 @@ def reconciliation(found):
             problems.append([*key, 'not completed'])
         if any(f['orderId'] not in orders for f in (accounting.get('fills') or {}).values()):
             problems.append([*key, 'fill without order'])
-        if any(o['filled'] != any(f['orderId'] == i for f in (accounting.get('fills') or {}).values())
+        # An order records its filled quantity per leg; the fills must add up to it.
+        if any(sum((o.get('filled') or {}).values()) !=
+               sum(abs(f['quantity']) for f in (accounting.get('fills') or {}).values() if f['orderId'] == i)
                for i, o in orders.items()):
-            problems.append([*key, 'order fill state differs from fills'])
+            problems.append([*key, 'order fill quantity differs from fills'])
         if not row['result'].get('closure') and row.get('position'):
             problems.append([*key, 'position without closure'])
     dates = {k[0] for k in units}
@@ -306,9 +330,11 @@ def main():
         key, da, db = left[0], left[1], right[1]
         a, b = original[key], corrected[key]
         compared_decisions += len(da)
+        as_written = order_sensitive_differs(da, db)
         found = session_differences(a, b) + decision_differences(da, db)
         group = 'A' if key[0] in AFFECTED else 'U'
         records.append(dict(date=key[0], variant=key[1], group=group, match=not found, differences=len(found),
+                            orderSensitiveMatch=not as_written,
                             flags=change_flags(a, b, da, db) if found else []))
         differences += [dict(date=key[0], variant=key[1], group=group, field=p, original=str(x)[:300],
                              corrected=str(y)[:300]) for p, x, y in found[:200]]
@@ -367,6 +393,8 @@ def main():
     write_json(args.out / 'equivalence.json', dict(
         comparisonConvention='Exact equality of values; no tolerance',
         excludedSessionFields=SESSION_EXCLUDED, excludedDecisionFields=DECISION_EXCLUDED,
+        unorderedFields=UNORDERED_FIELDS,
+        unaffectedDecisionMatchesComparedAsWritten=sum(r['orderSensitiveMatch'] for r in unaffected),
         notAssessable=NOT_ASSESSABLE, decisionRecordsCompared=compared_decisions,
         unaffectedSessions=len({r['date'] for r in unaffected}), unaffectedRecords=len(unaffected),
         unaffectedMatches=sum(r['match'] for r in unaffected),

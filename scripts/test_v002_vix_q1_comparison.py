@@ -57,6 +57,28 @@ class ComparisonTest(unittest.TestCase):
         self.assertEqual(3, len(report['missingUnits']))
         self.assertEqual([['2026-04-01', 'E0_H', 'not completed']], report['problems'])
 
+    def test_strike_lists_are_sets_so_their_order_is_not_a_difference(self):
+        a, b, c = decision(), decision(), decision()
+        a['entry'] = {'listing': {'strikes': [D(5970), D(5975)]}}
+        b['entry'] = {'listing': {'strikes': [D(5975), D('5970.0')]}}
+        c['entry'] = {'listing': {'strikes': [D(5975), D(5980)]}}
+        self.assertEqual([], tool.decision_differences([a], [b]))
+        self.assertTrue(tool.decision_differences([a], [c]))
+        self.assertTrue(tool.order_sensitive_differs([a], [b]))
+        other = {'strikes': [{'short': 2}, {'short': 1}]}
+        self.assertEqual(other, tool.canonical(other))
+
+    def test_order_fill_reconciliation_compares_filled_quantities(self):
+        row = session()
+        row['finalAccounting']['orders'] = [{'order': {'id': 1}, 'filled': {'leg-a': 1, 'leg-b': 1}},
+                                            {'order': {'id': 2}, 'filled': {}}]
+        row['finalAccounting']['fills'] = {'1': {'orderId': 1, 'quantity': -1}, '2': {'orderId': 1, 'quantity': 1}}
+        row['position'] = None
+        self.assertEqual([], tool.reconciliation({('2026-04-01', 'E0_H'): row})['problems'])
+        del row['finalAccounting']['fills']['2']
+        self.assertEqual([['2026-04-01', 'E0_H', 'order fill quantity differs from fills']],
+                         tool.reconciliation({('2026-04-01', 'E0_H'): row})['problems'])
+
     def test_provider_inputs_read_listings_and_marks_from_a_journal(self):
         records = [
             {'ordinal': 1, 'inputType': 'com.tradeevo.strategies.spxv002.ControlledRun$Input', 'input': {
