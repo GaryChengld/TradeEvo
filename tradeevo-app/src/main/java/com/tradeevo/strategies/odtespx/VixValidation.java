@@ -3,6 +3,7 @@ package com.tradeevo.strategies.odtespx;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.tradeevo.market.VixQualification;
 import com.tradeevo.strategies.odtespx.DayData.Point;
 
 /**
@@ -50,38 +51,14 @@ final class VixValidation {
      * the reference. The rejected point itself stays rejected.
      */
     static List<Point> apply(List<Point> history, Limits limits) {
+        List<VixQualification.Result> results = VixQualification.apply(history.stream().map(Point::vix).toList(),
+                new VixQualification.Limits(limits.min(), limits.max(), limits.maxStepChange()));
         List<Point> out = new ArrayList<>(history.size());
-        Double reference = null;
-        Double candidate = null;
-        for (Point p : history) {
-            Double v = p.vix();
-            if (v == null) {
-                out.add(p.withCheck(null, null));
-                continue;
-            }
-            Check check;
-            Double comparedWith = reference;
-            if (v < limits.min() || v > limits.max()) {
-                check = Check.OUT_OF_RANGE;
-            } else if (reference == null || close(v, reference, limits)) {
-                check = Check.ACCEPTED;
-            } else if (candidate != null && close(v, candidate, limits)) {
-                check = Check.NEW_LEVEL;
-            } else {
-                check = Check.JUMP;
-            }
-            if (check.usable()) {
-                reference = v;
-                candidate = null;
-            } else if (check == Check.JUMP) {
-                candidate = v;
-            }
-            out.add(p.withCheck(check, comparedWith));
+        for (int i = 0; i < history.size(); i++) {
+            VixQualification.Result r = results.get(i);
+            out.add(history.get(i).withCheck(r.check() == null ? null : Check.valueOf(r.check().name()),
+                    r.comparedWith()));
         }
         return List.copyOf(out);
-    }
-
-    private static boolean close(double v, double reference, Limits limits) {
-        return Math.abs(v / reference - 1) <= limits.maxStepChange();
     }
 }

@@ -48,7 +48,7 @@ class V002FrozenExitRuleExamplesTest {
         return new SideView(side,evaluable,evaluable?Price.NONE:null,volatility,null,state,classification,
                 null,null,null,null,false,false,List.of());
     }
-    private ExitCheck check(SpreadDirection side,boolean structured,int slot,double spot,BarStatus bar,
+    ExitCheck check(SpreadDirection side,boolean structured,int slot,double spot,BarStatus bar,
                             State state,double activity,Double vix,String debit,List<Volatility> warnings,boolean late) {
         return check(side,structured,slot,bars(slot,spot,bar),view(side,state,vix,slot,bar),activity,debit,warnings,late);
     }
@@ -65,14 +65,14 @@ class V002FrozenExitRuleExamplesTest {
     private ExitCheck at(int slot,State state,String debit) {
         return check(PCS,true,slot,6000,BarStatus.VALID,state,0.70,14.02,debit,List.of(),false);
     }
-    private ExitCheck late(double spot,BarStatus bar,State state,Double vix,String debit,boolean structured,List<Volatility> warnings) {
+    ExitCheck late(double spot,BarStatus bar,State state,Double vix,String debit,boolean structured,List<Volatility> warnings) {
         return check(PCS,structured,75,spot,bar,state,0.70,vix,debit,warnings,false);
     }
     private ExitCheck late50(double spot,BarStatus bar,String debit) {
         return check(PCS,false,76,spot,bar,bar==BarStatus.VALID?State.QUIET:State.CONFLICTED_DATA,0.70,14.02,debit,List.of(),true);
     }
-    private List<Volatility> none() { return java.util.Collections.nCopies(7,Volatility.N); }
-    private List<Volatility> missingCurrentVix() {
+    List<Volatility> none() { return java.util.Collections.nCopies(7,Volatility.N); }
+    List<Volatility> missingCurrentVix() {
         var warnings=new ArrayList<>(none());warnings.set(6,Volatility.U);return warnings;
     }
     private void reason(ExitCheck actual,ExitReason expected) { assertEquals(expected,actual.reason()); }

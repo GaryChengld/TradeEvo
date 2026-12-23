@@ -181,6 +181,9 @@ def drawdown(pnl):
     return worst
 
 
+LATE_CHECK_SLOT = 76  # 15:50
+
+
 def slot_of(nominal):
     h, m = int(nominal[0:2]), int(nominal[3:5])
     return (h * 60 + m - 570) // 5
@@ -674,8 +677,15 @@ def differences_exist(a, b):
 
 
 OUTCOME_CLASS = {'EXIT_HARVEST': 'Harvest', 'EXIT_SURVIVAL_CAP': 'R1', 'EXIT_DETERIORATION': 'R3',
-                 'EXIT_TIME': 'EXIT_TIME', 'EXIT_DEEP_BREAK': '15:50 deep break', 'EXIT_LATE_DATA': 'other late-session exit',
+                 'EXIT_TIME': 'EXIT_TIME', 'EXIT_LATE_DATA': 'other late-session exit',
                  'EXIT_DATA_GAP': 'data-conservative exit'}
+
+
+def outcome_class(run, date, trigger):
+    if trigger != 'EXIT_DEEP_BREAK':
+        return OUTCOME_CLASS.get(trigger, 'other')
+    at = next(d for d in holding_checks(run, date) if d['exit']['reason'] == 'EXIT_DEEP_BREAK')['nominal']
+    return '15:50 deep break' if slot_of(at) >= LATE_CHECK_SLOT else 'ordinary deep break'
 
 
 def transitions(control, treated, arm):
@@ -688,7 +698,7 @@ def transitions(control, treated, arm):
         fired = [d['exit']['fired'] for d in holding_checks(control, date) if d['exit']['reason']]
         group = 'R2 with R3 co-trigger' if arm == 'A1_NO_R2' and 'EXIT_DETERIORATION' in fired[0] else 'primary group'
         outcome = 'unassessable' if not b['assessable'] else 'settlement' if b['settled'] \
-            else OUTCOME_CLASS.get(b['trigger'], 'other')
+            else outcome_class(treated, date, b['trigger'])
         row = matrix.setdefault((group, outcome), dict(arm=arm, group=group, outcome=outcome, trades=0, dates=[]))
         row['trades'] += 1
         row['dates'].append(date)
@@ -893,11 +903,10 @@ def report(original_dir, control_dir, gate_path, treatment_dir, mapping, out):
     write_json(out / 'tail-summary.json', {a: tails(r) for a, r in runs.items()})
     write_json(out / 'paired-summary.json', summaries)
     write_json(out / 'leave-one-session-out.json', loos)
-    write_json(out / 'assessability.json', {arm: dict(
-        gross=s['GROSS_ECONOMIC_DIRECTION'] != 'NOT_ASSESSABLE' and 'ASSESSABLE' or 'PARTIALLY_ASSESSABLE',
-        knownFeeAdjusted=s['KNOWN_FEE_ADJUSTED_DIRECTION'] != 'NOT_ASSESSABLE' and 'ASSESSABLE' or 'PARTIALLY_ASSESSABLE',
-        completeNet=s['COMPLETE_NET_ECONOMIC_DIRECTION'] != 'NOT_ASSESSABLE' and 'ASSESSABLE' or 'NOT_ASSESSABLE',
-        **tails(runs[arm])['assessability']) for arm, s in summaries.items()})
+    fidelity = accepted.get('JOURNAL_LEVEL_REPRODUCIBILITY', 'NOT_ASSESSABLE')
+    gaps_file = Path(control_dir) / 'lifecycle-preflight.json'
+    gap_count = len(parse(gaps_file.read_text(encoding='utf-8'))['categoryAGaps']) if gaps_file.exists() else None
+    write_json(out / 'assessability.json', assessability(runs, summaries, fidelity, gap_count))
     for name, data in (('trade-results', trade_rows), ('session-results', session_rows), ('paired-trades', pairs_all),
                        ('paired-sessions', sessions_paired), ('missing-register', missing),
                        ('transition-matrix', matrix), ('suppressed-triggers', triggers),
@@ -912,10 +921,7 @@ def report(original_dir, control_dir, gate_path, treatment_dir, mapping, out):
         if source.exists():
             (out / (source.parent.name + '-' + source.name)).write_bytes(source.read_bytes())
     (out / 'data-dictionary.md').write_text(DICTIONARY, encoding='utf-8')
-    (out / 'reproduction.md').write_text(
-        'python scripts/v002-exp-a-evidence.py report <original-run> <control-output> <gate.json> '
-        '<treatment-output> <settlement-mapping.json> <new-output-dir>\nLifecycle preflight and controlled '
-        'verification results are referenced by identity in the engineering report.\n', encoding='utf-8')
+    (out / 'reproduction.md').write_text(reproduction(Path(__file__).resolve()), encoding='utf-8')
     write_json(out / 'SHA256.json', {p.name: sha256(p) for p in sorted(out.iterdir())})
     if any(e['status'] != 'PASS' for e in entries):
         raise SystemExit(f'FIXED ENTRY RECONCILIATION FAIL. Evidence preserved in {out}')
@@ -925,6 +931,84 @@ def report(original_dir, control_dir, gate_path, treatment_dir, mapping, out):
     bad = [i for i in reconciliation(runs, spots) if i['status'] != 'PASS']
     if bad:
         raise SystemExit(f'ACCOUNTING RECONCILIATION FAIL for {len(bad)} trades. Evidence preserved in {out}')
+
+
+LIMITATIONS = {
+    'MISSING_ORIGINAL_JOURNALS': 'The original run kept no journals, so journal-level reproducibility cannot be shown.',
+    'UNKNOWN_SETTLEMENT_CHARGES': 'Charges on settled positions are unknown; they are excluded, never taken as zero.',
+    'NO_CLOSING_FILL_BOUND': 'Closing fills are modeled and no bound against real fill quality is established.',
+    'INPUT_GAPS': 'Lifecycle preflight gap checks: some held checks lacked a usable input.',
+    'SINGLE_EXECUTION': 'The arm ran once; repeat-run determinism is not established (CR-A09).',
+    'KNOWN_INPUT_ANOMALIES': 'Run under the ledger-only VIX policy; RA-01 abnormal values were used as recorded.',
+}
+
+
+def assessability(runs, summaries, journal_status, input_gaps):
+    """Status and limitations per measure and arm, and per comparison with A0."""
+    def entry(status, *limitations):
+        return dict(status=status, limitations=list(limitations))
+
+    arms, comparisons = {}, {}
+    for arm, run in runs.items():
+        trades = [t for t in run.trades.values() if t]
+        settled = any(t['settled'] for t in trades)
+        full = all(t['assessable'] for t in trades)
+        charges = ['UNKNOWN_SETTLEMENT_CHARGES'] if settled else []
+        modeled = ['NO_CLOSING_FILL_BOUND', 'INPUT_GAPS', 'KNOWN_INPUT_ANOMALIES']
+        status = 'ASSESSABLE' if full else 'PARTIALLY_ASSESSABLE'
+        record = dict(
+            counts=entry(status, 'KNOWN_INPUT_ANOMALIES'),
+            gross=entry(status, *modeled),
+            knownFeeAdjusted=entry(status, *modeled, *charges),
+            completeNetLevel=entry('NOT_ASSESSABLE', *charges) if settled or not full else entry(status, *modeled),
+            tradeStatistics=entry(status, *modeled, *charges),
+            exposure=entry(status, 'INPUT_GAPS', 'KNOWN_INPUT_ANOMALIES'),
+            journalLevelReproducibility=entry(journal_status, 'MISSING_ORIGINAL_JOURNALS'),
+            repeatRunDeterminism=entry('ASSESSABLE') if arm == 'A0_CONTROL'
+            else entry('NOT_ASSESSABLE', 'SINGLE_EXECUTION'))
+        for measure in ('T1', 'T2', 'T3', 'T4', 'T5'):
+            record[measure] = entry(status, *modeled, *charges)
+        arms[arm] = record
+    for arm, s in summaries.items():
+        of = lambda key: 'NOT_ASSESSABLE' if s[key] == 'NOT_ASSESSABLE' else 'ASSESSABLE'
+        charges = [] if s['settledSetsIdentical'] else ['UNKNOWN_SETTLEMENT_CHARGES']
+        modeled = ['NO_CLOSING_FILL_BOUND', 'INPUT_GAPS', 'KNOWN_INPUT_ANOMALIES']
+        comparisons[arm] = dict(
+            grossDirection=entry(of('GROSS_ECONOMIC_DIRECTION'), *modeled),
+            knownFeeAdjustedDirection=entry(of('KNOWN_FEE_ADJUSTED_DIRECTION'), *modeled, *charges),
+            completeNetDirection=entry(of('COMPLETE_NET_ECONOMIC_DIRECTION'), *charges) if charges
+            else entry(of('COMPLETE_NET_ECONOMIC_DIRECTION'), *modeled))
+    definitions = {code: dict(description=text) for code, text in LIMITATIONS.items()}
+    definitions['INPUT_GAPS']['count'] = input_gaps
+    return dict(arms=arms, comparisons=comparisons, limitationDefinitions=definitions)
+
+
+def reproduction(tool):
+    """Complete instructions for exp-v002-a-001. The script is named by the folder it actually ran from."""
+    tool = f'{Path(tool).parent.name}/{Path(tool).name}'
+    return f"""# Reproducing exp-v002-a-001
+
+These steps run the strategy and need a new historical execution authorization. Every output path must be new.
+
+1. Source: commit c409e8a30bff57ce95137f6af53722394e29f946, clean tree.
+2. Environment: JDK 25.0.4.1, Python 3.12, about 100 GB free disk (the run script requires 80 GB).
+3. Build and test: export JAVA_HOME to that JDK, then ./mvnw -o clean test.
+4. Classpath: freeze the test runtime classpath into runtime/ and record its checksums (runtime-sha256.json).
+5. Inputs: the pinned evidence bundle, the RADARS archive, and the original run v002-r5-exploratory-001.
+6. Preflight (no strategy run):
+   java -Xmx4g -cp <classpath> com.tradeevo.strategies.spxv001.ExpAReplay PREFLIGHT <bundle> <archive> <original-run> <new-dir>
+7. Control:
+   java -Xmx4g -cp <classpath> ...ExpAReplay CONTROL <bundle> <archive> <original-run> <control-output> <commit> <authorization>
+8. Fidelity gate (stop unless it passes):
+   python {tool} gate <original-run> <control-output> <gate.json>
+9. Treatments:
+   java -Xmx4g -cp <classpath> ...ExpAReplay TREATMENTS <bundle> <archive> <original-run> <treatment-output> <commit> <authorization> <control-output> <gate.json> [single-arm]
+   Without [single-arm] one process runs A1_NO_R2, A2_NO_HARVEST, A3_HOLD in that order. With it, exactly that arm
+   runs, into a new output directory; it exists to repeat an interrupted arm. Arms share no state.
+10. Evidence:
+    python {tool} report <original-run> <control-output> <gate.json> <treatment-output> <settlement-mapping.json> <new-dir>
+11. Compare sessions.jsonl and decisions.jsonl apart from run identifiers.
+"""
 
 
 def reconciliation(runs, spots):

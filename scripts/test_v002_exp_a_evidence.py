@@ -112,6 +112,58 @@ class Settlement(unittest.TestCase):
             self.assertEqual((D('1.20') - D(debit)) * 100 - 3, got['knownFeeAdjusted'])
 
 
+class Corrections(unittest.TestCase):
+    """OD-RA-5: CR-A11 exit labels, CR-A07 assessability and CR-A08 reproduction instructions."""
+
+    def runs(self, nominal):
+        control = synthetic({'d1': ('50', '6', False)})
+        control.trades['d1'].update(reason='EXIT_HARVEST')
+        treated = synthetic({'d1': ('20', '6', False)})
+        treated.trades['d1'].update(reason='EXIT_DEEP_BREAK', trigger='EXIT_DEEP_BREAK')
+        check = lambda at, reason: dict(nominal=at, exit=dict(reason=reason, fired=[reason] if reason else []))
+        control.decisions = {'d1': [check('11:00:00', 'EXIT_HARVEST')]}
+        treated.decisions = {'d1': [check('11:00:00', None), check(nominal, 'EXIT_DEEP_BREAK')]}
+        return control, treated
+
+    def test_ordinary_and_late_deep_breaks_are_reported_separately(self):
+        for nominal, label in (('13:00:00', 'ordinary deep break'), ('15:45:00', 'ordinary deep break'),
+                               ('15:50:00', '15:50 deep break')):
+            control, treated = self.runs(nominal)
+            matrix = exp.transitions(control, treated, 'A2_NO_HARVEST')
+            self.assertEqual([label], [row['outcome'] for row in matrix], nominal)
+
+    def test_assessability_names_the_limitation_of_each_measure(self):
+        runs = {'A0_CONTROL': synthetic({'d1': ('50', '6', False), 'd2': ('-200', '3', True)}),
+                'A1_NO_R2': synthetic({'d1': ('50', '6', False), 'd2': ('-300', '3', True)})}
+        summaries = {'A1_NO_R2': exp.paired(runs['A0_CONTROL'], runs['A1_NO_R2'], 'A1_NO_R2')[2]}
+        got = exp.assessability(runs, summaries, 'NOT_ASSESSABLE', 7)
+        self.assertEqual(['A0_CONTROL', 'A1_NO_R2'], sorted(got['arms']))
+        level = got['arms']['A0_CONTROL']['completeNetLevel']
+        self.assertEqual(('NOT_ASSESSABLE', ['UNKNOWN_SETTLEMENT_CHARGES']),
+                         (level['status'], level['limitations']))
+        for measure in ('counts', 'gross', 'knownFeeAdjusted', 'tradeStatistics', 'exposure',
+                        'T1', 'T2', 'T3', 'T4', 'T5'):
+            self.assertIn(measure, got['arms']['A0_CONTROL'])
+        self.assertIn('NO_CLOSING_FILL_BOUND', got['arms']['A0_CONTROL']['gross']['limitations'])
+        self.assertIn('UNKNOWN_SETTLEMENT_CHARGES', got['arms']['A0_CONTROL']['knownFeeAdjusted']['limitations'])
+        self.assertEqual(['MISSING_ORIGINAL_JOURNALS'],
+                         got['arms']['A0_CONTROL']['journalLevelReproducibility']['limitations'])
+        self.assertEqual('NOT_ASSESSABLE', got['arms']['A1_NO_R2']['repeatRunDeterminism']['status'])
+        # A1 - A0: the direction is assessable while the level is not.
+        self.assertEqual('ASSESSABLE', got['comparisons']['A1_NO_R2']['completeNetDirection']['status'])
+        self.assertEqual('NOT_ASSESSABLE', got['arms']['A1_NO_R2']['completeNetLevel']['status'])
+        self.assertEqual(7, got['limitationDefinitions']['INPUT_GAPS']['count'])
+
+    def test_reproduction_instructions_name_the_script_where_it_ran(self):
+        for folder in ('scripts', 'tools'):
+            text = exp.reproduction(Path('x') / folder / 'v002-exp-a-evidence.py')
+            self.assertIn(folder + '/v002-exp-a-evidence.py', text)
+            self.assertNotIn({'scripts': 'tools', 'tools': 'scripts'}[folder] + '/v002', text)
+        for required in ('c409e8a30bff57ce95137f6af53722394e29f946', '25.0.4.1', 'PREFLIGHT', 'CONTROL', ' gate ',
+                         'TREATMENTS', '[single-arm]', ' report ', 'A1_NO_R2, A2_NO_HARVEST, A3_HOLD'):
+            self.assertIn(required, text)
+
+
 @unittest.skipUnless((ORIGINAL / 'sessions.jsonl').is_file(), 'original run not present')
 class OriginalEvidence(unittest.TestCase):
     @classmethod

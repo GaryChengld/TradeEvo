@@ -174,6 +174,15 @@ final class V001HistoricalInputs {
 
     static Prepared prepare(Calendar calendar, DayInput input, HistoricalRunConfig config, LegModel model,
                             String modelEvidence) {
+        return prepare(calendar, input, config, model, modelEvidence, VixInputPolicy.LEDGER_ONLY);
+    }
+
+    static Prepared prepare(Calendar calendar, DayInput input, HistoricalRunConfig config, LegModel model,
+                            String modelEvidence, VixInputPolicy policy) {
+        Objects.requireNonNull(policy);
+        if (policy == VixInputPolicy.VIX_Q1 && input.labels().vix() != PointLabel.UNVERIFIED_RADARS_LABEL) {
+            throw new IllegalArgumentException("VIX-Q1 is approved only for exploratory historical MODEL inputs");
+        }
         CalendarDay day = calendar.forDate(input.date());
         var issues = new ArrayList<CoverageIssue>();
         if (day.day() != Day.NORMAL) {
@@ -203,6 +212,10 @@ final class V001HistoricalInputs {
         var startGrid = input.labels().bars() == BarLabel.INTERVAL_START_ET
                 ? StartLabeledBarGrid.project(raw.candles(), day.at(OPEN).atZone(EXCHANGE), CLOSE) : null;
         V001Session.History joined = join(day, raw, input, config, startGrid);
+        if (policy == VixInputPolicy.VIX_Q1) {
+            joined = new V001Session.History(joined.bars(), VixQ1.apply(joined.vix()), joined.listings(),
+                    joined.snapshots());
+        }
         var listings = new ArrayList<>(input.archive());
         for (Listing listing : listings) {
             if (!listing.series().equals(series) || listing.available().isBefore(eligibility.available())) {

@@ -9,6 +9,8 @@ import java.nio.file.StandardOpenOption;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.LinkedHashMap;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -46,10 +48,19 @@ public final class V002HistoricalPopulation {
 
     private V002HistoricalPopulation() {}
 
+    static final String VIX_Q1_PREFLIGHT_AUTHORIZATION="V002_R5_VIX_Q1_PREFLIGHT_AUTHORIZED";
+
     public static void main(String[] args) throws IOException {
-        if (args.length!=6 || !List.of("PREFLIGHT","RUN").contains(args[0]))
-            throw new IllegalArgumentException("Expected PREFLIGHT|RUN bundle archive new-output-dir source-commit owner-authorization");
-        if (!args[4].matches("[0-9a-f]{40}") || !"V002_R5_HISTORICAL_IMPLEMENTATION_AND_BACKTEST_AUTHORIZED".equals(args[5]))
+        if (args.length!=6 && args.length!=7 || !List.of("PREFLIGHT","RUN").contains(args[0]))
+            throw new IllegalArgumentException("Expected PREFLIGHT|RUN bundle archive new-output-dir source-commit owner-authorization [input-quality-policy]");
+        VixInputPolicy policy=VixInputPolicy.parse(args.length==7?args[6]:null);
+        // The policy is implemented and may be inspected; no evaluation under it has been authorized.
+        if (policy==VixInputPolicy.VIX_Q1 && args[0].equals("RUN"))
+            throw new IllegalArgumentException("VIX-Q1 historical evaluation is not authorized; only PREFLIGHT may name it");
+        // An earlier backtest token must not stand in for the narrower VIX-Q1 preflight authorization.
+        String required=policy==VixInputPolicy.VIX_Q1 ? VIX_Q1_PREFLIGHT_AUTHORIZATION
+                : "V002_R5_HISTORICAL_IMPLEMENTATION_AND_BACKTEST_AUTHORIZED";
+        if (!args[4].matches("[0-9a-f]{40}") || !required.equals(args[5]))
             throw new IllegalArgumentException("Explicit source identity and Owner phase authorization required");
         var engine=EngineVersion.current();
         if (engine.dirty() || "unknown".equals(engine.commit()) || !args[4].startsWith(engine.commit()))
@@ -57,7 +68,7 @@ public final class V002HistoricalPopulation {
         Path bundle=Path.of(args[1]),archive=Path.of(args[2]),output=Path.of(args[3]);
         Population population=population(bundle,archive);
         Files.createDirectory(output);
-        writeNew(output.resolve("run-manifest.json"),Map.ofEntries(
+        var manifest=new TreeMap<String,Object>(Map.ofEntries(
                 Map.entry("runId",output.getFileName().toString()),Map.entry("mode",args[0]),Map.entry("sourceCommit",args[4]),
                 Map.entry("authorization",args[5]),Map.entry("specification",SPEC),Map.entry("S1",S1),Map.entry("E1",E1),
                 Map.entry("E2",E2),Map.entry("researchClosure",CLOSURE),Map.entry("populationSha256",POPULATION_SHA),
@@ -67,11 +78,87 @@ public final class V002HistoricalPopulation {
                 Map.entry("spyConvention","No eligible interval-volume representation designated; SPY_PROVENANCE_UNVERIFIED"),
                 Map.entry("addConvention","UNATTESTED_ARCHIVE; OVERWRITE_RISK_UNKNOWN; H1/H2/H3 separate"),
                 Map.entry("scope","EXPLORATORY_HISTORICAL_MODEL_EVALUATION; MODEL and simulated execution")));
+        manifest.putAll(policyIdentity(policy));
+        if (policy==VixInputPolicy.VIX_Q1) {
+            manifest.put("inputQualityPolicyCommit",VixQ1.POLICY_COMMIT);
+            manifest.put("ledger",ExploratoryVixQuality.FILE+" SHA-256 "+ExploratoryVixQuality.APPROVED_SHA256);
+            manifest.put("archiveSetSha256",population.data().required("archiveSha256").asText());
+            manifest.put("availabilityConvention","stored label + 90 s (UNVERIFIED_RADARS_LABEL); vixDelay does not apply");
+        }
+        writeNew(output.resolve("run-manifest.json"),manifest);
+        // Every policy-enabled launch keeps the per-session qualification record, evaluation included.
+        if (policy==VixInputPolicy.VIX_Q1)
+            writeNew(output.resolve("vix-q1-qualification.json"),qualification(population,archive));
         if (args[0].equals("PREFLIGHT")) {
             writeNew(output.resolve("preflight.json"),preflight(population,archive));
             return;
         }
-        execute(population,archive,output,args[4]);
+        execute(population,archive,output,args[4],policy);
+    }
+
+    /** The identities a policy-enabled manifest must carry. Ledger-only manifests are left as they were. */
+    static Map<String,Object> policyIdentity(VixInputPolicy policy) {
+        if (policy!=VixInputPolicy.VIX_Q1) return Map.of();
+        return Map.of("STRATEGY_SPECIFICATION_ID",SPEC,"INPUT_QUALITY_POLICY_ID",VixQ1.ID,
+                "VALIDATOR_SOURCE_ID","com/tradeevo/market/VixQualification.java git-blob "+VixQ1.VALIDATOR_BLOB
+                        +"; extracted from odtespx/VixValidation.java git-blob "+VixQ1.ORIGIN_BLOB,
+                "VALIDATOR_LIMITS",VixQ1.LIMITS);
+    }
+
+    /** VIX-Q1 qualification of every present session: inputs only, no strategy, MODEL or outcome. */
+    static Map<String,Object> qualification(Population p,Path archive) throws IOException {
+        var sessions=new TreeMap<String,Object>();
+        for (var day: new TreeMap<>(p.calendar().sessions()).entrySet()) {
+            if(day.getValue()!=Day.NORMAL)continue;
+            var raw=raw(p,archive,day.getKey());
+            if(raw==null)continue;
+            var calendarDay=p.calendar().forDate(day.getKey());
+            String date=day.getKey().toString();
+            var flags=p.quality().rows(day.getKey(),raw);
+            var input=V001HistoricalRunner.exploratoryInput(day.getKey(),raw,"archive",
+                    V001HistoricalRunner.eligibility(day.getKey(),p.modeled().required(date)),
+                    official(day.getKey(),p.data().required("series").required(date),p.settlements().required("dates").required(date)),
+                    flags);
+            var model=p.configuration().model().pricer();
+            V001HistoricalInputs.LegModel pricer=(spot,vix,time,leg)->
+                    BigDecimal.valueOf(model.price(spot,leg.strike().doubleValue(),vix,time,leg.type()));
+            // MODEL inputs only: no session, order, fill or outcome is produced here.
+            var points=V001HistoricalInputs.prepare(p.calendar(),input,p.configuration(),pricer,"qualification record")
+                    .history().vix();
+            var record=VixQ1.record(calendarDay,points);
+            record.put("rows",rowProvenance(day.getKey(),raw,flags,VixQ1.qualify(points)));
+            record.put("archiveSha256",p.data().required("dates").required(date).required("archiveSha256").asText());
+            record.put("modelSnapshots",V001HistoricalInputs.prepare(p.calendar(),input,p.configuration(),pricer,
+                    "qualification record",VixInputPolicy.VIX_Q1).pricingEvidence());
+            sessions.put(date,record);
+        }
+        return sessions;
+    }
+
+    /** Each qualified row joined to its source locator, raw text and ledger disposition. */
+    static List<Map<String,Object>> rowProvenance(LocalDate date,JsonNode payload,
+            Map<Integer,ExploratoryVixQuality.Flag> flags,List<VixQ1.Row> rows) {
+        var table=new ArrayList<Map<String,Object>>();
+        var history=payload.path("market_data").path("other_indexes_history");
+        for (var row: rows) {
+            var source=history.get(row.ordinal());
+            var entry=new LinkedHashMap<String,Object>();
+            entry.put("observationId",date+"#"+row.ordinal());
+            entry.put("locator",date+".json#/market_data/other_indexes_history/"+row.ordinal());
+            entry.put("rawLabel",source.path("time").asText());
+            entry.put("rawValue",source.get("vix"));
+            var flag=flags.get(row.ordinal());
+            entry.put("ledger",flag==null?"NOT_LISTED":flag.name());
+            entry.put("observed",row.observed());
+            entry.put("available",row.available());
+            entry.put("value",row.value());
+            entry.put("status",row.status());
+            entry.put("comparedWith",row.comparedWith());
+            entry.put("referenceOrdinal",row.referenceOrdinal());
+            entry.put("candidateOrdinal",row.candidateOrdinal());
+            table.add(entry);
+        }
+        return table;
     }
 
     static Population population(Path bundle,Path archive) throws IOException {
@@ -117,7 +204,7 @@ public final class V002HistoricalPopulation {
                 "spyDisposition","SPY_PROVENANCE_UNVERIFIED");
     }
 
-    private static void execute(Population p,Path archive,Path output,String sourceCommit) throws IOException {
+    private static void execute(Population p,Path archive,Path output,String sourceCommit,VixInputPolicy policy) throws IOException {
         writeNew(output.resolve("preflight.json"),preflight(p,archive));
         var model=p.configuration().model().pricer();
         var artifacts=new RunArtifactStore(output,JSON);
@@ -135,7 +222,7 @@ public final class V002HistoricalPopulation {
                         eligibility,official,p.quality().rows(date,raw));
                 var prepared=V001HistoricalInputs.prepare(p.calendar(),input,p.configuration(),
                         (spot,vix,time,leg)->BigDecimal.valueOf(model.price(spot,leg.strike().doubleValue(),vix,time,leg.type())),
-                        "Inherited V001 MODEL / "+p.configuration().model().provenance());
+                        "Inherited V001 MODEL / "+p.configuration().model().provenance(),policy);
                 var day=prepared.day();
                 var context=new SessionContext(day,CLOSE,prior,p.calendar().provenance());
                 for(Variant variant:VARIANTS) {
