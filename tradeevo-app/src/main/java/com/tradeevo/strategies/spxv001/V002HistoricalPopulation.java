@@ -35,7 +35,7 @@ import static com.tradeevo.strategies.spxv001.V001HistoricalBridge.*;
 public final class V002HistoricalPopulation {
     private static final ObjectMapper JSON = new ObjectMapper().findAndRegisterModules()
             .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
-    private static final List<Variant> VARIANTS = List.of(Variant.EP_H1,Variant.EP_H2,Variant.EP_H3,Variant.E0_H);
+    static final List<Variant> VARIANTS = List.of(Variant.EP_H1,Variant.EP_H2,Variant.EP_H3,Variant.E0_H);
     private static final String SPEC = "ceabb539e313e7a03694e6b6f98583b9df845628";
     private static final String S1 = "ec7187825dc77f9589b3acddac7dadff3e807a33";
     private static final String E1 = "8ccd72c291f933b224c36234b95944e2bbe30843";
@@ -49,25 +49,28 @@ public final class V002HistoricalPopulation {
     private V002HistoricalPopulation() {}
 
     static final String VIX_Q1_PREFLIGHT_AUTHORIZATION="V002_R5_VIX_Q1_PREFLIGHT_AUTHORIZED";
+    /** Owner authorization of one corrected evaluation; it names one run and activates nothing else. */
+    static final String VIX_Q1_CORRECTED_AUTHORIZATION="V002_R5_VIX_Q1_CORRECTED_HISTORICAL_EVALUATION_AUTHORIZED";
+    static final String VIX_Q1_CORRECTED_RUN_ID="v002-r5-vix-q1-exploratory-001";
+    private static final String LEGACY_AUTHORIZATION="V002_R5_HISTORICAL_IMPLEMENTATION_AND_BACKTEST_AUTHORIZED";
+    /** 148 present sessions by four variants. */
+    private static final int UNITS=148*4;
 
     public static void main(String[] args) throws IOException {
         if (args.length!=6 && args.length!=7 || !List.of("PREFLIGHT","RUN").contains(args[0]))
             throw new IllegalArgumentException("Expected PREFLIGHT|RUN bundle archive new-output-dir source-commit owner-authorization [input-quality-policy]");
         VixInputPolicy policy=VixInputPolicy.parse(args.length==7?args[6]:null);
-        // The policy is implemented and may be inspected; no evaluation under it has been authorized.
-        if (policy==VixInputPolicy.VIX_Q1 && args[0].equals("RUN"))
-            throw new IllegalArgumentException("VIX-Q1 historical evaluation is not authorized; only PREFLIGHT may name it");
-        // An earlier backtest token must not stand in for the narrower VIX-Q1 preflight authorization.
-        String required=policy==VixInputPolicy.VIX_Q1 ? VIX_Q1_PREFLIGHT_AUTHORIZATION
-                : "V002_R5_HISTORICAL_IMPLEMENTATION_AND_BACKTEST_AUTHORIZED";
-        if (!args[4].matches("[0-9a-f]{40}") || !required.equals(args[5]))
-            throw new IllegalArgumentException("Explicit source identity and Owner phase authorization required");
-        var engine=EngineVersion.current();
-        if (engine.dirty() || "unknown".equals(engine.commit()) || !args[4].startsWith(engine.commit()))
-            throw new IllegalArgumentException("Packaged runtime source identity differs from requested clean revision");
+        authorize(args[0],policy,args[4],args[5],Path.of(args[3]));
+        requireSource(args[4],EngineVersion.current());
         Path bundle=Path.of(args[1]),archive=Path.of(args[2]),output=Path.of(args[3]);
         Population population=population(bundle,archive);
-        Files.createDirectory(output);
+        boolean guarded=policy==VixInputPolicy.VIX_Q1;
+        long free=0;
+        if (guarded) {
+            HistoricalStorage.newCompressedDirectory(output);
+            free=Files.getFileStore(output).getUsableSpace();
+            HistoricalStorage.requireBudget(free);
+        } else Files.createDirectory(output);
         var manifest=new TreeMap<String,Object>(Map.ofEntries(
                 Map.entry("runId",output.getFileName().toString()),Map.entry("mode",args[0]),Map.entry("sourceCommit",args[4]),
                 Map.entry("authorization",args[5]),Map.entry("specification",SPEC),Map.entry("S1",S1),Map.entry("E1",E1),
@@ -84,6 +87,10 @@ public final class V002HistoricalPopulation {
             manifest.put("ledger",ExploratoryVixQuality.FILE+" SHA-256 "+ExploratoryVixQuality.APPROVED_SHA256);
             manifest.put("archiveSetSha256",population.data().required("archiveSha256").asText());
             manifest.put("availabilityConvention","stored label + 90 s (UNVERIFIED_RADARS_LABEL); vixDelay does not apply");
+            manifest.put("storage",HistoricalStorage.budget(free));
+            manifest.put("jvm",System.getProperty("java.vm.name")+" "+System.getProperty("java.runtime.version")
+                    +" "+java.lang.management.ManagementFactory.getRuntimeMXBean().getInputArguments());
+            manifest.put("operatingSystem",System.getProperty("os.name")+" "+System.getProperty("os.version"));
         }
         writeNew(output.resolve("run-manifest.json"),manifest);
         // Every policy-enabled launch keeps the per-session qualification record, evaluation included.
@@ -94,6 +101,25 @@ public final class V002HistoricalPopulation {
             return;
         }
         execute(population,archive,output,args[4],policy);
+    }
+
+    /** Each mode and policy accepts exactly one Owner authorization. */
+    static void authorize(String mode,VixInputPolicy policy,String sourceCommit,String authorization,Path output) {
+        boolean corrected=policy==VixInputPolicy.VIX_Q1 && mode.equals("RUN");
+        String required=corrected ? VIX_Q1_CORRECTED_AUTHORIZATION
+                : policy==VixInputPolicy.VIX_Q1 ? VIX_Q1_PREFLIGHT_AUTHORIZATION : LEGACY_AUTHORIZATION;
+        if (corrected && !required.equals(authorization))
+            throw new IllegalArgumentException("VIX-Q1 historical evaluation is not authorized without its dedicated Owner authorization");
+        if (!sourceCommit.matches("[0-9a-f]{40}") || !required.equals(authorization))
+            throw new IllegalArgumentException("Explicit source identity and Owner phase authorization required");
+        if (corrected && !VIX_Q1_CORRECTED_RUN_ID.equals(String.valueOf(output.getFileName())))
+            throw new IllegalArgumentException("The corrected evaluation is authorized only as "+VIX_Q1_CORRECTED_RUN_ID);
+    }
+
+    static void requireSource(String sourceCommit,EngineVersion engine) {
+        if (!sourceCommit.matches("[0-9a-f]{40}") || engine.dirty() || "unknown".equals(engine.commit())
+                || !sourceCommit.startsWith(engine.commit()))
+            throw new IllegalArgumentException("Packaged runtime source identity differs from requested clean revision");
     }
 
     /** The identities a policy-enabled manifest must carry. Ledger-only manifests are left as they were. */
@@ -206,9 +232,17 @@ public final class V002HistoricalPopulation {
 
     private static void execute(Population p,Path archive,Path output,String sourceCommit,VixInputPolicy policy) throws IOException {
         writeNew(output.resolve("preflight.json"),preflight(p,archive));
+        runPopulation(p,archive,output,sourceCommit,policy);
+    }
+
+    /** Every present session in calendar order; the census check belongs to the caller. */
+    static void runPopulation(Population p,Path archive,Path output,String sourceCommit,VixInputPolicy policy) throws IOException {
         var model=p.configuration().model().pricer();
         var artifacts=new RunArtifactStore(output,JSON);
         PriorSession prior=null;
+        var guard=policy==VixInputPolicy.VIX_Q1
+                ? new HistoricalStorage.Guard(output,UNITS,()->usableSpace(output)) : null;
+        String boundary="before the first session";
         try(var sessions=Files.newBufferedWriter(output.resolve("sessions.jsonl"),StandardOpenOption.CREATE_NEW);
             var decisions=Files.newBufferedWriter(output.resolve("decisions.jsonl"),StandardOpenOption.CREATE_NEW)) {
             for(var calendarEntry:new TreeMap<>(p.calendar().sessions()).entrySet()) {
@@ -226,6 +260,7 @@ public final class V002HistoricalPopulation {
                 var day=prepared.day();
                 var context=new SessionContext(day,CLOSE,prior,p.calendar().provenance());
                 for(Variant variant:VARIANTS) {
+                    if(guard!=null){boundary=date+" "+variant;guard.beforeUnit();}
                     var identity=new V002Journal.Identity("V002","r5",SPEC,sourceCommit,"MODEL / V001 inherited F5",Map.of("pricing",p.configuration().model().provenance()),variant,V002Journal.effectiveParameters());
                     var binding=new HistoricalRun.Binding(UUID.randomUUID(),identity,context,prepared.series(),p.configuration(),day.at(CLOSE).plusSeconds(1200));
                     var journal=new V002Journal();
@@ -233,13 +268,45 @@ public final class V002HistoricalPopulation {
                     var result=HistoricalRun.runPrepared(binding,raw,null,prepared.history(),prepared.settlement(),journal,artifacts);
                     summarize(sessions,decisions,result,journal);
                     System.out.printf("%s %s %s %s journal=%d%n",date,variant,result.status(),result.accountingStatus(),result.journalRecords());
+                    if(guard!=null) {
+                        if(result.status()!=HistoricalRun.Status.COMPLETED)
+                            throw new IllegalStateException("Session did not complete: "+result.status()+" "+result.failureMessage());
+                        guard.afterUnit(unitDirectory(output,binding.runId()),
+                                Map.of("date",date.toString(),"variant",variant.name()));
+                    }
                 }
                 var bars=new Bars(day,Timing.R4.barGrace());
                 bars.advance(CLOSE,day.at(CLOSE).plus(Timing.R4.barGrace()),prepared.history().bars());
                 prior=new PriorSession(date,CLOSE,false,bars.checks(),Evidence.MODELED,input.observedSource());
             }
+        } catch (IOException | RuntimeException | Error failure) {
+            if(guard!=null)recordIncomplete(output,boundary,guard.completedUnits(),failure);
+            throw failure;
         }
         writeNew(output.resolve("completion.json"),Map.of("finishedAt",Instant.now(),"status","POPULATION_PROCESSED"));
+    }
+
+    static Path unitDirectory(Path output,UUID runId) {
+        return output.resolve("runs").resolve(runId.toString());
+    }
+
+    private static long usableSpace(Path path) {
+        try {
+            return Files.getFileStore(path).getUsableSpace();
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
+    /** A stopped run keeps its partial output, has no completion record and is never resumed. */
+    static void recordIncomplete(Path output,String boundary,int completedUnits,Throwable failure) {
+        try {
+            writeNew(output.resolve("incomplete.json"),Map.of("status","INCOMPLETE","stoppedAt",Instant.now(),
+                    "boundary",boundary,"completedUnits",completedUnits,"expectedUnits",UNITS,
+                    "reason",failure.getClass().getName()+": "+failure.getMessage()));
+        } catch (IOException | RuntimeException secondary) {
+            failure.addSuppressed(secondary);
+        }
     }
 
     static void summarize(BufferedWriter sessions,BufferedWriter decisions,HistoricalRun.Result result,V002Journal journal) throws IOException {
