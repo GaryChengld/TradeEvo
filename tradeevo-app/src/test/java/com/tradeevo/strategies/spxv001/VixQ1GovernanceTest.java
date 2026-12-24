@@ -138,9 +138,21 @@ class VixQ1GovernanceTest {
                     throw new java.io.UncheckedIOException(e);
                 }
             }).map(f -> f.getFileName().toString()).sorted().toList();
-            assertThat(naming).containsExactly("V001HistoricalInputs.java", "V002HistoricalPopulation.java",
-                    "VixInputPolicy.java");
+            // EXP-V002-A-Q1 adds its launcher, its preflight and the shared replay that takes the policy from them.
+            assertThat(naming).containsExactly("ExpAQ1.java", "ExpAQ1Preflight.java", "ExpAReplay.java",
+                    "V001HistoricalInputs.java", "V002HistoricalPopulation.java", "VixInputPolicy.java");
         }
+        // Each of those states its policy: corrected stages are VIX-Q1 only, the original experiment stays
+        // ledger-only, and only the preflight reads both, to compare them.
+        assertThat(policies("ExpAQ1.java")).containsExactly("VIX_Q1");
+        assertThat(policies("ExpAReplay.java")).containsExactly("LEDGER_ONLY");
+        assertThat(policies("ExpAQ1Preflight.java")).containsExactly("LEDGER_ONLY", "VIX_Q1");
+    }
+
+    private static java.util.List<String> policies(String file) throws IOException {
+        var source = Files.readString(Path.of("src/main/java/com/tradeevo/strategies/spxv001", file));
+        return java.util.regex.Pattern.compile("VixInputPolicy\\.([A-Z_0-9]+)").matcher(source).results()
+                .map(match -> match.group(1)).toList();
     }
 
     @Test void theSessionRecordCoversEveryWindowAndTheRuler() {

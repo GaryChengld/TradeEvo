@@ -145,6 +145,11 @@ public final class ExpAReplay {
         }
         for (String required : List.of("run-manifest.json","sessions.jsonl","decisions.jsonl"))
             if (!checksums.containsKey(required)) throw new IllegalArgumentException("No recorded checksum for " + required);
+        return read(root,checksums);
+    }
+
+    /** The E-0/H entry history of a run whose files the caller has already verified against {@code checksums}. */
+    static Original read(Path root, Map<String,String> checksums) throws IOException {
         Map<LocalDate,JsonNode> sessions = new TreeMap<>();
         for (var row : rows(root.resolve("sessions.jsonl")))
             if ("E0_H".equals(row.path("variant").asText())) sessions.put(LocalDate.parse(row.required("date").asText()),row);
@@ -184,13 +189,18 @@ public final class ExpAReplay {
         }
     }
 
-    private interface SessionVisitor {
+    interface SessionVisitor {
         void visit(LocalDate date, JsonNode raw, V001HistoricalInputs.Prepared prepared, SessionContext context) throws IOException;
         default void disposition(LocalDate date, String disposition) throws IOException {}
     }
 
     /** Same preparation and prior-session chaining as V002HistoricalPopulation. */
     private static void sessions(V002HistoricalPopulation.Population p, Path archive, SessionVisitor visitor) throws IOException {
+        sessions(p,archive,VixInputPolicy.LEDGER_ONLY,visitor);
+    }
+
+    static void sessions(V002HistoricalPopulation.Population p, Path archive, VixInputPolicy policy, SessionVisitor visitor)
+            throws IOException {
         var model = p.configuration().model().pricer();
         PriorSession prior = null;
         for (var calendarEntry : new TreeMap<>(p.calendar().sessions()).entrySet()) {
@@ -206,7 +216,7 @@ public final class ExpAReplay {
                     eligibility,official,p.quality().rows(date,raw));
             var prepared = V001HistoricalInputs.prepare(p.calendar(),input,p.configuration(),
                     (spot,vix,time,leg) -> BigDecimal.valueOf(model.price(spot,leg.strike().doubleValue(),vix,time,leg.type())),
-                    "Inherited V001 MODEL / " + p.configuration().model().provenance());
+                    "Inherited V001 MODEL / " + p.configuration().model().provenance(),policy);
             var day = prepared.day();
             visitor.visit(date,raw,prepared,new SessionContext(day,CLOSE,prior,p.calendar().provenance()));
             var bars = new Bars(day,Timing.R4.barGrace());

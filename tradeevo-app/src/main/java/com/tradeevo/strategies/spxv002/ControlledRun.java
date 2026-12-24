@@ -89,7 +89,7 @@ public final class ControlledRun {
                         modelSnapshots.stream().sorted(Comparator.comparing(Snapshot::completed)).toList()))
             throw new IllegalArgumentException("Strategy and simulator require the same controlled valuation snapshots");
         replay = experiment==null || experiment.entry()==null || simulator==null ? null
-                : new FixedEntry.Port(experiment.entry(),simulator);
+                : new FixedEntry.Port(experiment.entry(),simulator,experiment.entryClock());
         Execution execution=replay!=null?replay:simulator==null?new Execution() {
             @Override public void submit(Order order) { throw new IllegalStateException("Order submitted without a supplied eligible series"); }
             @Override public void cancel(Order order,Instant requested) { throw new IllegalStateException("Cancellation without a supplied eligible series"); }

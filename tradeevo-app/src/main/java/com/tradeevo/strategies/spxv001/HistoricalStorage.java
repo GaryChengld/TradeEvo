@@ -68,9 +68,13 @@ final class HistoricalStorage {
     }
 
     static void requireBudget(long freeBytes) {
-        if (freeBytes < ESTIMATED_PEAK_BYTES + RESERVE_BYTES)
+        requireBudget(freeBytes, ESTIMATED_PEAK_BYTES);
+    }
+
+    static void requireBudget(long freeBytes, long estimatedPeakBytes) {
+        if (freeBytes < estimatedPeakBytes + RESERVE_BYTES)
             throw new IllegalStateException("Physical storage budget is insufficient: free " + freeBytes + ", estimated peak "
-                    + ESTIMATED_PEAK_BYTES + " plus reserve " + RESERVE_BYTES);
+                    + estimatedPeakBytes + " plus reserve " + RESERVE_BYTES);
     }
 
     static Map<String, Object> budget(long freeBytes) {

@@ -435,7 +435,7 @@ public final class V002Session {
         journal.append(V002Journal.Requirement.R6,null,null,null,null,evidence,
                 new V002Journal.SupplementIdentity(RetracementDiagnostics.SUPPLEMENT,RetracementDiagnostics.SOURCE_COMMIT));
         if (experiment != null) journal.append(V002Journal.Requirement.R6,null,null,null,null,evidence,
-                new ExperimentIdentity("EXP-V002-A",experiment.arm()));
+                new ExperimentIdentity(experiment.name(),experiment.arm()));
         journal.append(V002Journal.Requirement.R11,null,null,null,null,evidence,context);
         if (variant.forward()) forward = new ForwardObservations(context.day(), Objects.requireNonNull(designation),journal);
         else {

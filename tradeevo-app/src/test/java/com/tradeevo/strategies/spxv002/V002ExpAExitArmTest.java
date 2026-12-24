@@ -30,13 +30,17 @@ import static org.junit.jupiter.api.Assertions.*;
  * Market shapes follow the frozen V002 lifecycle examples; nothing here reads historical data.
  */
 class V002ExpAExitArmTest {
+
+    @org.junit.jupiter.api.AfterEach void writeForF13(org.junit.jupiter.api.TestInfo info) throws java.io.IOException {
+        F13Dump.journals(getClass().getSimpleName() + "." + info.getTestMethod().orElseThrow().getName());
+    }
     final CalendarDay day = new CalendarDay(LocalDate.of(2000,1,3),Day.NORMAL);
     final SpreadDirection PCS = SpreadDirection.BULL_PUT;
 
     private static BigDecimal bd(String x) { return new BigDecimal(x); }
     private Instant t(String time) { return day.at(LocalTime.parse(time)); }
 
-    private final class Fixture {
+    final class Fixture {
         final V002Journal journal = new V002Journal();
         final List<Execution.Order> orders = new ArrayList<>();
         final List<Object> pending = new ArrayList<>();
@@ -47,6 +51,7 @@ class V002ExpAExitArmTest {
 
         /** A null arm is the frozen session, constructed without any experiment. */
         Fixture(ExitArm arm) {
+            F13Dump.opened(journal);
             var port = new Execution() {
                 @Override public void submit(Order order) { orders.add(order); }
                 @Override public void cancel(Order order, Instant at) {}
@@ -64,9 +69,16 @@ class V002ExpAExitArmTest {
                 pending.add(read(Symbol.ADD,j,add,at,at.plusSeconds(5),null));
                 pending.add(read(Symbol.SPY,j,bd("1000000"),at,at.plusSeconds(40),new Interval(end(day,j - 1),at)));
             }
+            qualify();
             var at = end(day,30).plusSeconds(20);
             pending.add(new Listing(series,OptionType.PUT,Set.of(pair.shortStrike(),pair.longStrike()),at));
             mark(30,"1.08");
+        }
+        /** EXP-V002-A-Q1 F1: the parent cases run with VIX-Q1 qualifying the supplied VIX rows. */
+        private void qualify() {
+            var rows = pending.stream().filter(Vix.class::isInstance).map(Vix.class::cast).toList();
+            pending.removeIf(Vix.class::isInstance);
+            pending.addAll(com.tradeevo.strategies.spxv001.VixQ1.apply(rows));
         }
         Reading read(Symbol symbol, int slot, BigDecimal value, Instant at, Instant available, Interval interval) {
             String id = symbol + "-" + slot;

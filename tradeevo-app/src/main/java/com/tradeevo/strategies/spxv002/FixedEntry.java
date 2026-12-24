@@ -31,9 +31,13 @@ public record FixedEntry(Map<LocalTime,Check> checks, Map<Long,EntryOrder> order
                              List<Fill<Leg>> fills, BigDecimal costs) {
         public EntryOrder { fills = List.copyOf(fills); }
     }
-    /** entry is null only in controlled fixtures that select their own synthetic entry. */
-    public record Experiment(ExitArm arm, FixedEntry entry) {
-        public Experiment { Objects.requireNonNull(arm); }
+    /**
+     * entry is null only in controlled fixtures that select their own synthetic entry. entryClock makes the replay
+     * step the clock where the original entry orders did; EXP-V002-A ran without it.
+     */
+    public record Experiment(ExitArm arm, FixedEntry entry, String name, boolean entryClock) {
+        public Experiment { Objects.requireNonNull(arm); Objects.requireNonNull(name); }
+        public Experiment(ExitArm arm, FixedEntry entry) { this(arm,entry,"EXP-V002-A",false); }
     }
 
     public FixedEntry { checks = Map.copyOf(checks); orders = Map.copyOf(orders); }
@@ -85,10 +89,14 @@ public record FixedEntry(Map<LocalTime,Check> checks, Map<Long,EntryOrder> order
         private final Map<Long,EntryOrder> pending = new LinkedHashMap<>();
         private final java.util.Set<Long> entryIds = new java.util.HashSet<>();
         private long sequence;
+        private final boolean entryClock;
+        /** Per pending entry order, the steps it still adds before its report. */
+        private final Map<Long,List<Instant>> wakes = new LinkedHashMap<>();
 
-        Port(FixedEntry entry, HistoricalAtomicSimulator simulator) {
+        Port(FixedEntry entry, HistoricalAtomicSimulator simulator, boolean entryClock) {
             this.entry = entry;
             this.simulator = simulator;
+            this.entryClock = entryClock;
         }
 
         @Override public void submit(Order order) {
@@ -101,6 +109,19 @@ public record FixedEntry(Map<LocalTime,Check> checks, Map<Long,EntryOrder> order
                 throw new IllegalStateException("Replayed entry order differs from the recorded order: " + order);
             entryIds.add(order.id());
             pending.put(order.id(),recorded);
+            if (entryClock) wakes.put(order.id(),wakes(order,recorded));
+        }
+
+        private List<Instant> wakes(Order order, EntryOrder recorded) {
+            var times = simulator.wakeTimes(order);
+            List<Instant> out = new ArrayList<>();
+            for (var time : times) {
+                // An order cancelled before its first match is never matched, so that step does not occur.
+                boolean firstMatch = times.size() == 2 && time.equals(times.getFirst());
+                if (firstMatch && recorded.status() == Status.CANCELLED && recorded.occurred().isBefore(time)) continue;
+                if (time.isBefore(recorded.available())) out.add(time);
+            }
+            return out;
         }
 
         @Override public void cancel(Order order, Instant requested) {
@@ -112,6 +133,8 @@ public record FixedEntry(Map<LocalTime,Check> checks, Map<Long,EntryOrder> order
             Instant next = simulator.nextTime();
             for (var order : pending.values())
                 if (next == null || order.available().isBefore(next)) next = order.available();
+            for (var times : wakes.values()) for (var time : times)
+                if (next == null || time.isBefore(next)) next = time;
             return next;
         }
 
@@ -125,7 +148,9 @@ public record FixedEntry(Map<LocalTime,Check> checks, Map<Long,EntryOrder> order
                 reports.add(new Report(++sequence,id,order.status(),order.occurred(),order.available(),
                         order.fills(),quantities,order.costs()));
                 pending.remove(id);
+                wakes.remove(id);
             }
+            wakes.values().forEach(times -> times.removeIf(time -> !time.isAfter(target)));
             // One report sequence across both sources, as the single original simulator produced.
             for (var report : simulator.advanceTo(target)) reports.add(new Report(++sequence,report.orderId(),
                     report.status(),report.occurred(),report.available(),report.fills(),report.finalQuantities(),report.costs()));

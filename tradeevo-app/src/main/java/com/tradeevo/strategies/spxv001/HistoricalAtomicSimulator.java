@@ -129,6 +129,12 @@ public final class HistoricalAtomicSimulator implements Execution {
         }
     }
 
+    /** The clock instants a pending order adds of its own: its first match and its expiry boundary. */
+    public List<Instant> wakeTimes(Order order) {
+        var state = new Pending(order, cutoff, config);
+        return state.first.isBefore(state.boundary) ? List.of(state.first, state.boundary) : List.of(state.boundary);
+    }
+
     public Instant nextTime() {
         Instant next = nextSnapshot < snapshots.size() ? snapshots.get(nextSnapshot).completed() : null;
         for (Pending state : pending.values()) {
