@@ -1,0 +1,17 @@
+﻿{
+  "scope": "EC-1 EC-2 EC-3 only; offline evidence reconciliation",
+  "source": "94c3333e4577955251a9eec7757477e1fded3cfe",
+  "frozen": "ceabb539e313e7a03694e6b6f98583b9df845628",
+  "S1": "ec7187825dc77f9589b3acddac7dadff3e807a33",
+  "parent": "quantitative-mechanism-analysis-003",
+  "packages": {
+    "research-handoff": "cae159bc7407a3d08d21106c251b79837433c8d13c3de210a368be6dafa7b755",
+    "research-evidence-extension-001": "820aff37e7c349b59b7dcfb3cc1121f43ed9289c054437c0792308d51787e590",
+    "quantitative-mechanism-analysis-003": "00f8e3afd530d597efefff490d8ee285e612db52c4682a5868e53fb8e9504b76"
+  },
+  "EC1": "Join recorded 174 side-selected contexts to immutable entry decisions. Reconstruct listed candidate membership, rounded credit >=1 farthest strike, then cap and cushion, structural lines using recorded reference availability, cross-side state then range-buffer precedence; join fills and orders. Prior gate values and native listing completeness qualify coverage. No theoretical grid generation beyond recorded listing.",
+  "EC2": "Join recorded checks to original entry decision and retained terminal bar grid; VALID terminal first delivery availability establishes causal eligibility when status transition is at first delivery. Derive e/n from nominal clocks, fixed ruler from entry decision, exact extrema and earliest ties; compare exact identities/status and abs error <= 1e-12 + 1e-12*abs(expected), exact numerical zero. Missing grid or unavailable visibility -> limited classification.",
+  "EC3": "Audit accepted mapping inventories and known deferred obligations, retain original IDs and dependencies, add CR-H32..38. No new comparative extraction.",
+  "missing": "Do not infer unrecorded values; stop on confirmed material violation or input-integrity failure.",
+  "output": "Create-only package with input register, plan, check/context detail, coverage, findings, receipts, dictionary and SHA256SUMS."
+}

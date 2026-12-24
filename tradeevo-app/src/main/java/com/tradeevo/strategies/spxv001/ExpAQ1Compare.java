@@ -1,0 +1,883 @@
+package com.tradeevo.strategies.spxv001;
+
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HexFormat;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.core.JsonToken;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.tradeevo.strategies.spxv002.FixedEntry;
+
+import static com.tradeevo.strategies.spxv001.ExpAQ1Register.*;
+
+/**
+ * Exact comparison of recorded evidence under the frozen parent protocol (sections 2.2 and 2.3) and supplement C1.
+ * Numbers compare by exact value; there is no tolerance. A missing field and an explicit null differ. Only the
+ * rules of {@link ExpAQ1Register} depart from exact ordered equality, and each validates what it sets aside.
+ * Malformed evidence is refused with an exception: it can never produce a pass.
+ */
+final class ExpAQ1Compare {
+    static final ObjectMapper JSON = FixedEntry.mapper();
+    /** How run artifacts are written: instants as text, as the earlier runs recorded them. */
+    static final ObjectMapper JSON_WRITER = FixedEntry.mapper()
+            .disable(com.fasterxml.jackson.databind.SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+    private static final int LIMIT = 100;
+
+    /** The run-specific identifiers of one side. No two roles may share a value. */
+    record Identity(String runId, String sessionRunId, String sourceCommit) {
+        Identity {
+            var seen = new java.util.HashSet<String>();
+            for (var value : new String[] {runId, sessionRunId, sourceCommit})
+                if (value != null && (value.isBlank() || !seen.add(value)))
+                    throw new IllegalArgumentException("STOP: ambiguous run identifiers");
+        }
+
+        String of(Role role) {
+            return switch (role) {
+                case RUN -> runId;
+                case SESSION_RUN -> sessionRunId;
+                case SOURCE -> sourceCommit;
+            };
+        }
+    }
+
+    record Difference(String location, String path, String expected, String actual, String rule) {}
+
+    private final Comparison comparison;
+    private final Map<String, Rule> rules = new LinkedHashMap<>();
+    private final Identity expected, actual;
+    private final List<Difference> differences = new ArrayList<>();
+    private final List<String> unreconciled = new ArrayList<>();
+    private int limit = LIMIT;
+    /** Positions of the journals of the unit being compared; null when that side has no retained journal. */
+    private Positions expectedPositions, actualPositions;
+
+    ExpAQ1Compare(Comparison comparison, Identity expected, Identity actual) {
+        this.comparison = comparison;
+        this.expected = expected;
+        this.actual = actual;
+        for (var rule : RULES)
+            if (rule.status() == Status.ACTIVE && rule.comparisons().contains(comparison)) rules.put(rule.path(), rule);
+    }
+
+    /** Comparison B on an affected session: every difference is recorded, none is capped and none is judged. */
+    ExpAQ1Compare explanatory() {
+        if (comparison != Comparison.B) throw new IllegalStateException("Only comparison B is explanatory");
+        limit = Integer.MAX_VALUE;
+        return this;
+    }
+
+    List<Difference> differences() { return List.copyOf(differences); }
+    boolean matches() { return differences.isEmpty(); }
+    /** Journal counts that could not be checked because the journal is not retained. */
+    List<String> unreconciled() { return List.copyOf(unreconciled); }
+
+    static String registerSha256() { return ExpAQ1Register.sha256(); }
+
+    // Strict reading: a repeated key or trailing content refuses the document.
+
+    static JsonNode read(Path file) throws IOException {
+        try (var parser = JSON.createParser(Files.newInputStream(file))) {
+            return whole(parser, file.getFileName().toString());
+        }
+    }
+
+    static JsonNode read(String text) throws IOException {
+        try (var parser = JSON.createParser(text)) {
+            return whole(parser, "document");
+        }
+    }
+
+    private static JsonNode whole(JsonParser parser, String name) throws IOException {
+        parser.enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION);
+        JsonNode node = JSON.readTree(parser);
+        if (node == null || parser.nextToken() != null) throw new IOException("STOP: not one JSON document: " + name);
+        return node;
+    }
+
+    // Records and rows.
+
+    /** Compares one record; root is session, decision, preparation, binding or result. */
+    ExpAQ1Compare record(String location, String root, JsonNode expectedNode, JsonNode actualNode) {
+        if (root.equals("decision") && comparison == Comparison.C && expectedNode instanceof ObjectNode reference
+                && actualNode instanceof ObjectNode replayed && reference.path("entry").isObject()
+                && replayed.path("entry").isNull()) {
+            var block = reference.get("entry");
+            checkBlock(location, ROW_BLOCK, reference, block);
+            compare(location, ROW_BLOCK + ".reason", block.get("reason"), replayed.get("reason"));
+            compare(location, ROW_BLOCK + ".selected", block.get("selected"), replayed.get("storedEntry"));
+            compare(location, root, reference.deepCopy().without("entry"), replayed.deepCopy().without("entry"));
+        } else compare(location, root, expectedNode, actualNode);
+        return this;
+    }
+
+    private static final Set<String> SIDE_FIELDS = Set.of("side", "step", "reason", "candidates", "selected", "cushion",
+            "entry", "lines", "contractTrace", "steps", "candidateAssessments");
+
+    /**
+     * The reference's entry-selection block, field by field. It may be set aside only if it says nothing that the
+     * record's own compared fields do not: its reason and selection are the record's reason and stored entry.
+     */
+    private void checkBlock(String location, String path, JsonNode holder, JsonNode block) {
+        String id = "S-" + path;
+        if (!"SEEK".equals(holder.path("lifecycleState").asText()) || !empty(holder.get("exit")))
+            violation(location, path, "an entry block only in state SEEK without an exit check", id);
+        block.fieldNames().forEachRemaining(field -> {
+            if (!rules.containsKey(path + "." + field)) violation(location, path + "." + field, "unregistered field", id);
+        });
+        for (var field : List.of("reason", "selected", "sides", "valuationIdentity"))
+            if (!block.has(field)) violation(location, path + "." + field, "missing field", id);
+        if (!same(block.get("reason"), holder.get("reason")))
+            violation(location, path + ".reason", "differs from the record's reason", id);
+        var selected = block.get("selected");
+        if (!same(selected, holder.get("storedEntry")))
+            violation(location, path + ".selected", "differs from the record's storedEntry", id);
+        var sides = block.path("sides");
+        boolean selectedSide = false;
+        for (var side : sides) {
+            side.fieldNames().forEachRemaining(field -> {
+                if (!SIDE_FIELDS.contains(field)) violation(location, path + ".sides[]." + field, "unregistered field", id);
+            });
+            if (selected != null && selected.isObject() && same(side.get("entry"), selected)) selectedSide = true;
+        }
+        if (selected != null && selected.isObject()) {
+            if (!selectedSide) violation(location, path + ".sides", "no side holds the selected entry", id);
+            if (!same(selected.get("valuationIdentity"), block.get("valuationIdentity")))
+                violation(location, path + ".valuationIdentity", "differs from the selection's", id);
+        }
+    }
+
+    /** Exact structural equality: numbers by value, missing and null distinct, order kept. */
+    private static boolean same(JsonNode a, JsonNode b) {
+        if (a == null || b == null) return a == b;
+        if (a.isNumber() && b.isNumber()) return a.decimalValue().compareTo(b.decimalValue()) == 0;
+        if (a.isObject() && b.isObject()) {
+            if (a.size() != b.size()) return false;
+            var names = a.fieldNames();
+            while (names.hasNext()) {
+                var name = names.next();
+                if (!b.has(name) || !same(a.get(name), b.get(name))) return false;
+            }
+            return true;
+        }
+        if (a.isArray() && b.isArray()) {
+            if (a.size() != b.size()) return false;
+            for (int i = 0; i < a.size(); i++) if (!same(a.get(i), b.get(i))) return false;
+            return true;
+        }
+        return a.equals(b);
+    }
+
+    private static boolean missing(JsonNode node) { return node == null || node.isMissingNode(); }
+    private static boolean empty(JsonNode node) { return missing(node) || node.isNull(); }
+
+    /** NaN and the infinities have no exact value; they are recorded, and compared, as their text. */
+    private static JsonNode recorded(JsonNode node) {
+        return node != null && (node.isDouble() || node.isFloat()) && !Double.isFinite(node.doubleValue())
+                ? JSON.getNodeFactory().textNode(node.asText()) : node;
+    }
+
+    private void compare(String location, String path, JsonNode a, JsonNode b) {
+        if (differences.size() >= limit) return;
+        a = recorded(a);
+        b = recorded(b);
+        var rule = rules.get(path);
+        String id = rule == null ? null : rule.id();
+        if (missing(a) || missing(b)) {
+            if (missing(a) != missing(b)) add(location, path, a, b, id);
+            return;
+        }
+        if (rule != null) switch (rule.method()) {
+            case IDENTIFIER -> { identifier(location, rule, a, b); return; }
+            case COUNT -> { count(location, rule, a, b); return; }
+            case ROW_ORDINAL -> { rowOrdinal(location, rule, a, b); return; }
+            default -> { }
+        }
+        var unordered = rules.get(path + "[]");
+        if (unordered != null && unordered.method() == Method.UNORDERED
+                && !(a.isArray() && b.isArray()) && !(a.isNull() && b.isNull())) {
+            add(location, path, a, b, unordered.id());
+            return;
+        }
+        if (a.isObject() && b.isObject()) {
+            var keys = new TreeSet<String>();
+            a.fieldNames().forEachRemaining(keys::add);
+            b.fieldNames().forEachRemaining(keys::add);
+            for (var key : keys) compare(location, path + "." + key, a.get(key), b.get(key));
+        } else if (a.isArray() && b.isArray()) {
+            if (a.size() != b.size()) {
+                add(location, path + ".length", JSON.getNodeFactory().numberNode(a.size()),
+                        JSON.getNodeFactory().numberNode(b.size()), id);
+                return;
+            }
+            boolean set = unordered != null && unordered.method() == Method.UNORDERED;
+            var left = set ? members(location, path, a, unordered) : elements(a);
+            var right = set ? members(location, path, b, unordered) : elements(b);
+            for (int i = 0; i < left.size(); i++) compare(location, path + "[]", left.get(i), right.get(i));
+        } else if (a.isNumber() && b.isNumber()) {
+            if (a.decimalValue().compareTo(b.decimalValue()) != 0) add(location, path, a, b, id);
+        } else if (!a.equals(b)) {
+            add(location, path, a, b, id);
+        }
+    }
+
+    private static List<JsonNode> elements(JsonNode array) {
+        List<JsonNode> out = new ArrayList<>(array.size());
+        array.forEach(out::add);
+        return out;
+    }
+
+    /** A set on an approved path: numbers only, none repeated; returned in numeric order. */
+    private List<JsonNode> members(String location, String path, JsonNode array, Rule rule) {
+        var out = elements(array);
+        if (out.stream().anyMatch(n -> !n.isNumber())) {
+            violation(location, path, "a set member that is not a number", rule.id());
+            return out;
+        }
+        out.sort(Comparator.comparing(JsonNode::decimalValue));
+        for (int i = 1; i < out.size(); i++)
+            if (out.get(i).decimalValue().compareTo(out.get(i - 1).decimalValue()) == 0)
+                violation(location, path, "a repeated set member", rule.id());
+        return out;
+    }
+
+    private void identifier(String location, Rule rule, JsonNode a, JsonNode b) {
+        var role = IDENTIFIERS.get(rule.path());
+        String x = expected.of(role), y = actual.of(role);
+        boolean matches = x == null && y == null ? a.equals(b)
+                : a.isTextual() && b.isTextual() && a.textValue().equals(x) && b.textValue().equals(y);
+        if (!matches) add(location, rule.path(), a, b, rule.id());
+    }
+
+    private static boolean whole(JsonNode node) {
+        return node.isIntegralNumber() || node.isNumber() && node.decimalValue().stripTrailingZeros().scale() <= 0;
+    }
+
+    private void count(String location, Rule rule, JsonNode a, JsonNode b) {
+        boolean valid = whole(a) && whole(b) && a.longValue() >= 0 && b.longValue() >= 0;
+        if (!valid) {
+            add(location, rule.path(), a, b, rule.id());
+            return;
+        }
+        reconcile(location, rule, "expected", a.longValue(), expectedPositions);
+        reconcile(location, rule, "actual", b.longValue(), actualPositions);
+    }
+
+    private void reconcile(String location, Rule rule, String side, long declared, Positions journal) {
+        if (journal == null) unreconciled.add(side + " " + rule.path() + ": no retained journal");
+        else if (declared != journal.records)
+            violation(location, rule.path(), side + " declares " + declared + " records, its journal holds "
+                    + journal.records, rule.id());
+    }
+
+    private void rowOrdinal(String location, Rule rule, JsonNode a, JsonNode b) {
+        if (!whole(a) || !whole(b) || a.longValue() <= 0 || b.longValue() <= 0) {
+            add(location, rule.path(), a, b, rule.id());
+            return;
+        }
+        if (expectedPositions == null || actualPositions == null) return;
+        var x = expectedPositions.pairs.get(a.longValue());
+        var y = actualPositions.pairs.get(b.longValue());
+        if (x == null || !x.equals(y)) add(location, rule.path(), a, b, rule.id());
+    }
+
+    private void add(String location, String path, JsonNode a, JsonNode b, String rule) {
+        if (differences.size() < limit) differences.add(new Difference(location, path, show(a), show(b), rule));
+    }
+
+    private void violation(String location, String path, String what, String rule) {
+        if (differences.size() < limit) differences.add(new Difference(location, path, "valid evidence", what, rule));
+    }
+
+    private static String show(JsonNode node) {
+        if (missing(node)) return "<absent>";
+        String text = node.toString();
+        return text.length() > 300 ? text.substring(0, 300) + "..." : text;
+    }
+
+    // One unit.
+
+    /**
+     * Everything retained for one session: the journals where asked, then the session row, every decision row, and
+     * preparation, binding and result. The caller says which journals must exist; a missing one is never skipped.
+     */
+    void unit(ExpAQ1Evidence.Records expectedRecords, ExpAQ1Evidence.Records actualRecords, LocalDate date,
+              boolean expectedJournal) throws IOException {
+        var row = expectedRecords.row(date);
+        Path first = expectedJournal ? expectedRecords.artifact(date, "v002-journal") : null;
+        Path second = actualRecords.artifact(date, "v002-journal");
+        if (first != null)
+            journals(first, second, row.path("position").path("entryDecision").asText(null));
+        else {
+            expectedPositions = null;
+            actualPositions = positions(second);
+        }
+        rows(expectedRecords, actualRecords, date);
+        var names = Map.of("preparation", "v001-preparation", "binding", "v002-binding", "result", "v002-result");
+        for (var root : List.of("preparation", "binding", "result"))
+            record(root, root, read(expectedRecords.artifact(date, names.get(root))),
+                    read(actualRecords.artifact(date, names.get(root))));
+    }
+
+    /** The session row and every decision row of one date, without journals. */
+    void rows(ExpAQ1Evidence.Records expectedRecords, ExpAQ1Evidence.Records actualRecords, LocalDate date) {
+        record("session", "session", expectedRecords.row(date), actualRecords.row(date));
+        var a = expectedRecords.decisions(date);
+        var b = actualRecords.decisions(date);
+        targets("expected", expectedRecords.row(date), a, expectedPositions);
+        targets("actual", actualRecords.row(date), b, actualPositions);
+        if (a.size() != b.size())
+            differences.add(new Difference("decisions", "decision.count", "" + a.size(), "" + b.size(), null));
+        else for (int i = 0; i < a.size(); i++)
+            record("decision " + a.get(i).path("nominal").asText(), "decision", a.get(i), b.get(i));
+    }
+
+    /** Each side's row positions must name the right kind of record in that side's own journal. */
+    private void targets(String side, JsonNode session, List<JsonNode> decisions, Positions journal) {
+        var rule = rules.get("decision.journalOrdinal");
+        if (rule != null) {
+            long previous = 0;
+            for (var decision : decisions) {
+                var node = decision.path("journalOrdinal");
+                if (node.isMissingNode()) continue;
+                long ordinal = node.asLong();
+                String location = side + " decision " + decision.path("nominal").asText();
+                if (ordinal <= previous) violation(location, rule.path(), "ordinals do not increase", rule.id());
+                previous = ordinal;
+                if (journal != null && !sameTime(decision.path("nominal").asText(), journal.decisions.get(ordinal)))
+                    violation(location, rule.path(), "does not name this decision's snapshot record", rule.id());
+            }
+        }
+        var lifecycle = rules.get("session.finalAccounting.lifecycleOrdinal");
+        var node = session.path("finalAccounting").path("lifecycleOrdinal");
+        if (lifecycle != null && journal != null && !node.isMissingNode()
+                && !"V002Session$LifecycleIdentity".equals(journal.types.get(node.asLong())))
+            violation(side + " session", lifecycle.path(), "does not name a lifecycle record", lifecycle.id());
+    }
+
+    private static boolean sameTime(String a, String b) {
+        return b != null && LocalTime.parse(a).equals(LocalTime.parse(b));
+    }
+
+    // Journals: up to gigabytes, so they are streamed one record at a time.
+
+    private static final Set<String> ENVELOPE = Set.of("ordinal", "requirement", "visibleAt", "runtimeSequence",
+            "occurred", "providerSequence", "evidence", "inputType", "input", "structuredMaps", "schemaVersion",
+            "typedEvidence");
+    private static final int STORED_SCHEMA = 2;
+
+    interface RecordVisitor {
+        void visit(long index, ObjectNode record) throws IOException;
+    }
+
+    /** The whole journal or an exception: every element must be one complete record of the stored schema. */
+    static void stream(Path journal, RecordVisitor visitor) throws IOException {
+        try (JsonParser parser = JSON.createParser(Files.newInputStream(journal))) {
+            parser.enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION);
+            String name = journal.getFileName().toString();
+            if (parser.nextToken() != JsonToken.START_ARRAY) throw new IOException("STOP: not a journal: " + name);
+            long index = 0, previous = 0;
+            JsonToken token;
+            while ((token = parser.nextToken()) == JsonToken.START_OBJECT) {
+                ObjectNode record = JSON.readTree(parser);
+                var keys = new java.util.HashSet<String>();
+                record.fieldNames().forEachRemaining(keys::add);
+                var ordinal = record.path("ordinal");
+                if (!keys.equals(ENVELOPE) || !ordinal.isIntegralNumber() || ordinal.asLong() <= previous
+                        || record.path("inputType").asText("").isBlank() || !record.path("inputType").isTextual()
+                        || record.path("schemaVersion").asInt(-1) != STORED_SCHEMA
+                        || !record.path("typedEvidence").isObject() || !record.path("structuredMaps").isArray())
+                    throw new IOException("STOP: unsupported or incomplete journal record " + index + " in " + name);
+                previous = ordinal.asLong();
+                visitor.visit(index++, record);
+            }
+            if (token != JsonToken.END_ARRAY || parser.nextToken() != null)
+                throw new IOException("STOP: truncated or trailing content in journal " + name);
+        }
+    }
+
+    static String type(JsonNode record) {
+        String name = record.path("inputType").asText();
+        return name.substring(name.lastIndexOf('.') + 1);
+    }
+
+    /** What alignment and record rules need of one record. */
+    private record Entry(long index, long ordinal, String type, String decision, Selection selection,
+                         Valuation valuation) {}
+    private record Selection(boolean block, boolean seek, String valuationIdentity, boolean waits) {}
+    private record Valuation(boolean selected, String identity) {}
+
+    /** What rows need of one side's journal. */
+    private static final class Positions {
+        private long records;
+        private final Map<Long, String> types = new HashMap<>(), decisions = new HashMap<>();
+        private final Map<Long, Long> pairs = new HashMap<>();
+    }
+
+    private static List<Entry> entries(Path journal, Positions positions) throws IOException {
+        List<Entry> out = new ArrayList<>();
+        stream(journal, (index, record) -> {
+            String type = type(record);
+            var input = record.path("input");
+            String decision = null;
+            Selection selection = null;
+            Valuation valuation = null;
+            if (type.equals("V002Session$DecisionSnapshot")) {
+                decision = input.path("nominal").asText() + "|" + input.path("cutoff").asText();
+                var block = input.path("entry");
+                boolean waits = false;
+                for (var side : block.path("sides"))
+                    if ("WAIT_NO_VALUATION".equals(side.path("reason").asText())) waits = true;
+                selection = new Selection(block.isObject(), "SEEK".equals(input.path("lifecycleState").asText())
+                        && empty(input.get("exit")), block.path("valuationIdentity").textValue(), waits);
+                positions.decisions.put(record.path("ordinal").asLong(), input.path("nominal").asText());
+            } else if (type.equals("V002Session$ValuationAssessment")) {
+                var id = input.path("decision");
+                decision = id.path("nominal").asText() + "|" + id.path("cutoff").asText();
+                var selected = input.path("selected");
+                valuation = new Valuation(selected.isObject(), selected.path("identity").textValue());
+            }
+            long ordinal = record.path("ordinal").asLong();
+            positions.types.put(ordinal, type);
+            positions.records++;
+            out.add(new Entry(index, ordinal, type, decision, selection, valuation));
+        });
+        return out;
+    }
+
+    private static Positions positions(Path journal) throws IOException {
+        var out = new Positions();
+        entries(journal, out);
+        return out;
+    }
+
+    /**
+     * Records are paired in order within their type, and the pairs must keep the same interleaving. A journal
+     * position held in a registered field compares as the pair it points to. Everything else is compared.
+     */
+    void journals(Path expectedJournal, Path actualJournal) throws IOException {
+        journals(expectedJournal, actualJournal, null);
+    }
+
+    void journals(Path expectedJournal, Path actualJournal, String entryNominal) throws IOException {
+        var first = new Positions();
+        var second = new Positions();
+        var a = entries(expectedJournal, first);
+        var b = entries(actualJournal, second);
+        var omittedA = omittedValuations(a, b, entryNominal);
+        var omittedB = new java.util.HashSet<Long>();
+        if (comparison == Comparison.C) validateExperimentRecord(actualJournal, a, b, omittedB);
+        var left = byType(a, omittedA);
+        var right = byType(b, omittedB);
+        var types = new TreeSet<String>(left.keySet());
+        types.addAll(right.keySet());
+        Map<Long, Integer> expectedPairs = new HashMap<>(), actualPairs = new HashMap<>();
+        List<long[]> pairs = new ArrayList<>();
+        for (var type : types) {
+            var x = left.getOrDefault(type, List.of());
+            var y = right.getOrDefault(type, List.of());
+            if (x.size() != y.size())
+                add("journal", "journal:" + type + ".count", number(x.size()), number(y.size()), null);
+            for (int i = 0; i < Math.min(x.size(), y.size()); i++)
+                pairs.add(new long[] {x.get(i).index(), y.get(i).index(), x.get(i).ordinal(), y.get(i).ordinal()});
+        }
+        pairs.sort(Comparator.comparingLong(p -> p[0]));
+        long previous = -1;
+        for (int i = 0; i < pairs.size(); i++) {
+            var pair = pairs.get(i);
+            if (pair[1] < previous) violation("journal record " + pair[0] + " / " + pair[1], "journal.order",
+                    "records interleave differently", null);
+            previous = pair[1];
+            expectedPairs.put(pair[0], i);
+            actualPairs.put(pair[1], i);
+            first.pairs.put(pair[2], (long) i);
+            second.pairs.put(pair[3], (long) i);
+        }
+        var x = digests(expectedJournal, expected, expectedPairs, first.pairs, true);
+        var y = digests(actualJournal, actual, actualPairs, second.pairs, false);
+        var mismatched = new TreeMap<Integer, long[]>();
+        for (int i = 0; i < pairs.size() && mismatched.size() < limit; i++)
+            if (!x[i].equals(y[i])) mismatched.put(i, pairs.get(i));
+        if (!mismatched.isEmpty())
+            explain(expectedJournal, actualJournal, mismatched, first.pairs, second.pairs);
+        expectedPositions = first;
+        actualPositions = second;
+    }
+
+    private static JsonNode number(long value) { return JSON.getNodeFactory().numberNode(value); }
+
+    private static Map<String, List<Entry>> byType(List<Entry> entries, Set<Long> omitted) {
+        Map<String, List<Entry>> out = new LinkedHashMap<>();
+        for (var entry : entries)
+            if (!omitted.contains(entry.index())) out.computeIfAbsent(entry.type(), t -> new ArrayList<>()).add(entry);
+        return out;
+    }
+
+    /** R-EXPERIMENT-IDENTITY: the whole record, its count and its position, before it may be left out. */
+    private void validateExperimentRecord(Path actualJournal, List<Entry> reference, List<Entry> replay,
+                                          Set<Long> omitted) throws IOException {
+        var rule = rules.get(EXPERIMENT_IDENTITY);
+        String name = EXPERIMENT_IDENTITY.substring("journal:".length());
+        var found = new ArrayList<Integer>();
+        for (int i = 0; i < replay.size(); i++) if (replay.get(i).type().equals(name)) found.add(i);
+        long inReference = reference.stream().filter(e -> e.type().equals(name)).count();
+        String problem = null;
+        if (inReference != 0) problem = "a record in the reference";
+        else if (found.size() != 1) problem = found.size() + " records in the replay";
+        else {
+            int at = found.getFirst();
+            var before = List.of("V002Journal$Identity", "V002Session$RunIdentity", "V002Journal$SupplementIdentity");
+            boolean placed = at >= 3 && at + 1 < replay.size()
+                    && replay.get(at + 1).type().equals("V002Inputs$SessionContext")
+                    && replay.get(at + 1).ordinal() == replay.get(at).ordinal() + 1
+                    && replay.get(at - 1).ordinal() == replay.get(at).ordinal() - 1;
+            for (int i = 0; placed && i < 3; i++) placed = replay.get(at - 3 + i).type().equals(before.get(i));
+            var valid = new boolean[1];
+            stream(actualJournal, (index, record) -> {
+                if (index != replay.get(at).index()) return;
+                record.remove("ordinal");
+                valid[0] = same(experimentSchema(), record);
+            });
+            if (!valid[0]) problem = "a record that is not the accepted schema";
+            else if (!placed) problem = "a record outside its position";
+        }
+        if (problem != null) violation("journal", EXPERIMENT_IDENTITY + ".metadata", problem, rule.id());
+        else omitted.add(replay.get(found.getFirst()).index());
+    }
+
+    /** The one accepted record, without its ordinal. The journal has no typed form for the arm enum. */
+    static ObjectNode experimentSchema() {
+        var out = JSON.createObjectNode();
+        out.put("requirement", "R6");
+        for (var field : List.of("visibleAt", "runtimeSequence", "occurred", "providerSequence")) out.putNull(field);
+        out.put("evidence", "MODELED");
+        out.put("inputType", "com.tradeevo.strategies.spxv002.V002Session$ExperimentIdentity");
+        var input = out.putObject("input");
+        input.put("experiment", ExpAQ1Plan.EXPERIMENT);
+        input.putObject("arm").put("captureStatus", "UNSUPPORTED")
+                .put("type", "com.tradeevo.strategies.spxv002.ExitArm").put("detail", "A0_CONTROL");
+        out.putArray("structuredMaps");
+        out.put("schemaVersion", STORED_SCHEMA);
+        var typed = out.putObject("typedEvidence");
+        typed.put("kind", "RECORD").put("type", "com.tradeevo.strategies.spxv002.V002Session$ExperimentIdentity")
+                .putNull("value");
+        typed.putArray("fields").add("experiment").add("arm");
+        var children = typed.putArray("children");
+        leaf(children.addObject(), "SCALAR", "java.lang.String", ExpAQ1Plan.EXPERIMENT);
+        leaf(children.addObject(), "UNSUPPORTED", "com.tradeevo.strategies.spxv002.ExitArm", "A0_CONTROL");
+        return out;
+    }
+
+    private static void leaf(ObjectNode node, String kind, String type, String value) {
+        node.put("kind", kind).put("type", type).put("value", value);
+        node.putArray("fields");
+        node.putArray("children");
+    }
+
+    /** R-ENTRY-VALUATION: the reference valuations that the omitted entry blocks themselves name. */
+    private Set<Long> omittedValuations(List<Entry> reference, List<Entry> replay, String entryNominal) {
+        var out = new java.util.HashSet<Long>();
+        if (!rules.containsKey(VALUATION) || entryNominal == null) return out;
+        var last = LocalTime.parse(entryNominal);
+        Map<String, List<Selection>> snapshots = new HashMap<>();
+        Map<String, List<Entry>> valuations = new LinkedHashMap<>();
+        for (var e : reference) {
+            if (e.selection() != null) snapshots.computeIfAbsent(e.decision(), k -> new ArrayList<>()).add(e.selection());
+            if (e.valuation() != null) valuations.computeIfAbsent(e.decision(), k -> new ArrayList<>()).add(e);
+        }
+        var replayed = replay.stream().filter(e -> e.valuation() != null).map(Entry::decision)
+                .collect(java.util.stream.Collectors.toSet());
+        valuations.forEach((decision, found) -> {
+            var at = snapshots.getOrDefault(decision, List.of());
+            if (found.size() != 1 || at.size() != 1 || replayed.contains(decision)) return;
+            var selection = at.getFirst();
+            var valuation = found.getFirst().valuation();
+            String nominal = decision.substring(0, decision.indexOf('|'));
+            boolean tied = valuation.identity() != null && valuation.identity().equals(selection.valuationIdentity())
+                    || !valuation.selected() && selection.valuationIdentity() == null && selection.waits();
+            if (selection.block() && selection.seek() && tied && !LocalTime.parse(nominal).isAfter(last))
+                out.add(found.getFirst().index());
+        });
+        return out;
+    }
+
+    private record Digest(String type, String digest) {}
+
+    private Digest[] digests(Path journal, Identity identity, Map<Long, Integer> pairs, Map<Long, Long> ordinals,
+                             boolean reference) throws IOException {
+        var out = new Digest[pairs.size()];
+        stream(journal, (index, record) -> {
+            var at = pairs.get(index);
+            if (at == null) return;
+            var view = view("journal record " + index, record, identity, ordinals, reference, true);
+            out[at] = new Digest(type(record), sha256(view.toString()));
+        });
+        return out;
+    }
+
+    /** Reads the mismatched pairs again and names the fields that differ. */
+    private void explain(Path expectedJournal, Path actualJournal, Map<Integer, long[]> mismatched,
+                         Map<Long, Long> expectedOrdinals, Map<Long, Long> actualOrdinals) throws IOException {
+        Map<Long, Integer> left = new HashMap<>(), right = new HashMap<>();
+        mismatched.forEach((at, pair) -> {
+            left.put(pair[0], at);
+            right.put(pair[1], at);
+        });
+        var views = new TreeMap<Integer, JsonNode>();
+        var types = new HashMap<Integer, String>();
+        stream(expectedJournal, (index, record) -> {
+            var at = left.get(index);
+            if (at == null) return;
+            types.put(at, type(record));
+            views.put(at, view("journal record " + index, record, expected, expectedOrdinals, true, false));
+        });
+        stream(actualJournal, (index, record) -> {
+            var at = right.get(index);
+            if (at == null) return;
+            var pair = mismatched.get(at);
+            firstDifferences("journal record " + pair[0] + " / " + pair[1], "journal:" + types.get(at),
+                    views.get(at), view("journal record " + index, record, actual, actualOrdinals, false, false));
+        });
+    }
+
+    private void firstDifferences(String location, String path, JsonNode a, JsonNode b) {
+        var found = new ArrayList<Difference>();
+        walk(location, path, a, b, found, comparison == Comparison.B ? Integer.MAX_VALUE : 1);
+        for (var difference : found) if (differences.size() < limit) differences.add(difference);
+    }
+
+    private void walk(String location, String path, JsonNode a, JsonNode b, List<Difference> found, int wanted) {
+        if (found.size() >= wanted || a != null && a.equals(b)) return;
+        if (a != null && b != null && a.isObject() && b.isObject()) {
+            var keys = new TreeSet<String>();
+            a.fieldNames().forEachRemaining(keys::add);
+            b.fieldNames().forEachRemaining(keys::add);
+            for (var key : keys) walk(location, path + "." + key, a.get(key), b.get(key), found, wanted);
+        } else if (a != null && b != null && a.isArray() && b.isArray() && a.size() == b.size()) {
+            for (int i = 0; i < a.size(); i++) walk(location, path + "[]", a.get(i), b.get(i), found, wanted);
+        } else {
+            var rule = rules.get(path.replace("input#typed", "input"));
+            found.add(new Difference(location, a != null && b != null && a.isArray() && b.isArray()
+                    ? path + ".length" : path, show(a), show(b), rule == null ? null : rule.id()));
+        }
+    }
+
+    /**
+     * The canonical form of a record: identifiers, positions and approved sets resolved, and in the reference the
+     * validated entry block set to null as the replay writes it. Violations are reported when {@code report} is set.
+     */
+    private JsonNode view(String location, ObjectNode record, Identity identity, Map<Long, Long> ordinals,
+                          boolean reference, boolean report) {
+        String type = type(record);
+        String root = "journal:" + type;
+        record.remove("ordinal");
+        var typed = record.remove("typedEvidence");
+        record.set("input#typed", typedTree(typed));
+        int before = differences.size();
+        checkSets(location, root, record.get("input"), record.get("input#typed"));
+        if (reference && comparison == Comparison.C) setAsideBlock(location, root, record);
+        var view = canonical(location, root, record, identity, ordinals);
+        if (!report) while (differences.size() > before) differences.remove(differences.size() - 1);
+        return view;
+    }
+
+    private void setAsideBlock(String location, String root, ObjectNode record) {
+        for (var path : JOURNAL_BLOCKS) {
+            if (!path.startsWith(root + ".input.")) continue;
+            JsonNode holder = record.path("input"), typed = record.path("input#typed");
+            var steps = path.substring((root + ".input.").length()).split("\\.");
+            for (int i = 0; i + 1 < steps.length; i++) {
+                holder = holder.path(steps[i]);
+                typed = typed.path(steps[i]);
+            }
+            if (!(holder instanceof ObjectNode object) || !object.path("entry").isObject()) return;
+            var block = object.get("entry");
+            checkBlock(location, path, object, block);
+            if (!(typed instanceof ObjectNode copy) || !copy.path("entry").isObject()
+                    || !copy.path("entry").path("reason").asText().equals(block.path("reason").asText()))
+                violation(location, path, "the typed copy of the entry block is inconsistent", "S-" + path + ".reason");
+            else copy.putNull("entry");
+            object.putNull("entry");
+            if (record.get("structuredMaps") instanceof ArrayNode maps) {
+                String under = path.substring(root.length() + 1);
+                for (int i = maps.size() - 1; i >= 0; i--) {
+                    var at = maps.get(i).path("path").asText();
+                    if (at.equals(under) || at.startsWith(under + ".")) maps.remove(i);
+                }
+            }
+            return;
+        }
+    }
+
+    /** A typed copy of an approved set must hold the same members as the input it repeats. */
+    private void checkSets(String location, String root, JsonNode input, JsonNode typed) {
+        Map<String, List<String>> first = new TreeMap<>(), second = new TreeMap<>();
+        collectSets(root + ".input", input, first);
+        collectSets(root + ".input", typed, second);
+        first.forEach((path, members) -> {
+            if (!members.equals(second.get(path)))
+                violation(location, path, "the typed copy of the set differs from the input", rules.get(path).id());
+        });
+    }
+
+    private void collectSets(String path, JsonNode node, Map<String, List<String>> out) {
+        if (node == null) return;
+        var rule = rules.get(path + "[]");
+        if (node.isArray() && rule != null && rule.method() == Method.UNORDERED) {
+            var members = new ArrayList<String>();
+            node.forEach(n -> members.add(n.isNumber() ? n.decimalValue().stripTrailingZeros().toPlainString()
+                    : n.toString()));
+            java.util.Collections.sort(members);
+            out.computeIfAbsent(path + "[]", k -> new ArrayList<>()).addAll(members);
+        } else if (node.isArray()) node.forEach(n -> collectSets(path + "[]", n, out));
+        else if (node.isObject())
+            node.fields().forEachRemaining(e -> collectSets(path + "." + e.getKey(), e.getValue(), out));
+    }
+
+    /** The key under which a typed map holds its key and value pairs. */
+    private static final String MAP_PAIRS = "#map";
+
+    /** The typed evidence as a tree with the same field paths as the input it repeats; numbers are numbers. */
+    private static JsonNode typedTree(JsonNode node) {
+        var factory = JSON.getNodeFactory();
+        var kind = node.path("kind").asText();
+        var children = node.path("children");
+        var fields = node.path("fields");
+        if (kind.equals("NULL")) return factory.nullNode();
+        if (fields.size() > 0 && fields.size() == children.size()) {
+            var out = factory.objectNode();
+            for (int i = 0; i < fields.size(); i++) out.set(fields.get(i).asText(), typedTree(children.get(i)));
+            out.put("#type", node.path("type").asText(null));
+            return out;
+        }
+        if (kind.equals("MAP")) {
+            var out = factory.objectNode();
+            var pairs = out.putArray(MAP_PAIRS);
+            for (int i = 0; i + 1 < children.size(); i += 2)
+                pairs.addArray().add(typedTree(children.get(i))).add(typedTree(children.get(i + 1)));
+            return out;
+        }
+        if (children.size() > 0 || kind.equals("LIST") || kind.equals("SET") || kind.equals("ARRAY")) {
+            var out = factory.arrayNode();
+            children.forEach(child -> out.add(typedTree(child)));
+            return out;
+        }
+        var value = node.path("value");
+        var type = node.path("type").asText("");
+        if (value.isTextual() && NUMERIC.contains(type.substring(type.lastIndexOf('.') + 1))) {
+            try {
+                return factory.numberNode(new BigDecimal(value.textValue()));
+            } catch (NumberFormatException notFinite) {
+                return value;
+            }
+        }
+        return value.isMissingNode() ? factory.textNode(kind) : value;
+    }
+
+    private static final Set<String> NUMERIC = Set.of("Long", "Integer", "BigDecimal", "Double", "Float", "long", "int",
+            "double", "float");
+
+    private static String sha256(CharSequence text) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
+                    .digest(text.toString().getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** SHA-256 of the canonical form of a document that holds no journal positions. */
+    String digest(String root, JsonNode node, Identity identity) {
+        return sha256(canonical(root, root, node, identity, Map.of()).toString());
+    }
+
+    /** Sorts by JSON text, writing each element's text once rather than at every comparison. */
+    private static void sortByText(List<JsonNode> parts) {
+        record Keyed(String text, JsonNode node) {}
+        var keyed = new ArrayList<Keyed>(parts.size());
+        for (var part : parts) keyed.add(new Keyed(part.toString(), part));
+        keyed.sort(Comparator.comparing(Keyed::text));
+        for (int i = 0; i < keyed.size(); i++) parts.set(i, keyed.get(i).node());
+    }
+
+    private JsonNode canonical(String location, String path, JsonNode node, Identity identity,
+                               Map<Long, Long> ordinals) {
+        var factory = JSON.getNodeFactory();
+        var rule = rules.get(path);
+        node = recorded(node);
+        if (rule != null && rule.method() == Method.IDENTIFIER) {
+            var role = IDENTIFIERS.get(path);
+            String own = identity.of(role);
+            if (own == null) return node;
+            if (node.isTextual() && node.textValue().equals(own)) return factory.textNode("<" + role + ">");
+            violation(location, path, "not this run's own " + role + " identifier", rule.id());
+            return node;
+        }
+        if (rule != null && rule.method() == Method.ORDINAL) {
+            if (node.isNull()) return node;
+            var pair = whole(node) ? ordinals.get(node.longValue()) : null;
+            if (pair == null) {
+                violation(location, path, "a position that names no paired record: " + show(node), rule.id());
+                return factory.textNode("unaligned " + show(node));
+            }
+            return factory.textNode("record " + pair);
+        }
+        if (node instanceof ObjectNode object) {
+            var keys = new TreeSet<String>();
+            object.fieldNames().forEachRemaining(keys::add);
+            var out = factory.objectNode();
+            for (var key : keys)
+                // The typed copy of the input is read under the input's own paths.
+                out.set(key, canonical(location, path + "." + (key.equals("input#typed") ? "input" : key),
+                        object.get(key), identity, ordinals));
+            return out;
+        }
+        if (node instanceof ArrayNode array) {
+            var unordered = rules.get(path + "[]");
+            var parts = new ArrayList<JsonNode>();
+            for (var element : array) parts.add(canonical(location, path + "[]", element, identity, ordinals));
+            var out = factory.arrayNode();
+            if (unordered != null && unordered.method() == Method.UNORDERED) {
+                members(location, path, array, unordered);
+                sortByText(parts);
+            } else if (path.endsWith("." + MAP_PAIRS) || path.endsWith(".structuredMaps")
+                    || path.endsWith(".structuredMaps[].entries")) {
+                // Recorded maps have no order, but their keys must be unique.
+                String key = path.endsWith(".structuredMaps") ? "path" : "key";
+                var seen = new java.util.HashSet<String>();
+                for (var part : parts) {
+                    var id = path.endsWith("." + MAP_PAIRS) ? part.path(0) : part.path(key);
+                    if (!seen.add(id.toString())) violation(location, path, "a repeated map key", null);
+                }
+                sortByText(parts);
+            }
+            parts.forEach(out::add);
+            return out;
+        }
+        if (node.isNumber()) {
+            BigDecimal value = node.decimalValue();
+            return factory.textNode("#" + (value.signum() == 0 ? "0" : value.stripTrailingZeros().toString()));
+        }
+        return node.isTextual() ? factory.textNode("\"" + node.textValue()) : node;
+    }
+}
