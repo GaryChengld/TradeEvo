@@ -2,11 +2,14 @@
 
 Reads recorded JSONL only; no strategy code is run. Money is exact Decimal. Outputs are create-only.
 
-  build  <g5-dir> <g7-dir> <original-experiment> <settlement-mapping.json> <gates.json> <new-output-dir>
+  build  <g5-dir> <g6a-dir> <g6c-dir> <g7-dir> <original-experiment> <settlement-mapping.json> <gates.json>
+         <new-output-dir>
   export <new-zip> <rejected-readings.json> <file>...
 
-`build` needs the passed receipts of G5 and G7 and every reuse gate recorded as PASS in gates.json. Neither exists
-before the authorized historical execution, so no actual population can be produced before it.
+`build` needs the passed, chained receipts of G5, G6a, G6c and G7, bound to the frozen parent protocol, the frozen
+supplement C1, one source, one register and one authorization, and every reuse gate recorded as PASS in gates.json,
+which also quotes the accepted register digest. None of this exists before the authorized historical execution, so no
+actual population can be produced before it.
 """
 import collections
 import hashlib
@@ -21,7 +24,12 @@ from pathlib import Path
 D = Decimal
 ZERO = D(0)
 EXPERIMENT = 'EXP-V002-A-Q1'
-PROTOCOL_COMMIT = '315132933291399117f3a63cafeb405ebceacbbc'
+CONTRACT = {'protocolCommit': '315132933291399117f3a63cafeb405ebceacbbc',
+            'protocolBlob': '255574ff4ee995d9de0e20ebbc9bb198128e4c8d',
+            'supplementCommit': 'f070ff260daa17db26819f20d5598b322bd4cddc',
+            'supplementBlob': '96ce42b173ab974eb7ef670c5da838a29824e781'}
+STAGES = ('G5', 'G6A', 'G6C', 'G7')
+BOUND = tuple(CONTRACT) + ('sourceCommit', 'comparisonRegisterSha256', 'authorizationSha256')
 AFFECTED = ('2026-04-06', '2026-05-04', '2026-06-10', '2026-06-16', '2026-06-29')
 ARMS = ('A1_NO_R2', 'A2_NO_HARVEST', 'A3_HOLD')
 CONTROL = 'A0_CONTROL'
@@ -285,7 +293,7 @@ def paired(records):
 
 EXPORTABLE = {'sessions.jsonl', 'decisions.jsonl', 'population.jsonl', 'accounting.json', 'paired.json',
               'invariance.json', 'receipt.json', 'units.jsonl', 'comparisons.jsonl', 'stage-manifest.json',
-              'lc-matrix.json', 'lc-sessions.jsonl'}
+              'lc-matrix.json', 'lc-sessions.jsonl', 'provenance.json'}
 # A numeric VIX reading, classified by meaning: a VIX-named value that is not a time, count, status, window or
 # identity, a volatility value, a selected reading, or any object holding a value and its observation time.
 READING_PATH = re.compile(r"(?i)vix(?!.*(available|observed|threshold|count|status|window|selection|quality|policy|"
@@ -366,22 +374,61 @@ def read_rows(path):
 
 
 def require_receipt(stage_dir, stage):
-    receipt_path = Path(stage_dir) / 'receipt.json'
+    """A receipt counts only with the frozen identities and a directory holding exactly the files it lists."""
+    stage_dir = Path(stage_dir)
+    receipt_path = stage_dir / 'receipt.json'
     if not receipt_path.is_file():
         raise ValueError(f'{stage} has not passed: no receipt')
     receipt = json.loads(receipt_path.read_text(encoding='utf-8'))
-    if (receipt.get('status'), receipt.get('stage'), receipt.get('experiment'), receipt.get('protocolCommit')) != (
-            'PASS', stage, EXPERIMENT, PROTOCOL_COMMIT):
+    if (receipt.get('status'), receipt.get('stage'), receipt.get('experiment')) != ('PASS', stage, EXPERIMENT):
         raise ValueError(f'{stage} has not passed')
+    for field, value in CONTRACT.items():
+        if receipt.get(field) != value:
+            raise ValueError(f'{stage} has not passed: {field} is missing or differs')
+    for field in BOUND:
+        if not receipt.get(field):
+            raise ValueError(f'{stage} has not passed: {field} is missing')
+    present = {p.relative_to(stage_dir).as_posix() for p in stage_dir.rglob('*') if p.is_file()} - {'receipt.json'}
+    if present != set(receipt['files']):
+        raise ValueError(f'{stage} output changed after its receipt: files differ '
+                         f'{sorted(present ^ set(receipt["files"]))[:5]}')
     for name, digest in receipt['files'].items():
-        if sha256(Path(stage_dir) / name) != digest:
+        if sha256(stage_dir / name) != digest:
             raise ValueError(f'{stage} output changed after its receipt: {name}')
+    for required in ('stage-manifest.json', 'units.jsonl', 'comparisons.jsonl'):
+        if required not in receipt['files']:
+            raise ValueError(f'{stage} evidence is incomplete: {required}')
+    rows = [json.loads(line) for line in (stage_dir / 'comparisons.jsonl').read_text(encoding='utf-8').splitlines()]
+    units = [row.get('unit') for row in rows]
+    if sorted(units) != sorted(receipt.get('units', [])) or any(
+            row.get('status') != 'PASS' or row.get('differences') != []
+            or any(row.get(field) != receipt[field] for field in BOUND) for row in rows):
+        raise ValueError(f'{stage} has not passed: its comparison rows do not support the receipt')
     return receipt
 
 
-def command_build(g5, g7, original, mapping, gates_file, out):
-    g5_receipt, g7_receipt = require_receipt(g5, 'G5'), require_receipt(g7, 'G7')
+def require_chain(directories, accepted_register):
+    """G5, G6a, G6c and G7 share one binding, the accepted register, and each follows the one before it."""
+    receipts, link = {}, None
+    for stage, directory in zip(STAGES, directories):
+        receipt = require_receipt(directory, stage)
+        if receipt.get('priorReceiptSha256') != link:
+            raise ValueError(f'{stage} has not passed: it does not follow the given earlier stage')
+        link = sha256(Path(directory) / 'receipt.json')
+        receipts[stage] = receipt
+    for field in BOUND:
+        if len({r[field] for r in receipts.values()}) != 1:
+            raise ValueError(f'the stages disagree on {field}')
+    if receipts['G5']['comparisonRegisterSha256'] != accepted_register:
+        raise ValueError('the stages did not use the accepted comparison register')
+    return receipts
+
+
+def command_build(g5, g6a, g6c, g7, original, mapping, gates_file, out):
     gates = json.loads(Path(gates_file).read_text(encoding='utf-8'))
+    directories = (g5, g6a, g6c, g7)
+    receipts = require_chain(directories, gates.get('comparisonRegisterSha256'))
+    g7_receipt = receipts['G7']
     original = Path(original)
     # The corrected control of the unreplayed sessions is the accepted reference record (protocol section 2).
     reference_dir = Path(gates['referenceRun'])
@@ -419,6 +466,11 @@ def command_build(g5, g7, original, mapping, gates_file, out):
         treated.trades = {d: exp_a.trade(row) for d, row in sorted(treated.sessions.items())}
         invariance[arm] = exp_a.invariance(control_run, treated, arm, spots)
     results = dict(accounting=accounting(records), paired=paired(records), invariance=invariance)
+    provenance = dict({field: g7_receipt[field] for field in BOUND}, experiment=EXPERIMENT,
+                      receipts={stage: sha256(Path(d) / 'receipt.json') for stage, d in zip(STAGES, directories)},
+                      populationRecords=len(records))
+    with open(out / 'provenance.json', 'x', encoding='utf-8') as f:
+        json.dump(provenance, f, indent=1)
     with open(out / 'population.jsonl', 'x', encoding='utf-8') as f:
         for record in records:
             f.write(json.dumps(record, default=str) + '\n')
@@ -433,7 +485,7 @@ def main(argv):
     if len(argv) >= 4 and argv[0] == 'export':
         export(argv[1], json.loads(Path(argv[2]).read_text(encoding='utf-8'), parse_float=D), argv[3:])
         return 0
-    if len(argv) == 7 and argv[0] == 'build':
+    if len(argv) == 9 and argv[0] == 'build':
         return command_build(*argv[1:])
     print(__doc__)
     return 2

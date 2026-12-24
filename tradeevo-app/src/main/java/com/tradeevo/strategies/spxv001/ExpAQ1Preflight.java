@@ -238,7 +238,7 @@ final class ExpAQ1Preflight {
             node.put("available", listing.available().toString());
             node.put("strikes", new TreeSet<>(listing.strikes()).toString());
         }
-        return new ExpAQ1Compare(ExpAQ1Compare.Comparison.C, NONE, NONE, Set.of()).digest("history", tree, NONE);
+        return new ExpAQ1Compare(ExpAQ1Register.Comparison.C, NONE, NONE).digest("history", tree, NONE);
     }
 
     private static final ExpAQ1Compare.Identity NONE = new ExpAQ1Compare.Identity(null, null, null);
@@ -248,7 +248,7 @@ final class ExpAQ1Preflight {
         var current = ExpAQ1Compare.JSON_WRITER.valueToTree(Map.of("provenance", prepared.provenance(),
                 "coverageIssues", prepared.issues(), "pricingEvidence", prepared.pricingEvidence()));
         var recorded = ExpAQ1Compare.JSON.readTree(reference.artifact(date, "v001-preparation").toFile());
-        var compare = new ExpAQ1Compare(ExpAQ1Compare.Comparison.C, NONE, NONE, Set.of());
+        var compare = new ExpAQ1Compare(ExpAQ1Register.Comparison.C, NONE, NONE);
         compare.record(date.toString(), "preparation", recorded, (JsonNode) current);
         return compare.differences();
     }
@@ -256,7 +256,7 @@ final class ExpAQ1Preflight {
     private static boolean contextEquals(ExpAQ1Evidence.Records reference, LocalDate date, SessionContext context)
             throws IOException {
         var recorded = ExpAQ1Compare.JSON.readTree(reference.artifact(date, "v002-binding").toFile()).path("context");
-        var compare = new ExpAQ1Compare(ExpAQ1Compare.Comparison.C, NONE, NONE, Set.of());
+        var compare = new ExpAQ1Compare(ExpAQ1Register.Comparison.C, NONE, NONE);
         compare.record(date.toString(), "context", recorded, ExpAQ1Compare.JSON_WRITER.valueToTree(context));
         return compare.matches();
     }

@@ -163,22 +163,86 @@ class Accounting(unittest.TestCase):
         self.assertEqual(D(0), paired['A2_NO_HARVEST']['total'])
 
 
+def stage_directory(directory, stage, prior=None, **changes):
+    """A synthetic passed stage, sealed over whatever the directory holds. Returns the directory."""
+    directory.mkdir(parents=True, exist_ok=True)
+    bound = dict(q1.CONTRACT, sourceCommit='s', comparisonRegisterSha256='r', authorizationSha256='z')
+    bound.update(changes)
+    (directory / 'units.jsonl').write_text('{}\n')
+    (directory / 'stage-manifest.json').write_text('{}')
+    (directory / 'comparisons.jsonl').write_text(
+        json.dumps(dict(bound, unit=stage + '/u', status='PASS', differences=[])) + '\n')
+    seal(directory, stage, bound, prior)
+    return directory
+
+
+def seal(directory, stage, bound, prior=None):
+    files = {p.relative_to(directory).as_posix(): q1.sha256(p)
+             for p in directory.rglob('*') if p.is_file() and p.name != 'receipt.json'}
+    link = q1.sha256(prior / 'receipt.json') if prior else None
+    (directory / 'receipt.json').write_text(json.dumps(dict(
+        bound, status='PASS', stage=stage, experiment=q1.EXPERIMENT, units=[stage + '/u'],
+        priorReceiptSha256=link, files=files)))
+
+
+def chain(temp, **changes):
+    directories, prior = [], None
+    for stage in q1.STAGES:
+        prior = stage_directory(temp / stage.lower(), stage, prior, **changes.get(stage, {}))
+        directories.append(prior)
+    return directories
+
+
 class Gates(unittest.TestCase):
     def test_a_population_needs_the_passed_unchanged_receipts(self):
         with tempfile.TemporaryDirectory() as temp:
-            stage = Path(temp)
+            stage = Path(temp) / 'g7'
+            stage.mkdir()
             with self.assertRaisesRegex(ValueError, 'no receipt'):
                 q1.require_receipt(stage, 'G7')
-            (stage / 'units.jsonl').write_text('{}\n')
-            receipt = dict(status='PASS', stage='G7', experiment=q1.EXPERIMENT, protocolCommit=q1.PROTOCOL_COMMIT,
-                           files={'units.jsonl': q1.sha256(stage / 'units.jsonl')})
-            (stage / 'receipt.json').write_text(json.dumps(receipt))
+            stage_directory(stage, 'G7')
             q1.require_receipt(stage, 'G7')
             with self.assertRaisesRegex(ValueError, 'has not passed'):
                 q1.require_receipt(stage, 'G5')
+            (stage / 'extra.json').write_text('{}')
+            with self.assertRaisesRegex(ValueError, 'files differ'):
+                q1.require_receipt(stage, 'G7')
+            (stage / 'extra.json').unlink()
             (stage / 'units.jsonl').write_text('{"changed":1}\n')
             with self.assertRaisesRegex(ValueError, 'changed'):
                 q1.require_receipt(stage, 'G7')
+
+    def test_a_receipt_without_the_frozen_identities_or_over_failed_rows_is_refused(self):
+        for field in q1.CONTRACT:
+            with tempfile.TemporaryDirectory() as temp:
+                stage = stage_directory(Path(temp) / 'g5', 'G5', **{field: '0' * 40})
+                with self.assertRaisesRegex(ValueError, field):
+                    q1.require_receipt(stage, 'G5')
+        with tempfile.TemporaryDirectory() as temp:
+            stage = stage_directory(Path(temp) / 'g5', 'G5')
+            receipt = json.loads((stage / 'receipt.json').read_text())
+            rows = (stage / 'comparisons.jsonl').read_text().replace('"PASS"', '"FAIL"')
+            (stage / 'comparisons.jsonl').write_text(rows)
+            seal(stage, 'G5', {f: receipt[f] for f in q1.BOUND})
+            with self.assertRaisesRegex(ValueError, 'do not support'):
+                q1.require_receipt(stage, 'G5')
+
+    def test_the_stages_form_one_chain_under_one_accepted_register(self):
+        with tempfile.TemporaryDirectory() as temp:
+            self.assertEqual(4, len(q1.require_chain(chain(Path(temp)), 'r')))
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaisesRegex(ValueError, 'accepted comparison register'):
+                q1.require_chain(chain(Path(temp)), 'other')
+        for field in ('sourceCommit', 'comparisonRegisterSha256', 'authorizationSha256'):
+            with tempfile.TemporaryDirectory() as temp:
+                directories = chain(Path(temp), G6C={field: 'x'})
+                with self.assertRaisesRegex(ValueError, 'disagree on ' + field):
+                    q1.require_chain(directories, 'r')
+        with tempfile.TemporaryDirectory() as temp:
+            directories = chain(Path(temp))
+            other = stage_directory(Path(temp) / 'other', 'G6A', None)
+            with self.assertRaisesRegex(ValueError, 'does not follow'):
+                q1.require_chain([directories[0], other, *directories[2:]], 'r')
 
 
 class BuildCommand(unittest.TestCase):
@@ -206,31 +270,28 @@ class BuildCommand(unittest.TestCase):
             (directory / 'sessions.jsonl').write_text(''.join(json.dumps(r) + '\n' for r in rows))
             (directory / 'decisions.jsonl').write_text('')
 
-        def receipt(directory, stage):
-            (directory / 'units.jsonl').write_text('{}\n')
-            (directory / 'receipt.json').write_text(json.dumps(dict(
-                status='PASS', stage=stage, experiment=q1.EXPERIMENT, protocolCommit=q1.PROTOCOL_COMMIT,
-                sourceCommit='s', files={'units.jsonl': q1.sha256(directory / 'units.jsonl')})))
-
         with tempfile.TemporaryDirectory() as temp:
             temp = Path(temp)
             write(temp / 'reference', [session(d) for d in dates])
             for arm in q1.ARMS:
                 write(temp / 'original' / 'treatments' / arm, [session(d, arm == 'A3_HOLD') for d in dates])
                 write(temp / 'g7' / arm, [session(d, arm == 'A3_HOLD') for d in q1.AFFECTED])
-            (temp / 'g5').mkdir()
             (temp / 'mapping.json').write_text(json.dumps({'dates': {d: {'value': '6000'} for d in dates}}))
-            (temp / 'gates.json').write_text(json.dumps(dict(ALL_PASS, referenceRun=str(temp / 'reference'))))
-            args = [str(temp / n) for n in ('g5', 'g7', 'original', 'mapping.json', 'gates.json', 'out')]
+            (temp / 'gates.json').write_text(json.dumps(
+                dict(ALL_PASS, referenceRun=str(temp / 'reference'), comparisonRegisterSha256='r')))
+            args = [str(temp / n) for n in
+                    ('g5', 'g6a', 'g6c', 'g7', 'original', 'mapping.json', 'gates.json', 'out')]
             with self.assertRaisesRegex(ValueError, 'no receipt'):
                 q1.command_build(*args)
             self.assertFalse((temp / 'out').exists())
-            receipt(temp / 'g5', 'G5')
-            receipt(temp / 'g7', 'G7')
+            chain(temp)
             status = q1.command_build(*args)
             accounting = json.loads((temp / 'out' / 'accounting.json').read_text())
             invariance = json.loads((temp / 'out' / 'invariance.json').read_text())
             self.assertEqual(592, len((temp / 'out' / 'population.jsonl').read_text().splitlines()))
+            provenance = json.loads((temp / 'out' / 'provenance.json').read_text())
+            self.assertEqual(q1.CONTRACT, {f: provenance[f] for f in q1.CONTRACT})
+            self.assertEqual(set(q1.STAGES), set(provenance['receipts']))
             self.assertEqual([], accounting['failures'])
             self.assertEqual({a: 'PASS' for a in q1.ARMS}, {a: v['status'] for a, v in invariance.items()},
                              {a: v.get('violations', [])[:2] for a, v in invariance.items()})

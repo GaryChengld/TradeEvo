@@ -20,6 +20,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.tradeevo.store.RunArtifactStore;
 import com.tradeevo.strategies.spxv001.SessionInputs.Day;
 import com.tradeevo.strategies.spxv002.ExitArm;
+import com.tradeevo.strategies.spxv002.FixedEntry;
 import com.tradeevo.strategies.spxv002.HistoricalRun;
 import com.tradeevo.strategies.spxv002.V002Inputs.Variant;
 import com.tradeevo.strategies.spxv002.V002Journal;
@@ -42,11 +43,9 @@ class ExpAQ1PipelineTest {
     @TempDir(cleanup = CleanupMode.ON_SUCCESS) static Path temp;
     private static final String SOURCE = "a".repeat(40);
     private static final LocalDate DATE = ExampleFixture.DATE;
-    /** The proposed journal rules, accepted here as a Coordinator would have to before G1b. */
-    private static final Set<String> ACCEPTED = java.util.stream.Stream.concat(
-            java.util.stream.Stream.of("R-EXPERIMENT-IDENTITY"), ExpAQ1Compare.REGISTER.stream()
-                    .map(ExpAQ1Compare.Rule::id).filter(id -> id.startsWith("J-SET-")))
-            .collect(java.util.stream.Collectors.toUnmodifiableSet());
+    private static final String AUTHORIZATION = "e".repeat(64);
+    private static final ExpAQ1.Binding BINDING = new ExpAQ1.Binding(SOURCE, AUTHORIZATION);
+    private static final ExitArm[] ARMS = {ExitArm.A1_NO_R2, ExitArm.A2_NO_HARVEST, ExitArm.A3_HOLD};
     private static V002HistoricalPopulation.Population population;
     private static Path reference;
 
@@ -84,13 +83,13 @@ class ExpAQ1PipelineTest {
     private static void referenceRun(V002HistoricalPopulation.Population p, Path archive, Path output) throws IOException {
         Files.createDirectories(output);
         V002HistoricalPopulation.writeNew(output.resolve("run-manifest.json"), Map.of("runId", "synthetic-reference",
-                "sourceCommit", "r".repeat(40), "INPUT_QUALITY_POLICY_ID", "VIX-Q1", "configuration", p.configuration()));
+                "sourceCommit", "f".repeat(40), "INPUT_QUALITY_POLICY_ID", "VIX-Q1", "configuration", p.configuration()));
         var store = new RunArtifactStore(output, ExpAQ1Compare.JSON_WRITER);
         try (var sessions = Files.newBufferedWriter(output.resolve("sessions.jsonl"), StandardOpenOption.CREATE_NEW);
              var decisions = Files.newBufferedWriter(output.resolve("decisions.jsonl"), StandardOpenOption.CREATE_NEW)) {
             ExpAReplay.sessions(p, archive, VixInputPolicy.VIX_Q1, (date, raw, prepared, context) -> {
                 var identity = new V002Journal.Identity("V002", "r5", "ceabb539e313e7a03694e6b6f98583b9df845628",
-                        "r".repeat(40), "MODEL / V001 inherited F5", Map.of("pricing", p.configuration().model().provenance()),
+                        "f".repeat(40), "MODEL / V001 inherited F5", Map.of("pricing", p.configuration().model().provenance()),
                         Variant.E0_H, V002Journal.effectiveParameters());
                 var binding = new HistoricalRun.Binding(UUID.randomUUID(), identity, context, prepared.series(),
                         p.configuration(), prepared.day().at(SessionInputs.CLOSE).plusSeconds(1200));
@@ -104,13 +103,56 @@ class ExpAQ1PipelineTest {
         }
     }
 
-    private static ExpAQ1.Stage_ stage(Stage stage, List<Unit> units, Path originals, Path prior, String name) {
-        return new ExpAQ1.Stage_(stage, units, population, temp, reference, originals, prior, temp.resolve(name), SOURCE,
-                ACCEPTED, () -> 100_000_000_000L);
+    /** The stand-in for the original treatment records: the same arms, run without a comparison. */
+    private static void originals(Path root) throws IOException {
+        var entries = ExpAReplay.read(reference, Map.of());
+        for (var arm : ARMS) {
+            var output = Files.createDirectories(root.resolve(arm.name()));
+            var store = new RunArtifactStore(output, ExpAQ1Compare.JSON_WRITER);
+            try (var sessions = Files.newBufferedWriter(output.resolve("sessions.jsonl"), StandardOpenOption.CREATE_NEW);
+                 var decisions = Files.newBufferedWriter(output.resolve("decisions.jsonl"),
+                         StandardOpenOption.CREATE_NEW)) {
+                ExpAReplay.sessions(population, temp, VixInputPolicy.VIX_Q1, (date, raw, prepared, context) -> {
+                    var identity = new V002Journal.Identity("V002", "r5", "ceabb539e313e7a03694e6b6f98583b9df845628",
+                            "c".repeat(40), "MODEL / V001 inherited F5",
+                            Map.of("pricing", population.configuration().model().provenance()), Variant.E0_H,
+                            V002Journal.effectiveParameters());
+                    var binding = new HistoricalRun.Binding(UUID.randomUUID(), identity, context, prepared.series(),
+                            population.configuration(), prepared.day().at(SessionInputs.CLOSE).plusSeconds(1200));
+                    var journal = new V002Journal();
+                    store.save(binding.runId().toString(), "v001-preparation", Map.of("provenance",
+                            prepared.provenance(), "coverageIssues", prepared.issues(), "pricingEvidence",
+                            prepared.pricingEvidence()));
+                    var result = HistoricalRun.runPrepared(binding, raw, null, prepared.history(),
+                            prepared.settlement(), journal, store,
+                            new FixedEntry.Experiment(arm, entries.entry(date), EXPERIMENT, true));
+                    V002HistoricalPopulation.summarize(sessions, decisions, result, journal);
+                });
+            }
+        }
+    }
+
+    private static ExpAQ1.Evidence evidence() {
+        return new ExpAQ1.Evidence(reference, temp.resolve("originals"), Map.of());
+    }
+
+    private static ExpAQ1.Stage_ stage(Stage stage, List<Unit> units, String name) {
+        var prior = new java.util.LinkedHashMap<Stage, Path>();
+        for (var at : ExpAQ1.earlier(stage)) prior.put(at, temp.resolve(at.name()));
+        return new ExpAQ1.Stage_(stage, units, population, temp, evidence(), prior, temp.resolve(name), SOURCE,
+                AUTHORIZATION, () -> 100_000_000_000L);
     }
 
     private static List<Unit> units(Stage stage, ExitArm... arms) {
         return java.util.Arrays.stream(arms).map(arm -> new Unit(stage, arm, DATE)).toList();
+    }
+
+    private static List<Unit> unitsOf(Stage stage) {
+        return switch (stage) {
+            case G5 -> units(stage, ExitArm.A0_CONTROL);
+            case G6C -> units(stage, ExitArm.A2_NO_HARVEST);
+            default -> units(stage, ARMS);
+        };
     }
 
     private static void run(ExpAQ1.Stage_ s) throws IOException {
@@ -123,6 +165,12 @@ class ExpAQ1PipelineTest {
         }
     }
 
+    private static void requireChain(Stage stage) throws IOException {
+        var prior = new java.util.LinkedHashMap<Stage, Path>();
+        for (var at : ExpAQ1.earlier(stage)) prior.put(at, temp.resolve(at.name()));
+        ExpAQ1.requireChain(stage, prior, BINDING, evidence(), ExpAQ1PipelineTest::unitsOf);
+    }
+
     @Test @Order(1) void theSyntheticReferenceEntersAPosition() throws Exception {
         population = population(temp, VixQ1SessionDay.flat());
         String kept = System.getProperty("expaq1.reference");
@@ -130,41 +178,59 @@ class ExpAQ1PipelineTest {
         if (!Files.exists(reference.resolve("decisions.jsonl"))) referenceRun(population, temp, reference);
         var rows = ExpAQ1Evidence.records(reference, Set.of(DATE));
         assertThat(rows.row(DATE).path("position").isObject()).isTrue();
+        originals(temp.resolve("originals"));
     }
 
     @Test @Order(2) void theControlReplayMatchesTheReferenceDownToTheJournal() throws Exception {
-        run(stage(Stage.G5, units(Stage.G5, ExitArm.A0_CONTROL), null, null, "g5"));
-        ExpAQ1.requireReceipt(temp.resolve("g5"), Stage.G5, SOURCE, units(Stage.G5, ExitArm.A0_CONTROL));
-        assertThat(Files.readString(temp.resolve("g5/comparisons.jsonl"))).contains("\"comparison\":\"C\"", "PASS");
+        run(stage(Stage.G5, unitsOf(Stage.G5), "G5"));
+        ExpAQ1.requireReceipt(temp.resolve("G5"), Stage.G5, BINDING, unitsOf(Stage.G5));
+        assertThat(Files.readString(temp.resolve("G5/comparisons.jsonl")))
+                .contains("\"comparison\":\"C\"", "\"status\":\"PASS\"", ExpAQ1Contract.C1_BLOB);
     }
 
-    @Test @Order(3) void treatmentsReproduceTheirRecordsAndTheRepeatIsIdentical() throws Exception {
-        var arms = new ExitArm[] {ExitArm.A1_NO_R2, ExitArm.A2_NO_HARVEST, ExitArm.A3_HOLD};
-        // The stand-in for the original treatment records: the same arms, run without a comparison.
-        run(stage(Stage.G7, units(Stage.G7, arms), null, null, "originals"));
-        run(stage(Stage.G6A, units(Stage.G6A, arms), temp.resolve("originals"), temp.resolve("g5"), "g6a"));
-        run(stage(Stage.G6C, units(Stage.G6C, ExitArm.A2_NO_HARVEST), null, temp.resolve("g6a"), "g6c"));
-        ExpAQ1.requireReceipt(temp.resolve("g6c"), Stage.G6C, SOURCE, units(Stage.G6C, ExitArm.A2_NO_HARVEST));
-        assertThat(Files.readString(temp.resolve("g6c/comparisons.jsonl"))).contains("\"comparison\":\"D\"", "PASS");
+    @Test @Order(3) void everyStageFollowsTheVerifiedStagesBeforeIt() throws Exception {
+        requireChain(Stage.G6A);
+        run(stage(Stage.G6A, unitsOf(Stage.G6A), "G6A"));
+        assertThat(Files.readString(temp.resolve("G6A/comparisons.jsonl")))
+                .contains("\"comparison\":\"B\"", "\"journalCompared\":false", "no retained journal");
+        requireChain(Stage.G6C);
+        run(stage(Stage.G6C, unitsOf(Stage.G6C), "G6C"));
+        assertThat(Files.readString(temp.resolve("G6C/comparisons.jsonl"))).contains("\"comparison\":\"D\"");
+        requireChain(Stage.G7);
     }
 
-    @Test @Order(4) void aMismatchStopsTheStageAndLeavesNoReceipt() throws Exception {
-        var changed = temp.resolve("originals/A1_NO_R2/sessions.jsonl");
-        var text = Files.readString(changed);
-        Files.writeString(changed, text.replace("\"expiryFired\":false", "\"expiryFired\":true"));
-        assertThat(Files.readString(changed)).isNotEqualTo(text);
-        var s = stage(Stage.G6A, units(Stage.G6A, ExitArm.A1_NO_R2), temp.resolve("originals"), temp.resolve("g5"), "bad");
-        assertThatThrownBy(() -> ExpAQ1.runStage(s)).hasMessageContaining("STOP");
-        assertThat(temp.resolve("bad/incomplete.json")).exists();
-        assertThat(temp.resolve("bad/receipt.json")).doesNotExist();
-        // Output directories are create-only: a stopped stage is never resumed in place.
-        assertThatThrownBy(() -> ExpAQ1.runStage(s)).isInstanceOf(java.nio.file.FileAlreadyExistsException.class);
+    @Test @Order(4) void anAffectedSessionRecordsComparisonBWithoutJudgingIt() throws Exception {
+        var changed = temp.resolve("originals/A1_NO_R2");
+        var preparation = Files.walk(changed).filter(f -> f.endsWith("v001-preparation.json")).findFirst().orElseThrow();
+        var recorded = Files.readString(preparation);
+        Files.writeString(preparation, recorded.replaceFirst("\\{", "{\"originalPolicyOnly\":1,"));
+        try {
+            run(stage(Stage.G7, unitsOf(Stage.G7), "G7"));
+            var rows = Files.readAllLines(temp.resolve("G7/comparisons.jsonl"));
+            assertThat(rows).hasSize(3).allSatisfy(row -> assertThat(row)
+                    .contains("\"comparison\":\"B\"", "\"status\":\"PASS\"", "\"judged\":false"));
+            assertThat(Files.readString(temp.resolve("G7/explanatory/A1_NO_R2-" + DATE + ".jsonl")))
+                    .contains("preparation.originalPolicyOnly");
+            ExpAQ1.requireReceipt(temp.resolve("G7"), Stage.G7, BINDING, unitsOf(Stage.G7));
+            // The same difference on a session that must reproduce stops the stage.
+            var stopped = stage(Stage.G6A, units(Stage.G6A, ExitArm.A1_NO_R2), "bad");
+            assertThatThrownBy(() -> ExpAQ1.runStage(stopped)).hasMessageContaining("STOP");
+            assertThat(temp.resolve("bad/incomplete.json")).exists();
+            assertThat(temp.resolve("bad/receipt.json")).doesNotExist();
+            // Output directories are create-only: a stopped stage is never resumed in place.
+            assertThatThrownBy(() -> ExpAQ1.runStage(stopped)).isInstanceOf(java.nio.file.FileAlreadyExistsException.class);
+            // And a later stage sees that the evidence behind a recorded pass no longer compares.
+            assertThatThrownBy(() -> requireChain(Stage.G6C)).hasMessageContaining("compared again, it differs");
+        } finally {
+            Files.writeString(preparation, recorded);
+        }
+        requireChain(Stage.G7);
     }
 
     @Test @Order(5) void aUnitWithoutASessionIsNeverSubstituted() {
         var absent = List.of(new Unit(Stage.G5, ExitArm.A0_CONTROL, DATE.plusDays(1)));
-        assertThatThrownBy(() -> ExpAQ1.runStage(stage(Stage.G5, absent, null, null, "absent")))
-                .hasMessageContaining("none is substituted");
+        assertThatThrownBy(() -> ExpAQ1.runStage(stage(Stage.G5, absent, "absent")))
+                .isInstanceOf(IllegalStateException.class);
     }
 
     @Test @Order(6) void theLifecyclePreflightPassesAndRunsNoStrategy() throws Exception {

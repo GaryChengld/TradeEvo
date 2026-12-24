@@ -49,13 +49,23 @@ final class ExpAQ1Evidence {
 
         List<JsonNode> decisions(LocalDate date) { return decisions.getOrDefault(date, List.of()); }
 
+        /** The three identifiers a comparison may map. All must be present and well formed. */
         ExpAQ1Compare.Identity identity(LocalDate date) {
             var row = row(date);
-            return new ExpAQ1Compare.Identity(row.required("runId").asText(),
-                    row.path("result").path("sessionRun").path("id").asText(null),
-                    row.path("result").path("binding").path("identity").path("implementation").asText(null));
+            return new ExpAQ1Compare.Identity(identifier(row.path("runId"), UUID, date),
+                    identifier(row.path("result").path("sessionRun").path("id"), UUID, date),
+                    identifier(row.path("result").path("binding").path("identity").path("implementation"), COMMIT, date));
+        }
+
+        private static String identifier(JsonNode node, java.util.regex.Pattern form, LocalDate date) {
+            if (!node.isTextual() || !form.matcher(node.textValue()).matches())
+                throw new IllegalStateException("STOP: missing or malformed run identifier in the record of " + date);
+            return node.textValue();
         }
     }
+
+    private static final java.util.regex.Pattern UUID = java.util.regex.Pattern.compile(
+            "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"), COMMIT = java.util.regex.Pattern.compile("[0-9a-f]{40}");
 
     private ExpAQ1Evidence() {}
 
@@ -76,6 +86,43 @@ final class ExpAQ1Evidence {
             throw new IllegalStateException("STOP: the reference is not the accepted corrected control run");
     }
 
+    /**
+     * The retained artifacts a comparison reads, by path relative to the evidence root, against their pinned
+     * SHA-256. A file that is absent, different or not pinned refuses the comparison. An empty pin set is only for
+     * controlled fixtures.
+     */
+    static void requireArtifacts(Records records, Set<LocalDate> dates, Set<LocalDate> withJournal,
+                                 Map<String, String> pins, String prefix) throws IOException {
+        for (var date : new java.util.TreeSet<>(dates)) {
+            var names = new ArrayList<>(List.of("v001-preparation", "v002-binding", "v002-result"));
+            if (withJournal.contains(date)) names.add("v002-journal");
+            for (var name : names) {
+                Path file = records.artifact(date, name);
+                if (!Files.isRegularFile(file))
+                    throw new IllegalStateException("STOP: missing retained artifact " + name + " of " + date);
+                if (pins.isEmpty()) continue;
+                String key = prefix + date + "/" + name;
+                if (!ExpAReplay.sha256(file).equals(pins.get(key)))
+                    throw new IllegalStateException("STOP: retained artifact differs from its pin: " + key);
+            }
+        }
+    }
+
+    /** The pins of the reference and original artifacts, measured 2026-12-24 and kept with the source. */
+    static Map<String, String> artifactPins() throws IOException {
+        var out = new TreeMap<String, String>();
+        try (var stream = ExpAQ1Evidence.class.getResourceAsStream("/spxv001/exp-aq1-artifact-pins.sha256")) {
+            if (stream == null) throw new IllegalStateException("STOP: the artifact pins are not packaged");
+            for (var line : new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).split("\\R")) {
+                if (line.isBlank() || line.startsWith("#")) continue;
+                var parts = line.strip().split("\\s+");
+                if (parts.length != 2 || out.put(parts[1], parts[0]) != null)
+                    throw new IllegalStateException("STOP: malformed artifact pin: " + line);
+            }
+        }
+        return out;
+    }
+
     /** E-0/H rows of the given dates; a run directory of one arm has only that variant. */
     static Records records(Path root, Set<LocalDate> dates) throws IOException {
         Map<LocalDate, JsonNode> sessions = new TreeMap<>();
@@ -93,7 +140,7 @@ final class ExpAQ1Evidence {
     private static void read(Path file, Set<LocalDate> dates, Row sink) throws IOException {
         try (var reader = Files.newBufferedReader(file)) {
             for (String line; (line = reader.readLine()) != null;) {
-                var row = ExpAQ1Compare.JSON.readTree(line);
+                var row = ExpAQ1Compare.read(line);
                 if (!"E0_H".equals(row.path("variant").asText())) continue;
                 var date = LocalDate.parse(row.required("date").asText());
                 if (dates.contains(date)) sink.accept(date, row);
@@ -107,16 +154,18 @@ final class ExpAQ1Evidence {
      */
     static List<ExpAQ1Compare.Difference> entryDifferences(JsonNode source, ExpAQ1Compare.Identity sourceIdentity,
             JsonNode replayed, ExpAQ1Compare.Identity replayIdentity) {
-        var compare = new ExpAQ1Compare(ExpAQ1Compare.Comparison.C, sourceIdentity, replayIdentity, Set.of());
+        var compare = new ExpAQ1Compare(ExpAQ1Register.Comparison.C, sourceIdentity, replayIdentity);
         compare.record("entry", "entry", entryView(source), entryView(replayed));
         return compare.differences();
     }
 
     private static ObjectNode entryView(JsonNode session) {
         var view = ExpAQ1Compare.JSON.createObjectNode();
-        view.set("position", session.path("position").isObject() ? session.get("position") : view.nullNode());
+        // A field absent on one side stays absent: it is not the same as an explicit null.
+        if (session.has("position")) view.set("position", session.get("position"));
         var accounting = session.path("finalAccounting");
-        view.set("storedEntry", accounting.path("entry").isObject() ? accounting.get("entry") : view.nullNode());
+        if (!accounting.isObject()) throw new IllegalStateException("STOP: a session record without final accounting");
+        if (accounting.has("entry")) view.set("storedEntry", accounting.get("entry"));
         var orders = view.putArray("entryOrders");
         Map<Long, JsonNode> ids = new LinkedHashMap<>();
         for (var order : accounting.path("orders"))
