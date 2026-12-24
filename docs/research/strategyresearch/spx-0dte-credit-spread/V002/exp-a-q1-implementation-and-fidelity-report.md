@@ -17,8 +17,9 @@ Private evidence is kept outside Git in the verification directories `exp-a-q1-i
 ## 2. Source identity
 
 - Baseline `98e5d0d09a0fbaf92a5fc7eb3aba5d2be549fce8`, branch `strategy/strategyresearch-spx-v002`.
-- The implementation is **uncommitted**. The private evidence holds the diff, the new files and their hashes.
-- The historical launcher refuses a dirty revision, so a commit is needed before G1b. It needs separate Owner authorization.
+- The implementation is committed as an **engineering review checkpoint**, first in `0b7e1ad` and completed by
+  the commit that follows it. It is **not** an accepted historical execution source.
+- The private evidence holds the file hashes. The historical launcher refuses a dirty revision.
 
 ## 3. Architecture (IMPLEMENTED)
 
@@ -110,7 +111,7 @@ What a real replay writes is not known before G5.
 | U1 eligibility and inputs | PASS, PRE_EXECUTION_VERIFIED: whole-session inputs equal in the 143 unaffected sessions |
 | U2 session context | PASS, PRE_EXECUTION_VERIFIED: 148 of 148 |
 | U3 fixed entries | IMPLEMENTED, CONTROLLED_VERIFIED; historical comparison pending |
-| U4 rules and simulator | CONTROLLED_VERIFIED on uncommitted source (replay clock corrected); final identity pending |
+| U4 rules and simulator | CONTROLLED_VERIFIED (replay clock corrected); final execution source not yet accepted |
 | U5 original evidence | PASS within retained-record scope; files re-hashed |
 | U6(a) control paths | PASS within retained-control scope (earlier readiness work); G5 pending |
 | U6(b) treatment paths | PENDING_AUTHORIZED_EXECUTION |
@@ -148,6 +149,9 @@ VIX-Q1 acceptance examples: validation 28, consumer 20, exit 2, governance 13, o
 - Java: **1,215 tests in 115 classes, 0 failures, 0 errors, 0 skipped**, one clean run on the final source.
 - Python: **54 files, 1,606 tests, 0 failures, 2 skipped**.
 - The governance guard changed as described in section 5.
+- After that run, two test files were changed to use independently chosen synthetic input values. The 14
+  fixtures and F11 passed again in two separate processes with identical outputs; the governance guard (13)
+  and comparator controls (22) passed. No production code changed.
 
 ## 15. Authorization and gates (CONTROLLED_VERIFIED)
 
@@ -203,7 +207,7 @@ G5 control replay; G6a to G6d treatment reproduction and repeats; G7 affected tr
 3. The comparator was measured on real journals: the largest reference journal needs about 310 MB of heap, the
    largest original journal (4.56 GB; no stage reads it) fails at 900 MB and passes at 1,800 MB. The replay process
    itself was not measured, and free physical memory on this machine was as low as 0.3 GB.
-4. Source is uncommitted.
+4. The committed source is a review checkpoint, not an accepted execution source.
 5. `CR-A09` stays open: three repeats do not establish repeatability for other sessions or for the original runs.
 
 ## 23. Conclusion
@@ -211,4 +215,4 @@ G5 control replay; G6a to G6d treatment reproduction and repeats; G7 affected tr
 The execution path, gates, comparator, preflight and population machinery are implemented and verified in
 controlled tests. The full-population lifecycle preflight passes. Historical execution is not ready: it needs a
 protocol decision on the set paths, Coordinator acceptance (including the experiment record rule), AQ1-R03 closure,
-a committed source identity and explicit Owner authorization.
+an accepted final source commit and explicit Owner authorization.

@@ -156,7 +156,7 @@ class VixQ1GovernanceTest {
     }
 
     @Test void theSessionRecordCoversEveryWindowAndTheRuler() {
-        var record = VixQ1.record(ExampleFixture.NORMAL, rows("09:40=16.00", "09:44=66.0"));
+        var record = VixQ1.record(ExampleFixture.NORMAL, rows("09:40=16.00", "09:44=55.5"));
         assertThat(record).containsKeys("rows", "ruler", "windows");
         @SuppressWarnings("unchecked")
         var windows = (Map<String, VixQ1.Selection>) record.get("windows");

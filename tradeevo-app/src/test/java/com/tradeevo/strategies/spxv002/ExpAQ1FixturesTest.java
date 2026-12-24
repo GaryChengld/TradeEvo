@@ -36,7 +36,7 @@ class ExpAQ1FixturesTest {
     }
     private static final List<ExitArm> RULE_ARMS = List.of(ExitArm.A0_CONTROL,ExitArm.A1_NO_R2,ExitArm.A2_NO_HARVEST);
     /** Outside [5, 100], so VIX-Q1 rejects it. */
-    private static final double BAD = 142.0;
+    private static final double BAD = 250.0;
 
     private final V002ExpAExitArmTest base = new V002ExpAExitArmTest();
 
@@ -74,7 +74,7 @@ class ExpAQ1FixturesTest {
 
     @Test void f2AnEarlierEligibleReadingReplacesARejectedOne() {
         for (var arm : RULE_ARMS) {
-            var f = fixture(arm,Map.of(40,66.0));
+            var f = fixture(arm,Map.of(40,55.5));
             f.mark(40,"1.08");
             f.open();
             f.check(40);
@@ -184,12 +184,12 @@ class ExpAQ1FixturesTest {
     }
 
     @Test void f5AfterTheControlsHarvestA2UsesOnlyQualifiedReadings() {
-        var control = fixture(ExitArm.A0_CONTROL,Map.of(40,66.0));
+        var control = fixture(ExitArm.A0_CONTROL,Map.of(40,55.5));
         control.mark(31,"0.10");
         control.open();
         control.check(31);
         assertEquals(EXIT_HARVEST,control.exit(31).reason());
-        var f = fixture(ExitArm.A2_NO_HARVEST,Map.of(40,66.0));
+        var f = fixture(ExitArm.A2_NO_HARVEST,Map.of(40,55.5));
         f.mark(31,"0.10");
         f.mark(40,"1.08");
         f.open();
