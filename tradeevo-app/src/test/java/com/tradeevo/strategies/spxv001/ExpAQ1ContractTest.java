@@ -11,7 +11,9 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.tradeevo.strategies.spxv002.ExpAQ1TypedFixtures;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -163,7 +165,7 @@ class ExpAQ1ContractTest {
         var typedOnly = record(1, "A", "{\"a\":1}");
         typedOnly.set("typedEvidence", typed(json("{\"a\":1,\"v\":null}")));
         assertThat(journals(D, journal(record(1, "A", "{\"a\":1}")), journal(typedOnly)))
-                .containsExactly("journal:A.input#typed.v");
+                .containsExactly("journal:A.typedEvidence", "journal:A.input#typed.v");
         // The entry view keeps the difference too.
         var absent = json("{\"finalAccounting\":{}}");
         var explicit = json("{\"position\":null,\"finalAccounting\":{}}");
@@ -260,6 +262,8 @@ class ExpAQ1ContractTest {
     @Test void c06bSetsAllowOrderOnly() throws IOException {
         for (var rule : ExpAQ1Register.RULES) {
             if (rule.method() != ExpAQ1Register.Method.UNORDERED || !rule.path().startsWith("journal:")) continue;
+            // The four paths inside the entry block are exercised on production records in ExpAQ1ValidityTest.
+            if (rule.comparisons().equals(Set.of(D))) continue;
             var reference = setRecord(rule.path(), "5,10");
             for (var kind : ExpAQ1Register.Comparison.values()) {
                 boolean approved = rule.comparisons().contains(kind);
@@ -287,19 +291,35 @@ class ExpAQ1ContractTest {
     }
 
     @Test void c06bTheTwoDecisionPathsOfTheParentStayExact() {
-        for (var path : List.of("selected.strikes", "assessments")) {
-            var listing = path.equals("assessments") ? "{\"assessments\":[{\"listing\":{\"strikes\":[5,10]}}]}"
-                    : "{\"selected\":{\"strikes\":[5,10]}}";
-            var a = "{\"entry\":{\"sides\":[{\"contractTrace\":{\"listing\":" + listing + "}}]}}";
-            assertThat(rows(B, "decision", a, a.replace("[5,10]", "[10,5]"))).isEmpty();
-            assertThat(rows(B, "decision", a, a.replace("[5,10]", "[5,11]"))).hasSize(1);
-            assertThat(rows(B, "decision", a, a.replace("[5,10]", "[5,5]"))).isNotEmpty();
-            assertThat(rows(B, "decision", a, a.replace("[5,10]", "7"))).hasSize(1);
+        for (var listing : List.of("/sides/0/contractTrace/listing/selected",
+                "/sides/0/contractTrace/listing/assessments/0/listing")) {
+            var block = ExpAQ1TypedFixtures.rowBlock();
+            var a = row(block);
+            assertThat(rows(B, "decision", a, row(strikes(block, listing, "5990", "5985")))).isEmpty();
+            assertThat(rows(B, "decision", a, row(strikes(block, listing, "5985", "5991"))))
+                    .containsExactly("decision.entry" + (listing.endsWith("selected")
+                            ? ".sides[].contractTrace.listing.selected.strikes[]"
+                            : ".sides[].contractTrace.listing.assessments[].listing.strikes[]"));
+            assertThat(rows(B, "decision", a, row(strikes(block, listing, "5985", "5985")))).isNotEmpty();
+            var scalar = block.deepCopy();
+            ((ObjectNode) scalar.at(listing)).put("strikes", 7);
+            assertThat(rows(B, "decision", a, row(scalar))).isNotEmpty();
         }
         assertThat(rows(B, "decision", "{\"sides\":{\"strikes\":[5,10]}}", "{\"sides\":{\"strikes\":[10,5]}}"))
                 .hasSize(2);
         assertThat(rows(B, "session", "{\"entry\":{\"strikes\":[5,10]}}", "{\"entry\":{\"strikes\":[10,5]}}"))
                 .hasSize(2);
+    }
+
+    private static String row(JsonNode block) {
+        return "{\"entry\":" + block + "}";
+    }
+
+    private static ObjectNode strikes(ObjectNode block, String listing, String first, String second) {
+        var out = block.deepCopy();
+        ((ObjectNode) out.at(listing)).putArray("strikes").add(new java.math.BigDecimal(first))
+                .add(new java.math.BigDecimal(second));
+        return out;
     }
 
     // C06C, C06E, C06F.
@@ -313,6 +333,18 @@ class ExpAQ1ContractTest {
     private static String typedMap(String children) {
         var record = record(1, "A", "{}");
         record.set("typedEvidence", json("{\"kind\":\"MAP\",\"children\":[" + children + "]}"));
+        // The input repeats the typed copy: an object, or the pairs themselves where the keys collide.
+        var pairs = record.get("typedEvidence").get("children");
+        var object = ExpAQ1Compare.JSON.createObjectNode();
+        var entries = ExpAQ1Compare.JSON.createArrayNode();
+        boolean repeated = false;
+        for (int i = 0; i < pairs.size(); i += 2) {
+            String key = pairs.get(i).get("value").asText(), value = pairs.get(i + 1).get("value").asText();
+            repeated |= object.has(key);
+            object.put(key, value);
+            entries.addObject().put("key", key).put("value", value);
+        }
+        record.set("input", repeated ? entries : object);
         return journal(record);
     }
 
@@ -324,7 +356,7 @@ class ExpAQ1ContractTest {
                 maps(one + "," + two + "," + two)))
             assertThat(journals(D, reference, changed)).as(changed).isNotEmpty();
         assertThat(journals(D, maps(one + "," + one), maps(one + "," + one))).isNotEmpty();
-        String a = "{\"kind\":\"SCALAR\",\"value\":\"a\"}", b = a.replace("\"a\"", "\"b\""),
+        String a = "{\"kind\":\"SCALAR\",\"type\":\"java.lang.String\",\"value\":\"a\"}", b = a.replace("\"a\"", "\"b\""),
                 x = a.replace("\"a\"", "\"x\""), y = a.replace("\"a\"", "\"y\"");
         var map = typedMap(a + "," + x + "," + b + "," + y);
         assertThat(journals(D, map, typedMap(b + "," + y + "," + a + "," + x))).isEmpty();
@@ -365,20 +397,20 @@ class ExpAQ1ContractTest {
 
     @Test void c06dOrdinalsMustPointAtAlignedRecords() throws IOException {
         var points = "V002Session$LifecycleIdentity";
-        var reference = journal(timer(1), record(2, points, "{\"journalOrdinal\":1}"));
-        var shifted = journal(timer(7), record(8, points, "{\"journalOrdinal\":7}"));
+        var reference = journal(timer(1), record(2, points, "{\"timerOrdinals\":[1]}"));
+        var shifted = journal(timer(7), record(8, points, "{\"timerOrdinals\":[7]}"));
         assertThat(journals(D, reference, shifted)).isEmpty();
-        assertThat(journals(D, reference, journal(timer(7), record(8, points, "{\"journalOrdinal\":8}")))).isNotEmpty();
+        assertThat(journals(D, reference, journal(timer(7), record(8, points, "{\"timerOrdinals\":[8]}")))).isNotEmpty();
         // Two positions that name nothing are not equal because they are the same number.
-        var dangling = journal(timer(1), record(2, points, "{\"journalOrdinal\":99}"));
+        var dangling = journal(timer(1), record(2, points, "{\"timerOrdinals\":[99]}"));
         assertThat(journals(D, dangling, dangling)).isNotEmpty();
         for (var wrong : List.of("\"1\"", "1.5", "true"))
-            assertThat(journals(D, reference, journal(timer(1), record(2, points, "{\"journalOrdinal\":" + wrong + "}"))))
+            assertThat(journals(D, reference, journal(timer(1), record(2, points, "{\"timerOrdinals\":[" + wrong + "]}"))))
                     .as(wrong).isNotEmpty();
         var none = journal(timer(1), record(2, points, "{\"journalOrdinal\":null}"));
         assertThat(journals(D, none, none)).isEmpty();
         // A position in an unregistered field is an ordinary number.
-        assertThat(journals(D, reference.replace("journalOrdinal", "other"), shifted.replace("journalOrdinal", "other")))
+        assertThat(journals(D, reference.replace("timerOrdinals", "other"), shifted.replace("timerOrdinals", "other")))
                 .hasSize(1);
         var row = "[" + record(1, "HistoricalObservations$ArchiveSource", "{\"ordinal\":1}") + "]";
         assertThat(journals(D, row, journal(record(7, "HistoricalObservations$ArchiveSource", "{\"ordinal\":1}"))))
@@ -389,7 +421,7 @@ class ExpAQ1ContractTest {
 
     private Side side(String name, String source) {
         var side = new Side(temp.resolve(name), source);
-        side.session.withObject("/finalAccounting").put("lifecycleOrdinal", 6);
+        side.finalAccounting(6);
         side.decision("10:00").put("journalOrdinal", 5);
         side.journal(journal(record(1, "V002Journal$Identity", "{}"), record(2, "V002Session$Timer", "{}"),
                 record(5, "V002Session$DecisionSnapshot", "{\"nominal\":\"10:00\",\"entry\":null}"),
@@ -438,54 +470,67 @@ class ExpAQ1ContractTest {
         assertThat(unit(C, side("d", A), lifecycle, false)).contains("session.finalAccounting.lifecycleOrdinal");
     }
 
-    // C08.
+    // C08, on the production entry-selection records.
 
-    private static final String SELECTED = "{\"credit\":1.2,\"valuationIdentity\":\"v\"}";
-    private static final String BLOCK = "{\"reason\":\"ENTER\",\"selected\":" + SELECTED + ",\"valuationIdentity\":\"v\","
-            + "\"globalSteps\":[],\"authorizationSteps\":[],\"sideSelectionRule\":null,\"sides\":[{\"side\":\"BULL_PUT\","
-            + "\"step\":9,\"reason\":\"PASS\",\"entry\":" + SELECTED + "}]}";
+    private static ObjectNode block() {
+        return ExpAQ1TypedFixtures.rowBlock();
+    }
 
-    private static String decisionRow(String block) {
-        return "{\"lifecycleState\":\"SEEK\",\"exit\":null,\"reason\":\"ENTER\",\"storedEntry\":" + SELECTED
-                + ",\"entry\":" + block + "}";
+    private static String decisionRow(JsonNode block) {
+        var reference = ExpAQ1TypedFixtures.rowBlock();
+        return "{\"lifecycleState\":\"SEEK\",\"exit\":null,\"reason\":\"ENTER_PCS\",\"storedEntry\":"
+                + reference.get("selected") + ",\"entry\":" + block + "}";
+    }
+
+    private static ObjectNode change(java.util.function.Consumer<ObjectNode> change) {
+        var out = block();
+        change.accept(out);
+        return out;
     }
 
     @Test void c08TheEntryBlockIsValidatedFieldByField() throws IOException {
-        var reference = decisionRow(BLOCK);
-        assertThat(rows(C, "decision", reference, decisionRow("null"))).isEmpty();
-        assertThat(rows(C, "decision", reference, decisionRow("null").replace("\"ENTER\"", "\"WAIT\"")))
-                .contains("decision.entry.reason", "decision.reason");
-        assertThat(rows(C, "decision", reference, decisionRow("null").replace("1.2", "1.3")))
-                .contains("decision.entry.selected.credit", "decision.storedEntry.credit");
+        var reference = decisionRow(block());
+        var none = json("null");
+        assertThat(rows(C, "decision", reference, decisionRow(none))).isEmpty();
+        assertThat(rows(C, "decision", reference, decisionRow(none).replace("\"reason\":\"ENTER_PCS\",\"storedEntry\"",
+                "\"reason\":\"WAIT\",\"storedEntry\""))).contains("decision.entry.reason", "decision.reason");
         // A block the replay writes is compared, not set aside.
-        assertThat(rows(C, "decision", reference, decisionRow(BLOCK.replace("\"step\":9", "\"step\":8"))))
-                .containsExactly("decision.entry.sides[].step");
-        for (var bad : List.of(BLOCK.replace("\"sides\":", "\"surprise\":1,\"sides\":"),
-                BLOCK.replace("\"step\":9", "\"step\":9,\"surprise\":1"),
-                BLOCK.replaceFirst("\"ENTER\"", "\"OTHER\""),
-                BLOCK.replace("\"selected\":" + SELECTED, "\"selected\":null"),
-                BLOCK.replace("\"valuationIdentity\":\"v\",\"globalSteps\"", "\"valuationIdentity\":\"w\",\"globalSteps\""),
-                BLOCK.replace("\"entry\":" + SELECTED, "\"entry\":null"),
-                BLOCK.replace("\"reason\":\"ENTER\",", "")))
-            assertThat(rows(C, "decision", decisionRow(bad), decisionRow("null"))).as(bad).isNotEmpty();
-        for (var state : List.of(reference.replace("\"SEEK\"", "\"IN_POSITION\""),
+        assertThat(rows(C, "decision", reference, decisionRow(block()))).isEmpty();
+        assertThat(rows(C, "decision", reference,
+                decisionRow(change(b -> ((ObjectNode) b.at("/globalSteps/0")).put("step", 3)))))
+                .containsExactly("decision.entry.globalSteps[].step");
+        for (var bad : List.of(change(b -> b.put("surprise", 1)),
+                change(b -> ((ObjectNode) b.at("/sides/0")).put("surprise", 1)),
+                change(b -> b.put("reason", "OTHER")),
+                change(b -> b.putNull("selected")),
+                change(b -> b.put("valuationIdentity", "w")),
+                change(b -> ((ObjectNode) b.at("/sides/0")).putNull("entry")),
+                change(b -> b.remove("reason"))))
+            assertThat(rows(C, "decision", decisionRow(bad), decisionRow(none))).as(bad.toString()).isNotEmpty();
+        for (var state : List.of(reference.replace("\"lifecycleState\":\"SEEK\"", "\"lifecycleState\":\"IN_POSITION\""),
                 reference.replace("\"exit\":null", "\"exit\":{\"hold\":true}")))
-            assertThat(rows(C, "decision", state, state.replace(BLOCK, "null"))).isNotEmpty();
+            assertThat(rows(C, "decision", state, state.replace(block().toString(), "null"))).isNotEmpty();
         // Only comparison C has a fixed-entry side to set the block aside for.
-        assertThat(rows(D, "decision", reference, decisionRow("null"))).containsExactly("decision.entry");
-        assertThat(rows(B, "decision", reference, decisionRow("null"))).containsExactly("decision.entry");
+        assertThat(rows(D, "decision", reference, decisionRow(none))).containsExactly("decision.entry");
+        assertThat(rows(B, "decision", reference, decisionRow(none))).containsExactly("decision.entry");
     }
 
     private static final String SNAPSHOT = "V002Session$DecisionSnapshot",
             ASSESSMENT = "V002Session$ValuationAssessment";
 
-    private static ObjectNode snapshot(String nominal, String block) {
-        return record(1, SNAPSHOT, "{\"nominal\":\"" + nominal + "\",\"cutoff\":\"c" + nominal + "\",\"reason\":\"ENTER\","
-                + "\"storedEntry\":" + SELECTED + ",\"lifecycleState\":\"SEEK\",\"exit\":null,\"entry\":" + block + "}");
+    private static ObjectNode stored(Object input) {
+        var out = record(1, "A", "{}");
+        out.setAll(ExpAQ1TypedFixtures.stored(input));
+        return out;
+    }
+
+    private static ObjectNode snapshot(String nominal, boolean block) {
+        return stored(ExpAQ1TypedFixtures.snapshot(nominal, block ? ExpAQ1TypedFixtures.entry() : null));
     }
 
     private static ObjectNode assessment(String nominal, String identity) {
-        return record(1, ASSESSMENT, "{\"decision\":{\"nominal\":\"" + nominal + "\",\"cutoff\":\"c" + nominal + "\"},"
+        var cutoff = snapshot(nominal, false).at("/input/cutoff").asText();
+        return record(1, ASSESSMENT, "{\"decision\":{\"nominal\":\"" + nominal + "\",\"cutoff\":\"" + cutoff + "\"},"
                 + "\"selected\":" + (identity == null ? "null" : "{\"identity\":\"" + identity + "\"}") + "}");
     }
 
@@ -494,50 +539,48 @@ class ExpAQ1ContractTest {
     }
 
     @Test void c08TheJournalCopyOfTheBlockIsSetAsideOnlyAgainstAWrittenNull() throws IOException {
-        var reference = after(false, snapshot("10:30", BLOCK));
-        assertThat(entryJournals(reference, after(true, snapshot("10:30", "null")))).isEmpty();
-        assertThat(entryJournals(reference, after(true, snapshot("10:30", BLOCK)))).isNotEmpty();
-        var bad = after(false, snapshot("10:30", BLOCK.replace("\"sides\":", "\"surprise\":1,\"sides\":")));
-        assertThat(entryJournals(bad, after(true, snapshot("10:30", "null"))))
+        var reference = after(false, snapshot("10:30", true));
+        assertThat(entryJournals(reference, after(true, snapshot("10:30", false)))).isEmpty();
+        // A block the replay writes is compared field by field.
+        assertThat(entryJournals(reference, after(true, snapshot("10:30", true)))).isEmpty();
+        var other = ExpAQ1TypedFixtures.entry();
+        var changed = stored(ExpAQ1TypedFixtures.snapshot("10:30", new com.tradeevo.strategies.spxv002.TradingDecisions.Entry(
+                other.reason(), other.sides(), other.selected(), other.valuationIdentity(), List.of(),
+                other.authorizationSteps(), other.sideSelectionRule())));
+        assertThat(entryJournals(reference, after(true, changed)))
+                .containsExactly("journal:" + SNAPSHOT + ".input.entry.globalSteps.length");
+        var unknown = snapshot("10:30", true);
+        ((ObjectNode) unknown.at("/input/entry")).put("surprise", 1);
+        assertThat(entryJournals(after(false, unknown), after(true, snapshot("10:30", false))))
                 .contains("journal:" + SNAPSHOT + ".input.entry.surprise");
-        var inconsistent = snapshot("10:30", BLOCK);
+        var inconsistent = snapshot("10:30", true);
         inconsistent.set("typedEvidence", typed(json("{\"entry\":{\"reason\":\"OTHER\"}}")));
-        assertThat(entryJournals(after(false, inconsistent), after(true, snapshot("10:30", "null"))))
+        assertThat(entryJournals(after(false, inconsistent), after(true, snapshot("10:30", false))))
                 .contains("journal:" + SNAPSHOT + ".input.entry");
     }
 
     @Test void c08OnlyTheValuationOfEntrySelectionIsOmitted() throws IOException {
         var count = "journal:" + ASSESSMENT + ".count";
-        var replay = after(true, snapshot("10:30", "null"));
-        assertThat(entryJournals(after(false, assessment("10:30", "v"), snapshot("10:30", BLOCK)), replay)).isEmpty();
+        var replay = after(true, snapshot("10:30", false));
+        assertThat(entryJournals(after(false, assessment("10:30", "v"), snapshot("10:30", true)), replay)).isEmpty();
         // Time alone proves nothing: no decision, another snapshot, a held check, two assessments, after the entry.
         assertThat(entryJournals(after(false, assessment("10:30", "v")), after(true))).contains(count);
-        assertThat(entryJournals(after(false, assessment("10:30", "other"), snapshot("10:30", BLOCK)), replay))
+        assertThat(entryJournals(after(false, assessment("10:30", "other"), snapshot("10:30", true)), replay))
                 .contains(count);
-        assertThat(entryJournals(after(false, assessment("10:30", "v"), snapshot("10:30", "null")),
-                after(true, snapshot("10:30", "null")))).contains(count);
-        var held = snapshot("10:30", BLOCK);
-        held.withObject("/input").putObject("exit").put("hold", true);
-        held.set("typedEvidence", typed(held.get("input")));
+        assertThat(entryJournals(after(false, assessment("10:30", "v"), snapshot("10:30", false)),
+                after(true, snapshot("10:30", false)))).contains(count);
+        var held = stored(ExpAQ1TypedFixtures.snapshot("10:30", ExpAQ1TypedFixtures.entry(), ExpAQ1TypedFixtures.held()));
         assertThat(entryJournals(after(false, assessment("10:30", "v"), held), replay)).contains(count);
         assertThat(entryJournals(after(false, assessment("10:30", "v"), assessment("10:30", "v"),
-                snapshot("10:30", BLOCK)), replay)).contains(count);
-        assertThat(entryJournals(after(false, assessment("11:15", "v"), snapshot("11:15", BLOCK)),
-                after(true, snapshot("11:15", "null")))).contains(count);
+                snapshot("10:30", true)), replay)).contains(count);
+        assertThat(entryJournals(after(false, assessment("11:15", "v"), snapshot("11:15", true)),
+                after(true, snapshot("11:15", false)))).contains(count);
         // A replay that holds a valuation for that decision is compared with it.
-        assertThat(entryJournals(after(false, assessment("10:30", "v"), snapshot("10:30", BLOCK)),
-                after(true, assessment("10:30", "w"), snapshot("10:30", "null")))).isNotEmpty();
+        assertThat(entryJournals(after(false, assessment("10:30", "v"), snapshot("10:30", true)),
+                after(true, assessment("10:30", "w"), snapshot("10:30", false)))).isNotEmpty();
         // An unavailable valuation is tied to a side that waited for one.
-        var waiting = BLOCK.replace("\"valuationIdentity\":\"v\",\"globalSteps\"",
-                "\"valuationIdentity\":null,\"globalSteps\"").replace("\"selected\":" + SELECTED, "\"selected\":null")
-                .replace("\"entry\":" + SELECTED, "\"entry\":null").replace("PASS", "WAIT_NO_VALUATION");
-        var waited = snapshot("10:30", waiting);
-        waited.withObject("/input").putNull("storedEntry");
-        waited.set("typedEvidence", typed(waited.get("input")));
-        var replayed = snapshot("10:30", "null");
-        replayed.withObject("/input").putNull("storedEntry");
-        replayed.set("typedEvidence", typed(replayed.get("input")));
-        assertThat(entryJournals(after(false, assessment("10:30", null), waited), after(true, replayed))).isEmpty();
+        assertThat(entryJournals(after(false, assessment("10:30", null), stored(ExpAQ1TypedFixtures.waiting("10:30", true))),
+                after(true, stored(ExpAQ1TypedFixtures.waiting("10:30", false))))).isEmpty();
     }
 
     @Test void theWithdrawnEmptyStepRuleIsNeverApplied() throws IOException {
@@ -551,11 +594,15 @@ class ExpAQ1ContractTest {
     @Test void c09UnaffectedReproductionComparesPreparationBindingAndResult() throws IOException {
         assertThat(unit(B, side("a", A), side("b", A), false)).isEmpty();
         var changed = side("c", A);
-        changed.preparation.put("provenance", "q");
-        assertThat(unit(B, side("d", A), changed, false)).containsExactly("preparation.provenance");
+        changed.preparation.withObject("/provenance").put("modeledBarArrivalRows", 9);
+        assertThat(unit(B, side("d", A), changed, false))
+                .containsExactly("preparation.provenance.modeledBarArrivalRows");
         var binding = side("e", A);
-        binding.binding.put("horizon", "h");
-        assertThat(unit(B, side("f", A), binding, false)).containsExactly("binding.horizon");
+        for (var stored : List.of(binding.binding, binding.result.withObject("/binding"),
+                binding.session.withObject("/result/binding")))
+            stored.put("horizon", "2000-01-03T23:00:00Z");
+        assertThat(unit(B, side("f", A), binding, false))
+                .containsExactlyInAnyOrder("binding.horizon", "result.binding.horizon", "session.result.binding.horizon");
         var x = side("g", A).write();
         var y = side("h", A).write();
         Files.delete(x.artifact(DATE, "v002-result"));
@@ -567,18 +614,25 @@ class ExpAQ1ContractTest {
                 .unit(noJournal, y, DATE, true)).isInstanceOf(IOException.class);
     }
 
+    private static void arrival(Side side, int row, String evidence) {
+        side.preparation.withObject("/provenance/barEvidence").putObject(Integer.toString(row))
+                .put("available", "2000-01-03T15:00:00Z").put("usable", true)
+                .put("evidence", evidence);
+    }
+
     @Test void c09AnAffectedSessionRecordsEveryDifference() throws IOException {
         var a = side("a", A);
         var b = side("b", A);
         for (int i = 0; i < 150; i++) {
-            a.preparation.put("k" + i, 1);
-            b.preparation.put("k" + i, 2);
+            arrival(a, 1000 + i, "one");
+            arrival(b, 1000 + i, "two");
         }
         var x = a.write();
         var y = b.write();
         var compare = new ExpAQ1Compare(B, x.identity(DATE), y.identity(DATE)).explanatory();
         compare.unit(x, y, DATE, true);
         assertThat(compare.differences()).hasSize(150);
+        assertThat(compare.invalid()).isEmpty();
         assertThatThrownBy(() -> compare(C).explanatory()).isInstanceOf(IllegalStateException.class);
     }
 

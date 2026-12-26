@@ -46,7 +46,8 @@ final class ExpAQ1Records {
             out.put("kind", "LIST");
             value.forEach(v -> children.add(typed(v)));
         } else {
-            out.put("kind", "SCALAR").put("type", value.isNumber() ? "java.lang.BigDecimal" : "java.lang.String")
+            out.put("kind", "SCALAR").put("type", value.isNumber() ? "java.math.BigDecimal"
+                    : value.isBoolean() ? "java.lang.Boolean" : "java.lang.String")
                     .put("value", value.asText());
         }
         return out;
@@ -94,30 +95,44 @@ final class ExpAQ1Records {
         return journal(out.toArray(ObjectNode[]::new));
     }
 
-    /** One unit of one side on disk, laid out as a run directory. */
+    /**
+     * One unit of one side on disk, laid out as a run directory. The documents are those the production writers leave
+     * for a synthetic session; the journal and the decision rows are the case's own.
+     */
     static final class Side {
         final Path root;
-        final UUID runId = UUID.randomUUID(), sessionRun = UUID.randomUUID();
+        final UUID runId, sessionRun;
         final ObjectNode session, preparation, binding, result;
         final ArrayNode decisions = ExpAQ1Compare.JSON.createArrayNode();
+        private final ObjectNode decisionShape, accountingShape;
         String journal;
 
         Side(Path root, String source) {
             this.root = root;
-            session = ExpAQ1Compare.JSON.createObjectNode().put("date", DATE.toString()).put("variant", "E0_H")
-                    .put("runId", runId.toString());
-            var result = session.putObject("result");
-            result.putObject("sessionRun").put("id", sessionRun.toString());
-            result.putObject("binding").put("runId", runId.toString()).putObject("identity").put("implementation", source);
-            session.putObject("finalAccounting");
-            preparation = ExpAQ1Compare.JSON.createObjectNode().put("provenance", "p");
-            binding = result.withObject("/binding").deepCopy();
-            this.result = result.deepCopy();
+            var unit = ExpAQ1Unit.of(source);
+            runId = unit.runId;
+            sessionRun = unit.sessionRun;
+            session = unit.session;
+            preparation = unit.preparation;
+            binding = unit.binding;
+            result = unit.result;
+            decisionShape = (ObjectNode) unit.decisions.get(0);
+            accountingShape = (ObjectNode) session.get("finalAccounting");
+            // A position would name a record the case's journal does not hold.
+            session.putNull("finalAccounting").putNull("position");
         }
 
+        /** The session's final accounting, naming the record at this position. */
+        Side finalAccounting(long lifecycleOrdinal) {
+            session.set("finalAccounting", accountingShape.deepCopy().put("lifecycleOrdinal", lifecycleOrdinal));
+            return this;
+        }
+
+        /** A further row; the case gives it the position of its snapshot. */
         ObjectNode decision(String nominal) {
-            return decisions.addObject().put("date", DATE.toString()).put("variant", "E0_H")
-                    .put("runId", runId.toString()).put("nominal", nominal);
+            var row = decisionShape.deepCopy().put("nominal", nominal);
+            decisions.add(row);
+            return row;
         }
 
         /** Declares the journal's true record count wherever the stored records declare one. */

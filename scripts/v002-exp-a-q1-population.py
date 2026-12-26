@@ -29,7 +29,7 @@ CONTRACT = {'protocolCommit': '315132933291399117f3a63cafeb405ebceacbbc',
             'supplementCommit': 'f070ff260daa17db26819f20d5598b322bd4cddc',
             'supplementBlob': '96ce42b173ab974eb7ef670c5da838a29824e781'}
 STAGES = ('G5', 'G6A', 'G6C', 'G7')
-BOUND = tuple(CONTRACT) + ('sourceCommit', 'comparisonRegisterSha256', 'authorizationSha256')
+BOUND = tuple(CONTRACT) + ('sourceCommit', 'comparisonRegisterSha256', 'documentSchemaSha256', 'authorizationSha256')
 AFFECTED = ('2026-04-06', '2026-05-04', '2026-06-10', '2026-06-16', '2026-06-29')
 ARMS = ('A1_NO_R2', 'A2_NO_HARVEST', 'A3_HOLD')
 CONTROL = 'A0_CONTROL'
@@ -404,7 +404,41 @@ def require_receipt(stage_dir, stage):
             row.get('status') != 'PASS' or row.get('differences') != []
             or any(row.get(field) != receipt[field] for field in BOUND) for row in rows):
         raise ValueError(f'{stage} has not passed: its comparison rows do not support the receipt')
+    require_integrity_statement(stage, receipt)
+    if stage == 'G7':
+        require_explanatory(stage_dir, receipt, rows)
     return receipt
+
+
+def require_integrity_statement(stage, receipt):
+    """The pins never establish that an artifact is what its run wrote, and every stage record says so."""
+    statement = receipt.get('artifactIntegrity') or {}
+    current = (statement.get('CURRENT_ARTIFACT_IDENTITY'), statement.get('POST_PIN_MODIFICATION_DETECTION'))
+    if (statement.get('ORIGINAL_RUN_ARTIFACT_INTEGRITY') != 'NOT_ESTABLISHED'
+            or current not in (('VERIFIED', 'ENABLED'), ('NOT_VERIFIED', 'NOT_ENFORCED'))):
+        raise ValueError(f'{stage} has not passed: its artifact integrity is not stated')
+
+
+def require_explanatory(stage_dir, receipt, rows):
+    """Each affected unit's comparison B file is listed, complete and as its row summarises it; no other exists."""
+    names = []
+    for row in rows:
+        summary = row.get('explanatory') or {}
+        name = summary.get('file')
+        if (summary.get('comparison') != 'B' or summary.get('judged') is not False
+                or name not in receipt['files'] or not name.startswith('explanatory/')):
+            raise ValueError('G7 evidence is incomplete: explanatory evidence of ' + str(row.get('unit')))
+        names.append(name)
+        by_path = collections.Counter()
+        for line in (stage_dir / name).read_text(encoding='utf-8').splitlines():
+            difference = json.loads(line)
+            if set(difference) != {'location', 'path', 'expected', 'actual', 'rule'}:
+                raise ValueError(f'G7 evidence is malformed: {name}')
+            by_path[difference['path']] += 1
+        if sum(by_path.values()) != summary.get('differences') or dict(by_path) != summary.get('byPath'):
+            raise ValueError(f'G7 evidence is incomplete or substituted: {name}')
+    if sorted(names) != sorted(f for f in receipt['files'] if f.startswith('explanatory/')):
+        raise ValueError('G7 evidence holds explanatory files of no approved unit')
 
 
 def require_chain(directories, accepted_register):
@@ -468,6 +502,7 @@ def command_build(g5, g6a, g6c, g7, original, mapping, gates_file, out):
     results = dict(accounting=accounting(records), paired=paired(records), invariance=invariance)
     provenance = dict({field: g7_receipt[field] for field in BOUND}, experiment=EXPERIMENT,
                       receipts={stage: sha256(Path(d) / 'receipt.json') for stage, d in zip(STAGES, directories)},
+                      artifactIntegrity={stage: receipts[stage]['artifactIntegrity'] for stage in STAGES},
                       populationRecords=len(records))
     with open(out / 'provenance.json', 'x', encoding='utf-8') as f:
         json.dump(provenance, f, indent=1)

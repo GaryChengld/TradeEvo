@@ -154,12 +154,21 @@ class ExpAQ1ControlsTest {
                     .put("comparison", ExpAQ1.comparisonOf(stage).name()).put("status", "PASS");
             BINDING.fields().forEach(row::put);
             row.putArray("differences");
+            if (stage == Stage.G7) {
+                var name = "explanatory/" + unit.arm() + "-" + unit.date() + ".jsonl";
+                Files.createDirectories(dir.resolve("explanatory"));
+                Files.writeString(dir.resolve(name), EXPLANATION + "\n");
+                var summary = row.putObject("explanatory").put("comparison", "B").put("judged", false)
+                        .put("differences", 1).put("file", name);
+                summary.putObject("byPath").put("preparation.provenance", 1);
+            }
             compared.append(row).append('\n');
         }
         Files.writeString(dir.resolve("units.jsonl"), ran);
         Files.writeString(dir.resolve("comparisons.jsonl"), compared);
         var manifest = ExpAQ1Compare.JSON.createObjectNode().put("stage", stage.name()).putNull("priorReceiptSha256");
         BINDING.fields().forEach(manifest::put);
+        integrity(manifest);
         units.forEach(u -> manifest.withArray("units").add(u.identity()));
         Files.writeString(dir.resolve("stage-manifest.json"), manifest.toString());
         seal(dir, stage, units);
@@ -171,6 +180,7 @@ class ExpAQ1ControlsTest {
         var body = ExpAQ1Compare.JSON.createObjectNode().put("stage", stage.name()).put("status", "PASS")
                 .putNull("priorReceiptSha256");
         BINDING.fields().forEach(body::put);
+        integrity(body);
         units.forEach(u -> body.withArray("units").add(u.identity()));
         var files = body.putObject("files");
         try (var walk = Files.walk(dir)) {
@@ -180,6 +190,15 @@ class ExpAQ1ControlsTest {
             }
         }
         Files.writeString(dir.resolve("receipt.json"), body.toString());
+    }
+
+    private static final String EXPLANATION = "{\"location\":\"preparation\",\"path\":\"preparation.provenance\","
+            + "\"expected\":\"a\",\"actual\":\"b\",\"rule\":null}";
+
+    private static void integrity(ObjectNode body) {
+        body.putObject("artifactIntegrity").put("ORIGINAL_RUN_ARTIFACT_INTEGRITY", "NOT_ESTABLISHED")
+                .put("CURRENT_ARTIFACT_IDENTITY", "NOT_VERIFIED")
+                .put("POST_PIN_MODIFICATION_DETECTION", "NOT_ENFORCED");
     }
 
     private static void refused(Path dir, Stage stage, List<Unit> units, String message) {
@@ -231,6 +250,73 @@ class ExpAQ1ControlsTest {
         Files.delete(noManifest.resolve("stage-manifest.json"));
         seal(noManifest, Stage.G6C, units);
         refused(noManifest, Stage.G6C, units, "evidence is incomplete: stage-manifest.json");
+    }
+
+    @Test void c09d2AG7PassNeedsEveryExplanatoryArtifact() throws IOException {
+        var units = units(Stage.G7);
+        ExpAQ1.requireReceipt(stageDir(Stage.G7, units), Stage.G7, BINDING, units);
+        var first = "explanatory/" + units.getFirst().arm() + "-" + units.getFirst().date() + ".jsonl";
+        var second = "explanatory/" + units.get(1).arm() + "-" + units.get(1).date() + ".jsonl";
+        Map<String, Damage> damage = new java.util.LinkedHashMap<>();
+        damage.put("missing", dir -> Files.delete(dir.resolve(first)));
+        damage.put("truncated line", dir -> Files.writeString(dir.resolve(first), "{\"location\":"));
+        damage.put("not a difference record", dir -> Files.writeString(dir.resolve(first), "{}\n"));
+        damage.put("incomplete", dir -> Files.writeString(dir.resolve(first), ""));
+        damage.put("another number of differences",
+                dir -> Files.writeString(dir.resolve(first), EXPLANATION + "\n" + EXPLANATION + "\n"));
+        damage.put("another path than summarised", dir -> Files.writeString(dir.resolve(first),
+                EXPLANATION.replace("preparation.provenance", "binding.horizon") + "\n"));
+        damage.put("another unit's file", dir -> firstRow(dir, row -> row.withObject("/explanatory").put("file", second)));
+        damage.put("no summary", dir -> firstRow(dir, row -> row.remove("explanatory")));
+        damage.put("claimed as judged", dir -> firstRow(dir, row -> row.withObject("/explanatory").put("judged", true)));
+        damage.put("another comparison",
+                dir -> firstRow(dir, row -> row.withObject("/explanatory").put("comparison", "D")));
+        damage.put("an unreferenced file",
+                dir -> Files.writeString(dir.resolve("explanatory/other.jsonl"), EXPLANATION + "\n"));
+        var accepted = new ArrayList<String>();
+        for (var entry : damage.entrySet()) {
+            var dir = stageDir(Stage.G7, units);
+            entry.getValue().apply(dir);
+            seal(dir, Stage.G7, units);
+            try {
+                ExpAQ1.requireReceipt(dir, Stage.G7, BINDING, units);
+                accepted.add(entry.getKey());
+            } catch (IllegalStateException | IOException refused) {
+                // The refusal expected of every damaged directory.
+            }
+        }
+        assertThat(accepted).isEmpty();
+    }
+
+    private interface Damage { void apply(Path dir) throws IOException; }
+
+    private static void firstRow(Path dir, java.util.function.Consumer<ObjectNode> change) throws IOException {
+        var file = dir.resolve("comparisons.jsonl");
+        var lines = new ArrayList<>(Files.readAllLines(file));
+        var row = (ObjectNode) ExpAQ1Compare.read(lines.getFirst());
+        change.accept(row);
+        lines.set(0, row.toString());
+        Files.write(file, lines);
+    }
+
+    @Test void c03AStageRecordStatesTheIntegrityLimitation() throws IOException {
+        var units = units(Stage.G5);
+        var accepted = new ArrayList<String>();
+        for (var file : List.of("receipt.json", "stage-manifest.json"))
+            for (var damage : List.of("\"artifactIntegrity\"=\"unstated\"", "\"NOT_ESTABLISHED\"=\"ESTABLISHED\"")) {
+                var dir = stageDir(Stage.G5, units);
+                var parts = damage.split("=");
+                var path = dir.resolve(file);
+                Files.writeString(path, Files.readString(path).replace(parts[0], parts[1]));
+                if (!file.equals("receipt.json")) seal(dir, Stage.G5, units);
+                try {
+                    ExpAQ1.requireReceipt(dir, Stage.G5, BINDING, units);
+                    accepted.add(file + " " + damage);
+                } catch (IllegalStateException refused) {
+                    // Expected.
+                }
+            }
+        assertThat(accepted).isEmpty();
     }
 
     @Test void c04EveryRecordCarriesTheSameFrozenIdentities() throws IOException {

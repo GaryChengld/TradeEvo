@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Comparison register revision 003: every field or record that a comparison may treat differently from exact,
+ * Comparison register revision 005: every field or record that a comparison may treat differently from exact,
  * ordered equality. A path is exact, with [] for every element of the named array; there is no wildcard.
  * Acceptance is not part of the register: it is given by an authorization record that quotes the digest.
  */
@@ -85,6 +85,66 @@ final class ExpAQ1Register {
             "V002Session$TerminalFeeEvidence.input.terminalOrdinal",
             "V002Session$WindowAttempt.input.ordinal");
 
+    /** The same paths as journal paths: a position they hold must name a record in every comparison. */
+    static final Set<String> ORDINALS = ORDINAL_PATHS.stream().map(p -> "journal:" + p)
+            .collect(java.util.stream.Collectors.toUnmodifiableSet());
+
+    /** The record names its own position. */
+    static final String SELF = "SELF";
+
+    /**
+     * The kind of record each position points at, as its writer sets it; an empty set is a record of any kind.
+     */
+    static final Map<String, Set<String>> ORDINAL_TARGETS = targets();
+
+    private static Map<String, Set<String>> targets() {
+        var out = new LinkedHashMap<String, Set<String>>();
+        for (var path : ORDINAL_PATHS) {
+            String field = path.substring(path.indexOf(".input.") + 7);
+            Set<String> to = switch (field) {
+                case "captureOrdinal" -> Set.of("SourceEnvelope$Captured");
+                case "lifecycleOrdinal", "start.lifecycleOrdinal", "submissionCause.lifecycleOrdinal",
+                        "ledger.lifecycleOrdinal" -> Set.of("V002Session$LifecycleIdentity");
+                case "attemptOrdinal" -> Set.of("V002Session$WindowAttempt");
+                case "accountingOrdinal" -> Set.of("V002Session$AccountingChange");
+                case "firstRecordedFill.accountingOrdinal" -> Set.of("V002Session$AccountingChange",
+                        "V002Session$ReconciliationRecord");
+                case "journalOrdinal", "ordinal" -> Set.of(SELF);
+                case "timerOrdinals[]" -> Set.of("V002Session$Timer");
+                case "previousOrderSubmissionBoundary", "submissionCause.submissionBoundaryOrdinal" ->
+                        Set.of("V002Session$ReconciliationRecord");
+                case "terminalOrdinal" -> Set.of("V002Session$TerminalAccounting");
+                case "lastJournalOrdinal", "rawDispositions[].journalOrdinal" -> Set.of();
+                default -> throw new IllegalStateException("No target kind for " + path);
+            };
+            out.put("journal:" + path, to);
+        }
+        return java.util.Collections.unmodifiableMap(out);
+    }
+
+    /**
+     * Further positions the writers set, which the frozen register does not align. Each must name a record of this
+     * kind in its own journal; a difference in its number is compared as before.
+     */
+    static final Map<String, Set<String>> REFERENCE_CHECKS = referenceChecks();
+
+    private static Map<String, Set<String>> referenceChecks() {
+        var out = new LinkedHashMap<String, Set<String>>();
+        String session = "journal:V002Session$", attempt = "V002Session$WindowAttempt";
+        out.put(session + "ForwardBoundary.input.attemptOrdinal", Set.of(attempt));
+        out.put(session + "TerminalSupersession.input.journalOrdinal", Set.of(SELF));
+        out.put(session + "TerminalSupersession.input.supersededTerminalOrdinal",
+                Set.of("V002Session$TerminalAccounting"));
+        // A rejected window names the first failure record of that window.
+        out.put("journal:V002Journal$EnvelopeFailure.input.attemptOrdinal", Set.of("V002Journal$EnvelopeFailure"));
+        out.put(session + "ArchiveConcordance.input.archiveOrdinals[]",
+                Set.of("HistoricalObservations$ArchiveObservation"));
+        out.put(session + "AdvanceEvidence.input.attempt.ordinal", Set.of(attempt));
+        out.put(session + "AdvanceEvidence.input.attempt.earlierIncompleteAttempt", Set.of(attempt));
+        out.put(session + "WindowAttempt.input.earlierIncompleteAttempt", Set.of(attempt));
+        return java.util.Collections.unmodifiableMap(out);
+    }
+
     /** C1 section 4.2, J-SET-01 to J-SET-10, comparisons C and D. */
     private static final List<String> LISTING_STRIKE_PATHS = List.of(
             "ControlledRun$Input.input.original.strikes[]",
@@ -119,14 +179,16 @@ final class ExpAQ1Register {
         for (var block : JOURNAL_BLOCKS) entryBlock(out, block, false);
         IDENTIFIERS.forEach((path, role) -> out.add(new Rule("M-" + path, ALL, path, Method.IDENTIFIER, Status.ACTIVE,
                 Basis.PARENT_CATEGORY, "The " + role + " identifier of each run, one to one", "parent 2.2 items 1 and 2",
-                "none: identity only", "each side must hold exactly its own declared " + role + " value; the field"
-                        + " elsewhere, a foreign value or the value inside other text is compared literally",
+                "none: identity only", "each side must hold exactly its own declared " + role + " value, in every record"
+                        + " whether paired or not; a foreign value in this field is invalid evidence; the field"
+                        + " elsewhere or the value inside other text is compared literally",
                 "c01IdentifiersMapOnlyOnListedFields")));
         for (var path : ORDINAL_PATHS)
             out.add(new Rule("O-" + path, C_D, "journal:" + path, Method.ORDINAL, Status.ACTIVE, Basis.PARENT_CATEGORY,
                     "Journal position of another record", "parent 2.2 item 3; 2.3 sequence numbers",
                     "none: the pointed-to records are compared themselves",
-                    "an integer naming a paired record of the same journal; equal only if both name the same pair",
+                    "an integer naming " + target(path) + " of the same journal, else invalid evidence in every"
+                            + " comparison; equal only if both name the same pair",
                     "c06dOrdinalsMustPointAtAlignedRecords"));
         out.add(new Rule("R-ENTRY-VALUATION", C, VALUATION, Method.OMIT_RECORD, Status.ACTIVE, Basis.PARENT_CATEGORY,
                 "Valuation requested by entry candidate selection, which a fixed-entry replay does not run",
@@ -159,13 +221,21 @@ final class ExpAQ1Register {
         return List.copyOf(out);
     }
 
+    private static String target(String path) {
+        var to = ORDINAL_TARGETS.get("journal:" + path);
+        if (to.contains(SELF)) return "the record itself";
+        return to.isEmpty() ? "a record" : "a record of type " + String.join(" or ", new java.util.TreeSet<>(to));
+    }
+
     private static final String SET_VALIDATION =
-            "numbers only, no duplicate, equal cardinality and exact members, typed copy equal to the input";
+            "numbers only, no duplicate, in every record of either side whether paired or not; equal cardinality and"
+                    + " exact members, typed copy equal to the input";
 
     private static Rule set(int number, Set<Comparison> comparisons, String path, String authority) {
         return new Rule("J-SET-" + (number < 10 ? "0" : "") + number, comparisons, "journal:" + path, Method.UNORDERED,
                 Status.ACTIVE, Basis.C1_EXPLICIT, "Copy of the Listing.strikes Java set", authority,
-                "none: no consumer depends on the order", SET_VALIDATION, "c06bSetsAllowOrderOnly");
+                "none: no consumer depends on the order", SET_VALIDATION, comparisons.equals(Set.of(Comparison.D))
+                        ? "decisionStrikeOrderIsSetAsideOnlyByComparisonD" : "c06bSetsAllowOrderOnly");
     }
 
     private static Rule count(String id, Set<Comparison> comparisons, String path) {
@@ -173,7 +243,8 @@ final class ExpAQ1Register {
                 "Number of journal records; a replay writes no entry-selection records", "parent 2.2 item 3; C1 9",
                 "none: a count of evidence records",
                 "a non-negative integer on both sides, equal to the record count of each side's journal where that"
-                        + " journal is retained; unreconciled sides are reported", "c07CountsReconcileWithTheJournals");
+                        + " journal is retained, else invalid evidence; unreconciled sides are reported",
+                "c07CountsReconcileWithTheJournals");
     }
 
     private static Rule rowOrdinal(String id, String path, String target) {
@@ -202,8 +273,11 @@ final class ExpAQ1Register {
                 "Entry selection is not rerun by a fixed-entry replay: " + why, "parent 2.2 item 4; parent 5; C1 9",
                 field.equals("reason") || field.equals("selected") ? "compared through the record's own field"
                         : "written only by entry selection and read by no later step",
-                "reference only, state SEEK, no exit check, replay entry explicit null (in a journal) and the block's"
-                        + " fields all registered", "c08TheEntryBlockIsValidatedFieldByField")));
+                "reference only, state SEEK, no exit check, replay entry explicit null and the block's fields all"
+                        + " registered; every non-null block of either side is first validated whole and recursively"
+                        + " against the production entry-selection schema, and a journal block against its typed copy;"
+                        + " a replay block that is written is compared field by field",
+                "c08TheEntryBlockIsValidatedFieldByField")));
     }
 
     static List<Map<String, Object>> ruleDocument() {
@@ -229,6 +303,13 @@ final class ExpAQ1Register {
         var out = new LinkedHashMap<String, Object>();
         out.put("revision", ExpAQ1Contract.REGISTER_REVISION);
         out.put("contract", ExpAQ1Contract.identity());
+        var schema = new LinkedHashMap<String, Object>();
+        schema.put("version", ExpAQ1Schema.version());
+        schema.put("sha256", ExpAQ1Schema.sha256());
+        out.put("documentSchema", schema);
+        var checks = new LinkedHashMap<String, Object>();
+        REFERENCE_CHECKS.forEach((path, to) -> checks.put(path, new java.util.TreeSet<>(to)));
+        out.put("referenceChecks", checks);
         out.put("rules", ruleDocument());
         try {
             return ExpAQ1Compare.JSON.writeValueAsBytes(out);

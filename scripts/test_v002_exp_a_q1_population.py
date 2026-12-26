@@ -163,15 +163,30 @@ class Accounting(unittest.TestCase):
         self.assertEqual(D(0), paired['A2_NO_HARVEST']['total'])
 
 
+EXPLANATION = json.dumps(dict(location='preparation', path='preparation.provenance', expected='a', actual='b',
+                              rule=None))
+
+
+INTEGRITY = dict(ORIGINAL_RUN_ARTIFACT_INTEGRITY='NOT_ESTABLISHED', CURRENT_ARTIFACT_IDENTITY='VERIFIED',
+                 POST_PIN_MODIFICATION_DETECTION='ENABLED')
+
+
 def stage_directory(directory, stage, prior=None, **changes):
     """A synthetic passed stage, sealed over whatever the directory holds. Returns the directory."""
     directory.mkdir(parents=True, exist_ok=True)
-    bound = dict(q1.CONTRACT, sourceCommit='s', comparisonRegisterSha256='r', authorizationSha256='z')
+    bound = dict(q1.CONTRACT, sourceCommit='s', comparisonRegisterSha256='r', documentSchemaSha256='d', authorizationSha256='z',
+                 artifactIntegrity=INTEGRITY)
     bound.update(changes)
     (directory / 'units.jsonl').write_text('{}\n')
     (directory / 'stage-manifest.json').write_text('{}')
-    (directory / 'comparisons.jsonl').write_text(
-        json.dumps(dict(bound, unit=stage + '/u', status='PASS', differences=[])) + '\n')
+    row = dict(bound, unit=stage + '/u', status='PASS', differences=[])
+    if stage == 'G7':
+        name = 'explanatory/u.jsonl'
+        (directory / 'explanatory').mkdir(exist_ok=True)
+        (directory / name).write_text(EXPLANATION + '\n')
+        row['explanatory'] = dict(comparison='B', judged=False, differences=1,
+                                  byPath={'preparation.provenance': 1}, file=name)
+    (directory / 'comparisons.jsonl').write_text(json.dumps(row) + '\n')
     seal(directory, stage, bound, prior)
     return directory
 
@@ -223,9 +238,40 @@ class Gates(unittest.TestCase):
             receipt = json.loads((stage / 'receipt.json').read_text())
             rows = (stage / 'comparisons.jsonl').read_text().replace('"PASS"', '"FAIL"')
             (stage / 'comparisons.jsonl').write_text(rows)
-            seal(stage, 'G5', {f: receipt[f] for f in q1.BOUND})
+            seal(stage, 'G5', {f: receipt[f] for f in (*q1.BOUND, 'artifactIntegrity')})
             with self.assertRaisesRegex(ValueError, 'do not support'):
                 q1.require_receipt(stage, 'G5')
+
+    def test_a_g7_pass_needs_every_explanatory_artifact(self):
+        def rows_change(stage, change):
+            path = stage / 'comparisons.jsonl'
+            row = json.loads(path.read_text())
+            change(row)
+            path.write_text(json.dumps(row) + '\n')
+
+        damage = {
+            'missing': lambda s: (s / 'explanatory/u.jsonl').unlink(),
+            'malformed': lambda s: (s / 'explanatory/u.jsonl').write_text('{'),
+            'incomplete': lambda s: (s / 'explanatory/u.jsonl').write_text(''),
+            'substituted': lambda s: (s / 'explanatory/u.jsonl').write_text('{}\n'),
+            'no summary': lambda s: rows_change(s, lambda r: r.pop('explanatory')),
+            'judged': lambda s: rows_change(s, lambda r: r['explanatory'].update(judged=True)),
+        }
+        for name, apply in damage.items():
+            with self.subTest(name), tempfile.TemporaryDirectory() as temp:
+                stage = stage_directory(Path(temp) / 'g7', 'G7')
+                receipt = json.loads((stage / 'receipt.json').read_text())
+                apply(stage)
+                seal(stage, 'G7', {f: receipt[f] for f in (*q1.BOUND, *q1.CONTRACT, 'artifactIntegrity')})
+                with self.assertRaises(ValueError):
+                    q1.require_receipt(stage, 'G7')
+
+    def test_a_stage_must_state_the_integrity_limitation(self):
+        for statement in (None, dict(INTEGRITY, ORIGINAL_RUN_ARTIFACT_INTEGRITY='ESTABLISHED')):
+            with self.subTest(statement=statement), tempfile.TemporaryDirectory() as temp:
+                stage = stage_directory(Path(temp) / 'g5', 'G5', artifactIntegrity=statement)
+                with self.assertRaisesRegex(ValueError, 'integrity'):
+                    q1.require_receipt(stage, 'G5')
 
     def test_the_stages_form_one_chain_under_one_accepted_register(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -233,7 +279,7 @@ class Gates(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             with self.assertRaisesRegex(ValueError, 'accepted comparison register'):
                 q1.require_chain(chain(Path(temp)), 'other')
-        for field in ('sourceCommit', 'comparisonRegisterSha256', 'authorizationSha256'):
+        for field in ('sourceCommit', 'comparisonRegisterSha256', 'documentSchemaSha256', 'authorizationSha256'):
             with tempfile.TemporaryDirectory() as temp:
                 directories = chain(Path(temp), G6C={field: 'x'})
                 with self.assertRaisesRegex(ValueError, 'disagree on ' + field):
@@ -292,6 +338,10 @@ class BuildCommand(unittest.TestCase):
             provenance = json.loads((temp / 'out' / 'provenance.json').read_text())
             self.assertEqual(q1.CONTRACT, {f: provenance[f] for f in q1.CONTRACT})
             self.assertEqual(set(q1.STAGES), set(provenance['receipts']))
+            # The combined result keeps each stage's statement of what its artifact checks do not establish.
+            self.assertEqual(set(q1.STAGES), set(provenance['artifactIntegrity']))
+            for statement in provenance['artifactIntegrity'].values():
+                self.assertEqual('NOT_ESTABLISHED', statement['ORIGINAL_RUN_ARTIFACT_INTEGRITY'])
             self.assertEqual([], accounting['failures'])
             self.assertEqual({a: 'PASS' for a in q1.ARMS}, {a: v['status'] for a, v in invariance.items()},
                              {a: v.get('violations', [])[:2] for a, v in invariance.items()})

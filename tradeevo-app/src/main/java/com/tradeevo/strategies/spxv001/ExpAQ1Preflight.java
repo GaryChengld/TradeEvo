@@ -249,7 +249,7 @@ final class ExpAQ1Preflight {
                 "coverageIssues", prepared.issues(), "pricingEvidence", prepared.pricingEvidence()));
         var recorded = ExpAQ1Compare.JSON.readTree(reference.artifact(date, "v001-preparation").toFile());
         var compare = new ExpAQ1Compare(ExpAQ1Register.Comparison.C, NONE, NONE);
-        compare.record(date.toString(), "preparation", recorded, (JsonNode) current);
+        compare.document(date.toString(), "preparation", recorded, (JsonNode) current);
         return compare.differences();
     }
 

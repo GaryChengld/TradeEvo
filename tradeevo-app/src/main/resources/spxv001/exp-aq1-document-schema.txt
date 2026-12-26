@@ -1,0 +1,678 @@
+# The closed schema of the five evidence documents of EXP-V002-A-Q1.
+# Authority: the production writers (V002HistoricalPopulation.summarize, the RunArtifactStore saves of
+# HistoricalRun and ExpAQ1) and the records and constructors they serialize. Every listed field is required.
+# "?" marks a field the writer can write as null; every other field and every array or map element is not null.
+# A field not listed here is invalid. Changing this file changes the register digest.
+schema exp-aq1-documents 1
+root session SessionRow
+root decision DecisionRow
+root preparation Preparation
+root binding HistoricalRun.Binding
+root result HistoricalRun.Result
+type ModelConfiguration
+  pricing text
+type Parameters
+  P1 text
+  P2 text
+  P3 text
+  P4 text
+  P5 text
+  P6 text
+  P7 text
+  P8 text
+  P9 text
+  P10 text
+  P11 text
+  P12 text
+  P13 text
+  P14 text
+  P15 text
+  P16 text
+  P17 text
+  P18 text
+  P19 text
+  P20 text
+  P21 text
+  P22 text
+  P23 text
+  P24 text
+  P25 text
+type SessionRow
+  date date
+  variant V002Inputs.Variant
+  runId uuid
+  disposition HistoricalRun.Status
+  result HistoricalRun.Result
+  position V001Session.Position?
+  finalAccounting V002Session.AccountingChange?
+type DecisionRow
+  date date
+  variant V002Inputs.Variant
+  runId uuid
+  journalOrdinal int
+  nominal time
+  cutoff instant
+  origin int?
+  ruler double?
+  activity double?
+  barStatus SessionInputs.BarStatus?
+  currentVix SessionInputs.Vix?
+  reason string?
+  lifecycleState V001Session.State
+  sides map<SpreadDirection,PressureEvidence.SideView>
+  entry TradingDecisions.Entry?
+  exit TradingDecisions.ExitCheck?
+  storedEntry TradingDecisions.EntryReference?
+  positionDiagnostics V002Session.PositionDiagnostics?
+  vwapStatus Vwap.Status?
+type Preparation
+  provenance V001HistoricalInputs.InputProvenance
+  coverageIssues list<V001HistoricalInputs.CoverageIssue>
+  pricingEvidence list<V001HistoricalInputs.PricingEvidence>
+type HistoricalRun.Result
+  binding HistoricalRun.Binding
+  sessionRun V002Session.RunIdentity
+  status HistoricalRun.Status
+  accountingStatus HistoricalRun.AccountingStatus
+  completedWatermark instant
+  state V001Session.State
+  closure V001Session.Closure?
+  quarantine V002Session.Quarantine?
+  driverFailure null
+  journalRecords int
+  failureType string?
+  failureMessage string?
+type HistoricalRun.Binding
+  runId uuid
+  identity V002Journal.Identity
+  context V002Inputs.SessionContext
+  series Valuations.Series?
+  configuration HistoricalRunConfig
+  horizon instant
+  failedRunId uuid?
+  valuationMode HistoricalRun.ValuationMode
+type V002Session.AccountingChange
+  clock string
+  before V001Session.State
+  after V001Session.State
+  position V001Session.Position?
+  exposure map<Valuations.Leg,int>
+  closure V001Session.Closure?
+  entry TradingDecisions.EntryReference?
+  allowanceUsed bool
+  causes list<V001Session.Note>
+  fills map<string,FillLedger.Fill>
+  signedProceeds decimal
+  directCause V001Session.LifecycleCause
+  receiptSequences list<int>
+  orders list<V001Session.OrderAccounting>
+  feeReceipts list<V002Session.FeeReceipt>
+  superseded list<V001Session.Closure>
+  originalExitReason EntryEvaluation.Reason?
+  lifecycleOrdinal int
+  transitions list<V001Session.StateTransition>
+type V001Session.Position
+  pair Valuations.Pair
+  credit decimal
+  entryCosts decimal
+  filled instant
+  fillAvailable instant
+  entryDecision time
+  pivot CausalSwings.Pivot?
+  entrySpot double
+type PressureEvidence.SideView
+  side SpreadDirection
+  evaluable bool
+  price PressureEvidence.Price?
+  volatility PressureEvidence.VixSummary
+  add PressureEvidence.AddSummary?
+  state PressureEvidence.State
+  classification PressureEvidence.Classification
+  attempt PressureEvidence.Attempt?
+  z3 PressureEvidence.Displacement?
+  z6 PressureEvidence.Displacement?
+  z12 PressureEvidence.Displacement?
+  burst bool
+  persistent bool
+  events list<string>
+  diagnostics PressureEvidence.SideDiagnostics
+type TradingDecisions.Entry
+  reason string
+  sides list<TradingDecisions.SideEntry>
+  selected TradingDecisions.EntryReference?
+  valuationIdentity string?
+  globalSteps list<TradingDecisions.StepEvaluation>
+  authorizationSteps list<TradingDecisions.StepEvaluation>
+  sideSelectionRule string?
+  sideSteps map<SpreadDirection,list<TradingDecisions.StepEvaluation>>
+type TradingDecisions.ExitCheck
+  reason TradingDecisions.ExitReason?
+  fired list<TradingDecisions.ExitReason>
+  deterioration string?
+  hold bool
+  dataConservative bool
+  markUnavailable bool
+  cushion double?
+  lateCushion double?
+  debit decimal?
+  valuationIdentity string?
+  harvestNumerator decimal?
+  harvestDenominator int
+  baseHarvestNumerator decimal?
+  evaluated list<TradingDecisions.RuleEvaluation>
+  lateConditions TradingDecisions.LateConditions?
+  inputs TradingDecisions.ExitInputs
+type TradingDecisions.EntryReference
+  pair Valuations.Pair
+  spot double
+  vix double
+  cushion double
+  line TradingDecisions.Line?
+  buffer double
+  state PressureEvidence.State
+  valuationIdentity string
+type V002Session.PositionDiagnostics
+  openingCredit decimal
+  baseHarvestNumerator decimal?
+  baseHarvestDenominator int?
+  feePoints decimal
+  vixRatioToEntry double?
+  logVixRatioToEntry double?
+  entryVixRiseAtLeastThreshold bool?
+  beyondStoredLine bool?
+  building bool?
+  hotTape bool?
+  consecutiveTerminalNonvalid int
+  volatilityState PressureEvidence.Volatility?
+  priorCheckBeyondStoredLine bool?
+  retracement RetracementDiagnostics.Value
+type SessionInputs.Vix
+  value double
+  observed instant
+  available instant
+  usable bool
+type V001HistoricalInputs.InputProvenance
+  observations text
+  radarsPayloadSha256 string?
+  labels V001HistoricalInputs.Labels
+  recordedBarArrivalRows int
+  modeledBarArrivalRows int
+  recordedVixArrivalRows int
+  modeledVixArrivalRows int
+  seriesEvidence string?
+  listings V001HistoricalInputs.ListingKind
+  listingEvidence text
+  valuation string
+  settlement V001HistoricalInputs.SettlementKind
+  settlementEvidence string?
+  barEvidence map<int,V001HistoricalInputs.Arrival>
+  vixEvidence map<int,V001HistoricalInputs.Arrival>
+  excludedCloseRows list<StartLabeledBarGrid.Boundary>
+type V001HistoricalInputs.CoverageIssue
+  issue V001HistoricalInputs.Issue
+  at instant
+type V001HistoricalInputs.PricingEvidence
+  snapshot string
+  nominal instant
+  completed instant
+  barEnd instant
+  barAvailable instant
+  vixObserved instant
+  vixAvailable instant
+type V002Session.RunIdentity
+  id uuid
+  failedRunId uuid?
+type V001Session.Closure
+  reason EntryEvaluation.Reason
+  originalTrigger EntryEvaluation.Reason?
+  debit decimal?
+  gross decimal
+  net decimal?
+  terminalAt instant
+  settlementSpot decimal?
+  settlementAvailable instant?
+  settlementSource Execution.SettlementSource?
+  settlementsApplied list<Execution.Settlement>
+  settledExposure map<Valuations.Leg,int>
+type V002Session.Quarantine
+  run V002Session.RunIdentity
+  stage string
+  completedWatermark instant
+  failureType string
+  failureMessage string
+type V002Journal.Identity
+  version =V002
+  revision =r5
+  specificationCommit =ceabb539e313e7a03694e6b6f98583b9df845628
+  implementation text
+  model text
+  modelConfiguration ModelConfiguration
+  variant V002Inputs.Variant
+  parameters Parameters
+type V002Inputs.SessionContext
+  day SessionInputs.CalendarDay
+  actualClose time
+  prior V002Inputs.PriorSession?
+  calendarProvenance string
+type Valuations.Series
+  id text
+  expiration date
+type HistoricalRunConfig
+  revision text
+  barDelay duration
+  vixDelay duration
+  snapshotLatency duration
+  executionMarkAge duration
+  firstMatchDelay duration
+  fillReportDelay duration
+  finalityBound duration
+  adversePointsPerLeg amount
+  fees HistoricalRunConfig.Fees
+  model HistoricalRunConfig.Model
+type Valuations.Leg
+  series Valuations.Series
+  type OptionType
+  strike decimal
+type V001Session.Note
+  reason EntryEvaluation.Reason
+  attributedTo time
+type FillLedger.Fill
+  id text
+  orderId int
+  contract Valuations.Leg
+  quantity nonzero
+  price amount
+  occurred instant
+type V001Session.LifecycleCause
+  clock string
+  nominal time?
+  event Execution.Event?
+  timer string?
+  timerOrder Execution.Order?
+type V001Session.OrderAccounting
+  order Execution.Order
+  filled map<Valuations.Leg,int>
+  signed map<Valuations.Leg,int>
+  proceeds decimal
+  costs decimal?
+  finalAt instant?
+  cancellationAt instant?
+  expiryFired bool
+type V002Session.FeeReceipt
+  runtimeSequence int
+  fee V002Session.FillFee
+  metadata V002Session.SourceMetadata?
+type V001Session.StateTransition
+  before V001Session.State
+  after V001Session.State
+type Valuations.Pair
+  series Valuations.Series
+  side SpreadDirection
+  shortStrike decimal
+  longStrike decimal
+type CausalSwings.Pivot
+  kind CausalSwings.Kind
+  price double
+  index int
+  occurrence instant
+  confirmationIndex int
+  confirmation instant
+type PressureEvidence.VixSummary
+  state PressureEvidence.Volatility
+  current SessionInputs.Vix?
+  reference SessionInputs.Vix?
+  referenceTime instant?
+  deltaV double?
+  deltaS double?
+  conflicts list<PressureEvidence.VixConflict>
+  windows list<PressureEvidence.VixWindow>
+type PressureEvidence.AddSummary
+  outcome PressureEvidence.Add
+  priceNew list<int>
+  feedPresent bool
+  alignedCurrent V002Inputs.Sample?
+  comparisons list<PressureEvidence.AddComparison>
+type PressureEvidence.Classification
+  row int
+  state PressureEvidence.State
+  reasons list<string>
+type PressureEvidence.Attempt
+  id int
+  openSlot int
+  start int
+  lastActive int
+  extreme double
+  extremeSlot int
+  flags list<PressureEvidence.EvidenceFlag>
+  active bool
+type PressureEvidence.Displacement
+  referenceSlot int
+  z double?
+  elapsedSlots int?
+type PressureEvidence.SideDiagnostics
+  before PressureEvidence.Attempt?
+  burstZ3 bool?
+  burstPreviousExtreme bool?
+  burstCurrentExtreme bool?
+  persistentZ6 bool?
+  persistentZ12 bool?
+  reversalDistance double?
+  reclaimComparisons list<PressureEvidence.ReclaimComparison>
+  disposition string
+type TradingDecisions.SideEntry
+  side SpreadDirection
+  step int
+  reason string
+  candidates list<Valuations.Candidate>
+  selected Valuations.Pair?
+  cushion double?
+  entry TradingDecisions.EntryReference?
+  lines list<TradingDecisions.LineAssessment>
+  contractTrace TradingDecisions.ContractTrace?
+  steps list<TradingDecisions.StepEvaluation>
+  candidateAssessments list<TradingDecisions.CandidateAssessment>
+type TradingDecisions.StepEvaluation
+  step int
+  status string
+  reason string?
+type TradingDecisions.RuleEvaluation
+  rule string
+  status string
+  detail string?
+type TradingDecisions.LateConditions
+  priceValid bool
+  vixDeterminate bool?
+  stateFavorable bool?
+  effectiveVix double?
+  cushionPass bool?
+  linePass bool?
+  warningsPass bool?
+type TradingDecisions.ExitInputs
+  lateHold bool
+  spot double?
+  sigmaRemaining double?
+  survivalCap decimal?
+  valuation Valuations.MarkAssessment?
+  side PressureEvidence.SideView?
+  activity double?
+  beyondStoredLine bool?
+  deteriorationGate bool?
+  dataGap bool?
+  lateWarnings list<PressureEvidence.Volatility>
+  nonApplicableRules list<string>
+type TradingDecisions.Line
+  price double
+  type TradingDecisions.LineType
+type RetracementDiagnostics.Value
+  entrySlot int
+  checkSlot int
+  cutoff instant
+  sideSign int
+  favorableCloseStatus RetracementDiagnostics.ReferenceStatus
+  favorableClose double?
+  occurrenceStatus RetracementDiagnostics.ReferenceStatus
+  occurrenceSlot int?
+  elapsedSlots int?
+  ruler double?
+  status RetracementDiagnostics.Status
+  retracement double?
+  reason RetracementDiagnostics.Reason?
+type V001HistoricalInputs.Labels
+  bars V001HistoricalInputs.BarLabel
+  vix V001HistoricalInputs.PointLabel
+  barVintage V001HistoricalInputs.Vintage
+  vixVintage V001HistoricalInputs.Vintage
+  provenance text
+type V001HistoricalInputs.Arrival
+  available instant
+  usable bool
+  evidence text
+type StartLabeledBarGrid.Boundary
+  sourceRow int
+  label time
+type Execution.Settlement
+  sequence int
+  series Valuations.Series
+  spot decimal
+  occurred instant
+  available instant
+  source Execution.SettlementSource
+type Execution.Report
+  sequence int
+  orderId int
+  status Execution.Status
+  occurred instant
+  available instant
+  fills list<FillLedger.Fill>
+  finalQuantities map<Valuations.Leg,int>?
+  costs decimal?
+type SessionInputs.CalendarDay
+  date date
+  day SessionInputs.Day
+type V002Inputs.PriorSession
+  date date
+  actualClose time
+  earlyClose bool
+  finalBars list<SessionInputs.BarCheck>
+  finality V002Inputs.Evidence
+  provenance string
+type HistoricalRunConfig.Fees
+  kind HistoricalRunConfig.FeeKind
+  dollarsPerContractLeg decimal
+  provenance text
+type HistoricalRunConfig.Model
+  provenance text
+  clock TimeParams
+  parameters BlackScholesParams
+type Execution.Order
+  id int
+  action Execution.Action
+  pair Valuations.Pair
+  quantity int
+  minimumCredit decimal?
+  nominal time?
+  submitted instant
+  validUntil instant
+  legs list<Execution.Exposure>
+type V002Session.FillFee
+  fillId string
+  dollars decimal
+  available instant
+  evidence V002Inputs.Evidence
+type V002Session.SourceMetadata
+  symbol string?
+  sourceId string?
+  nativeKey V002Inputs.NativeKey?
+  recordId string?
+  sourceTime instant?
+  semantics V002Inputs.Semantics?
+  interval V002Inputs.Interval?
+  revision int?
+  supersedes string?
+  origin V002Inputs.Origin?
+  clock V002Inputs.ClockStatus?
+  producerReceipt instant?
+  producerCommit instant?
+  storedLabel instant?
+  observed instant?
+  completed instant?
+  usable bool?
+type PressureEvidence.VixConflict
+  window string
+  label instant
+  cutoff instant
+type PressureEvidence.VixWindow
+  name string
+  start instant
+  end instant
+  cutoff instant
+  selected SessionInputs.Vix?
+  visible list<SessionInputs.Vix>
+  conflicts list<PressureEvidence.VixConflict>
+type V002Inputs.Sample
+  value decimal
+  observed instant
+  firstAvailable instant
+  provenance list<V002Inputs.Provenance>
+  sourceSlot int?
+  archiveIdentity string?
+type PressureEvidence.AddComparison
+  slot int
+  sample V002Inputs.Sample?
+  priorExtreme decimal?
+  newExtreme bool?
+  disposition string
+type PressureEvidence.EvidenceFlag
+  type PressureEvidence.Flag
+  occurrence int
+type PressureEvidence.ReclaimComparison
+  slot int
+  close double?
+  vwap Vwap.Value
+  disposition string
+type Valuations.Candidate
+  pair Valuations.Pair
+  mark Valuations.Mark?
+  comparison Valuations.Comparison?
+type TradingDecisions.LineAssessment
+  type TradingDecisions.LineType
+  price double?
+  availability string
+  qualifies bool?
+  selected bool
+type TradingDecisions.ContractTrace
+  listing EntryEvaluation.ListingTrace
+  strikes list<Valuations.StrikeAssessment>
+  marks list<Valuations.MarkAssessment>
+  sigmaRemaining double
+  cushionMinusDeep double?
+  cushionMinusPressure double?
+type TradingDecisions.CandidateAssessment
+  pair Valuations.Pair
+  mark Valuations.Mark
+  disposition string
+type Valuations.MarkAssessment
+  pair Valuations.Pair
+  direct Valuations.Value?
+  shortLeg Valuations.Value?
+  longLeg Valuations.Value?
+  derivedPoints decimal?
+  result Valuations.Mark?
+  disposition string
+type SessionInputs.BarCheck
+  end instant
+  status SessionInputs.BarStatus
+  statusTime instant?
+  firstDelivery SessionInputs.Delivery?
+type TimeParams
+  open time
+  expiration time
+  tradingDaysPerYear int
+  sessionMinutes int
+type BlackScholesParams
+  ivMultiplier double
+  vixRef double
+  multiplierMin double
+  multiplierMax double
+  timeSlope double
+  putSkew double
+  callSkew double
+  skew double
+  rate double
+  dividend double
+type Execution.Exposure
+  leg Valuations.Leg
+  quantity nonzero
+type V002Inputs.NativeKey
+  bytes string
+type V002Inputs.Interval
+  start instant
+  end instant
+type V002Inputs.Provenance
+  identity V002Inputs.Identity
+  revision int
+type Vwap.Value
+  status Vwap.Status
+  value double?
+type Valuations.Mark
+  points decimal
+  source Valuations.Source
+  observed instant
+  available instant
+  comparison Valuations.Comparison?
+type Valuations.Comparison
+  legDerived decimal
+  directMinusDerived decimal?
+type EntryEvaluation.ListingTrace
+  selected Valuations.Listing?
+  disposition string
+  assessments list<EntryEvaluation.ListingAssessment>
+type Valuations.StrikeAssessment
+  strike decimal
+  distance double
+  pair Valuations.Pair?
+  disposition string
+type Valuations.Value
+  points decimal?
+  available instant
+  usable bool
+type SessionInputs.Delivery
+  end instant
+  available instant
+  open double
+  high double
+  low double
+  close double
+  usable bool
+type V002Inputs.Identity
+  session date
+  source string
+  symbol V002Inputs.Symbol
+  key V002Inputs.NativeKey
+type Valuations.Listing
+  series Valuations.Series
+  type OptionType
+  strikes set<decimal>
+  available instant
+type EntryEvaluation.ListingAssessment
+  listing Valuations.Listing
+  disposition string
+enum SessionInputs.BarStatus = PENDING VALID INVALID MISSING
+enum HistoricalRun.Status = COMPLETED NO_SESSION NOT_TERMINAL_AT_HORIZON TECHNICALLY_INCOMPLETE
+enum HistoricalRun.AccountingStatus = NO_TRADE NOT_APPLICABLE RECORDED_TERMINAL INCOMPLETE_COSTS UNRESOLVED TECHNICALLY_INCOMPLETE
+enum V001Session.State = OBSERVE SEEK ENTRY_PENDING IN_POSITION EXIT_PENDING EXCEPTION CLOSED DONE_NO_TRADE LATE_HOLD
+enum HistoricalRun.ValuationMode = SUPPLIED_MODEL SHARED_HISTORICAL_MODEL
+enum EntryEvaluation.Reason = NO_TRADE_EARLY_CLOSE NO_TRADE_NO_RULER NO_TRADE_DATA_GAP NO_TRADE_WINDOW_EXPIRED WAIT_BAR_PENDING WAIT_VIX_STALE WAIT_NO_STRUCTURE WAIT_ACTIVITY WAIT_NO_VALUATION WAIT_NO_CONTRACT WAIT_EXTENDED WAIT_ENTRY_PENDING WAIT_ENTRY_NOT_FILLED ENTER_PCS ENTER_CCS EXIT_STOP EXIT_TARGET EXIT_TIME EXIT_STOP_SETTLED EXIT_TARGET_SETTLED EXIT_TIME_SETTLED EXCEPTION_FLATTENED EXCEPTION_SETTLED EXECUTION_EXCEPTION FILL_ABOVE_SELECTION_BAND LATE_ENTRY_FILL SUPERSEDED EXIT_CHECK_UNAVAILABLE VIX_OBS_CONFLICT VALUATION_SNAPSHOT_CONFLICT EXECUTION_CONTRACT_VIOLATION OPENING_BAR_MISSING PRE_WINDOW WAIT_STATE WAIT_PERSISTENCE WAIT_SIDE_TIE HOLD_LATE EXIT_SURVIVAL_CAP EXIT_DATA_GAP EXIT_DEEP_BREAK EXIT_DETERIORATION EXIT_HARVEST EXIT_LATE_DATA EXIT_SURVIVAL_CAP_SETTLED EXIT_DATA_GAP_SETTLED EXIT_DEEP_BREAK_SETTLED EXIT_DETERIORATION_SETTLED EXIT_HARVEST_SETTLED EXIT_LATE_DATA_SETTLED SETTLED_LATE_HOLD SETTLED_HOLD_COMPARATOR
+enum SpreadDirection = BULL_PUT BEAR_CALL
+enum PressureEvidence.Price = P B A_UNRESOLVED A_CONTRADICTED NONE
+enum PressureEvidence.State = CONFLICTED_DATA BUILDING_OBSERVED BUILDING_CONSERVATIVE CONFLICTED_ATTEMPT CONFLICTED_LEADING CONFLICTED_UNRESOLVED DEFICIT QUIET
+enum TradingDecisions.ExitReason = EXIT_SURVIVAL_CAP EXIT_DATA_GAP EXIT_DEEP_BREAK EXIT_DETERIORATION EXIT_HARVEST EXIT_TIME EXIT_LATE_DATA
+enum PressureEvidence.Volatility = Y N U
+enum V001HistoricalInputs.ListingKind = ARCHIVED SIMULATED_FIVE_POINT
+enum V001HistoricalInputs.SettlementKind = OFFICIAL FINAL_CLOSE_PROXY
+enum V001HistoricalInputs.Issue = MISSING_RADARS SERIES_UNAVAILABLE MISSING_BAR INVALID_BAR VIX_WINDOW_UNAVAILABLE NO_LISTING NO_MODEL_SNAPSHOT MISSING_SETTLEMENT CONFLICTING_SETTLEMENT EARLY_CLOSE
+enum Execution.SettlementSource = OFFICIAL MODELED_PROXY
+enum V002Inputs.Variant = EP_F E0_F EP_H1 EP_H2 EP_H3 E0_H
+enum OptionType = CALL PUT
+union Execution.Event = Execution.Report Execution.Settlement
+enum CausalSwings.Kind = HIGH LOW
+enum PressureEvidence.Add = MISSING INSUFFICIENT CONFIRMATION DIVERGENCE UNMATCHED NEUTRAL
+enum TradingDecisions.LineType = VWAP SESSION_EXTREME ATTEMPT PREV_HIGH PREV_LOW PREV_CLOSE
+enum RetracementDiagnostics.ReferenceStatus = AVAILABLE UNAVAILABLE
+enum RetracementDiagnostics.Status = DEFINED UNDEFINED
+enum RetracementDiagnostics.Reason = NO_ELIGIBLE_REFERENCE CURRENT_CLOSE_NOT_VALID RULER_UNAVAILABLE ZERO_ELAPSED_SLOT
+enum V001HistoricalInputs.BarLabel = INTERVAL_START_ET INTERVAL_END_ET
+enum V001HistoricalInputs.PointLabel = OBSERVATION_ET CAPTURE_MINUTE_PROXY_ET UNVERIFIED_RADARS_LABEL
+enum V001HistoricalInputs.Vintage = FIRST_RELEASE_EVIDENCED ARCHIVED_VINTAGE_UNKNOWN
+enum V002Inputs.Evidence = OBSERVED MODELED CONTROLLED
+enum Execution.Status = WORKING EXPIRY_NOTICE CANCELLATION_REQUESTED FILLED CANCELLED EXPIRED REJECTED
+enum SessionInputs.Day = CLOSED NORMAL EARLY_CLOSE
+enum HistoricalRunConfig.FeeKind = CONFIGURED EXPLICIT_ZERO UNKNOWN
+enum Execution.Action = SELL_LIMIT BUY_TO_CLOSE FLATTEN_RESIDUAL
+enum V002Inputs.Semantics = INSTANT INTERVAL
+enum V002Inputs.Origin = AUTOMATED MANUAL
+enum V002Inputs.ClockStatus = SYNCHRONIZED UNSYNCHRONIZED UNKNOWN
+enum PressureEvidence.Flag = REVERSAL ADD_DIV VWAP_RECLAIM
+enum Vwap.Status = AVAILABLE OPENING_INCOMPLETE PREFIX_TERMINAL PREFIX_PENDING SPY_PROVENANCE_UNVERIFIED
+enum Valuations.Source = MODEL QUOTE
+enum V002Inputs.Symbol = ADD SPY

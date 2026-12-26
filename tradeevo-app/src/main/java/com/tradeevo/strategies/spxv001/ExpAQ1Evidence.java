@@ -120,6 +120,32 @@ final class ExpAQ1Evidence {
                     throw new IllegalStateException("STOP: malformed artifact pin: " + line);
             }
         }
+        if (out.isEmpty()) throw new IllegalStateException("STOP: the packaged artifact pins are empty");
+        return out;
+    }
+
+    static final String ORIGINAL_INTEGRITY = "ORIGINAL_RUN_ARTIFACT_INTEGRITY",
+            CURRENT_IDENTITY = "CURRENT_ARTIFACT_IDENTITY", POST_PIN = "POST_PIN_MODIFICATION_DETECTION";
+
+    /**
+     * What the pins do and do not establish, as every stage records it. They were measured after the runs, so they
+     * never establish that an artifact is what its run wrote. verified says whether this stage checked artifacts
+     * against them.
+     */
+    static Map<String, Object> integrity(Map<String, String> pins, boolean verified) throws IOException {
+        var out = new LinkedHashMap<String, Object>();
+        out.put(ORIGINAL_INTEGRITY, "NOT_ESTABLISHED");
+        out.put(CURRENT_IDENTITY, verified ? "VERIFIED" : "NOT_VERIFIED");
+        out.put(POST_PIN, verified ? "ENABLED" : "NOT_ENFORCED");
+        // The evidence behind the packaged pins, by count; it describes no other set.
+        if (verified && pins.equals(artifactPins())) {
+            var basis = new LinkedHashMap<String, Object>();
+            basis.put("pinnedArtifacts", pins.size());
+            basis.put("referenceArtifactsWithEarlierMatchingRecord", 60);
+            basis.put("originalJournalsWithEarlierMatchingRecord", 15);
+            basis.put("artifactsWithCurrentChecksumOnly", 135);
+            out.put("evidenceBasis", basis);
+        }
         return out;
     }
 

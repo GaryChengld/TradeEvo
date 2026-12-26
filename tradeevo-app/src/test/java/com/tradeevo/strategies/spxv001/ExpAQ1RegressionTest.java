@@ -40,7 +40,7 @@ class ExpAQ1RegressionTest {
         return "{\"ordinal\":" + ordinal + ",\"requirement\":\"R5\",\"visibleAt\":null,\"runtimeSequence\":null,"
                 + "\"occurred\":null,\"providerSequence\":null,\"evidence\":\"MODELED\",\"inputType\":\"x." + type
                 + "\",\"input\":" + input + ",\"structuredMaps\":[],\"schemaVersion\":2,"
-                + "\"typedEvidence\":{\"kind\":\"NULL\"}}";
+                + "\"typedEvidence\":" + ExpAQ1Records.typed(json(input)) + "}";
     }
 
     @Test void c01AnIdentifierOutsideItsFieldIsNotRewritten() {

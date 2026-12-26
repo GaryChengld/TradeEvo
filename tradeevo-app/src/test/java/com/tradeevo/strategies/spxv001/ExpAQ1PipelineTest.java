@@ -203,15 +203,32 @@ class ExpAQ1PipelineTest {
         var changed = temp.resolve("originals/A1_NO_R2");
         var preparation = Files.walk(changed).filter(f -> f.endsWith("v001-preparation.json")).findFirst().orElseThrow();
         var recorded = Files.readString(preparation);
-        Files.writeString(preparation, recorded.replaceFirst("\\{", "{\"originalPolicyOnly\":1,"));
+        // A recorded value of the preparation differs, as another input policy makes it differ; the document stays valid.
+        var changedValue = recorded.replaceFirst("\"recordedBarArrivalRows\"\\s*:\\s*[0-9]+",
+                "\"recordedBarArrivalRows\":999");
+        assertThat(changedValue).isNotEqualTo(recorded);
+        Files.writeString(preparation, changedValue);
         try {
             run(stage(Stage.G7, unitsOf(Stage.G7), "G7"));
             var rows = Files.readAllLines(temp.resolve("G7/comparisons.jsonl"));
             assertThat(rows).hasSize(3).allSatisfy(row -> assertThat(row)
                     .contains("\"comparison\":\"B\"", "\"status\":\"PASS\"", "\"judged\":false"));
             assertThat(Files.readString(temp.resolve("G7/explanatory/A1_NO_R2-" + DATE + ".jsonl")))
-                    .contains("preparation.originalPolicyOnly");
+                    .contains("preparation.provenance.recordedBarArrivalRows");
             ExpAQ1.requireReceipt(temp.resolve("G7"), Stage.G7, BINDING, unitsOf(Stage.G7));
+            assertThat(Files.readString(temp.resolve("G7/receipt.json"))).contains("ORIGINAL_RUN_ARTIFACT_INTEGRITY",
+                    "NOT_ESTABLISHED", "NOT_VERIFIED");
+            var prior = Map.of(Stage.G6C, temp.resolve("G6C"));
+            ExpAQ1.requireExplanations(temp.resolve("G7"), evidence(), unitsOf(Stage.G7), prior, SOURCE);
+            // A produced run of another revision, and a file that reads well but is not the comparison, are refused.
+            assertThatThrownBy(() -> ExpAQ1.requireExplanations(temp.resolve("G7"), evidence(), unitsOf(Stage.G7),
+                    prior, "d".repeat(40))).hasMessageContaining("implementation");
+            var explanation = temp.resolve("G7/explanatory/A1_NO_R2-" + DATE + ".jsonl");
+            var written = Files.readString(explanation);
+            Files.writeString(explanation, written.replaceFirst("\"location\":\"", "\"location\":\"other "));
+            assertThatThrownBy(() -> ExpAQ1.requireExplanations(temp.resolve("G7"), evidence(), unitsOf(Stage.G7),
+                    prior, SOURCE)).hasMessageContaining("is not the comparison");
+            Files.writeString(explanation, written);
             // The same difference on a session that must reproduce stops the stage.
             var stopped = stage(Stage.G6A, units(Stage.G6A, ExitArm.A1_NO_R2), "bad");
             assertThatThrownBy(() -> ExpAQ1.runStage(stopped)).hasMessageContaining("STOP");

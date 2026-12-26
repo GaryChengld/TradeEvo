@@ -12,7 +12,7 @@ final class ExpAQ1Contract {
     static final String PARENT_BLOB = "255574ff4ee995d9de0e20ebbc9bb198128e4c8d";
     static final String C1_COMMIT = "f070ff260daa17db26819f20d5598b322bd4cddc";
     static final String C1_BLOB = "96ce42b173ab974eb7ef670c5da838a29824e781";
-    static final String REGISTER_REVISION = "003";
+    static final String REGISTER_REVISION = "005";
 
     private ExpAQ1Contract() {}
 
