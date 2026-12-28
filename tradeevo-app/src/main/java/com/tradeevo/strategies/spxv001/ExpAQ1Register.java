@@ -320,17 +320,27 @@ final class ExpAQ1Register {
                 + " watermarks, next decision and state exact; no outside position points into a pair; every other"
                 + " attempt between first submission and last report is scheduled");
         out.put("fields", List.of(
-                Map.of("id", "C3-JOURNAL-COUNT", "paths", List.of("result.journalRecords",
-                        "session.result.journalRecords"), "rule",
+                clockField("C3-JOURNAL-COUNT",
                         "corrected equals the journal; corrected minus validated added equals the original; the original"
-                                + " of A1 is the retained session row, labelled " + ExpAQ1A1.LABEL),
-                Map.of("id", "C3-DECISION-ORDINAL", "paths", List.of("decision.journalOrdinal"), "rule",
+                                + " of A1 is the retained session row, labelled " + ExpAQ1A1.LABEL,
+                        "result.journalRecords", "session.result.journalRecords"),
+                clockField("C3-DECISION-ORDINAL",
                         "corrected minus added records before it equals the original, and that number is twice the new"
-                                + " first matches before the decision cutoff"),
-                Map.of("id", "C3-LIFECYCLE-ORDINAL", "paths", List.of("session.finalAccounting.lifecycleOrdinal"),
-                        "rule", "corrected minus added records before it equals the original; a null finalAccounting"
-                                + " stops")));
+                                + " first matches before the decision cutoff",
+                        "decision.journalOrdinal"),
+                clockField("C3-LIFECYCLE-ORDINAL",
+                        "corrected minus added records before it equals the original; a null finalAccounting stops",
+                        "session.finalAccounting.lifecycleOrdinal")));
         out.put("test", "ExpAQ1ClockReconciliationTest");
+        return out;
+    }
+
+    /** An ordered map: these entries are digested as written, so their key order is part of the register. */
+    private static Map<String, Object> clockField(String id, String rule, String... paths) {
+        var out = new LinkedHashMap<String, Object>();
+        out.put("id", id);
+        out.put("rule", rule);
+        out.put("paths", List.of(paths));
         return out;
     }
 
@@ -347,7 +357,7 @@ final class ExpAQ1Register {
         REFERENCE_CHECKS.forEach((path, to) -> checks.put(path, new java.util.TreeSet<>(to)));
         out.put("referenceChecks", checks);
         out.put("rules", ruleDocument());
-        // Map.of has no fixed order, and the digest must not depend on the process.
+        // Every map here is ordered and every set sorted: the digest must not depend on the process.
         out.put("clockReconciliation", ExpAQ1Compare.JSON.valueToTree(clockReconciliation()));
         try {
             return ExpAQ1Compare.JSON.writeValueAsBytes(out);
