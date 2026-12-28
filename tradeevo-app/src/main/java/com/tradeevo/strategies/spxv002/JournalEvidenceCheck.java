@@ -44,6 +44,29 @@ public final class JournalEvidenceCheck {
     }
 
     /**
+     * Supplement C3 section 4.4: an added clock record's typed copy must reconstruct the production record
+     * completely, every component present and typed, and the input must be exactly its display.
+     */
+    public static String clockRecordDefect(String inputType, JsonNode input, JsonNode typed) {
+        Class<?> expected = V002Session.WindowAttempt.class.getName().equals(inputType) ? V002Session.WindowAttempt.class
+                : V002Session.AdvanceEvidence.class.getName().equals(inputType) ? V002Session.AdvanceEvidence.class
+                : null;
+        if (expected == null) return "not a clock record type";
+        try {
+            var node = JSON.treeToValue(typed, JournalTypedEvidence.Node.class);
+            if (node == null) return "no typed copy";
+            if (!inputType.equals(node.type())) return "the typed copy is of another type";
+            var assessment = JournalTypedEvidence.assess(node, expected);
+            if (assessment.status() != JournalTypedEvidence.DecodeStatus.RECONSTRUCTABLE)
+                return "the typed copy does not reconstruct (" + assessment.status() + "): " + assessment.detail();
+            return same(input, JournalTypedEvidence.display(node), false) ? null
+                    : "the input differs from its typed copy";
+        } catch (IOException | RuntimeException failure) {
+            return "unreadable typed copy: " + failure.getClass().getSimpleName();
+        }
+    }
+
+    /**
      * The entry-selection block of a journal record, validated whole and recursively: the typed copy must
      * reconstruct the production Entry completely, with every component present, typed and accepted by its
      * constructor, and the input must be exactly its display.

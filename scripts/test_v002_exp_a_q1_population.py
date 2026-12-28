@@ -273,81 +273,447 @@ class Gates(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'integrity'):
                     q1.require_receipt(stage, 'G5')
 
-    def test_the_stages_form_one_chain_under_one_accepted_register(self):
+    def test_the_stages_form_one_chain_under_one_binding(self):
         with tempfile.TemporaryDirectory() as temp:
-            self.assertEqual(4, len(q1.require_chain(chain(Path(temp)), 'r')))
-        with tempfile.TemporaryDirectory() as temp:
-            with self.assertRaisesRegex(ValueError, 'accepted comparison register'):
-                q1.require_chain(chain(Path(temp)), 'other')
+            self.assertEqual(4, len(q1.require_chain(chain(Path(temp)))))
         for field in ('sourceCommit', 'comparisonRegisterSha256', 'documentSchemaSha256', 'authorizationSha256'):
             with tempfile.TemporaryDirectory() as temp:
                 directories = chain(Path(temp), G6C={field: 'x'})
                 with self.assertRaisesRegex(ValueError, 'disagree on ' + field):
-                    q1.require_chain(directories, 'r')
+                    q1.require_chain(directories)
         with tempfile.TemporaryDirectory() as temp:
             directories = chain(Path(temp))
             other = stage_directory(Path(temp) / 'other', 'G6A', None)
             with self.assertRaisesRegex(ValueError, 'does not follow'):
-                q1.require_chain([directories[0], other, *directories[2:]], 'r')
+                q1.require_chain([directories[0], other, *directories[2:]])
+
+
+C2 = ('evidenceSupplementCommit', 'evidenceSupplementBlob')
+LIMITS = dict(A1_PREPARATION='NOT_ASSESSABLE', A1_ORIGINAL_JOURNAL='NOT_ASSESSABLE')
+QUALIFIED = 'PASS_WITHIN_RETAINED_RECORD_SCOPE'
+A1 = 'A1_NO_R2'
+CHECKS = ('2000-02-01', '2000-02-02')
+DAYS = list(q1.AFFECTED) + [f'2025-{m:02d}-{d:02d}' for m in range(1, 7) for d in range(1, 25)][:143]
+NO_TRADE = set(DAYS[-5:])
+SHAPE = dict(sessions=148, noTrade=5, controlTotals=None)
+
+
+def session(date, arm, hold=False):
+    run_id = f'{arm}/{date}'
+    if date in NO_TRADE:
+        return {'date': date, 'variant': 'E0_H', 'runId': run_id, 'position': None, 'finalAccounting': {},
+                'result': {'status': 'COMPLETED', 'closure': None}}
+    out = row(date, settle=hold)
+    out['runId'] = run_id
+    out['position'].update(credit=1.5, filled=f'{date}T12:01:00Z')
+    out['position']['pair']['side'] = 'BULL_PUT'
+    out['result']['closure'].update(reason='SETTLED_HOLD_COMPARATOR' if hold else 'EXIT_TIME',
+                                    originalTrigger=None, debit=0)
+    for order in out['finalAccounting']['orders']:
+        order.update(costs=3, signed=0, finalAt=None, cancellationAt=None, expiryFired=False)
+    for fill in out['finalAccounting']['fills'].values():
+        fill['occurred'] = f'{date}T12:01:00Z' if fill['orderId'] == 'o1' else f'{date}T15:00:00Z'
+    return out
+
+
+def write_run(directory, rows):
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / 'sessions.jsonl').write_text(''.join(json.dumps(r) + '\n' for r in rows))
+    (directory / 'decisions.jsonl').write_text(''.join(json.dumps(
+        {'date': r['date'], 'variant': 'E0_H', 'nominal': '12:00:00', 'cutoff': r['date'] + 'T12:01:00Z'}) + '\n'
+        for r in rows if r['position']))
+
+
+def stage_units(stage):
+    arms = ['A0_CONTROL'] if stage == 'G5' else list(q1.ARMS)
+    dates = q1.AFFECTED if stage == 'G7' else CHECKS[:1] if stage == 'G6C' else CHECKS
+    return [f'{stage}/{a}/{d}' for a in arms for d in dates]
+
+
+def bound():
+    return dict(q1.CONTRACT, sourceCommit='s', comparisonRegisterSha256='r', documentSchemaSha256='d',
+                authorizationSha256='z', artifactIntegrity=INTEGRITY)
+
+
+def c2_stage(directory, stage, prior, provenance, rows_change=None, receipt_change=None):
+    """A passed C2 stage with one row per unit; A1 is qualified where it is compared with its retained records."""
+    directory.mkdir(parents=True, exist_ok=True)
+    for arm in q1.ARMS:
+        if stage == 'G7':
+            write_run(directory / arm, [session(d, arm, arm == 'A3_HOLD') for d in q1.AFFECTED])
+    (directory / 'units.jsonl').write_text('{}\n')
+    (directory / 'stage-manifest.json').write_text(json.dumps(dict(
+        stage=stage, entryClock='REPLAY_CORRECTED', sourceCommit='s', inputQualityPolicy='VIX-Q1')))
+    rows, items = [], []
+    for unit in stage_units(stage):
+        _, arm, date = unit.split('/')
+        row_ = dict(bound(), unit=unit, status='PASS', differences=[])
+        retained = arm == A1 and stage in ('G6A', 'G7')
+        if retained:
+            row_.update(LIMITS, status=QUALIFIED)
+        if stage == 'G7':
+            name = f'explanatory/{arm}-{date}.jsonl'
+            (directory / 'explanatory').mkdir(exist_ok=True)
+            (directory / name).write_text(EXPLANATION + '\n')
+            row_['explanatory'] = dict(comparison='B', judged=False, differences=1,
+                                       byPath={'preparation.provenance': 1}, file=name)
+            if retained:
+                items.append(dict(id=f'{unit}|preparation.provenance', kind='RETAINED_DIFFERENCE', unit=unit,
+                                  status='UNRESOLVED'))
+                items += [dict(id=f'{unit}|{k}', kind='AUTHORIZED_UNAVAILABILITY', unit=unit, case='B',
+                               status='NOT_ASSESSABLE') for k in sorted(LIMITS)]
+        rows.append(row_)
+    if rows_change:
+        rows_change(rows)
+    (directory / 'comparisons.jsonl').write_text(''.join(json.dumps(r) + '\n' for r in rows))
+    if stage == 'G7':
+        (directory / 'a1-dispositions.jsonl').write_text(''.join(json.dumps(i) + '\n' for i in items))
+        (directory / 'a1-population-provenance.jsonl').write_text(''.join(json.dumps(x) + '\n' for x in provenance))
+    units = stage_units(stage)
+    body = dict(bound(), status='PASS', stage=stage, experiment=q1.EXPERIMENT, units=units,
+                priorReceiptSha256=q1.sha256(prior / 'receipt.json') if prior else None)
+    if stage in ('G6A', 'G7'):
+        body.update(LIMITS, status=QUALIFIED)
+    if receipt_change:
+        receipt_change(body)
+    body['files'] = {p.relative_to(directory).as_posix(): q1.sha256(p)
+                     for p in directory.rglob('*') if p.is_file() and p.name != 'receipt.json'}
+    (directory / 'receipt.json').write_text(json.dumps(body))
+    return directory
+
+
+def producing_manifests(temp):
+    """The manifests of the two earlier executions, with the fields the clock rule reads."""
+    (temp / 'reference' / 'run-manifest.json').write_text(json.dumps(dict(
+        runId=q1.REFERENCE_RUN_ID, sourceCommit=q1.REFERENCE_COMMIT, mode='RUN', variants=['E0_H'],
+        authorization='synthetic', configuration={'revision': 'fixture'})))
+    (temp / 'original' / 'treatments' / 'run-manifest.json').write_text(json.dumps(dict(
+        experiment=q1.ORIGINAL_EXPERIMENT, sourceCommit=q1.ORIGINAL_COMMIT, mode='TREATMENTS', arms=list(q1.ARMS),
+        engine={'commit': q1.ORIGINAL_COMMIT[:7], 'dirty': False}, configuration={'revision': 'fixture'})))
+
+
+class World:
+    """Reference, original records, four stages, gates and the Coordinator's acceptance record."""
+
+    def __init__(self, temp, provenance_change=None, **stage_changes):
+        self.temp = temp
+        write_run(temp / 'reference', [session(d, 'A0_CONTROL') for d in DAYS])
+        for arm in q1.ARMS:
+            write_run(temp / 'original' / 'treatments' / arm,
+                      [session(d, arm, arm == 'A3_HOLD') for d in DAYS])
+        producing_manifests(temp)
+        self.pins = {name: q1.sha256(path) for name, path in q1.source_files(temp / 'reference', temp / 'original')}
+        a1 = temp / 'original' / 'treatments' / A1
+        provenance = [dict(labels=[q1.REUSED_LABEL, q1.RETAINED_LABEL], arm=A1, session=d,
+                           originalRunId=f'{A1}/{d}', sourceFile=f'treatments/{A1}/sessions.jsonl',
+                           sourceSha256=q1.sha256(a1 / 'sessions.jsonl'),
+                           decisionsFile=f'treatments/{A1}/decisions.jsonl',
+                           decisionsSha256=q1.sha256(a1 / 'decisions.jsonl'), inputPolicy='LEDGER_ONLY',
+                           ORIGINAL_PER_RUN_FILE='UNAVAILABLE', **{f: q1.CONTRACT[f] for f in C2})
+                      for d in sorted(DAYS) if d not in q1.AFFECTED]
+        if provenance_change:
+            provenance_change(provenance)
+        prior = None
+        for stage in q1.STAGES:
+            prior = c2_stage(temp / stage.lower(), stage, prior, provenance, **stage_changes.get(stage, {}))
+        (temp / 'mapping.json').write_text(json.dumps({'dates': {d: {'value': '6000'} for d in DAYS}}))
+        self.gate()
+
+    def gate(self, change=None):
+        """The launcher's gate receipt over these directories, as G8-GATE writes it."""
+        temp, directory = self.temp, self.temp / 'gate'
+        directory.mkdir(exist_ok=True)
+        acceptance = self.acceptance()
+        body = dict(bound(), experiment=q1.EXPERIMENT, recordType=q1.GATE_TYPE, status='PASS',
+                    stageReceipts={s: q1.sha256(temp / s.lower() / 'receipt.json') for s in q1.STAGES},
+                    preflightSha256='p' * 64, acceptanceSha256=q1.sha256(acceptance),
+                    dispositionItemsSha256=q1.sha256(temp / 'g7' / 'a1-dispositions.jsonl'), sources=self.pins,
+                    coordinatorEngineeringAcceptance='synthetic',
+                    u4=dict(stage1=q1.U4_STAGE1, stage2=q1.U4_STAGE2, stage2RecordSha256='u' * 64),
+                    gates={g: {'status': 'PASS', 'basis': ['synthetic']} for g in q1.REUSE_GATES})
+        del body['artifactIntegrity']
+        if change:
+            change(body)
+        (directory / 'g8-gate-receipt.json').write_text(json.dumps(body))
+
+    def acceptance(self, change=None):
+        g7 = self.temp / 'g7'
+        items = [json.loads(x) for x in (g7 / 'a1-dispositions.jsonl').read_text().splitlines()]
+        record = dict(bound(), experiment=q1.EXPERIMENT, recordType='EXP_V002_A_Q1_G7_COORDINATOR_ACCEPTANCE', issuedBy='COORDINATOR',
+                      coordinatorDecisionReference='decision-1', coordinatorReadinessConfirmation='ready',
+                      g7ReceiptSha256=q1.sha256(g7 / 'receipt.json'),
+                      dispositionItemsSha256=q1.sha256(g7 / 'a1-dispositions.jsonl'),
+                      dispositions=[dict(id=i['id'], case='A', status='ACCEPTED_BY_COORDINATOR', basis='fixture')
+                                    for i in items if i['kind'] == 'RETAINED_DIFFERENCE'])
+        del record['artifactIntegrity']
+        if change:
+            change(record)
+        path = self.temp / 'acceptance.json'
+        path.write_text(json.dumps(record))
+        return path
+
+    def build(self, acceptance=None, digest=None, out='out'):
+        acceptance = acceptance or self.acceptance()
+        temp = self.temp
+        return q1.command_build(*[str(temp / n) for n in ('g5', 'g6a', 'g6c', 'g7', 'original', 'mapping.json',
+                                                          'reference', 'gate')],
+                                str(acceptance), digest or q1.sha256(acceptance), str(temp / out),
+                                shape=SHAPE, pins=self.pins)
+
+    def read(self, name):
+        text = (self.temp / 'out' / name).read_text()
+        return [json.loads(x) for x in text.splitlines()] if name.endswith('.jsonl') else json.loads(text)
 
 
 class BuildCommand(unittest.TestCase):
     """The whole `build` command over synthetic stage directories with the protocol's cardinality."""
 
-    def test_builds_592_records_and_refuses_without_the_receipts(self):
-        dates = list(q1.AFFECTED) + [f'2025-{m:02d}-{d:02d}' for m in range(1, 7) for d in range(1, 25)][:143]
-        no_trade = set(dates[-5:])
+    @classmethod
+    def setUpClass(cls):
+        cls.temp = tempfile.TemporaryDirectory()
+        cls.world = World(Path(cls.temp.name))
+        cls.status = cls.world.build()
 
-        def session(date, hold=False):
-            if date in no_trade:
-                return {'date': date, 'variant': 'E0_H', 'position': None, 'finalAccounting': {},
-                        'result': {'status': 'COMPLETED', 'closure': None}}
-            out = row(date, settle=hold)
-            out['position'].update(credit=1.5)
-            out['position']['pair']['side'] = 'BULL_PUT'
-            out['result']['closure'].update(reason='SETTLED_HOLD_COMPARATOR' if hold else 'EXIT_TIME',
-                                            originalTrigger=None, debit=0)
-            for order in out['finalAccounting']['orders']:
-                order.update(costs=3, signed=0, finalAt=None, cancellationAt=None, expiryFired=False)
-            return out
+    @classmethod
+    def tearDownClass(cls):
+        cls.temp.cleanup()
 
-        def write(directory, rows):
-            directory.mkdir(parents=True)
-            (directory / 'sessions.jsonl').write_text(''.join(json.dumps(r) + '\n' for r in rows))
-            (directory / 'decisions.jsonl').write_text('')
+    def test_592_records_with_the_frozen_labels_and_no_evidence_run_counted(self):
+        records = self.world.read('population.jsonl')
+        self.assertEqual(0, self.status, self.world.read('invariance.json'))
+        self.assertEqual(592, len(records))
+        self.assertEqual(592, len({(r['session'], r['arm']) for r in records}))
+        self.assertEqual(592, len({r['runId'] for r in records}))
+        count = lambda label, arm=None: sum(r['label'] == label and arm in (None, r['arm']) for r in records)
+        self.assertEqual((148, 429, 15), (count(q1.REFERENCE_LABEL), count(q1.REUSED_LABEL),
+                                          count(q1.REEXECUTED_LABEL)))
+        for arm in q1.ARMS:
+            self.assertEqual((143, 5), (count(q1.REUSED_LABEL, arm), count(q1.REEXECUTED_LABEL, arm)))
+        with self.assertRaises(FileExistsError):
+            self.world.build()
 
+    def test_every_record_carries_the_seven_clock_fields_of_its_producing_execution(self):
+        records = self.world.read('population.jsonl')
+        for record in records:
+            self.assertTrue(all(record[f] for f in q1.CLOCK_FIELDS), record['session'])
+            self.assertEqual({'commit': q1.CONTRACT['clockSupplementCommit'],
+                              'blob': q1.CONTRACT['clockSupplementBlob']}, record['C3_IDENTITY'])
+            self.assertEqual(record['sourceCommit'], record['PRODUCING_SOURCE'])
+            self.assertTrue(record['PRODUCING_RUN'].endswith('/' + record['row']['runId']))
+        counts = {'FULL_STRATEGY': 148, 'REPLAY_ORIGINAL': 429, 'REPLAY_CORRECTED': 15}
+        self.assertEqual(counts, self.world.read('population-manifest.json')['entryClockCounts'])
+
+    def test_an_unestablished_clock_stops_the_build_and_publishes_nothing(self):
+        def edit_manifest(path, change):
+            body = json.loads(path.read_text())
+            change(body)
+            path.write_text(json.dumps(body))
+
+        def reference(temp):
+            return temp / 'reference' / 'run-manifest.json'
+
+        def original(temp):
+            return temp / 'original' / 'treatments' / 'run-manifest.json'
+
+        damages = {
+            'no producing manifest': lambda t: reference(t).unlink(),
+            'sourceCommit of reference': lambda t: edit_manifest(reference(t), lambda b: b.update(sourceCommit='x')),
+            'full strategy run': lambda t: edit_manifest(reference(t), lambda b: b.update(variants=['EP_H1'])),
+            'experiment of treatments': lambda t: edit_manifest(original(t), lambda b: b.pop('experiment')),
+            'treatment replay': lambda t: edit_manifest(original(t), lambda b: b['engine'].update(dirty=True))}
+        for message, damage in damages.items():
+            with self.subTest(message), tempfile.TemporaryDirectory() as temp:
+                world = World(Path(temp))
+                damage(Path(temp))
+                with self.assertRaisesRegex(ValueError, message):
+                    world.build()
+                self.assertFalse((Path(temp) / 'out').exists())
+
+    def test_retained_provenance_is_on_the_reused_a1_records_only(self):
+        for r in self.world.read('population.jsonl'):
+            retained = r['arm'] == A1 and r['label'] == q1.REUSED_LABEL
+            self.assertEqual(retained, q1.RETAINED_LABEL in r['provenanceLabels'], (r['arm'], r['session']))
+            if retained:
+                self.assertEqual('UNAVAILABLE', r['retainedProvenance']['ORIGINAL_PER_RUN_FILE'])
+                self.assertEqual(r['runId'], r['retainedProvenance']['originalRunId'])
+            else:
+                self.assertIsNone(r['retainedProvenance'])
+            self.assertTrue(r['sourceChecksum'])
+            self.assertIsNotNone(r['exposure'] if r['entryIdentity']['traded'] else {})
+
+    def test_records_point_at_the_checks_that_cover_them(self):
+        records = {(r['session'], r['arm']): r for r in self.world.read('population.jsonl')}
+        g7 = records[q1.AFFECTED[0], A1]['verificationPointers']
+        self.assertEqual(['G7'], [p['stage'] for p in g7])
+        self.assertEqual(QUALIFIED, g7[0]['status'])
+        self.assertEqual(q1.sha256(self.world.temp / 'g7' / 'receipt.json'), g7[0]['receiptSha256'])
+
+    def test_assessability_states_reasons_per_measure_and_arm(self):
+        arms = self.world.read('assessability.json')['arms']
+        self.assertEqual({'A0_CONTROL', *q1.ARMS}, set(arms))
+        for arm, measures in arms.items():
+            for name, value in measures.items():
+                self.assertTrue(value['status'] == 'ASSESSABLE' or value['reasons'], (arm, name))
+        self.assertEqual('NOT_ASSESSABLE', arms[A1]['a1Preparation']['status'])
+        self.assertEqual('NOT_ASSESSABLE', arms[A1]['a1OriginalJournal']['status'])
+        self.assertNotIn('a1Preparation', arms['A2_NO_HARVEST'])
+        self.assertEqual('UNAVAILABLE', arms['A3_HOLD']['completeNetLevel']['status'])
+        self.assertIn('UNKNOWN_SETTLEMENT_CHARGES', arms['A3_HOLD']['completeNetLevel']['reasons'])
+        self.assertEqual('NOT_ASSESSABLE', arms['A3_HOLD']['completeNetDirection']['status'])
+        self.assertEqual('NOT_ASSESSABLE', arms['A2_NO_HARVEST']['markByMarkComparison']['status'])
+        self.assertEqual('NOT_ESTABLISHED', arms['A2_NO_HARVEST']['independentValidation']['status'])
+
+    def test_exposure_accounting_and_pairing_reconcile_against_the_control(self):
+        accounting = self.world.read('accounting.json')
+        self.assertEqual([], accounting['failures'])
+        self.assertEqual('PASS', accounting['exposureReconciliation']['status'])
+        self.assertEqual('UNKNOWN', accounting['arms']['A3_HOLD']['settlementCharges'])
+        measures = self.world.read('measures.json')
+        self.assertEqual(143, measures['arms']['A3_HOLD']['exposure']['openAtClose'])
+        self.assertEqual(0, measures['arms'][A1]['exposure']['openAtClose'])
+        self.assertIn('T3maxDrawdown', measures['arms'][A1]['tail'])
+        self.assertIn('loo', measures['comparisons'][A1])
+        pairs = self.world.read('pairs.jsonl')
+        self.assertEqual(3 * 143, len(pairs))
+        self.assertTrue(all(p['controlArm'] == 'A0_CONTROL' for p in pairs))
+
+    def test_the_control_is_reconciled_with_the_fixed_totals_without_tolerance(self):
+        run = q1.exp_a.Run(self.world.temp / 'reference')
+        good = dict(entries=143, settled=0, gross='14300.000', knownFees='858', knownFeeAdjusted='13442.000',
+                    noTradeDates=sorted(NO_TRADE), reasons={'EXIT_TIME': 143})
+        self.assertEqual(dict(status='PASS', failed=[]), q1.control_reconciliation(run, good))
+        for name, wrong in dict(gross='14300.001', entries=142, reasons={'EXIT_TIME': 142},
+                                noTradeDates=[]).items():
+            self.assertEqual([name], q1.control_reconciliation(run, dict(good, **{name: wrong}))['failed'])
+
+    def test_no_population_is_published_without_the_launchers_gate_receipt(self):
+        def refused(message, change=None, remove=False):
+            self.world.gate(change)
+            if remove:
+                (self.world.temp / 'gate' / 'g8-gate-receipt.json').unlink()
+            with self.assertRaisesRegex(ValueError, message):
+                self.world.build(out='gated')
+            self.assertFalse((self.world.temp / 'gated').exists())
+
+        try:
+            refused('no gate receipt', remove=True)
+            refused('status', lambda r: r.update(status='FAIL'))
+            refused('recordType', lambda r: r.update(recordType='x'))
+            for field in (*q1.BOUND, 'experiment', 'acceptanceSha256', 'dispositionItemsSha256'):
+                refused(field, lambda r, f=field: r.update({f: 'x'}))
+            refused('stageReceipts', lambda r: r['stageReceipts'].update(G5='0' * 64))
+            refused('stageReceipts', lambda r: r['stageReceipts'].pop('G7'))
+            refused('sources', lambda r: r.update(sources=dict(r['sources'], **{'reference/sessions.jsonl': '0'})))
+            refused('preflightSha256', lambda r: r.pop('preflightSha256'))
+            refused('U4', lambda r: r['gates']['U4'].update(status='PENDING'))
+            refused('U6', lambda r: r['gates']['U6'].update(basis=[]))
+            refused('gates', lambda r: r['gates'].pop('U1'))
+        finally:
+            self.world.gate()
+
+    def test_manifest_identifies_the_population_and_its_outputs(self):
+        manifest = self.world.read('population-manifest.json')
+        self.assertEqual(q1.sha256(self.world.temp / 'out' / 'population.jsonl'), manifest['populationSha256'])
+        self.assertEqual({'CORRECTED_CONTROL_REFERENCE': 148, 'REUSED_ORIGINAL_POLICY_RECORD': 429,
+                          'CORRECTED_POLICY_REEXECUTED_RECORD': 15}, manifest['labelCounts'])
+        self.assertIn('not a 592-unit rerun', manifest['description'])
+        self.assertEqual(q1.sha256(self.world.temp / 'acceptance.json'), manifest['acceptanceSha256'])
+        for name, digest in manifest['files'].items():
+            self.assertEqual(q1.sha256(self.world.temp / 'out' / name), digest)
+        self.assertEqual(q1.CONTRACT, {f: manifest[f] for f in q1.CONTRACT})
+        gates = self.world.read('gate-table.json')
+        for arm in q1.ARMS:
+            self.assertEqual({f'U{n}': 'PASS' for n in range(1, 9)}, gates[arm])
+
+
+class CoordinatorAcceptance(unittest.TestCase):
+    """G8 stays closed, with nothing written, without the Coordinator's own record."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.temp = tempfile.TemporaryDirectory()
+        cls.world = World(Path(cls.temp.name))
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.temp.cleanup()
+
+    def closed(self, message, change=None, digest=None):
+        with self.assertRaisesRegex(ValueError, message):
+            self.world.build(self.world.acceptance(change), digest)
+        self.assertFalse((self.world.temp / 'out').exists())
+
+    def test_the_record_must_be_the_one_whose_digest_the_coordinator_stated(self):
+        self.closed('stated by the Coordinator', digest='0' * 64)
+        with self.assertRaisesRegex(ValueError, 'no Coordinator acceptance record'):
+            self.world.build(self.world.temp / 'none.json', '0' * 64)
+
+    def test_a_record_bound_to_other_evidence_or_identity_is_refused(self):
+        for field in (*q1.BOUND, 'g7ReceiptSha256', 'dispositionItemsSha256', 'recordType', 'issuedBy'):
+            with self.subTest(field):
+                self.closed(field, lambda r: r.update({field: 'x'}))
+        for field in ('coordinatorDecisionReference', 'coordinatorReadinessConfirmation'):
+            with self.subTest(field):
+                self.closed(field, lambda r: r.update({field: ' '}))
+        self.closed('unknown field', lambda r: r.update(proposedBy='engineering'))
+
+    def test_every_retained_difference_needs_an_accepted_disposition(self):
+        self.closed('unresolved', lambda r: r['dispositions'].pop())
+        for case, status in (('A', 'PROPOSED'), ('C', 'PROPOSED'), ('B', 'NOT_ASSESSABLE'),
+                             ('D', 'ACCEPTED_BY_COORDINATOR')):
+            with self.subTest(case=case, status=status):
+                self.closed('not an accepted disposition',
+                            lambda r: r['dispositions'][0].update(case=case, status=status))
+        self.closed('not an accepted disposition', lambda r: r['dispositions'][0].update(basis=''))
+        self.closed('of no recorded item', lambda r: r['dispositions'].append(dict(r['dispositions'][0], id='x')))
+        self.closed('two dispositions', lambda r: r['dispositions'].append(r['dispositions'][0]))
+
+
+class RetainedEvidence(unittest.TestCase):
+    """What C2 changes in the stage receipts and in the reused records."""
+
+    def refused(self, message, provenance_change=None, **stage_changes):
         with tempfile.TemporaryDirectory() as temp:
-            temp = Path(temp)
-            write(temp / 'reference', [session(d) for d in dates])
-            for arm in q1.ARMS:
-                write(temp / 'original' / 'treatments' / arm, [session(d, arm == 'A3_HOLD') for d in dates])
-                write(temp / 'g7' / arm, [session(d, arm == 'A3_HOLD') for d in q1.AFFECTED])
-            (temp / 'mapping.json').write_text(json.dumps({'dates': {d: {'value': '6000'} for d in dates}}))
-            (temp / 'gates.json').write_text(json.dumps(
-                dict(ALL_PASS, referenceRun=str(temp / 'reference'), comparisonRegisterSha256='r')))
-            args = [str(temp / n) for n in
-                    ('g5', 'g6a', 'g6c', 'g7', 'original', 'mapping.json', 'gates.json', 'out')]
-            with self.assertRaisesRegex(ValueError, 'no receipt'):
-                q1.command_build(*args)
-            self.assertFalse((temp / 'out').exists())
-            chain(temp)
-            status = q1.command_build(*args)
-            accounting = json.loads((temp / 'out' / 'accounting.json').read_text())
-            invariance = json.loads((temp / 'out' / 'invariance.json').read_text())
-            self.assertEqual(592, len((temp / 'out' / 'population.jsonl').read_text().splitlines()))
-            provenance = json.loads((temp / 'out' / 'provenance.json').read_text())
-            self.assertEqual(q1.CONTRACT, {f: provenance[f] for f in q1.CONTRACT})
-            self.assertEqual(set(q1.STAGES), set(provenance['receipts']))
-            # The combined result keeps each stage's statement of what its artifact checks do not establish.
-            self.assertEqual(set(q1.STAGES), set(provenance['artifactIntegrity']))
-            for statement in provenance['artifactIntegrity'].values():
-                self.assertEqual('NOT_ESTABLISHED', statement['ORIGINAL_RUN_ARTIFACT_INTEGRITY'])
-            self.assertEqual([], accounting['failures'])
-            self.assertEqual({a: 'PASS' for a in q1.ARMS}, {a: v['status'] for a, v in invariance.items()},
-                             {a: v.get('violations', [])[:2] for a, v in invariance.items()})
-            self.assertEqual(0, status)
-            with self.assertRaises(FileExistsError):
-                q1.command_build(*args)
+            world = World(Path(temp), provenance_change, **stage_changes)
+            with self.assertRaisesRegex(ValueError, message):
+                world.build()
+            self.assertFalse((Path(temp) / 'out').exists())
+
+    def test_a_retained_result_is_never_an_unqualified_pass(self):
+        def unqualified(rows):
+            next(r for r in rows if '/A1_NO_R2/' in r['unit']).update(status='PASS')
+
+        def limitation(rows):
+            next(r for r in rows if '/A1_NO_R2/' in r['unit']).update(A1_PREPARATION='PASS')
+
+        def other_arm(rows):
+            next(r for r in rows if '/A2_NO_HARVEST/' in r['unit']).update(status=QUALIFIED)
+
+        for change in (unqualified, limitation, other_arm):
+            with self.subTest(change.__name__):
+                self.refused('G6A has not passed', G6A=dict(rows_change=change))
+        self.refused('G7 has not passed', G7=dict(receipt_change=lambda r: r.update(status='PASS')))
+        self.refused('evidenceSupplementBlob', G5=dict(receipt_change=lambda r: r.pop('evidenceSupplementBlob')))
+
+    def test_wrong_retained_provenance_is_refused(self):
+        for name, change in {'missing': lambda p: p.pop(), 'run': lambda p: p[0].update(originalRunId='x'),
+                             'arm': lambda p: p[0].update(arm='A2_NO_HARVEST'),
+                             'checksum': lambda p: p[0].update(sourceSha256='0' * 64),
+                             'label': lambda p: p[0].update(labels=[q1.REUSED_LABEL]),
+                             'identity': lambda p: p[0].update(evidenceSupplementBlob='x'),
+                             'affected': lambda p: p[0].update(session=q1.AFFECTED[0])}.items():
+            with self.subTest(name):
+                self.refused('retained provenance', change)
+
+    def test_changed_or_duplicated_source_records_are_refused(self):
+        with tempfile.TemporaryDirectory() as temp:
+            world = World(Path(temp))
+            path = Path(temp) / 'original' / 'treatments' / 'A2_NO_HARVEST' / 'sessions.jsonl'
+            path.write_text(path.read_text() + path.read_text().splitlines()[0] + '\n')
+            with self.assertRaisesRegex(ValueError, 'checksum'):
+                world.build()
+            with self.assertRaisesRegex(ValueError, 'two records'):
+                q1.read_rows(path)
 
 
 class Export(unittest.TestCase):

@@ -170,7 +170,8 @@ final class ExpAQ1Preflight {
                 .allMatch(e -> "PASS".equals(((Map<?, ?>) e.getValue()).get("status")));
         var result = new LinkedHashMap<String, Object>();
         result.put("experiment", ExpAQ1Plan.EXPERIMENT);
-        result.put("protocolCommit", ExpAQ1Plan.PROTOCOL_COMMIT);
+        result.putAll(ExpAQ1Contract.identity());
+        result.put("comparisonRegisterSha256", ExpAQ1Compare.registerSha256());
         result.put("status", passed ? "PASS" : "BLOCKED");
         result.put("strategySessionsRun", 0);
         result.put("engine", EngineVersion.current());

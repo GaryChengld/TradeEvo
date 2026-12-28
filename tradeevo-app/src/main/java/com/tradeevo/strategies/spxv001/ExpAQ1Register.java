@@ -298,6 +298,42 @@ final class ExpAQ1Register {
         }).toList();
     }
 
+    /**
+     * Supplement C3: the G6b reconciliation of the replay's added clock records. It adds a validation and changes no
+     * rule: nothing is excluded, mapped by constant or tolerated. X-RESULT-JOURNAL-COUNT stays comparison C only and
+     * X-SESSION-JOURNAL-COUNT keeps its scope; neither can replace this reconciliation.
+     */
+    static Map<String, Object> clockReconciliation() {
+        var out = new LinkedHashMap<String, Object>();
+        out.put("gate", "G6b");
+        out.put("comparison", Comparison.B.name());
+        out.put("arms", ExpAQ1Plan.TREATMENTS.stream().map(Enum::name).toList());
+        out.put("sessions", ExpAQ1Plan.VERIFICATION.stream().map(Object::toString).toList());
+        out.put("expectedSet", "derived and stored before the corrected journal is read, from original session and"
+                + " decision records, the recorded configuration and the LEDGER_ONLY inputs; kinds A decision grid,"
+                + " B reports, C input availability, D order expiry, E close and horizon, F closing orders, G none");
+        out.put("entryOrderOutcomes", List.of("FILLED_AT_FIRST_MATCH", "EXPIRED_UNFILLED"));
+        out.put("pairRecords", List.of(ExpAQ1Clock.ATTEMPT, ExpAQ1Clock.EVIDENCE));
+        out.put("pairValidation", "exactly one adjacent attempt and completion evidence per new first match, directly"
+                + " after a completion record; header R2 MODELED schema 2 with explicit nulls and no structured map;"
+                + " six attempt and twenty-two evidence fields; typed copy reconstructs the record; receipt sequences,"
+                + " watermarks, next decision and state exact; no outside position points into a pair; every other"
+                + " attempt between first submission and last report is scheduled");
+        out.put("fields", List.of(
+                Map.of("id", "C3-JOURNAL-COUNT", "paths", List.of("result.journalRecords",
+                        "session.result.journalRecords"), "rule",
+                        "corrected equals the journal; corrected minus validated added equals the original; the original"
+                                + " of A1 is the retained session row, labelled " + ExpAQ1A1.LABEL),
+                Map.of("id", "C3-DECISION-ORDINAL", "paths", List.of("decision.journalOrdinal"), "rule",
+                        "corrected minus added records before it equals the original, and that number is twice the new"
+                                + " first matches before the decision cutoff"),
+                Map.of("id", "C3-LIFECYCLE-ORDINAL", "paths", List.of("session.finalAccounting.lifecycleOrdinal"),
+                        "rule", "corrected minus added records before it equals the original; a null finalAccounting"
+                                + " stops")));
+        out.put("test", "ExpAQ1ClockReconciliationTest");
+        return out;
+    }
+
     /** The bytes the digest is taken over: compact Jackson JSON of revision, frozen documents and rules. */
     static byte[] digestedBytes() {
         var out = new LinkedHashMap<String, Object>();
@@ -311,6 +347,8 @@ final class ExpAQ1Register {
         REFERENCE_CHECKS.forEach((path, to) -> checks.put(path, new java.util.TreeSet<>(to)));
         out.put("referenceChecks", checks);
         out.put("rules", ruleDocument());
+        // Map.of has no fixed order, and the digest must not depend on the process.
+        out.put("clockReconciliation", ExpAQ1Compare.JSON.valueToTree(clockReconciliation()));
         try {
             return ExpAQ1Compare.JSON.writeValueAsBytes(out);
         } catch (IOException e) {

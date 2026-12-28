@@ -139,13 +139,21 @@ class VixQ1GovernanceTest {
                 }
             }).map(f -> f.getFileName().toString()).sorted().toList();
             // EXP-V002-A-Q1 adds its launcher, its preflight and the shared replay that takes the policy from them.
-            assertThat(naming).containsExactly("ExpAQ1.java", "ExpAQ1Preflight.java", "ExpAReplay.java",
+            assertThat(naming).containsExactly("ExpAQ1.java", "ExpAQ1A1.java", "ExpAQ1Preflight.java", "ExpAReplay.java",
                     "V001HistoricalInputs.java", "V002HistoricalPopulation.java", "VixInputPolicy.java");
         }
         // Each of those states its policy: corrected stages are VIX-Q1 only, the original experiment stays
         // ledger-only, and only the preflight reads both, to compare them.
-        assertThat(policies("ExpAQ1.java")).containsExactly("VIX_Q1");
+        // C3 section 4 also has the launcher prepare the inputs as the original did, to derive the expected added set
+        // before any unit runs. That visitor records input instants and runs no session.
+        assertThat(policies("ExpAQ1.java")).containsExactly("LEDGER_ONLY", "VIX_Q1");
+        assertThat(Files.readString(Path.of("src/main/java/com/tradeevo/strategies/spxv001/ExpAQ1.java")))
+                .containsPattern("VixInputPolicy\\.LEDGER_ONLY, \\(date, raw, prepared, context\\) -> \\{\\s*"
+                        + "if \\(dates\\.contains\\(date\\)\\) inputs\\.put\\(date, ExpAQ1Clock\\.inputTimes"
+                        + "\\(raw, prepared\\)\\);\\s*\\}\\);");
         assertThat(policies("ExpAReplay.java")).containsExactly("LEDGER_ONLY");
+        // C2 only reports the policy name the original run recorded: it selects none.
+        assertThat(policies("ExpAQ1A1.java")).isEmpty();
         assertThat(policies("ExpAQ1Preflight.java")).containsExactly("LEDGER_ONLY", "VIX_Q1");
     }
 

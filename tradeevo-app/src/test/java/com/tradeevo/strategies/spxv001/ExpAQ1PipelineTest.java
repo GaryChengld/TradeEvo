@@ -49,25 +49,36 @@ class ExpAQ1PipelineTest {
     private static V002HistoricalPopulation.Population population;
     private static Path reference;
 
-    private static V002HistoricalPopulation.Population population(Path archive, Map<String, Double> vix) throws Exception {
+    static V002HistoricalPopulation.Population population(Path archive, Map<String, Double> vix) throws Exception {
+        return population(archive, vix, List.of(DATE));
+    }
+
+    /** The same synthetic flat day under each of the given dates. */
+    static V002HistoricalPopulation.Population population(Path archive, Map<String, Double> vix, List<LocalDate> dates)
+            throws Exception {
         var mapper = VixQ1SessionDay.MAPPER;
-        var id = "SPXW:" + DATE + ":PM";
         var bytes = mapper.writeValueAsBytes(VixQ1SessionDay.archive(vix));
-        Files.write(archive.resolve(DATE + ".json"), bytes);
         var data = mapper.createObjectNode();
-        data.putObject("dates").putObject(DATE.toString())
-                .put("archiveSha256", HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes)));
-        data.putObject("series").putObject(DATE.toString()).put("seriesId", id).put("expiration", DATE.toString())
-                .put("expirationType", "PM").put("status", "MATCHED_RETROSPECTIVE").put("archiveResponseSha256", "r");
         var modeled = mapper.createObjectNode();
-        modeled.putObject(DATE.toString()).put("seriesId", id).put("expiration", DATE.toString())
-                .put("expirationType", "PM").put("status", "RULE_BASED_MODELED").put("zone", "America/New_York")
-                .put("modeledAvailableAt", DATE + "T09:30:00").put("rule", "synthetic")
-                .put("retrospectiveReconciliation", "MATCHED");
         ObjectNode settlements = mapper.createObjectNode();
-        settlements.putObject("dates").putObject(DATE.toString()).put("seriesId", id)
-                .put("valueSource", "OFFICIAL_CBOE_SPXW_SPX").put("availabilitySource", "MODELED_EXPIRATION_PLUS_1200S")
-                .put("archiveResponseSha256", "r").put("value", "6000");
+        var calendar = new TreeMap<LocalDate, Day>();
+        var hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+        for (var date : dates) {
+            var id = "SPXW:" + date + ":PM";
+            Files.write(archive.resolve(date + ".json"), bytes);
+            data.withObject("/dates").putObject(date.toString()).put("archiveSha256", hash);
+            data.withObject("/series").putObject(date.toString()).put("seriesId", id).put("expiration", date.toString())
+                    .put("expirationType", "PM").put("status", "MATCHED_RETROSPECTIVE").put("archiveResponseSha256", "r");
+            modeled.putObject(date.toString()).put("seriesId", id).put("expiration", date.toString())
+                    .put("expirationType", "PM").put("status", "RULE_BASED_MODELED").put("zone", "America/New_York")
+                    .put("modeledAvailableAt", date + "T09:30:00").put("rule", "synthetic")
+                    .put("retrospectiveReconciliation", "MATCHED");
+            settlements.withObject("/dates").putObject(date.toString()).put("seriesId", id)
+                    .put("valueSource", "OFFICIAL_CBOE_SPXW_SPX")
+                    .put("availabilitySource", "MODELED_EXPIRATION_PLUS_1200S").put("archiveResponseSha256", "r")
+                    .put("value", "6000");
+            calendar.put(date, Day.NORMAL);
+        }
         var ledger = mapper.createObjectNode().put("schema", "v001-r5-proposed-exploratory-vix-quality-1")
                 .put("status", "PROPOSED_OD_H05").put("scope", "EXPLORATORY_HISTORICAL_MODEL_EVALUATION")
                 .put("populationSha256", "p")
@@ -75,12 +86,12 @@ class ExpAQ1PipelineTest {
         ledger.putObject("datesWithFlags");
         return new V002HistoricalPopulation.Population(data, modeled, settlements,
                 ExploratoryVixQuality.parse(ledger, data.required("dates"), "p"),
-                new V001HistoricalInputs.Calendar("synthetic", "synthetic", new TreeMap<>(Map.of(DATE, Day.NORMAL))),
+                new V001HistoricalInputs.Calendar("synthetic", "synthetic", calendar),
                 VixQ1SessionDay.config());
     }
 
     /** The corrected control as the population run records it: E-0/H under VIX-Q1, no experiment. */
-    private static void referenceRun(V002HistoricalPopulation.Population p, Path archive, Path output) throws IOException {
+    static void referenceRun(V002HistoricalPopulation.Population p, Path archive, Path output) throws IOException {
         Files.createDirectories(output);
         V002HistoricalPopulation.writeNew(output.resolve("run-manifest.json"), Map.of("runId", "synthetic-reference",
                 "sourceCommit", "f".repeat(40), "INPUT_QUALITY_POLICY_ID", "VIX-Q1", "configuration", p.configuration()));
@@ -104,7 +115,9 @@ class ExpAQ1PipelineTest {
     }
 
     /** The stand-in for the original treatment records: the same arms, run without a comparison. */
-    private static void originals(Path root) throws IOException {
+    /** entryClock false replays as the original EXP-V002-A runs did. */
+    static void originals(V002HistoricalPopulation.Population population, Path archive, Path reference, Path root,
+            boolean entryClock) throws IOException {
         var entries = ExpAReplay.read(reference, Map.of());
         for (var arm : ARMS) {
             var output = Files.createDirectories(root.resolve(arm.name()));
@@ -112,7 +125,7 @@ class ExpAQ1PipelineTest {
             try (var sessions = Files.newBufferedWriter(output.resolve("sessions.jsonl"), StandardOpenOption.CREATE_NEW);
                  var decisions = Files.newBufferedWriter(output.resolve("decisions.jsonl"),
                          StandardOpenOption.CREATE_NEW)) {
-                ExpAReplay.sessions(population, temp, VixInputPolicy.VIX_Q1, (date, raw, prepared, context) -> {
+                ExpAReplay.sessions(population, archive, VixInputPolicy.VIX_Q1, (date, raw, prepared, context) -> {
                     var identity = new V002Journal.Identity("V002", "r5", "ceabb539e313e7a03694e6b6f98583b9df845628",
                             "c".repeat(40), "MODEL / V001 inherited F5",
                             Map.of("pricing", population.configuration().model().provenance()), Variant.E0_H,
@@ -125,7 +138,7 @@ class ExpAQ1PipelineTest {
                             prepared.pricingEvidence()));
                     var result = HistoricalRun.runPrepared(binding, raw, null, prepared.history(),
                             prepared.settlement(), journal, store,
-                            new FixedEntry.Experiment(arm, entries.entry(date), EXPERIMENT, true));
+                            new FixedEntry.Experiment(arm, entries.entry(date), EXPERIMENT, entryClock));
                     V002HistoricalPopulation.summarize(sessions, decisions, result, journal);
                 });
             }
@@ -178,7 +191,7 @@ class ExpAQ1PipelineTest {
         if (!Files.exists(reference.resolve("decisions.jsonl"))) referenceRun(population, temp, reference);
         var rows = ExpAQ1Evidence.records(reference, Set.of(DATE));
         assertThat(rows.row(DATE).path("position").isObject()).isTrue();
-        originals(temp.resolve("originals"));
+        originals(population, temp, reference, temp.resolve("originals"), false);
     }
 
     @Test @Order(2) void theControlReplayMatchesTheReferenceDownToTheJournal() throws Exception {
@@ -192,7 +205,8 @@ class ExpAQ1PipelineTest {
         requireChain(Stage.G6A);
         run(stage(Stage.G6A, unitsOf(Stage.G6A), "G6A"));
         assertThat(Files.readString(temp.resolve("G6A/comparisons.jsonl")))
-                .contains("\"comparison\":\"B\"", "\"journalCompared\":false", "no retained journal");
+                .contains("\"comparison\":\"B\"", "\"journalCompared\":false", "no retained journal",
+                        "\"status\":\"RECONCILED\"", "\"unreflectedRecordChange\":\"NOT_DETECTABLE\"");
         requireChain(Stage.G6C);
         run(stage(Stage.G6C, unitsOf(Stage.G6C), "G6C"));
         assertThat(Files.readString(temp.resolve("G6C/comparisons.jsonl"))).contains("\"comparison\":\"D\"");

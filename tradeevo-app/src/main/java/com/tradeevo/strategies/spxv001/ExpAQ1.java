@@ -35,9 +35,12 @@ import static com.tradeevo.strategies.spxv001.ExpAQ1Plan.*;
  * EXP-V002-A-Q1 launcher. PLAN and REGISTER only describe. PREFLIGHT inspects inputs and runs no strategy.
  * G5, G6A, G6C and G7 are historical execution: each needs an authorization record issued for G1b, a clean
  * packaged revision, the physical storage budget and every earlier stage directory, whose evidence is verified and
- * compared again before anything runs.
+ * compared again before anything runs. Supplement C2 replaces the unavailable A1 per-run files by the retained
+ * records; G8 stays closed until the Coordinator disposes of what G7 records for that arm.
  */
 public final class ExpAQ1 {
+    /** C3 section 7: the clock every replay of this launcher uses. */
+    static final String ENTRY_CLOCK = "REPLAY_CORRECTED";
     static final long ESTIMATED_PEAK_BYTES = 21_200_000_000L;
     private static final String SPEC = "ceabb539e313e7a03694e6b6f98583b9df845628";
 
@@ -57,11 +60,17 @@ public final class ExpAQ1 {
                 System.out.println("comparisonRegisterSha256 " + ExpAQ1Compare.registerSha256());
             }
             case "PREFLIGHT" -> preflight(args);
+            case "INVENTORY" -> inventory(args);
+            case "G8-GATE" -> g8Gate(args);
             case "G5", "G6A", "G6C", "G7" -> historical(Stage.valueOf(mode), args);
             default -> throw new IllegalArgumentException("Expected PLAN | REGISTER new-file"
                     + " | PREFLIGHT bundle archive reference original-experiment new-output authorization"
+                    + " | INVENTORY reference original-experiment c2-supplement new-output authorization"
                     + " | G5|G6A|G6C|G7 bundle archive reference original-experiment new-stage-dir source-commit"
-                    + " authorization-record [every earlier stage directory, in order]");
+                    + " authorization-record c2-supplement [every earlier stage directory, in order]"
+                    + " | G8-GATE reference original-experiment c2-supplement source-commit authorization-record"
+                    + " coordinator-acceptance-record coordinator-stated-sha256 G3-dir G5-dir G6A-dir G6C-dir"
+                    + " G7-dir u4-stage2-record coordinator-stated-sha256 new-gate-dir");
         }
     }
 
@@ -70,6 +79,154 @@ public final class ExpAQ1 {
             throw new IllegalArgumentException("The lifecycle preflight needs its own authorization");
         var population = V002HistoricalPopulation.population(Path.of(args[1]), Path.of(args[2]));
         ExpAQ1Preflight.run(population, Path.of(args[2]), Path.of(args[3]), Path.of(args[4]), Path.of(args[5]));
+    }
+
+    /** G2 under C2: the evidence inventory. It reads retained records and checksums and runs no strategy. */
+    private static void inventory(String[] args) throws IOException {
+        if (args.length != 6 || !PREFLIGHT_AUTHORIZATION.equals(args[5]))
+            throw new IllegalArgumentException("The evidence inventory needs the preflight authorization");
+        var evidence = retainedEvidence(Path.of(args[1]), Path.of(args[2]), Path.of(args[3]));
+        var rows = ExpAQ1Evidence.inventory(evidence.reference(), evidence.originalTreatments(), evidence.pins(),
+                evidence.a1());
+        Path output = Files.createDirectory(Path.of(args[4]));
+        lines(output.resolve("g2-inventory.jsonl"), rows);
+        lines(output.resolve("a1-population-provenance.jsonl"), evidence.a1().population());
+        var receipt = new LinkedHashMap<String, Object>();
+        receipt.put("experiment", EXPERIMENT);
+        receipt.putAll(ExpAQ1Contract.identity());
+        receipt.put("comparisonRegisterSha256", ExpAQ1Compare.registerSha256());
+        receipt.put("documentSchemaSha256", ExpAQ1Schema.sha256());
+        receipt.put("engine", EngineVersion.current());
+        receipt.put("strategySessionsRun", 0);
+        receipt.put("artifactsVerified", rows.stream().filter(r -> "VERIFIED".equals(r.get("status"))).count());
+        receipt.put("artifactsUnavailable", rows.stream().filter(r -> "UNAVAILABLE".equals(r.get("status"))).count());
+        receipt.put("retainedRecords", evidence.a1().verification());
+        receipt.putAll(ExpAQ1A1.LIMITATIONS);
+        receipt.put("finishedAt", Instant.now());
+        writeNew(output.resolve("g2-receipt.json"), receipt);
+    }
+
+    /** The evidence every historical stage starts from, with C2 applied and verified. */
+    private static Evidence retainedEvidence(Path reference, Path original, Path supplement) throws IOException {
+        var frozen = ExpAQ1A1.frozen(supplement);
+        ExpAQ1Evidence.requireReference(reference, ExpAQ1Evidence.REFERENCE_SHA256, ExpAQ1Evidence.REFERENCE_RUN_ID,
+                ExpAQ1Evidence.REFERENCE_SOURCE);
+        ExpAQ1Evidence.requireChecksums(original, ExpAQ1Evidence.ORIGINAL_SHA256);
+        var a1 = ExpAQ1A1.load(original, frozen, sessionDates(reference), ExpAQ1Evidence.ORIGINAL_SOURCE);
+        return new Evidence(reference, original.resolve("treatments"), ExpAQ1Evidence.artifactPins(), a1);
+    }
+
+    private static Set<LocalDate> sessionDates(Path reference) throws IOException {
+        var out = new TreeSet<LocalDate>();
+        for (var row : lines(reference.resolve("sessions.jsonl")))
+            if ("E0_H".equals(row.path("variant").asText())) out.add(LocalDate.parse(row.required("date").asText()));
+        return out;
+    }
+
+    /** G8 starts only over verified upstream gate evidence; what it verified is written as the gate receipt. */
+    private static void g8Gate(String[] args) throws IOException {
+        if (args.length != 16) throw new IllegalArgumentException("The G8 gate needs the preflight directory, every"
+                + " stage directory, the U4 stage 2 record with its stated digest and a new output directory");
+        var authorization = authorize(Path.of(args[5]), args[4]);
+        V002HistoricalPopulation.requireSource(args[4], EngineVersion.current());
+        var evidence = retainedEvidence(Path.of(args[1]), Path.of(args[2]), Path.of(args[3]));
+        var prior = new LinkedHashMap<Stage, Path>();
+        var stages = List.of(Stage.G5, Stage.G6A, Stage.G6C, Stage.G7);
+        for (int i = 0; i < stages.size(); i++) prior.put(stages.get(i), Path.of(args[9 + i]));
+        writeG8Gate(prior, new Binding(args[4], authorization.sha256()), evidence, ExpAQ1Plan::units,
+                Path.of(args[8]), Path.of(args[6]), args[7],
+                ExpAQ1Compare.read(Path.of(args[5])).required("coordinatorEngineeringAcceptance").asText(),
+                new ExpAQ1U4.Record(Path.of(args[13]), args[14]), Path.of(args[15]));
+        System.out.println("G8 preconditions hold; the gate receipt is written and nothing was executed");
+    }
+
+    /**
+     * The gate decides no gate itself. It checks that the evidence which decides U1 to U6 exists, passed and belongs
+     * to this execution, and names it: the preflight and Coordinator engineering acceptance (U1 to U3, U5), both U4
+     * stages of C3 section 6 and the reproduction stages (U6). U7 and U8 are decided on the combined population.
+     */
+    static void writeG8Gate(Map<Stage, Path> prior, Binding binding, Evidence evidence,
+            java.util.function.Function<Stage, List<Unit>> unitsOf, Path preflight, Path acceptance,
+            String statedSha256, String engineeringAcceptance, ExpAQ1U4.Record u4, Path output) throws IOException {
+        var matrix = requirePreflight(preflight, binding);
+        if (engineeringAcceptance == null || engineeringAcceptance.isBlank())
+            throw new IllegalStateException("G8 is closed: no Coordinator engineering acceptance");
+        requireG8(prior, binding, evidence, unitsOf, acceptance, statedSha256);
+        ExpAQ1U4.require(u4, binding, prior);
+
+        var receipt = new LinkedHashMap<String, Object>();
+        receipt.put("recordType", "EXP_V002_A_Q1_G8_GATE_RECEIPT");
+        receipt.putAll(binding.fields());
+        receipt.put("status", "PASS");
+        var stages = new LinkedHashMap<String, String>();
+        for (var entry : prior.entrySet())
+            stages.put(entry.getKey().name(), ExpAReplay.sha256(entry.getValue().resolve("receipt.json")));
+        receipt.put("stageReceipts", stages);
+        receipt.put("preflightSha256", ExpAReplay.sha256(matrix));
+        receipt.put("acceptanceSha256", statedSha256);
+        receipt.put("dispositionItemsSha256",
+                ExpAReplay.sha256(prior.get(Stage.G7).resolve("a1-dispositions.jsonl")));
+        var sources = new TreeMap<String, String>();
+        for (var file : List.of("sessions.jsonl", "decisions.jsonl")) {
+            sources.put("reference/" + file, ExpAReplay.sha256(evidence.reference().resolve(file)));
+            for (var arm : List.of("A1_NO_R2", "A2_NO_HARVEST", "A3_HOLD"))
+                sources.put("treatments/" + arm + "/" + file,
+                        ExpAReplay.sha256(evidence.originalTreatments().resolve(arm).resolve(file)));
+        }
+        receipt.put("sources", sources);
+        receipt.put("coordinatorEngineeringAcceptance", engineeringAcceptance);
+        String accepted = "COORDINATOR_ENGINEERING_ACCEPTANCE";
+        receipt.put("gates", Map.of(
+                "U1", gate("G3 LC3", "G3 LC4", accepted), "U2", gate("G3 LC6", accepted),
+                "U3", gate("G3 LC1", "G3 LC2", accepted), "U4", gate(ExpAQ1U4.STAGE1, ExpAQ1U4.STAGE2,
+                        "G5", "G6B CLOCK_RECONCILIATION RECONCILED", "G6D"),
+                "U5", gate("retained source and artifact checksums", accepted), "U6", gate("G5", "G6A", "G6C")));
+        receipt.put("u4", Map.of("stage1", ExpAQ1U4.STAGE1, "stage2", ExpAQ1U4.STAGE2, "stage2RecordSha256",
+                u4.statedSha256()));
+        receipt.put("engine", EngineVersion.current());
+        receipt.put("finishedAt", Instant.now());
+        Files.createDirectory(output);
+        writeNew(output.resolve("g8-gate-receipt.json"), receipt);
+    }
+
+    private static Map<String, Object> gate(String... basis) {
+        return Map.of("status", "PASS", "basis", List.of(basis));
+    }
+
+    /** The G3 preflight of the bound, committed source, passed. */
+    private static Path requirePreflight(Path preflight, Binding binding) throws IOException {
+        var matrix = preflight.resolve("lc-matrix.json");
+        if (!Files.isRegularFile(matrix)) throw new IllegalStateException("G8 is closed: no preflight evidence");
+        var body = ExpAQ1Compare.read(matrix);
+        for (var field : binding.fields().entrySet())
+            if ((field.getKey().startsWith("protocol") || field.getKey().contains("upplement")
+                    || field.getKey().equals("experiment") || field.getKey().equals("comparisonRegisterSha256"))
+                    && !field.getValue().equals(body.path(field.getKey()).textValue()))
+                throw new IllegalStateException("G8 is closed: the preflight's " + field.getKey() + " differs");
+        if (!"PASS".equals(body.path("status").asText()))
+            throw new IllegalStateException("G8 is closed: the preflight did not pass");
+        for (var check : List.of("LC1", "LC2", "LC3", "LC4", "LC6"))
+            if (!"PASS".equals(body.path("matrix").path(check).path("status").asText()))
+                throw new IllegalStateException("G8 is closed: preflight check " + check + " did not pass");
+        var commit = body.path("engine").path("commit").asText();
+        if (body.path("engine").path("dirty").asBoolean(true) || commit.length() < 7
+                || !binding.sourceCommit().startsWith(commit))
+            throw new IllegalStateException("G8 is closed: the preflight is not of the bound source");
+        return matrix;
+    }
+
+    static void requireG8(Map<Stage, Path> prior, Binding binding, Evidence evidence,
+            java.util.function.Function<Stage, List<Unit>> unitsOf, Path dispositionRecord,
+            String statedSha256) throws IOException {
+        requireChain(Stage.G7, prior, binding, evidence, unitsOf);
+        var g7 = prior.get(Stage.G7);
+        var units = unitsOf.apply(Stage.G7);
+        requireReceipt(g7, Stage.G7, binding, units, evidence);
+        if (!ExpAReplay.sha256(prior.get(Stage.G6C).resolve("receipt.json"))
+                .equals(ExpAQ1Compare.read(g7.resolve("receipt.json")).path("priorReceiptSha256").textValue()))
+            throw new IllegalStateException("G7 has not passed: it does not follow the given G6C");
+        requireExplanations(g7, evidence, units, prior, binding.sourceCommit());
+        ExpAQ1Disposition.require(g7, binding, units, evidence, dispositionRecord, statedSha256);
     }
 
     /** The earlier stages a launch has to name, in order. */
@@ -81,7 +238,7 @@ public final class ExpAQ1 {
 
     /** Every refusal happens before an output directory is created or an input is read for execution. */
     private static void historical(Stage stage, String[] args) throws IOException {
-        if (args.length != 8 + earlier(stage).size())
+        if (args.length != 9 + earlier(stage).size())
             throw new IllegalArgumentException("A historical stage needs its authorization record"
                     + (stage == Stage.G5 ? "" : " and the directory of every earlier stage"));
         var authorization = authorize(Path.of(args[7]), args[6]);
@@ -89,15 +246,12 @@ public final class ExpAQ1 {
         Path bundle = Path.of(args[1]), archive = Path.of(args[2]), reference = Path.of(args[3]),
                 original = Path.of(args[4]), output = Path.of(args[5]);
         var prior = new LinkedHashMap<Stage, Path>();
-        for (int i = 0; i < earlier(stage).size(); i++) prior.put(earlier(stage).get(i), Path.of(args[8 + i]));
+        for (int i = 0; i < earlier(stage).size(); i++) prior.put(earlier(stage).get(i), Path.of(args[9 + i]));
         var units = ExpAQ1Plan.units(stage);
         requireApproved(stage, units);
         LongSupplier free = () -> usableSpace(output.toAbsolutePath().getParent());
         HistoricalStorage.requireBudget(free.getAsLong(), ESTIMATED_PEAK_BYTES);
-        ExpAQ1Evidence.requireReference(reference, ExpAQ1Evidence.REFERENCE_SHA256, ExpAQ1Evidence.REFERENCE_RUN_ID,
-                ExpAQ1Evidence.REFERENCE_SOURCE);
-        ExpAQ1Evidence.requireChecksums(original, ExpAQ1Evidence.ORIGINAL_SHA256);
-        var evidence = new Evidence(reference, original.resolve("treatments"), ExpAQ1Evidence.artifactPins());
+        var evidence = retainedEvidence(reference, original, Path.of(args[8]));
         requireChain(stage, prior, new Binding(args[6], authorization.sha256()), evidence, ExpAQ1Plan::units);
         var population = V002HistoricalPopulation.population(bundle, archive);
         requireConfiguration(population, reference);
@@ -146,6 +300,8 @@ public final class ExpAQ1 {
         required.put("inputQualityPolicy", VixQ1.ID);
         required.put("comparisonRegisterSha256", ExpAQ1Compare.registerSha256());
         required.put("aq1R03", "CLOSED");
+        // C3 section 6.2: U4 stage 1, bound here to the same source, register and contract identities.
+        required.put("u4Stage1", ExpAQ1U4.STAGE1);
         for (var field : required.entrySet())
             if (!body.path(field.getKey()).isTextual() || !field.getValue().equals(body.path(field.getKey()).textValue()))
                 throw new IllegalArgumentException("Historical execution is not authorized: " + field.getKey()
@@ -189,18 +345,26 @@ public final class ExpAQ1 {
      * the listed files with the listed contents, and every unit has its artifacts and one passing comparison row.
      */
     static void requireReceipt(Path stageDir, Stage stage, Binding binding, List<Unit> units) throws IOException {
+        requireReceipt(stageDir, stage, binding, units, null);
+    }
+
+    static void requireReceipt(Path stageDir, Stage stage, Binding binding, List<Unit> units, Evidence evidence)
+            throws IOException {
         Path receipt = stageDir.resolve("receipt.json");
         if (!Files.isRegularFile(receipt))
             throw new IllegalStateException(stage + " has not passed: no receipt in the given directory");
-        requireEvidence(stageDir, stage, binding, units, ExpAQ1Compare.read(receipt));
+        requireEvidence(stageDir, stage, binding, units, ExpAQ1Compare.read(receipt), evidence);
     }
 
     /** The checks of {@link #requireReceipt}, also run on a receipt before it is written. */
-    private static void requireEvidence(Path stageDir, Stage stage, Binding binding, List<Unit> units, JsonNode body)
-            throws IOException {
+    private static void requireEvidence(Path stageDir, Stage stage, Binding binding, List<Unit> units, JsonNode body,
+            Evidence evidence) throws IOException {
+        var retained = units.stream().filter(u -> evidence != null && evidence.retains(u.stage(), u.arm()))
+                .collect(Collectors.toMap(Unit::identity, u -> u));
         var expected = units.stream().map(Unit::identity).collect(Collectors.toCollection(TreeSet::new));
         requireBinding(stage, "receipt", body, binding);
-        if (!"PASS".equals(body.path("status").asText()) || !stage.name().equals(body.path("stage").asText())
+        if (!status(!retained.isEmpty()).equals(body.path("status").asText())
+                || !stage.name().equals(body.path("stage").asText())
                 || !expected.equals(texts(body.path("units"))) || body.path("units").size() != expected.size())
             throw new IllegalStateException(stage + " has not passed for this experiment, source and unit set");
 
@@ -224,6 +388,14 @@ public final class ExpAQ1 {
             required.add(arm + "/sessions.jsonl");
             required.add(arm + "/decisions.jsonl");
         }
+        if (evidence != null && evidence.a1() != null) required.add("g2-inventory.jsonl");
+        if (stage == Stage.G7 && !retained.isEmpty()) {
+            required.add("a1-dispositions.jsonl");
+            required.add("a1-population-provenance.jsonl");
+        }
+        if (stage == Stage.G6A) for (var unit : units) required.add(expectedName(unit));
+        if (stage == Stage.G7) for (var unit : units) required.add(clockName(unit));
+        if (!retained.isEmpty()) requireLimitations(stage, "receipt", body);
         for (var name : required)
             if (!listed.containsKey(name))
                 throw new IllegalStateException(stage + " evidence is incomplete: " + name);
@@ -250,7 +422,18 @@ public final class ExpAQ1 {
         for (var row : lines(stageDir.resolve("comparisons.jsonl"))) {
             var id = row.path("unit").asText();
             requireBinding(stage, "comparison row", row, binding);
-            if (!compared.add(id) || !"PASS".equals(row.path("status").asText())
+            var unit = retained.get(id);
+            if (unit != null) {
+                requireLimitations(stage, "comparison row of " + id, row);
+                if (!row.path("provenance").equals(ExpAQ1Compare.JSON_WRITER.valueToTree(
+                        evidence.a1().provenance(unit.date()))))
+                    throw new IllegalStateException(stage + " has not passed: the provenance of " + id
+                            + " is missing or wrong");
+            }
+            if (stage == Stage.G6A && !ExpAQ1Clock.RECONCILED.equals(
+                    row.path("clockReconciliation").path("status").asText()))
+                throw new IllegalStateException(stage + " has not passed: CLOCK_RECONCILIATION of " + id);
+            if (!compared.add(id) || !status(unit != null).equals(row.path("status").asText())
                     || !comparisonOf(stage).name().equals(row.path("comparison").asText())
                     || !row.path("differences").isArray() || !row.path("differences").isEmpty())
                 throw new IllegalStateException(stage + " has not passed: comparison of " + id);
@@ -258,6 +441,18 @@ public final class ExpAQ1 {
         if (!ran.equals(expected) || !compared.equals(expected))
             throw new IllegalStateException(stage + " evidence is incomplete: units or comparisons are missing");
         if (stage == Stage.G7) requireExplanatory(stageDir, units, listed.keySet());
+    }
+
+    /** C2: a retained-record result is never reported as an unqualified PASS. */
+    private static String status(boolean retained) {
+        return retained ? ExpAQ1A1.QUALIFIED : "PASS";
+    }
+
+    private static void requireLimitations(Stage stage, String what, JsonNode body) {
+        for (var limitation : ExpAQ1A1.LIMITATIONS.entrySet())
+            if (!limitation.getValue().equals(body.path(limitation.getKey()).textValue()))
+                throw new IllegalStateException(stage + " has not passed: the " + what + " does not report "
+                        + limitation.getKey() + " as " + limitation.getValue());
     }
 
     private static void requireIntegrityStatement(Stage stage, String what, JsonNode body) {
@@ -327,7 +522,7 @@ public final class ExpAQ1 {
             for (var unit : units) {
                 var produced = ExpAQ1Evidence.records(stageDir.resolve(unit.arm().name()), Set.of(unit.date()));
                 var again = scratch.resolve(unit.arm() + "-" + unit.date() + ".jsonl");
-                var differences = new ArrayList<>(checker.check(unit, produced, again).differences());
+                var differences = new ArrayList<>(checker.check(unit, produced, again, stageDir).differences());
                 differences.addAll(provenance(produced, unit.date(), sourceCommit));
                 if (!differences.isEmpty())
                     throw new IllegalStateException("STOP: G7 evidence of " + unit.identity() + " is not valid: "
@@ -385,7 +580,17 @@ public final class ExpAQ1 {
     }
 
     /** The reference and original evidence a comparison reads, and the pins of their artifacts. */
-    record Evidence(Path reference, Path originalTreatments, Map<String, String> pins) {}
+    record Evidence(Path reference, Path originalTreatments, Map<String, String> pins, ExpAQ1A1.Retained a1) {
+        /** Without C2's exception, as controlled fixtures that keep every file. A launch never uses this. */
+        Evidence(Path reference, Path originalTreatments, Map<String, String> pins) {
+            this(reference, originalTreatments, pins, null);
+        }
+
+        /** The stages that compare A1 with its original records; a repeat compares new runs only. */
+        boolean retains(Stage stage, ExitArm arm) {
+            return a1 != null && arm == ExpAQ1A1.ARM && (stage == Stage.G6A || stage == Stage.G7);
+        }
+    }
 
     /**
      * Every earlier stage, in order: its receipt, the link to the receipt before it, and its comparisons run again
@@ -398,7 +603,7 @@ public final class ExpAQ1 {
             var dir = prior.get(at);
             if (dir == null) throw new IllegalStateException(at + " has not passed: its directory is not given");
             var units = unitsOf.apply(at);
-            requireReceipt(dir, at, binding, units);
+            requireReceipt(dir, at, binding, units, evidence);
             var recorded = ExpAQ1Compare.read(dir.resolve("receipt.json")).path("priorReceiptSha256").textValue();
             if (!java.util.Objects.equals(link, recorded))
                 throw new IllegalStateException(at + " has not passed: it does not follow the given earlier stage");
@@ -407,7 +612,7 @@ public final class ExpAQ1 {
             var differing = new ArrayList<String>();
             for (var unit : units) {
                 var produced = ExpAQ1Evidence.records(dir.resolve(unit.arm().name()), Set.of(unit.date()));
-                var differences = new ArrayList<>(checker.check(unit, produced, null).differences());
+                var differences = new ArrayList<>(checker.check(unit, produced, null, dir).differences());
                 differences.addAll(provenance(produced, unit.date(), binding.sourceCommit()));
                 if (!differences.isEmpty())
                     differing.add(unit.identity() + " " + differences.getFirst().path());
@@ -427,7 +632,7 @@ public final class ExpAQ1 {
 
         /** differences decide the stage; explanatory describes a comparison that judges nothing. */
         record Outcome(List<ExpAQ1Compare.Difference> differences, List<String> unreconciled,
-                       Map<String, Object> explanatory) {}
+                       Map<String, Object> explanatory, JsonNode clock) {}
 
         Checker(Evidence evidence, Stage stage, List<Unit> units, Map<Stage, Path> prior) throws IOException {
             this.stage = stage;
@@ -442,6 +647,10 @@ public final class ExpAQ1 {
                 var mine = units.stream().filter(u -> u.arm() == arm).map(Unit::date).collect(Collectors.toSet());
                 Path root = (stage == Stage.G6C ? prior.get(Stage.G6A) : evidence.originalTreatments())
                         .resolve(arm.name());
+                if (evidence.retains(stage, arm)) {
+                    compared.put(arm, evidence.a1().records());
+                    continue;
+                }
                 var records = ExpAQ1Evidence.records(root, mine);
                 // Original journals are retained for the affected sessions only. A repeat is compared with G6a,
                 // whose files its receipt already covers.
@@ -455,7 +664,8 @@ public final class ExpAQ1 {
         }
 
         /** explanationFile is where an affected session's comparison B is written; null when only verifying. */
-        Outcome check(Unit unit, ExpAQ1Evidence.Records produced, Path explanationFile) throws IOException {
+        Outcome check(Unit unit, ExpAQ1Evidence.Records produced, Path explanationFile, Path stageDir)
+                throws IOException {
             var date = unit.date();
             var mine = produced.identity(date);
             var differences = new ArrayList<ExpAQ1Compare.Difference>(ExpAQ1Evidence.entryDifferences(
@@ -463,13 +673,15 @@ public final class ExpAQ1 {
             var expected = stage == Stage.G5 ? reference : compared.get(unit.arm());
             var compare = new ExpAQ1Compare(comparisonOf(stage), expected.identity(date), mine);
             if (stage != Stage.G7) {
+                // C3 section 3: G6b alone reconciles the replay clock.
+                if (stage == Stage.G6A) compare.clock(requireExpected(stageDir, unit, expected));
                 compare.unit(expected, produced, date, stage != Stage.G6A);
                 differences.addAll(compare.differences());
-                return new Outcome(differences, compare.unreconciled(), null);
+                return new Outcome(differences, compare.unreconciled(), null, compare.clockReconciliation());
             }
             // An affected session ran under another input policy: its differences are recorded, not judged.
             // Invalid evidence is not a difference and decides the unit all the same.
-            if (explanationFile == null) return new Outcome(differences, List.of(), null);
+            if (explanationFile == null) return new Outcome(differences, List.of(), null, null);
             compare.explanatory().unit(expected, produced, date, true);
             var byPath = new TreeMap<String, Integer>();
             try (var writer = Files.newBufferedWriter(explanationFile, StandardOpenOption.CREATE_NEW)) {
@@ -485,7 +697,7 @@ public final class ExpAQ1 {
             summary.put("byPath", byPath);
             summary.put("file", "explanatory/" + explanationFile.getFileName());
             differences.addAll(compare.invalid());
-            return new Outcome(differences, compare.unreconciled(), summary);
+            return new Outcome(differences, compare.unreconciled(), summary, null);
         }
     }
 
@@ -496,6 +708,49 @@ public final class ExpAQ1 {
         Binding binding() { return new Binding(sourceCommit, authorizationSha256); }
     }
 
+    private static String clockName(Unit unit) {
+        return "clock/" + unit.arm() + "-" + unit.date() + ".json";
+    }
+
+    private static String expectedName(Unit unit) {
+        return "expected/" + unit.arm() + "-" + unit.date() + ".json";
+    }
+
+    /**
+     * C3 section 4: the expected added set of every G6b unit, written before any unit runs, from the arm's original
+     * records and the inputs as the original preparation made them (LEDGER_ONLY). No corrected journal exists yet.
+     */
+    private static void writeExpectedSets(Stage_ s, Checker checker) throws IOException {
+        Files.createDirectory(s.output().resolve("expected"));
+        var inputs = new TreeMap<LocalDate, java.util.Set<Instant>>();
+        var dates = s.units().stream().map(Unit::date).collect(Collectors.toSet());
+        ExpAReplay.sessions(s.population(), s.archive(), VixInputPolicy.LEDGER_ONLY, (date, raw, prepared, context) -> {
+            if (dates.contains(date)) inputs.put(date, ExpAQ1Clock.inputTimes(raw, prepared));
+        });
+        for (var unit : s.units()) {
+            var original = checker.compared.get(unit.arm());
+            var times = inputs.get(unit.date());
+            if (times == null) throw new IllegalStateException("STOP: no original input of " + unit.identity());
+            writeNew(s.output().resolve(expectedName(unit)), ExpAQ1Clock.derive(unit.identity(),
+                    original.row(unit.date()), original.decisions(unit.date()), times));
+        }
+    }
+
+    /** The stored set must still be what the original records give, under the input instants stored in it. */
+    private static com.fasterxml.jackson.databind.node.ObjectNode requireExpected(Path stageDir, Unit unit,
+            ExpAQ1Evidence.Records original) throws IOException {
+        var file = stageDir.resolve(expectedName(unit));
+        if (!Files.isRegularFile(file))
+            throw new IllegalStateException("STOP: no expected added set of " + unit.identity());
+        var stored = ExpAQ1Compare.read(file);
+        var again = ExpAQ1Clock.derive(unit.identity(), original.row(unit.date()), original.decisions(unit.date()),
+                ExpAQ1Clock.instants(stored.path("scheduled").path("C")));
+        if (!ExpAQ1Compare.read(ExpAQ1Compare.JSON_WRITER.writeValueAsString(again)).equals(stored))
+            throw new IllegalStateException("STOP: the expected added set of " + unit.identity()
+                    + " is not that of the original records");
+        return again;
+    }
+
     static void runStage(Stage_ s) throws IOException {
         Map<LocalDate, List<Unit>> byDate = new TreeMap<>();
         s.units().forEach(u -> byDate.computeIfAbsent(u.date(), d -> new ArrayList<>()).add(u));
@@ -504,6 +759,10 @@ public final class ExpAQ1 {
         var earlier = before(s.stage());
         String link = earlier == null ? null : ExpAReplay.sha256(s.prior().get(earlier).resolve("receipt.json"));
 
+        // G2 under C2, before anything is created: the listed files UNAVAILABLE, everything else verified.
+        var inventory = s.evidence().a1() == null ? null : ExpAQ1Evidence.inventory(s.evidence().reference(),
+                s.evidence().originalTreatments(), s.evidence().pins(), s.evidence().a1());
+
         HistoricalStorage.newCompressedDirectory(s.output());
         var manifest = new LinkedHashMap<String, Object>();
         manifest.putAll(s.binding().fields());
@@ -511,6 +770,8 @@ public final class ExpAQ1 {
         manifest.put("stage", s.stage());
         manifest.put("specification", SPEC);
         manifest.put("inputQualityPolicy", VixQ1.ID);
+        // Every treatment and control replay of this launcher steps at the entry orders' instants.
+        manifest.put("entryClock", ENTRY_CLOCK);
         manifest.put("engine", EngineVersion.current());
         manifest.put("jvm", System.getProperty("java.vm.name") + " " + System.getProperty("java.runtime.version"));
         manifest.put("referenceRun", s.evidence().reference().getFileName().toString());
@@ -519,11 +780,17 @@ public final class ExpAQ1 {
         manifest.put("comparisonRegisterRevision", ExpAQ1Contract.REGISTER_REVISION);
         manifest.put("priorReceiptSha256", link);
         manifest.put("units", s.units().stream().map(Unit::identity).toList());
-        var integrity = ExpAQ1Evidence.integrity(s.evidence().pins(), checker.pinned);
+        var integrity = ExpAQ1Evidence.integrity(s.evidence().pins(), checker.pinned, s.evidence().a1() != null);
         manifest.put("artifactIntegrity", integrity);
         manifest.put("startedAt", Instant.now());
         writeNew(s.output().resolve("stage-manifest.json"), manifest);
 
+        boolean retained = s.units().stream().anyMatch(u -> s.evidence().retains(u.stage(), u.arm()));
+        if (inventory != null) lines(s.output().resolve("g2-inventory.jsonl"), inventory);
+        if (retained && s.stage() == Stage.G7)
+            lines(s.output().resolve("a1-population-provenance.jsonl"), s.evidence().a1().population());
+
+        if (s.stage() == Stage.G6A) writeExpectedSets(s, checker);
         var run = new StageRun(s, entries, checker, byDate);
         try (run) {
             try {
@@ -540,6 +807,9 @@ public final class ExpAQ1 {
         try {
             if (s.stage() == Stage.G7)
                 requireExplanations(s.output(), s.evidence(), s.units(), s.prior(), s.sourceCommit());
+            if (retained && s.stage() == Stage.G7)
+                lines(s.output().resolve("a1-dispositions.jsonl"),
+                        ExpAQ1Disposition.open(s.output(), s.units(), s.evidence()));
             writeReceipt(s, link, run.completed, integrity);
         } catch (IOException | RuntimeException | Error failure) {
             run.recordIncomplete(failure);
@@ -558,6 +828,7 @@ public final class ExpAQ1 {
         private final BufferedWriter units, comparisons;
         final List<String> completed = new ArrayList<>();
         private String boundary = "before the first unit";
+        private Set<Instant> inputTimes = Set.of();
 
         StageRun(Stage_ s, ExpAReplay.Original entries, Checker checker, Map<LocalDate, List<Unit>> byDate)
                 throws IOException {
@@ -580,6 +851,7 @@ public final class ExpAQ1 {
                 throws IOException {
             boundary = unit.identity();
             guard.beforeUnit();
+            if (unit.stage() == Stage.G7) inputTimes = ExpAQ1Clock.inputTimes(raw, prepared);
             var date = unit.date();
             var arm = unit.arm();
             var entry = entries.entry(date);
@@ -623,18 +895,31 @@ public final class ExpAQ1 {
                 explanation = s.output().resolve("explanatory").resolve(unit.arm() + "-" + unit.date() + ".jsonl");
             }
             var produced = ExpAQ1Evidence.records(armDir, Set.of(unit.date()));
-            var checked = checker.check(unit, produced, explanation);
+            if (unit.stage() == Stage.G7) {
+                Files.createDirectories(s.output().resolve("clock"));
+                writeNew(s.output().resolve(clockName(unit)), ExpAQ1Clock.explain(unit.identity(),
+                        produced.row(unit.date()), produced.decisions(unit.date()), inputTimes,
+                        produced.artifact(unit.date(), "v002-journal")));
+            }
+            var checked = checker.check(unit, produced, explanation, s.output());
             var differences = new ArrayList<>(checked.differences());
             differences.addAll(provenance(produced, unit.date(), s.sourceCommit()));
-            var outcome = new Checker.Outcome(differences, checked.unreconciled(), checked.explanatory());
+            var outcome = new Checker.Outcome(differences, checked.unreconciled(), checked.explanatory(),
+                    checked.clock());
             var row = new LinkedHashMap<String, Object>();
             row.putAll(s.binding().fields());
             row.put("unit", unit.identity());
             row.put("comparison", comparisonOf(unit.stage()).name());
-            row.put("status", outcome.differences().isEmpty() ? "PASS" : "FAIL");
+            boolean retained = s.evidence().retains(unit.stage(), unit.arm());
+            row.put("status", outcome.differences().isEmpty() ? ExpAQ1.status(retained) : "FAIL");
+            if (retained) {
+                row.putAll(ExpAQ1A1.LIMITATIONS);
+                row.put("provenance", s.evidence().a1().provenance(unit.date()));
+            }
             row.put("differences", outcome.differences());
             row.put("unreconciled", outcome.unreconciled());
-            row.put("journalCompared", unit.stage() != Stage.G6A);
+            if (outcome.clock() != null) row.put("clockReconciliation", outcome.clock());
+            row.put("journalCompared", unit.stage() != Stage.G6A && !s.evidence().retains(unit.stage(), unit.arm()));
             if (outcome.explanatory() != null) row.put("explanatory", outcome.explanatory());
             V002HistoricalPopulation.line(comparisons, row);
             if (!outcome.differences().isEmpty())
@@ -664,13 +949,21 @@ public final class ExpAQ1 {
         var receipt = new LinkedHashMap<String, Object>();
         receipt.putAll(s.binding().fields());
         receipt.put("stage", s.stage());
-        receipt.put("status", "PASS");
+        boolean retained = s.units().stream().anyMatch(u -> s.evidence().retains(u.stage(), u.arm()));
+        receipt.put("status", status(retained));
+        if (retained) {
+            receipt.putAll(ExpAQ1A1.LIMITATIONS);
+            var arms = new LinkedHashMap<String, String>();
+            s.units().forEach(u -> arms.put(u.arm().name(), status(s.evidence().retains(u.stage(), u.arm()))));
+            receipt.put("armStatus", arms);
+            if (s.stage() == Stage.G7) receipt.put("a1DispositionStatus", "UNRESOLVED_PENDING_COORDINATOR");
+        }
         receipt.put("decides", switch (s.stage()) {
             case G5 -> "G5";
             case G6A -> "G6a, G6b";
             case G6C -> "G6c, G6d, G6";
             case G7 -> "G7 execution and entry invariance; comparison B is explanatory; arm invariance and"
-                    + " accounting are decided with G8";
+                    + " accounting are decided with G8, which needs the Coordinator's dispositions";
         });
         receipt.put("comparisonRegisterRevision", ExpAQ1Contract.REGISTER_REVISION);
         receipt.put("priorReceiptSha256", link);
@@ -679,7 +972,8 @@ public final class ExpAQ1 {
         receipt.put("files", inventory(s.output()));
         receipt.put("finishedAt", Instant.now());
         // The receipt is written only over evidence that would be accepted under it.
-        requireEvidence(s.output(), s.stage(), s.binding(), s.units(), ExpAQ1Compare.JSON_WRITER.valueToTree(receipt));
+        requireEvidence(s.output(), s.stage(), s.binding(), s.units(), ExpAQ1Compare.JSON_WRITER.valueToTree(receipt),
+                s.evidence());
         writeNew(s.output().resolve("receipt.json"), receipt);
     }
 
@@ -688,6 +982,12 @@ public final class ExpAQ1 {
             return Files.getFileStore(path).getUsableSpace();
         } catch (IOException e) {
             throw new java.io.UncheckedIOException(e);
+        }
+    }
+
+    private static void lines(Path file, List<?> rows) throws IOException {
+        try (var writer = Files.newBufferedWriter(file, StandardOpenOption.CREATE_NEW)) {
+            for (var row : rows) V002HistoricalPopulation.line(writer, row);
         }
     }
 

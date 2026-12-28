@@ -34,9 +34,29 @@ final class ExpAQ1Evidence {
             "treatments/A3_HOLD/decisions.jsonl", "b3e5b065642c705fa4ce603e2897b535f8be152df940e1120781b71a5232c731",
             "control/lifecycle-preflight.json", "5c1ddad6073618bdb460471fce908a75abdfb5fc983526f387c2dd6f53155344");
 
-    /** Session rows and decision rows of one E-0/H run, keyed by date. */
-    record Records(Path root, Map<LocalDate, JsonNode> sessions, Map<LocalDate, List<JsonNode>> decisions) {
+    /**
+     * Session rows and decision rows of one E-0/H run, keyed by date. retained marks the A1 records that C2 lets
+     * stand by value for their unavailable per-run files; no artifact of theirs is ever read.
+     */
+    record Records(Path root, Map<LocalDate, JsonNode> sessions, Map<LocalDate, List<JsonNode>> decisions,
+                   boolean retained) {
+        Records(Path root, Map<LocalDate, JsonNode> sessions, Map<LocalDate, List<JsonNode>> decisions) {
+            this(root, sessions, decisions, false);
+        }
+
+        /** The preparation, binding or result document of one session; null where C2 makes it NOT_ASSESSABLE. */
+        JsonNode document(LocalDate date, String documentRoot) throws IOException {
+            if (!retained) return ExpAQ1Compare.read(artifact(date, ARTIFACT_NAMES.get(documentRoot)));
+            return switch (documentRoot) {
+                case "preparation" -> null;
+                case "binding" -> row(date).required("result").required("binding");
+                case "result" -> row(date).required("result");
+                default -> throw new IllegalArgumentException("No document " + documentRoot);
+            };
+        }
+
         Path artifact(LocalDate date, String name) {
+            if (retained) throw new IllegalStateException("STOP: C2 gives no original per-run file of " + date);
             return V002HistoricalPopulation.unitDirectory(root,
                     java.util.UUID.fromString(row(date).required("runId").asText())).resolve("artifacts").resolve(name + ".json");
         }
@@ -63,6 +83,9 @@ final class ExpAQ1Evidence {
             return node.textValue();
         }
     }
+
+    static final Map<String, String> ARTIFACT_NAMES = Map.of("preparation", "v001-preparation",
+            "binding", "v002-binding", "result", "v002-result");
 
     private static final java.util.regex.Pattern UUID = java.util.regex.Pattern.compile(
             "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"), COMMIT = java.util.regex.Pattern.compile("[0-9a-f]{40}");
@@ -133,6 +156,12 @@ final class ExpAQ1Evidence {
      * against them.
      */
     static Map<String, Object> integrity(Map<String, String> pins, boolean verified) throws IOException {
+        return integrity(pins, verified, false);
+    }
+
+    /** retained says that C2 makes the A1 per-run files unavailable, so that their pins verify nothing. */
+    static Map<String, Object> integrity(Map<String, String> pins, boolean verified, boolean retained)
+            throws IOException {
         var out = new LinkedHashMap<String, Object>();
         out.put(ORIGINAL_INTEGRITY, "NOT_ESTABLISHED");
         out.put(CURRENT_IDENTITY, verified ? "VERIFIED" : "NOT_VERIFIED");
@@ -141,10 +170,46 @@ final class ExpAQ1Evidence {
         if (verified && pins.equals(artifactPins())) {
             var basis = new LinkedHashMap<String, Object>();
             basis.put("pinnedArtifacts", pins.size());
+            if (retained) basis.put("unavailableUnderC2", 50);
             basis.put("referenceArtifactsWithEarlierMatchingRecord", 60);
-            basis.put("originalJournalsWithEarlierMatchingRecord", 15);
-            basis.put("artifactsWithCurrentChecksumOnly", 135);
+            basis.put("originalJournalsWithEarlierMatchingRecord", retained ? 10 : 15);
+            basis.put("artifactsWithCurrentChecksumOnly", retained ? 90 : 135);
             out.put("evidenceBasis", basis);
+        }
+        return out;
+    }
+
+    /**
+     * G2 under C2: every pinned artifact is present and matches, except the closed list of unavailable A1 files,
+     * which must be absent and is recorded as UNAVAILABLE.
+     */
+    static List<Map<String, Object>> inventory(Path reference, Path originalTreatments, Map<String, String> pins,
+            ExpAQ1A1.Retained a1) throws IOException {
+        var unavailable = a1 == null ? Set.<String>of() : a1.unavailable();
+        if (!pins.keySet().containsAll(unavailable))
+            throw new IllegalStateException("STOP: the unavailable list names an artifact that is not inventoried");
+        var dates = pins.keySet().stream().map(k -> k.split("/")).map(p -> LocalDate.parse(p[p.length - 2]))
+                .collect(java.util.stream.Collectors.toSet());
+        var roots = new java.util.HashMap<Path, Records>();
+        var out = new ArrayList<Map<String, Object>>();
+        for (var pin : new TreeMap<>(pins).entrySet()) {
+            var parts = pin.getKey().split("/");
+            var row = new LinkedHashMap<String, Object>();
+            row.put("artifact", pin.getKey());
+            if (unavailable.contains(pin.getKey())) {
+                row.put("status", "UNAVAILABLE");
+            } else {
+                Path root = parts[0].equals("reference") ? reference : originalTreatments.resolve(parts[1]);
+                var records = roots.get(root);
+                if (records == null) roots.put(root, records = records(root, dates));
+                var date = LocalDate.parse(parts[parts.length - 2]);
+                Path file = records.sessions().containsKey(date)
+                        ? records.artifact(date, parts[parts.length - 1]) : null;
+                if (file == null || !Files.isRegularFile(file) || !ExpAReplay.sha256(file).equals(pin.getValue()))
+                    throw new IllegalStateException("STOP: required artifact missing or different: " + pin.getKey());
+                row.put("status", "VERIFIED");
+            }
+            out.add(row);
         }
         return out;
     }

@@ -97,9 +97,10 @@ class ExpAQ1ValidityTest {
                 Map.class);
         constructor.setAccessible(true);
         var checker = constructor.newInstance(evidence, ExpAQ1Plan.Stage.G7, List.of(unit), Map.of());
-        var check = type.getDeclaredMethod("check", ExpAQ1Plan.Unit.class, ExpAQ1Evidence.Records.class, Path.class);
+        var check = type.getDeclaredMethod("check", ExpAQ1Plan.Unit.class, ExpAQ1Evidence.Records.class, Path.class,
+                Path.class);
         check.setAccessible(true);
-        var outcome = check.invoke(checker, unit, records, root.resolve("explanation.jsonl"));
+        var outcome = check.invoke(checker, unit, records, root.resolve("explanation.jsonl"), root);
         var accessor = outcome.getClass().getDeclaredMethod("differences");
         accessor.setAccessible(true);
         var out = new ArrayList<String>();

@@ -74,6 +74,14 @@ final class ExpAQ1Compare {
     private int limit = LIMIT;
     /** Where the differences of the record being validated began; -1 outside a record. */
     private int recordStart = -1;
+    /** The expected added set of C3 section 4; set only where G6b reconciles the replay clock. */
+    private ObjectNode clock;
+    private ObjectNode clockReconciliation;
+    /** The positions held by the records of the last journal read. */
+    private List<Reference> read = List.of();
+    /** The fields C3 section 3 reconciles instead of comparing. */
+    private static final Set<String> CLOCK_PATHS = Set.of("result.journalRecords", "session.result.journalRecords",
+            "decision.journalOrdinal", "session.finalAccounting.lifecycleOrdinal");
     /** Positions of the journals of the unit being compared; null when that side has no retained journal. */
     private Positions expectedPositions, actualPositions;
 
@@ -94,6 +102,20 @@ final class ExpAQ1Compare {
         limit = Integer.MAX_VALUE;
         return this;
     }
+
+    /**
+     * C3: in G6b only, the journal count and the two retained positions are reconciled exactly against this
+     * expected set. Every other field is compared as before.
+     */
+    ExpAQ1Compare clock(ObjectNode expectedSet) {
+        if (comparison != Comparison.B || limit != LIMIT)
+            throw new IllegalStateException("STOP: the C3 clock reconciliation applies to G6b only");
+        clock = expectedSet;
+        return this;
+    }
+
+    /** CLOCK_RECONCILIATION of the unit, or null where C3 does not apply. */
+    ObjectNode clockReconciliation() { return clockReconciliation; }
 
     List<Difference> differences() { return List.copyOf(differences); }
     /** The entries of {@link #differences()} that are defects of the evidence, not differences of behaviour. */
@@ -268,6 +290,8 @@ final class ExpAQ1Compare {
         if (differences.size() >= limit) return;
         a = recorded(a);
         b = recorded(b);
+        // Reconciled by C3, not compared; anything but two whole numbers is still compared and fails.
+        if (clock != null && CLOCK_PATHS.contains(path) && !missing(a) && !missing(b) && whole(a) && whole(b)) return;
         var rule = rules.get(path);
         String id = rule == null ? null : rule.id();
         if (missing(a) || missing(b)) {
@@ -403,7 +427,9 @@ final class ExpAQ1Compare {
     void unit(ExpAQ1Evidence.Records expectedRecords, ExpAQ1Evidence.Records actualRecords, LocalDate date,
               boolean expectedJournal) throws IOException {
         var row = expectedRecords.row(date);
-        Path first = expectedJournal ? expectedRecords.artifact(date, "v002-journal") : null;
+        // C2: retained records have no original journal, whatever the gate would otherwise compare.
+        Path first = expectedJournal && !expectedRecords.retained()
+                ? expectedRecords.artifact(date, "v002-journal") : null;
         Path second = actualRecords.artifact(date, "v002-journal");
         if (first != null)
             journals(first, second, row.path("position").path("entryDecision").asText(null));
@@ -412,17 +438,40 @@ final class ExpAQ1Compare {
             actualPositions = new Positions();
             entries("actual", second, actual, actualPositions);
         }
+        ExpAQ1Clock.Pairs pairs = null;
+        if (clock != null) {
+            if (first != null) throw new IllegalStateException("STOP: the C3 reconciliation reads no original journal");
+            pairs = ExpAQ1Clock.pairs(clock, second);
+            for (var reference : read)
+                if (pairs.added().contains(reference.ordinal()) && !pairs.added().contains(reference.holder()))
+                    violation(reference.location(), reference.path(), "REFERENCE_INTO_PAIR: a record outside the added"
+                            + " pairs points into one: " + reference.ordinal(), "C3-PAIR");
+        }
         rows(expectedRecords, actualRecords, date);
-        var names = Map.of("preparation", "v001-preparation", "binding", "v002-binding", "result", "v002-result");
         var a = new LinkedHashMap<String, JsonNode>();
         var b = new LinkedHashMap<String, JsonNode>();
         for (var root : List.of("preparation", "binding", "result")) {
-            a.put(root, read(expectedRecords.artifact(date, names.get(root))));
-            b.put(root, read(actualRecords.artifact(date, names.get(root))));
-            document(root, root, a.get(root), b.get(root));
+            a.put(root, expectedRecords.document(date, root));
+            b.put(root, actualRecords.document(date, root));
+            if (a.get(root) == null) produced(root, b.get(root));
+            else document(root, root, a.get(root), b.get(root));
         }
         consistent("expected", expectedRecords.row(date), a.get("binding"), a.get("result"));
         consistent("actual", actualRecords.row(date), b.get("binding"), b.get("result"));
+        if (clock != null) reconcile(expectedRecords, actualRecords, date, pairs, a.get("result"), b.get("result"));
+    }
+
+    private void reconcile(ExpAQ1Evidence.Records expectedRecords, ExpAQ1Evidence.Records actualRecords,
+            LocalDate date, ExpAQ1Clock.Pairs pairs, JsonNode originalResult, JsonNode correctedResult) {
+        var failures = new ArrayList<ExpAQ1Clock.Failure>();
+        clockReconciliation = ExpAQ1Clock.reconcile(clock, pairs,
+                new ExpAQ1Clock.Side(expectedRecords.row(date), expectedRecords.decisions(date), originalResult),
+                expectedRecords.retained(),
+                new ExpAQ1Clock.Side(actualRecords.row(date), actualRecords.decisions(date), correctedResult),
+                failures);
+        for (var failure : failures)
+            violation("clock reconciliation", "clock." + failure.code(), failure.code() + ": " + failure.detail(),
+                    "C3");
     }
 
     /** One stored document of each side: each is checked against its schema on its own, then they are compared. */
@@ -430,6 +479,14 @@ final class ExpAQ1Compare {
         schema("expected", location, root, expectedNode);
         schema("actual", location, root, actualNode);
         return record(location, root, expectedNode, actualNode);
+    }
+
+    /** A new document with no retained counterpart is still checked on its own. */
+    private void produced(String root, JsonNode node) {
+        schema("actual", root, root, node);
+        recordStart = differences.size();
+        validate("actual", root, root, node, actual, actualPositions);
+        recordStart = -1;
     }
 
     private void schema(String side, String location, String root, JsonNode node) {
@@ -602,6 +659,7 @@ final class ExpAQ1Compare {
             positions.records++;
             out.add(new Entry(index, ordinal, type, decision, selection, valuation, entryBlock(type, input) != null));
         });
+        read = references;
         for (var reference : references) {
             var found = positions.types.get(reference.ordinal());
             var wanted = ORDINAL_TARGETS.get(reference.path());

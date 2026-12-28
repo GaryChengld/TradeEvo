@@ -57,7 +57,8 @@ class ExpAQ1ControlsTest {
         body.put("experiment", EXPERIMENT).put("authorization", EXECUTION_AUTHORIZATION)
                 .put("sourceCommit", SOURCE).put("inputQualityPolicy", "VIX-Q1")
                 .put("comparisonRegisterSha256", ExpAQ1Compare.registerSha256()).put("aq1R03", "CLOSED")
-                .put("coordinatorEngineeringAcceptance", "synthetic test acceptance");
+                .put("coordinatorEngineeringAcceptance", "synthetic test acceptance")
+                .put("u4Stage1", ExpAQ1U4.STAGE1);
         ExpAQ1Contract.identity().forEach(body::put);
         return body;
     }
@@ -104,13 +105,13 @@ class ExpAQ1ControlsTest {
 
     @Test void theLauncherRefusesBeforeAnyOutput() throws IOException {
         var output = temp.resolve("stage");
-        String[] noRecord = {"G5", "b", "a", "r", "o", output.toString(), SOURCE, temp.resolve("none").toString()};
+        String[] noRecord = {"G5", "b", "a", "r", "o", output.toString(), SOURCE, temp.resolve("none").toString(), "c2"};
         assertThatThrownBy(() -> ExpAQ1.main(noRecord)).hasMessageContaining("authorization");
         var file = write(record()).toString();
         // A complete record still needs the packaged clean revision it names.
-        String[] wrongSource = {"G5", "b", "a", "r", "o", output.toString(), SOURCE, file};
+        String[] wrongSource = {"G5", "b", "a", "r", "o", output.toString(), SOURCE, file, "c2"};
         assertThatThrownBy(() -> ExpAQ1.main(wrongSource)).hasMessageContaining("source identity");
-        String[] treatmentsWithoutPrior = {"G6A", "b", "a", "r", "o", output.toString(), SOURCE, file};
+        String[] treatmentsWithoutPrior = {"G6A", "b", "a", "r", "o", output.toString(), SOURCE, file, "c2"};
         assertThatThrownBy(() -> ExpAQ1.main(treatmentsWithoutPrior)).hasMessageContaining("earlier stage");
         String[] preflightToken = {"PREFLIGHT", "b", "a", "r", "o", output.toString(), EXECUTION_AUTHORIZATION};
         assertThatThrownBy(() -> ExpAQ1.main(preflightToken)).hasMessageContaining("own authorization");
@@ -161,6 +162,8 @@ class ExpAQ1ControlsTest {
                 var summary = row.putObject("explanatory").put("comparison", "B").put("judged", false)
                         .put("differences", 1).put("file", name);
                 summary.putObject("byPath").put("preparation.provenance", 1);
+                Files.createDirectories(dir.resolve("clock"));
+                Files.writeString(dir.resolve("clock/" + unit.arm() + "-" + unit.date() + ".json"), "{}");
             }
             compared.append(row).append('\n');
         }
