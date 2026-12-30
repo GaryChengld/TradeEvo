@@ -243,6 +243,27 @@ class ExpAQ1PipelineTest {
             assertThatThrownBy(() -> ExpAQ1.requireExplanations(temp.resolve("G7"), evidence(), unitsOf(Stage.G7),
                     prior, SOURCE)).hasMessageContaining("is not the comparison");
             Files.writeString(explanation, written);
+            // A truncated, a missing and a partial explanatory file are each refused, the last even if a receipt
+            // were to list it.
+            Files.writeString(explanation, written.substring(0, written.length() / 2));
+            assertThatThrownBy(() -> ExpAQ1.requireReceipt(temp.resolve("G7"), Stage.G7, BINDING, unitsOf(Stage.G7)))
+                    .hasMessageContaining("changed after its receipt");
+            Files.delete(explanation);
+            assertThatThrownBy(() -> ExpAQ1.requireReceipt(temp.resolve("G7"), Stage.G7, BINDING, unitsOf(Stage.G7)))
+                    .hasMessageContaining("files missing");
+            Files.writeString(explanation, written);
+            var partial = explanation.resolveSibling(explanation.getFileName() + ".partial");
+            Files.writeString(partial, written);
+            var receipt = temp.resolve("G7/receipt.json");
+            var issued = Files.readString(receipt);
+            var forged = (com.fasterxml.jackson.databind.node.ObjectNode) ExpAQ1Compare.read(receipt);
+            ((com.fasterxml.jackson.databind.node.ObjectNode) forged.get("files"))
+                    .put("explanatory/" + partial.getFileName(), ExpAReplay.sha256(partial));
+            Files.writeString(receipt, forged.toString());
+            assertThatThrownBy(() -> ExpAQ1.requireReceipt(temp.resolve("G7"), Stage.G7, BINDING, unitsOf(Stage.G7)))
+                    .hasMessageContaining("explanatory files of no approved unit");
+            Files.delete(partial);
+            Files.writeString(receipt, issued);
             // The same difference on a session that must reproduce stops the stage.
             var stopped = stage(Stage.G6A, units(Stage.G6A, ExitArm.A1_NO_R2), "bad");
             assertThatThrownBy(() -> ExpAQ1.runStage(stopped)).hasMessageContaining("STOP");

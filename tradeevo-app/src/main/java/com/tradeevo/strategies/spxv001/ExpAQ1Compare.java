@@ -1,10 +1,15 @@
 package com.tradeevo.strategies.spxv001;
 
 import java.io.IOException;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
 import java.math.BigDecimal;
+import java.nio.channels.Channels;
+import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.DigestOutputStream;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.LocalDate;
@@ -19,11 +24,13 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.function.Consumer;
 
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonToken;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.tradeevo.strategies.spxv002.FixedEntry;
@@ -74,6 +81,9 @@ final class ExpAQ1Compare {
     private int limit = LIMIT;
     /** Where the differences of the record being validated began; -1 outside a record. */
     private int recordStart = -1;
+    /** Where an explanatory comparison hands its differences on; null where they are kept and judged. */
+    private Consumer<Difference> sink;
+    private boolean drained;
     /** The expected added set of C3 section 4; set only where G6b reconciles the replay clock. */
     private ObjectNode clock;
     private ObjectNode clockReconciliation;
@@ -104,6 +114,24 @@ final class ExpAQ1Compare {
     }
 
     /**
+     * As {@link #explanatory()}, handing each difference on, in the same order, once the record that produced it is
+     * done: nothing accumulates and {@link #differences()} stays empty.
+     */
+    ExpAQ1Compare explanatory(Consumer<Difference> sink) {
+        explanatory();
+        this.sink = sink;
+        return this;
+    }
+
+    /** Never inside a record: {@link #keep} and {@link #view} still look back over that record's differences. */
+    private void drain() {
+        if (sink == null || recordStart >= 0 || differences.isEmpty()) return;
+        differences.forEach(sink);
+        differences.clear();
+        drained = true;
+    }
+
+    /**
      * C3: in G6b only, the journal count and the two retained positions are reconciled exactly against this
      * expected set. Every other field is compared as before.
      */
@@ -120,7 +148,7 @@ final class ExpAQ1Compare {
     List<Difference> differences() { return List.copyOf(differences); }
     /** The entries of {@link #differences()} that are defects of the evidence, not differences of behaviour. */
     List<Difference> invalid() { return List.copyOf(invalid); }
-    boolean matches() { return differences.isEmpty(); }
+    boolean matches() { return differences.isEmpty() && !drained; }
     /** Journal counts that could not be checked because the journal is not retained. */
     List<String> unreconciled() { return List.copyOf(unreconciled); }
 
@@ -157,6 +185,7 @@ final class ExpAQ1Compare {
         validate("expected", location, root, expectedNode, expected, expectedPositions);
         validate("actual", location, root, actualNode, actual, actualPositions);
         recordStart = -1;
+        drain();
         return this;
     }
 
@@ -459,6 +488,7 @@ final class ExpAQ1Compare {
         consistent("expected", expectedRecords.row(date), a.get("binding"), a.get("result"));
         consistent("actual", actualRecords.row(date), b.get("binding"), b.get("result"));
         if (clock != null) reconcile(expectedRecords, actualRecords, date, pairs, a.get("result"), b.get("result"));
+        drain();
     }
 
     private void reconcile(ExpAQ1Evidence.Records expectedRecords, ExpAQ1Evidence.Records actualRecords,
@@ -487,6 +517,7 @@ final class ExpAQ1Compare {
         recordStart = differences.size();
         validate("actual", root, root, node, actual, actualPositions);
         recordStart = -1;
+        drain();
     }
 
     private void schema(String side, String location, String root, JsonNode node) {
@@ -585,8 +616,17 @@ final class ExpAQ1Compare {
         void visit(long index, ObjectNode record) throws IOException;
     }
 
+    /** As {@link RecordVisitor}, also told the byte at which the record starts. */
+    private interface PlacedVisitor {
+        void visit(long index, long offset, ObjectNode record) throws IOException;
+    }
+
     /** The whole journal or an exception: every element must be one complete record of the stored schema. */
     static void stream(Path journal, RecordVisitor visitor) throws IOException {
+        streamPlaced(journal, (index, offset, record) -> visitor.visit(index, record));
+    }
+
+    private static void streamPlaced(Path journal, PlacedVisitor visitor) throws IOException {
         try (JsonParser parser = JSON.createParser(Files.newInputStream(journal))) {
             parser.enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION);
             String name = journal.getFileName().toString();
@@ -594,6 +634,7 @@ final class ExpAQ1Compare {
             long index = 0, previous = 0;
             JsonToken token;
             while ((token = parser.nextToken()) == JsonToken.START_OBJECT) {
+                long offset = parser.currentTokenLocation().getByteOffset();
                 ObjectNode record = JSON.readTree(parser);
                 var keys = new java.util.HashSet<String>();
                 record.fieldNames().forEachRemaining(keys::add);
@@ -604,10 +645,29 @@ final class ExpAQ1Compare {
                         || !record.path("typedEvidence").isObject() || !record.path("structuredMaps").isArray())
                     throw new IOException("STOP: unsupported or incomplete journal record " + index + " in " + name);
                 previous = ordinal.asLong();
-                visitor.visit(index++, record);
+                visitor.visit(index++, offset, record);
             }
             if (token != JsonToken.END_ARRAY || parser.nextToken() != null)
                 throw new IOException("STOP: truncated or trailing content in journal " + name);
+        }
+    }
+
+    /** Where a record lies in its journal. */
+    private record Place(long offset, long ordinal) {}
+
+    /** Reads again the one record that starts at a byte of a journal already read whole. */
+    private static ObjectNode readAt(FileChannel journal, Place place) throws IOException {
+        if (place.offset() < 0) throw new IOException("STOP: a journal record has no byte position");
+        journal.position(place.offset());
+        try (var parser = JSON.createParser(Channels.newInputStream(journal))) {
+            parser.disable(JsonParser.Feature.AUTO_CLOSE_SOURCE);
+            parser.enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION);
+            if (parser.nextToken() != JsonToken.START_OBJECT)
+                throw new IOException("STOP: a journal changed while it was compared");
+            ObjectNode record = JSON.readTree(parser);
+            if (record.path("ordinal").asLong() != place.ordinal())
+                throw new IOException("STOP: a journal changed while it was compared");
+            return record;
         }
     }
 
@@ -658,6 +718,7 @@ final class ExpAQ1Compare {
             positions.types.put(ordinal, type);
             positions.records++;
             out.add(new Entry(index, ordinal, type, decision, selection, valuation, entryBlock(type, input) != null));
+            drain();
         });
         read = references;
         for (var reference : references) {
@@ -676,6 +737,7 @@ final class ExpAQ1Compare {
                 violation(reference.location(), reference.path(), "a position that names a record of another kind: "
                         + reference.ordinal() + " is " + found, id);
         }
+        drain();
         return out;
     }
 
@@ -843,6 +905,7 @@ final class ExpAQ1Compare {
             explain(expectedJournal, actualJournal, mismatched, first, second, compared);
         expectedPositions = first;
         actualPositions = second;
+        drain();
     }
 
     private static JsonNode number(long value) { return JSON.getNodeFactory().numberNode(value); }
@@ -952,12 +1015,16 @@ final class ExpAQ1Compare {
             if (at == null) return;
             var view = view("journal record " + index, record, identity, positions,
                     reference && !compared.contains(index), true);
-            out[at] = new Digest(type(record), sha256(view.toString()));
+            out[at] = new Digest(type(record), sha256(view));
+            drain();
         });
         return out;
     }
 
-    /** Reads the mismatched pairs again and names the fields that differ. */
+    /**
+     * Reads the mismatched pairs again and names the fields that differ. Only where each original record lies is
+     * held; the record itself is read again when its partner arrives, so one pair is in memory at a time.
+     */
     private void explain(Path expectedJournal, Path actualJournal, Map<Integer, long[]> mismatched,
                          Positions first, Positions second, Set<Long> compared) throws IOException {
         Map<Long, Integer> left = new HashMap<>(), right = new HashMap<>();
@@ -965,22 +1032,25 @@ final class ExpAQ1Compare {
             left.put(pair[0], at);
             right.put(pair[1], at);
         });
-        var views = new TreeMap<Integer, JsonNode>();
-        var types = new HashMap<Integer, String>();
-        stream(expectedJournal, (index, record) -> {
+        var places = new HashMap<Integer, Place>();
+        streamPlaced(expectedJournal, (index, offset, record) -> {
             var at = left.get(index);
-            if (at == null) return;
-            types.put(at, type(record));
-            views.put(at, view("journal record " + index, record, expected, first, !compared.contains(index),
-                    false));
+            if (at != null) places.put(at, new Place(offset, record.path("ordinal").asLong()));
         });
-        stream(actualJournal, (index, record) -> {
-            var at = right.get(index);
-            if (at == null) return;
-            var pair = mismatched.get(at);
-            firstDifferences("journal record " + pair[0] + " / " + pair[1], "journal:" + types.get(at),
-                    views.get(at), view("journal record " + index, record, actual, second, false, false));
-        });
+        try (var original = FileChannel.open(expectedJournal)) {
+            stream(actualJournal, (index, record) -> {
+                var at = right.get(index);
+                if (at == null) return;
+                var pair = mismatched.get(at);
+                var reference = readAt(original, places.get(at));
+                String root = "journal:" + type(reference);
+                var view = view("journal record " + pair[0], reference, expected, first, !compared.contains(pair[0]),
+                        false);
+                firstDifferences("journal record " + pair[0] + " / " + pair[1], root, view,
+                        view("journal record " + index, record, actual, second, false, false));
+                drain();
+            });
+        }
     }
 
     private void firstDifferences(String location, String path, JsonNode a, JsonNode b) {
@@ -1123,10 +1193,20 @@ final class ExpAQ1Compare {
     private static final Set<String> NUMERIC = Set.of("Long", "Integer", "BigDecimal", "Double", "Float", "long", "int",
             "double", "float");
 
-    private static String sha256(CharSequence text) {
+    /** The writer {@code JsonNode.toString} uses. */
+    private static final com.fasterxml.jackson.databind.ObjectWriter NODE_TEXT = new JsonMapper().writer();
+
+    /** SHA-256 of a document's {@code toString} text as UTF-8, hashed while it is written rather than built. */
+    static String sha256(JsonNode node) {
         try {
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
-                    .digest(text.toString().getBytes(StandardCharsets.UTF_8)));
+            var digest = MessageDigest.getInstance("SHA-256");
+            try (var writer = new OutputStreamWriter(new DigestOutputStream(OutputStream.nullOutputStream(), digest),
+                    StandardCharsets.UTF_8)) {
+                NODE_TEXT.writeValue(writer, node);
+            }
+            return HexFormat.of().formatHex(digest.digest());
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
         }
@@ -1134,7 +1214,7 @@ final class ExpAQ1Compare {
 
     /** SHA-256 of the canonical form of a document that holds no journal positions. */
     String digest(String root, JsonNode node, Identity identity) {
-        return sha256(canonical(root, root, node, identity, new Positions()).toString());
+        return sha256(canonical(root, root, node, identity, new Positions()));
     }
 
     /** Sorts by JSON text, writing each element's text once rather than at every comparison. */

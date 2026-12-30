@@ -2,6 +2,9 @@ package com.tradeevo.strategies.spxv001;
 
 import java.io.BufferedWriter;
 import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.channels.FileChannel;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
@@ -487,14 +490,17 @@ public final class ExpAQ1 {
                 throw new IllegalStateException("G7 evidence is incomplete: explanatory evidence of " + unit.identity());
             var byPath = new TreeMap<String, Integer>();
             int count = 0;
-            for (var difference : lines(stageDir.resolve(name))) {
-                var fields = new TreeSet<String>();
-                difference.fieldNames().forEachRemaining(fields::add);
-                if (!fields.equals(new TreeSet<>(DIFFERENCE_FIELDS)) || !difference.path("path").isTextual()
-                        || !difference.path("location").isTextual())
-                    throw new IllegalStateException("G7 evidence is malformed: " + name);
-                byPath.merge(difference.path("path").textValue(), 1, Integer::sum);
-                count++;
+            // One line at a time: an explanatory file holds hundreds of thousands of differences.
+            try (var reader = Files.newBufferedReader(stageDir.resolve(name))) {
+                for (String line; (line = reader.readLine()) != null; count++) {
+                    var difference = ExpAQ1Compare.read(line);
+                    var fields = new TreeSet<String>();
+                    difference.fieldNames().forEachRemaining(fields::add);
+                    if (!fields.equals(new TreeSet<>(DIFFERENCE_FIELDS)) || !difference.path("path").isTextual()
+                            || !difference.path("location").isTextual())
+                        throw new IllegalStateException("G7 evidence is malformed: " + name);
+                    byPath.merge(difference.path("path").textValue(), 1, Integer::sum);
+                }
             }
             var summarised = new TreeMap<String, Integer>();
             summary.path("byPath").fields().forEachRemaining(e -> summarised.put(e.getKey(), e.getValue().asInt()));
@@ -682,18 +688,21 @@ public final class ExpAQ1 {
             // An affected session ran under another input policy: its differences are recorded, not judged.
             // Invalid evidence is not a difference and decides the unit all the same.
             if (explanationFile == null) return new Outcome(differences, List.of(), null, null);
-            compare.explanatory().unit(expected, produced, date, true);
             var byPath = new TreeMap<String, Integer>();
-            try (var writer = Files.newBufferedWriter(explanationFile, StandardOpenOption.CREATE_NEW)) {
-                for (var difference : compare.differences()) {
+            var count = new int[1];
+            writeComplete(explanationFile, writer -> compare.explanatory(difference -> {
+                try {
                     V002HistoricalPopulation.line(writer, difference);
-                    byPath.merge(difference.path(), 1, Integer::sum);
+                } catch (IOException e) {
+                    throw new UncheckedIOException(e);
                 }
-            }
+                byPath.merge(difference.path(), 1, Integer::sum);
+                count[0]++;
+            }).unit(expected, produced, date, true));
             var summary = new LinkedHashMap<String, Object>();
             summary.put("comparison", "B");
             summary.put("judged", false);
-            summary.put("differences", compare.differences().size());
+            summary.put("differences", count[0]);
             summary.put("byPath", byPath);
             summary.put("file", "explanatory/" + explanationFile.getFileName());
             differences.addAll(compare.invalid());
@@ -706,6 +715,27 @@ public final class ExpAQ1 {
                   Evidence evidence, Map<Stage, Path> prior, Path output, String sourceCommit,
                   String authorizationSha256, LongSupplier free) {
         Binding binding() { return new Binding(sourceCommit, authorizationSha256); }
+    }
+
+    interface Body {
+        void write(BufferedWriter writer) throws IOException;
+    }
+
+    /**
+     * Writes beside the file and gives it its name only once it is whole, closed and on disk; an existing file is
+     * never replaced. What a failure leaves keeps the suffix .partial, which no receipt accepts.
+     */
+    static void writeComplete(Path file, Body body) throws IOException {
+        if (Files.exists(file)) throw new FileAlreadyExistsException(file.toString());
+        var partial = file.resolveSibling(file.getFileName() + ".partial");
+        try (var writer = Files.newBufferedWriter(partial, StandardOpenOption.CREATE_NEW)) {
+            body.write(writer);
+        }
+        try (var channel = FileChannel.open(partial, StandardOpenOption.WRITE)) {
+            channel.force(true);
+        }
+        Files.createLink(file, partial);
+        Files.delete(partial);
     }
 
     private static String clockName(Unit unit) {
@@ -854,8 +884,8 @@ public final class ExpAQ1 {
             if (unit.stage() == Stage.G7) inputTimes = ExpAQ1Clock.inputTimes(raw, prepared);
             var date = unit.date();
             var arm = unit.arm();
-            var entry = entries.entry(date);
-            if (entry == null) throw new IllegalStateException("STOP: no recorded entry to replay for " + date);
+            if (entries.entry(date) == null)
+                throw new IllegalStateException("STOP: no recorded entry to replay for " + date);
             Path armDir = s.output().resolve(arm.name());
             var writer = writers.get(arm);
             if (writer == null) {
@@ -865,6 +895,22 @@ public final class ExpAQ1 {
                         Files.newBufferedWriter(armDir.resolve("decisions.jsonl"), StandardOpenOption.CREATE_NEW)};
                 writers.put(arm, writer);
             }
+            var replayed = replay(unit, raw, prepared, context, armDir, writer);
+            compare(unit, armDir);
+            completed.add(unit.identity());
+            guard.afterUnit(V002HistoricalPopulation.unitDirectory(armDir, replayed.runId()),
+                    Map.of("unit", unit.identity()));
+            System.out.printf("%s %s %s%n", unit.identity(), replayed.status(), replayed.accounting());
+        }
+
+        /** What is kept of a replay. Its journal and result live only inside {@link #replay}. */
+        private record Replayed(UUID runId, Object status, Object accounting) {}
+
+        /** Runs and records one unit; returning releases the run before its evidence is read back. */
+        private Replayed replay(Unit unit, JsonNode raw, V001HistoricalInputs.Prepared prepared,
+                SessionContext context, Path armDir, BufferedWriter[] writer) throws IOException {
+            var date = unit.date();
+            var arm = unit.arm();
             var artifacts = new RunArtifactStore(armDir, ExpAQ1Compare.JSON_WRITER);
             var configuration = s.population().configuration();
             var identity = new V002Journal.Identity("V002", "r5", SPEC, s.sourceCommit(), "MODEL / V001 inherited F5",
@@ -875,16 +921,12 @@ public final class ExpAQ1 {
             artifacts.save(binding.runId().toString(), "v001-preparation", Map.of("provenance", prepared.provenance(),
                     "coverageIssues", prepared.issues(), "pricingEvidence", prepared.pricingEvidence()));
             var result = HistoricalRun.runPrepared(binding, raw, null, prepared.history(), prepared.settlement(), journal,
-                    artifacts, new FixedEntry.Experiment(arm, entry, EXPERIMENT, true));
+                    artifacts, new FixedEntry.Experiment(arm, entries.entry(date), EXPERIMENT, true));
             V002HistoricalPopulation.summarize(writer[0], writer[1], result, journal);
             V002HistoricalPopulation.line(units, Map.of("unit", unit.identity(), "arm", arm, "date", date,
                     "runId", binding.runId(), "status", result.status(), "finishedAt", Instant.now()));
             ExpAReplay.requireUsable(arm, date, prepared.settlement() != null, result);
-            compare(unit, armDir);
-            completed.add(unit.identity());
-            guard.afterUnit(V002HistoricalPopulation.unitDirectory(armDir, binding.runId()),
-                    Map.of("unit", unit.identity()));
-            System.out.printf("%s %s %s%n", unit.identity(), result.status(), result.accountingStatus());
+            return new Replayed(binding.runId(), result.status(), result.accountingStatus());
         }
 
         /** Stops on the first differing unit; both values are kept in comparisons.jsonl. */
