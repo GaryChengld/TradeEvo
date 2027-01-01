@@ -161,6 +161,18 @@ class V002FrozenLifecycleExamplesTest {
         assertEquals(V002Session.RunStatus.TECHNICALLY_INCOMPLETE,session.runStatus());
         assertThrows(IllegalStateException.class,()->session.advanceTo(t("16:11"),List.of()));
     }
+    @Test void anInvalidWindowIsRejectedWithoutAdvancingOrQuarantining(){
+        var f=es();f.advance(t("10:00"));var completed=f.session.completedWatermark();var decisions=f.session.snapshots();
+        var early=new Vix(14.02,t("09:50"),t("09:50"),true);
+        var behind=new V002Session.Receipt(t("09:50"),f.runtime+1,Evidence.CONTROLLED,early,early);
+        assertThrows(IllegalArgumentException.class,()->f.session.advanceTo(t("10:05"),List.of(behind)));
+        assertThrows(IllegalArgumentException.class,()->f.session.advanceTo(t("09:55"),List.of()));
+        assertEquals(completed,f.session.completedWatermark());
+        assertEquals(decisions,f.session.snapshots());
+        assertEquals(V002Session.RunStatus.ACTIVE,f.session.runStatus());
+        assertEquals(2,f.journal.all(V002Session.RejectedWindow.class).size());
+        f.advance(t("10:05"));assertEquals(t("10:05"),f.session.completedWatermark());
+    }
     private Fixture es(){return new Fixture(30,true,PCS);}
     private Fixture esu(){return new Fixture(30,false,PCS);}
     private void closed(Fixture f,String reason,String debit){
