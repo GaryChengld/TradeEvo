@@ -4,9 +4,9 @@
 
 ## Purpose
 
-TradeEvo is a backend engine designed to **evaluate, test, compare, and evolve trading strategies**.
+TradeEvo is a backend engine designed to **execute and backtest trading strategies, and to produce the data used to research them**.
 
-The initial focus is on trading strategy research, with support for backtesting, strategy versioning, experiment tracking, and structured performance analysis.
+The initial focus is on trading strategy research, with support for backtesting and strategy versioning. Java executes, an observer collects, a writer persists, and analysis happens outside the engine.
 
 TradeEvo does **not** collect market data, provide a user interface, execute real trades, or require an LLM at runtime. Data and AI-based research are handled by external applications.
 
@@ -58,13 +58,13 @@ The core contains no market- or instrument-specific logic. It is a generic harne
 1. A **strategy config** (JSON) names a Java **strategy class** and lists **rules**. Each rule is a reusable core rule type plus parameters.
 2. The engine validates the config, builds the rules, and triggers the strategy class with the **raw data**.
 3. Each strategy defines **its own data format**. The strategy class reads the data, evaluates its rules against facts it derives, and **computes its own metrics**.
-4. Results are stored with the exact config version used and a **manifest** (engine build, strategy hash, data hashes, execution assumptions), so runs can be reproduced and compared.
+4. Each result names the exact config version used and carries a **manifest** (engine build, strategy hash, data hashes, execution assumptions), so runs can be reproduced.
 
 The code is split into two Maven modules:
 
 | Module | Contents |
 |---|---|
-| `tradeevo-core` | Plain Java library with no Spring: rules, strategy contract, engine, data loading, JSON file stores, run comparison. Use it without Spring via `StrategyEngine.create(List.of(new MyStrategy()))`. |
+| `tradeevo-core` | Plain Java library with no Spring: rules, strategy contract, engine, data loading, the strategy store, the execution observer contract. Use it without Spring via `StrategyEngine.create(List.of(new MyStrategy()))`. |
 | `tradeevo-app` | Spring Boot REST API and CLI around the core, plus the strategy implementations (`com.tradeevo.strategies.*`). |
 
 Design spec: [`docs/superpowers/specs/2026-10-10-tradeevo-core-design.md`](docs/superpowers/specs/2026-10-10-tradeevo-core-design.md)
@@ -140,11 +140,11 @@ A backtest reads `{data-dir}/{dataset}/{yyyy-MM-dd}.json` for each date in the r
 | `{"session": "closed", "reason": "..."}` | Non-trading day: skipped, recorded in the manifest's `closedDates` |
 | No file | Skipped, but recorded in `missingDates` with a run warning, since it may be an accidentally missing trading day |
 
-Closed and missing dates are part of `dataHash`, and `compare` reports runs whose `missingDates` differ. A range with no session data at all returns 404.
+Closed and missing dates are part of `dataHash`. A range with no session data at all returns 404.
 
 Strategies should run record timestamps through `core.data.TimeOrder`, as the example does. Times must strictly increase across the whole run, including across file boundaries. Out-of-order, duplicate, missing or unparseable times fail the run with the record's location. Data is never reordered silently.
 
-### Reproducibility and comparison
+### Reproducibility
 
 Each run record contains a `manifest`:
 
@@ -155,14 +155,13 @@ Each run record contains a `manifest`:
 | `dataFiles[]`, `dataHash` | SHA-256 of each input file's canonical JSON, and of the whole list. Editing a data file changes the hash |
 | `assumptions` | Execution assumptions declared by the strategy |
 
-`GET /api/backtests/compare` checks runs against the first one (dataset, period, `dataHash`, engine build, assumptions, status, manifest present). It returns `comparable` and a list of `issues`; with `strict=true` it returns 409 when they aren't comparable. Compare strategy versions only when `comparable` is true.
-
 ### Adding a strategy
 
 1. Create a `@Component` that implements `com.tradeevo.core.strategy.Strategy` under `com.tradeevo.strategies.<name>` in `tradeevo-app`.
 2. Define its data format, read `context.data()`, build `Facts` per record, and use `context.rules()` (`matches`, `matching`, `anyMatches`).
-3. Return a `StrategyResult` with numeric `metrics`, any `details` you want stored, and `assumptions` describing how the metrics were produced. A strategy that reports trading results must model execution, sizing, costs and slippage and declare them there. The example strategy is signal-only (`valueChange*` metrics are raw changes in a value, not P&L).
+3. Return a `StrategyResult` with numeric `metrics`, any `details` you want returned, and `assumptions` describing how the metrics were produced. A strategy that reports trading results must model execution, sizing, costs and slippage and declare them there. The example strategy is signal-only (`valueChange*` metrics are raw changes in a value, not P&L).
 4. Optionally override `validate(config)` for required rules, actions or settings.
+5. Report intermediate data with `context.observer().observe(type, () -> payload)`. The payload is built only when someone is collecting it. Do not compute statistics or keep data only for research.
 
 Then reference the class in a config. The engine needs no changes. See `tradeevo-app/.../strategies/example/ThresholdSignalStrategy` for a complete example.
 
@@ -179,7 +178,7 @@ Strategies whose data has SPX and VIX but no option quotes can price same-day (0
   - The file is read on first use and kept until restart.
 - **In a strategy:** inject `SpreadPricers` and call `create(settings.get("pricing"))`. Add `validate(pricing, "settings.pricing")` to the strategy's `validate`.
   - The `pricing` block chooses a model and overrides parameters, e.g. `{"model": "empirical", "overrides": {"expiration": "13:00"}}`.
-  - Copy `ResolvedPricer.parameters()` into the result's `assumptions` under `pricing`. The run then records the parameters it used, and `compare` reports runs priced differently.
+  - Copy `ResolvedPricer.parameters()` into the result's `assumptions` under `pricing`. The run then records the parameters it used.
 - **Accuracy:** prices are estimates. Within ±20% of a market-based reference is acceptable; mathematical bounds such as 0 ≤ spread ≤ width hold exactly.
 
 ## Build & run
@@ -196,8 +195,8 @@ Configuration (`application.yml`, or `--tradeevo.data-dir=...` on the command li
 | Property | Default | |
 |---|---|---|
 | `tradeevo.data-dir` | `./data` | raw data files |
-| `tradeevo.store-dir` | `./store` | `strategies/{id}/v{n}.json`, `runs/{runId}/result.json` |
-| `tradeevo.results-dir` | `./results` | result files of the `backtest` command when `--out` is not given |
+| `tradeevo.store-dir` | `./store` | `strategies/{id}/v{n}.json` |
+| `tradeevo.results-dir` | none | output of the `backtest` command when `--out` is not given |
 
 For the `backtest` command, every argument after `backtest` goes to the command, so set these properties with
 `java -Dtradeevo.results-dir=... -jar ...` or an environment variable such as `TRADEEVO_RESULTSDIR`.
@@ -214,9 +213,7 @@ Store files are written atomically and never overwritten. They are written to a 
 | `POST /api/strategies/{id}/versions` | Save a changed config as the next version |
 | `GET /api/strategies`, `GET /api/strategies/{id}` | List strategies / latest version |
 | `GET /api/strategies/{id}/versions[/{v}]` | Version numbers / one version |
-| `POST /api/backtests` | Run `{strategyId, version?, startDate, endDate}` over data files; result is stored |
-| `GET /api/backtests[?strategyId=]`, `GET /api/backtests/{runId}` | Stored runs |
-| `GET /api/backtests/compare?runIds=a,b[&strict=true]` | Metrics side by side, plus `comparable` and `issues`; with `strict`, 409 if not comparable |
+| `POST /api/backtests` | Standard Backtest of `{strategyId, version?, startDate, endDate}` over data files; returns the result and saves nothing |
 | `POST /api/evaluations` | Real-time: `{strategy, data}` → result, not stored |
 
 `strategy` in an evaluation is either `{"strategyId": "...", "version": 2}` (version optional) or an inline config with `strategyClass`.
@@ -238,4 +235,14 @@ java -jar tradeevo-app/target/tradeevo.jar backtest --strategy-id threshold-sign
      --from 2024-01-01 --to 2024-01-31
 ```
 
-The command prints a metrics summary and writes the full result to `--out` (default: `tradeevo.results-dir`). Runs of stored strategies are also saved in the store. Exit codes: `0` completed, `1` the strategy failed, `2` invalid input.
+This is a **Research Backtest**. It runs the same engine as the API and returns the same result, and also keeps the data
+the strategy reports along the way. It needs an output directory: `--out` or `tradeevo.results-dir`. There is no default.
+
+| File | Contents |
+|---|---|
+| `{runId}.json` | the result record |
+| `{runId}.events.jsonl` | one `{"seq", "type", "data"}` line per reported event, written as the run goes |
+
+Existing files are never overwritten. If the run fails or the data cannot be written completely, the events stay in a
+`research-*.events.jsonl.part` file and the exit code is not `0`. The command computes no statistics and starts no
+analysis. Exit codes: `0` completed, `1` the strategy or the output failed, `2` invalid input.

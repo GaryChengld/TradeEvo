@@ -13,7 +13,7 @@ import java.util.List;
  *
  * <p>Metrics are whatever the strategy computes. A strategy that reports trading results must model
  * execution, sizing, costs and slippage, and declare those choices in {@link StrategyResult#assumptions()}
- * so runs can be compared fairly.
+ * so a result can be interpreted on its own.
  * Implementations are singletons: keep per-run state in local variables, not fields, and do not use
  * randomness or wall-clock time, so that runs are reproducible.
  */
