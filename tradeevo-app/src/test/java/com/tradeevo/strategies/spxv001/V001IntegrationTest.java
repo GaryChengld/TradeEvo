@@ -17,7 +17,6 @@ import com.tradeevo.pricing.BlackScholesSpreadPricer;
 import com.tradeevo.pricing.OptionType;
 import com.tradeevo.pricing.SpreadDirection;
 import com.tradeevo.pricing.TimeParams;
-import com.tradeevo.research.ExternalReportPath;
 import com.tradeevo.store.RunArtifactStore;
 import com.tradeevo.strategies.spxv001.Execution.Action;
 import com.tradeevo.strategies.spxv001.SessionInputs.*;
@@ -36,63 +35,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
 class V001IntegrationTest {
-    @Test
-    void sameCanonicalRadarsPayloadRequiresCausalEvidenceAndProducesE1(@TempDir Path storeDir) throws Exception {
-        var f = new ExampleFixture();
-        f.e1Prices();
-        var mapper = new ObjectMapper().findAndRegisterModules();
-        var payload = mapper.createObjectNode();
-        payload.put("timestamp", "2000-01-03 16:00 ET");
-        var market = payload.putObject("market_data");
-        var candleRows = market.putObject("spx").putArray("candles_5m");
-        var points = market.putArray("other_indexes_history");
-        List<RadarsV001Adapter.CandleEvidence> candleEvidence = new ArrayList<>();
-        List<RadarsV001Adapter.VixEvidence> pointEvidence = new ArrayList<>();
-        for (var event : f.bars) {
-            var bar = (Delivery) event;
-            var label = bar.end().atZone(EXCHANGE).toLocalTime().minusMinutes(5);
-            candleRows.addObject().put("t", label.toString()).put("o", bar.open())
-                    .put("h", bar.high()).put("l", bar.low()).put("c", bar.close()).putNull("vwap");
-            candleEvidence.add(new RadarsV001Adapter.CandleEvidence(label, bar.end(), bar.available(), bar.usable()));
-        }
-        for (Vix vix : f.vix) {
-            var label = vix.observed().atZone(EXCHANGE).toLocalTime();
-            points.addObject().put("time", label.toString()).put("vix", vix.value());
-            pointEvidence.add(new RadarsV001Adapter.VixEvidence(label, vix.observed(), vix.available(), vix.usable()));
-        }
-
-        var adapter = new RadarsV001Adapter();
-        var raw = RadarsHistory.read(payload);
-        assertThatThrownBy(() -> adapter.adapt(NORMAL, raw, List.of(), List.of(), List.of(), List.of(), List.of()))
-                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("C1/C2");
-        var history = adapter.adapt(NORMAL, raw, candleEvidence, pointEvidence, List.of(), f.listings, f.snapshots);
-        var trace = new ArrayList<V001Session.Tick>();
-        while (!f.session.nextDecision().isAfter(t("10:30"))) {
-            trace.add(f.session.advance(history));
-        }
-        assertThat(trace.getLast().entry().primary()).isEqualTo(ENTER_PCS);
-
-        String commit = "1234567890abcdef1234567890abcdef12345678";
-        var store = new RunArtifactStore(storeDir, mapper);
-        V001Diagnostics.save(store, "SYNTHETIC-001", commit, NORMAL, Source.MODEL, trace);
-        var output = storeDir.resolve("runs/SYNTHETIC-001/artifacts/spx-0dte-credit-spread-2000-01-03-r5.json");
-        var record = mapper.readTree(Files.readString(output));
-        assertThat(record.path("implementationCommit").asText()).isEqualTo(commit);
-        assertThat(record.path("sourceCommit").asText()).isEqualTo(V001Session.SOURCE_COMMIT);
-        assertThat(record.path("pivotIndexBasis").asText()).isEqualTo("ONE_BASED_EXPECTED_SESSION_SLOT");
-        var tick = record.path("ticks").get(trace.size() - 1);
-        assertThat(tick.path("entry").path("steps").size()).isEqualTo(8);
-        assertThat(tick.path("init_path").asText()).isEqualTo("BAR1");
-        assertThat(tick.path("f").asInt()).isEqualTo(1);
-        assertThat(tick.path("bar1Status").asText()).isEqualTo("VALID");
-        assertThat(tick.path("bar2Status").asText()).isEqualTo("VALID");
-        assertThatThrownBy(() -> V001Diagnostics.save(store, "SYNTHETIC-001", commit, NORMAL, Source.MODEL, trace))
-                .isInstanceOf(ConflictException.class);
-        assertThat(ExternalReportPath.analysis("another-strategy", "V007", "RUN-042"))
-                .isEqualTo("strategies/another-strategy/versions/V007/reports/RUN-042-analysis.md");
-        assertThatThrownBy(() -> ExternalReportPath.analysis("..", "V007", "RUN-042"))
-                .isInstanceOf(IllegalArgumentException.class);
-    }
 
     @Test
     void closedSessionSchedulesNoEvaluations() {

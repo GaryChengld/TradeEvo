@@ -125,7 +125,7 @@ final class RecordedPayload {
     }
 
     private static final Set<Class<?>> TRUSTED_OWNERS = Set.of(V002Session.class,V002Journal.class,V002Inputs.class,
-            ControlledRun.class,HistoricalRun.class,SourceEnvelope.class,HistoricalObservations.class,ForwardObservations.class,TradingDecisions.class,
+            SourceEnvelope.class,HistoricalObservations.class,ForwardObservations.class,TradingDecisions.class,
             PressureEvidence.class,Vwap.class,RetracementDiagnostics.class,RecordedPayload.class,
             com.tradeevo.strategies.spxv001.SessionInputs.class,com.tradeevo.strategies.spxv001.Valuations.class,
             com.tradeevo.strategies.spxv001.Execution.class,com.tradeevo.strategies.spxv001.V001Session.class,

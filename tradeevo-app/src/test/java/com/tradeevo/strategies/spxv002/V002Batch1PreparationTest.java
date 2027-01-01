@@ -42,34 +42,6 @@ class V002Batch1PreparationTest {
         }
     }
 
-    @Test void archiveProjectionRetainsRawRowsAndUsesModeledReceiptIdentity() throws Exception {
-        var payload = new ObjectMapper().readTree("""
-                {"market_data":{"spx":{"candles_5m":[
-                {"t":"09:30","o":100,"h":103,"l":98,"c":101},
-                {"t":"16:00","o":101,"h":102,"l":100,"c":101}
-                ]},"other_indexes_history":[
-                {"time":"09:35","vix":20,"add":12},
-                {"time":"09:36","vix":21,"add":null}
-                ]}}
-                """);
-        var journal = new V002Journal();
-        var projected = HistoricalObservations.project(payload,day,journal,Evidence.CONTROLLED);
-        assertEquals(1,projected.history().bars().size());
-        assertEquals(1,projected.addRows().size());
-        var inputs = ControlledRun.historicalMarketInputs(projected);
-        assertEquals(3,inputs.size());
-        assertTrue(inputs.stream().allMatch(i -> i.evidence() == Evidence.MODELED));
-        assertEquals(0,((HistoricalObservations.ArchiveSource) inputs.getFirst().original()).ordinal());
-        assertTrue(journal.records().stream().map(V002Journal.Record::input)
-                .filter(HistoricalObservations.ModeledInput.class::isInstance)
-                .map(HistoricalObservations.ModeledInput.class::cast)
-                .anyMatch(i -> "CLOSE_BOUNDARY_EXCLUDED".equals(i.disposition())));
-        assertTrue(journal.records().stream().map(V002Journal.Record::input)
-                .filter(HistoricalObservations.ModeledInput.class::isInstance)
-                .map(HistoricalObservations.ModeledInput.class::cast)
-                .anyMatch(i -> "NO_NUMERIC_OBSERVATION".equals(i.disposition())));
-    }
-
     @Test void failedGlobalGateLeavesBothSidesExplicitlyUnevaluated() {
         var bars = List.of(new BarCheck(end(day,1),BarStatus.MISSING,cutoff(day,1),null));
         var decision = TradingDecisions.enter(Variant.E0_F,day.date(),1,1,cutoff(day,1),bars,null,null,

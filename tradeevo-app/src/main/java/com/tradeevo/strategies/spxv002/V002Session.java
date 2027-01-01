@@ -284,8 +284,6 @@ public final class V002Session {
         }
     }
 
-    public record ExperimentIdentity(String experiment, ExitArm arm) {}
-    private final FixedEntry.Experiment experiment;
     private final SessionContext context;
     private final Variant variant;
     private final Evidence evidence;
@@ -375,7 +373,7 @@ public final class V002Session {
     public V002Session(SessionContext context, V002Journal.Identity identity, Evidence evidence,
                        Designation designation, List<HistoricalObservations.AddRow> archivedAdd,
                        HistoricalObservations.SpyArchive archivedSpy, Execution execution, V002Journal journal) {
-        this(context,identity,evidence,designation,archivedAdd,archivedSpy,execution,journal,null,null,null);
+        this(context,identity,evidence,designation,archivedAdd,archivedSpy,execution,journal,null,(java.util.UUID)null);
     }
 
     /** Controlled-fixture-only projection seam for checking isolation of recorded diagnostic fields. */
@@ -383,15 +381,7 @@ public final class V002Session {
                 Designation designation,List<HistoricalObservations.AddRow> archivedAdd,
                 HistoricalObservations.SpyArchive archivedSpy,Execution execution,V002Journal journal,
                 java.util.function.UnaryOperator<RetracementDiagnostics.Value> diagnosticTestProjection) {
-        this(context,identity,evidence,designation,archivedAdd,archivedSpy,execution,journal,diagnosticTestProjection,null,null);
-    }
-
-    /** Research-only EXP-V002-A session. A null experiment is the frozen strategy. */
-    V002Session(SessionContext context, V002Journal.Identity identity, Evidence evidence,
-                Designation designation,List<HistoricalObservations.AddRow> archivedAdd,
-                HistoricalObservations.SpyArchive archivedSpy,Execution execution,V002Journal journal,
-                FixedEntry.Experiment experiment) {
-        this(context,identity,evidence,designation,archivedAdd,archivedSpy,execution,journal,null,null,experiment);
+        this(context,identity,evidence,designation,archivedAdd,archivedSpy,execution,journal,diagnosticTestProjection,(java.util.UUID)null);
     }
 
     /** Construct a fresh controlled session linked to failed evidence, without reusing any state. */
@@ -401,18 +391,14 @@ public final class V002Session {
             Quarantine failedRun) {
         Objects.requireNonNull(failedRun);
         return new V002Session(context,identity,Evidence.CONTROLLED,designation,archivedAdd,archivedSpy,
-                execution,journal,null,failedRun.run().id(),null);
+                execution,journal,null,failedRun.run().id());
     }
 
     private V002Session(SessionContext context, V002Journal.Identity identity, Evidence evidence,
                 Designation designation,List<HistoricalObservations.AddRow> archivedAdd,
                 HistoricalObservations.SpyArchive archivedSpy,Execution execution,V002Journal journal,
                 java.util.function.UnaryOperator<RetracementDiagnostics.Value> diagnosticTestProjection,
-                java.util.UUID failedRunId, FixedEntry.Experiment experiment) {
-        if (experiment != null && evidence != Evidence.CONTROLLED
-                && (identity.variant() != Variant.E0_H || experiment.entry() == null))
-            throw new IllegalArgumentException("EXP-V002-A replays recorded E-0/H entries only");
-        this.experiment = experiment;
+                java.util.UUID failedRunId) {
         if (diagnosticTestProjection != null && evidence != Evidence.CONTROLLED)
             throw new IllegalArgumentException("Diagnostic test projection requires controlled evidence");
         this.diagnosticTestProjection = diagnosticTestProjection;
@@ -434,8 +420,6 @@ public final class V002Session {
         journal.append(V002Journal.Requirement.R6,null,null,null,null,evidence,runIdentity);
         journal.append(V002Journal.Requirement.R6,null,null,null,null,evidence,
                 new V002Journal.SupplementIdentity(RetracementDiagnostics.SUPPLEMENT,RetracementDiagnostics.SOURCE_COMMIT));
-        if (experiment != null) journal.append(V002Journal.Requirement.R6,null,null,null,null,evidence,
-                new ExperimentIdentity(experiment.name(),experiment.arm()));
         journal.append(V002Journal.Requirement.R11,null,null,null,null,evidence,context);
         if (variant.forward()) forward = new ForwardObservations(context.day(), Objects.requireNonNull(designation),journal);
         else {
@@ -972,8 +956,7 @@ public final class V002Session {
         }
 
         @Override public Reason heldSettlementOutcome() {
-            return experiment != null && experiment.arm() == ExitArm.A3_HOLD
-                    ? Reason.SETTLED_HOLD_COMPARATOR : Reason.SETTLED_LATE_HOLD;
+            return Reason.SETTLED_LATE_HOLD;
         }
         @Override public LocalTime lastEntry() { return LAST_ENTRY; }
         @Override public LocalTime lastGrid() { return LATE_CHECK; }
@@ -1056,35 +1039,20 @@ public final class V002Session {
                     lateWarningInputs.add(new LateWarningEvidence(new DecisionId(context.day().date(),time,cutoff),warning));
                 }
                 exit = TradingDecisions.exit(slot,entryReference,position.credit(),checks,views.get(position.pair().side()),
-                        activity,lateWarnings,selectedValuation,state == V001Session.State.LATE_HOLD,
-                        experiment == null ? null : experiment.arm());
+                        activity,lateWarnings,selectedValuation,state == V001Session.State.LATE_HOLD);
                 if (exit.markUnavailable()) journal.append(V002Journal.Requirement.R7,cutoff,null,null,null,evidence,
                         new Notice(slot == 76 ? "LATE_CHECK_UNAVAILABLE(R1)" : "EXIT_CHECK_UNAVAILABLE",null,null,null,cutoff));
                 if (exit.reason() != null) {
                     reason = exit.reason().name();
                     action = Action.EXIT;
                 } else if (exit.hold()) {
-                    // The hold comparator is not the frozen late-hold decision and records no such reason.
-                    reason = experiment != null && experiment.arm() == ExitArm.A3_HOLD ? null : "HOLD_LATE";
+                    reason = "HOLD_LATE";
                     action = Action.HOLD;
                 } else if (exit.markUnavailable()) reason = slot == 76 ? "LATE_CHECK_UNAVAILABLE(R1)" : "EXIT_CHECK_UNAVAILABLE";
             }
             if (state == V001Session.State.SEEK && ruler != null) {
                 if (time.isBefore(FIRST_ENTRY)) reason = "PRE_WINDOW";
-                else if (!time.isAfter(LAST_ENTRY) && experiment != null && experiment.entry() != null) {
-                    // Replay the recorded decision; entry selection is never rerun.
-                    var recorded = experiment.entry().checks().get(time);
-                    if (recorded == null) throw new IllegalStateException("No recorded entry-window check at " + time);
-                    reason = recorded.reason();
-                    if (recorded.selected() != null) {
-                        entryReference = recorded.selected();
-                        action = Action.ENTER;
-                        pair = entryReference.pair();
-                        entrySpot = entryReference.spot();
-                    } else if ("NO_TRADE_DATA_GAP".equals(reason) || time.equals(LAST_ENTRY)) {
-                        action = Action.DONE_NO_TRADE;
-                    }
-                } else if (!time.isAfter(LAST_ENTRY)) {
+                else if (!time.isAfter(LAST_ENTRY)) {
                     entry = TradingDecisions.enter(variant,context.day().date(),origin,slot,cutoff,checks,current,activity,
                             views,previous,history.listings(),() -> valuation(history,time,cutoff),vwaps,prior);
                     if (entry.sides().stream().anyMatch(s -> s.reason().equals("WAIT_NO_VALUATION")))

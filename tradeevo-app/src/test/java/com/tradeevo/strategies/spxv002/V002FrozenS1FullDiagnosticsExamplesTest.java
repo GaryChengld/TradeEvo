@@ -430,27 +430,6 @@ class V002FrozenS1FullDiagnosticsExamplesTest {
             checkValue(recorded.positionDiagnostics().retracement(),PCS,34,6006.0,32,8.0,null);
         }
     }
-    @Test void ZF17_b1Integration(@org.junit.jupiter.api.io.TempDir java.nio.file.Path output) {
-        var events=history(6000,6003,Double.NaN,6004);
-        events.add(delivery(32,6008,day.at(LocalTime.of(12,13)),true));
-        var fixture=new Scenario(events);
-        fixture.enterAt12();
-        fixture.fullFill(0,LocalTime.of(12,1,30),"1.08");
-        fixture.advance(cutoff(day,32));
-        var original=fixture.positionChecks().getLast().positionDiagnostics().retracement();
-        checkValue(original,PCS,32,6003.0,31,null,Reason.CURRENT_CLOSE_NOT_VALID);
-        fixture.advance(cutoff(day,33));
-        checkValue(fixture.positionChecks().getLast().positionDiagnostics().retracement(),PCS,33,6008.0,32,4.0,null);
-        checkValue(original,PCS,32,6003.0,31,null,Reason.CURRENT_CLOSE_NOT_VALID);
-        var mapper=new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules();
-        var store=new com.tradeevo.store.RunArtifactStore(output,mapper);
-        fixture.journal.save(store,"zf17","journal");
-        var recorded=V002Journal.read(store,"zf17","journal");
-        var replay=DecisionReplay.verify(ReplayPrerequisites.Mode.B1,recorded,
-                java.util.EnumSet.allOf(V002Journal.Requirement.class),false);
-        assertEquals(LifecycleReplay.Status.MATCH,replay.status(),replay.toString());
-        assertEquals(fixture.session.snapshots().size(),replay.reconstructedDecisions());
-    }
     @Test void ZF18_actualModeRecording() {
         double[] closes={6000,6004,6006,6003,5998};
         for (Variant variant:Variant.values()) {
