@@ -226,6 +226,24 @@ curl -X POST localhost:8080/api/backtests  -H 'Content-Type: application/json' \
      -d '{"strategyId":"threshold-signal","startDate":"2024-01-01","endDate":"2024-01-31"}'
 ```
 
+### V002 backtest
+
+`examples/v002.json` runs the frozen V002 r5 rules through the Standard Backtest. The rules are fixed in code; the
+config selects `variant`, `feePerContractLeg`, `pricing`, `holidays` and `earlyCloseDates`. `--tradeevo.data-dir` is
+the directory that contains `rawdata/`.
+
+```bash
+curl -X POST localhost:8080/api/strategies -H 'Content-Type: application/json' --data @examples/v002.json
+curl -X POST localhost:8080/api/backtests  -H 'Content-Type: application/json' \
+     -d '{"strategyId":"spx-v002","startDate":"2026-04-01","endDate":"2026-04-30"}'
+```
+
+- Prices and fills are modeled, and a position open at the close is settled against the final SPX close. The result's
+  `assumptions` lists every convention, so do not compare it directly with the earlier V002 research figures.
+- `EP_H1`, `EP_H2` and `EP_H3` need ADD readings labelled before a bar ends. A reading labelled exactly on the bar end
+  is visible 90 s later, after that slot's cutoff. `E0_H` does not use ADD.
+- Candle labels are read as interval start times.
+
 ## Command line
 
 ```bash

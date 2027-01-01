@@ -110,7 +110,7 @@ public final class SessionInputs {
     private static final Comparator<Vix> VIX_ORDER = Comparator.comparing(Vix::observed)
             .thenComparing(Vix::available);
 
-    static Vix vixAt(List<Vix> points, Instant start, Instant end, Instant cutoff, boolean first) {
+    public static Vix vixAt(List<Vix> points, Instant start, Instant end, Instant cutoff, boolean first) {
         return vixAt(points, start, end, cutoff, first, ignored -> {});
     }
 

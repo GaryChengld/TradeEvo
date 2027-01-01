@@ -132,6 +132,7 @@ public final class V002Session {
     public LocalTime nextDecision() { return lifecycle.nextDecision(); }
     public Instant nextEventTime() { return lifecycle.nextEventTime(); }
     public V001Session.Closure closure() { return lifecycle.closure(); }
+    public V001Session.Position position() { return lifecycle.position(); }
     public List<DecisionSnapshot> snapshots() { return List.copyOf(snapshots); }
 
     /**

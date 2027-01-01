@@ -217,6 +217,11 @@ public final class V001Session {
         return next;
     }
 
+    /** The open position; null before entry and after it closes. */
+    public Position position() {
+        return position;
+    }
+
     public Closure closure() {
         return closure;
     }
