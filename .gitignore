@@ -17,3 +17,6 @@ target/
 Thumbs.db
 settings.local.json
 __pycache__/
+
+# Local SDKMAN environment
+.sdkmanrc
