@@ -19,6 +19,7 @@ import com.tradeevo.core.data.DataCoverage;
 import com.tradeevo.core.data.DataFile;
 import com.tradeevo.core.data.DataSet;
 import com.tradeevo.core.error.InvalidConfigException;
+import com.tradeevo.core.observe.ExecutionObserver;
 import com.tradeevo.core.rule.RuleFactory;
 import com.tradeevo.core.rule.RuleRegistry;
 import com.tradeevo.core.rule.RuleStats;
@@ -107,16 +108,25 @@ public class StrategyEngine {
      * @param endDate   the requested range end, recorded as-is (null for evaluations)
      */
     public RunRecord run(StrategyConfig config, List<DataFile> data, RunMode mode, LocalDate startDate, LocalDate endDate) {
-        return run(config, data, DataCoverage.NONE, mode, startDate, endDate);
+        return run(config, data, DataCoverage.NONE, mode, startDate, endDate, ExecutionObserver.NONE);
     }
 
     /** Runs over a loaded date range; closed and missing dates go into the manifest, missing ones into warnings. */
     public RunRecord run(StrategyConfig config, DataSet data, RunMode mode, LocalDate startDate, LocalDate endDate) {
-        return run(config, data.files(), data.coverage(), mode, startDate, endDate);
+        return run(config, data, mode, startDate, endDate, ExecutionObserver.NONE);
+    }
+
+    /**
+     * As {@link #run(StrategyConfig, DataSet, RunMode, LocalDate, LocalDate)}, with an observer of the execution. The
+     * observer does not change the run. If it throws, the run is {@link RunStatus#FAILED}.
+     */
+    public RunRecord run(StrategyConfig config, DataSet data, RunMode mode, LocalDate startDate, LocalDate endDate,
+            ExecutionObserver observer) {
+        return run(config, data.files(), data.coverage(), mode, startDate, endDate, observer);
     }
 
     private RunRecord run(StrategyConfig config, List<DataFile> data, DataCoverage coverage, RunMode mode,
-            LocalDate startDate, LocalDate endDate) {
+            LocalDate startDate, LocalDate endDate, ExecutionObserver observer) {
         requireValid(config);
         Strategy strategy = strategies.find(config.strategyClass()).orElseThrow();
         RuleSet rules = ruleFactory.buildRuleSet(config.rules());
@@ -127,7 +137,7 @@ public class StrategyEngine {
         Instant startedAt = clock.instant();
         String runId = RUN_ID_TIME.format(startedAt) + "-" + UUID.randomUUID().toString().substring(0, 8);
         try {
-            StrategyResult result = strategy.run(new StrategyRunContext(config, rules, data, mode));
+            StrategyResult result = strategy.run(new StrategyRunContext(config, rules, data, mode, observer));
             if (result == null) {
                 throw new IllegalStateException(config.strategyClass() + " returned no result");
             }

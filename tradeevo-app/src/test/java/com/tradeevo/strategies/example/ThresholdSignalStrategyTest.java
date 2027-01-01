@@ -40,7 +40,6 @@ class ThresholdSignalStrategyTest {
         assertThat(record.status()).isEqualTo(RunStatus.COMPLETED);
         assertThat(record.metrics()).containsEntry("records", 9).containsEntry("signals", 3);
         assertThat(record.metrics().get("valueChangeTotal").doubleValue()).isCloseTo(2.0, within(1e-9));
-        assertThat(record.metrics().get("positiveSignalRate").doubleValue()).isCloseTo(2.0 / 3, within(1e-9));
         assertThat(record.details().get("signals")).hasSize(6);
         assertThat(record.details().get("signals").get(5).get("reason").asText()).isEqualTo("END");
         assertThat(record.manifest().assumptions().get("model").asText()).isEqualTo("signal-only");

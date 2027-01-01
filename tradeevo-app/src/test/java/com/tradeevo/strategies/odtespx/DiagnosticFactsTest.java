@@ -34,9 +34,7 @@ class DiagnosticFactsTest {
         MarketView view = view(day, "10:30");
         // S=10:25, window [10:05,10:10], last point wins -> 10:10 (20)
         assertThat(view.facts().get("vixChange15mPct")).isEqualTo(10.0);
-        assertThat(view.lookbackMinutes().get("vixChange15mPct")).isEqualTo(15L);
         assertThat(view.facts().get("vixChange30mPct")).isEqualTo(10.0);
-        assertThat(view.lookbackMinutes().get("vixChange30mPct")).isEqualTo(30L);
     }
 
     @Test
@@ -47,7 +45,6 @@ class DiagnosticFactsTest {
         point(day, "10:25", 22.0, null);
         MarketView view = view(day, "10:30");
         assertThat(view.facts().get("vixChange15mPct")).isEqualTo(10.0);
-        assertThat(view.lookbackMinutes().get("vixChange15mPct")).isEqualTo(20L);
     }
 
     @Test
@@ -57,7 +54,6 @@ class DiagnosticFactsTest {
         point(day, "10:25", 22.0, null);
         MarketView view = view(day, "10:30");
         assertThat(view.facts()).doesNotContainKey("vixChange15mPct");
-        assertThat(view.lookbackMinutes()).doesNotContainKey("vixChange15mPct");
     }
 
     @Test
@@ -68,7 +64,6 @@ class DiagnosticFactsTest {
         point(day, "10:25", 22.0, null);
         MarketView view = view(day, "10:30");
         assertThat(view.facts().get("vixChange15mPct")).isEqualTo(10.0);
-        assertThat(view.lookbackMinutes().get("vixChange15mPct")).isEqualTo(20L);
     }
 
     @Test
@@ -80,7 +75,6 @@ class DiagnosticFactsTest {
         MarketView view = view(day, "10:30");
         // current is 10:20 (21); S=10:20, window [10:00,10:05] -> 10:05 (20)
         assertThat((Double) view.facts().get("vixChange15mPct")).isCloseTo(5.0, within(1e-9));
-        assertThat(view.lookbackMinutes().get("vixChange15mPct")).isEqualTo(15L);
     }
 
     @Test
@@ -104,7 +98,6 @@ class DiagnosticFactsTest {
         // VIX: S=10:25, window [10:05,10:10] -> 10:10 (20); ADD: S=10:20, window [10:00,10:05] -> 10:05 (110)
         assertThat(view.facts().get("vixChange15mPct")).isEqualTo(10.0);
         assertThat(view.facts().get("addChange15m")).isEqualTo(90.0);
-        assertThat(view.lookbackMinutes().get("addChange15m")).isEqualTo(15L);
     }
 
     @Test
@@ -183,8 +176,6 @@ class DiagnosticFactsTest {
         MarketView v = sevenAt1010(6000, 6005, 6010, 6015, 6020, 6025, 6030);
         assertThat(v.facts().get("trendEfficiency30m")).isEqualTo(1.0);
         assertThat(v.facts().get("spxChange30mPts")).isEqualTo(30.0);
-        assertThat(v.lookbackMinutes().get("spxChange30mPts")).isEqualTo(30L);
-        assertThat(v.lookbackMinutes().get("spxChange30mEm")).isEqualTo(30L);
     }
 
     @Test
@@ -220,8 +211,6 @@ class DiagnosticFactsTest {
         flatPoints(day, "09:30", "10:05", 20, 500);
         MarketView v = view(day, "10:10");
         assertThat(v.facts()).doesNotContainKeys("trendEfficiency30m", "realizedVol30m", "realizedVsImplied30m");
-        assertThat(v.notYetAvailable()).doesNotContain("trendEfficiency30m", "realizedVol30m",
-                "realizedVsImplied30m");
         assertThat(v.facts()).containsKey("spxChange30mPts");
     }
 
@@ -234,7 +223,6 @@ class DiagnosticFactsTest {
         flatPoints(day, "09:30", "10:05", 20, 500);
         MarketView v = view(day, "10:10");
         assertThat(v.facts()).doesNotContainKeys("trendEfficiency30m", "realizedVol30m", "realizedVsImplied30m");
-        assertThat(v.notYetAvailable()).doesNotContain("trendEfficiency30m", "realizedVol30m");
     }
 
     @Test
@@ -256,7 +244,6 @@ class DiagnosticFactsTest {
         MarketView without = view(day, "10:10");
         assertThat(without.facts().get("spxChange30mPts")).isEqualTo(30.0);
         assertThat(without.facts()).doesNotContainKeys("spxChange30mEm", "realizedVsImplied30m");
-        assertThat(without.notYetAvailable()).isEmpty();
     }
 
     @Test
@@ -267,23 +254,18 @@ class DiagnosticFactsTest {
         MarketView a1000 = view(a, "10:00");
         assertThat(a1000.facts().keySet()).containsAll(OPENING);
         assertThat(a1000.facts().keySet()).doesNotContainAnyElementsOf(THIRTY);
-        assertThat(a1000.notYetAvailable()).containsExactlyInAnyOrderElementsOf(THIRTY);
         MarketView a1005 = view(a, "10:05");
         assertThat(a1005.facts().keySet()).containsAll(OPENING).containsAll(THIRTY);
-        assertThat(a1005.notYetAvailable()).isEmpty();
 
         ObjectNode b = day();
         flatCandles(b, "09:35", "10:05", 6000);
         flatPoints(b, "09:30", "10:05", 20, 500);
         MarketView b1000 = view(b, "10:00");
         assertThat(b1000.facts().keySet()).doesNotContainAnyElementsOf(OPENING);
-        assertThat(b1000.notYetAvailable()).containsAll(OPENING).containsAll(THIRTY);
         MarketView b1005 = view(b, "10:05");
         assertThat(b1005.facts().keySet()).containsAll(OPENING).doesNotContainAnyElementsOf(THIRTY);
-        assertThat(b1005.notYetAvailable()).containsExactlyInAnyOrderElementsOf(THIRTY);
         MarketView b1010 = view(b, "10:10");
         assertThat(b1010.facts().keySet()).containsAll(OPENING).containsAll(THIRTY);
-        assertThat(b1010.notYetAvailable()).isEmpty();
     }
 
     @Test
@@ -293,7 +275,6 @@ class DiagnosticFactsTest {
         flatPoints(day, "09:30", "10:05", 20, 500);
         MarketView v = view(day, "10:10");
         assertThat(v.facts().keySet()).doesNotContainAnyElementsOf(OPENING);
-        assertThat(v.notYetAvailable()).doesNotContainAnyElementsOf(OPENING);
     }
 
     @Test
@@ -304,7 +285,6 @@ class DiagnosticFactsTest {
         flatPoints(day, "09:30", "10:05", 20, 500);
         MarketView v = view(day, "10:10");
         assertThat(v.facts().keySet()).doesNotContainAnyElementsOf(OPENING);
-        assertThat(v.notYetAvailable()).doesNotContainAnyElementsOf(OPENING);
     }
 
     @Test
@@ -330,7 +310,6 @@ class DiagnosticFactsTest {
         MarketView v = view(day, "10:05");
         assertThat(v.facts()).containsKeys("openingRangeHigh", "openingRangeLow", "openingRangePts");
         assertThat(v.facts()).doesNotContainKey("openingRangeEm");
-        assertThat(v.notYetAvailable()).doesNotContain("openingRangeEm");
     }
 
     @Test

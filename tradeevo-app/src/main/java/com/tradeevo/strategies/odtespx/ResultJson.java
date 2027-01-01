@@ -13,7 +13,6 @@ import com.tradeevo.core.rule.RuleSet;
 import com.tradeevo.core.rule.UnknownPolicy;
 import com.tradeevo.pricing.ResolvedPricer;
 import com.tradeevo.pricing.SpreadDirection;
-import com.tradeevo.strategies.odtespx.DayResult.DaySummary;
 
 /** Turns results into the JSON of the run's details and assumptions (design §10). */
 final class ResultJson {
@@ -36,10 +35,6 @@ final class ResultJson {
 
     static ObjectNode trade(Trade t) {
         ObjectNode n = tree(t);
-        n.remove("horizon");
-        if (t.horizon() != null) {
-            n.setAll(tree(t.horizon())); // flattened: every horizon field is a top-level trade field
-        }
         n.put("side", side(t.side()));
         n.put("holdMinutes", t.holdMinutes());
         return n;
@@ -50,12 +45,6 @@ final class ResultJson {
         n.put("date", date == null ? null : date.toString());
         n.setAll(tree(d));
         n.put("side", side(d.side()));
-        return n;
-    }
-
-    static ObjectNode summary(java.time.LocalDate date, DaySummary s) {
-        ObjectNode n = tree(s);
-        n.put("date", date.toString());
         return n;
     }
 

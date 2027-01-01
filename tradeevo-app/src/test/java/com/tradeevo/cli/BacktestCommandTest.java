@@ -71,13 +71,12 @@ class BacktestCommandTest {
 
         assertThat(exit).as(stderr.toString()).isZero();
         List<Path> results = list(resultsDir);
-        assertThat(results).hasSize(1);
-        assertThat(stdout.toString()).contains(results.getFirst().toString());
+        assertThat(results).hasSize(2);
+        assertThat(results).allMatch(p -> stdout.toString().contains(p.toString()));
     }
 
     @Test
     void runsAConfigFileAndWritesTheResult() throws IOException {
-        int storedRunsBefore = list(storeDir.resolve("runs")).size();
         int exit = execute("--config", AppTestSupport.EXAMPLE_CONFIG.toString(), "--from", "2024-01-01", "--to", "2024-01-31",
                 "--data-dir", AppTestSupport.EXAMPLE_DATA_DIR.toString(), "--out", out.toString());
 
@@ -85,33 +84,35 @@ class BacktestCommandTest {
         assertThat(stdout.toString()).contains("COMPLETED", "threshold-signal", "3 file(s), 3 closed, 25 missing",
                 "signals", "Warning   25 date(s) have no data file");
         List<Path> results = list(out);
-        assertThat(results).hasSize(1);
-        JsonNode result = mapper.readTree(results.getFirst().toFile());
+        assertThat(results).hasSize(2);
+        Path resultFile = results.stream().filter(p -> p.toString().endsWith(".json")).findFirst().orElseThrow();
+        JsonNode result = mapper.readTree(resultFile.toFile());
         assertThat(result.at("/metrics/signals").intValue()).isEqualTo(3);
-        assertThat(list(storeDir.resolve("runs"))).as("config-file runs are not stored").hasSize(storedRunsBefore);
+        assertThat(results).anyMatch(p -> p.getFileName().toString()
+                .equals(result.get("runId").asText() + ".events.jsonl"));
     }
 
     @Test
-    void runsAStoredStrategyAndStoresTheRun() throws IOException {
+    void runsAStoredStrategy() throws IOException {
         strategies.create(AppTestSupport.exampleConfig().withIdAndVersion("cli-stored", null));
-        int storedRunsBefore = list(storeDir.resolve("runs")).size();
 
         int exit = execute("--strategy-id", "cli-stored", "--strategy-version", "1",
                 "--from", "2024-01-02", "--to", "2024-01-02", "--out", out.toString());
 
         assertThat(exit).as(stderr.toString()).isZero();
         assertThat(stdout.toString()).contains("cli-stored v1", "1 file(s)");
-        assertThat(list(storeDir.resolve("runs"))).hasSize(storedRunsBefore + 1);
+        assertThat(storeDir.resolve("runs")).doesNotExist();
     }
 
     @Test
-    void invalidInputExitsWithCode2() {
+    void invalidInputExitsWithCode2() throws IOException {
         assertThat(execute("--strategy-id", "missing", "--strategy-version", "3", "--from", "2024-01-01", "--to", "2024-01-31")).isEqualTo(2);
         assertThat(stderr.toString()).contains("Strategy 'missing' not found");
 
         assertThat(execute("--config", AppTestSupport.EXAMPLE_CONFIG.toString(), "--from", "2030-01-01", "--to", "2030-01-02",
                 "--out", out.toString())).isEqualTo(2);
         assertThat(stderr.toString()).contains("No session data");
+        assertThat(list(out)).as("a run that never started leaves no file").isEmpty();
 
         assertThat(execute("--from", "2024-01-01", "--to", "2024-01-31")).as("missing strategy source").isEqualTo(2);
     }

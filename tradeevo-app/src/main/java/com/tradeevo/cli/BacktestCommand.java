@@ -1,9 +1,11 @@
 package com.tradeevo.cli;
 
 import java.io.IOException;
+import java.io.OutputStream;
 import java.io.PrintWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.time.LocalDate;
 import java.util.Map;
 import java.util.concurrent.Callable;
@@ -20,9 +22,10 @@ import com.tradeevo.core.engine.RunStatus;
 import com.tradeevo.core.error.InvalidConfigException;
 import com.tradeevo.core.error.TradeEvoException;
 import com.tradeevo.core.strategy.StrategyConfig;
+import com.tradeevo.research.ResearchDataCollector;
+import com.tradeevo.research.ResearchDataWriter;
 import com.tradeevo.service.BacktestService;
 import com.tradeevo.service.StrategyService;
-import com.tradeevo.store.RunStore;
 
 import picocli.CommandLine.ArgGroup;
 import picocli.CommandLine.Command;
@@ -31,13 +34,14 @@ import picocli.CommandLine.Option;
 import picocli.CommandLine.Spec;
 
 /**
- * {@code backtest} command. Exit codes: 0 completed, 1 the strategy failed, 2 invalid input
+ * {@code backtest} command: the Research Backtest. Runs the same strategy as the API and writes the result,
+ * {@code <runId>.json}, and the observed events, {@code <runId>.events.jsonl}, into the output directory. Exit codes: 0 completed, 1 the strategy failed, 2 invalid input
  * (config, arguments, missing data). Prototype-scoped: picocli writes options into fields, so each
  * execution needs a fresh instance.
  */
 @Component
 @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
-@Command(name = "backtest", description = "Run a strategy over data files in a date range.")
+@Command(name = "backtest", description = "Run a strategy over data files and write the result and research data.")
 public class BacktestCommand implements Callable<Integer> {
 
     static final int EXIT_FAILED = 1;
@@ -66,7 +70,7 @@ public class BacktestCommand implements Callable<Integer> {
     @Option(names = "--data-dir", description = "Data directory (default: tradeevo.data-dir).")
     Path dataDir;
 
-    @Option(names = "--out", description = "Directory for the result JSON (default: tradeevo.results-dir).")
+    @Option(names = "--out", description = "Output directory (or set tradeevo.results-dir).")
     Path out;
 
     @Option(names = {"-h", "--help"}, usageHelp = true, description = "Show this help.")
@@ -77,19 +81,17 @@ public class BacktestCommand implements Callable<Integer> {
 
     private final BacktestService backtests;
     private final StrategyService strategies;
-    private final RunStore runStore;
     private final DataRepository defaultData;
     private final ObjectMapper mapper;
-    private final Path defaultResultsDir;
+    private final Path configuredResultsDir;
 
-    public BacktestCommand(BacktestService backtests, StrategyService strategies, RunStore runStore,
+    public BacktestCommand(BacktestService backtests, StrategyService strategies,
             DataRepository defaultData, ObjectMapper mapper, TradeEvoProperties properties) {
         this.backtests = backtests;
         this.strategies = strategies;
-        this.runStore = runStore;
         this.defaultData = defaultData;
         this.mapper = mapper;
-        this.defaultResultsDir = properties.resultsDir();
+        this.configuredResultsDir = properties.resultsDir();
     }
 
     @Override
@@ -97,23 +99,36 @@ public class BacktestCommand implements Callable<Integer> {
         PrintWriter out = spec.commandLine().getOut();
         PrintWriter err = spec.commandLine().getErr();
         try {
-            boolean stored = source.strategyId != null;
-            StrategyConfig config = stored
+            Path resultsDir = this.out != null ? this.out : configuredResultsDir;
+            if (resultsDir == null || resultsDir.toString().isBlank()) {
+                err.println("Error: no output directory: pass --out or set tradeevo.results-dir");
+                return EXIT_INVALID;
+            }
+            StrategyConfig config = source.strategyId != null
                     ? strategies.get(source.strategyId, strategyVersion)
                     : mapper.readValue(source.config.toFile(), StrategyConfig.class);
             DataRepository data = dataDir != null ? new DataRepository(dataDir, mapper) : defaultData;
-
-            RunRecord record = backtests.execute(config, from, to, data);
-            if (stored) {
-                runStore.save(record);
-            }
-            Path resultsDir = this.out != null ? this.out : defaultResultsDir;
-            Path resultFile = resultsDir.resolve(record.runId() + ".json");
             Files.createDirectories(resultsDir);
-            mapper.writerWithDefaultPrettyPrinter().writeValue(resultFile.toFile(), record);
 
-            printSummary(out, record, resultFile);
-            return record.status() == RunStatus.COMPLETED ? 0 : EXIT_FAILED;
+            try (ResearchDataWriter writer = new ResearchDataWriter(resultsDir)) {
+                ResearchDataCollector collector = new ResearchDataCollector(mapper, writer);
+                RunRecord record;
+                try {
+                    record = backtests.execute(config, from, to, data, collector);
+                } catch (RuntimeException e) {
+                    Files.deleteIfExists(writer.partFile()); // nothing ran: leave no empty file
+                    throw e;
+                }
+                Path resultFile = resultsDir.resolve(record.runId() + ".json");
+                try (OutputStream stream = Files.newOutputStream(resultFile, StandardOpenOption.CREATE_NEW)) {
+                    mapper.writerWithDefaultPrettyPrinter().writeValue(stream, record);
+                }
+                boolean recorded = record.status() == RunStatus.COMPLETED && collector.failure() == null;
+                Path events = recorded ? writer.complete(record.runId()) : writer.partFile();
+                printSummary(out, record, resultFile);
+                out.printf("Research  %s%s%n", events, recorded ? "" : " (incomplete)");
+                return recorded ? 0 : EXIT_FAILED;
+            }
         } catch (InvalidConfigException e) {
             err.println("Invalid strategy config:");
             e.getErrors().forEach(error -> err.println("  - " + error));

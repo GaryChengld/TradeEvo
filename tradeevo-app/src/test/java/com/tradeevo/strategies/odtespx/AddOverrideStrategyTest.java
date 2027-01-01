@@ -72,7 +72,7 @@ class AddOverrideStrategyTest {
 
     static RunRecord run(ObjectNode cfg, List<DataFile> files) throws Exception {
         StrategyConfig c = E021ConfigTest.config(cfg);
-        return ENGINE.run(c, files, RunMode.BACKTEST, files.getFirst().date(), files.getLast().date());
+        return Traced.run(ENGINE, c, files, RunMode.BACKTEST, files.getFirst().date(), files.getLast().date());
     }
 
     static RunRecord completed(ObjectNode cfg) throws Exception {
@@ -151,7 +151,6 @@ class AddOverrideStrategyTest {
     static void assertSameRun(RunRecord a, RunRecord b) {
         assertThat(a.details().path("trades")).isEqualTo(b.details().path("trades"));
         assertThat(a.details().path("trace")).isEqualTo(b.details().path("trace"));
-        assertThat(a.details().path("days")).isEqualTo(b.details().path("days"));
         assertThat(a.metrics()).isEqualTo(b.metrics());
     }
 

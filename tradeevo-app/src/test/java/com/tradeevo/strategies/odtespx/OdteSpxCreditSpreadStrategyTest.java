@@ -262,14 +262,11 @@ class OdteSpxCreditSpreadStrategyTest {
         position(second, "CLOSED", "CALL", "6090/6100", 0, "2026-04-02T10:25");
         List<DataFile> files = List.of(new DataFile(LocalDate.of(2026, 4, 2), second),
                 new DataFile(LocalDate.of(2026, 4, 3), bad));
-        RunRecord r = ENGINE.run(example(null, true), files, RunMode.BACKTEST, LocalDate.of(2026, 4, 2),
+        RunRecord r = Traced.run(ENGINE, example(null, true), files, RunMode.BACKTEST, LocalDate.of(2026, 4, 2),
                 LocalDate.of(2026, 4, 3));
         assertThat(r.status()).as(r.error()).isEqualTo(RunStatus.COMPLETED);
-        assertThat(r.metrics()).containsKeys("trades", "netPnlTotal", "profitFactor", "stepsDataInsufficient");
+        assertThat(r.metrics()).containsKeys("trades", "netPnlTotal", "stepsDataInsufficient");
         JsonNode d = r.details();
-        assertThat(d.get("days")).hasSize(2);
-        assertThat(d.at("/days/0/opened").asBoolean()).isFalse();
-        assertThat(d.has("groups")).isTrue();
         assertThat(d.at("/dataQuality/walls/MISSING").asInt()).isEqualTo(70); // the 04-03 file's GEX is dated 04-02
         assertThat(d.get("trace")).hasSize(140);
         assertThat(d.has("realTrades")).isFalse(); // the backtest ignores real trades
@@ -313,7 +310,7 @@ class OdteSpxCreditSpreadStrategyTest {
     @Test
     void defaultDecisionJsonHasNoConfirmationKey() {
         assertThat(evaluate(flatDay(), "11:30").details().has("confirmation")).isFalse();
-        RunRecord r = ENGINE.run(example(null, true), List.of(new DataFile(LocalDate.of(2026, 4, 2), flatDay())),
+        RunRecord r = Traced.run(ENGINE, example(null, true), List.of(new DataFile(LocalDate.of(2026, 4, 2), flatDay())),
                 RunMode.BACKTEST, LocalDate.of(2026, 4, 2), LocalDate.of(2026, 4, 2));
         assertThat(r.details().get("trace")).isNotEmpty();
         for (JsonNode entry : r.details().get("trace")) {
@@ -327,21 +324,6 @@ class OdteSpxCreditSpreadStrategyTest {
         assertThat(traced.at("/confirmation/requiredConfirmationSteps").asInt()).isEqualTo(2);
         assertThat(traced.at("/confirmation/pendingEntryDirection").asText()).isEqualTo("CALL");
         assertThat(traced.at("/confirmation/confirmationStatus").asText()).isEqualTo("PENDING");
-    }
-
-    @Test
-    void backtestReportsFactCoverageWithTraceOff() {
-        RunRecord r = ENGINE.run(example(null, false), List.of(new DataFile(LocalDate.of(2026, 4, 2), flatDay())),
-                RunMode.BACKTEST, LocalDate.of(2026, 4, 2), LocalDate.of(2026, 4, 2));
-        assertThat(r.status()).as(r.error()).isEqualTo(RunStatus.COMPLETED);
-        JsonNode d = r.details();
-        assertThat(d.has("trace")).isFalse();
-        JsonNode facts = d.at("/factCoverage/facts");
-        for (String name : DiagnosticFacts.NAMES) {
-            assertThat(facts.has(name)).as(name).isTrue();
-        }
-        assertThat(d.at("/factCoverage/trades/total").asInt()).isEqualTo(d.get("trades").size());
-        assertThat(d.at("/factCoverage/facts/vixChange15mPct/entryWindow/total").asInt()).isPositive();
     }
 
     private static StrategyConfig withScenario(StrategyConfig base, String scenario) {

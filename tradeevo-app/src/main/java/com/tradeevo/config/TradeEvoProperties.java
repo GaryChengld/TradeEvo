@@ -16,5 +16,5 @@ public record TradeEvoProperties(
         @DefaultValue("./data") Path dataDir,
         @DefaultValue("./store") Path storeDir,
         @DefaultValue("./config/pricing-models.json") Path pricingFile,
-        @DefaultValue("./results") Path resultsDir) {
+        Path resultsDir) {
 }

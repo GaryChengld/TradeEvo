@@ -13,7 +13,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -82,7 +81,7 @@ class ApiIntegrationTest {
     }
 
     @Test
-    void createVersionBacktestAndCompare() throws Exception {
+    void createVersionAndBacktest() throws Exception {
         ObjectNode config = exampleConfig("flow");
         postJson("/api/strategies", config)
                 .andExpect(status().isCreated())
@@ -100,55 +99,27 @@ class ApiIntegrationTest {
 
         JsonNode v1 = body(postJson("/api/backtests",
                 "{\"strategyId\": \"flow\", \"version\": 1, \"startDate\": \"2024-01-01\", \"endDate\": \"2024-01-31\"}")
-                .andExpect(status().isCreated())
+                .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("COMPLETED"))
                 .andExpect(jsonPath("$.dataDates", hasSize(3)))
                 .andExpect(jsonPath("$.metrics.signals").value(3))
                 .andExpect(jsonPath("$.manifest.closedDates", hasSize(3)))
                 .andExpect(jsonPath("$.manifest.missingDates[0]").value("2024-01-04"))
                 .andExpect(jsonPath("$.warnings[0]", containsString("have no data file and were skipped: 2024-01-04"))));
-        JsonNode v2 = body(postJson("/api/backtests",
+        postJson("/api/backtests",
                 "{\"strategyId\": \"flow\", \"startDate\": \"2024-01-01\", \"endDate\": \"2024-01-31\"}")
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.strategy.version").value(2)));
-
-        String id1 = v1.get("runId").asText();
-        String id2 = v2.get("runId").asText();
-        mvc.perform(get("/api/backtests/" + id1)).andExpect(jsonPath("$.metrics.signals").value(3));
-        mvc.perform(get("/api/backtests").param("strategyId", "flow")).andExpect(jsonPath("$", hasSize(2)));
-        mvc.perform(get("/api/backtests/" + id1))
-                .andExpect(jsonPath("$.manifest.dataHash").value(v1.at("/manifest/dataHash").asText()))
-                .andExpect(jsonPath("$.manifest.assumptions.model").value("signal-only"));
-        mvc.perform(get("/api/backtests/compare").param("runIds", id1 + "," + id2))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.metricNames", hasItem("valueChangeTotal")))
-                .andExpect(jsonPath("$.comparable").value(true))
-                .andExpect(jsonPath("$.runs[0].version").value(1))
-                .andExpect(jsonPath("$.runs[1].version").value(2));
-        mvc.perform(get("/api/backtests/compare").param("runIds", id1 + "," + id2).param("strict", "true"))
-                .andExpect(status().isOk());
-
-        // A different period is not comparable: reported, and refused when strict.
-        String id3 = body(postJson("/api/backtests",
-                "{\"strategyId\": \"flow\", \"startDate\": \"2024-01-01\", \"endDate\": \"2024-01-02\"}")
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.manifest.dataFiles", hasSize(1)))
+                .andExpect(jsonPath("$.strategy.version").value(2))
+                .andExpect(jsonPath("$.manifest.assumptions.model").value("signal-only"))
                 .andExpect(jsonPath("$.manifest.engineVersion").exists())
-                .andExpect(jsonPath("$.ruleStats.entry").exists())).get("runId").asText();
-        mvc.perform(get("/api/backtests/compare").param("runIds", id1 + "," + id3))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.comparable").value(false))
-                .andExpect(jsonPath("$.issues[*].field", hasItem("endDate")))
-                .andExpect(jsonPath("$.issues[*].field", hasItem("dataHash")));
-        mvc.perform(get("/api/backtests/compare").param("runIds", id1 + "," + id3).param("strict", "true"))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.comparable").value(false));
+                .andExpect(jsonPath("$.ruleStats.entry").exists());
+        assertThat(v1.at("/manifest/dataHash").asText()).isNotBlank();
+        assertThat(storeDir.resolve("runs")).as("a Standard Backtest stores nothing").doesNotExist();
     }
 
     @Test
     void evaluatesInlineAndStoredStrategiesWithoutStoringAnything() throws Exception {
         postJson("/api/strategies", exampleConfig("live")).andExpect(status().isCreated());
-        long runsBefore = countRuns();
         String data = Files.readString(AppTestSupport.EXAMPLE_DATA_DIR.resolve("example/2024-01-02.json"));
 
         postJson("/api/evaluations", "{\"strategy\": " + exampleConfig("inline-test") + ", \"data\": " + data + "}")
@@ -161,7 +132,7 @@ class ApiIntegrationTest {
                 .andExpect(jsonPath("$.strategy.id").value("live"))
                 .andExpect(jsonPath("$.metrics.signals").value(1));
 
-        assertThat(countRuns()).isEqualTo(runsBefore);
+        assertThat(storeDir.resolve("runs")).doesNotExist();
     }
 
     private ObjectNode odteConfigAt(String asOf) throws IOException {
@@ -201,7 +172,6 @@ class ApiIntegrationTest {
         postJson("/api/strategies", exampleConfig("dup")).andExpect(status().isConflict());
 
         mvc.perform(get("/api/strategies/missing")).andExpect(status().isNotFound());
-        mvc.perform(get("/api/backtests/missing")).andExpect(status().isNotFound());
 
         postJson("/api/backtests", "{\"strategyId\": \"dup\"}")
                 .andExpect(status().isBadRequest())
@@ -218,15 +188,5 @@ class ApiIntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.detail").value("data: required"));
         postJson("/api/evaluations", "{\"strategy\": {}, \"data\": {}}").andExpect(status().isBadRequest());
-    }
-
-    private static long countRuns() throws IOException {
-        Path runs = storeDir.resolve("runs");
-        if (!Files.isDirectory(runs)) {
-            return 0;
-        }
-        try (Stream<Path> entries = Files.list(runs)) {
-            return entries.count();
-        }
     }
 }

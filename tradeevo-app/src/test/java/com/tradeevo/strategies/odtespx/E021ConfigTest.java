@@ -260,7 +260,6 @@ class E021ConfigTest {
             assertThat(v3.trades()).as(side.toString()).hasSize(1);
             assertThat(strip(v21.trades())).isEqualTo(strip(v3.trades()));
             assertThat(strip(v21.trace())).isEqualTo(strip(v3.trace()));
-            assertThat(strip(v21.summary())).isEqualTo(strip(v3.summary()));
         }
         Decision tie = at(replay(day(true, 6010, 5990), SpreadDirection.BEAR_CALL, true), "10:00");
         assertThat(tie.facts().get(OpeningRange1000.POSITION)).isEqualTo("MID");
@@ -309,7 +308,7 @@ class E021ConfigTest {
     void theEngineBacktestGuardsPerDay() throws Exception {
         LocalDate d1 = LocalDate.of(2026, 4, 2);
         LocalDate d2 = LocalDate.of(2026, 4, 3);
-        RunRecord r = GUARDED_ENGINE.run(config(engineConfig(SpreadDirection.BEAR_CALL, true)),
+        RunRecord r = Traced.run(GUARDED_ENGINE, config(engineConfig(SpreadDirection.BEAR_CALL, true)),
                 List.of(new DataFile(d1, dated(midBelow(false), "2026-04-02")),
                         new DataFile(d2, dated(midAbove(true), "2026-04-03"))),
                 RunMode.BACKTEST, d1, d2);

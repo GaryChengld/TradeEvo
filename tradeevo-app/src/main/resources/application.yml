@@ -9,7 +9,6 @@ spring:
 tradeevo:
   # Raw data files: {data-dir}/{dataset}/{yyyy-MM-dd}.json
   data-dir: ./data
-  # Strategy versions and run results (JSON files)
+  # Strategy versions (JSON files)
   store-dir: ./store
-  # Backtest command result files, when --out is not given
-  results-dir: ./results
+  # results-dir has no default: the backtest command needs --out or this property

@@ -5,7 +5,6 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -202,16 +201,6 @@ final class MarketView {
         }
         diagnostics = DiagnosticFacts.compute(t, candles, points, spx, vix, add, (Double) facts.get("emDay"));
         facts.putAll(diagnostics.facts());
-    }
-
-    /** Minutes between the current observation and its lookback reference, per diagnostic fact present. */
-    Map<String, Long> lookbackMinutes() {
-        return new LinkedHashMap<>(diagnostics.lookbackMinutes());
-    }
-
-    /** Diagnostic facts that cannot be computed yet because the history is too short. */
-    Set<String> notYetAvailable() {
-        return new LinkedHashSet<>(diagnostics.notYetAvailable());
     }
 
     LocalTime time() {

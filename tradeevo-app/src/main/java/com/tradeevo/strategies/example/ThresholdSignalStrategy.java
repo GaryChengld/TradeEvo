@@ -116,11 +116,11 @@ public class ThresholdSignalStrategy implements Strategy {
                 if (!open && context.rules().anyMatches(OPEN, facts)) {
                     open = true;
                     entryValue = value;
-                    signals.add(signal(record, OPEN, null));
+                    emit(context, signals, signal(record, OPEN, null));
                 } else if (open && context.rules().anyMatches(CLOSE, facts)) {
                     open = false;
                     changes.add(pnl);
-                    signals.add(signal(record, CLOSE, pnl));
+                    emit(context, signals, signal(record, CLOSE, pnl));
                 }
             }
         }
@@ -128,23 +128,25 @@ public class ThresholdSignalStrategy implements Strategy {
             double pnl = last.get("value").doubleValue() - entryValue;
             open = false;
             changes.add(pnl);
-            signals.add(signal(last, CLOSE, pnl).put("reason", "END"));
+            emit(context, signals, signal(last, CLOSE, pnl).put("reason", "END"));
         }
 
         Map<String, Number> metrics = new LinkedHashMap<>();
         double total = changes.stream().mapToDouble(Double::doubleValue).sum();
-        long wins = changes.stream().filter(change -> change > 0).count();
         metrics.put("records", records);
         metrics.put("signals", changes.size());
         metrics.put("valueChangeTotal", total);
-        metrics.put("valueChangeAverage", changes.isEmpty() ? 0.0 : total / changes.size());
-        metrics.put("positiveSignalRate", changes.isEmpty() ? 0.0 : (double) wins / changes.size());
 
         ObjectNode details = JsonNodeFactory.instance.objectNode();
         details.set("signals", signals);
         details.put("openAtEnd", open);
         List<String> warnings = records == 0 ? List.of("no records in the data") : List.of();
         return new StrategyResult(metrics, details, warnings, ASSUMPTIONS);
+    }
+
+    private static void emit(StrategyRunContext context, ArrayNode signals, ObjectNode signal) {
+        signals.add(signal);
+        context.observer().observe("signal", signal::deepCopy);
     }
 
     private static ObjectNode signal(JsonNode record, String action, Double change) {

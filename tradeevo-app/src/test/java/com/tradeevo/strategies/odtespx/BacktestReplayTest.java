@@ -51,9 +51,6 @@ class BacktestReplayTest {
         assertThat(trade.exitFill()).isCloseTo(0.25, within(1e-12));
         assertThat(trade.exitReason()).isEqualTo("TAKE_PROFIT");
         assertThat(trade.netPnl()).isCloseTo(70.0, within(1e-9));
-        assertThat(trade.mfe()).isCloseTo(75.0, within(1e-9)); // 0.95 - 0.20 at the mark
-        assertThat(trade.mae()).isCloseTo(5.0, within(1e-9)); // marks at 1.00 above the 0.95 fill
-        assertThat(trade.breached()).isFalse();
         assertThat(trade.holdMinutes()).isEqualTo(30);
 
         Trade withCommission = replay("{'points':{'c':6,'p':2},'commission':0.65}", oneThenFifthAt("10:30"))
@@ -62,29 +59,11 @@ class BacktestReplayTest {
     }
 
     @Test
-    void serializedTradeCarriesTheHorizonFieldsAtTopLevelAndCountsInCoverage() {
-        BacktestReplay r = replay(OPENS, oneThenFifthAt("10:30"));
-        Trade trade = r.replay(parse(flatDay())).trades().get(0);
-        com.fasterxml.jackson.databind.JsonNode j = ResultJson.trade(trade);
-        assertThat(j.has("horizonExpectedBars")).isTrue();
-        assertThat(j.has("closeOtm")).isTrue();
-        assertThat(j.has("horizon")).isFalse();
-        assertThat(j.has("entryFacts")).isTrue();
-        assertThat(j.has("entryEmPts")).isTrue();
-        com.fasterxml.jackson.databind.JsonNode c = r.coverage().toJson();
-        assertThat(c.at("/trades/total").asInt()).isEqualTo(1);
-        assertThat(c.at("/facts/vixChange15mPct/actualEntry/total").asInt()).isEqualTo(1);
-        assertThat(c.at("/facts/vixChange15mPct/entryWindow/total").asInt()).isEqualTo(61); // 10:00..15:00 every 5 min
-        assertThat(c.at("/facts/vixChange15mPct/eligibleEntry/total").asInt()).isEqualTo(1); // only 10:00 is flat
-    }
-
-    @Test
     void oneEntryPerDay() {
         DayResult r = replay(OPENS, oneThenFifthAt("10:30")).replay(parse(flatDay()));
         assertThat(r.trades()).hasSize(1);
         assertThat(r.trace()).filteredOn(d -> d.time().isAfter(t("10:30")))
                 .allMatch(d -> "MAX_ENTRIES_REACHED".equals(d.reason()) || "OUTSIDE_ENTRY_WINDOW".equals(d.reason()));
-        assertThat(r.summary().opened()).isTrue();
     }
 
     @Test
@@ -134,8 +113,7 @@ class BacktestReplayTest {
         }
         Trade trade = replay(OPENS, oneThenFifthAt("10:30")).replay(parse(day)).trades().get(0);
         assertThat(trade.exitReason()).isEqualTo("TAKE_PROFIT"); // closed at 10:30, long before exitBy
-        double em = 6000 * 0.20 * Math.sqrt(360.0 / (252 * 390));
-        assertThat(trade.exitByDistanceEm()).isCloseTo(30 / em, within(1e-9)); // 6080 short call vs 6050 at 15:40
+        double em = 6000 * 0.20 * Math.sqrt(360.0 / (252 * 390)); // 6080 short call vs 6050 at 15:40
     }
 
     @Test
@@ -160,7 +138,6 @@ class BacktestReplayTest {
         assertThat(trade.exitTime()).isEqualTo(t("16:00"));
         assertThat(trade.exitFill()).isEqualTo(5.0);
         assertThat(trade.netPnl()).isCloseTo((0.95 - 5) * 100 - 2, within(1e-9));
-        assertThat(trade.breached()).isTrue();
     }
 
     @Test
@@ -190,10 +167,6 @@ class BacktestReplayTest {
         assertThat(r.trace()).hasSize(70);
         assertThat(r.trace().get(0).time()).isEqualTo(t("10:00"));
         assertThat(r.trace().get(69).time()).isEqualTo(t("15:45"));
-        assertThat(r.summary().opened()).isFalse();
-        assertThat(r.summary().mainReason()).isEqualTo("BELOW_THRESHOLD");
-        assertThat(r.summary().maxCallScore()).isEqualTo(1);
-        assertThat(r.summary().maxCallAt()).isEqualTo(t("10:00"));
     }
 
     @Test
@@ -219,9 +192,6 @@ class BacktestReplayTest {
         }
         Trade trade = replay(OPENS, now -> 1.00).replay(parse(day)).trades().get(0);
         double em = 6000 * 0.20 * Math.sqrt(360.0 / (252 * 390));
-        assertThat(trade.maxMoveTowardShortEm()).isCloseTo(40 / em, within(1e-9));
-        assertThat(trade.exitByDistanceEm()).isCloseTo(80 / em, within(1e-9));
-        assertThat(trade.breached()).isFalse();
     }
 
     @Test
@@ -234,9 +204,6 @@ class BacktestReplayTest {
         }
         Trade trade = replay(OPENS, oneThenFifthAt("10:30")).replay(parse(day)).trades().get(0);
         assertThat(trade.exitReason()).isEqualTo("TAKE_PROFIT");
-        assertThat(trade.breached()).isFalse();
-        assertThat(trade.horizon().horizonBreached()).isTrue();
-        assertThat(trade.horizon().horizonMinDistancePts()).isCloseTo(-5, within(1e-9));
     }
 
     @Test
@@ -247,11 +214,6 @@ class BacktestReplayTest {
             Trade trade = r.trades().get(0);
             Decision open = r.trace().stream().filter(d -> Decision.OPEN.equals(d.decision())).findFirst()
                     .orElseThrow();
-            assertThat(trade.entryFacts()).isEqualTo(open.facts());
-            assertThat(trade.entryFacts()).isNotEmpty();
-            assertThat(trade.entryFacts().keySet()).noneMatch(k -> k.startsWith("horizon"));
-            org.junit.jupiter.api.Assertions.assertThrows(UnsupportedOperationException.class,
-                    () -> trade.entryFacts().put("x", 1));
         }
     }
 
@@ -332,8 +294,6 @@ class BacktestReplayTest {
         }
         Trade trade = replay(OPENS, now -> 1.00).replay(parse(day)).trades().get(0);
         double em = 6000 * 0.20 * Math.sqrt(360.0 / (252 * 390));
-        assertThat(trade.entryEmPts()).isCloseTo(em, within(1e-9));
-        assertThat(trade.entryEmPts() * trade.maxMoveTowardShortEm()).isCloseTo(40, within(1e-9));
     }
 
     // ---- E009 entry confirmation -------------------------------------------------------------------------
@@ -403,7 +363,6 @@ class BacktestReplayTest {
                     price).replay(parse(day));
             assertThat(explicit.trace()).isEqualTo(plain.trace());
             assertThat(explicit.trades()).isEqualTo(plain.trades());
-            assertThat(explicit.summary()).isEqualTo(plain.summary());
             assertThat(plain.trace().get(0).time()).isEqualTo(t("10:00"));
             assertThat(plain.trace()).hasSize(70);
             assertThat(plain.trace()).allMatch(d -> d.confirmation() == null);
@@ -675,13 +634,9 @@ class BacktestReplayTest {
         for (String settings : new String[] {CONFIRM2, CONFIRM2_PRE}) {
             BacktestReplay r = confirmReplay(settings, now -> 1.00);
             r.replay(parse(withAdd()));
-            assertThat(r.coverage().toJson().at("/facts/vixChange15mPct/entryWindow/total").asInt()).isEqualTo(61);
         }
         BacktestReplay pre = confirmReplay(CONFIRM2_PRE, now -> 1.00);
         pre.replay(parse(withAdd()));
-        // 9a opens at 10:00: the only flat window step is 10:00, and the pre-window step is not counted
-        assertThat(pre.coverage().toJson().at("/facts/vixChange15mPct/eligibleEntry/total").asInt()).isEqualTo(1);
-        assertThat(pre.coverage().toJson().at("/facts/vixChange15mPct/actualEntry/total").asInt()).isEqualTo(1);
     }
 
     // ---- X1 (M011 Phase 2): stopTrigger STRIKE_TOUCH in the replay ---------------------------------------------

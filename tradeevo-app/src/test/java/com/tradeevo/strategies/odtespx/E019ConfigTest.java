@@ -318,7 +318,6 @@ class E019ConfigTest {
         assertThat(v19.trace()).anyMatch(d -> "FALSE".equals(d.ruleResults().get(GATE)));
         assertThat(strip(v19.trace())).isEqualTo(strip(v3.trace()));
         assertThat(strip(v19.trades())).isEqualTo(strip(v3.trades()));
-        assertThat(strip(v19.summary())).isEqualTo(strip(v3.summary()));
     }
 
     // ---- real time, through the engine ----------------------------------------------------------------------------
@@ -382,7 +381,7 @@ class E019ConfigTest {
         rules.add(e019Gate());
         java.time.LocalDate d1 = java.time.LocalDate.of(2026, 4, 2);
         java.time.LocalDate d2 = java.time.LocalDate.of(2026, 4, 3);
-        RunRecord r = GATED_ENGINE.run(config(n), List.of(new DataFile(d1, wideDay("10:25")),
+        RunRecord r = Traced.run(GATED_ENGINE, config(n), List.of(new DataFile(d1, wideDay("10:25")),
                 new DataFile(d2, quietRisingDay("2026-04-03"))), RunMode.BACKTEST, d1, d2);
         assertThat(r.status()).as(r.error()).isEqualTo(RunStatus.COMPLETED);
         JsonNode d = r.details();
