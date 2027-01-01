@@ -171,44 +171,19 @@ public final class Valuations {
         return new Snapshot(observed, available, Source.MODEL, values, Map.of());
     }
 
-    public record SnapshotAssessment(String identity,Instant observed,Instant completed,Source source,Snapshot visible,String disposition) {}
-    public record SnapshotTrace(SnapshotChoice choice,List<SnapshotAssessment> assessments) {
-        public SnapshotTrace { assessments = List.copyOf(assessments); }
-    }
-
     public static SnapshotChoice snapshotAt(List<Snapshot> snapshots, Instant nominal, Instant cutoff, Duration age,
-                                     Source source) {
-        return snapshotAt(snapshots,nominal,cutoff,age,source,null);
-    }
-
-    public static SnapshotChoice snapshotAt(List<Snapshot> snapshots,Instant nominal,Instant cutoff,Duration age,
-                                            Source source,java.util.function.Consumer<SnapshotTrace> trace) {
+                                            Source source) {
         Instant earliest = nominal.minus(age);
         List<Snapshot> eligible = new ArrayList<>();
-        List<SnapshotAssessment> assessments = new ArrayList<>();
         for (Snapshot snapshot : snapshots) {
-            if (snapshot.completed().isAfter(cutoff)) continue;
-            String rejection = snapshot.source()!=source ? "SOURCE_MISMATCH" : snapshot.observed().isBefore(earliest)
-                    ? "STALE" : snapshot.observed().isAfter(cutoff) ? "OBSERVATION_AFTER_CUTOFF" : null;
-            if (rejection!=null) {
-                if (trace!=null) assessments.add(new SnapshotAssessment(snapshot.identity(),snapshot.observed(),snapshot.completed(),snapshot.source(),null,rejection));
-            } else {
-                Snapshot visible = snapshot.visibleAt(cutoff);
-                eligible.add(visible);
-                if (trace!=null) assessments.add(new SnapshotAssessment(snapshot.identity(),snapshot.observed(),snapshot.completed(),snapshot.source(),visible,"ELIGIBLE"));
-            }
+            if (!snapshot.completed().isAfter(cutoff) && snapshot.source()==source
+                    && !snapshot.observed().isBefore(earliest) && !snapshot.observed().isAfter(cutoff))
+                eligible.add(snapshot.visibleAt(cutoff));
         }
         var ordered = eligible.stream().distinct().sorted(Comparator.comparing(Snapshot::observed).reversed()).toList();
-        SnapshotChoice choice = ordered.isEmpty() ? new SnapshotChoice(null,null)
+        return ordered.isEmpty() ? new SnapshotChoice(null,null)
                 : ordered.size()>1 && ordered.get(0).observed().equals(ordered.get(1).observed())
                 ? new SnapshotChoice(null,ordered.getFirst().observed()) : new SnapshotChoice(ordered.getFirst(),null);
-        if (trace!=null) {
-            var finalAssessments = assessments.stream().map(a -> a.visible()==null ? a : new SnapshotAssessment(
-                    a.identity(),a.observed(),a.completed(),a.source(),a.visible(),choice.conflictAt()!=null && a.visible().observed().equals(choice.conflictAt())
-                            ? "LATEST_CONFLICT" : a.visible().equals(choice.snapshot()) ? "SELECTED" : "OTHER_ELIGIBLE")).toList();
-            trace.accept(new SnapshotTrace(choice,finalAssessments));
-        }
-        return choice;
     }
 
     public record StrikeAssessment(BigDecimal strike,double distance,Pair pair,String disposition) {}

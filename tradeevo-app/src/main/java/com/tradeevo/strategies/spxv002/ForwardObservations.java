@@ -39,15 +39,6 @@ public final class ForwardObservations {
     public record SpyEvaluation(Instant cutoff,List<SpySlot> slots,List<SpyInputAssessment> assessments) {
         public SpyEvaluation { slots = List.copyOf(slots); assessments = List.copyOf(assessments); }
     }
-    public record SessionReadingAudit(Instant assessedThrough,List<ReadingAudit> add,List<ReadingAudit> spy,
-                                      List<Notice> addResolutionNotices,List<ClockNotice> clockNotices,
-                                      SpyEvaluation finalSpyAssessment,List<AddSlotAssessment> fixedAddAssessments) {
-        public SessionReadingAudit {
-            add = List.copyOf(add); spy = List.copyOf(spy);
-            addResolutionNotices = List.copyOf(addResolutionNotices); clockNotices = List.copyOf(clockNotices);
-            fixedAddAssessments=List.copyOf(fixedAddAssessments);
-        }
-    }
     public record AddView(boolean present, List<Sample> samples, List<Notice> notices,
                           List<ReadingAudit> readings,List<HistoricalObservations.SampleAssignment> historicalAssignments,
                           List<AddSlotAssessment> forwardAssignments) {
@@ -81,12 +72,10 @@ public final class ForwardObservations {
 
     public Instant completedWatermark() { return watermark; }
 
-    public ForwardObservations(CalendarDay day, Designation designation, V002Journal journal) {
+    public ForwardObservations(CalendarDay day, Designation designation) {
         this.day = day;
         this.designation = designation;
         designation.validate(day);
-        journal.append(V002Journal.Requirement.R4, designation.recordedAt(), null, null, null,
-                designation.evidence(), designation);
     }
 
     /** Supply all receipts through a watermark before asking for a view. */
@@ -281,16 +270,6 @@ public final class ForwardObservations {
     }
 
     /** Receipt classifications as of the supplied watermark; independent of the final trading check. */
-    public SessionReadingAudit sessionReadingAudit(Instant through) {
-        requireVisibleThrough(through);
-        int observedSlots = 0;
-        while (observedSlots<76 && !cutoff(day,observedSlots+1).isAfter(through)) observedSlots++;
-        return new SessionReadingAudit(through,readingAudits(Symbol.ADD,through,end(day,78)),
-                readingAudits(Symbol.SPY,through,end(day,78)),addSet(through).notices(),
-                clockNotices.stream().filter(n -> !n.visibleAt().isAfter(through)).toList(),
-                evaluateSpy(observedSlots,through),List.copyOf(fixedAssignments.values()));
-    }
-
     private List<ReadingAudit> readingAudits(Symbol symbol,Instant visibility,Instant nominalEnd) {
         List<ReadingAudit> readings = new ArrayList<>();
         List<Reading> priorRecords = new ArrayList<>();

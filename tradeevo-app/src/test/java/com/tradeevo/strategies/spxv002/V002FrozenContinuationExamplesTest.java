@@ -6,7 +6,6 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import com.tradeevo.pricing.SpreadDirection;
 import com.tradeevo.strategies.spxv001.SessionInputs.*;
 import com.tradeevo.strategies.spxv002.HistoricalObservations.AddRow;
 import org.junit.jupiter.api.Test;
@@ -170,7 +169,7 @@ class V002FrozenContinuationExamplesTest {
                  {"t":"09:40","o":5999.58,"h":6002,"l":5995,"c":5999.58,"v":1}
                 ]},"other_indexes_history":[]}}
                 """.formatted(secondVolume));
-        var history=HistoricalObservations.project(payload,day,new V002Journal(),Evidence.CONTROLLED).history();
+        var history=HistoricalObservations.project(payload,day,Evidence.CONTROLLED).history();
         var grid=new Bars(day,Timing.R4.barGrace());
         grid.advance(LocalTime.of(9,45),cutoff(day,3),history.bars());
         return grid.checks();

@@ -5,7 +5,6 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import com.tradeevo.strategies.spxv001.Execution;
 import com.tradeevo.strategies.spxv001.SessionInputs.*;
 import com.tradeevo.strategies.spxv002.HistoricalObservations.*;
@@ -90,8 +89,8 @@ class V002FrozenRemainingExamplesTest {
                     if (conflict) assertEquals(end(day,20).plusSeconds(30),assignment.actual().decisiveAt());
                 }
             }
-            var journal=new V002Journal();
-            var identity=new V002Journal.Identity("V002","r5",V002Session.SOURCE_COMMIT,"fixture","fixture",Map.of(),Variant.EP_H1,V002Journal.effectiveParameters());
+            var journal=new Observed();
+            var identity=Variant.EP_H1;
             var port=new Execution() {
                 @Override public void submit(Order order) { fail("No ruler or listing in this fixture"); }
                 @Override public void cancel(Order order,java.time.Instant requested) { fail("No order"); }
@@ -101,9 +100,9 @@ class V002FrozenRemainingExamplesTest {
             List<V002Session.Receipt> receipts=new ArrayList<>();
             for (var b:all) receipts.add(new V002Session.Receipt(b.firstDelivery().available(),receipts.size()+1L,Evidence.MODELED,b.firstDelivery(),b.firstDelivery()));
             session.advanceTo(day.at(LocalTime.of(16,10)),receipts);
-            var unresolved=journal.records().stream().map(V002Journal.Record::input).filter(V002Session.UnresolvedSpy.class::isInstance)
-                    .map(V002Session.UnresolvedSpy.class::cast).findFirst().orElseThrow();
-            assertEquals(conflict?List.of():List.of(20),unresolved.slots());
+            var last=session.snapshots().getLast().spy();
+            var unresolved=java.util.stream.IntStream.rangeClosed(1,last.size()).filter(j->last.get(j-1).state()==SpyState.SPY_PENDING).boxed().toList();
+            assertEquals(conflict?List.of():List.of(20),unresolved);
         }
     }
 }

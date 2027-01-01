@@ -31,8 +31,7 @@ class V002Phase1PreparationTest {
     }
 
     private ForwardObservations forward() {
-        return new ForwardObservations(day,new Designation("ADD","SPY",day.at(LocalTime.of(9,0)),Evidence.CONTROLLED),
-                new V002Journal());
+        return new ForwardObservations(day,new Designation("ADD","SPY",day.at(LocalTime.of(9,0)),Evidence.CONTROLLED));
     }
 
     @Test void fixedAddSnapshotSurvivesLaterRevision() {

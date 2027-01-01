@@ -18,7 +18,7 @@ class V002FrozenAddExamplesTest {
     final CalendarDay day=new CalendarDay(LocalDate.of(2000,1,3),Day.NORMAL);
     long sequence;
     private Instant t(String time){return day.at(LocalTime.parse(time));}
-    private ForwardObservations source(){return new ForwardObservations(day,new Designation("S1","SPY",t("09:00"),Evidence.CONTROLLED),new V002Journal());}
+    private ForwardObservations source(){return new ForwardObservations(day,new Designation("S1","SPY",t("09:00"),Evidence.CONTROLLED));}
     private Reading reading(String source,String key,Instant o,Interval interval,int revision,int value,Instant available,
                             Origin origin,ClockStatus clock,String supersedes,Instant commit){
         return new Reading(day.date(),Symbol.ADD,source,new NativeKey(key.getBytes(java.nio.charset.StandardCharsets.UTF_8)),

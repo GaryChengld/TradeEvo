@@ -21,16 +21,15 @@ class V002FrozenFocusedOriginalExamplesTest {
         return new Delivery(end(calendar,slot),end(calendar,slot).plusSeconds(20),close,close+1,close-1,close,usable);
     }
     private record Input(Instant time,Object value) {}
-    private record Result(V002Session session,V002Journal journal) {}
+    private record Result(V002Session session,Observed journal) {}
     private Result initialize(BarEvent first,BarEvent second) {
-        var journal=new V002Journal();
+        var journal=new Observed();
         var execution=new Execution() {
             @Override public void submit(Order order) { fail("No order expected during initialization"); }
             @Override public void cancel(Order order,Instant at) { fail("No cancellation expected"); }
         };
         var session=new V002Session(new SessionContext(day,LocalTime.of(16,0),null,"fixture"),
-                new V002Journal.Identity(V002Session.VERSION,V002Session.REVISION,V002Session.SOURCE_COMMIT,
-                        "fixture","supplied-model",Map.of(),Variant.EP_F,V002Journal.effectiveParameters()),
+                Variant.EP_F,
                 Evidence.CONTROLLED,new Designation("ADD","SPY",day.at(LocalTime.of(9,0)),Evidence.CONTROLLED),
                 List.of(),null,execution,journal);
         List<Input> events=new ArrayList<>();
@@ -58,8 +57,6 @@ class V002FrozenFocusedOriginalExamplesTest {
         var decision=init(result);
         assertEquals(LocalTime.of(10,0),decision.nominal());
         assertEquals(Integer.valueOf(origin),decision.origin());
-        assertEquals(path,decision.diagnostics().openingPath());
-        assertEquals(6000.0,decision.diagnostics().referenceSpot());
         assertEquals(14.02,decision.rulerVix().value());
         assertEquals(6000.0*(14.02/100.0)/Math.sqrt(19656.0),decision.ruler(),1e-12);
         assertEquals(com.tradeevo.strategies.spxv001.V001Session.State.SEEK,result.session().state());
@@ -75,7 +72,6 @@ class V002FrozenFocusedOriginalExamplesTest {
         var first=init(result).bars().getFirst();
         assertEquals(BarStatus.MISSING,first.status());
         assertEquals(day.at(LocalTime.of(9,45)),first.statusTime());
-        assertTrue(init(result).diagnostics().barExceptions().stream().anyMatch(e -> e.flag()==BarFlag.LATE_BAR));
     }
     private void noTrade(Result result) {
         assertNull(init(result).origin());

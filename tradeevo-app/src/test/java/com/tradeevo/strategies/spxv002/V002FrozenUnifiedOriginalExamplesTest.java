@@ -18,8 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class V002FrozenUnifiedOriginalExamplesTest {
     private final CalendarDay day=new CalendarDay(LocalDate.of(2000,1,3),Day.NORMAL);
     private ForwardObservations forward() {
-        return new ForwardObservations(day,new Designation("ADD","SPY",day.at(LocalTime.of(9,0)),Evidence.CONTROLLED),
-                new V002Journal());
+        return new ForwardObservations(day,new Designation("ADD","SPY",day.at(LocalTime.of(9,0)),Evidence.CONTROLLED));
     }
     private Reading volume(int slot,int revision,BigDecimal value,Instant available,long sequence) {
         return new Reading(day.date(),Symbol.SPY,"SPY",
@@ -154,7 +153,7 @@ class V002FrozenUnifiedOriginalExamplesTest {
     @Test void C26() {
         Instant observed=day.at(LocalTime.of(12,0)), arrival=observed.plusSeconds(5);
         for(int subcase=0;subcase<6;subcase++) {
-            var data=new ForwardObservations(day,new Designation("S1","SPY",day.at(LocalTime.of(9,0)),Evidence.CONTROLLED),new V002Journal());
+            var data=new ForwardObservations(day,new Designation("S1","SPY",day.at(LocalTime.of(9,0)),Evidence.CONTROLLED));
             var input=c26Prior();
             var a=add("K100",0,observed,arrival,new BigDecimal("-900"),150);
             var b=add("K101",0,observed,arrival,new BigDecimal("-900"),151);
@@ -213,14 +212,13 @@ class V002FrozenUnifiedOriginalExamplesTest {
                     Vwap.asOf(bars(29),data.spyAt(29),true).get(28).status());
         }
         for(boolean afterCutoff:new boolean[]{false,true}) {
-            var journal=new V002Journal();
+            var journal=new Observed();
             var execution=new com.tradeevo.strategies.spxv001.Execution() {
                 @Override public void submit(Order order) { fail("No controlled entry expected"); }
                 @Override public void cancel(Order order,Instant time) { fail("No cancellation expected"); }
             };
             var session=new V002Session(new SessionContext(day,LocalTime.of(16,0),null,"fixture"),
-                    new V002Journal.Identity(V002Session.VERSION,V002Session.REVISION,V002Session.SOURCE_COMMIT,
-                            "fixture","supplied-model",Map.of(),Variant.EP_F,V002Journal.effectiveParameters()),
+                    Variant.EP_F,
                     Evidence.CONTROLLED,new Designation("ADD","SPY",day.at(LocalTime.of(9,0)),Evidence.CONTROLLED),
                     List.of(),null,execution,journal);
             record Input(Instant time,Object value) {}
@@ -252,12 +250,9 @@ class V002FrozenUnifiedOriginalExamplesTest {
                         Evidence.CONTROLLED,late,late)));
                 assertSame(check,session.snapshots().getLast());
                 assertEquals(state,session.state());
-                assertTrue(journal.records().stream().map(V002Journal.Record::input)
-                        .filter(Notice.class::isInstance).map(Notice.class::cast)
+                assertTrue(journal.all(Notice.class).stream()
                         .anyMatch(n -> "SPY_AFTER_FINAL_CUTOFF".equals(n.code())));
-                assertTrue(journal.records().stream().map(V002Journal.Record::input)
-                        .filter(V002Session.UnresolvedSpy.class::isInstance).map(V002Session.UnresolvedSpy.class::cast)
-                        .anyMatch(n -> n.slots().contains(75)));
+                assertEquals(SpyState.SPY_PENDING,check.spy().get(74).state());
             }
         }
     }

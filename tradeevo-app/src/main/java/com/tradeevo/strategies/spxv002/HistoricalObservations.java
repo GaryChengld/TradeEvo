@@ -38,24 +38,19 @@ public final class HistoricalObservations {
     }
     /** Archived row locator and original representation; does not assert source-native identity. */
     public record ArchiveSource(LocalDate session, String array, int ordinal, JsonNode original) {
-        public ArchiveSource { original = RecordedPayload.copyJson(original); }
-        @Override public JsonNode original() { return RecordedPayload.copyJson(original); }
+        public ArchiveSource { original = original.deepCopy(); }
+        @Override public JsonNode original() { return original.deepCopy(); }
     }
 
     /** A modeled visibility, not a recovered provider arrival or delivery sequence. */
     public record ModeledInput(String symbol, Instant visibleAt, ArchiveSource source, Object projected,
-                               Instant storedLabel, Interval interval, String disposition) {
-        public ModeledInput { projected = RecordedPayload.copy(projected); }
-        @Override public Object projected() { return RecordedPayload.copy(projected); }
-    }
+                               Instant storedLabel, Interval interval, String disposition) {}
 
     public record ArchiveObservation(String symbol, String archiveIdentity, Object row,
                                      Instant modeledVisibility, String disposition, Integer archiveRowOrdinal) {
         public ArchiveObservation(String symbol,String archiveIdentity,Object row,Instant modeledVisibility,String disposition) {
             this(symbol,archiveIdentity,row,modeledVisibility,disposition,null);
         }
-        public ArchiveObservation { row = RecordedPayload.copy(row); }
-        @Override public Object row() { return RecordedPayload.copy(row); }
     }
     public record SpyCandidate(int rowOrdinal,SpyRow row,Instant modeledVisibility,String disposition) {}
     public record SpyAssignment(int slot,SpySlot actual,List<SpyCandidate> candidates,String representationDisposition) {
@@ -73,24 +68,6 @@ public final class HistoricalObservations {
         public SampleAssignment { candidates = List.copyOf(candidates); }
     }
 
-    public record AddRowAudit(AddRow row, Instant modeledVisibility, Boolean repeat, boolean afterNominalEnd) {}
-
-    /** Descriptive history, bounded by modeled visibility. No additional eligibility rule. */
-    public static List<AddRowAudit> addAuditAt(CalendarDay day, List<AddRow> input, int origin, int slot) {
-        List<AddRowAudit> result = new ArrayList<>();
-        AddRow prior = null;
-        for (AddRow row : input.stream().filter(r -> r.label() != null && r.value() != null
-                && r.label().isAfter(end(day,origin-1)) && !r.label().isAfter(end(day,78))
-                && !r.label().plusSeconds(90).isAfter(cutoff(day,slot)))
-                .sorted(Comparator.comparing(AddRow::label)).toList()) {
-            result.add(new AddRowAudit(row,row.label().plusSeconds(90),
-                    prior == null ? null : row.value().compareTo(prior.value()) == 0,
-                    row.label().isAfter(end(day,slot))));
-            prior = row;
-        }
-        return List.copyOf(result);
-    }
-
     public record Projection(V001Session.History history, List<AddRow> addRows, List<ModeledInput> modeledInputs) {
         public Projection {
             addRows = List.copyOf(addRows);
@@ -101,26 +78,18 @@ public final class HistoricalObservations {
     private HistoricalObservations() {}
 
     /** Caller supplies JSON, not a file or an archive path. */
-    public static Projection project(JsonNode payload, CalendarDay day, V002Journal journal, Evidence evidence) {
-        return project(payload,day,journal,evidence,null);
+    public static Projection project(JsonNode payload, CalendarDay day, Evidence evidence) {
+        return project(payload,day,evidence,null);
     }
 
     /** Use the inherited historical preparation's exact normalized market events when supplied. */
-    static Projection project(JsonNode payload, CalendarDay day, V002Journal journal, Evidence evidence,
-                              V001Session.History sharedHistory) {
+    static Projection project(JsonNode payload, CalendarDay day, Evidence evidence, V001Session.History sharedHistory) {
         if (evidence == Evidence.OBSERVED) throw new IllegalArgumentException("Archive projection has modeled availability");
-        return SourceEnvelope.project(journal,SourceEnvelope.capture(V002Journal.Requirement.R1,"RADARS_ARCHIVE",
-                null,null,evidence,null,payload),() -> projectCaptured(payload,day,journal,evidence,sharedHistory));
-    }
-
-    private static Projection projectCaptured(JsonNode payload,CalendarDay day,V002Journal journal,Evidence evidence,
-                                              V001Session.History sharedHistory) {
-        journal.append(V002Journal.Requirement.R1,null,null,null,null,evidence,payload.deepCopy());
         var market = payload.path("market_data");
         var candleRows = market.path("spx").path("candles_5m");
         var historyRows = market.path("other_indexes_history");
-        var candleSources = archiveSources(day,"market_data.spx.candles_5m",candleRows,journal,evidence);
-        var historySources = archiveSources(day,"market_data.other_indexes_history",historyRows,journal,evidence);
+        var candleSources = archiveSources(day,"market_data.spx.candles_5m",candleRows);
+        var historySources = archiveSources(day,"market_data.other_indexes_history",historyRows);
         RadarsHistory raw = RadarsHistory.read(payload);
         var grid = StartLabeledBarGrid.project(raw.candles(),
                 day.at(com.tradeevo.strategies.spxv001.SessionInputs.OPEN).atZone(com.tradeevo.strategies.spxv001.SessionInputs.EXCHANGE),
@@ -144,12 +113,6 @@ public final class HistoricalObservations {
             modeled.add(new ModeledInput("SPX",event.available(),candleSources.get(bar.sourceRow()),event,
                     day.at(bar.candle().label()),new Interval(bar.end().minusSeconds(300),bar.end()),"PROJECTED"));
         }
-        // The close-boundary row is retained but is not turned into a bar or an invented receipt.
-        for (var boundary : grid.closeBoundaryRows()) {
-            journal.append(V002Journal.Requirement.R1,null,null,null,null,evidence,
-                    new ModeledInput("SPX",null,candleSources.get(boundary.sourceRow()),null,
-                            day.at(boundary.label()),null,"CLOSE_BOUNDARY_EXCLUDED"));
-        }
         List<AddRow> add = new ArrayList<>();
         for (int i = 0; i < raw.indexPoints().size(); i++) {
             var label = day.at(raw.indexPoints().get(i).label());
@@ -162,21 +125,15 @@ public final class HistoricalObservations {
                 var row = new AddRow(label,value.decimalValue(),day.date() + "/" + label,historySources.get(i));
                 add.add(row);
                 modeled.add(new ModeledInput("ADD",label.plusSeconds(90),historySources.get(i),row,label,null,"PROJECTED"));
-            } else {
-                journal.append(V002Journal.Requirement.R1,null,null,null,null,evidence,
-                        new ModeledInput("ADD",null,historySources.get(i),null,label,null,"NO_NUMERIC_OBSERVATION"));
             }
         }
         return new Projection(history,add,modeled);
     }
 
-    private static List<ArchiveSource> archiveSources(CalendarDay day, String array, JsonNode rows,
-                                                      V002Journal journal, Evidence evidence) {
+    private static List<ArchiveSource> archiveSources(CalendarDay day, String array, JsonNode rows) {
         List<ArchiveSource> sources = new ArrayList<>();
         if (rows.isArray()) for (int i = 0; i < rows.size(); i++) {
-            var source = new ArchiveSource(day.date(),array,i,rows.get(i));
-            sources.add(source);
-            journal.append(V002Journal.Requirement.R1,null,null,null,null,evidence,source);
+            sources.add(new ArchiveSource(day.date(),array,i,rows.get(i)));
         }
         return List.copyOf(sources);
     }

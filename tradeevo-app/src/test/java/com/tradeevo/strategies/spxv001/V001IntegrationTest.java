@@ -1,34 +1,25 @@
 package com.tradeevo.strategies.spxv001;
 
 import java.math.BigDecimal;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.Duration;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.tradeevo.core.error.ConflictException;
-import com.tradeevo.market.RadarsHistory;
 import com.tradeevo.pricing.BlackScholesParams;
 import com.tradeevo.pricing.BlackScholesSpreadPricer;
 import com.tradeevo.pricing.OptionType;
 import com.tradeevo.pricing.SpreadDirection;
 import com.tradeevo.pricing.TimeParams;
-import com.tradeevo.store.RunArtifactStore;
 import com.tradeevo.strategies.spxv001.Execution.Action;
 import com.tradeevo.strategies.spxv001.SessionInputs.*;
 import com.tradeevo.strategies.spxv001.Valuations.*;
 
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
 import static com.tradeevo.strategies.spxv001.EntryEvaluation.Reason.*;
 import static com.tradeevo.strategies.spxv001.EntryEvaluation.Status.*;
 import static com.tradeevo.strategies.spxv001.ExampleFixture.*;
-import static com.tradeevo.strategies.spxv001.SessionInputs.EXCHANGE;
 import static com.tradeevo.strategies.spxv001.V001Session.State.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

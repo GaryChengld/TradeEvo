@@ -30,7 +30,7 @@ class V002FrozenLifecycleExamplesTest {
     private Instant t(String time){return day.at(LocalTime.parse(time));}
 
     private final class Fixture {
-        final V002Journal journal=new V002Journal();
+        final Observed journal=new Observed();
         final List<Execution.Order> orders=new ArrayList<>();
         final List<Execution.Order> cancels=new ArrayList<>();
         final List<Instant> cancelTimes=new ArrayList<>();
@@ -41,7 +41,8 @@ class V002FrozenLifecycleExamplesTest {
         final boolean structured;
         final SpreadDirection side;
         long runtime,provider;
-        Fixture(int entrySlot,boolean structured,SpreadDirection side){
+        Fixture(int entrySlot,boolean structured,SpreadDirection side){this(entrySlot,structured,side,true);}
+        Fixture(int entrySlot,boolean structured,SpreadDirection side,boolean observed){
             this.structured=structured;this.side=side;
             pair=new Pair(series,side,bd(side==PCS?"5955":"6045"),bd(side==PCS?"5945":"6055"));
             var port=new Execution(){
@@ -49,8 +50,8 @@ class V002FrozenLifecycleExamplesTest {
                 @Override public void cancel(Order order,Instant at){cancels.add(order);cancelTimes.add(at);}
             };
             session=new V002Session(new SessionContext(day,LocalTime.of(16,0),null,"fixture"),
-                    new V002Journal.Identity("V002","r5",V002Session.SOURCE_COMMIT,"fixture","supplied-model",Map.of(),Variant.EP_F,V002Journal.effectiveParameters()),
-                    Evidence.CONTROLLED,new Designation("ADD",structured?"SPY":null,t("09:00"),Evidence.CONTROLLED),List.of(),null,port,journal);
+                    Variant.EP_F,
+                    Evidence.CONTROLLED,new Designation("ADD",structured?"SPY":null,t("09:00"),Evidence.CONTROLLED),List.of(),null,port,observed?journal:com.tradeevo.core.observe.ExecutionObserver.NONE);
             for(int j=1;j<=78;j++){
                 var at=end(day,j);
                 double high=side==PCS?6000:structured?6024:6025;
@@ -128,8 +129,37 @@ class V002FrozenLifecycleExamplesTest {
             }
             fail("Unexpected retry count");
         }
-        boolean note(String code){return journal.records().stream().map(V002Journal.Record::input).filter(V002Session.AccountingChange.class::isInstance).map(V002Session.AccountingChange.class::cast).flatMap(a->a.causes().stream()).anyMatch(n->n.reason().name().equals(code));}
-        boolean allowance(){return journal.records().stream().map(V002Journal.Record::input).filter(V002Session.AccountingChange.class::isInstance).map(V002Session.AccountingChange.class::cast).anyMatch(V002Session.AccountingChange::allowanceUsed);}
+        boolean note(String code){return journal.all(V001Session.LifecycleAudit.class).stream().flatMap(a->a.notes().stream()).anyMatch(n->n.reason().name().equals(code));}
+        boolean allowance(){return journal.all(V001Session.LifecycleAudit.class).stream().anyMatch(a->a.position()!=null||!a.exposure().isEmpty());}
+    }
+    @Test void observationDoesNotChangeDecisionsOrOrders(){
+        var seen=new Fixture(30,true,PCS,true);var plain=new Fixture(30,true,PCS,false);
+        for(var f:List.of(seen,plain)){f.open();f.check(31);}
+        assertEquals(plain.session.snapshots(),seen.session.snapshots());
+        assertEquals(plain.orders,seen.orders);
+        assertEquals(plain.session.state(),seen.session.state());
+        assertTrue(plain.journal.data().isEmpty());
+        assertTrue(seen.journal.types().containsAll(List.of("session","receipt","decision","timer","lifecycle","valuation")),
+                seen.journal.types().stream().distinct().toList().toString());
+    }
+    @Test void everyReportedEventIsWrittenByTheResearchCollector(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {
+        var f=es();f.open();f.hold();f.settle("5951.00");
+        var mapper=new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules();
+        try(var writer=new com.tradeevo.research.ResearchDataWriter(dir)){
+            var collector=new com.tradeevo.research.ResearchDataCollector(mapper,writer);
+            for(int i=0;i<f.journal.data().size();i++){Object data=f.journal.data().get(i);collector.observe(f.journal.types().get(i),()->data);}
+            assertEquals(f.journal.data().size(),java.nio.file.Files.readAllLines(writer.complete("v002")).size());
+        }
+    }
+    @Test void anObserverFailureStopsTheSession(){
+        var session=new V002Session(new SessionContext(day,LocalTime.of(16,0),null,"fixture"),Variant.EP_F,Evidence.CONTROLLED,
+                new Designation("ADD",null,t("09:00"),Evidence.CONTROLLED),List.of(),null,new Execution(){
+                    @Override public void submit(Order order){}
+                    @Override public void cancel(Order order,Instant at){}
+                },(type,data)->{if(type.equals("timer"))throw new IllegalStateException("disk full");});
+        assertThrows(IllegalStateException.class,()->session.advanceTo(t("16:10"),List.of()));
+        assertEquals(V002Session.RunStatus.TECHNICALLY_INCOMPLETE,session.runStatus());
+        assertThrows(IllegalStateException.class,()->session.advanceTo(t("16:11"),List.of()));
     }
     private Fixture es(){return new Fixture(30,true,PCS);}
     private Fixture esu(){return new Fixture(30,false,PCS);}
@@ -138,17 +168,17 @@ class V002FrozenLifecycleExamplesTest {
     }
     private void gap(Fixture f,int slot){f.trigger(slot,EXIT_DATA_GAP);assertTrue(f.snap(slot).exit().dataConservative());assertEquals(Execution.Action.BUY_TO_CLOSE,f.orders.getLast().action());assertNull(f.orders.getLast().minimumCredit());}
     @Test void A8(){var f=new Fixture(30,false,PCS);f.absent(1,15);f.bar(1,6000,6000,5975,"09:47",true);f.check(15);assertEquals(BarStatus.PENDING,f.snap(15).bars().get(14).status());assertEquals("WAIT_BAR_PENDING",f.snap(15).reason());f.check(16);assertEquals("WAIT_BAR_PENDING",f.snap(16).reason());f.check(17);assertEquals(BarStatus.MISSING,f.snap(17).bars().get(14).status());assertEquals("NO_TRADE_DATA_GAP",f.snap(17).reason());assertEquals(V001Session.State.DONE_NO_TRADE,f.session.state());}
-    @Test void A9(){var f=es();f.absent(1);f.bar(1,6000,6000,5976,"09:47",true);f.absentFrom(37);f.open();gap(f,40);assertEquals(2,f.snap(40).origin());assertEquals("BAR2_FALLBACK",f.snap(40).diagnostics().openingPath());}
+    @Test void A9(){var f=es();f.absent(1);f.bar(1,6000,6000,5976,"09:47",true);f.absentFrom(37);f.open();gap(f,40);assertEquals(2,f.snap(40).origin());}
     @Test void G11(){var f=es();f.mark(32,"1.08");f.enter(30);f.check(31);assertEquals("WAIT_ENTRY_PENDING",f.snap(31).reason());assertEquals(List.of(t("12:06")),f.cancelTimes);f.finalZero(0,"12:06:10",Execution.Status.EXPIRED);assertEquals(V001Session.State.SEEK,f.session.state());assertTrue(f.note("WAIT_ENTRY_NOT_FILLED"));f.check(32);assertEquals(2,f.orders.size());}
     @Test void G12(){var f=new Fixture(48,true,PCS);f.enter(48);f.finalZero(0,"13:36:05",Execution.Status.EXPIRED);assertEquals(V001Session.State.DONE_NO_TRADE,f.session.state());assertTrue(f.note("NO_TRADE_WINDOW_EXPIRED"));}
     @Test void G13(){var f=new Fixture(48,true,PCS);f.enter(48);f.fill(0,"13:33","1.08");assertEquals(V001Session.State.IN_POSITION,f.session.state());f.check(49);assertNotNull(f.snap(49).exit());}
-    @Test void G14(){var f=es();f.enter(30);f.fill(0,"12:01:30","1.55");assertTrue(f.note("FILL_ABOVE_SELECTION_BAND"));f.check(31);var s=f.snap(31);assertEquals(0,bd("1.55").compareTo(s.positionDiagnostics().openingCredit()));assertEquals(0,bd("6.20").compareTo(s.exit().inputs().survivalCap()));assertEquals(0,bd("55.80").compareTo(s.exit().baseHarvestNumerator()));}
+    @Test void G14(){var f=es();f.enter(30);f.fill(0,"12:01:30","1.55");assertTrue(f.note("FILL_ABOVE_SELECTION_BAND"));f.check(31);var s=f.snap(31);assertEquals(0,bd("6.20").compareTo(s.exit().inputs().survivalCap()));assertEquals(0,bd("55.80").compareTo(s.exit().baseHarvestNumerator()));}
     @Test void G15(){var f=es();f.enter(30);f.partial(0,"12:01:30");assertTrue(f.allowance());assertEquals(V001Session.State.EXCEPTION,f.session.state());assertTrue(f.orders.stream().anyMatch(o->o.action()==Execution.Action.FLATTEN_RESIDUAL));}
     @Test void G21(){var f=new Fixture(48,true,PCS);f.enter(48);f.check(49);assertEquals(List.of(t("13:36")),f.cancelTimes);f.fill(0,"13:37","1.08");assertTrue(f.note("LATE_ENTRY_FILL"));assertEquals(V001Session.State.IN_POSITION,f.session.state());f.check(50);assertNotNull(f.snap(50).exit());}
     @Test void G22(){var f=new Fixture(48,true,PCS);f.enter(48);f.finalZero(0,"13:36:20",Execution.Status.EXPIRED);assertEquals(V001Session.State.DONE_NO_TRADE,f.session.state());f.fill(0,"13:36:50","1.08");assertEquals(V001Session.State.EXCEPTION,f.session.state());assertTrue(f.allowance());assertTrue(f.note("SUPERSEDED"));assertTrue(f.orders.stream().anyMatch(o->o.action()==Execution.Action.FLATTEN_RESIDUAL));}
     @Test void G23(){var f=es();f.enter(30);var original=f.snap(30);
         f.pending.add(new Vix(14.02,t("11:59:30"),t("12:01:30"),true));f.pending.add(new Delivery(end(day,30),t("12:02"),6000,6000,5977,6000,true));f.check(31);
-        assertEquals(original,f.snap(30));assertEquals(1,f.orders.size());assertTrue(f.snap(31).diagnostics().barExceptions().stream().anyMatch(e->e.flag()==BarFlag.BAR_REVISION_IGNORED));}
+        assertEquals(original,f.snap(30));assertEquals(1,f.orders.size());}
     @Test void G24(){for(boolean rejected:new boolean[]{false,true}){var f=new Fixture(47,true,PCS);f.enter(47);if(rejected){f.finalZero(0,"13:29",Execution.Status.REJECTED);f.check(48);assertEquals(2,f.orders.size());assertEquals(end(48),f.orders.getLast().nominal());}
         else{f.check(48);assertEquals("WAIT_ENTRY_PENDING",f.snap(48).reason());f.finalZero(0,"13:31:20",Execution.Status.EXPIRED);assertEquals(V001Session.State.DONE_NO_TRADE,f.session.state());assertTrue(f.note("NO_TRADE_WINDOW_EXPIRED"));}}}
     @Test void H21(){var f=es();f.bar(42,5969,5970,5968,"13:00:20",true);f.open();f.trigger(42,EXIT_DEEP_BREAK);assertTrue(f.snap(42).exit().markUnavailable());assertNull(f.orders.getLast().minimumCredit());}
@@ -190,7 +220,6 @@ class V002FrozenLifecycleExamplesTest {
             assertEquals(List.of(PressureEvidence.Volatility.N,PressureEvidence.Volatility.N,PressureEvidence.Volatility.N,
                     PressureEvidence.Volatility.N,PressureEvidence.Volatility.N,PressureEvidence.Volatility.N,
                     PressureEvidence.Volatility.U),exit.inputs().lateWarnings());
-            assertEquals(0,bd("1.08").compareTo(snapshot.positionDiagnostics().openingCredit()));
             assertNull(snapshot.storedEntry().line());
             assertEquals(0,bd("0.324").compareTo(exit.harvestNumerator()));assertEquals(1,exit.harvestDenominator());
             assertEquals(0,bd("4.86").compareTo(exit.baseHarvestNumerator()));
@@ -214,7 +243,7 @@ class V002FrozenLifecycleExamplesTest {
     @Test void J13(){var f=esu();f.bar(76,5975,5976,5974,"15:50:20",true);f.mark(76,"0.05");f.open();f.hold();f.check(76);assertNull(f.snap(76).exit().reason());f.settle("5978.10");closed(f,"SETTLED_LATE_HOLD","0.00");}
     @Test void J15(){var f=esu();f.bar(76,5975,5976,5974,"15:50:20",true);f.open();f.hold();f.check(76);assertTrue(f.snap(76).exit().markUnavailable());assertEquals("LATE_CHECK_UNAVAILABLE(R1)",f.snap(76).reason());assertNull(f.snap(76).exit().reason());assertEquals(V001Session.State.LATE_HOLD,f.session.state());f.settle("5978.10");closed(f,"SETTLED_LATE_HOLD","0.00");}
     @Test void J16(){lateGap(false);}
-    @Test void J19(){var f=lateGap(true);f.advance(t("15:52"));assertEquals(V001Session.State.EXIT_PENDING,f.session.state());assertEquals(2,f.orders.size());f.zeroUntilClose();f.settle("5978.10");f.advance(t("16:10"));closed(f,"EXIT_LATE_DATA_SETTLED","0.00");var market=f.journal.records().stream().map(V002Journal.Record::input).filter(V002Session.FinalMarket.class::isInstance).map(V002Session.FinalMarket.class::cast).findFirst().orElseThrow();assertEquals(BarStatus.VALID,market.lateFinalStatus());assertEquals(20/(6000*.1402/Math.sqrt(19656)*Math.sqrt(2)),market.lateCounterfactualCushion(),1e-12);}
+    @Test void J19(){var f=lateGap(true);f.advance(t("15:52"));assertEquals(V001Session.State.EXIT_PENDING,f.session.state());assertEquals(2,f.orders.size());f.zeroUntilClose();f.settle("5978.10");f.advance(t("16:10"));closed(f,"EXIT_LATE_DATA_SETTLED","0.00");}
     @Test void J22(){var f=lateGap(false);f.advance(t("15:56"));f.finalZero(1,"15:56:20",Execution.Status.CANCELLED);assertEquals(t("15:56:20"),f.orders.getLast().submitted());f.advance(t("16:00"));f.finalZero(2,"16:00:10",Execution.Status.CANCELLED);f.settle("5978.10");closed(f,"EXIT_LATE_DATA_SETTLED","0.00");assertEquals(3,f.orders.size());}
     @Test void J23(){assertFalse(TradingDecisions.harvestEligible(bd("0.50"),bd("0.50"),bd("0.324"),1));lateGap(false);}
     private Fixture deep(){var f=es();f.bar(42,5969,5970,5968,"13:00:20",true);f.open();f.trigger(42,EXIT_DEEP_BREAK);return f;}

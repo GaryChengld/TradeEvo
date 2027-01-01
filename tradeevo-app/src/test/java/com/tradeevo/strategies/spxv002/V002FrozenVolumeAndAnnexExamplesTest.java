@@ -29,7 +29,7 @@ class V002FrozenVolumeAndAnnexExamplesTest {
                 Semantics.INTERVAL,new Interval(end(day,slot-1),end),"id-"+key,0,null,Origin.AUTOMATED,ClockStatus.SYNCHRONIZED,
                 end,end,visibility,slot,true,BigDecimal.valueOf(volume),Long.toString(volume),Evidence.CONTROLLED);
     }
-    private ForwardObservations source(){return new ForwardObservations(day,new Designation("ADD","SPY",day.at(LocalTime.of(9,0)),Evidence.CONTROLLED),new V002Journal());}
+    private ForwardObservations source(){return new ForwardObservations(day,new Designation("ADD","SPY",day.at(LocalTime.of(9,0)),Evidence.CONTROLLED));}
     private List<BarCheck> bars(int n){
         var list=new ArrayList<BarCheck>();
         for(int j=1;j<=n;j++){
@@ -49,20 +49,21 @@ class V002FrozenVolumeAndAnnexExamplesTest {
     private void pending(List<Vwap.Value> values,int from){for(int j=from;j<=values.size();j++){assertEquals(Vwap.Status.PREFIX_PENDING,values.get(j-1).status());assertNull(values.get(j-1).value());}}
     private void available(List<Vwap.Value> values){assertTrue(values.stream().allMatch(v->v.status()==Vwap.Status.AVAILABLE));}
     private void unresolved(int missing,List<Reading> rows,List<BarCheck> checks){
-        var journal=new V002Journal();var execution=new Execution(){
+        var journal=new Observed();var execution=new Execution(){
             @Override public void submit(Order order){fail("No ruler/listing supplied");}
             @Override public void cancel(Order order,Instant requested){fail("No order");}
         };
         var session=new V002Session(new SessionContext(day,LocalTime.of(16,0),null,"fixture"),
-                new V002Journal.Identity("V002","r5",V002Session.SOURCE_COMMIT,"fixture","fixture",Map.of(),Variant.EP_F,V002Journal.effectiveParameters()),
+                Variant.EP_F,
                 Evidence.CONTROLLED,new Designation("ADD","SPY",day.at(LocalTime.of(9,0)),Evidence.CONTROLLED),List.of(),null,execution,journal);
         List<V002Session.Receipt> receipts=new ArrayList<>();
         List<Object> all=new ArrayList<>(rows);for(var b:checks)if(b.firstDelivery()!=null)all.add(b.firstDelivery());
         all.sort(java.util.Comparator.comparing(o->o instanceof Reading r?r.available():((BarEvent)o).available()));
         for(Object item:all){var at=item instanceof Reading r?r.available():((BarEvent)item).available();receipts.add(new V002Session.Receipt(at,receipts.size()+1L,Evidence.CONTROLLED,item,item));}
         session.advanceTo(day.at(LocalTime.of(16,10)),receipts);
-        var unresolved=journal.records().stream().map(V002Journal.Record::input).filter(V002Session.UnresolvedSpy.class::isInstance).map(V002Session.UnresolvedSpy.class::cast).findFirst().orElseThrow();
-        assertEquals(List.of(missing),unresolved.slots());
+        var last=session.snapshots().getLast().spy();
+            var unresolved=java.util.stream.IntStream.rangeClosed(1,last.size()).filter(j->last.get(j-1).state()==SpyState.SPY_PENDING).boxed().toList();
+        assertEquals(List.of(missing),unresolved);
     }
     @Test void D15(){
         var f=source();var b=bars(76);f.receive(volumes(31,29),cutoff(day,31));var before=asOf(f,31,b);pending(before,29);
@@ -113,7 +114,7 @@ class V002FrozenVolumeAndAnnexExamplesTest {
         var mapper=new ObjectMapper();var root=mapper.createObjectNode();var market=root.putObject("market_data");var candles=market.putObject("spx").putArray("candles_5m");
         for(int j=1;j<=18;j++)candles.addObject().put("t",end(j-1).toString()).put("o",6000).put("h",6001).put("l",5999).put("c",6000).put("vwap",1);
         var points=market.putArray("other_indexes_history");points.addObject().put("time","10:59").put("vix",14.10);points.addObject().put("time","11:00").put("vix",14.20);
-        var projection=HistoricalObservations.project(root,day,new V002Journal(),Evidence.MODELED);
+        var projection=HistoricalObservations.project(root,day,Evidence.MODELED);
         var current=PressureEvidence.vixWindow(projection.history().vix(),"CURRENT",day.at(LocalTime.of(10,50)),cutoff(day,18),cutoff(day,18),false,new ArrayList<>(),new ArrayList<>());
         assertEquals(14.10,current.value());assertEquals(day.at(LocalTime.of(10,59)),current.observed());
         assertEquals(day.at(LocalTime.of(11,0,30)),current.available());

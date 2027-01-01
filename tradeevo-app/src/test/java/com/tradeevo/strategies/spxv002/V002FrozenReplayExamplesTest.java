@@ -6,35 +6,27 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.nio.file.Path;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.tradeevo.execution.FillLedger;
 import com.tradeevo.pricing.OptionType;
 import com.tradeevo.pricing.SpreadDirection;
-import com.tradeevo.store.RunArtifactStore;
 import com.tradeevo.strategies.spxv001.Execution;
 import com.tradeevo.strategies.spxv001.SessionInputs.*;
 import com.tradeevo.strategies.spxv001.Valuations.*;
-import com.tradeevo.strategies.spxv001.V001Session;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import static com.tradeevo.strategies.spxv002.V002Inputs.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 // Restricted D14 and N1 exact controlled scenarios. No provider or archive accessed.
 class V002FrozenReplayExamplesTest {
-    @TempDir Path directory;
     final CalendarDay day=new CalendarDay(LocalDate.of(2000,1,3),Day.NORMAL);
-    final ObjectMapper mapper=new ObjectMapper().findAndRegisterModules();
     private BigDecimal bd(String value){return new BigDecimal(value);}
 
     private final class Fixture {
-        final V002Journal journal=new V002Journal();
+        final Observed journal=new Observed();
         final List<Execution.Order> orders=new ArrayList<>();
         final List<Object> pending=new ArrayList<>();
         final Series series=new Series("fixture",day.date());
@@ -47,7 +39,7 @@ class V002FrozenReplayExamplesTest {
                 @Override public void cancel(Order order,Instant requested){}
             };
             session=new V002Session(new SessionContext(day,LocalTime.of(16,0),null,"fixture"),
-                    new V002Journal.Identity("V002","r5",V002Session.SOURCE_COMMIT,"fixture","fixture",Map.of(),Variant.EP_F,V002Journal.effectiveParameters()),
+                    Variant.EP_F,
                     Evidence.CONTROLLED,new Designation("ADD","SPY",day.at(LocalTime.of(9,0)),Evidence.CONTROLLED),
                     List.of(),null,execution,journal);
             for(int j=1;j<=32;j++){
@@ -106,11 +98,6 @@ class V002FrozenReplayExamplesTest {
             }
             pending.add(new Execution.Report(1,order.id(),Execution.Status.FILLED,at,at,fills,quantities,bd("3.00")));
             advance(at);
-        }
-        List<V002Journal.StoredRecord> stored(String id){
-            var store=new RunArtifactStore(directory,mapper);
-            journal.save(store,id,"journal");
-            return V002Journal.read(store,id,"journal");
         }
     }
     private void initialVwap(V002Session.DecisionSnapshot initial){

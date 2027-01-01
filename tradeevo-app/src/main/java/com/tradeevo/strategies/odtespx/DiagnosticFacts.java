@@ -1,9 +1,7 @@
 package com.tradeevo.strategies.odtespx;
 
-import java.time.Duration;
 import java.time.LocalTime;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -39,11 +37,7 @@ final class DiagnosticFacts {
     private DiagnosticFacts() {
     }
 
-    /**
-     * @param lookbackMinutes S minus the reference time in minutes, only for facts present
-     * @param notYetAvailable facts that cannot be computed yet because the history is still too short
-     */
-    record Result(Map<String, Object> facts, Map<String, Long> lookbackMinutes, Set<String> notYetAvailable) {
+    record Result(Map<String, Object> facts) {
     }
 
     /** The §4.5 candle check for new calculations. */
@@ -55,21 +49,18 @@ final class DiagnosticFacts {
     static Result compute(LocalTime t, List<Candle> candles, List<Point> points, DataPoint spx, DataPoint vix,
             DataPoint add, Double emDay) {
         Map<String, Object> facts = new LinkedHashMap<>();
-        Map<String, Long> lookback = new LinkedHashMap<>();
-        Set<String> notYet = new LinkedHashSet<>();
         if (vix.valid()) {
-            vixChange(points, vix, 15, "vixChange15mPct", facts, lookback);
-            vixChange(points, vix, 30, "vixChange30mPct", facts, lookback);
+            vixChange(points, vix, 15, "vixChange15mPct", facts);
+            vixChange(points, vix, 30, "vixChange30mPct", facts);
         }
         if (add.valid()) {
-            addChange(points, add, 15, "addChange15m", facts, lookback);
-            addChange(points, add, 30, "addChange30mStrict", facts, lookback);
+            addChange(points, add, 15, "addChange15m", facts);
+            addChange(points, add, 30, "addChange30mStrict", facts);
         }
-        spxFacts(candles, spx, vix, emDay, facts, lookback);
+        spxFacts(candles, spx, vix, emDay, facts);
         openingRange(candles, emDay, facts);
         facts.putAll(momentum(candles, t, emDay));
-        notYetAvailable(candles, notYet);
-        return new Result(facts, lookback, notYet);
+        return new Result(facts);
     }
 
     private static final int RANGE_BARS = 6;
@@ -114,24 +105,13 @@ final class DiagnosticFacts {
         return found;
     }
 
-    /** Facts that are absent only because too little of the session has passed (§4.3 table). */
-    private static void notYetAvailable(List<Candle> candles, Set<String> notYet) {
-        if (candles.isEmpty() || candles.getLast().t().isBefore(candles.getFirst().t().plusMinutes(30))) {
-            notYet.addAll(List.of("spxChange30mPts", "spxChange30mEm", "trendEfficiency30m", "realizedVol30m",
-                    "realizedVsImplied30m"));
-        }
-        if (candles.size() < RANGE_BARS) {
-            notYet.addAll(List.of("openingRangeHigh", "openingRangeLow", "openingRangePts", "openingRangeEm"));
-        }
-    }
-
     private static boolean positive(Double v) {
         return v != null && Double.isFinite(v) && v > 0;
     }
 
     /** §4.3: change, trend efficiency and realized volatility over the last 30 minutes of candles. */
     private static void spxFacts(List<Candle> candles, DataPoint spx, DataPoint vix, Double emDay,
-            Map<String, Object> facts, Map<String, Long> lookback) {
+            Map<String, Object> facts) {
         if (!spx.valid() || candles.isEmpty() || !validBar(candles.getLast())) {
             return;
         }
@@ -148,12 +128,9 @@ final class DiagnosticFacts {
             if (ref != null) {
                 double pts = last.c() - ref.c();
                 if (Double.isFinite(pts)) {
-                    long minutes = Duration.between(ref.t(), last.t()).toMinutes();
                     facts.put("spxChange30mPts", pts);
-                    lookback.put("spxChange30mPts", minutes);
                     if (positive(emDay) && Double.isFinite(pts / emDay)) {
                         facts.put("spxChange30mEm", pts / emDay);
-                        lookback.put("spxChange30mEm", minutes);
                     }
                 }
             }
@@ -225,30 +202,28 @@ final class DiagnosticFacts {
     }
 
     private static void vixChange(List<Point> points, DataPoint cur, int minutes, String name,
-            Map<String, Object> facts, Map<String, Long> lookback) {
+            Map<String, Object> facts) {
         Point ref = reference(points, cur.sourceTime(), minutes, Point::vixUsable);
         if (ref == null || ref.vix() == null || ref.vix() <= 0) {
             return;
         }
-        put(name, (cur.value() - ref.vix()) / ref.vix() * 100, cur.sourceTime(), ref, facts, lookback);
+        put(name, (cur.value() - ref.vix()) / ref.vix() * 100, facts);
     }
 
     private static void addChange(List<Point> points, DataPoint cur, int minutes, String name,
-            Map<String, Object> facts, Map<String, Long> lookback) {
+            Map<String, Object> facts) {
         Point ref = reference(points, cur.sourceTime(), minutes, p -> p.add() != null);
         if (ref == null) {
             return;
         }
-        put(name, cur.value() - ref.add(), cur.sourceTime(), ref, facts, lookback);
+        put(name, cur.value() - ref.add(), facts);
     }
 
-    private static void put(String name, double value, LocalTime source, Point ref, Map<String, Object> facts,
-            Map<String, Long> lookback) {
+    private static void put(String name, double value, Map<String, Object> facts) {
         if (!Double.isFinite(value)) {
             return;
         }
         facts.put(name, value);
-        lookback.put(name, Duration.between(ref.time(), source).toMinutes());
     }
 
     /** The last usable point with time in {@code [source - minutes - 5, source - minutes]}, or null. */

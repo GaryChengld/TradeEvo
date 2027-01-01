@@ -136,39 +136,13 @@ public final class V001Session {
         public OrderAccounting { filled = Map.copyOf(filled); signed = Map.copyOf(signed); }
     }
     public record LifecycleCause(String clock, LocalTime nominal, Event event, String timer, Order timerOrder) {}
-    public record StateTransition(State before,State after) {}
-    /** Actual intermediate mutations of the shared ledger, emitted only for a grid-policy observer. */
-    public record ReconciliationBoundary(long sequence,LifecycleCause cause,Instant at,String disposition,
-                                         Order order,FillLedger.Fill<Leg> fill,Closure supersededClosure,State state,
-                                         Position position,Order entryOrder,Reason originalExitReason,boolean executionBlocked,
-                                         Map<Leg,Integer> exposure,Map<String,FillLedger.Fill<Leg>> fills,
-                                         BigDecimal proceeds,List<OrderAccounting> orders,Closure closure) {
-        public ReconciliationBoundary {
-            exposure=Map.copyOf(exposure); fills=Map.copyOf(fills); orders=List.copyOf(orders);
-        }
-    }
-    /** In-memory evidence after an interrupted call; does not attest provider-side order outcomes. */
-    public record PartialLifecycleEvidence(Instant completedWatermark,State state,LocalTime nextDecision,
-                                          boolean executionBlocked,boolean closeProcessed, int receivedEventCount,
-                                          List<Event> queuedEvents,List<OrderEvent> currentOrderEvents,List<Note> currentNotes,
-                                          List<OrderAccounting> orders,Map<Leg,Integer> exposure,
-                                          Map<String,FillLedger.Fill<Leg>> fills,BigDecimal proceeds,Closure closure,
-                                          List<StateTransition> transitions,LifecycleCause activeCause,ReconciliationBoundary lastBoundary) {
-        public PartialLifecycleEvidence {
-            queuedEvents = List.copyOf(queuedEvents); currentOrderEvents = List.copyOf(currentOrderEvents);
-            currentNotes = List.copyOf(currentNotes); orders = List.copyOf(orders); exposure = Map.copyOf(exposure);
-            fills = Map.copyOf(fills); transitions = List.copyOf(transitions);
-        }
-    }
     public record LifecycleAudit(LifecycleCause cause, Instant at, State before, State after, Position position,
                                  Map<Leg,Integer> exposure, Closure closure, List<OrderEvent> events,
                                  List<Note> notes, Map<String,FillLedger.Fill<Leg>> fills, BigDecimal proceeds,
-                                 List<OrderAccounting> orders, List<Closure> superseded, Reason originalExitReason,
-                                 List<StateTransition> transitions) {
+                                 List<OrderAccounting> orders, List<Closure> superseded, Reason originalExitReason) {
         public LifecycleAudit {
             exposure = Map.copyOf(exposure); events = List.copyOf(events); notes = List.copyOf(notes);
             fills = Map.copyOf(fills); orders = List.copyOf(orders); superseded = List.copyOf(superseded);
-            transitions = List.copyOf(transitions);
         }
     }
 
@@ -183,17 +157,8 @@ public final class V001Session {
         BigDecimal selectionCap();
         Directive evaluate(LocalTime nominal, Instant cutoff, State state, Position position,
                            History history, List<BarCheck> bars);
-        default void marketIssues(List<BarException> exceptions) {}
         default void timer(String kind, Instant at, Order order) {}
-        default void lifecycle(String clock, Instant at, State before, State after, Position position,
-                               Map<Leg, Integer> exposure, Closure closure, List<OrderEvent> orderEvents,
-                               List<Note> notes, Map<String, FillLedger.Fill<Leg>> fills,
-                               BigDecimal proceeds) {}
-        default void reconciliation(ReconciliationBoundary boundary) {}
-        default void lifecycleAudit(LifecycleAudit audit) {
-            lifecycle(audit.cause().clock(),audit.at(),audit.before(),audit.after(),audit.position(),audit.exposure(),
-                    audit.closure(),audit.events(),audit.notes(),audit.fills(),audit.proceeds());
-        }
+        default void lifecycleAudit(LifecycleAudit audit) {}
     }
 
     private final CalendarDay calendar;
@@ -210,11 +175,6 @@ public final class V001Session {
             .thenComparingLong(Event::sequence));
     private final List<OrderEvent> orderEvents = new ArrayList<>();
     private final List<Note> notes = new ArrayList<>();
-    private final List<StateTransition> stateTransitions = new ArrayList<>();
-    private LifecycleCause activeAuditCause;
-    private Instant activeAuditAt;
-    private long reconciliationSequence;
-    private ReconciliationBoundary lastReconciliationBoundary;
     private final List<InputIssue> inputIssues = new ArrayList<>();
     private final List<Closure> superseded = new ArrayList<>();
     private State state = State.OBSERVE;
@@ -264,14 +224,6 @@ public final class V001Session {
 
     /** The completed processing watermark; a failed advance need not leave the lifecycle unchanged. */
     public Instant completedWatermark() { return through; }
-    public List<StateTransition> pendingStateTransitions() { return List.copyOf(stateTransitions); }
-    public PartialLifecycleEvidence partialLifecycleEvidence() {
-        return new PartialLifecycleEvidence(through,state,next,executionBlocked,closeProcessed,received.size(),
-                events.stream().sorted(Comparator.comparing(Event::available).thenComparingLong(Event::sequence)).toList(),
-                orderEvents,notes,orderAccounting(),ledger.exposure(),ledger.fills(),ledger.proceeds(),closure,stateTransitions,
-                activeAuditCause,lastReconciliationBoundary);
-    }
-
     /** Next grid, order timer, settlement or queued execution time. */
     public Instant nextEventTime() { return nextInstant(); }
 
@@ -317,7 +269,6 @@ public final class V001Session {
             inputIssues.clear();
             superseded.clear();
             exit = null;
-            stateTransitions.clear();
             while (!events.isEmpty() && events.peek().available().equals(at)) {
                 Event event = events.remove();
                 State previous = state;
@@ -325,7 +276,6 @@ public final class V001Session {
                 int noteStart = notes.size();
                 int supersededStart = superseded.size();
                 var cause = new LifecycleCause(event instanceof Settlement ? "X2" : "E",null,event,null,null);
-                beginAudit(cause,at);
                 apply(event, at);
                 recordLifecycle(cause,at,previous,start,noteStart,supersededStart);
             }
@@ -339,9 +289,7 @@ public final class V001Session {
                 int supersededStart = superseded.size();
                 State previous = state;
                 var cause = new LifecycleCause("TIMER",null,null,"ORDER_EXPIRY",order.order);
-                beginAudit(cause,at);
                 order.expiryFired = true;
-                reconciliationBoundary("ORDER_EXPIRY",order.order,null,null);
                 requestCancel(order, at, false);
                 recordLifecycle(cause,at,previous,start,noteStart,supersededStart);
             }
@@ -352,7 +300,6 @@ public final class V001Session {
                 int supersededStart = superseded.size();
                 State previous = state;
                 var cause = new LifecycleCause("TIMER",null,null,"SESSION_CLOSE",null);
-                beginAudit(cause,at);
                 closeProcessed = true;
                 for (TrackedOrder order : unfinalOrders()) {
                     requestCancel(order, at, true);
@@ -367,7 +314,6 @@ public final class V001Session {
             int noteStart = notes.size();
             int supersededStart = superseded.size();
             LifecycleCause gridCause = grid==null ? null : new LifecycleCause("D",grid,null,null,null);
-            if (gridCause!=null) beginAudit(gridCause,at);
             Decision entry = grid == null ? null : evaluateGrid(grid, at, history);
             if (grid != null) recordLifecycle(gridCause,at,beforeGrid,start,noteStart,supersededStart);
             ticks.add(tick(grid, at, before, entry));
@@ -381,24 +327,7 @@ public final class V001Session {
         if (gridPolicy == null) return;
         gridPolicy.lifecycleAudit(new LifecycleAudit(cause,at,before,state,position,ledger.exposure(),closure,
                 orderEvents.subList(eventStart,orderEvents.size()),notes.subList(noteStart,notes.size()),ledger.fills(),
-                ledger.proceeds(),orderAccounting(),superseded.subList(supersededStart,superseded.size()),exitReason,stateTransitions));
-        stateTransitions.clear();
-        activeAuditCause=null;
-        activeAuditAt=null;
-    }
-
-    private void beginAudit(LifecycleCause cause,Instant at) {
-        if (gridPolicy==null) return;
-        activeAuditCause=cause;
-        activeAuditAt=at;
-    }
-
-    private void reconciliationBoundary(String disposition,Order order,FillLedger.Fill<Leg> fill,Closure supersededClosure) {
-        if (gridPolicy==null) return;
-        lastReconciliationBoundary = new ReconciliationBoundary(++reconciliationSequence,activeAuditCause,activeAuditAt,
-                disposition,order,fill,supersededClosure,state,position,entryOrder,exitReason,executionBlocked,
-                ledger.exposure(),ledger.fills(),ledger.proceeds(),orderAccounting(),closure);
-        gridPolicy.reconciliation(lastReconciliationBoundary);
+                ledger.proceeds(),orderAccounting(),superseded.subList(supersededStart,superseded.size()),exitReason));
     }
 
     private List<OrderAccounting> orderAccounting() {
@@ -407,10 +336,7 @@ public final class V001Session {
     }
 
     private void transitionTo(State nextState) {
-        boolean changed = state != nextState;
-        if (gridPolicy != null && changed) stateTransitions.add(new StateTransition(state,nextState));
         state = nextState;
-        if (changed) reconciliationBoundary("STATE_TRANSITION",null,null,null);
     }
 
     private Instant nextInstant() {
@@ -443,7 +369,6 @@ public final class V001Session {
         bars.advance(time, cutoff, history.bars());
         if (gridPolicy != null) {
             if (!executionBlocked) {
-                gridPolicy.marketIssues(bars.exceptions());
                 applyDirective(gridPolicy.evaluate(time, cutoff, state, position, history, bars.checks()), time, cutoff);
             }
             return null;
@@ -580,9 +505,7 @@ public final class V001Session {
                 at.plus(Duration.ofMinutes(5)), legs);
         orders.put(order.id(), new TrackedOrder(order));
         orderEvents.add(new OrderEvent(OrderEventType.SUBMIT, at, order, null, null));
-        reconciliationBoundary("SUBMISSION_INTENT",order,null,null);
         execution.submit(order);
-        reconciliationBoundary("SUBMISSION_RETURNED",order,null,null);
         return order;
     }
 
@@ -590,9 +513,7 @@ public final class V001Session {
         if (order.cancellationAt == null || (cutoff && !order.cancellationAt.equals(at))) {
             order.cancellationAt = at;
             orderEvents.add(new OrderEvent(OrderEventType.CANCEL_REQUEST, at, order.order, null, null));
-            reconciliationBoundary("CANCELLATION_INTENT",order.order,null,null);
             execution.cancel(order.order, at);
-            reconciliationBoundary("CANCELLATION_RETURNED",order.order,null,null);
         }
     }
 
@@ -609,13 +530,11 @@ public final class V001Session {
             if (previous != null && (previous.spot().compareTo(value.spot()) != 0
                     || previous.source() != value.source())) {
                 block(at);
-                reconciliationBoundary("SETTLEMENT_CONFLICT",null,null,null);
                 return;
             }
             if (previous == null) {
                 orderEvents.add(new OrderEvent(OrderEventType.SETTLEMENT, at, null, null, value));
-                reconciliationBoundary("SETTLEMENT_RETAINED",null,null,null);
-            } else reconciliationBoundary("SETTLEMENT_DUPLICATE",null,null,null);
+            }
             completeIfPossible(at);
             return;
         }
@@ -632,9 +551,7 @@ public final class V001Session {
             if (fill.occurred().isBefore(order.order.submitted())) {
                 throw new IllegalArgumentException("Fill predates order submission");
             }
-            reconciliationBoundary("FILL_RECEIVED",order.order,fill,null);
             if (ledger.apply(fill)) {
-                reconciliationBoundary("FILL_LEDGER_APPLIED",order.order,fill,null);
                 newFill = true;
                 invalidOccurrence |= fill.occurred().isAfter(closeTime);
                 if (lastFillOccurrence == null || fill.occurred().isAfter(lastFillOccurrence)) {
@@ -643,8 +560,7 @@ public final class V001Session {
                 order.filled.merge(fill.contract(), Math.abs(fill.quantity()), Math::addExact);
                 order.signed.merge(fill.contract(), fill.quantity(), Math::addExact);
                 order.proceeds = order.proceeds.add(fill.proceeds());
-                reconciliationBoundary("FILL_ORDER_RECONCILED",order.order,fill,null);
-            } else reconciliationBoundary("FILL_DUPLICATE",order.order,fill,null);
+            }
         }
         boolean postFinal = newFill && order.finalAt != null;
         boolean newFinal = false;
@@ -653,14 +569,12 @@ public final class V001Session {
             declared.values().removeIf(q -> q == 0);
             if (!declared.equals(order.filled)) {
                 block(at);
-                reconciliationBoundary("FINALITY_CONFLICT",order.order,null,null);
             } else {
                 order.finalAt = at;
                 order.costs = report.costs();
                 newFinal = true;
-                reconciliationBoundary("FINALITY_RECONCILED",order.order,null,null);
             }
-        } else if (report.status().terminal()) reconciliationBoundary("FINALITY_ALREADY_RECORDED",order.order,null,null);
+        }
         boolean lateEntry = newFill && order.order.action() == Action.SELL_LIMIT
                 && normalQuantities(order) && at.isAfter(gridAt(TIME_EXIT));
         if (postFinal || invalidOccurrence || lateEntry
@@ -723,14 +637,11 @@ public final class V001Session {
     private void enterException(Instant at, boolean lateEntry) {
         if (state != State.EXCEPTION) {
             if (closure != null) {
-                Closure previousClosure = closure;
                 superseded.add(closure);
                 closure = null;
                 note(Reason.SUPERSEDED, local(at));
-                reconciliationBoundary("CLOSURE_SUPERSEDED",null,null,previousClosure);
             } else if (state == State.DONE_NO_TRADE) {
                 note(Reason.SUPERSEDED, local(at));
-                reconciliationBoundary("NO_TRADE_SUPERSEDED",null,null,null);
             }
             transitionTo(State.EXCEPTION);
             note(Reason.EXECUTION_EXCEPTION, local(at));
@@ -782,7 +693,6 @@ public final class V001Session {
                 residual && selected != null && applied.contains(selected) ? selected.source() : null, applied,
                 ledger.exposure());
         position = null;
-        reconciliationBoundary("TERMINAL_CLOSURE_CREATED",null,null,null);
         transitionTo(State.CLOSED);
         note(outcome, local(at));
     }
@@ -813,7 +723,6 @@ public final class V001Session {
     private void block(Instant at) {
         executionBlocked = true;
         note(Reason.EXECUTION_CONTRACT_VIOLATION, local(at));
-        reconciliationBoundary("EXECUTION_BLOCKED",null,null,null);
     }
 
     private static LocalTime local(Instant at) {

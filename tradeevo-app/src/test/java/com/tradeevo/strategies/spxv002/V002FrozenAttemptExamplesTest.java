@@ -155,7 +155,7 @@ class V002FrozenAttemptExamplesTest {
     @Test void C25(){
         for(boolean revisionFirst:new boolean[]{true,false}){
             var b=b24(false);
-            var f=new ForwardObservations(day,new Designation("ADD","SPY",day.at(java.time.LocalTime.of(9,0)),Evidence.CONTROLLED),new V002Journal());
+            var f=new ForwardObservations(day,new Designation("ADD","SPY",day.at(java.time.LocalTime.of(9,0)),Evidence.CONTROLLED));
             var rows=new ArrayList<Reading>();for(int j=1;j<=40;j++)rows.add(addReading(j,0,j==12?-850:j==40?-520:-750,end(day,j).plusSeconds(5),null));
             f.receive(rows,cutoff(day,40));var initial=f.addAt(40,1);assertEquals(BigDecimal.valueOf(-520),initial.samples().get(39).value());
             var e=b24engine();state(supplied(e,pending40(b),40,initial,vwaps(40,6005)),State.CONFLICTED_DATA);
@@ -229,8 +229,7 @@ class V002FrozenAttemptExamplesTest {
         var history=new ArrayList<BarEvent>();
         var spyRecords=new ArrayList<Reading>();
         var forward=new ForwardObservations(day,
-                new Designation("ADD","SPY",day.at(java.time.LocalTime.of(9,0)),Evidence.CONTROLLED),
-                new V002Journal());
+                new Designation("ADD","SPY",day.at(java.time.LocalTime.of(9,0)),Evidence.CONTROLLED));
         for(int j=1;j<=31;j++){
             // A consistent realization of the inherited aggregate prefix: every TP through 28 is 5994.
             double open=5994,high=5998,low=5990,close=5994;
@@ -285,7 +284,7 @@ class V002FrozenAttemptExamplesTest {
             var snapshot=new V002Session.DecisionSnapshot(end(n),cutoffTime,1,sigma,vixInput.getFirst(),
                     activity,bars,view.volatility().current(),addInput,spy,forward.spyNoticesAt(n,spy),
                     values,priorLevels,sides,entry,null,null,entry.reason(),
-                    com.tradeevo.strategies.spxv001.V001Session.State.SEEK,null,null);
+                    com.tradeevo.strategies.spxv001.V001Session.State.SEEK);
             assertEquals(Add.NEUTRAL,view.add().outcome());
             assertEquals(Volatility.N,view.volatility().state());
             assertFalse(view.burst());assertFalse(view.persistent());
