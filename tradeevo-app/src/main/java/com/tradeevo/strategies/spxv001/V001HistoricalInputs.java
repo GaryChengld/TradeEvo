@@ -8,7 +8,6 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.EnumSet;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -175,6 +174,15 @@ final class V001HistoricalInputs {
 
     static Prepared prepare(Calendar calendar, DayInput input, HistoricalRunConfig config, LegModel model,
                             String modelEvidence) {
+        return prepare(calendar, input, config, model, modelEvidence, VixInputPolicy.LEDGER_ONLY);
+    }
+
+    static Prepared prepare(Calendar calendar, DayInput input, HistoricalRunConfig config, LegModel model,
+                            String modelEvidence, VixInputPolicy policy) {
+        Objects.requireNonNull(policy);
+        if (policy == VixInputPolicy.VIX_Q1 && input.labels().vix() != PointLabel.UNVERIFIED_RADARS_LABEL) {
+            throw new IllegalArgumentException("VIX-Q1 is approved only for exploratory historical MODEL inputs");
+        }
         CalendarDay day = calendar.forDate(input.date());
         var issues = new ArrayList<CoverageIssue>();
         if (day.day() != Day.NORMAL) {
@@ -204,6 +212,10 @@ final class V001HistoricalInputs {
         var startGrid = input.labels().bars() == BarLabel.INTERVAL_START_ET
                 ? StartLabeledBarGrid.project(raw.candles(), day.at(OPEN).atZone(EXCHANGE), CLOSE) : null;
         V001Session.History joined = join(day, raw, input, config, startGrid);
+        if (policy == VixInputPolicy.VIX_Q1) {
+            joined = new V001Session.History(joined.bars(), VixQ1.apply(joined.vix()), joined.listings(),
+                    joined.snapshots());
+        }
         var listings = new ArrayList<>(input.archive());
         for (Listing listing : listings) {
             if (!listing.series().equals(series) || listing.available().isBefore(eligibility.available())) {
@@ -299,22 +311,16 @@ final class V001HistoricalInputs {
                 for (OptionType type : OptionType.values()) listings.add(new Listing(series, type, strikes, asOf));
             }
             // Keep previously listed legs priceable for an open order/position even as today's modeled search range moves.
-            Map<Leg, Value> marks = new HashMap<>();
             EnumSet<OptionType> covered = EnumSet.noneOf(OptionType.class);
             Instant available = asOf.plus(config.snapshotLatency());
             for (Listing listing : listings) {
                 if (!listing.available().isAfter(asOf)) {
                     if (!listing.strikes().isEmpty()) covered.add(listing.type());
-                    for (BigDecimal strike : listing.strikes()) {
-                        var leg = new Leg(series, listing.type(), strike);
-                        var markTime = time;
-                        marks.computeIfAbsent(leg, k -> {
-                            BigDecimal value = model.price(spot, vix.value(), markTime, k);
-                            return new Value(value, available, value != null && value.signum() >= 0);
-                        });
-                    }
                 }
             }
+            var markTime = time;
+            Map<Leg, Value> marks = HistoricalModelValuation.priceVisibleLegs(series,listings,asOf,available,
+                    leg -> model.price(spot,vix.value(),markTime,leg));
             if (covered.size() < OptionType.values().length) {
                 issues.add(new CoverageIssue(Issue.NO_LISTING, nominal));
             }
@@ -334,7 +340,8 @@ final class V001HistoricalInputs {
     /** V001-specific reach: cover both r4 search bounds plus the long-leg width. No eligibility filters here. */
     private static Set<BigDecimal> grid(double spot, double vix, LocalTime time) {
         double remaining = Duration.between(time, CLOSE).toMinutes() / 5.0;
-        double reach = 2.5 * spot * vix / 100 * Math.sqrt(remaining / (252 * 78)) + Valuations.WIDTH;
+        double reach = com.tradeevo.market.SessionRuler.remainingFromAnnualPoints(2.5 * spot * vix / 100, remaining)
+                + Valuations.WIDTH;
         BigDecimal step = BigDecimal.valueOf(5);
         long low = Math.max(1, BigDecimal.valueOf(spot - reach).divide(step, 0, RoundingMode.FLOOR).longValueExact());
         long high = BigDecimal.valueOf(spot + reach).divide(step, 0, RoundingMode.CEILING).longValueExact();

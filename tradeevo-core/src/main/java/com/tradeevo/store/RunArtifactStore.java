@@ -28,4 +28,11 @@ public final class RunArtifactStore {
             throw new ConflictException("Run artifact '" + artifactId + "' already exists");
         }
     }
+
+    public <T> T read(String runId,String artifactId,Class<T> type) {
+        if (!Identifiers.isValid(runId) || !Identifiers.isValid(artifactId)) {
+            throw new IllegalArgumentException("Invalid run or artifact identifier");
+        }
+        return JsonFiles.read(mapper,root.resolve(runId).resolve("artifacts").resolve(artifactId + ".json"),type);
+    }
 }

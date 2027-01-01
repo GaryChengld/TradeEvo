@@ -55,6 +55,16 @@ class HistoricalAtomicSimulatorTest {
     }
 
     @Test
+    void markOlderThanMaximumAgeIsNotUsed() {
+        var s = sim(mark("10:25:59", "10:26:30", "1.02", null));
+        s.advanceTo(at("10:31"));
+        s.submit(order("10:31", "10:36"));
+        assertThat(s.advanceTo(at("10:36:02")).getFirst().status()).isEqualTo(Status.EXPIRED);
+        assertThat(s.attempts()).extracting(HistoricalAtomicSimulator.Attempt::result)
+                .containsOnly(HistoricalAtomicSimulator.Check.NO_ELIGIBLE_MARK);
+    }
+
+    @Test
     void cancellationAndExpiryAreNotFinalityAndAnExpiryTimeMarkCannotMatch() {
         var s = sim(mark("10:36", "10:36", "1.10", null));
         s.advanceTo(at("10:31"));

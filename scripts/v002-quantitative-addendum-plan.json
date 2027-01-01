@@ -1,0 +1,14 @@
+﻿{
+  "identity": "ER09-ER10-completion-addendum-v1",
+  "parent": "quantitative-mechanism-analysis-002",
+  "parentSha256": "80ae900423bd4d30228c3db6523dd28ab23d8f9129474caaa3fcbccdd737dd5b",
+  "classification": "POST_HOC_EXPLORATORY; same observed historical population",
+  "common": "Variant separate, independently count distinct sessions, no inferential estimates; complete paths only for rate denominators; no outcome-based matching.",
+  "Q1": "Preserve every assessed alternative within the side-selected context; differences versus recorded side-selected candidate in MODEL credit, short-strike distance and cushion; ordering by cushion only is descriptive, not frozen selection rank.",
+  "Q2": "Coarsened entry time band, exact side/state, and original VIX band; compare R2 to other actual exit outcomes only where both occur; retain unmatched counts and competing exits; no causal inference.",
+  "Q3": "Use valid closes in the retained trade path only. Pre-exit 5/10/15/30-minute windows anchors exact nominal clock; classify windows against actual entry fill time; require endpoint valid and report expected/available closes. Fixed entry sigma recovery above deep/pressure boundary separately from time-changing scale; undefined at close for dynamic scale. Postfill anchors actual final closing event, require bar endpoint strictly later, report no observation through close. No alternative exposure. First crossing on observed close grid only.",
+  "Q4": "For each variant/state/horizon, report observation-weighted and session-weighted mean and event rate across complete paths. Coarsened comparison cells session/date, side, half-hour nominal time band, VIX original band, activity <=0.5, (0.5,1], (1,1.5], >1.5 (exploratory). Compare BUILDING_OBSERVED vs all other exact states only with both groups, report unmatched; no claim original matched cushion criterion met. Use complete paths and finite ruler metric only.",
+  "Q5": "Correlate defined Z_F with complete forward outcomes at all six horizons by variant, and stratify using predeclared position age <=10, 11-30, >30 minutes and cushion bands; Pearson correlations only with at least 3 nonconstant pairs and 3 sessions. No incremental predictive claim. Record trade and session counts; separate undefined.",
+  "Q6_Q7": "Retain existing exact Decimal calculations; join tail events to recorded last holding check and six postexit path records. No new economic scenarios.",
+  "Q8_ER10": "Retain previous criterion mappings and exact recorded provenance references; identify archive-level noninteger records with source locators, numeric same-record VIX matched values. No correction to original archive."
+}

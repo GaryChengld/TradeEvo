@@ -51,6 +51,10 @@ public final class FillLedger<K> {
         return Collections.unmodifiableMap(new LinkedHashMap<>(exposure));
     }
 
+    public Map<String, Fill<K>> fills() {
+        return Collections.unmodifiableMap(new LinkedHashMap<>(fills));
+    }
+
     public BigDecimal proceeds() {
         return proceeds;
     }
