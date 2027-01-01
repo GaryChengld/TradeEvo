@@ -35,8 +35,9 @@ import picocli.CommandLine.Spec;
 
 /**
  * {@code backtest} command: the Research Backtest. Runs the same strategy as the API and writes the result,
- * {@code <runId>.json}, and the observed events, {@code <runId>.events.jsonl}, into the output directory. Exit codes: 0 completed, 1 the strategy failed, 2 invalid input
- * (config, arguments, missing data). Prototype-scoped: picocli writes options into fields, so each
+ * {@code <runId>.json}, and the observed events, {@code <runId>.events.jsonl}, into the output directory. Exit codes:
+ * 0 completed, 1 the strategy or the output failed, 2 invalid input (config, arguments, missing data, unusable
+ * output directory). Prototype-scoped: picocli writes options into fields, so each
  * execution needs a fresh instance.
  */
 @Component
@@ -119,15 +120,16 @@ public class BacktestCommand implements Callable<Integer> {
                     Files.deleteIfExists(writer.partFile()); // nothing ran: leave no empty file
                     throw e;
                 }
-                Path resultFile = resultsDir.resolve(record.runId() + ".json");
-                try (OutputStream stream = Files.newOutputStream(resultFile, StandardOpenOption.CREATE_NEW)) {
-                    mapper.writerWithDefaultPrettyPrinter().writeValue(stream, record);
+                try {
+                    boolean recorded = record.status() == RunStatus.COMPLETED && collector.failure() == null;
+                    Output output = publish(resultsDir, record, writer, collector.failure() == null);
+                    printSummary(out, record, output.result());
+                    out.printf("Research  %s%s%n", output.events(), recorded ? "" : " (incomplete)");
+                    return recorded ? 0 : EXIT_FAILED;
+                } catch (IOException e) {
+                    err.println("Error: run " + record.runId() + ": output was not completed: " + e.getMessage());
+                    return EXIT_FAILED;
                 }
-                boolean recorded = record.status() == RunStatus.COMPLETED && collector.failure() == null;
-                Path events = recorded ? writer.complete(record.runId()) : writer.partFile();
-                printSummary(out, record, resultFile);
-                out.printf("Research  %s%s%n", events, recorded ? "" : " (incomplete)");
-                return recorded ? 0 : EXIT_FAILED;
             }
         } catch (InvalidConfigException e) {
             err.println("Invalid strategy config:");
@@ -143,6 +145,28 @@ public class BacktestCommand implements Callable<Integer> {
             out.flush();
             err.flush();
         }
+    }
+
+    private record Output(Path result, Path events) {
+    }
+
+    /**
+     * Gives the output its final names. The result is written under a {@code .part} name and renamed last, so a
+     * {@code <runId>.json} that says COMPLETED always has its complete events beside it.
+     */
+    private Output publish(Path directory, RunRecord record, ResearchDataWriter writer, boolean allRecorded)
+            throws IOException {
+        Path result = directory.resolve(record.runId() + ".json");
+        Path staged = directory.resolve(record.runId() + ".json.part");
+        try (OutputStream stream = Files.newOutputStream(staged, StandardOpenOption.CREATE_NEW)) {
+            mapper.writerWithDefaultPrettyPrinter().writeValue(stream, record);
+        }
+        boolean completed = record.status() == RunStatus.COMPLETED;
+        if (completed && !allRecorded) {
+            return new Output(staged, writer.partFile()); // must not look like a successful run
+        }
+        Path events = completed ? writer.complete(record.runId()) : writer.partFile();
+        return new Output(Files.move(staged, result), events);
     }
 
     private static void printSummary(PrintWriter out, RunRecord record, Path resultFile) {

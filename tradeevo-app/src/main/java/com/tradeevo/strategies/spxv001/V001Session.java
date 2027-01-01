@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.PriorityQueue;
+import java.util.function.Supplier;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.tradeevo.execution.FillLedger;
@@ -152,13 +153,11 @@ public final class V001Session {
         record Directive(Action action, Reason reason, Pair pair, Double entrySpot) {}
         LocalTime lastEntry();
         LocalTime lastGrid();
-        /** Outcome label for a position held past the exit grid; only a research comparator overrides it. */
-        default Reason heldSettlementOutcome() { return Reason.SETTLED_LATE_HOLD; }
         BigDecimal selectionCap();
         Directive evaluate(LocalTime nominal, Instant cutoff, State state, Position position,
                            History history, List<BarCheck> bars);
         default void timer(String kind, Instant at, Order order) {}
-        default void lifecycleAudit(LifecycleAudit audit) {}
+        default void lifecycleAudit(Supplier<LifecycleAudit> audit) {}
     }
 
     private final CalendarDay calendar;
@@ -325,7 +324,7 @@ public final class V001Session {
     private void recordLifecycle(LifecycleCause cause, Instant at, State before, int eventStart, int noteStart,
                                  int supersededStart) {
         if (gridPolicy == null) return;
-        gridPolicy.lifecycleAudit(new LifecycleAudit(cause,at,before,state,position,ledger.exposure(),closure,
+        gridPolicy.lifecycleAudit(() -> new LifecycleAudit(cause,at,before,state,position,ledger.exposure(),closure,
                 orderEvents.subList(eventStart,orderEvents.size()),notes.subList(noteStart,notes.size()),ledger.fills(),
                 ledger.proceeds(),orderAccounting(),superseded.subList(supersededStart,superseded.size()),exitReason));
     }
@@ -681,7 +680,7 @@ public final class V001Session {
         BigDecimal gross = ledger.proceeds().add(settlementProceeds).movePointRight(2);
         boolean exceptional = state == State.EXCEPTION;
         Reason outcome = exceptional ? (residual ? Reason.EXCEPTION_SETTLED : Reason.EXCEPTION_FLATTENED)
-                : state == State.LATE_HOLD ? gridPolicy.heldSettlementOutcome()
+                : state == State.LATE_HOLD ? Reason.SETTLED_LATE_HOLD
                 : residual ? Reason.valueOf(exitReason.name() + "_SETTLED") : exitReason;
         BigDecimal debit = exceptional ? null : position.credit().subtract(gross.movePointLeft(2));
         BigDecimal net = orders.values().stream().anyMatch(o -> o.costs == null) ? null : gross.subtract(

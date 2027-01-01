@@ -20,7 +20,7 @@ Strategies report intermediate data to `core.observe.ExecutionObserver` with laz
 - Research Backtest (`backtest` command): `ResearchDataCollector` streams events through `ResearchDataWriter` into an explicit output directory.
 
 **Architecture (Maven multi-module):**
-- `tradeevo-core`: plain Java with no Spring (a guard test enforces this), depending only on Jackson and slf4j. Packages: `core.rule`, `core.rule.types`, `core.strategy`, `core.data`, `core.engine`, `core.json`, `core.error`, `store`. `StrategyEngine.create(...)` works without Spring.
+- `tradeevo-core`: plain Java with no Spring (a guard test enforces this), depending only on Jackson and slf4j. Packages: `core.rule`, `core.rule.types`, `core.strategy`, `core.data`, `core.engine`, `core.observe`, `core.json`, `core.error`, `store`. `StrategyEngine.create(...)` works without Spring.
 - `tradeevo-app`: Spring Boot. It holds the REST API (catalog, strategies, Standard Backtest, one-shot real-time evaluation with data in the request body), a picocli CLI (`java -jar tradeevo-app/target/tradeevo.jar backtest ...`), Spring wiring (`CoreConfiguration`) and the strategy classes. The example strategy is `ThresholdSignalStrategy`.
 - The full spec is at `docs/superpowers/specs/2026-10-10-tradeevo-core-design.md`, including its revision sections.
 

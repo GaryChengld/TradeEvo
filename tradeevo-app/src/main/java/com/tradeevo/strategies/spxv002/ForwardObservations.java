@@ -269,7 +269,7 @@ public final class ForwardObservations {
                 fixedAssignments.values().stream().filter(a -> a.slot()>=origin && a.slot()<=slot).toList());
     }
 
-    /** Receipt classifications as of the supplied watermark; independent of the final trading check. */
+    /** How each receipt of a symbol visible by {@code visibility} classifies; part of the ADD view. */
     private List<ReadingAudit> readingAudits(Symbol symbol,Instant visibility,Instant nominalEnd) {
         List<ReadingAudit> readings = new ArrayList<>();
         List<Reading> priorRecords = new ArrayList<>();

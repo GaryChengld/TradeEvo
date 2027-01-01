@@ -18,6 +18,7 @@ import com.fasterxml.jackson.databind.JsonNode;
  * @param vixMin           lowest plausible VIX; lower points are rejected (E001)
  * @param vixMax           highest plausible VIX; higher points are rejected
  * @param maxVixStepChange largest relative change from the last accepted VIX before a point counts as a jump
+ * @param trace   accepted so that stored configs stay valid; has no effect, decisions are always observed
  * @param pricing the {@code pricing} block handed to {@code SpreadPricers}; null for the default model
  * @param asOf    evaluation time for a real-time request; null to take it from the data
  * @param priceScenario backtest-only pricing sensitivity (E004); null for none

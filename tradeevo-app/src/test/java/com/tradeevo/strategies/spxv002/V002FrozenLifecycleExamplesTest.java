@@ -39,6 +39,7 @@ class V002FrozenLifecycleExamplesTest {
         final Series series=new Series("fixture",day.date());
         final Pair pair;
         final boolean structured;
+        boolean failSubmit;
         final SpreadDirection side;
         long runtime,provider;
         Fixture(int entrySlot,boolean structured,SpreadDirection side){this(entrySlot,structured,side,true);}
@@ -46,7 +47,7 @@ class V002FrozenLifecycleExamplesTest {
             this.structured=structured;this.side=side;
             pair=new Pair(series,side,bd(side==PCS?"5955":"6045"),bd(side==PCS?"5945":"6055"));
             var port=new Execution(){
-                @Override public void submit(Order order){orders.add(order);}
+                @Override public void submit(Order order){orders.add(order);if(failSubmit)throw new IllegalStateException("provider down");}
                 @Override public void cancel(Order order,Instant at){cancels.add(order);cancelTimes.add(at);}
             };
             session=new V002Session(new SessionContext(day,LocalTime.of(16,0),null,"fixture"),
@@ -172,6 +173,56 @@ class V002FrozenLifecycleExamplesTest {
         assertEquals(V002Session.RunStatus.ACTIVE,f.session.runStatus());
         assertEquals(2,f.journal.all(V002Session.RejectedWindow.class).size());
         f.advance(t("10:05"));assertEquals(t("10:05"),f.session.completedWatermark());
+    }
+    private void assertQuarantined(Fixture f){
+        assertEquals(V002Session.RunStatus.TECHNICALLY_INCOMPLETE,f.session.runStatus());
+        assertThrows(IllegalStateException.class,()->f.session.advanceTo(t("15:00"),List.of()));
+    }
+    @Test void aFailedSubmissionStopsTheSessionWithoutSubmittingAgain(){
+        var f=es();f.failSubmit=true;
+        assertThrows(IllegalStateException.class,()->f.enter(30));
+        assertQuarantined(f);
+        assertEquals(1,f.orders.size());
+    }
+    @Test void aReportForAnUnknownOrderStopsTheSession(){
+        var f=es();f.enter(30);var completed=f.session.completedWatermark();var at=t("12:01:30");
+        f.pending.add(new Execution.Report(++f.provider,999,Execution.Status.CANCELLED,at,at,List.of(),Map.of(),BigDecimal.ZERO));
+        assertThrows(IllegalArgumentException.class,()->f.advance(at));
+        assertEquals(completed,f.session.completedWatermark());
+        assertQuarantined(f);
+    }
+    @Test void everyInvalidReceiptIsReportedAndTheValidOneIsWithheld(){
+        var f=es();f.advance(t("10:00"));var completed=f.session.completedWatermark();long next=f.runtime+1;
+        var valid=new Vix(14.02,t("10:01"),t("10:01"),true);
+        var late=new Vix(14.02,t("10:06"),t("10:06"),true);
+        var later=new Vix(14.02,t("10:02"),t("10:02"),true);
+        var receipts=List.of(
+                new V002Session.Receipt(t("10:01"),next,Evidence.CONTROLLED,valid,valid),
+                new V002Session.Receipt(null,next+1,Evidence.CONTROLLED,valid,valid),
+                new V002Session.Receipt(t("10:06"),next+2,Evidence.CONTROLLED,late,late),
+                new V002Session.Receipt(t("10:01"),next,Evidence.CONTROLLED,valid,valid),
+                new V002Session.Receipt(t("10:02"),next+3,Evidence.CONTROLLED,later,later));
+        assertThrows(IllegalArgumentException.class,()->f.session.advanceTo(t("10:05"),receipts));
+        var reasons=f.journal.all(V002Session.RejectedWindow.class).getFirst().reasons();
+        assertEquals(Set.of(1,2,3),reasons.keySet());
+        assertEquals("MISSING_RUNTIME_VISIBILITY",reasons.get(1));
+        assertEquals("AFTER_REQUESTED_WATERMARK",reasons.get(2));
+        assertEquals("NON_INCREASING_RUNTIME_SEQUENCE",reasons.get(3));
+        assertEquals(completed,f.session.completedWatermark());
+        var mismatched=new V002Session.Receipt(t("10:02"),next,Evidence.CONTROLLED,valid,valid);
+        assertThrows(IllegalArgumentException.class,()->f.session.advanceTo(t("10:05"),List.of(mismatched)));
+        assertEquals(completed,f.session.completedWatermark());
+        assertEquals(V002Session.RunStatus.ACTIVE,f.session.runStatus());
+        f.advance(t("10:05"));assertEquals(t("10:05"),f.session.completedWatermark());
+    }
+    @Test void aValuationIsEligibleForExactlyTheInclusiveAge(){
+        var age=java.time.Duration.ofSeconds(300);var nominal=t("12:00");
+        for(long seconds:new long[]{300,301}){
+            var observed=nominal.minusSeconds(seconds);
+            var snapshot=new Snapshot(observed,observed,Source.MODEL,Map.of(),Map.of());
+            var choice=com.tradeevo.strategies.spxv001.Valuations.snapshotAt(List.of(snapshot),nominal,nominal,age,Source.MODEL);
+            assertEquals(seconds==300,choice.snapshot()!=null,seconds+"s");
+        }
     }
     private Fixture es(){return new Fixture(30,true,PCS);}
     private Fixture esu(){return new Fixture(30,false,PCS);}

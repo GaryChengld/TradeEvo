@@ -13,11 +13,10 @@ import com.tradeevo.core.json.CanonicalJson;
  * What a strategy reports for a run.
  *
  * @param metrics     numeric results of the run, by name
- * @param details     strategy-defined detail (signals, trades, diagnostics), stored as-is
+ * @param details     strategy-defined detail (signals, trades), returned as-is
  * @param warnings    non-fatal issues worth surfacing
  * @param assumptions execution assumptions behind the metrics (execution model, costs, sizing, units).
- *                    Recorded in the run manifest; runs with different assumptions are flagged as not
- *                    comparable.
+ *                    Recorded in the run manifest.
  */
 public record StrategyResult(Map<String, Number> metrics, JsonNode details, List<String> warnings, JsonNode assumptions) {
 

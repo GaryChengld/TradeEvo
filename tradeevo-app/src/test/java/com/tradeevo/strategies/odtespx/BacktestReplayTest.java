@@ -15,6 +15,7 @@ import static com.tradeevo.strategies.odtespx.OdteFixtures.t;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
+import java.util.List;
 import java.time.LocalTime;
 import java.util.function.Function;
 
@@ -712,5 +713,24 @@ class BacktestReplayTest {
         Trade x1 = replay(TOUCH, price).replay(parse(touchedAt("15:30", base.shortStrike()))).trades().get(0);
         assertThat(x1.exitReason()).isEqualTo("TIME_LATE");
         assertThat(x1.exitTime()).isEqualTo(t("15:50"));
+    }
+
+    @Test
+    void runTotalsAddUpResolvedAndUnresolvedTradesAcrossDays() {
+        RunTotals totals = new RunTotals();
+        totals.add(new DayResult(java.time.LocalDate.of(2026, 4, 2), List.of(total(70.0, false), total(-100.0, true)),
+                List.of(), null));
+        totals.add(new DayResult(java.time.LocalDate.of(2026, 4, 3), List.of(total(null, false)), List.of(), "bad day"));
+
+        assertThat(totals.metrics()).containsEntry("trades", 3).containsEntry("netPnlTotal", -30.0)
+                .containsEntry("unresolved", 1).containsEntry("daysWithDataErrors", 1)
+                .containsEntry("entriesBelowMinCredit", 1).containsEntry("stepsDataInsufficient", 0L);
+    }
+
+    private static Trade total(Double netPnl, boolean belowMinCredit) {
+        return new Trade(java.time.LocalDate.of(2026, 4, 2), SpreadDirection.BEAR_CALL, 6050, 6060, t("10:00"), 1.0,
+                0.95, netPnl == null ? null : t("10:30"), netPnl == null ? null : 0.25,
+                netPnl == null ? null : "TIME", netPnl, 1, 0, java.util.Map.of(), 0.1, 6000, 20, java.util.Map.of(),
+                belowMinCredit, 0);
     }
 }

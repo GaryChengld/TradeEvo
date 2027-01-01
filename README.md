@@ -243,6 +243,9 @@ the strategy reports along the way. It needs an output directory: `--out` or `tr
 | `{runId}.json` | the result record |
 | `{runId}.events.jsonl` | one `{"seq", "type", "data"}` line per reported event, written as the run goes |
 
-Existing files are never overwritten. If the run fails or the data cannot be written completely, the events stay in a
-`research-*.events.jsonl.part` file and the exit code is not `0`. The command computes no statistics and starts no
+Existing files are never overwritten. `{runId}.json` gets its name last, so one with status `COMPLETED` always has its
+complete events beside it. If the run fails, the events stay in a `research-*.events.jsonl.part` file. If the output
+cannot be completed, the result or events keep their `.part` name. Either way the exit code is not `0`. The command computes no statistics and starts no
 analysis. Exit codes: `0` completed, `1` the strategy or the output failed, `2` invalid input.
+
+The strategy setting `trace` is still accepted but has no effect: decisions are always reported as events.

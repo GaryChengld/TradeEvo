@@ -117,8 +117,12 @@ public final class V002Session {
     }
 
     private void emit(String type, Object data) {
-        Supplier<Object> payload = () -> data;
-        observer.observe(type,payload);
+        emitLazily(type,() -> data);
+    }
+
+    /** For data that exists only to be observed. */
+    private void emitLazily(String type, Supplier<?> data) {
+        observer.observe(type,data);
     }
 
     public RunStatus runStatus() { return failure == null ? RunStatus.ACTIVE : RunStatus.TECHNICALLY_INCOMPLETE; }
@@ -189,7 +193,7 @@ public final class V002Session {
                 if (value instanceof Reading reading) {
                     nativeRecords.add(reading);
                     if (reading.symbol() == Symbol.SPY && reading.available().isAfter(cutoff(context.day(),76)))
-                        emit("notice",new Notice("SPY_AFTER_FINAL_CUTOFF",null,reading.identity(),
+                        emitLazily("notice",() -> new Notice("SPY_AFTER_FINAL_CUTOFF",null,reading.identity(),
                                 reading.recordId(),reading.available()));
                 }
                 else if (value instanceof ClockNotice notice) forward.clockNotice(notice);
@@ -206,7 +210,7 @@ public final class V002Session {
         } catch (RuntimeException | Error problem) {
             failure = problem;
             try {
-                emit("failure",problem.getClass().getName()+": "+problem.getMessage());
+                emitLazily("failure",() -> problem.getClass().getName()+": "+problem.getMessage());
             } catch (RuntimeException | Error observerFailure) {
                 if (observerFailure != problem) problem.addSuppressed(observerFailure);
             }
@@ -257,15 +261,12 @@ public final class V002Session {
 
         private Snapshot valuation(V001Session.History history,LocalTime time,Instant cutoff) {
             var choice = Valuations.snapshotAt(history.snapshots(),context.day().at(time),cutoff,Timing.R4.valuationAge(),Source.MODEL);
-            if (choice.conflictAt() != null) emit("notice",
-                    new Notice("VALUATION_SNAPSHOT_CONFLICT",choice.conflictAt().toString(),null,null,cutoff));
+            if (choice.conflictAt() != null) emitLazily("notice",
+                    () -> new Notice("VALUATION_SNAPSHOT_CONFLICT",choice.conflictAt().toString(),null,null,cutoff));
             if (choice.snapshot() != null) emit("valuation",choice.snapshot());
             return choice.snapshot();
         }
 
-        @Override public Reason heldSettlementOutcome() {
-            return Reason.SETTLED_LATE_HOLD;
-        }
         @Override public LocalTime lastEntry() { return LAST_ENTRY; }
         @Override public LocalTime lastGrid() { return LATE_CHECK; }
         @Override public BigDecimal selectionCap() { return TradingDecisions.CREDIT_CAP; }
@@ -339,8 +340,8 @@ public final class V002Session {
                 }
                 exit = TradingDecisions.exit(slot,entryReference,position.credit(),checks,views.get(position.pair().side()),
                         activity,lateWarnings,selectedValuation,state == V001Session.State.LATE_HOLD);
-                if (exit.markUnavailable()) emit("notice",
-                        new Notice(slot == 76 ? "LATE_CHECK_UNAVAILABLE(R1)" : "EXIT_CHECK_UNAVAILABLE",null,null,null,cutoff));
+                if (exit.markUnavailable()) emitLazily("notice",
+                        () -> new Notice(slot == 76 ? "LATE_CHECK_UNAVAILABLE(R1)" : "EXIT_CHECK_UNAVAILABLE",null,null,null,cutoff));
                 if (exit.reason() != null) {
                     reason = exit.reason().name();
                     action = Action.EXIT;
@@ -355,7 +356,7 @@ public final class V002Session {
                     entry = TradingDecisions.enter(variant,context.day().date(),origin,slot,cutoff,checks,current,activity,
                             views,previous,history.listings(),() -> valuation(history,time,cutoff),vwaps,prior);
                     if (entry.sides().stream().anyMatch(s -> s.reason().equals("WAIT_NO_VALUATION")))
-                        emit("notice",new Notice("WAIT_NO_VALUATION",null,null,null,cutoff));
+                        emitLazily("notice",() -> new Notice("WAIT_NO_VALUATION",null,null,null,cutoff));
                     reason = entry.reason();
                     if (entry.selected() != null) {
                         entryReference = entry.selected();
@@ -387,11 +388,11 @@ public final class V002Session {
             return Reason.valueOf(reason);
         }
         @Override public void timer(String kind,Instant at,Execution.Order order) {
-            emit("timer",new Timer(kind,order));
+            emitLazily("timer",() -> new Timer(kind,order));
         }
 
-        @Override public void lifecycleAudit(V001Session.LifecycleAudit audit) {
-            emit("lifecycle",audit);
+        @Override public void lifecycleAudit(Supplier<V001Session.LifecycleAudit> audit) {
+            emitLazily("lifecycle",audit);
         }
     }
 }
