@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
@@ -11,6 +13,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -18,6 +21,7 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.tradeevo.AppTestSupport;
 import com.tradeevo.core.data.DataFile;
+import com.tradeevo.core.data.DataRepository;
 import com.tradeevo.core.data.SessionSource;
 import com.tradeevo.core.engine.RunRecord;
 import com.tradeevo.core.engine.RunStatus;
@@ -78,6 +82,10 @@ class V002ProfilesTest {
                 source);
         assertThat(r.status()).as(r.error()).isEqualTo(RunStatus.COMPLETED);
         return r;
+    }
+
+    private static ObjectNode asOf(ObjectNode payload, LocalDate date, String time) {
+        return payload.put("timestamp", date + " " + time + " ET");
     }
 
     private static JsonNode trade(RunRecord r) {
@@ -204,13 +212,42 @@ class V002ProfilesTest {
 
     @Test
     void anEvaluationWithoutAPreviousSessionIsRejected() {
-        assertThatThrownBy(() -> engine.run(official(), List.of(new DataFile(null, days.day(TUESDAY, 6000))),
+        assertThatThrownBy(() -> engine.run(official(), List.of(new DataFile(null, asOf(days.day(TUESDAY, 6000), TUESDAY, "16:20"))),
                 RunMode.EVALUATION, null, null, source)).isInstanceOf(InvalidDataException.class)
                 .hasMessageContaining("previous session 2030-01-07 required by 2030-01-08 is missing");
     }
 
     @Test
-    void aMissingOpeningBarAndAnEarlyCloseAreAccepted() throws IOException {
+    void aMalformedFileOutsideTheRangeIsReportedAsSuchAndNoOlderSessionReplacesIt(@TempDir Path root)
+            throws IOException {
+        Path raw = Files.createDirectories(root.resolve("rawdata"));
+        Files.writeString(raw.resolve(FRIDAY + ".json"), days.day(FRIDAY, 6000).toString());
+        Files.writeString(raw.resolve(MONDAY + ".json"), "{not json");
+        DataRepository repository = new DataRepository(root, mapper);
+
+        LocalDate wednesday = TUESDAY.plusDays(1);
+        RunRecord r = engine.run(official(), List.of(new DataFile(TUESDAY, days.day(TUESDAY, 6000)),
+                new DataFile(wednesday, days.day(wednesday, 6000))), RunMode.BACKTEST, TUESDAY, wednesday, repository);
+
+        assertThat(r.status()).as(r.error()).isEqualTo(RunStatus.COMPLETED);
+        JsonNode first = r.details().path("sessions").path(0);
+        assertThat(first.path("outcome").asText()).isEqualTo("SKIPPED_NO_PREVIOUS_SESSION");
+        assertThat(first.path("reason").asText()).contains("2030-01-07", "is invalid", "not valid JSON")
+                .doesNotContain("is missing");
+        // the next day goes on
+        assertThat(r.details().at("/sessions/1/previousSession").asText()).isEqualTo(TUESDAY.toString());
+        assertThat(r.metrics().get("daysSkipped")).isEqualTo(1);
+
+        assertThatThrownBy(() -> engine.run(official(),
+                List.of(new DataFile(null, days.day(TUESDAY, 6000))), RunMode.EVALUATION, null, null, repository))
+                .isInstanceOf(InvalidDataException.class).hasMessageContaining("not valid JSON");
+        // inside the requested range the range itself is invalid input
+        assertThatThrownBy(() -> repository.load("rawdata", FRIDAY, TUESDAY))
+                .isInstanceOf(InvalidDataException.class).hasMessageContaining("not valid JSON");
+    }
+
+    @Test
+    void aMissingOpeningBarIsAccepted() throws IOException {
         ObjectNode noOpening = days.day(MONDAY, 6000);
         ((ArrayNode) noOpening.path("market_data").path("spx").path("candles_5m")).remove(0);
         store(MONDAY, noOpening);
@@ -223,9 +260,6 @@ class V002ProfilesTest {
         }
         store(MONDAY, halfDay);
         assertSkipped(official(), "incomplete");
-        ObjectNode settings = (ObjectNode) official().settings();
-        settings.putArray("earlyCloseDates").add(MONDAY.toString());
-        backtest(with(official(), settings), TUESDAY);
     }
 
     @Test
@@ -243,7 +277,7 @@ class V002ProfilesTest {
         calm(MONDAY);
         for (String profile : List.of("A0", "A2")) {
             StrategyConfig config = official("EP_H1", profile);
-            RunRecord evaluation = engine.run(config, List.of(new DataFile(null, days.day(TUESDAY, 6000))),
+            RunRecord evaluation = engine.run(config, List.of(new DataFile(null, asOf(days.day(TUESDAY, 6000), TUESDAY, "16:20"))),
                     RunMode.EVALUATION, null, null, source);
             assertThat(evaluation.status()).as(evaluation.error()).isEqualTo(RunStatus.COMPLETED);
             assertThat(evaluation.details()).isEqualTo(backtest(config, TUESDAY).details());
@@ -261,6 +295,7 @@ class V002ProfilesTest {
             candles.remove(candles.size() - 1);
             readings.remove(readings.size() - 1);
         }
+        asOf(partial, TUESDAY, "13:41");
         RunRecord r = engine.run(official("EP_H1", "A2"), List.of(new DataFile(null, partial)), RunMode.EVALUATION,
                 null, null, source);
         assertThat(r.status()).as(r.error()).isEqualTo(RunStatus.COMPLETED);

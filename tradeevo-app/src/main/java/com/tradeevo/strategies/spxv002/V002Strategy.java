@@ -6,8 +6,12 @@ import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -73,7 +77,7 @@ import com.tradeevo.strategies.spxv002.V002Inputs.Variant;
  * Runs the V002 r5 rules ({@link V002Session}) over daily RADARS files, with the conventions of the
  * historical runs: model leg prices on a simulated five-point strike grid, simulated fills, and settlement of a
  * position still open at the close against the final SPX close. The rules are fixed in code; a config only selects
- * the variant, whether the harvest exit is enabled (directly or by profile), fees, pricing and calendar exceptions.
+ * the variant, whether the harvest exit is enabled (directly or by profile), fees and pricing.
  */
 @Component
 public class V002Strategy implements Strategy {
@@ -81,13 +85,15 @@ public class V002Strategy implements Strategy {
     /** The variants that can run on archived data; the forward variants need natively delivered readings. */
     static final List<Variant> VARIANTS = List.of(Variant.EP_H1, Variant.EP_H2, Variant.EP_H3, Variant.E0_H);
     private static final Set<String> SETTINGS = Set.of("variant", "feePerContractLeg", "pricing",
-            "earlyCloseDates", "harvestEnabled", "profiles", "defaultProfile", "profile");
+            "harvestEnabled", "profiles", "defaultProfile", "profile");
     private static final String STRATEGY_VERSION = "V002";
-    private static final LocalTime EARLY_CLOSE = LocalTime.of(13, 0);
     /** How far back to look for the previous session file. */
     private static final int MAX_DAYS_BACK = 15;
     private static final BigDecimal DEFAULT_FEE = new BigDecimal("1.50");
     private static final BigDecimal STRIKE_STEP = BigDecimal.valueOf(5);
+    private static final DateTimeFormatter EASTERN_TIMESTAMP =
+            DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm[:ss] 'ET'").withResolverStyle(ResolverStyle.STRICT);
+    private static final long MAX_MARKER_BYTES = 4096;
     /** Late enough for every fill report, the final bar and the settlement to have arrived. */
     private static final LocalTime HORIZON = LocalTime.of(16, 20);
 
@@ -133,9 +139,6 @@ public class V002Strategy implements Strategy {
             errors.add("settings.feePerContractLeg: must be a number of dollars, 0 or more");
         }
         errors.addAll(pricers.validate(settings.get("pricing"), SpreadPricers.SETTINGS_PATH));
-        if (settings.has("earlyCloseDates") && dates(settings, "earlyCloseDates") == null) {
-            errors.add("settings.earlyCloseDates: must be an array of yyyy-MM-dd dates");
-        }
         validateHarvest(settings, errors);
         return errors;
     }
@@ -190,62 +193,72 @@ public class V002Strategy implements Strategy {
 
     @Override
     public PriorData priorData(StrategyConfig config, List<DataFile> data, SessionSource sessions) {
-        JsonNode settings = config.settingsOrEmpty();
-        Set<LocalDate> earlyCloses = dates(settings, "earlyCloseDates");
         if (data.size() == 1 && data.getFirst().date() == null) {
-            return evaluationPriorData(data.getFirst(), earlyCloses, config.effectiveDataset(), sessions);
+            return evaluationPriorData(data.getFirst(), config.effectiveDataset(), sessions);
         }
         Map<LocalDate, DataFile> supplied = new LinkedHashMap<>();
         data.stream().filter(file -> file.date() != null).forEach(file -> supplied.put(file.date(), file));
 
         Map<LocalDate, DataFile> earlier = new TreeMap<>();
-        // Keeps every file read from outside the range, so that run() sees what was seen here.
+        Map<LocalDate, String> unreadable = new LinkedHashMap<>();
+        // Keeps every file read from outside the range, and why one could not be, so that run() sees the same.
         SessionSource recording = (dataset, date) -> {
-            Optional<DataFile> found = sessions.find(dataset, date);
-            found.ifPresent(file -> earlier.put(date, file));
-            return found;
+            try {
+                Optional<DataFile> found = sessions.find(dataset, date);
+                found.ifPresent(file -> earlier.put(date, file));
+                return found;
+            } catch (InvalidDataException e) {
+                unreadable.put(date, e.getMessage());
+                throw e;
+            }
         };
         for (DataFile file : data) {
-            LocalDate date = dateOf(file);
+            LocalDate date = file.date();
             if (isWeekend(date)) {
                 throw new InvalidDataException("V002: " + date + " is a weekend");
             }
-            if (earlyCloses.contains(date)) {
+            if (isEarlyClose(date)) {
                 continue; // not traded, so nothing is needed for it
             }
             try {
                 DataFile previous = previousSession(date, supplied, config.effectiveDataset(), recording);
-                priorSession(previous, date, earlyCloses.contains(previous.date()));
+                priorSession(previous, date);
             } catch (InvalidDataException e) {
                 // skipped in run()
             }
         }
-        return PriorData.of(List.copyOf(earlier.values()));
+        PriorData found = PriorData.of(List.copyOf(earlier.values()));
+        return new PriorData(found.fingerprints(), found.files(), new Unreadable(unreadable));
+    }
+
+    /** The outside-range files a backtest could not parse, with the reason. */
+    private record Unreadable(Map<LocalDate, String> reasons) {
     }
 
     /**
      * For an evaluation: the levels of exactly the previous trading session by the exchange calendar, cached. An
-     * earlier session is never used in its place. A closed-day file marks a closure the calendar cannot know.
+     * earlier session is never used in its place. The target must itself be a trading day, which is checked before
+     * anything earlier is looked at. A closed-day file marks a closure the calendar does not know.
      */
-    private PriorData evaluationPriorData(DataFile file, Set<LocalDate> earlyCloses, String dataset,
-            SessionSource sessions) {
+    private PriorData evaluationPriorData(DataFile file, String dataset, SessionSource sessions) {
         LocalDate date = dateOf(file);
-        if (isWeekend(date)) {
-            throw new InvalidDataException("V002: " + date + " is a weekend");
+        if (!isTradingDay(date) || DataRepository.isClosedMarker(file.content())
+                || markedClosed(dataset, date, sessions)) {
+            throw new InvalidDataException("V002: " + date + " is not a trading session (weekend, market holiday "
+                    + "or closure)");
         }
-        if (earlyCloses.contains(date)) {
+        if (isEarlyClose(date)) {
             return PriorData.NONE; // not traded
         }
         List<DataFileHash> fingerprints = new ArrayList<>();
         LocalDate candidate = date;
         for (int back = 1; back <= MAX_DAYS_BACK; back++) {
             candidate = date.minusDays(back);
-            if (!NyseCalendar.isTradingDay(candidate)) {
+            if (!isTradingDay(candidate)) {
                 continue;
             }
-            boolean earlyClose = earlyCloses.contains(candidate);
-            var cached = levelsCache.get(sessions, dataset, candidate, earlyClose,
-                    previous -> PriorLevels.from(priorSession(previous, date, earlyClose)));
+            var cached = levelsCache.get(sessions, dataset, candidate, isEarlyClose(candidate),
+                    previous -> PriorLevels.from(priorSession(previous, date)));
             if (cached.isPresent()) {
                 fingerprints.add(new DataFileHash(candidate, cached.get().sha256()));
                 Collections.reverse(fingerprints);
@@ -261,20 +274,52 @@ public class V002Strategy implements Strategy {
                 + " is missing: no " + dataset + "/" + candidate + ".json in the data directory");
     }
 
+    /**
+     * Whether the data directory marks the day closed; an absent or unreadable file marks nothing. Only a file small
+     * enough to be a marker is read, so that a request does not load the target day's market data.
+     */
+    private static boolean markedClosed(String dataset, LocalDate date, SessionSource sessions) {
+        if (sessions.stamp(dataset, date).map(stamp -> stamp.size() > MAX_MARKER_BYTES).orElse(false)) {
+            return false;
+        }
+        try {
+            return sessions.find(dataset, date).map(f -> DataRepository.isClosedMarker(f.content())).orElse(false);
+        } catch (InvalidDataException e) {
+            return false;
+        }
+    }
+
+    private static boolean isTradingDay(LocalDate date) {
+        try {
+            return NyseCalendar.isTradingDay(date);
+        } catch (IllegalArgumentException e) {
+            throw new InvalidDataException("V002: " + e.getMessage(), e);
+        }
+    }
+
+    private static boolean isEarlyClose(LocalDate date) {
+        return isTradingDay(date) && NyseCalendar.isEarlyClose(date);
+    }
+
     private static boolean isWeekend(LocalDate date) {
         return date.getDayOfWeek() == DayOfWeek.SATURDAY || date.getDayOfWeek() == DayOfWeek.SUNDAY;
     }
 
-    /** The file's date; for request data, the date part of its {@code timestamp}. */
+    /** The file's date; for request data, the date of the instant it is evaluated as of. */
     private static LocalDate dateOf(DataFile file) {
-        if (file.date() != null) {
-            return file.date();
-        }
+        return file.date() != null ? file.date() : asOf(file).atZone(SessionInputs.EXCHANGE).toLocalDate();
+    }
+
+    /** {@code data.timestamp}: {@code yyyy-MM-dd HH:mm[:ss] ET}, or ISO-8601 with an offset. */
+    private static Instant asOf(DataFile file) {
         String timestamp = file.content().path("timestamp").asText();
         try {
-            return LocalDate.parse(timestamp.substring(0, Math.min(10, timestamp.length())));
+            return timestamp.endsWith(" ET")
+                    ? LocalDateTime.parse(timestamp, EASTERN_TIMESTAMP).atZone(SessionInputs.EXCHANGE).toInstant()
+                    : OffsetDateTime.parse(timestamp).toInstant();
         } catch (DateTimeParseException e) {
-            throw new InvalidDataException("V002: data.timestamp must start with the session date (yyyy-MM-dd)");
+            throw new InvalidDataException("V002: data.timestamp must be the time to evaluate as of, "
+                    + "\"yyyy-MM-dd HH:mm[:ss] ET\" or ISO-8601 with an offset");
         }
     }
 
@@ -289,8 +334,15 @@ public class V002Strategy implements Strategy {
             if (isWeekend(candidate)) {
                 continue;
             }
-            Optional<DataFile> file = supplied.containsKey(candidate) ? Optional.of(supplied.get(candidate))
-                    : sessions.find(dataset, candidate);
+            Optional<DataFile> file;
+            try {
+                file = supplied.containsKey(candidate) ? Optional.of(supplied.get(candidate))
+                        : sessions.find(dataset, candidate);
+            } catch (InvalidDataException e) {
+                // The file is there but cannot be parsed: that is the reason to report, not an older session.
+                throw new InvalidDataException("V002: previous session " + candidate + " required by " + date
+                        + " is invalid: " + e.getMessage(), e);
+            }
             if (file.isPresent() && !DataRepository.isClosedMarker(file.get().content())) {
                 return file.get();
             }
@@ -303,10 +355,11 @@ public class V002Strategy implements Strategy {
      * The previous session's bars. Every five-minute bar to its close must be valid, except that the 09:30 bar may
      * be absent, for which V002 has a frozen fallback.
      */
-    private static PriorSession priorSession(DataFile file, LocalDate requiredBy, boolean earlyClose) {
+    private static PriorSession priorSession(DataFile file, LocalDate requiredBy) {
         String dependency = "V002: previous session " + file.date() + " required by " + requiredBy;
+        boolean earlyClose = isEarlyClose(file.date());
         CalendarDay day = new CalendarDay(file.date(), earlyClose ? Day.EARLY_CLOSE : Day.NORMAL);
-        LocalTime close = earlyClose ? EARLY_CLOSE : SessionInputs.CLOSE;
+        LocalTime close = earlyClose ? NyseCalendar.EARLY_CLOSE : NyseCalendar.REGULAR_CLOSE;
         Bars bars = new Bars(day, Timing.R4.barGrace());
         try {
             var history = HistoricalObservations.project(file.content(), day, Evidence.MODELED, false).history();
@@ -335,26 +388,6 @@ public class V002Strategy implements Strategy {
         return VARIANTS.stream().filter(v -> v.name().equals(name)).findFirst().orElse(null);
     }
 
-    /** The dates under {@code key} (empty if absent), or null if malformed. */
-    private static Set<LocalDate> dates(JsonNode settings, String key) {
-        JsonNode node = settings.get(key);
-        Set<LocalDate> out = new HashSet<>();
-        if (node == null) {
-            return out;
-        }
-        if (!node.isArray()) {
-            return null;
-        }
-        for (JsonNode item : node) {
-            try {
-                out.add(LocalDate.parse(item.asText()));
-            } catch (DateTimeParseException e) {
-                return null;
-            }
-        }
-        return out;
-    }
-
     /** One day's inputs, ready to be delivered in visibility order. */
     private record Prepared(CalendarDay day, V001Session.History history,
             List<HistoricalObservations.AddRow> add, Series series, List<Snapshot> snapshots,
@@ -369,7 +402,6 @@ public class V002Strategy implements Strategy {
         JsonNode settings = context.settings();
         Variant variant = variant(settings);
         Exits exits = exits(settings);
-        Set<LocalDate> earlyCloses = dates(settings, "earlyCloseDates");
         ResolvedPricer resolved = pricers.create(settings.get("pricing"));
         boolean observed = context.observer() != ExecutionObserver.NONE;
         HistoricalRunConfig config = runConfig(settings, resolved);
@@ -390,17 +422,26 @@ public class V002Strategy implements Strategy {
 
         for (DataFile file : context.data()) {
             LocalDate date = dateOf(file);
-            if (earlyCloses.contains(date)) {
+            Instant asOf = file.date() == null ? asOf(file) : null;
+            if (isEarlyClose(date)) {
                 sessions.addObject().put("date", date.toString()).put("outcome", "EARLY_CLOSE_NOT_TRADED");
                 continue;
             }
             PriorSession prior = null;
-            PreviousSessionLevels.Levels cached = (PreviousSessionLevels.Levels) context.priorData().derived();
+            PreviousSessionLevels.Levels cached =
+                    context.priorData().derived() instanceof PreviousSessionLevels.Levels levels ? levels : null;
             if (cached == null) {
                 try {
-                    DataFile previous = previousSession(date, available, context.config().effectiveDataset(),
-                            SessionSource.NONE);
-                    prior = priorSession(previous, date, earlyCloses.contains(previous.date()));
+                    Map<LocalDate, String> unreadable =
+                            context.priorData().derived() instanceof Unreadable u ? u.reasons() : Map.of();
+                    SessionSource recorded = (dataset, day) -> {
+                        if (unreadable.containsKey(day)) {
+                            throw new InvalidDataException(unreadable.get(day));
+                        }
+                        return Optional.empty();
+                    };
+                    DataFile previous = previousSession(date, available, context.config().effectiveDataset(), recorded);
+                    prior = priorSession(previous, date);
                 } catch (InvalidDataException e) {
                     skipped.add(date);
                     sessions.addObject().put("date", date.toString()).put("outcome", "SKIPPED_NO_PREVIOUS_SESSION")
@@ -416,7 +457,7 @@ public class V002Strategy implements Strategy {
             LocalDate previousDate = cached == null ? prior.date() : cached.date();
             Prepared prepared;
             try {
-                prepared = prepare(new DataFile(date, file.content()), config, observed);
+                prepared = prepare(new DataFile(date, file.content()), config, observed, asOf);
             } catch (IllegalArgumentException e) {
                 dataErrors.addObject().put("date", date.toString()).put("error", e.getMessage());
                 continue;
@@ -424,7 +465,7 @@ public class V002Strategy implements Strategy {
             rejectedVix += (int) prepared.history().vix().stream().filter(v -> !v.usable()).count();
 
             Executed executed = execute(context, variant, exits.harvestEnabled(), prior,
-                    cached == null ? null : cached.levels(), prepared, config);
+                    cached == null ? null : cached.levels(), prepared, config, asOf);
             V002Session session = executed.session();
 
             V001Session.Closure closure = session.closure();
@@ -486,7 +527,11 @@ public class V002Strategy implements Strategy {
         if (unresolved > 0) {
             warnings.add(unresolved + " session(s) did not reach a final state; their P&L is not in the totals");
         }
-        return new StrategyResult(metrics, details, warnings, assumptions(variant, exits, config, resolved));
+        ObjectNode assumptions = assumptions(variant, exits, config, resolved);
+        if (context.mode() == RunMode.EVALUATION && context.data().getFirst().date() == null) {
+            assumptions.put("evaluationAsOf", asOf(context.data().getFirst()).toString());
+        }
+        return new StrategyResult(metrics, details, warnings, assumptions);
     }
 
     private static HistoricalRunConfig runConfig(JsonNode settings, ResolvedPricer resolved) {
@@ -497,10 +542,11 @@ public class V002Strategy implements Strategy {
         return HistoricalRunConfig.candidate(fees, HistoricalRunConfig.Model.from(resolved, "TradeEvo pricing file"));
     }
 
-    private static Prepared prepare(DataFile file, HistoricalRunConfig config, boolean observed) {
+    /** @param asOf nothing available after this instant is used; null for a whole backtest day */
+    private static Prepared prepare(DataFile file, HistoricalRunConfig config, boolean observed, Instant asOf) {
         CalendarDay day = new CalendarDay(file.date(), Day.NORMAL);
         var projection = HistoricalObservations.project(file.content(), day, Evidence.MODELED, observed);
-        var history = qualifyVix(projection.history());
+        var history = qualifyVix(visible(projection.history(), asOf));
         Series series = new Series("SPXW:" + file.date() + ":PM", file.date());
         List<Listing> listings = simulatedListings(day, series, history);
         List<Snapshot> snapshots = HistoricalModelValuation.generate(day, series, config, history, listings).stream()
@@ -522,12 +568,27 @@ public class V002Strategy implements Strategy {
             inputs.add(new Input(settlement.available(), settlement));
         }
         for (var row : HistoricalObservations.archiveObservations(day, projection.addRows(), null)) {
-            if (row.modeledVisibility() != null) {
+            if (row.modeledVisibility() != null && (asOf == null || !row.modeledVisibility().isAfter(asOf))) {
                 inputs.add(new Input(row.modeledVisibility(), row));
             }
         }
+        if (asOf != null) {
+            inputs.removeIf(input -> input.available().isAfter(asOf));
+        }
         inputs.sort(Comparator.comparing(Input::available)); // stable: equal times keep the order above
-        return new Prepared(day, history, projection.addRows(), series, snapshots, settlement, inputs);
+        var add = asOf == null ? projection.addRows() : projection.addRows().stream()
+                .filter(row -> row.label() == null || !row.label().plusSeconds(90).isAfter(asOf)).toList();
+        return new Prepared(day, history, add, series, snapshots, settlement, inputs);
+    }
+
+    /** The observations available by {@code asOf}, under their unchanged modeled availability. */
+    private static V001Session.History visible(V001Session.History history, Instant asOf) {
+        if (asOf == null) {
+            return history;
+        }
+        return new V001Session.History(history.bars().stream().filter(b -> !b.available().isAfter(asOf)).toList(),
+                history.vix().stream().filter(v -> !v.available().isAfter(asOf)).toList(), history.listings(),
+                history.snapshots());
     }
 
     /** Marks implausible VIX points unusable, checking them in label order, so no rule or leg price uses them. */
@@ -585,16 +646,15 @@ public class V002Strategy implements Strategy {
 
     /** Runs one session: delivers inputs and simulated fill reports in time order. */
     private static Executed execute(StrategyRunContext context, Variant variant, boolean harvestEnabled,
-            PriorSession prior, PriorLevels priorLevels, Prepared prepared, HistoricalRunConfig config) {
+            PriorSession prior, PriorLevels priorLevels, Prepared prepared, HistoricalRunConfig config, Instant asOf) {
         CalendarDay day = prepared.day();
         var simulator = new HistoricalAtomicSimulator(prepared.series(), day.at(SessionInputs.CLOSE), config,
                 prepared.snapshots());
         var session = new V002Session(new SessionContext(day, SessionInputs.CLOSE, prior, "data file dates"), variant,
                 Evidence.MODELED, null, prepared.add(), null, simulator, context.observer(), harvestEnabled, priorLevels);
         List<Input> inputs = prepared.inputs();
-        // A partial day being evaluated is replayed only as far as its data goes.
-        Instant horizon = context.mode() == RunMode.EVALUATION && prepared.settlement() == null && !inputs.isEmpty()
-                ? inputs.getLast().available() : day.at(HORIZON);
+        // An evaluation processes nothing after the instant it is as of: no decision, fill, exit or settlement.
+        Instant horizon = asOf != null && asOf.isBefore(day.at(HORIZON)) ? asOf : day.at(HORIZON);
         int next = 0;
         long sequence = 0;
         V001Session.Position position = null;
@@ -684,7 +744,7 @@ public class V002Strategy implements Strategy {
         a.put("vix", "stored label + 90 s; implausible points rejected; no manual exclusion ledger");
         a.put("add", "stored label + 90 s; a reading stamped on a bar end is too late for its slot");
         a.put("candles", "labels read as interval start times");
-        a.put("calendar", "every data file is a full session unless listed in settings.earlyCloseDates");
+        a.put("calendar", "NYSE calendar from " + NyseCalendar.FIRST_SUPPORTED + "; early-close sessions are not traded");
         a.put("pnlUnit", "USD per one-contract spread");
         a.set("pricing", resolved.parameters());
         return a;

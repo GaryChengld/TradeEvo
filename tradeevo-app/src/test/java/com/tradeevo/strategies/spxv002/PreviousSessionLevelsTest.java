@@ -34,6 +34,7 @@ import com.tradeevo.core.engine.RunRecord;
 import com.tradeevo.core.engine.RunStatus;
 import com.tradeevo.core.engine.StrategyEngine;
 import com.tradeevo.core.error.InvalidDataException;
+import com.tradeevo.core.json.CanonicalJson;
 import com.tradeevo.core.strategy.RunMode;
 import com.tradeevo.core.strategy.StrategyConfig;
 import com.tradeevo.pricing.SpreadPricers;
@@ -102,7 +103,7 @@ class PreviousSessionLevelsTest {
     }
 
     private RunRecord evaluate(StrategyConfig config, LocalDate date) {
-        RunRecord r = engine.run(config, List.of(new DataFile(null, days.day(date, 6000))), RunMode.EVALUATION, null,
+        RunRecord r = engine.run(config, List.of(new DataFile(null, days.day(date, 6000).put("timestamp", date + " 16:20 ET"))), RunMode.EVALUATION, null,
                 null, source);
         assertThat(r.status()).as(r.error()).isEqualTo(RunStatus.COMPLETED);
         return r;
@@ -236,12 +237,83 @@ class PreviousSessionLevelsTest {
     }
 
     @Test
-    void theCacheIsBounded() {
-        for (int i = 0; i < PreviousSessionLevels.CAPACITY + 10; i++) {
+    void theLeastRecentlyUsedEntryIsEvicted() {
+        for (int i = 0; i < PreviousSessionLevels.CAPACITY; i++) {
             LocalDate date = MONDAY.plusDays(i);
             write(date, days.day(date, 6000));
-            cache.get(source, "rawdata", date, false, file -> PriorLevels.from(null));
+            get(date);
         }
+        get(MONDAY); // used again, so the second entry is now the eldest
+        LocalDate extra = MONDAY.plusDays(PreviousSessionLevels.CAPACITY);
+        write(extra, days.day(extra, 6000));
+        get(extra);
         assertThat(cache.size()).isEqualTo(PreviousSessionLevels.CAPACITY);
+        get(MONDAY);
+        assertThat(source.reads(MONDAY)).isEqualTo(1);
+        get(TUESDAY);
+        assertThat(source.reads(TUESDAY)).isEqualTo(2);
+    }
+
+    private PreviousSessionLevels.Levels get(LocalDate date) {
+        return cache.get(source, "rawdata", date, false, file -> PriorLevels.from(null)).orElseThrow();
+    }
+
+    /** Rewrites the file while it is being calculated, for the first {@code times} calculations. */
+    private PreviousSessionLevels.Levels getWhileItChanges(int times, AtomicInteger calculations) {
+        return cache.get(source, "rawdata", MONDAY, false, file -> {
+            int n = calculations.incrementAndGet();
+            if (n <= times) {
+                write(MONDAY, "{\"revision\":" + "1".repeat(n + 1) + "}");
+            }
+            return PriorLevels.from(null);
+        }).orElseThrow();
+    }
+
+    @Test
+    void aFileThatChangesWhileBeingReadIsReadAgain() {
+        write(MONDAY, "{\"revision\":0}");
+        AtomicInteger calculations = new AtomicInteger();
+        var levels = getWhileItChanges(1, calculations);
+
+        assertThat(calculations).hasValue(2);
+        assertThat(levels.sha256()).isEqualTo(CanonicalJson.sha256(source.files.find("rawdata", MONDAY)
+                .orElseThrow().content()));
+        assertThat(get(MONDAY)).isSameAs(levels);
+        assertThat(source.reads(MONDAY)).isEqualTo(2);
+    }
+
+    @Test
+    void aFileThatKeepsChangingIsRejectedAndNotCached() {
+        write(MONDAY, "{\"revision\":0}");
+        AtomicInteger calculations = new AtomicInteger();
+        assertThatThrownBy(() -> getWhileItChanges(99, calculations)).isInstanceOf(InvalidDataException.class)
+                .hasMessageContaining("kept changing");
+        assertThat(calculations).hasValue(3);
+        assertThat(cache.size()).isZero();
+    }
+
+    @Test
+    void theSameDateInAnotherDirectoryIsAnotherEntry(@TempDir Path other) throws IOException {
+        write(MONDAY, days.day(MONDAY, 6000));
+        Files.createDirectories(other.resolve("rawdata"));
+        Files.writeString(other.resolve("rawdata/" + MONDAY + ".json"), days.day(MONDAY, 5990).toString());
+        Counting second = new Counting(other, mapper);
+
+        var first = get(MONDAY);
+        var elsewhere = cache.get(second, "rawdata", MONDAY, false, file -> PriorLevels.from(null)).orElseThrow();
+        assertThat(elsewhere.sha256()).isNotEqualTo(first.sha256());
+        assertThat(get(MONDAY)).isSameAs(first);
+        assertThat(cache.size()).isEqualTo(2);
+        assertThat(source.reads(MONDAY)).isEqualTo(1);
+        assertThat(second.reads(MONDAY)).isEqualTo(1);
+    }
+
+    @Test
+    void aRepairedFileLoadsAfterAFailure() throws IOException {
+        write(MONDAY, "not json");
+        assertThatThrownBy(() -> evaluate(config("E0_H", "A2"), TUESDAY)).isInstanceOf(InvalidDataException.class);
+        write(MONDAY, days.day(MONDAY, 6000));
+        assertThat(previous(evaluate(config("E0_H", "A2"), TUESDAY))).isEqualTo(MONDAY.toString());
+        assertThat(cache.size()).isEqualTo(1);
     }
 }

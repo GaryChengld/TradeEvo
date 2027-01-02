@@ -34,14 +34,16 @@ class V002HarvestExitTest {
         for (Double vix : new Double[] {null, 14.0, 30.0})
         for (String debit : new String[] {null, "0.02", "0.20", "0.33", "5.00"})
         for (boolean late : new boolean[] {false, true}) {
-            ExitCheck a0;
-            ExitCheck a2;
-            try {
-                a0 = on.check(side, structured, slot, spot, bar, state, activity, vix, debit, List.of(), late);
-            } catch (AssertionError unreachableClassification) {
-                continue; // the example fixtures cannot build this state without its inputs
+            // Without an observed price or a VIX reading the state follows from the inputs, so the fixtures
+            // can only express that one state; with both, any state can be supplied.
+            boolean evaluable = bar == BarStatus.VALID;
+            if ((!evaluable || vix == null) && state != PressureEvidence.classifyDetailed(V002Inputs.Variant.EP_F,
+                    evaluable, evaluable ? PressureEvidence.Price.NONE : null, PressureEvidence.Volatility.U,
+                    PressureEvidence.Add.NEUTRAL, true).state()) {
+                continue;
             }
-            a2 = off.check(side, structured, slot, spot, bar, state, activity, vix, debit, List.of(), late);
+            ExitCheck a0 = on.check(side, structured, slot, spot, bar, state, activity, vix, debit, List.of(), late);
+            ExitCheck a2 = off.check(side, structured, slot, spot, bar, state, activity, vix, debit, List.of(), late);
 
             List<ExitReason> expected = new ArrayList<>(a0.fired());
             boolean harvested = expected.remove(ExitReason.EXIT_HARVEST);

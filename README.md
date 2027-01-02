@@ -232,7 +232,8 @@ curl -X POST localhost:8080/api/backtests  -H 'Content-Type: application/json' \
 ### V002 (current strategy)
 
 [`strategies/spx-v002/V002.json`](strategies/spx-v002/V002.json) is the official V002 config. The rules are the V002 r5
-rules, fixed in code. The config selects `variant`, the exit profile, `feePerContractLeg`, `pricing` and `earlyCloseDates`.
+rules, fixed in code. The config selects `variant`, the exit profile, `feePerContractLeg` and `pricing`. Holidays and early closes come from the market
+calendar, not the config.
 
 **Exit profiles.** The one difference between them is the harvest exit:
 
@@ -252,21 +253,43 @@ runs with either.
 - The result's `manifest.assumptions` records `strategyVersion`, `variant`, `profile` (when one applies) and
   `harvestEnabled`.
 
-**Previous session in a backtest.** V002 reads it from `{data-dir}/rawdata/` itself: the latest weekday file before the date, up to
-15 days back, passing over closed-day files. No holiday calendar is needed. **A missing data file looks the same as a
-holiday**, so the older file is used; each session records its `previousSession`, and a warning lists every case where
-a weekday had no file. The file is unusable if it is invalid, or if a five-minute SPX bar up to its close is missing
-(13:00 for an early close); a missing 09:30 bar is accepted, as in the frozen rules. With no usable previous session,
-a backtest skips the day (session outcome `SKIPPED_NO_PREVIOUS_SESSION`, metric `daysSkipped` and a warning). Files read from outside the range are listed in `manifest.priorDataFiles` and
-are part of `dataHash`.
+**Market calendar.** V002 uses the NYSE calendar built into the application: regular holidays as observed, 13:00
+early closes (the day after Thanksgiving, and July 3 and December 24 when they fall before a weekday holiday) and the
+closure of 2025-01-09. It covers dates from 2022-01-01; earlier dates are rejected. The rules are checked against the
+published NYSE schedule for 2026-2028. A new rule or a special early close needs a code change; a special full-day
+closure can also be marked with a `{"session":"closed"}` data file. Early-close sessions are trading sessions that
+V002 does not trade.
 
-**Previous session in an evaluation.** `POST /api/evaluations` takes exactly the previous trading session, worked out
-from the target date in the payload with a computed NYSE holiday calendar. If its file is missing or unusable the
-request is rejected; an earlier session is never used instead. For a closure the calendar cannot know (a day of
-mourning, say), add a `{"session":"closed"}` file for that date.
+**Previous session in a backtest.** V002 reads it from `{data-dir}/rawdata/`: the latest weekday file before the date,
+up to 15 days back, passing over closed-day files. This deliberately does not require the exact previous session, so
+**a missing data file looks the same as a holiday** and the older file is used; each session records its
+`previousSession`, and a warning lists every case where a weekday had no file. With no usable previous session the
+day is skipped (outcome `SKIPPED_NO_PREVIOUS_SESSION`, metric `daysSkipped` and a warning) and later days go on.
 
-The calculated levels are cached in memory (up to 64 sessions) and shared by all evaluations, profiles and variants.
-A rewritten file (new size or modification time) is recalculated; failures are not cached; a restart empties the cache.
+A previous-session file is usable if it parses and has every five-minute SPX bar up to its close (13:00 on an early
+close; a missing 09:30 bar is accepted, as in the frozen rules). Bad input is treated by where it is:
+
+| Problem | Backtest | Evaluation |
+|---|---|---|
+| A file inside the requested range is not valid JSON | request rejected | (the request body is rejected) |
+| The previous-session file is missing | older file used, or day skipped | rejected |
+| The previous-session file is not valid JSON, or is incomplete | day skipped, with the reason | rejected |
+
+**Previous session in an evaluation.** `POST /api/evaluations` takes exactly the previous trading session by the
+calendar, and never an earlier one. The calculated levels are cached in memory (up to 64 sessions) and shared by all
+evaluations, profiles and variants. A rewritten file (new size or modification time) is recalculated, a file that
+changes while being read is read again, failures are not cached and a restart empties the cache.
+
+Files read from outside a backtest range, and the evaluation's previous session, are listed in
+`manifest.priorDataFiles` and are part of `dataHash`.
+
+**Migrating a stored config.** `settings.holidays` and `settings.earlyCloseDates` no longer exist, and a stored version
+that has either fails validation. Save the updated file as a new version:
+
+```bash
+curl -X POST localhost:8080/api/strategies/spx-v002/versions -H 'Content-Type: application/json' \
+     --data @strategies/spx-v002/V002.json
+```
 
 Start the application with `--tradeevo.data-dir` set to the directory that contains `rawdata/`, then run the
 Standard Backtest:
@@ -279,8 +302,14 @@ curl -X POST localhost:8080/api/backtests  -H 'Content-Type: application/json' \
      -d '{"strategyId":"spx-v002","profile":"A2","startDate":"2026-06-01","endDate":"2026-06-12"}'
 ```
 
-To evaluate one day sent in the request, set `data` to the directory that contains `rawdata/`. The date comes from the
-payload's `timestamp`, and a partial day is replayed only as far as its data goes, so a position may still be open:
+To evaluate one day sent in the request, set `data` to the directory that contains `rawdata/`.
+
+**`data.timestamp` is the instant the evaluation is as of** (`yyyy-MM-dd HH:mm[:ss] ET`, or ISO-8601 with an offset).
+Its New York date is the target session, which must be a trading day. Only observations available by then are used
+(a bar 30 s after it ends, a VIX or ADD reading 90 s after its label), and no decision, fill, exit or settlement after
+it happens, whatever else the payload holds. So a position can still be open in the result. The archived daily files
+are stamped `16:00 ET`, before their closing bar is available (16:00:30): for the settled day, send a later time such
+as `16:20 ET`. If a feed in the payload ends well before the timestamp, its later bars count as missing.
 
 ```bash
 printf '{"strategy":{"strategyId":"spx-v002","profile":"A2"},"data":%s}' "$(cat "$data/rawdata/2026-06-01.json")" \

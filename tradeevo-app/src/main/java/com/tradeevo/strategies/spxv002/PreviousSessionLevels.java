@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 import com.tradeevo.core.data.DataFile;
 import com.tradeevo.core.data.DataRepository;
 import com.tradeevo.core.data.SessionSource;
+import com.tradeevo.core.error.InvalidDataException;
 import com.tradeevo.core.json.CanonicalJson;
 
 /**
@@ -35,6 +36,16 @@ public class PreviousSessionLevels {
     private record Slot(SessionSource.Stamp stamp, CompletableFuture<Optional<Levels>> result) {
     }
 
+    /** How often a file that changes while being read is read again. */
+    private static final int ATTEMPTS = 3;
+
+    /** The file changed between its stamp and the end of the load: nothing read from it may be used. */
+    private static final class SourceChanged extends RuntimeException {
+        private SourceChanged() {
+            super(null, null, false, false);
+        }
+    }
+
     private final Map<Key, Slot> slots = new LinkedHashMap<>(16, 0.75f, true) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<Key, Slot> eldest) {
@@ -43,11 +54,25 @@ public class PreviousSessionLevels {
     };
 
     /**
-     * The levels of that date's file, or empty if there is no file or it is a closed-day marker.
+     * The levels of that date's file, or empty if there is no file or it is a closed-day marker. A result is only
+     * published under the stamp the file still has after it was read.
      *
      * @param calculate turns the file into its levels; what it throws reaches every waiting caller
+     * @throws InvalidDataException if the file keeps changing while it is read
      */
     Optional<Levels> get(SessionSource sessions, String dataset, LocalDate date, boolean earlyClose,
+            Function<DataFile, PriorLevels> calculate) {
+        for (int attempt = 1; attempt <= ATTEMPTS; attempt++) {
+            try {
+                return getOnce(sessions, dataset, date, earlyClose, calculate);
+            } catch (SourceChanged e) {
+                // read it again
+            }
+        }
+        throw new InvalidDataException("V002: " + dataset + "/" + date + ".json kept changing while it was read");
+    }
+
+    private Optional<Levels> getOnce(SessionSource sessions, String dataset, LocalDate date, boolean earlyClose,
             Function<DataFile, PriorLevels> calculate) {
         SessionSource.Stamp stamp = sessions.stamp(dataset, date).orElse(null);
         if (stamp == null) {
@@ -65,16 +90,7 @@ public class PreviousSessionLevels {
             }
         }
         if (owner) {
-            try {
-                Optional<Levels> levels = load(sessions, dataset, date, calculate);
-                if (levels.isEmpty()) {
-                    forget(key, slot);
-                }
-                slot.result().complete(levels);
-            } catch (Throwable e) {
-                forget(key, slot);
-                slot.result().completeExceptionally(e);
-            }
+            publish(key, slot, sessions, dataset, date, calculate);
         }
         try {
             return slot.result().join();
@@ -86,6 +102,32 @@ public class PreviousSessionLevels {
                 throw cause;
             }
             throw e;
+        }
+    }
+
+    private void publish(Key key, Slot slot, SessionSource sessions, String dataset, LocalDate date,
+            Function<DataFile, PriorLevels> calculate) {
+        Optional<Levels> levels = Optional.empty();
+        Throwable failure = null;
+        try {
+            levels = load(sessions, dataset, date, calculate);
+        } catch (Throwable e) {
+            failure = e;
+        }
+        try {
+            if (!sessions.stamp(dataset, date).filter(slot.stamp()::equals).isPresent()) {
+                failure = new SourceChanged(); // whatever was read, or failed to be, is not this revision
+            }
+        } catch (Throwable e) {
+            failure = e;
+        }
+        if (failure != null || levels.isEmpty()) {
+            forget(key, slot);
+        }
+        if (failure != null) {
+            slot.result().completeExceptionally(failure);
+        } else {
+            slot.result().complete(levels);
         }
     }
 

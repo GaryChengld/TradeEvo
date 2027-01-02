@@ -10,7 +10,6 @@
       "A0": { "harvestEnabled": true },
       "A2": { "harvestEnabled": false }
     },
-    "feePerContractLeg": 1.50,
-    "earlyCloseDates": ["2026-11-27", "2026-12-24"]
+    "feePerContractLeg": 1.50
   }
 }

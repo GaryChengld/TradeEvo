@@ -75,7 +75,7 @@ class V002ExecutionTest {
     @Test
     void theApiSelectsProfilesForBacktestsAndEvaluations() throws Exception {
         call("/api/strategies", Files.readString(CONFIG), 201);
-        String data = Files.readString(dataDir.resolve("rawdata/" + TUESDAY + ".json"));
+        String data = Files.readString(dataDir.resolve("rawdata/" + TUESDAY + ".json")).replace("16:00 ET", "16:20 ET");
 
         for (String profile : List.of("A0", "A2")) {
             String selected = "\"strategyId\":\"spx-v002\",\"version\":1,\"profile\":\"" + profile + "\"";
