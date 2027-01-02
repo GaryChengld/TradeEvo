@@ -96,7 +96,7 @@ class V002ExecutionTest {
         assertThat(call("/api/backtests", "{\"strategyId\":\"spx-v002\",\"profile\":\"A1\"," + RANGE + "}", 400)
                 .toString()).contains("A1");
         assertThat(call("/api/backtests", "{\"strategyId\":\"spx-v002\",\"startDate\":\"2030-01-07\","
-                + "\"endDate\":\"2030-01-08\"}", 400).toString()).contains("previous session 2030-01-04");
+                + "\"endDate\":\"2030-01-08\"}", 200).at("/metrics/daysSkipped").asInt()).isEqualTo(1);
     }
 
     @Test

@@ -14,6 +14,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -73,12 +74,12 @@ public class V002Strategy implements Strategy {
 
     /** The variants that can run on archived data; the forward variants need natively delivered readings. */
     static final List<Variant> VARIANTS = List.of(Variant.EP_H1, Variant.EP_H2, Variant.EP_H3, Variant.E0_H);
-    private static final Set<String> SETTINGS = Set.of("variant", "feePerContractLeg", "pricing", "holidays",
+    private static final Set<String> SETTINGS = Set.of("variant", "feePerContractLeg", "pricing",
             "earlyCloseDates", "harvestEnabled", "profiles", "defaultProfile", "profile");
     private static final String STRATEGY_VERSION = "V002";
     private static final LocalTime EARLY_CLOSE = LocalTime.of(13, 0);
-    /** How far back to look for the previous trading session. */
-    private static final int MAX_NON_TRADING_DAYS = 15;
+    /** How far back to look for the previous session file. */
+    private static final int MAX_DAYS_BACK = 15;
     private static final BigDecimal DEFAULT_FEE = new BigDecimal("1.50");
     private static final BigDecimal STRIKE_STEP = BigDecimal.valueOf(5);
     /** Late enough for every fill report, the final bar and the settlement to have arrived. */
@@ -117,10 +118,8 @@ public class V002Strategy implements Strategy {
             errors.add("settings.feePerContractLeg: must be a number of dollars, 0 or more");
         }
         errors.addAll(pricers.validate(settings.get("pricing"), SpreadPricers.SETTINGS_PATH));
-        for (String key : List.of("holidays", "earlyCloseDates")) {
-            if (settings.has(key) && dates(settings, key) == null) {
-                errors.add("settings." + key + ": must be an array of yyyy-MM-dd dates");
-            }
+        if (settings.has("earlyCloseDates") && dates(settings, "earlyCloseDates") == null) {
+            errors.add("settings.earlyCloseDates: must be an array of yyyy-MM-dd dates");
         }
         validateHarvest(settings, errors);
         return errors;
@@ -177,32 +176,39 @@ public class V002Strategy implements Strategy {
     @Override
     public List<DataFile> priorData(StrategyConfig config, List<DataFile> data, SessionSource sessions) {
         JsonNode settings = config.settingsOrEmpty();
-        Set<LocalDate> holidays = dates(settings, "holidays");
         Set<LocalDate> earlyCloses = dates(settings, "earlyCloseDates");
         Map<LocalDate, DataFile> supplied = new LinkedHashMap<>();
         data.stream().filter(file -> file.date() != null).forEach(file -> supplied.put(file.date(), file));
 
         Map<LocalDate, DataFile> earlier = new TreeMap<>();
+        // Keeps every file read from outside the range, so that run() sees what was seen here.
+        SessionSource recording = (dataset, date) -> {
+            Optional<DataFile> found = sessions.find(dataset, date);
+            found.ifPresent(file -> earlier.put(date, file));
+            return found;
+        };
         for (DataFile file : data) {
             LocalDate date = dateOf(file);
-            if (!isTradingDay(date, holidays)) {
-                throw new InvalidDataException("V002: " + date + " is a weekend or configured holiday");
+            if (isWeekend(date)) {
+                throw new InvalidDataException("V002: " + date + " is a weekend");
             }
             if (earlyCloses.contains(date)) {
                 continue; // not traded, so nothing is needed for it
             }
-            DataFile previous = previousSession(date, holidays, supplied, config.effectiveDataset(), sessions);
-            priorSession(previous, date, earlyCloses.contains(previous.date()));
-            if (!supplied.containsKey(previous.date())) {
-                earlier.put(previous.date(), previous);
+            try {
+                DataFile previous = previousSession(date, supplied, config.effectiveDataset(), recording);
+                priorSession(previous, date, earlyCloses.contains(previous.date()));
+            } catch (InvalidDataException e) {
+                if (file.date() == null) {
+                    throw e; // an evaluation has only this day; a backtest skips it in run()
+                }
             }
         }
         return List.copyOf(earlier.values());
     }
 
-    private static boolean isTradingDay(LocalDate date, Set<LocalDate> holidays) {
-        return date.getDayOfWeek() != DayOfWeek.SATURDAY && date.getDayOfWeek() != DayOfWeek.SUNDAY
-                && !holidays.contains(date);
+    private static boolean isWeekend(LocalDate date) {
+        return date.getDayOfWeek() == DayOfWeek.SATURDAY || date.getDayOfWeek() == DayOfWeek.SUNDAY;
     }
 
     /** The file's date; for request data, the date part of its {@code timestamp}. */
@@ -218,24 +224,25 @@ public class V002Strategy implements Strategy {
         }
     }
 
-    /** The last trading session before {@code date}: weekends, holidays and closed-day files are passed over. */
-    private static DataFile previousSession(LocalDate date, Set<LocalDate> holidays, Map<LocalDate, DataFile> supplied,
-            String dataset, SessionSource sessions) {
-        for (int back = 1; back <= MAX_NON_TRADING_DAYS; back++) {
+    /**
+     * The latest weekday file before {@code date} that is not a closed-day marker. No holiday calendar is used, so a
+     * date without a file is passed over whether it was a holiday or its data is missing.
+     */
+    private static DataFile previousSession(LocalDate date, Map<LocalDate, DataFile> supplied, String dataset,
+            SessionSource sessions) {
+        for (int back = 1; back <= MAX_DAYS_BACK; back++) {
             LocalDate candidate = date.minusDays(back);
-            if (!isTradingDay(candidate, holidays)) {
+            if (isWeekend(candidate)) {
                 continue;
             }
-            DataFile file = supplied.containsKey(candidate) ? supplied.get(candidate)
-                    : sessions.find(dataset, candidate).orElseThrow(() -> new InvalidDataException(
-                            "V002: previous session " + candidate + " required by " + date + " is missing: no "
-                                    + dataset + "/" + candidate + ".json in the data directory (a market holiday "
-                                    + "belongs in settings.holidays)"));
-            if (!DataRepository.isClosedMarker(file.content())) {
-                return file;
+            Optional<DataFile> file = supplied.containsKey(candidate) ? Optional.of(supplied.get(candidate))
+                    : sessions.find(dataset, candidate);
+            if (file.isPresent() && !DataRepository.isClosedMarker(file.get().content())) {
+                return file.get();
             }
         }
-        throw new InvalidDataException("V002: no trading session in the " + MAX_NON_TRADING_DAYS + " days before " + date);
+        throw new InvalidDataException("V002: previous session required by " + date + " is missing: no " + dataset
+                + " file in the " + MAX_DAYS_BACK + " days before it");
     }
 
     /**
@@ -308,7 +315,6 @@ public class V002Strategy implements Strategy {
         JsonNode settings = context.settings();
         Variant variant = variant(settings);
         Exits exits = exits(settings);
-        Set<LocalDate> holidays = dates(settings, "holidays");
         Set<LocalDate> earlyCloses = dates(settings, "earlyCloseDates");
         ResolvedPricer resolved = pricers.create(settings.get("pricing"));
         boolean observed = context.observer() != ExecutionObserver.NONE;
@@ -321,11 +327,12 @@ public class V002Strategy implements Strategy {
         double net = 0;
         int unresolved = 0;
         int rejectedVix = 0;
-        // priorData has established that the latest trading day before each target is its previous session.
-        TreeMap<LocalDate, DataFile> tradingDays = new TreeMap<>();
+        Map<LocalDate, DataFile> available = new LinkedHashMap<>();
         Stream.concat(context.priorData().stream(), context.data().stream())
-                .filter(f -> f.date() != null && isTradingDay(f.date(), holidays))
-                .forEach(f -> tradingDays.put(f.date(), f));
+                .filter(f -> f.date() != null)
+                .forEach(f -> available.put(f.date(), f));
+        List<LocalDate> skipped = new ArrayList<>();
+        List<String> gaps = new ArrayList<>();
 
         for (DataFile file : context.data()) {
             LocalDate date = dateOf(file);
@@ -333,11 +340,22 @@ public class V002Strategy implements Strategy {
                 sessions.addObject().put("date", date.toString()).put("outcome", "EARLY_CLOSE_NOT_TRADED");
                 continue;
             }
-            var previous = tradingDays.lowerEntry(date);
-            if (previous == null) {
-                throw new IllegalStateException("V002: the previous session of " + date + " was not supplied");
+            PriorSession prior;
+            try {
+                DataFile previous = previousSession(date, available, context.config().effectiveDataset(),
+                        SessionSource.NONE);
+                prior = priorSession(previous, date, earlyCloses.contains(previous.date()));
+            } catch (InvalidDataException e) {
+                skipped.add(date);
+                sessions.addObject().put("date", date.toString()).put("outcome", "SKIPPED_NO_PREVIOUS_SESSION")
+                        .put("reason", e.getMessage());
+                continue;
             }
-            PriorSession prior = priorSession(previous.getValue(), date, earlyCloses.contains(previous.getKey()));
+            // A weekday passed over without a closed-day file is a holiday or missing data: say so.
+            if (prior.date().plusDays(1).datesUntil(date)
+                    .anyMatch(d -> !isWeekend(d) && !available.containsKey(d))) {
+                gaps.add(date + " used " + prior.date());
+            }
             Prepared prepared;
             try {
                 prepared = prepare(new DataFile(date, file.content()), config, observed);
@@ -354,7 +372,8 @@ public class V002Strategy implements Strategy {
             V001Session.Position position = executed.position();
             boolean finished = session.state() == V001Session.State.CLOSED
                     || session.state() == V001Session.State.DONE_NO_TRADE;
-            ObjectNode day = sessions.addObject().put("date", date.toString()).put("state", session.state().name());
+            ObjectNode day = sessions.addObject().put("date", date.toString()).put("state", session.state().name())
+                    .put("previousSession", prior.date().toString());
             if (closure != null) {
                 day.put("outcome", closure.reason().name());
             }
@@ -387,6 +406,7 @@ public class V002Strategy implements Strategy {
         metrics.put("netPnlTotal", net);
         metrics.put("unresolved", unresolved);
         metrics.put("daysWithDataErrors", dataErrors.size());
+        metrics.put("daysSkipped", skipped.size());
         metrics.put("vixRejections", rejectedVix);
         ObjectNode details = JsonNodeFactory.instance.objectNode();
         details.set("trades", trades);
@@ -395,6 +415,14 @@ public class V002Strategy implements Strategy {
         List<String> warnings = new ArrayList<>();
         if (!dataErrors.isEmpty()) {
             warnings.add(dataErrors.size() + " day(s) had unreadable data and were not traded");
+        }
+        if (!skipped.isEmpty()) {
+            warnings.add(skipped.size() + " day(s) skipped for lack of a usable previous session: "
+                    + String.join(", ", skipped.stream().map(LocalDate::toString).toList()));
+        }
+        if (!gaps.isEmpty()) {
+            warnings.add("weekday(s) without a file before the previous session (holiday or missing data): "
+                    + String.join(", ", gaps));
         }
         if (unresolved > 0) {
             warnings.add(unresolved + " session(s) did not reach a final state; their P&L is not in the totals");

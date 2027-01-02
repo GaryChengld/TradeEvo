@@ -145,42 +145,68 @@ class V002ProfilesTest {
     }
 
     @Test
-    void thePreviousSessionIsFoundAcrossWeekendsHolidaysAndClosedDays() throws IOException {
+    void thePreviousSessionIsTheLatestEarlierFile() throws IOException {
         calm(FRIDAY);
-        assertThat(backtest(official(), MONDAY).manifest().priorDataFiles()).extracting(f -> f.date())
-                .containsExactly(FRIDAY);
+        RunRecord weekend = backtest(official(), MONDAY);
+        assertThat(weekend.manifest().priorDataFiles()).extracting(f -> f.date()).containsExactly(FRIDAY);
+        assertThat(weekend.details().at("/sessions/0/previousSession").asText()).isEqualTo(FRIDAY.toString());
+        assertThat(weekend.warnings()).noneMatch(w -> w.contains("without a file"));
 
+        // a closed-day file is passed over silently
         LocalDate thursday = FRIDAY.minusDays(1);
         stored.clear();
         calm(thursday);
         store(FRIDAY, mapper.createObjectNode().put("session", "closed"));
-        assertThat(backtest(official(), MONDAY).manifest().priorDataFiles()).extracting(f -> f.date())
-                .containsExactly(thursday);
+        RunRecord closed = backtest(official(), MONDAY);
+        assertThat(closed.details().at("/sessions/0/previousSession").asText()).isEqualTo(thursday.toString());
+        assertThat(closed.warnings()).noneMatch(w -> w.contains("without a file"));
 
+        // a date with no file is passed over too, and reported
         stored.remove(FRIDAY);
-        ObjectNode settings = (ObjectNode) official().settings();
-        settings.putArray("holidays").add(FRIDAY.toString());
-        assertThat(backtest(with(official(), settings), MONDAY).manifest().priorDataFiles()).extracting(f -> f.date())
-                .containsExactly(thursday);
+        RunRecord gap = backtest(official(), MONDAY);
+        assertThat(gap.details().at("/sessions/0/previousSession").asText()).isEqualTo(thursday.toString());
+        assertThat(gap.warnings()).anyMatch(w -> w.contains("2030-01-07 used 2030-01-03"));
+    }
+
+    private void assertSkipped(StrategyConfig config, String reason) {
+        RunRecord r = backtest(config, TUESDAY);
+        assertThat(r.metrics().get("daysSkipped")).isEqualTo(1);
+        assertThat(r.metrics().get("trades")).isEqualTo(0);
+        JsonNode session = r.details().path("sessions").path(0);
+        assertThat(session.path("outcome").asText()).isEqualTo("SKIPPED_NO_PREVIOUS_SESSION");
+        assertThat(session.path("reason").asText()).contains("2030-01-08", reason);
+        assertThat(r.warnings()).anyMatch(w -> w.contains("skipped") && w.contains("2030-01-08"));
     }
 
     @Test
-    void aMissingPreviousSessionRejectsTheRun() {
-        assertThatThrownBy(() -> backtest(official(), TUESDAY)).isInstanceOf(InvalidDataException.class)
-                .hasMessageContaining("previous session 2030-01-07 required by 2030-01-08 is missing");
-    }
+    void aBacktestSkipsADayWithoutAUsablePreviousSession() throws IOException {
+        assertSkipped(official(), "is missing");
 
-    @Test
-    void anIncompleteOrInvalidPreviousSessionRejectsTheRun() {
         ObjectNode gap = days.day(MONDAY, 6000);
         ((ArrayNode) gap.path("market_data").path("spx").path("candles_5m")).remove(10);
         store(MONDAY, gap);
-        assertThatThrownBy(() -> backtest(official(), TUESDAY)).hasMessageContaining("2030-01-07")
-                .hasMessageContaining("incomplete").hasMessageContaining("10:20");
+        assertSkipped(official(), "10:20");
 
         store(MONDAY, mapper.createObjectNode());
-        assertThatThrownBy(() -> backtest(official(), TUESDAY)).isInstanceOf(InvalidDataException.class)
-                .hasMessageContaining("2030-01-07");
+        assertSkipped(official(), "previous session");
+    }
+
+    @Test
+    void aSkippedDayDoesNotStopTheRange() throws IOException {
+        // Monday has no previous session; Tuesday has Monday.
+        RunRecord r = engine.run(official(), List.of(new DataFile(MONDAY, days.day(MONDAY, 6000)),
+                new DataFile(TUESDAY, days.day(TUESDAY, 6000))), RunMode.BACKTEST, MONDAY, TUESDAY, source);
+        assertThat(r.status()).as(r.error()).isEqualTo(RunStatus.COMPLETED);
+        assertThat(r.metrics().get("daysSkipped")).isEqualTo(1);
+        assertThat(r.metrics().get("trades")).isEqualTo(1);
+        assertThat(trade(r).path("date").asText()).isEqualTo(TUESDAY.toString());
+    }
+
+    @Test
+    void anEvaluationWithoutAPreviousSessionIsRejected() {
+        assertThatThrownBy(() -> engine.run(official(), List.of(new DataFile(null, days.day(TUESDAY, 6000))),
+                RunMode.EVALUATION, null, null, source)).isInstanceOf(InvalidDataException.class)
+                .hasMessageContaining("previous session required by 2030-01-08 is missing");
     }
 
     @Test
@@ -196,7 +222,7 @@ class V002ProfilesTest {
             candles.remove(candles.size() - 1);
         }
         store(MONDAY, halfDay);
-        assertThatThrownBy(() -> backtest(official(), TUESDAY)).hasMessageContaining("incomplete");
+        assertSkipped(official(), "incomplete");
         ObjectNode settings = (ObjectNode) official().settings();
         settings.putArray("earlyCloseDates").add(MONDAY.toString());
         backtest(with(official(), settings), TUESDAY);

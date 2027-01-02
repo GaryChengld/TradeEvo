@@ -152,6 +152,6 @@ class V002StrategyTest {
         assertThat(engine.validate(config("{\"variant\":\"EP_F\",\"width\":5}")))
                 .anyMatch(e -> e.startsWith("settings.variant"))
                 .anyMatch(e -> e.startsWith("settings.width"));
-        assertThat(engine.validate(config("{\"variant\":\"EP_H2\",\"holidays\":[\"2030-01-01\"]}"))).isEmpty();
+        assertThat(engine.validate(config("{\"variant\":\"EP_H2\",\"earlyCloseDates\":[\"2030-01-01\"]}"))).isEmpty();
     }
 }

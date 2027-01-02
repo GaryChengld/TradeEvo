@@ -232,8 +232,7 @@ curl -X POST localhost:8080/api/backtests  -H 'Content-Type: application/json' \
 ### V002 (current strategy)
 
 [`strategies/spx-v002/V002.json`](strategies/spx-v002/V002.json) is the official V002 config. The rules are the V002 r5
-rules, fixed in code. The config selects `variant`, the exit profile, `feePerContractLeg`, `pricing`, `holidays` and
-`earlyCloseDates`.
+rules, fixed in code. The config selects `variant`, the exit profile, `feePerContractLeg`, `pricing` and `earlyCloseDates`.
 
 **Exit profiles.** The one difference between them is the harvest exit:
 
@@ -253,11 +252,14 @@ runs with either.
 - The result's `manifest.assumptions` records `strategyVersion`, `variant`, `profile` (when one applies) and
   `harvestEnabled`.
 
-**Previous session.** V002 reads the previous trading session from `{data-dir}/rawdata/` itself, passing over
-weekends, `settings.holidays` and closed-day files. The request is rejected, naming the date, if that file is missing
-or invalid, or if a five-minute SPX bar up to its close is missing (13:00 for an early close). A missing 09:30 bar is
-accepted, as in the frozen rules. So a range cannot start on, or cross, a gap in the raw data. These files are listed
-in `manifest.priorDataFiles` and are part of `dataHash`.
+**Previous session.** V002 reads it from `{data-dir}/rawdata/` itself: the latest weekday file before the date, up to
+15 days back, passing over closed-day files. No holiday calendar is needed. **A missing data file looks the same as a
+holiday**, so the older file is used; each session records its `previousSession`, and a warning lists every case where
+a weekday had no file. The file is unusable if it is invalid, or if a five-minute SPX bar up to its close is missing
+(13:00 for an early close); a missing 09:30 bar is accepted, as in the frozen rules. With no usable previous session,
+a backtest skips the day (session outcome `SKIPPED_NO_PREVIOUS_SESSION`, metric `daysSkipped` and a warning); an
+evaluation is rejected, naming the date. Files read from outside the range are listed in `manifest.priorDataFiles` and
+are part of `dataHash`.
 
 Start the application with `--tradeevo.data-dir` set to the directory that contains `rawdata/`, then run the
 Standard Backtest:
