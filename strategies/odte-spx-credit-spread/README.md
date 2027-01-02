@@ -20,8 +20,11 @@ spread below it. It scores both sides every 5 minutes and opens the side whose s
 ```
 java -jar tradeevo-app/target/tradeevo.jar backtest \
      --config strategies/odte-spx-credit-spread/odte-spx-credit-spread.json \
-     --from 2026-04-01 --to 2026-11-24 --data-dir C:/Workspaces/sharedData/ODTE-SPX
+     --from 2026-04-01 --to 2026-11-24 --data-dir /home/gary/RawData/ODTE-SPX
 ```
+
+The `--data-dir` value is an example for the current development machine; use the directory that holds `rawdata/` on
+yours.
 
 The result JSON goes to `--out`, or to `tradeevo.results-dir` when `--out` is omitted; there is no default. Set the
 property as a JVM option (`java -Dtradeevo.results-dir=... -jar ...`) or as the environment variable
