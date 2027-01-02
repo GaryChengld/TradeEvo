@@ -12,7 +12,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.JsonToken;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.tradeevo.core.Identifiers;
@@ -116,6 +118,38 @@ public class DataRepository implements SessionSource {
                     attributes.size(), attributes.lastModifiedTime().toInstant())) : Optional.empty();
         } catch (NoSuchFileException e) {
             return Optional.empty();
+        } catch (IOException e) {
+            throw new UncheckedIOException("Could not read data file " + file, e);
+        }
+    }
+
+    /** As {@link #isClosedMarker}, reading the file as a stream so a large one is not held in memory. */
+    @Override
+    public boolean isClosed(String dataset, LocalDate date) {
+        if (!Identifiers.isValid(dataset)) {
+            throw new BadRequestException("dataset '" + dataset + "' is invalid: " + Identifiers.RULE);
+        }
+        Path file = dataDir.resolve(dataset).resolve(date + ".json");
+        if (!Files.isRegularFile(file)) {
+            return false;
+        }
+        try (JsonParser parser = mapper.getFactory().createParser(file.toFile())) {
+            if (parser.nextToken() != JsonToken.START_OBJECT) {
+                return false;
+            }
+            boolean closed = false;
+            for (JsonToken token = parser.nextToken(); token != JsonToken.END_OBJECT; token = parser.nextToken()) {
+                boolean session = SESSION_FIELD.equals(parser.currentName());
+                JsonToken value = parser.nextToken();
+                if (session) {
+                    // as in a parsed tree, the last "session" field counts
+                    closed = value == JsonToken.VALUE_STRING && CLOSED.equals(parser.getText());
+                }
+                parser.skipChildren();
+            }
+            return closed;
+        } catch (JsonProcessingException e) {
+            return false;
         } catch (IOException e) {
             throw new UncheckedIOException("Could not read data file " + file, e);
         }

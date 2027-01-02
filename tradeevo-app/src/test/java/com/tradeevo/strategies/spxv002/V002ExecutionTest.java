@@ -100,6 +100,17 @@ class V002ExecutionTest {
     }
 
     @Test
+    void aLargeClosedDayFileIsABadRequest() throws Exception {
+        Files.writeString(dataDir.resolve("rawdata/2030-01-09.json"),
+                "{\"reason\":\"" + "r".repeat(10_000) + "\",\"session\":\"closed\"}");
+        String data = Files.readString(dataDir.resolve("rawdata/" + TUESDAY + ".json"))
+                .replace("2030-01-08 16:00 ET", "2030-01-09 16:20 ET");
+
+        assertThat(call("/api/evaluations", "{\"strategy\":" + Files.readString(CONFIG) + ",\"data\":" + data + "}",
+                400).toString()).contains("not a trading session");
+    }
+
+    @Test
     void theBacktestCommandSelectsAProfile(@TempDir Path out) throws Exception {
         StringWriter stderr = new StringWriter();
         CommandLine command = new CommandLine(commands.getObject());

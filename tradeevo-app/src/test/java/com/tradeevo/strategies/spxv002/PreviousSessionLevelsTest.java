@@ -67,6 +67,11 @@ class PreviousSessionLevelsTest {
             return files.stamp(dataset, date);
         }
 
+        @Override
+        public boolean isClosed(String dataset, LocalDate date) {
+            return files.isClosed(dataset, date); // a marker check streams the file and loads nothing
+        }
+
         int reads(LocalDate date) {
             return reads.getOrDefault(date, new AtomicInteger()).get();
         }

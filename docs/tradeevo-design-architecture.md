@@ -91,7 +91,8 @@ Python owns post-execution statistics, comparisons, diagnostics and reports. It 
 ## Current limitations
 
 - V002 profile `A2` (`harvestEnabled: false`) is a post-research configuration extension. Its exit decisions match the historical `A2_NO_HARVEST` rule on a synthetic grid; historical run results have not been reproduced.
-- A V002 backtest takes the latest earlier weekday file as the previous session (no holiday calendar), so a missing file is not told apart from a holiday; without a usable one the day is skipped. A V002 evaluation requires exactly the previous session by `market.NyseCalendar` and is rejected without it.
+- V002 never trades or reads as previous session a date that `market.NyseCalendar` or a closed-day file marks non-trading: a backtest skips it, an evaluation rejects it.
+- A V002 backtest takes the latest earlier trading day that has a file as the previous session, so it falls back past missing data; without a usable one the day is skipped. A V002 evaluation requires exactly the previous session by `market.NyseCalendar` and is rejected without it.
 - `market.NyseCalendar` (from 2022-01-01) decides holidays and early closes for V002; strategy configs carry no calendar settings.
 - A V002 evaluation processes nothing after `data.timestamp`.
 - V002 evaluations cache calculated previous-session levels in memory (`PreviousSessionLevels`). A corrected file is noticed by its size and modification time; a correction keeping both is not.

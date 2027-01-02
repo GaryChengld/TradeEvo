@@ -260,10 +260,16 @@ published NYSE schedule for 2026-2028. A new rule or a special early close needs
 closure can also be marked with a `{"session":"closed"}` data file. Early-close sessions are trading sessions that
 V002 does not trade.
 
-**Previous session in a backtest.** V002 reads it from `{data-dir}/rawdata/`: the latest weekday file before the date,
-up to 15 days back, passing over closed-day files. This deliberately does not require the exact previous session, so
-**a missing data file looks the same as a holiday** and the older file is used; each session records its
-`previousSession`, and a warning lists every case where a weekday had no file. With no usable previous session the
+**Non-trading days.** The calendar and closed-day files decide, not the presence of data. For a weekend, holiday,
+listed closure or closed-day date, an evaluation returns 400, and a backtest does not trade it: a data file there gets
+the outcome `NON_TRADING_DAY_NOT_TRADED` and a warning, is not counted in `sessions`, and the run goes on. Such a file
+is never used as a previous session either. A closed-day file is any JSON object with `"session": "closed"`, of any
+size.
+
+**Previous session in a backtest.** V002 reads it from `{data-dir}/rawdata/`: the latest trading day before the date
+that has a file, up to 15 days back. This deliberately does not require the exact previous session, so when a trading
+day's file is missing an older one is used; each session records its `previousSession`, and a warning lists every case
+where a weekday without a closed-day file was passed over (a holiday or missing data). With no usable previous session the
 day is skipped (outcome `SKIPPED_NO_PREVIOUS_SESSION`, metric `daysSkipped` and a warning) and later days go on.
 
 A previous-session file is usable if it parses and has every five-minute SPX bar up to its close (13:00 on an early

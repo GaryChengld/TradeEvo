@@ -93,7 +93,6 @@ public class V002Strategy implements Strategy {
     private static final BigDecimal STRIKE_STEP = BigDecimal.valueOf(5);
     private static final DateTimeFormatter EASTERN_TIMESTAMP =
             DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm[:ss] 'ET'").withResolverStyle(ResolverStyle.STRICT);
-    private static final long MAX_MARKER_BYTES = 4096;
     /** Late enough for every fill report, the final bar and the settlement to have arrived. */
     private static final LocalTime HORIZON = LocalTime.of(16, 20);
 
@@ -202,22 +201,27 @@ public class V002Strategy implements Strategy {
         Map<LocalDate, DataFile> earlier = new TreeMap<>();
         Map<LocalDate, String> unreadable = new LinkedHashMap<>();
         // Keeps every file read from outside the range, and why one could not be, so that run() sees the same.
-        SessionSource recording = (dataset, date) -> {
-            try {
-                Optional<DataFile> found = sessions.find(dataset, date);
-                found.ifPresent(file -> earlier.put(date, file));
-                return found;
-            } catch (InvalidDataException e) {
-                unreadable.put(date, e.getMessage());
-                throw e;
+        SessionSource recording = new SessionSource() {
+            @Override
+            public Optional<DataFile> find(String dataset, LocalDate date) {
+                try {
+                    Optional<DataFile> found = sessions.find(dataset, date);
+                    found.ifPresent(file -> earlier.put(date, file));
+                    return found;
+                } catch (InvalidDataException e) {
+                    unreadable.put(date, e.getMessage());
+                    throw e;
+                }
+            }
+
+            @Override
+            public boolean isClosed(String dataset, LocalDate date) {
+                return sessions.isClosed(dataset, date); // looking is not depending: nothing is recorded
             }
         };
         for (DataFile file : data) {
             LocalDate date = file.date();
-            if (isWeekend(date)) {
-                throw new InvalidDataException("V002: " + date + " is a weekend");
-            }
-            if (isEarlyClose(date)) {
+            if (!isSession(file, date) || isEarlyClose(date)) {
                 continue; // not traded, so nothing is needed for it
             }
             try {
@@ -243,7 +247,7 @@ public class V002Strategy implements Strategy {
     private PriorData evaluationPriorData(DataFile file, String dataset, SessionSource sessions) {
         LocalDate date = dateOf(file);
         if (!isTradingDay(date) || DataRepository.isClosedMarker(file.content())
-                || markedClosed(dataset, date, sessions)) {
+                || sessions.isClosed(dataset, date)) {
             throw new InvalidDataException("V002: " + date + " is not a trading session (weekend, market holiday "
                     + "or closure)");
         }
@@ -274,21 +278,6 @@ public class V002Strategy implements Strategy {
                 + " is missing: no " + dataset + "/" + candidate + ".json in the data directory");
     }
 
-    /**
-     * Whether the data directory marks the day closed; an absent or unreadable file marks nothing. Only a file small
-     * enough to be a marker is read, so that a request does not load the target day's market data.
-     */
-    private static boolean markedClosed(String dataset, LocalDate date, SessionSource sessions) {
-        if (sessions.stamp(dataset, date).map(stamp -> stamp.size() > MAX_MARKER_BYTES).orElse(false)) {
-            return false;
-        }
-        try {
-            return sessions.find(dataset, date).map(f -> DataRepository.isClosedMarker(f.content())).orElse(false);
-        } catch (InvalidDataException e) {
-            return false;
-        }
-    }
-
     private static boolean isTradingDay(LocalDate date) {
         try {
             return NyseCalendar.isTradingDay(date);
@@ -299,6 +288,11 @@ public class V002Strategy implements Strategy {
 
     private static boolean isEarlyClose(LocalDate date) {
         return isTradingDay(date) && NyseCalendar.isEarlyClose(date);
+    }
+
+    /** Whether the file's date is a session: a calendar trading day that the file does not mark closed. */
+    private static boolean isSession(DataFile file, LocalDate date) {
+        return isTradingDay(date) && !DataRepository.isClosedMarker(file.content());
     }
 
     private static boolean isWeekend(LocalDate date) {
@@ -324,14 +318,19 @@ public class V002Strategy implements Strategy {
     }
 
     /**
-     * The latest weekday file before {@code date} that is not a closed-day marker. No holiday calendar is used, so a
-     * date without a file is passed over whether it was a holiday or its data is missing.
+     * The file of the latest trading day before {@code date} that has one and is not a closed-day marker. A file dated
+     * on a non-trading day is never used. A trading day without a file is passed over: its data is missing.
      */
     private static DataFile previousSession(LocalDate date, Map<LocalDate, DataFile> supplied, String dataset,
             SessionSource sessions) {
         for (int back = 1; back <= MAX_DAYS_BACK; back++) {
             LocalDate candidate = date.minusDays(back);
-            if (isWeekend(candidate)) {
+            if (!isTradingDay(candidate)) {
+                // Never a source. A closed-day marker there is still noted, so it is not reported as a gap.
+                if (!isWeekend(candidate) && !supplied.containsKey(candidate)
+                        && sessions.isClosed(dataset, candidate)) {
+                    sessions.find(dataset, candidate);
+                }
                 continue;
             }
             Optional<DataFile> file;
@@ -419,9 +418,16 @@ public class V002Strategy implements Strategy {
                 .forEach(f -> available.put(f.date(), f));
         List<LocalDate> skipped = new ArrayList<>();
         List<String> gaps = new ArrayList<>();
+        List<LocalDate> nonTrading = new ArrayList<>();
 
         for (DataFile file : context.data()) {
             LocalDate date = dateOf(file);
+            if (!isSession(file, date)) {
+                nonTrading.add(date);
+                sessions.addObject().put("date", date.toString()).put("outcome", "NON_TRADING_DAY_NOT_TRADED")
+                        .put("reason", "weekend, market holiday or closure");
+                continue;
+            }
             Instant asOf = file.date() == null ? asOf(file) : null;
             if (isEarlyClose(date)) {
                 sessions.addObject().put("date", date.toString()).put("outcome", "EARLY_CLOSE_NOT_TRADED");
@@ -449,8 +455,8 @@ public class V002Strategy implements Strategy {
                     continue;
                 }
                 // A weekday passed over without a closed-day file is a holiday or missing data: say so.
-                if (prior.date().plusDays(1).datesUntil(date)
-                        .anyMatch(d -> !isWeekend(d) && !available.containsKey(d))) {
+                if (prior.date().plusDays(1).datesUntil(date).anyMatch(d -> !isWeekend(d)
+                        && !(available.containsKey(d) && DataRepository.isClosedMarker(available.get(d).content())))) {
                     gaps.add(date + " used " + prior.date());
                 }
             }
@@ -500,7 +506,7 @@ public class V002Strategy implements Strategy {
         }
 
         Map<String, Number> metrics = new LinkedHashMap<>();
-        metrics.put("sessions", sessions.size());
+        metrics.put("sessions", sessions.size() - nonTrading.size());
         metrics.put("trades", trades.size());
         metrics.put("grossPnlTotal", gross);
         metrics.put("netPnlTotal", net);
@@ -516,12 +522,16 @@ public class V002Strategy implements Strategy {
         if (!dataErrors.isEmpty()) {
             warnings.add(dataErrors.size() + " day(s) had unreadable data and were not traded");
         }
+        if (!nonTrading.isEmpty()) {
+            warnings.add(nonTrading.size() + " data file(s) on non-trading days were not traded: "
+                    + String.join(", ", nonTrading.stream().map(LocalDate::toString).toList()));
+        }
         if (!skipped.isEmpty()) {
             warnings.add(skipped.size() + " day(s) skipped for lack of a usable previous session: "
                     + String.join(", ", skipped.stream().map(LocalDate::toString).toList()));
         }
         if (!gaps.isEmpty()) {
-            warnings.add("weekday(s) without a file before the previous session (holiday or missing data): "
+            warnings.add("weekday(s) without a usable file before the previous session (holiday or missing data): "
                     + String.join(", ", gaps));
         }
         if (unresolved > 0) {
