@@ -297,6 +297,13 @@ public final class TradingDecisions {
     public static ExitCheck exit(int slot, EntryReference entry, BigDecimal credit, List<BarCheck> bars,
                                  SideView view, Double activity, List<Volatility> lateWarnings,
                                  Snapshot snapshot, boolean lateHold) {
+        return exit(slot,entry,credit,bars,view,activity,lateWarnings,snapshot,lateHold,true);
+    }
+
+    /** {@code harvestEnabled} false never makes EXIT_HARVEST actionable; every other rule is unchanged. */
+    static ExitCheck exit(int slot, EntryReference entry, BigDecimal credit, List<BarCheck> bars,
+                          SideView view, Double activity, List<Volatility> lateWarnings,
+                          Snapshot snapshot, boolean lateHold, boolean harvestEnabled) {
         List<MarkAssessment> markTrace = new ArrayList<>();
         Mark mark = snapshot == null ? null : snapshot.mark(entry.pair(),markTrace::add);
         BigDecimal debit = mark == null ? null : mark.points();
@@ -337,7 +344,7 @@ public final class TradingDecisions {
                 baseNumerator = credit.multiply(RHO).multiply(BigDecimal.valueOf(Math.min(120, (78-slot)*5)));
                 numerator = view.state().favorable() ? baseNumerator : credit.multiply(RHO);
                 denominator = view.state().favorable() ? 120 : 1;
-                if (harvestEligible(debit,HARVEST_FEE,numerator,denominator))
+                if (harvestEnabled && harvestEligible(debit,HARVEST_FEE,numerator,denominator))
                     fired.add(ExitReason.EXIT_HARVEST);
             }
             if (evaluable) {
@@ -376,7 +383,7 @@ public final class TradingDecisions {
             evaluated.add(rule("R2",evaluable,fired.contains(ExitReason.EXIT_DEEP_BREAK),evaluable ? null : "PRICE_UNOBSERVED"));
             evaluated.add(rule("R3",evaluable,fired.contains(ExitReason.EXIT_DETERIORATION),
                     !evaluable ? "PRICE_UNOBSERVED" : !Boolean.TRUE.equals(deteriorationGate) ? "DETERIORATION_GATE_FALSE" : deterioration));
-            evaluated.add(rule("H",evaluable && debit != null,fired.contains(ExitReason.EXIT_HARVEST),
+            evaluated.add(!harvestEnabled ? new RuleEvaluation("H","DISABLED",null) : rule("H",evaluable && debit != null,fired.contains(ExitReason.EXIT_HARVEST),
                     !evaluable ? "PRICE_UNOBSERVED" : debit == null ? "MARK_UNAVAILABLE" : null));
             if (slot == 75) evaluated.add(lateConditions == null ? new RuleEvaluation("L","NOT_EVALUATED","EARLIER_EXIT")
                     : new RuleEvaluation("L",hold ? "HOLD" : "FIRED",null));

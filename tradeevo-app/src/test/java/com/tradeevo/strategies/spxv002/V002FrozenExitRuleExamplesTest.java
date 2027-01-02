@@ -48,6 +48,8 @@ class V002FrozenExitRuleExamplesTest {
         return new SideView(side,evaluable,evaluable?Price.NONE:null,volatility,null,state,classification,
                 null,null,null,null,false,false,List.of());
     }
+    /** False runs the same example with the harvest exit disabled (profile A2). */
+    boolean harvest=true;
     ExitCheck check(SpreadDirection side,boolean structured,int slot,double spot,BarStatus bar,
                             State state,double activity,Double vix,String debit,List<Volatility> warnings,boolean late) {
         return check(side,structured,slot,bars(slot,spot,bar),view(side,state,vix,slot,bar),activity,debit,warnings,late);
@@ -57,7 +59,7 @@ class V002FrozenExitRuleExamplesTest {
         var e=entry(side,structured);
         var at=end(day,slot).plusSeconds(20);
         var snapshot=debit==null?null:new Snapshot(end(day,slot),at,Source.MODEL,Map.of(e.pair(),new com.tradeevo.strategies.spxv001.Valuations.Value(bd(debit),at,true)),Map.of(),"fixture-exit");
-        return exit(slot,e,bd(side==PCS?"1.08":"1.06"),bars,view,activity,warnings,snapshot,late);
+        return exit(slot,e,bd(side==PCS?"1.08":"1.06"),bars,view,activity,warnings,snapshot,late,harvest);
     }
     private ExitCheck h(double spot,State state,double activity,String debit) {
         return check(PCS,true,42,spot,BarStatus.VALID,state,activity,14.02,debit,List.of(),false);

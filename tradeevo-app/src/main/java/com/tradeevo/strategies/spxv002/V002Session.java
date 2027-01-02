@@ -81,6 +81,7 @@ public final class V002Session {
     private final ExecutionObserver observer;
     /** False when nothing listens, so data that exists only to be observed is not collected. */
     private final boolean observed;
+    private final boolean harvestEnabled;
     private final V001Session lifecycle;
     private final ForwardObservations forward;
     private final List<HistoricalObservations.AddRow> archivedAdd;
@@ -103,6 +104,13 @@ public final class V002Session {
     public V002Session(SessionContext context, Variant variant, Evidence evidence, Designation designation,
                        List<HistoricalObservations.AddRow> archivedAdd, HistoricalObservations.SpyArchive archivedSpy,
                        Execution execution, ExecutionObserver observer) {
+        this(context,variant,evidence,designation,archivedAdd,archivedSpy,execution,observer,true);
+    }
+
+    public V002Session(SessionContext context, Variant variant, Evidence evidence, Designation designation,
+                       List<HistoricalObservations.AddRow> archivedAdd, HistoricalObservations.SpyArchive archivedSpy,
+                       Execution execution, ExecutionObserver observer, boolean harvestEnabled) {
+        this.harvestEnabled = harvestEnabled;
         this.context = Objects.requireNonNull(context);
         this.variant = Objects.requireNonNull(variant);
         Objects.requireNonNull(evidence);
@@ -343,7 +351,7 @@ public final class V002Session {
                     lateWarnings.add(views.get(position.pair().side()).volatility().state());
                 }
                 exit = TradingDecisions.exit(slot,entryReference,position.credit(),checks,views.get(position.pair().side()),
-                        activity,lateWarnings,selectedValuation,state == V001Session.State.LATE_HOLD);
+                        activity,lateWarnings,selectedValuation,state == V001Session.State.LATE_HOLD,harvestEnabled);
                 if (exit.markUnavailable()) emitLazily("notice",
                         () -> new Notice(slot == 76 ? "LATE_CHECK_UNAVAILABLE(R1)" : "EXIT_CHECK_UNAVAILABLE",null,null,null,cutoff));
                 if (exit.reason() != null) {

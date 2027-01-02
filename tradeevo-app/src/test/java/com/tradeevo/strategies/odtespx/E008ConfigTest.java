@@ -16,7 +16,7 @@ class E008ConfigTest {
     static final String[][] CELLS = E018ConfigTest.CELLS; // {tag, a, b} for the three scenario cells
 
     static ObjectNode v3Cell(String tag) throws Exception {
-        return E021ConfigTest.tree(tag == null ? DIR.resolve("odte-spx-credit-spread.json")
+        return E021ConfigTest.tree(tag == null ? DIR.resolve("history/V000.json")
                 : DIR.resolve("experiments/E004/" + tag + ".json"));
     }
 

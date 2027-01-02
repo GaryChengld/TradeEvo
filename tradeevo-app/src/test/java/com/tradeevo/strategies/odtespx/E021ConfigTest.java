@@ -81,7 +81,7 @@ class E021ConfigTest {
     @Test
     void v21IsV3PlusTheTwoGuardRules() throws Exception {
         assertThat(GUARDED.validate(config(V21))).isEmpty();
-        ObjectNode v3 = tree(DIR.resolve("odte-spx-credit-spread.json"));
+        ObjectNode v3 = tree(DIR.resolve("history/V000.json"));
         ObjectNode e = tree(V21);
         assertThat(e.path("id").asText()).isEqualTo("odte-spx-credit-spread");
         assertThat(e.path("version").asInt()).isEqualTo(21);

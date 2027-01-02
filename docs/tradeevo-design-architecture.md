@@ -62,6 +62,8 @@ CLI `backtest` ───────┘   + strategy class       └─► {runI
 - Keep instrument and market logic out of `tradeevo-core`.
 - Generic rules (Compare, Between, In, TimeWindow, All, Any, Not) live in the JSON; new rule types must be generic and parameterized. They are three-valued (TRUE/FALSE/UNKNOWN, Kleene logic); `onUnknown` defaults to NO_MATCH and UNKNOWNs are reported in `ruleStats`. Numbers compare as exact BigDecimal values; NaN or infinity gives UNKNOWN.
 - A strategy may instead fix its rules in code (V002 does) and use `settings` for what can vary.
+- `settings.profiles` may name sets of settings; `settings.defaultProfile` or the caller's `profile` selects one. A requested profile the config does not define is rejected. The strategy defines what a profile may contain.
+- A strategy that needs sessions before the run asks for them through `Strategy.priorData` (`core.data.SessionSource`). They are fingerprinted in `priorDataFiles` and `dataHash`, and an unusable one rejects the run before it starts.
 - Each strategy defines its raw-data format, computes its metrics and declares `assumptions` (execution, costs, sizing, units).
 - Data is one file per calendar day, `{data-dir}/{dataset}/{yyyy-MM-dd}.json`. `{"session":"closed"}` marks a non-trading day; a missing file is skipped, recorded in `missingDates` and warned about. Record times that are out of order or duplicated fail the run (`core.data.TimeOrder`).
 - Each run carries a `RunManifest`: engine version and commit, `strategyHash`, per-file and overall `dataHash`, closed and missing dates, assumptions.
@@ -71,8 +73,8 @@ CLI `backtest` ───────┘   + strategy class       └─► {runI
 - `tradeevo-core`: plain Java without Spring (guard-tested), on Jackson and slf4j. Packages `core.rule`, `core.rule.types`, `core.strategy`, `core.data`, `core.engine`, `core.observe`, `core.json`, `core.error` and `store`. `StrategyEngine.create(...)` works without Spring.
 - `tradeevo-app`: Spring Boot REST API, picocli CLI, wiring (`config`), `research` (collector, writer), `pricing`, `market` and `strategies`:
   - `example`: `ThresholdSignalStrategy`.
-  - `odtespx`: the SPX 0DTE credit spread strategy and its variants.
-  - `spxv002`: `V002Strategy` (frozen V002 r5, backtest only, through API or CLI).
+  - `odtespx`: the SPX 0DTE credit spread strategy and its variants. Its former version 3 is now the historical V000 (`strategies/odte-spx-credit-spread/history/V000.json`).
+  - `spxv002`: `V002Strategy` (V002 r5; backtest through API or CLI, one-day evaluation through the API). V002 is the current strategy; its config is `strategies/spx-v002/V002.json`.
   - `spxv001`: session, valuation and simulation components used by V002; not a runnable strategy.
 
 ## Python
@@ -88,7 +90,8 @@ Python owns post-execution statistics, comparisons, diagnostics and reports. It 
 
 ## Current limitations
 
-- V002's `A2_NO_HARVEST` arm is not supported and has no setting. The frozen exit behavior applies.
+- V002 profile `A2` (`harvestEnabled: false`) is a post-research configuration extension. Its exit decisions match the historical `A2_NO_HARVEST` rule on a synthetic grid; historical run results have not been reproduced.
+- V002 needs an unbroken previous session in the raw data for every day it trades.
 - Equivalence of current V002 results with the historical research runs is not verified.
 - Runtime and memory have not been measured.
 - V002 still builds some diagnostic objects inside its decision calculations in unobserved runs.

@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -26,7 +27,7 @@ import com.tradeevo.core.error.NotFoundException;
  * Closed days are skipped and recorded as closed. Days with no file are skipped too, but recorded as
  * missing, because an unmarked gap may be an accidentally missing trading day.
  */
-public class DataRepository {
+public class DataRepository implements SessionSource {
 
     /** Upper bound on a requested range, to catch typos such as a wrong year. */
     static final long MAX_DAYS = 366L * 50;
@@ -90,6 +91,15 @@ public class DataRepository {
                     + directory.resolve("yyyy-MM-dd.json") + ")");
         }
         return new DataSet(files, new DataCoverage(closed, missing));
+    }
+
+    @Override
+    public Optional<DataFile> find(String dataset, LocalDate date) {
+        if (!Identifiers.isValid(dataset)) {
+            throw new BadRequestException("dataset '" + dataset + "' is invalid: " + Identifiers.RULE);
+        }
+        Path file = dataDir.resolve(dataset).resolve(date + ".json");
+        return Files.isRegularFile(file) ? Optional.of(new DataFile(date, read(file))) : Optional.empty();
     }
 
     /** Whether the content is a closed-day marker: an object with {@code "session": "closed"}. */

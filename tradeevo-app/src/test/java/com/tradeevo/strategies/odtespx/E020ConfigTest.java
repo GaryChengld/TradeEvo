@@ -31,7 +31,7 @@ class E020ConfigTest {
 
     /** E020 file → its v3 control file (the same pricing cell). */
     static final Map<String, Path> CELLS = Map.of(
-            "odte-spx-credit-spread-v20.json", DIR.resolve("odte-spx-credit-spread.json"),
+            "odte-spx-credit-spread-v20.json", DIR.resolve("history/V000.json"),
             "v20-a0.6-b0.6.json", DIR.resolve("experiments/E004/a0.6-b0.6.json"),
             "v20-a0.6-b1.0.json", DIR.resolve("experiments/E004/a0.6-b1.0.json"),
             "v20-a1.0-b0.6.json", DIR.resolve("experiments/E004/a1.0-b0.6.json"));

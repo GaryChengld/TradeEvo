@@ -10,7 +10,7 @@ import com.tradeevo.core.strategy.StrategyConfig;
 
 /**
  * Turns the {@code strategy} part of a request into a config: either a reference to a stored
- * version, {@code {"strategyId": "x", "version": 2}} (latest when version is omitted), or an inline
+ * version, {@code {"strategyId": "x", "version": 2, "profile": "p"}} (latest when version is omitted), or an inline
  * config containing {@code strategyClass}.
  */
 @Component
@@ -50,6 +50,12 @@ public class StrategyResolver {
         if (version != null && !version.isNull() && !version.canConvertToExactIntegral()) {
             throw new BadRequestException("strategy.version: must be an integer");
         }
-        return strategies.get(id.textValue(), version == null || version.isNull() ? null : version.intValue());
+        JsonNode profile = strategy.get("profile");
+        if (profile != null && !profile.isNull() && !profile.isTextual()) {
+            throw new BadRequestException("strategy.profile: must be a string");
+        }
+        return Profiles.select(
+                strategies.get(id.textValue(), version == null || version.isNull() ? null : version.intValue()),
+                profile == null || profile.isNull() ? null : profile.textValue());
     }
 }

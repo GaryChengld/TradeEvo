@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 
@@ -15,6 +16,7 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.tradeevo.AppTestSupport;
 import com.tradeevo.core.data.DataFile;
+import com.tradeevo.core.data.SessionSource;
 import com.tradeevo.core.engine.RunRecord;
 import com.tradeevo.core.engine.RunStatus;
 import com.tradeevo.core.engine.StrategyEngine;
@@ -41,7 +43,7 @@ class V002StrategyTest {
 
     /** {@code stamp}: minutes after each bar's start at which its VIX and ADD readings are labelled. */
     private ObjectNode day(LocalDate date, double finalClose, int stamp) {
-        ObjectNode root = mapper.createObjectNode();
+        ObjectNode root = mapper.createObjectNode().put("timestamp", date + " 16:00 ET");
         ObjectNode market = root.putObject("market_data");
         ArrayNode candles = market.putObject("spx").putArray("candles_5m");
         ArrayNode history = market.putArray("other_indexes_history");
@@ -56,8 +58,14 @@ class V002StrategyTest {
         return root;
     }
 
+    /** The same calm day for any earlier date that is asked for. */
+    SessionSource previousSessions() {
+        return (dataset, date) -> Optional.of(new DataFile(date, day(date, 6000)));
+    }
+
     private RunRecord run(StrategyConfig config, List<DataFile> files) {
-        RunRecord r = engine.run(config, files, RunMode.BACKTEST, files.getFirst().date(), files.getLast().date());
+        RunRecord r = engine.run(config, files, RunMode.BACKTEST, files.getFirst().date(), files.getLast().date(),
+                previousSessions());
         assertThat(r.status()).as(r.error()).isEqualTo(RunStatus.COMPLETED);
         return r;
     }
@@ -134,8 +142,8 @@ class V002StrategyTest {
 
     @Test
     void theExampleConfigIsValid() throws Exception {
-        StrategyConfig example = mapper.readValue(AppTestSupport.EXAMPLES.resolve("v002.json").toFile(),
-                StrategyConfig.class);
+        StrategyConfig example = mapper.readValue(
+                AppTestSupport.STRATEGIES.resolve("spx-v002/V002.json").toFile(), StrategyConfig.class);
         assertThat(engine.validate(example)).isEmpty();
     }
 

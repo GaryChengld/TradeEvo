@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.tradeevo.core.data.DataFile;
+import com.tradeevo.core.data.DataRepository;
 import com.tradeevo.core.engine.RunRecord;
 import com.tradeevo.core.engine.StrategyEngine;
 import com.tradeevo.core.error.BadRequestException;
@@ -18,7 +19,10 @@ public class EvaluationService {
     private final StrategyResolver resolver;
     private final StrategyEngine engine;
 
-    public EvaluationService(StrategyResolver resolver, StrategyEngine engine) {
+    private final DataRepository dataRepository;
+
+    public EvaluationService(StrategyResolver resolver, StrategyEngine engine, DataRepository dataRepository) {
+        this.dataRepository = dataRepository;
         this.resolver = resolver;
         this.engine = engine;
     }
@@ -31,6 +35,7 @@ public class EvaluationService {
         if (request.data() == null || request.data().isNull() || request.data().isMissingNode()) {
             throw new BadRequestException("data: required");
         }
-        return engine.run(config, List.of(new DataFile(null, request.data())), RunMode.EVALUATION, null, null);
+        return engine.run(config, List.of(new DataFile(null, request.data())), RunMode.EVALUATION, null, null,
+                dataRepository);
     }
 }

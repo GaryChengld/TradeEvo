@@ -25,6 +25,7 @@ import com.tradeevo.core.strategy.StrategyConfig;
 import com.tradeevo.research.ResearchDataCollector;
 import com.tradeevo.research.ResearchDataWriter;
 import com.tradeevo.service.BacktestService;
+import com.tradeevo.service.Profiles;
 import com.tradeevo.service.StrategyService;
 
 import picocli.CommandLine.ArgGroup;
@@ -61,6 +62,9 @@ public class BacktestCommand implements Callable<Integer> {
 
     @Option(names = "--strategy-version", description = "Stored strategy version (default: latest).")
     Integer strategyVersion;
+
+    @Option(names = "--profile", description = "Configuration profile of the strategy (default: its defaultProfile).")
+    String profile;
 
     @Option(names = "--from", required = true, description = "First date, yyyy-MM-dd.")
     LocalDate from;
@@ -108,6 +112,8 @@ public class BacktestCommand implements Callable<Integer> {
             StrategyConfig config = source.strategyId != null
                     ? strategies.get(source.strategyId, strategyVersion)
                     : mapper.readValue(source.config.toFile(), StrategyConfig.class);
+            config = Profiles.select(config, profile);
+            StrategyConfig selected = config;
             DataRepository data = dataDir != null ? new DataRepository(dataDir, mapper) : defaultData;
             Files.createDirectories(resultsDir);
 
@@ -115,7 +121,7 @@ public class BacktestCommand implements Callable<Integer> {
                 ResearchDataCollector collector = new ResearchDataCollector(mapper, writer);
                 RunRecord record;
                 try {
-                    record = backtests.execute(config, from, to, data, collector);
+                    record = backtests.execute(selected, from, to, data, collector);
                 } catch (RuntimeException e) {
                     Files.deleteIfExists(writer.partFile()); // nothing ran: leave no empty file
                     throw e;

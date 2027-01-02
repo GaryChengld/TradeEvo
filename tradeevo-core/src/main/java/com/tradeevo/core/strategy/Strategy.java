@@ -2,6 +2,9 @@ package com.tradeevo.core.strategy;
 
 import java.util.List;
 
+import com.tradeevo.core.data.DataFile;
+import com.tradeevo.core.data.SessionSource;
+
 /**
  * A strategy implementation. Each strategy defines its own raw-data JSON format, interprets its
  * rules' actions and settings, and computes its own metrics.
@@ -21,6 +24,15 @@ public interface Strategy {
 
     /** Runs the strategy over the data in the context. Throwing marks the run as FAILED. */
     StrategyResult run(StrategyRunContext context);
+
+    /**
+     * The earlier sessions the run needs besides {@code data}, in date order; none by default. The engine records
+     * them in the manifest and hands them to {@link #run}. Throw to reject the run before it starts, when a
+     * required session is missing or unusable.
+     */
+    default List<DataFile> priorData(StrategyConfig config, List<DataFile> data, SessionSource sessions) {
+        return List.of();
+    }
 
     /**
      * Strategy-specific config checks (required rule names or actions, settings), called after the

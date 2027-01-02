@@ -41,7 +41,7 @@ class E017ConfigTest {
     void e017IsV3WithExactlyTheTwoExhaustionRulesReplaced() throws Exception {
         Path base = E017.resolve("odte-spx-credit-spread-v17.json");
         assertThat(OdteSpxCreditSpreadStrategyTest.ENGINE.validate(config(base))).isEmpty();
-        ObjectNode v3 = (ObjectNode) tree(DIR.resolve("odte-spx-credit-spread.json"));
+        ObjectNode v3 = (ObjectNode) tree(DIR.resolve("history/V000.json"));
         ObjectNode e = (ObjectNode) tree(base);
         assertThat(e.path("version").asInt()).isEqualTo(17);
 

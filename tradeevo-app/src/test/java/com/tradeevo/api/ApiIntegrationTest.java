@@ -137,7 +137,7 @@ class ApiIntegrationTest {
 
     private ObjectNode odteConfigAt(String asOf) throws IOException {
         ObjectNode config = (ObjectNode) mapper.readTree(AppTestSupport.STRATEGIES.resolve("odte-spx-credit-spread")
-                .resolve("odte-spx-credit-spread.json").toFile());
+                .resolve("history/V000.json").toFile());
         config.remove("version"); // an inline strategy carries no stored version
         ((ObjectNode) config.get("settings")).put("asOf", asOf);
         return config;

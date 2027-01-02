@@ -1,10 +1,15 @@
 {
   "id": "spx-v002",
-  "description": "SPX 0DTE credit spreads, frozen V002 r5 rules. variant: E0_H (no ADD) or EP_H1/EP_H2/EP_H3",
+  "description": "V002: SPX 0DTE credit spreads, V002 r5 rules. variant: E0_H (no ADD) or EP_H1/EP_H2/EP_H3; profile: A0 (harvest exit) or A2 (no harvest exit)",
   "strategyClass": "com.tradeevo.strategies.spxv002.V002Strategy",
   "dataset": "rawdata",
   "settings": {
     "variant": "E0_H",
+    "defaultProfile": "A2",
+    "profiles": {
+      "A0": { "harvestEnabled": true },
+      "A2": { "harvestEnabled": false }
+    },
     "feePerContractLeg": 1.50,
     "holidays": ["2026-04-03", "2026-05-25", "2026-06-19", "2026-07-03", "2026-09-07", "2026-11-26", "2026-12-25"],
     "earlyCloseDates": ["2026-11-27", "2026-12-24"]

@@ -52,7 +52,7 @@ class OdteSettingsCreditTest {
     @Test
     void v3AndV25ConfigurationsStillLoadAndAreDeltaAndMark() throws Exception {
         List<Path> files = new ArrayList<>();
-        files.add(DIR.resolve("odte-spx-credit-spread.json"));
+        files.add(DIR.resolve("history/V000.json"));
         for (String c : CELLS) {
             files.add(DIR.resolve("experiments/E022/v25-" + c + ".json"));
         }

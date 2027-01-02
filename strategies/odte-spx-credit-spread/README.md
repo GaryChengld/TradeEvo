@@ -1,6 +1,7 @@
 # ODTE-SPX Credit Spread Strategy
 
-**Version:** 3 (the `version` field in `odte-spx-credit-spread.json`)
+**Version:** V000, historical (formerly version 3; config in [`history/V000.json`](history/V000.json)). The current
+strategy is [V002](../spx-v002/V002.json). Text below and earlier research records that say "version 3" mean V000.
 **Class:** `com.tradeevo.strategies.odtespx.OdteSpxCreditSpreadStrategy`
 **Design:** `docs/superpowers/specs/2026-11-29-odte-spx-credit-spread-strategy-design.md` (in Chinese, with full detail)
 
@@ -19,7 +20,7 @@ spread below it. It scores both sides every 5 minutes and opens the side whose s
 
 ```
 java -jar tradeevo-app/target/tradeevo.jar backtest \
-     --config strategies/odte-spx-credit-spread/odte-spx-credit-spread.json \
+     --config strategies/odte-spx-credit-spread/history/V000.json \
      --from 2026-04-01 --to 2026-11-24 --data-dir /home/gary/RawData/ODTE-SPX
 ```
 

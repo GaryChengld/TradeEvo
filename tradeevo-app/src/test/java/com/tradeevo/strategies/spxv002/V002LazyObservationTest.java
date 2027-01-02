@@ -106,7 +106,8 @@ class V002LazyObservationTest {
                 + V002Strategy.class.getName() + "\",\"dataset\":\"rawdata\",\"settings\":{\"variant\":\"EP_H1\"}}",
                 StrategyConfig.class);
         return strategy.run(new StrategyRunContext(config, new RuleSet(List.of()), List.of(new DataFile(DATE, data)),
-                RunMode.BACKTEST, observer));
+                RunMode.BACKTEST, observer,
+                List.of(new DataFile(DATE.minusDays(3), new V002StrategyTest().day(DATE.minusDays(3), 6000)))));
     }
 
     @Test

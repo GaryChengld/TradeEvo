@@ -61,7 +61,7 @@ class E018ConfigTest {
     void v18IsV3SettingsWithNoonEndNoPointsAndTheFiveModuleRules() throws Exception {
         Path base = E018.resolve("odte-spx-credit-spread-v18.json");
         assertThat(MODULAR.validate(config(base))).isEmpty();
-        ObjectNode v3 = tree(DIR.resolve("odte-spx-credit-spread.json"));
+        ObjectNode v3 = tree(DIR.resolve("history/V000.json"));
         ObjectNode e = tree(base);
         assertThat(e.path("id").asText()).isEqualTo("odte-spx-credit-spread");
         assertThat(e.path("version").asInt()).isEqualTo(18);
@@ -137,7 +137,7 @@ class E018ConfigTest {
 
     @Test
     void theModularClassRejectsScoreRulesAndV3RejectsModuleActions() throws Exception {
-        StrategyConfig v3 = config(DIR.resolve("odte-spx-credit-spread.json"));
+        StrategyConfig v3 = config(DIR.resolve("history/V000.json"));
         assertThat(MODULAR.validate(v3)).isNotEmpty();
         StrategyConfig e = config(E018.resolve("odte-spx-credit-spread-v18.json"));
         assertThat(OdteSpxCreditSpreadStrategyTest.STRATEGY.validate(e)).isNotEmpty();

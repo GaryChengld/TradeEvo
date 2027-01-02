@@ -29,7 +29,7 @@ class OdteSpxCreditSpreadStrategyTest {
     static final StrategyEngine ENGINE = StrategyEngine.create(List.of(STRATEGY));
 
     static final java.nio.file.Path CONFIG =
-            AppTestSupport.STRATEGIES.resolve("odte-spx-credit-spread").resolve("odte-spx-credit-spread.json");
+            AppTestSupport.STRATEGIES.resolve("odte-spx-credit-spread").resolve("history/V000.json");
 
     static StrategyConfig example(String asOf, boolean trace) {
         try {

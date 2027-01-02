@@ -27,7 +27,8 @@ public class BacktestService {
 
     /** The Standard Backtest: runs a stored strategy version, observed by nobody, and returns the result. */
     public RunRecord run(BacktestRequest request) {
-        StrategyConfig config = strategies.get(request.strategyId(), request.version());
+        StrategyConfig config = Profiles.select(strategies.get(request.strategyId(), request.version()),
+                request.profile());
         return execute(config, request.startDate(), request.endDate(), dataRepository, ExecutionObserver.NONE);
     }
 
@@ -36,6 +37,6 @@ public class BacktestService {
             ExecutionObserver observer) {
         engine.requireValid(config);
         return engine.run(config, data.load(config.effectiveDataset(), startDate, endDate), RunMode.BACKTEST,
-                startDate, endDate, observer);
+                startDate, endDate, observer, data);
     }
 }

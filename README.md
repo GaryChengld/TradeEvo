@@ -219,7 +219,7 @@ Store files are written atomically and never overwritten. They are written to a 
 | `POST /api/backtests` | Standard Backtest of `{strategyId, version?, startDate, endDate}` over data files; returns the result and saves nothing |
 | `POST /api/evaluations` | Real-time: `{strategy, data}` → result, not stored |
 
-`strategy` in an evaluation is either `{"strategyId": "...", "version": 2}` (version optional) or an inline config with `strategyClass`.
+`strategy` in an evaluation is either `{"strategyId": "...", "version": 2, "profile": "..."}` (version and profile optional) or an inline config with `strategyClass`. A backtest request takes the same optional `profile`, and the `backtest` command `--profile`.
 
 Status codes: 400 invalid config or request (`errors` lists each problem with its JSON path), 404 not found, 409 duplicate strategy, 422 the strategy failed while running (the response body is the FAILED run record).
 
@@ -229,17 +229,63 @@ curl -X POST localhost:8080/api/backtests  -H 'Content-Type: application/json' \
      -d '{"strategyId":"threshold-signal","startDate":"2024-01-01","endDate":"2024-01-31"}'
 ```
 
-### V002 backtest
+### V002 (current strategy)
 
-`examples/v002.json` runs the frozen V002 r5 rules through the Standard Backtest. The rules are fixed in code; the
-config selects `variant`, `feePerContractLeg`, `pricing`, `holidays` and `earlyCloseDates`. `--tradeevo.data-dir` is
-the directory that contains `rawdata/`.
+[`strategies/spx-v002/V002.json`](strategies/spx-v002/V002.json) is the official V002 config. The rules are the V002 r5
+rules, fixed in code. The config selects `variant`, the exit profile, `feePerContractLeg`, `pricing`, `holidays` and
+`earlyCloseDates`.
+
+**Exit profiles.** The one difference between them is the harvest exit:
+
+| Profile | `harvestEnabled` | Historical name |
+|---|---|---|
+| `A0` | `true`: `EXIT_HARVEST` can close a position | `A0_CONTROL` |
+| `A2` (default of the official config) | `false`: `EXIT_HARVEST` never acts; all other exits are unchanged | `A2_NO_HARVEST` |
+
+The profiles are an authorized post-research configuration extension of V002; the frozen research specification and
+records are unchanged. A profile is independent of the Entry Variant: each of `E0_H`, `EP_H1`, `EP_H2` and `EP_H3`
+runs with either.
+
+- A requested `profile` wins over `settings.defaultProfile`. A name the config does not define is rejected.
+- A config without profiles may set `settings.harvestEnabled`. When nothing states it, it is `true`.
+- `variant` is part of the config. To run another one through `/api/backtests`, save a new version with that
+  `variant` (`POST /api/strategies/spx-v002/versions`) and name the version.
+- The result's `manifest.assumptions` records `strategyVersion`, `variant`, `profile` (when one applies) and
+  `harvestEnabled`.
+
+**Previous session.** V002 reads the previous trading session from `{data-dir}/rawdata/` itself, passing over
+weekends, `settings.holidays` and closed-day files. The request is rejected, naming the date, if that file is missing
+or invalid, or if a five-minute SPX bar up to its close is missing (13:00 for an early close). A missing 09:30 bar is
+accepted, as in the frozen rules. So a range cannot start on, or cross, a gap in the raw data. These files are listed
+in `manifest.priorDataFiles` and are part of `dataHash`.
+
+Start the application with `--tradeevo.data-dir` set to the directory that contains `rawdata/`, then run the
+Standard Backtest:
 
 ```bash
-curl -X POST localhost:8080/api/strategies -H 'Content-Type: application/json' --data @examples/v002.json
+curl -X POST localhost:8080/api/strategies -H 'Content-Type: application/json' --data @strategies/spx-v002/V002.json
 curl -X POST localhost:8080/api/backtests  -H 'Content-Type: application/json' \
-     -d '{"strategyId":"spx-v002","startDate":"2026-04-01","endDate":"2026-04-30"}'
+     -d '{"strategyId":"spx-v002","profile":"A0","startDate":"2026-06-01","endDate":"2026-06-12"}'
+curl -X POST localhost:8080/api/backtests  -H 'Content-Type: application/json' \
+     -d '{"strategyId":"spx-v002","profile":"A2","startDate":"2026-06-01","endDate":"2026-06-12"}'
 ```
+
+To evaluate one day sent in the request, set `data` to the directory that contains `rawdata/`. The date comes from the
+payload's `timestamp`, and a partial day is replayed only as far as its data goes, so a position may still be open:
+
+```bash
+printf '{"strategy":{"strategyId":"spx-v002","profile":"A2"},"data":%s}' "$(cat "$data/rawdata/2026-06-01.json")" \
+  | curl -X POST localhost:8080/api/evaluations -H 'Content-Type: application/json' --data-binary @-
+```
+
+The same config runs as a Research Backtest; set `results` to your output directory:
+
+```bash
+java -jar tradeevo-app/target/tradeevo.jar backtest --config strategies/spx-v002/V002.json --profile A0 \
+     --from 2026-06-01 --to 2026-06-12 --data-dir "$data" --out "$results"
+```
+
+Omit `--profile` (or give `A2`) for the default.
 
 - Prices and fills are modeled, and a position open at the close is settled against the final SPX close. The result's
   `assumptions` lists every convention, so do not compare it directly with the earlier V002 research figures.
@@ -247,13 +293,18 @@ curl -X POST localhost:8080/api/backtests  -H 'Content-Type: application/json' \
   is visible 90 s later, after that slot's cutoff. `E0_H` does not use ADD.
 - Candle labels are read as interval start times.
 
-The same config runs as a Research Backtest; set `data` to the directory that contains `rawdata/` and `results` to
-your output directory:
+### V000 (historical)
+
+V000 is the strategy formerly called version 3 of `odte-spx-credit-spread`. Its config, with the trading values
+unchanged, is [`strategies/odte-spx-credit-spread/history/V000.json`](strategies/odte-spx-credit-spread/history/V000.json).
 
 ```bash
-java -jar tradeevo-app/target/tradeevo.jar backtest --config examples/v002.json \
-     --from 2026-04-01 --to 2026-04-30 --data-dir "$data" --out "$results"
+java -jar tradeevo-app/target/tradeevo.jar backtest --config strategies/odte-spx-credit-spread/history/V000.json \
+     --from 2026-06-01 --to 2026-06-12 --data-dir "$data" --out "$results"
 ```
+
+Earlier records keep the name "version 3". Stored strategy versions in the API are numbered by the store and are not
+affected.
 
 ## Command line
 

@@ -18,6 +18,7 @@ import com.tradeevo.core.Identifiers;
 import com.tradeevo.core.data.DataCoverage;
 import com.tradeevo.core.data.DataFile;
 import com.tradeevo.core.data.DataSet;
+import com.tradeevo.core.data.SessionSource;
 import com.tradeevo.core.error.InvalidConfigException;
 import com.tradeevo.core.observe.ExecutionObserver;
 import com.tradeevo.core.rule.RuleFactory;
@@ -108,7 +109,13 @@ public class StrategyEngine {
      * @param endDate   the requested range end, recorded as-is (null for evaluations)
      */
     public RunRecord run(StrategyConfig config, List<DataFile> data, RunMode mode, LocalDate startDate, LocalDate endDate) {
-        return run(config, data, DataCoverage.NONE, mode, startDate, endDate, ExecutionObserver.NONE);
+        return run(config, data, mode, startDate, endDate, SessionSource.NONE);
+    }
+
+    /** As above, with {@code sessions} to supply earlier sessions a strategy requires. */
+    public RunRecord run(StrategyConfig config, List<DataFile> data, RunMode mode, LocalDate startDate, LocalDate endDate,
+            SessionSource sessions) {
+        return run(config, data, DataCoverage.NONE, mode, startDate, endDate, ExecutionObserver.NONE, sessions);
     }
 
     /** Runs over a loaded date range; closed and missing dates go into the manifest, missing ones into warnings. */
@@ -122,22 +129,30 @@ public class StrategyEngine {
      */
     public RunRecord run(StrategyConfig config, DataSet data, RunMode mode, LocalDate startDate, LocalDate endDate,
             ExecutionObserver observer) {
-        return run(config, data.files(), data.coverage(), mode, startDate, endDate, observer);
+        return run(config, data, mode, startDate, endDate, observer, SessionSource.NONE);
+    }
+
+    /** As above, with {@code sessions} to supply earlier sessions a strategy requires. */
+    public RunRecord run(StrategyConfig config, DataSet data, RunMode mode, LocalDate startDate, LocalDate endDate,
+            ExecutionObserver observer, SessionSource sessions) {
+        return run(config, data.files(), data.coverage(), mode, startDate, endDate, observer, sessions);
     }
 
     private RunRecord run(StrategyConfig config, List<DataFile> data, DataCoverage coverage, RunMode mode,
-            LocalDate startDate, LocalDate endDate, ExecutionObserver observer) {
+            LocalDate startDate, LocalDate endDate, ExecutionObserver observer, SessionSource sessions) {
         requireValid(config);
         Strategy strategy = strategies.find(config.strategyClass()).orElseThrow();
         RuleSet rules = ruleFactory.buildRuleSet(config.rules());
         List<LocalDate> dataDates = data.stream().map(DataFile::date).filter(Objects::nonNull).toList();
+        // A missing or unusable dependency rejects the run here, before it starts.
+        List<DataFile> priorData = strategy.priorData(config, data, sessions);
         // Fingerprint the inputs before the strategy sees them.
-        RunManifest manifest = RunManifest.of(EngineVersion.current(), config, data, coverage);
+        RunManifest manifest = RunManifest.of(EngineVersion.current(), config, data, coverage, priorData);
 
         Instant startedAt = clock.instant();
         String runId = RUN_ID_TIME.format(startedAt) + "-" + UUID.randomUUID().toString().substring(0, 8);
         try {
-            StrategyResult result = strategy.run(new StrategyRunContext(config, rules, data, mode, observer));
+            StrategyResult result = strategy.run(new StrategyRunContext(config, rules, data, mode, observer, priorData));
             if (result == null) {
                 throw new IllegalStateException(config.strategyClass() + " returned no result");
             }

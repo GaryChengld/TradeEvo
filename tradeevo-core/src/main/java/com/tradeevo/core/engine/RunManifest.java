@@ -22,6 +22,8 @@ import com.tradeevo.core.strategy.StrategyConfig;
  * @param dataHash     SHA-256 over the ordered {@code dataFiles} entries and the closed and missing dates,
  *                     so runs with different coverage never share a data hash
  * @param dataFiles    SHA-256 of each input file's canonical JSON; date is null for request data
+ * @param priorDataFiles SHA-256 of each earlier session the strategy required; part of {@code dataHash},
+ *                       omitted when there are none
  * @param closedDates  dates in the range marked as non-trading days
  * @param missingDates dates in the range with no data file (skipped)
  * @param assumptions  execution assumptions declared by the strategy in its result
@@ -38,7 +40,8 @@ public record RunManifest(
         List<DataFileHash> dataFiles,
         List<LocalDate> closedDates,
         List<LocalDate> missingDates,
-        JsonNode assumptions) {
+        JsonNode assumptions,
+        @JsonInclude(JsonInclude.Include.NON_EMPTY) List<DataFileHash> priorDataFiles) {
 
     public record DataFileHash(LocalDate date, String sha256) {
     }
@@ -48,6 +51,14 @@ public record RunManifest(
         closedDates = closedDates == null ? List.of() : List.copyOf(closedDates);
         missingDates = missingDates == null ? List.of() : List.copyOf(missingDates);
         assumptions = CanonicalJson.copy(assumptions);
+        priorDataFiles = priorDataFiles == null ? List.of() : List.copyOf(priorDataFiles);
+    }
+
+    public RunManifest(String engineVersion, String engineCommit, boolean engineDirty, String strategyClass,
+            String strategyHash, String dataset, String dataHash, List<DataFileHash> dataFiles,
+            List<LocalDate> closedDates, List<LocalDate> missingDates, JsonNode assumptions) {
+        this(engineVersion, engineCommit, engineDirty, strategyClass, strategyHash, dataset, dataHash, dataFiles,
+                closedDates, missingDates, assumptions, List.of());
     }
 
     @Override
@@ -57,6 +68,11 @@ public record RunManifest(
 
     /** Fingerprints the config and data; call before the strategy runs. */
     public static RunManifest of(EngineVersion engine, StrategyConfig config, List<DataFile> data, DataCoverage coverage) {
+        return of(engine, config, data, coverage, List.of());
+    }
+
+    public static RunManifest of(EngineVersion engine, StrategyConfig config, List<DataFile> data, DataCoverage coverage,
+            List<DataFile> priorData) {
         List<DataFileHash> files = new ArrayList<>(data.size());
         StringBuilder combined = new StringBuilder();
         for (DataFile file : data) {
@@ -66,9 +82,15 @@ public record RunManifest(
         }
         coverage.closedDates().forEach(date -> combined.append(date).append(":closed\n"));
         coverage.missingDates().forEach(date -> combined.append(date).append(":missing\n"));
+        List<DataFileHash> priorFiles = new ArrayList<>(priorData.size());
+        for (DataFile file : priorData) {
+            String hash = CanonicalJson.sha256(file.content());
+            priorFiles.add(new DataFileHash(file.date(), hash));
+            combined.append("prior:").append(file.date()).append(':').append(hash).append('\n');
+        }
         return new RunManifest(engine.version(), engine.commit(), engine.dirty(), config.strategyClass(),
                 strategyHash(config), config.effectiveDataset(), CanonicalJson.sha256(combined.toString()), files,
-                coverage.closedDates(), coverage.missingDates(), null);
+                coverage.closedDates(), coverage.missingDates(), null, priorFiles);
     }
 
     public static String strategyHash(StrategyConfig config) {
@@ -82,6 +104,6 @@ public record RunManifest(
 
     public RunManifest withAssumptions(JsonNode newAssumptions) {
         return new RunManifest(engineVersion, engineCommit, engineDirty, strategyClass, strategyHash, dataset,
-                dataHash, dataFiles, closedDates, missingDates, newAssumptions);
+                dataHash, dataFiles, closedDates, missingDates, newAssumptions, priorDataFiles);
     }
 }

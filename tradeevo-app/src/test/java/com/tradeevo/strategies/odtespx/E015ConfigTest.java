@@ -40,7 +40,7 @@ class E015ConfigTest {
     void e015ConfigIsValidAndDiffersFromV3OnlyByTheVetoes() throws Exception {
         assertThat(OdteSpxCreditSpreadStrategyTest.ENGINE.validate(config(E015.resolve("odte-spx-credit-spread-v15.json"))))
                 .isEmpty();
-        ObjectNode v3 = (ObjectNode) tree(DIR.resolve("odte-spx-credit-spread.json"));
+        ObjectNode v3 = (ObjectNode) tree(DIR.resolve("history/V000.json"));
         ObjectNode e15 = (ObjectNode) tree(E015.resolve("odte-spx-credit-spread-v15.json"));
         assertThat(e15.path("version").asInt()).isEqualTo(15);
 

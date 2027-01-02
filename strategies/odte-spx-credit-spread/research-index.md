@@ -6,6 +6,9 @@ How this research is done: [docs/research/README.md](../../docs/research/README.
 Every run and every analysis is a new file; old ones are not edited. A new view of an old run is a new analysis
 that names the one it supersedes. This index only gains rows.
 
+Note (2027-01-01): version 3 is now called V000 and is historical; the current strategy is V002. Entries below keep
+the names used when they were made.
+
 **Official baseline: version 3 (diagnostic), run `20261201-032900-a25a579d` (commit `55d93eb`, clean), A005.
 Approved by the user on 2026-11-30. All future experiments branch independently from version 3.** Earlier:
 version 2, run `20261130-041421-81f7c529` (commit `61354af`), A004; version 1, run `20261130-033108-8ec0c9cf`

@@ -38,7 +38,7 @@ class AddOverrideStrategyTest {
 
     /** v3's settings and ADD rules, plus two VIX > 0 rules scoring {@code call} and {@code put}; trace on. */
     static ObjectNode config(int call, int put, boolean research) throws Exception {
-        ObjectNode n = E021ConfigTest.tree(E021ConfigTest.DIR.resolve("odte-spx-credit-spread.json"));
+        ObjectNode n = E021ConfigTest.tree(E021ConfigTest.DIR.resolve("history/V000.json"));
         ObjectNode s = (ObjectNode) n.path("settings");
         ObjectNode points = s.putObject("points");
         points.put("c", call).put("p", put).put(CALL_ADD, 1).put(PUT_ADD, 1);

@@ -15,7 +15,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.stream.Stream;
 
 import org.springframework.stereotype.Component;
 
@@ -24,6 +26,9 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.tradeevo.core.data.DataFile;
+import com.tradeevo.core.data.DataRepository;
+import com.tradeevo.core.data.SessionSource;
+import com.tradeevo.core.error.InvalidDataException;
 import com.tradeevo.core.observe.ExecutionObserver;
 import com.tradeevo.core.strategy.RunMode;
 import com.tradeevo.core.strategy.Strategy;
@@ -58,10 +63,10 @@ import com.tradeevo.strategies.spxv002.V002Inputs.SessionContext;
 import com.tradeevo.strategies.spxv002.V002Inputs.Variant;
 
 /**
- * Backtests the frozen V002 r5 rules ({@link V002Session}) over daily RADARS files, with the conventions of the
+ * Runs the V002 r5 rules ({@link V002Session}) over daily RADARS files, with the conventions of the
  * historical runs: model leg prices on a simulated five-point strike grid, simulated fills, and settlement of a
  * position still open at the close against the final SPX close. The rules are fixed in code; a config only selects
- * the variant, fees, pricing and calendar exceptions.
+ * the variant, whether the harvest exit is enabled (directly or by profile), fees, pricing and calendar exceptions.
  */
 @Component
 public class V002Strategy implements Strategy {
@@ -69,7 +74,11 @@ public class V002Strategy implements Strategy {
     /** The variants that can run on archived data; the forward variants need natively delivered readings. */
     static final List<Variant> VARIANTS = List.of(Variant.EP_H1, Variant.EP_H2, Variant.EP_H3, Variant.E0_H);
     private static final Set<String> SETTINGS = Set.of("variant", "feePerContractLeg", "pricing", "holidays",
-            "earlyCloseDates");
+            "earlyCloseDates", "harvestEnabled", "profiles", "defaultProfile", "profile");
+    private static final String STRATEGY_VERSION = "V002";
+    private static final LocalTime EARLY_CLOSE = LocalTime.of(13, 0);
+    /** How far back to look for the previous trading session. */
+    private static final int MAX_NON_TRADING_DAYS = 15;
     private static final BigDecimal DEFAULT_FEE = new BigDecimal("1.50");
     private static final BigDecimal STRIKE_STEP = BigDecimal.valueOf(5);
     /** Late enough for every fill report, the final bar and the settlement to have arrived. */
@@ -83,8 +92,9 @@ public class V002Strategy implements Strategy {
 
     @Override
     public String description() {
-        return "SPX 0DTE credit spreads, frozen V002 r5 rules (backtest only). Data: one ODTE-SPX daily JSON file "
-                + "(market_data.spx.candles_5m, market_data.other_indexes_history).";
+        return "SPX 0DTE credit spreads, V002 r5 rules. Data: one ODTE-SPX daily JSON file "
+                + "(timestamp, market_data.spx.candles_5m, market_data.other_indexes_history); the previous "
+                + "session's file is read from the data directory.";
     }
 
     @Override
@@ -112,7 +122,151 @@ public class V002Strategy implements Strategy {
                 errors.add("settings." + key + ": must be an array of yyyy-MM-dd dates");
             }
         }
+        validateHarvest(settings, errors);
         return errors;
+    }
+
+    private static void validateHarvest(JsonNode settings, List<String> errors) {
+        JsonNode harvest = settings.get("harvestEnabled");
+        if (harvest != null && !harvest.isBoolean()) {
+            errors.add("settings.harvestEnabled: must be true or false");
+        }
+        JsonNode profiles = settings.get("profiles");
+        if (profiles != null && !profiles.isObject()) {
+            errors.add("settings.profiles: must be an object of named profiles");
+            return;
+        }
+        if (profiles != null) {
+            if (harvest != null) {
+                errors.add("settings.harvestEnabled: set it in the profiles, not beside them");
+            }
+            profiles.fields().forEachRemaining(entry -> {
+                String path = "settings.profiles." + entry.getKey();
+                if (!entry.getValue().isObject()) {
+                    errors.add(path + ": must be an object");
+                    return;
+                }
+                entry.getValue().fields().forEachRemaining(field -> {
+                    if (!field.getKey().equals("harvestEnabled")) {
+                        errors.add(path + "." + field.getKey() + ": unknown setting");
+                    } else if (!field.getValue().isBoolean()) {
+                        errors.add(path + ".harvestEnabled: must be true or false");
+                    }
+                });
+            });
+        }
+        for (String key : List.of("defaultProfile", "profile")) {
+            JsonNode name = settings.get(key);
+            if (name != null && (!name.isTextual() || profiles == null || !profiles.has(name.textValue()))) {
+                errors.add("settings." + key + ": must name one of settings.profiles");
+            }
+        }
+    }
+
+    /** @param name the profile in effect, or null when the config selects none */
+    private record Exits(String name, boolean harvestEnabled) {
+    }
+
+    /** The selected profile, else the default one, else the setting itself; harvest is enabled when unstated. */
+    private static Exits exits(JsonNode settings) {
+        JsonNode name = settings.has("profile") ? settings.get("profile") : settings.get("defaultProfile");
+        JsonNode source = name == null ? settings : settings.path("profiles").path(name.textValue());
+        return new Exits(name == null ? null : name.textValue(), source.path("harvestEnabled").asBoolean(true));
+    }
+
+    @Override
+    public List<DataFile> priorData(StrategyConfig config, List<DataFile> data, SessionSource sessions) {
+        JsonNode settings = config.settingsOrEmpty();
+        Set<LocalDate> holidays = dates(settings, "holidays");
+        Set<LocalDate> earlyCloses = dates(settings, "earlyCloseDates");
+        Map<LocalDate, DataFile> supplied = new LinkedHashMap<>();
+        data.stream().filter(file -> file.date() != null).forEach(file -> supplied.put(file.date(), file));
+
+        Map<LocalDate, DataFile> earlier = new TreeMap<>();
+        for (DataFile file : data) {
+            LocalDate date = dateOf(file);
+            if (!isTradingDay(date, holidays)) {
+                throw new InvalidDataException("V002: " + date + " is a weekend or configured holiday");
+            }
+            if (earlyCloses.contains(date)) {
+                continue; // not traded, so nothing is needed for it
+            }
+            DataFile previous = previousSession(date, holidays, supplied, config.effectiveDataset(), sessions);
+            priorSession(previous, date, earlyCloses.contains(previous.date()));
+            if (!supplied.containsKey(previous.date())) {
+                earlier.put(previous.date(), previous);
+            }
+        }
+        return List.copyOf(earlier.values());
+    }
+
+    private static boolean isTradingDay(LocalDate date, Set<LocalDate> holidays) {
+        return date.getDayOfWeek() != DayOfWeek.SATURDAY && date.getDayOfWeek() != DayOfWeek.SUNDAY
+                && !holidays.contains(date);
+    }
+
+    /** The file's date; for request data, the date part of its {@code timestamp}. */
+    private static LocalDate dateOf(DataFile file) {
+        if (file.date() != null) {
+            return file.date();
+        }
+        String timestamp = file.content().path("timestamp").asText();
+        try {
+            return LocalDate.parse(timestamp.substring(0, Math.min(10, timestamp.length())));
+        } catch (DateTimeParseException e) {
+            throw new InvalidDataException("V002: data.timestamp must start with the session date (yyyy-MM-dd)");
+        }
+    }
+
+    /** The last trading session before {@code date}: weekends, holidays and closed-day files are passed over. */
+    private static DataFile previousSession(LocalDate date, Set<LocalDate> holidays, Map<LocalDate, DataFile> supplied,
+            String dataset, SessionSource sessions) {
+        for (int back = 1; back <= MAX_NON_TRADING_DAYS; back++) {
+            LocalDate candidate = date.minusDays(back);
+            if (!isTradingDay(candidate, holidays)) {
+                continue;
+            }
+            DataFile file = supplied.containsKey(candidate) ? supplied.get(candidate)
+                    : sessions.find(dataset, candidate).orElseThrow(() -> new InvalidDataException(
+                            "V002: previous session " + candidate + " required by " + date + " is missing: no "
+                                    + dataset + "/" + candidate + ".json in the data directory (a market holiday "
+                                    + "belongs in settings.holidays)"));
+            if (!DataRepository.isClosedMarker(file.content())) {
+                return file;
+            }
+        }
+        throw new InvalidDataException("V002: no trading session in the " + MAX_NON_TRADING_DAYS + " days before " + date);
+    }
+
+    /**
+     * The previous session's bars. Every five-minute bar to its close must be valid, except that the 09:30 bar may
+     * be absent, for which V002 has a frozen fallback.
+     */
+    private static PriorSession priorSession(DataFile file, LocalDate requiredBy, boolean earlyClose) {
+        String dependency = "V002: previous session " + file.date() + " required by " + requiredBy;
+        CalendarDay day = new CalendarDay(file.date(), earlyClose ? Day.EARLY_CLOSE : Day.NORMAL);
+        LocalTime close = earlyClose ? EARLY_CLOSE : SessionInputs.CLOSE;
+        Bars bars = new Bars(day, Timing.R4.barGrace());
+        try {
+            var history = HistoricalObservations.project(file.content(), day, Evidence.MODELED, false).history();
+            bars.advance(close, day.at(close).plus(Timing.R4.barGrace()), history.bars());
+        } catch (IllegalArgumentException e) {
+            throw new InvalidDataException(dependency + " is invalid: " + e.getMessage(), e);
+        }
+        List<String> unusable = new ArrayList<>();
+        List<BarCheck> checks = bars.checks();
+        for (int i = 0; i < checks.size(); i++) {
+            BarStatus status = checks.get(i).status();
+            if (status != BarStatus.VALID && !(i == 0 && status == BarStatus.MISSING)) {
+                unusable.add(SessionInputs.slotEnd(i + 1).minusMinutes(5).toString());
+            }
+        }
+        if (!unusable.isEmpty()) {
+            throw new InvalidDataException(dependency + " is incomplete: missing or invalid 5-minute SPX bar(s) "
+                    + "starting " + String.join(", ", unusable.subList(0, Math.min(10, unusable.size())))
+                    + (unusable.size() > 10 ? " and " + (unusable.size() - 10) + " more" : ""));
+        }
+        return new PriorSession(file.date(), close, earlyClose, checks, Evidence.MODELED, "previous session file");
     }
 
     private static Variant variant(JsonNode settings) {
@@ -143,7 +297,7 @@ public class V002Strategy implements Strategy {
     /** One day's inputs, ready to be delivered in visibility order. */
     private record Prepared(CalendarDay day, V001Session.History history,
             List<HistoricalObservations.AddRow> add, Series series, List<Snapshot> snapshots,
-            List<BarCheck> finalBars, Execution.Settlement settlement, List<Input> inputs) {
+            Execution.Settlement settlement, List<Input> inputs) {
     }
 
     private record Input(Instant available, Object value) {
@@ -151,11 +305,9 @@ public class V002Strategy implements Strategy {
 
     @Override
     public StrategyResult run(StrategyRunContext context) {
-        if (context.mode() != RunMode.BACKTEST) {
-            throw new IllegalStateException("V002 supports backtests only");
-        }
         JsonNode settings = context.settings();
         Variant variant = variant(settings);
+        Exits exits = exits(settings);
         Set<LocalDate> holidays = dates(settings, "holidays");
         Set<LocalDate> earlyCloses = dates(settings, "earlyCloseDates");
         ResolvedPricer resolved = pricers.create(settings.get("pricing"));
@@ -169,29 +321,33 @@ public class V002Strategy implements Strategy {
         double net = 0;
         int unresolved = 0;
         int rejectedVix = 0;
-        PriorSession prior = null;
+        // priorData has established that the latest trading day before each target is its previous session.
+        TreeMap<LocalDate, DataFile> tradingDays = new TreeMap<>();
+        Stream.concat(context.priorData().stream(), context.data().stream())
+                .filter(f -> f.date() != null && isTradingDay(f.date(), holidays))
+                .forEach(f -> tradingDays.put(f.date(), f));
 
         for (DataFile file : context.data()) {
-            LocalDate date = file.date();
-            if (prior != null && !isPreviousSession(prior.date(), date, holidays)) {
-                prior = null;
-            }
+            LocalDate date = dateOf(file);
             if (earlyCloses.contains(date)) {
                 sessions.addObject().put("date", date.toString()).put("outcome", "EARLY_CLOSE_NOT_TRADED");
-                prior = null;
                 continue;
             }
+            var previous = tradingDays.lowerEntry(date);
+            if (previous == null) {
+                throw new IllegalStateException("V002: the previous session of " + date + " was not supplied");
+            }
+            PriorSession prior = priorSession(previous.getValue(), date, earlyCloses.contains(previous.getKey()));
             Prepared prepared;
             try {
-                prepared = prepare(file, config, observed);
+                prepared = prepare(new DataFile(date, file.content()), config, observed);
             } catch (IllegalArgumentException e) {
                 dataErrors.addObject().put("date", date.toString()).put("error", e.getMessage());
-                prior = null;
                 continue;
             }
             rejectedVix += (int) prepared.history().vix().stream().filter(v -> !v.usable()).count();
 
-            Executed executed = execute(context, variant, prior, prepared, config);
+            Executed executed = execute(context, variant, exits.harvestEnabled(), prior, prepared, config);
             V002Session session = executed.session();
 
             V001Session.Closure closure = session.closure();
@@ -222,8 +378,6 @@ public class V002Strategy implements Strategy {
                 }
                 context.observer().observe("trade", trade::deepCopy);
             }
-            prior = new PriorSession(date, SessionInputs.CLOSE, false, prepared.finalBars(), Evidence.MODELED,
-                    "previous data file");
         }
 
         Map<String, Number> metrics = new LinkedHashMap<>();
@@ -245,7 +399,7 @@ public class V002Strategy implements Strategy {
         if (unresolved > 0) {
             warnings.add(unresolved + " session(s) did not reach a final state; their P&L is not in the totals");
         }
-        return new StrategyResult(metrics, details, warnings, assumptions(variant, config, resolved));
+        return new StrategyResult(metrics, details, warnings, assumptions(variant, exits, config, resolved));
     }
 
     private static HistoricalRunConfig runConfig(JsonNode settings, ResolvedPricer resolved) {
@@ -254,17 +408,6 @@ public class V002Strategy implements Strategy {
         var fees = new HistoricalRunConfig.Fees(fee.signum() == 0 ? HistoricalRunConfig.FeeKind.EXPLICIT_ZERO
                 : HistoricalRunConfig.FeeKind.CONFIGURED, fee, "strategy settings (USD per filled contract-leg)");
         return HistoricalRunConfig.candidate(fees, HistoricalRunConfig.Model.from(resolved, "TradeEvo pricing file"));
-    }
-
-    private static boolean isPreviousSession(LocalDate previous, LocalDate date, Set<LocalDate> holidays) {
-        for (LocalDate between = previous.plusDays(1); between.isBefore(date); between = between.plusDays(1)) {
-            boolean weekend = between.getDayOfWeek() == DayOfWeek.SATURDAY
-                    || between.getDayOfWeek() == DayOfWeek.SUNDAY;
-            if (!weekend && !holidays.contains(between)) {
-                return false;
-            }
-        }
-        return previous.isBefore(date);
     }
 
     private static Prepared prepare(DataFile file, HistoricalRunConfig config, boolean observed) {
@@ -297,7 +440,7 @@ public class V002Strategy implements Strategy {
             }
         }
         inputs.sort(Comparator.comparing(Input::available)); // stable: equal times keep the order above
-        return new Prepared(day, history, projection.addRows(), series, snapshots, bars.checks(), settlement, inputs);
+        return new Prepared(day, history, projection.addRows(), series, snapshots, settlement, inputs);
     }
 
     /** Marks implausible VIX points unusable, checking them in label order, so no rule or leg price uses them. */
@@ -354,15 +497,17 @@ public class V002Strategy implements Strategy {
     }
 
     /** Runs one session: delivers inputs and simulated fill reports in time order. */
-    private static Executed execute(StrategyRunContext context, Variant variant, PriorSession prior,
-            Prepared prepared, HistoricalRunConfig config) {
+    private static Executed execute(StrategyRunContext context, Variant variant, boolean harvestEnabled,
+            PriorSession prior, Prepared prepared, HistoricalRunConfig config) {
         CalendarDay day = prepared.day();
         var simulator = new HistoricalAtomicSimulator(prepared.series(), day.at(SessionInputs.CLOSE), config,
                 prepared.snapshots());
         var session = new V002Session(new SessionContext(day, SessionInputs.CLOSE, prior, "data file dates"), variant,
-                Evidence.MODELED, null, prepared.add(), null, simulator, context.observer());
-        Instant horizon = day.at(HORIZON);
+                Evidence.MODELED, null, prepared.add(), null, simulator, context.observer(), harvestEnabled);
         List<Input> inputs = prepared.inputs();
+        // A partial day being evaluated is replayed only as far as its data goes.
+        Instant horizon = context.mode() == RunMode.EVALUATION && prepared.settlement() == null && !inputs.isEmpty()
+                ? inputs.getLast().available() : day.at(HORIZON);
         int next = 0;
         long sequence = 0;
         V001Session.Position position = null;
@@ -431,10 +576,17 @@ public class V002Strategy implements Strategy {
         return trade;
     }
 
-    private static ObjectNode assumptions(Variant variant, HistoricalRunConfig config, ResolvedPricer resolved) {
+    private static ObjectNode assumptions(Variant variant, Exits exits, HistoricalRunConfig config,
+            ResolvedPricer resolved) {
         ObjectNode a = JsonNodeFactory.instance.objectNode();
         a.put("strategy", V002Session.VERSION + " " + V002Session.REVISION);
+        a.put("strategyVersion", STRATEGY_VERSION);
         a.put("variant", variant.name());
+        if (exits.name() != null) {
+            a.put("profile", exits.name());
+        }
+        a.put("harvestEnabled", exits.harvestEnabled());
+        a.put("previousSession", "levels from the previous trading session's file in the data directory");
         a.put("prices", "model estimates, not real quotes");
         a.put("strikes", "simulated five-point grid");
         a.put("fills", "simulated; one contract per leg");

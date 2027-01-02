@@ -97,7 +97,7 @@ class E019ConfigTest {
     @Test
     void v19IsV3PlusTheGateRule() throws Exception {
         assertThat(GATED.validate(config(V19))).isEmpty();
-        ObjectNode v3 = tree(DIR.resolve("odte-spx-credit-spread.json"));
+        ObjectNode v3 = tree(DIR.resolve("history/V000.json"));
         ObjectNode e = tree(V19);
         assertThat(e.path("id").asText()).isEqualTo("odte-spx-credit-spread");
         assertThat(e.path("version").asInt()).isEqualTo(19);
