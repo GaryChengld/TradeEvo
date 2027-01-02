@@ -26,12 +26,12 @@ public interface Strategy {
     StrategyResult run(StrategyRunContext context);
 
     /**
-     * The earlier sessions the run needs besides {@code data}, in date order; none by default. The engine records
-     * them in the manifest and hands them to {@link #run}. Throw to reject the run before it starts, when a
+     * What the run needs from earlier sessions besides {@code data}; nothing by default. The engine records the
+     * fingerprints in the manifest and hands the rest to {@link #run}. Throw to reject the run before it starts, when a
      * required session is missing or unusable.
      */
-    default List<DataFile> priorData(StrategyConfig config, List<DataFile> data, SessionSource sessions) {
-        return List.of();
+    default PriorData priorData(StrategyConfig config, List<DataFile> data, SessionSource sessions) {
+        return PriorData.NONE;
     }
 
     /**

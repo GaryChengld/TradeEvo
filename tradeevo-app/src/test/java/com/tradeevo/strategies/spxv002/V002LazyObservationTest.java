@@ -25,6 +25,7 @@ import com.tradeevo.AppTestSupport;
 import com.tradeevo.core.data.DataFile;
 import com.tradeevo.core.observe.ExecutionObserver;
 import com.tradeevo.core.rule.RuleSet;
+import com.tradeevo.core.strategy.PriorData;
 import com.tradeevo.core.strategy.RunMode;
 import com.tradeevo.core.strategy.StrategyConfig;
 import com.tradeevo.core.strategy.StrategyResult;
@@ -107,7 +108,7 @@ class V002LazyObservationTest {
                 StrategyConfig.class);
         return strategy.run(new StrategyRunContext(config, new RuleSet(List.of()), List.of(new DataFile(DATE, data)),
                 RunMode.BACKTEST, observer,
-                List.of(new DataFile(DATE.minusDays(3), new V002StrategyTest().day(DATE.minusDays(3), 6000)))));
+                PriorData.of(List.of(new DataFile(DATE.minusDays(3), new V002StrategyTest().day(DATE.minusDays(3), 6000))))));
     }
 
     @Test

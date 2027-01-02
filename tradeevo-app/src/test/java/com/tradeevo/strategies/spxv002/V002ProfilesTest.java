@@ -206,7 +206,7 @@ class V002ProfilesTest {
     void anEvaluationWithoutAPreviousSessionIsRejected() {
         assertThatThrownBy(() -> engine.run(official(), List.of(new DataFile(null, days.day(TUESDAY, 6000))),
                 RunMode.EVALUATION, null, null, source)).isInstanceOf(InvalidDataException.class)
-                .hasMessageContaining("previous session required by 2030-01-08 is missing");
+                .hasMessageContaining("previous session 2030-01-07 required by 2030-01-08 is missing");
     }
 
     @Test

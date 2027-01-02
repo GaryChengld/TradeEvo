@@ -252,14 +252,21 @@ runs with either.
 - The result's `manifest.assumptions` records `strategyVersion`, `variant`, `profile` (when one applies) and
   `harvestEnabled`.
 
-**Previous session.** V002 reads it from `{data-dir}/rawdata/` itself: the latest weekday file before the date, up to
+**Previous session in a backtest.** V002 reads it from `{data-dir}/rawdata/` itself: the latest weekday file before the date, up to
 15 days back, passing over closed-day files. No holiday calendar is needed. **A missing data file looks the same as a
 holiday**, so the older file is used; each session records its `previousSession`, and a warning lists every case where
 a weekday had no file. The file is unusable if it is invalid, or if a five-minute SPX bar up to its close is missing
 (13:00 for an early close); a missing 09:30 bar is accepted, as in the frozen rules. With no usable previous session,
-a backtest skips the day (session outcome `SKIPPED_NO_PREVIOUS_SESSION`, metric `daysSkipped` and a warning); an
-evaluation is rejected, naming the date. Files read from outside the range are listed in `manifest.priorDataFiles` and
+a backtest skips the day (session outcome `SKIPPED_NO_PREVIOUS_SESSION`, metric `daysSkipped` and a warning). Files read from outside the range are listed in `manifest.priorDataFiles` and
 are part of `dataHash`.
+
+**Previous session in an evaluation.** `POST /api/evaluations` takes exactly the previous trading session, worked out
+from the target date in the payload with a computed NYSE holiday calendar. If its file is missing or unusable the
+request is rejected; an earlier session is never used instead. For a closure the calendar cannot know (a day of
+mourning, say), add a `{"session":"closed"}` file for that date.
+
+The calculated levels are cached in memory (up to 64 sessions) and shared by all evaluations, profiles and variants.
+A rewritten file (new size or modification time) is recalculated; failures are not cached; a restart empties the cache.
 
 Start the application with `--tradeevo.data-dir` set to the directory that contains `rawdata/`, then run the
 Standard Backtest:

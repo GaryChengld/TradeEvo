@@ -3,7 +3,9 @@ package com.tradeevo.core.data;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -100,6 +102,23 @@ public class DataRepository implements SessionSource {
         }
         Path file = dataDir.resolve(dataset).resolve(date + ".json");
         return Files.isRegularFile(file) ? Optional.of(new DataFile(date, read(file))) : Optional.empty();
+    }
+
+    @Override
+    public Optional<Stamp> stamp(String dataset, LocalDate date) {
+        if (!Identifiers.isValid(dataset)) {
+            throw new BadRequestException("dataset '" + dataset + "' is invalid: " + Identifiers.RULE);
+        }
+        Path file = dataDir.resolve(dataset).resolve(date + ".json");
+        try {
+            BasicFileAttributes attributes = Files.readAttributes(file, BasicFileAttributes.class);
+            return attributes.isRegularFile() ? Optional.of(new Stamp(file.toAbsolutePath().normalize().toString(),
+                    attributes.size(), attributes.lastModifiedTime().toInstant())) : Optional.empty();
+        } catch (NoSuchFileException e) {
+            return Optional.empty();
+        } catch (IOException e) {
+            throw new UncheckedIOException("Could not read data file " + file, e);
+        }
     }
 
     /** Whether the content is a closed-day marker: an object with {@code "session": "closed"}. */

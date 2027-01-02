@@ -63,7 +63,7 @@ CLI `backtest` ───────┘   + strategy class       └─► {runI
 - Generic rules (Compare, Between, In, TimeWindow, All, Any, Not) live in the JSON; new rule types must be generic and parameterized. They are three-valued (TRUE/FALSE/UNKNOWN, Kleene logic); `onUnknown` defaults to NO_MATCH and UNKNOWNs are reported in `ruleStats`. Numbers compare as exact BigDecimal values; NaN or infinity gives UNKNOWN.
 - A strategy may instead fix its rules in code (V002 does) and use `settings` for what can vary.
 - `settings.profiles` may name sets of settings; `settings.defaultProfile` or the caller's `profile` selects one. A requested profile the config does not define is rejected. The strategy defines what a profile may contain.
-- A strategy that needs sessions before the run asks for them through `Strategy.priorData` (`core.data.SessionSource`). They are fingerprinted in `priorDataFiles` and `dataHash`, and the strategy may reject the run before it starts.
+- A strategy that needs sessions before the run asks for them through `Strategy.priorData` (`core.data.SessionSource`). Its `PriorData` is fingerprinted in `priorDataFiles` and `dataHash`, and the strategy may reject the run before it starts.
 - Each strategy defines its raw-data format, computes its metrics and declares `assumptions` (execution, costs, sizing, units).
 - Data is one file per calendar day, `{data-dir}/{dataset}/{yyyy-MM-dd}.json`. `{"session":"closed"}` marks a non-trading day; a missing file is skipped, recorded in `missingDates` and warned about. Record times that are out of order or duplicated fail the run (`core.data.TimeOrder`).
 - Each run carries a `RunManifest`: engine version and commit, `strategyHash`, per-file and overall `dataHash`, closed and missing dates, assumptions.
@@ -91,7 +91,8 @@ Python owns post-execution statistics, comparisons, diagnostics and reports. It 
 ## Current limitations
 
 - V002 profile `A2` (`harvestEnabled: false`) is a post-research configuration extension. Its exit decisions match the historical `A2_NO_HARVEST` rule on a synthetic grid; historical run results have not been reproduced.
-- V002 takes the latest earlier weekday file as the previous session (no holiday calendar), so a missing file is not told apart from a holiday. Without a usable one a backtest skips the day and an evaluation is rejected.
+- A V002 backtest takes the latest earlier weekday file as the previous session (no holiday calendar), so a missing file is not told apart from a holiday; without a usable one the day is skipped. A V002 evaluation requires exactly the previous session by `market.NyseCalendar` and is rejected without it.
+- V002 evaluations cache calculated previous-session levels in memory (`PreviousSessionLevels`). A corrected file is noticed by its size and modification time.
 - Equivalence of current V002 results with the historical research runs is not verified.
 - Runtime and memory have not been measured.
 - V002 still builds some diagnostic objects inside its decision calculations in unobserved runs.

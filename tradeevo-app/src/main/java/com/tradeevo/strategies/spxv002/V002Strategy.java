@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -20,6 +21,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.stream.Stream;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -31,11 +33,15 @@ import com.tradeevo.core.data.DataRepository;
 import com.tradeevo.core.data.SessionSource;
 import com.tradeevo.core.error.InvalidDataException;
 import com.tradeevo.core.observe.ExecutionObserver;
+import com.tradeevo.core.engine.RunManifest.DataFileHash;
+import com.tradeevo.core.json.CanonicalJson;
+import com.tradeevo.core.strategy.PriorData;
 import com.tradeevo.core.strategy.RunMode;
 import com.tradeevo.core.strategy.Strategy;
 import com.tradeevo.core.strategy.StrategyConfig;
 import com.tradeevo.core.strategy.StrategyResult;
 import com.tradeevo.core.strategy.StrategyRunContext;
+import com.tradeevo.market.NyseCalendar;
 import com.tradeevo.market.SessionRuler;
 import com.tradeevo.market.VixQualification;
 import com.tradeevo.pricing.OptionType;
@@ -87,8 +93,17 @@ public class V002Strategy implements Strategy {
 
     private final SpreadPricers pricers;
 
-    public V002Strategy(SpreadPricers pricers) {
+    private final PreviousSessionLevels levelsCache;
+
+    @Autowired
+    public V002Strategy(SpreadPricers pricers, PreviousSessionLevels levelsCache) {
         this.pricers = pricers;
+        this.levelsCache = levelsCache;
+    }
+
+    /** With a cache of its own, for use without Spring. */
+    public V002Strategy(SpreadPricers pricers) {
+        this(pricers, new PreviousSessionLevels());
     }
 
     @Override
@@ -174,9 +189,12 @@ public class V002Strategy implements Strategy {
     }
 
     @Override
-    public List<DataFile> priorData(StrategyConfig config, List<DataFile> data, SessionSource sessions) {
+    public PriorData priorData(StrategyConfig config, List<DataFile> data, SessionSource sessions) {
         JsonNode settings = config.settingsOrEmpty();
         Set<LocalDate> earlyCloses = dates(settings, "earlyCloseDates");
+        if (data.size() == 1 && data.getFirst().date() == null) {
+            return evaluationPriorData(data.getFirst(), earlyCloses, config.effectiveDataset(), sessions);
+        }
         Map<LocalDate, DataFile> supplied = new LinkedHashMap<>();
         data.stream().filter(file -> file.date() != null).forEach(file -> supplied.put(file.date(), file));
 
@@ -199,12 +217,48 @@ public class V002Strategy implements Strategy {
                 DataFile previous = previousSession(date, supplied, config.effectiveDataset(), recording);
                 priorSession(previous, date, earlyCloses.contains(previous.date()));
             } catch (InvalidDataException e) {
-                if (file.date() == null) {
-                    throw e; // an evaluation has only this day; a backtest skips it in run()
-                }
+                // skipped in run()
             }
         }
-        return List.copyOf(earlier.values());
+        return PriorData.of(List.copyOf(earlier.values()));
+    }
+
+    /**
+     * For an evaluation: the levels of exactly the previous trading session by the exchange calendar, cached. An
+     * earlier session is never used in its place. A closed-day file marks a closure the calendar cannot know.
+     */
+    private PriorData evaluationPriorData(DataFile file, Set<LocalDate> earlyCloses, String dataset,
+            SessionSource sessions) {
+        LocalDate date = dateOf(file);
+        if (isWeekend(date)) {
+            throw new InvalidDataException("V002: " + date + " is a weekend");
+        }
+        if (earlyCloses.contains(date)) {
+            return PriorData.NONE; // not traded
+        }
+        List<DataFileHash> fingerprints = new ArrayList<>();
+        LocalDate candidate = date;
+        for (int back = 1; back <= MAX_DAYS_BACK; back++) {
+            candidate = date.minusDays(back);
+            if (!NyseCalendar.isTradingDay(candidate)) {
+                continue;
+            }
+            boolean earlyClose = earlyCloses.contains(candidate);
+            var cached = levelsCache.get(sessions, dataset, candidate, earlyClose,
+                    previous -> PriorLevels.from(priorSession(previous, date, earlyClose)));
+            if (cached.isPresent()) {
+                fingerprints.add(new DataFileHash(candidate, cached.get().sha256()));
+                Collections.reverse(fingerprints);
+                return new PriorData(fingerprints, List.of(), cached.get());
+            }
+            var closed = sessions.find(dataset, candidate);
+            if (closed.isEmpty() || !DataRepository.isClosedMarker(closed.get().content())) {
+                break;
+            }
+            fingerprints.add(new DataFileHash(candidate, CanonicalJson.sha256(closed.get().content())));
+        }
+        throw new InvalidDataException("V002: previous session " + candidate + " required by " + date
+                + " is missing: no " + dataset + "/" + candidate + ".json in the data directory");
     }
 
     private static boolean isWeekend(LocalDate date) {
@@ -328,7 +382,7 @@ public class V002Strategy implements Strategy {
         int unresolved = 0;
         int rejectedVix = 0;
         Map<LocalDate, DataFile> available = new LinkedHashMap<>();
-        Stream.concat(context.priorData().stream(), context.data().stream())
+        Stream.concat(context.priorData().files().stream(), context.data().stream())
                 .filter(f -> f.date() != null)
                 .forEach(f -> available.put(f.date(), f));
         List<LocalDate> skipped = new ArrayList<>();
@@ -340,22 +394,26 @@ public class V002Strategy implements Strategy {
                 sessions.addObject().put("date", date.toString()).put("outcome", "EARLY_CLOSE_NOT_TRADED");
                 continue;
             }
-            PriorSession prior;
-            try {
-                DataFile previous = previousSession(date, available, context.config().effectiveDataset(),
-                        SessionSource.NONE);
-                prior = priorSession(previous, date, earlyCloses.contains(previous.date()));
-            } catch (InvalidDataException e) {
-                skipped.add(date);
-                sessions.addObject().put("date", date.toString()).put("outcome", "SKIPPED_NO_PREVIOUS_SESSION")
-                        .put("reason", e.getMessage());
-                continue;
+            PriorSession prior = null;
+            PreviousSessionLevels.Levels cached = (PreviousSessionLevels.Levels) context.priorData().derived();
+            if (cached == null) {
+                try {
+                    DataFile previous = previousSession(date, available, context.config().effectiveDataset(),
+                            SessionSource.NONE);
+                    prior = priorSession(previous, date, earlyCloses.contains(previous.date()));
+                } catch (InvalidDataException e) {
+                    skipped.add(date);
+                    sessions.addObject().put("date", date.toString()).put("outcome", "SKIPPED_NO_PREVIOUS_SESSION")
+                            .put("reason", e.getMessage());
+                    continue;
+                }
+                // A weekday passed over without a closed-day file is a holiday or missing data: say so.
+                if (prior.date().plusDays(1).datesUntil(date)
+                        .anyMatch(d -> !isWeekend(d) && !available.containsKey(d))) {
+                    gaps.add(date + " used " + prior.date());
+                }
             }
-            // A weekday passed over without a closed-day file is a holiday or missing data: say so.
-            if (prior.date().plusDays(1).datesUntil(date)
-                    .anyMatch(d -> !isWeekend(d) && !available.containsKey(d))) {
-                gaps.add(date + " used " + prior.date());
-            }
+            LocalDate previousDate = cached == null ? prior.date() : cached.date();
             Prepared prepared;
             try {
                 prepared = prepare(new DataFile(date, file.content()), config, observed);
@@ -365,7 +423,8 @@ public class V002Strategy implements Strategy {
             }
             rejectedVix += (int) prepared.history().vix().stream().filter(v -> !v.usable()).count();
 
-            Executed executed = execute(context, variant, exits.harvestEnabled(), prior, prepared, config);
+            Executed executed = execute(context, variant, exits.harvestEnabled(), prior,
+                    cached == null ? null : cached.levels(), prepared, config);
             V002Session session = executed.session();
 
             V001Session.Closure closure = session.closure();
@@ -373,7 +432,7 @@ public class V002Strategy implements Strategy {
             boolean finished = session.state() == V001Session.State.CLOSED
                     || session.state() == V001Session.State.DONE_NO_TRADE;
             ObjectNode day = sessions.addObject().put("date", date.toString()).put("state", session.state().name())
-                    .put("previousSession", prior.date().toString());
+                    .put("previousSession", previousDate.toString());
             if (closure != null) {
                 day.put("outcome", closure.reason().name());
             }
@@ -526,12 +585,12 @@ public class V002Strategy implements Strategy {
 
     /** Runs one session: delivers inputs and simulated fill reports in time order. */
     private static Executed execute(StrategyRunContext context, Variant variant, boolean harvestEnabled,
-            PriorSession prior, Prepared prepared, HistoricalRunConfig config) {
+            PriorSession prior, PriorLevels priorLevels, Prepared prepared, HistoricalRunConfig config) {
         CalendarDay day = prepared.day();
         var simulator = new HistoricalAtomicSimulator(prepared.series(), day.at(SessionInputs.CLOSE), config,
                 prepared.snapshots());
         var session = new V002Session(new SessionContext(day, SessionInputs.CLOSE, prior, "data file dates"), variant,
-                Evidence.MODELED, null, prepared.add(), null, simulator, context.observer(), harvestEnabled);
+                Evidence.MODELED, null, prepared.add(), null, simulator, context.observer(), harvestEnabled, priorLevels);
         List<Input> inputs = prepared.inputs();
         // A partial day being evaluated is replayed only as far as its data goes.
         Instant horizon = context.mode() == RunMode.EVALUATION && prepared.settlement() == null && !inputs.isEmpty()

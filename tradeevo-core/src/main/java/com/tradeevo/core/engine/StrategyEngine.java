@@ -21,6 +21,7 @@ import com.tradeevo.core.data.DataSet;
 import com.tradeevo.core.data.SessionSource;
 import com.tradeevo.core.error.InvalidConfigException;
 import com.tradeevo.core.observe.ExecutionObserver;
+import com.tradeevo.core.strategy.PriorData;
 import com.tradeevo.core.rule.RuleFactory;
 import com.tradeevo.core.rule.RuleRegistry;
 import com.tradeevo.core.rule.RuleStats;
@@ -145,9 +146,9 @@ public class StrategyEngine {
         RuleSet rules = ruleFactory.buildRuleSet(config.rules());
         List<LocalDate> dataDates = data.stream().map(DataFile::date).filter(Objects::nonNull).toList();
         // A missing or unusable dependency rejects the run here, before it starts.
-        List<DataFile> priorData = strategy.priorData(config, data, sessions);
+        PriorData priorData = strategy.priorData(config, data, sessions);
         // Fingerprint the inputs before the strategy sees them.
-        RunManifest manifest = RunManifest.of(EngineVersion.current(), config, data, coverage, priorData);
+        RunManifest manifest = RunManifest.of(EngineVersion.current(), config, data, coverage, priorData.fingerprints());
 
         Instant startedAt = clock.instant();
         String runId = RUN_ID_TIME.format(startedAt) + "-" + UUID.randomUUID().toString().substring(0, 8);

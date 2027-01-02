@@ -13,21 +13,21 @@ import com.tradeevo.core.rule.RuleSet;
  *
  * @param data raw data in the strategy's own format: one entry per date file for a backtest, or a
  *             single entry with a null date for an evaluation
- * @param priorData earlier sessions the strategy asked for through {@link Strategy#priorData}
+ * @param priorData what {@link Strategy#priorData} returned
  * @param observer where the strategy reports what happened; {@link ExecutionObserver#NONE} if nobody listens
  */
 public record StrategyRunContext(StrategyConfig config, RuleSet rules, List<DataFile> data, RunMode mode,
-        ExecutionObserver observer, List<DataFile> priorData) {
+        ExecutionObserver observer, PriorData priorData) {
 
     public StrategyRunContext {
         data = List.copyOf(data);
-        priorData = List.copyOf(priorData);
+        Objects.requireNonNull(priorData);
         Objects.requireNonNull(observer);
     }
 
     public StrategyRunContext(StrategyConfig config, RuleSet rules, List<DataFile> data, RunMode mode,
             ExecutionObserver observer) {
-        this(config, rules, data, mode, observer, List.of());
+        this(config, rules, data, mode, observer, PriorData.NONE);
     }
 
     public StrategyRunContext(StrategyConfig config, RuleSet rules, List<DataFile> data, RunMode mode) {

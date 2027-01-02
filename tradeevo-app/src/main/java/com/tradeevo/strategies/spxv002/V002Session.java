@@ -82,6 +82,7 @@ public final class V002Session {
     /** False when nothing listens, so data that exists only to be observed is not collected. */
     private final boolean observed;
     private final boolean harvestEnabled;
+    private final PriorLevels priorLevels;
     private final V001Session lifecycle;
     private final ForwardObservations forward;
     private final List<HistoricalObservations.AddRow> archivedAdd;
@@ -110,6 +111,14 @@ public final class V002Session {
     public V002Session(SessionContext context, Variant variant, Evidence evidence, Designation designation,
                        List<HistoricalObservations.AddRow> archivedAdd, HistoricalObservations.SpyArchive archivedSpy,
                        Execution execution, ExecutionObserver observer, boolean harvestEnabled) {
+        this(context,variant,evidence,designation,archivedAdd,archivedSpy,execution,observer,harvestEnabled,null);
+    }
+
+    /** {@code priorLevels}, when given, replaces the calculation from {@code context.prior()}. */
+    V002Session(SessionContext context, Variant variant, Evidence evidence, Designation designation,
+                List<HistoricalObservations.AddRow> archivedAdd, HistoricalObservations.SpyArchive archivedSpy,
+                Execution execution, ExecutionObserver observer, boolean harvestEnabled, PriorLevels priorLevels) {
+        this.priorLevels = priorLevels;
         this.harvestEnabled = harvestEnabled;
         this.context = Objects.requireNonNull(context);
         this.variant = Objects.requireNonNull(variant);
@@ -295,7 +304,7 @@ public final class V002Session {
                 origin = SessionInputs.openingOrigin(checks.get(0).status(),checks.get(1).status());
                 rulerVix = PressureEvidence.vixWindow(history.vix(),"RULER",context.day().at(LocalTime.of(9,35)),
                         context.day().at(LocalTime.of(9,55)),cutoff,true,rulerConflicts,vixWindows);
-                prior = PriorLevels.from(context.prior());
+                prior = priorLevels != null ? priorLevels : PriorLevels.from(context.prior());
                 if (origin == null || rulerVix == null) {
                     reason = origin == null ? "NO_TRADE_DATA_GAP" : "NO_TRADE_NO_RULER";
                     action = Action.DONE_NO_TRADE;

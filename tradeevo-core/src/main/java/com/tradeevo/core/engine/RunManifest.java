@@ -72,7 +72,7 @@ public record RunManifest(
     }
 
     public static RunManifest of(EngineVersion engine, StrategyConfig config, List<DataFile> data, DataCoverage coverage,
-            List<DataFile> priorData) {
+            List<DataFileHash> priorFiles) {
         List<DataFileHash> files = new ArrayList<>(data.size());
         StringBuilder combined = new StringBuilder();
         for (DataFile file : data) {
@@ -82,12 +82,8 @@ public record RunManifest(
         }
         coverage.closedDates().forEach(date -> combined.append(date).append(":closed\n"));
         coverage.missingDates().forEach(date -> combined.append(date).append(":missing\n"));
-        List<DataFileHash> priorFiles = new ArrayList<>(priorData.size());
-        for (DataFile file : priorData) {
-            String hash = CanonicalJson.sha256(file.content());
-            priorFiles.add(new DataFileHash(file.date(), hash));
-            combined.append("prior:").append(file.date()).append(':').append(hash).append('\n');
-        }
+        priorFiles.forEach(file -> combined.append("prior:").append(file.date()).append(':').append(file.sha256())
+                .append('\n'));
         return new RunManifest(engine.version(), engine.commit(), engine.dirty(), config.strategyClass(),
                 strategyHash(config), config.effectiveDataset(), CanonicalJson.sha256(combined.toString()), files,
                 coverage.closedDates(), coverage.missingDates(), null, priorFiles);
