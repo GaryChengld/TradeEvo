@@ -6,7 +6,9 @@
 
 TradeEvo is a backend engine designed to **execute and backtest trading strategies, and to produce the data used to research them**.
 
-The initial focus is on trading strategy research, with support for backtesting and strategy versioning. Java executes, an observer collects, a writer persists, and analysis happens outside the engine.
+The initial focus is on trading strategy research, with support for backtesting and strategy versioning.
+
+**Java executes. Observer collects. Writer persists. Python analyzes.** Java is the only implementation of the strategies. Python analyzes saved results afterwards; analysis programs are written when research needs them, and none is maintained today. The authoritative description is [the architecture document](docs/tradeevo-design-architecture.md), which also lists current limitations.
 
 TradeEvo does **not** collect market data, provide a user interface, execute real trades, or require an LLM at runtime. Data and AI-based research are handled by external applications.
 
@@ -67,7 +69,7 @@ The code is split into two Maven modules:
 | `tradeevo-core` | Plain Java library with no Spring: rules, strategy contract, engine, data loading, the strategy store, the execution observer contract. Use it without Spring via `StrategyEngine.create(List.of(new MyStrategy()))`. |
 | `tradeevo-app` | Spring Boot REST API and CLI around the core, plus the strategy implementations (`com.tradeevo.strategies.*`). |
 
-Design spec: [`docs/superpowers/specs/2026-10-10-tradeevo-core-design.md`](docs/superpowers/specs/2026-10-10-tradeevo-core-design.md)
+Architecture: [`docs/tradeevo-design-architecture.md`](docs/tradeevo-design-architecture.md). Original core design spec: [`docs/superpowers/specs/2026-10-10-tradeevo-core-design.md`](docs/superpowers/specs/2026-10-10-tradeevo-core-design.md).
 
 ### Strategy config
 
@@ -186,7 +188,7 @@ Strategies whose data has SPX and VIX but no option quotes can price same-day (0
 Requires JDK 25. Maven is provided by the wrapper.
 
 ```bash
-./mvnw verify                                # build + tests of both modules  (Windows: mvnw.cmd verify)
+sh ./mvnw verify                             # build + tests of both modules  (Windows: mvnw.cmd verify)
 java -jar tradeevo-app/target/tradeevo.jar   # REST server on :8080
 ```
 
@@ -196,6 +198,7 @@ Configuration (`application.yml`, or `--tradeevo.data-dir=...` on the command li
 |---|---|---|
 | `tradeevo.data-dir` | `./data` | raw data files |
 | `tradeevo.store-dir` | `./store` | `strategies/{id}/v{n}.json` |
+| `tradeevo.pricing-file` | `./config/pricing-models.json` | option pricing parameters |
 | `tradeevo.results-dir` | none | output of the `backtest` command when `--out` is not given |
 
 For the `backtest` command, every argument after `backtest` goes to the command, so set these properties with
@@ -244,26 +247,34 @@ curl -X POST localhost:8080/api/backtests  -H 'Content-Type: application/json' \
   is visible 90 s later, after that slot's cutoff. `E0_H` does not use ADD.
 - Candle labels are read as interval start times.
 
+The same config runs as a Research Backtest; set `data` to the directory that contains `rawdata/` and `results` to
+your output directory:
+
+```bash
+java -jar tradeevo-app/target/tradeevo.jar backtest --config examples/v002.json \
+     --from 2026-04-01 --to 2026-04-30 --data-dir "$data" --out "$results"
+```
+
 ## Command line
 
 ```bash
 java -jar tradeevo-app/target/tradeevo.jar backtest --config examples/threshold-signal.json \
-     --from 2024-01-01 --to 2024-01-07 --data-dir examples/data
+     --from 2024-01-01 --to 2024-01-07 --data-dir examples/data --out results
 java -jar tradeevo-app/target/tradeevo.jar backtest --strategy-id threshold-signal [--strategy-version 2] \
-     --from 2024-01-01 --to 2024-01-31
+     --from 2024-01-01 --to 2024-01-31 --out results
 ```
 
-This is a **Research Backtest**. It runs the same engine as the API and returns the same result, and also keeps the data
-the strategy reports along the way. It needs an output directory: `--out` or `tradeevo.results-dir`. There is no default.
+This is a **Research Backtest**. It runs the same engine as the API (the Standard Backtest, which saves nothing) and
+also keeps the data the strategy reports along the way. It needs an output directory: `--out` or
+`tradeevo.results-dir`. There is no default.
 
 | File | Contents |
 |---|---|
 | `{runId}.json` | the result record |
 | `{runId}.events.jsonl` | one `{"seq", "type", "data"}` line per reported event, written as the run goes |
 
-Existing files are never overwritten. `{runId}.json` gets its name last, so one with status `COMPLETED` always has its
-complete events beside it. If the run fails, the events stay in a `research-*.events.jsonl.part` file. If the output
-cannot be completed, the result or events keep their `.part` name. Either way the exit code is not `0`. The command computes no statistics and starts no
-analysis. Exit codes: `0` completed, `1` the strategy or the output failed, `2` invalid input.
+Existing files are never overwritten, and a file still ending in `.part` is unfinished; see
+[Data and storage](docs/tradeevo-design-architecture.md#data-and-storage). The command computes no statistics and
+starts no analysis. Exit codes: `0` completed, `1` the strategy or the output failed, `2` invalid input.
 
 The strategy setting `trace` is still accepted but has no effect: decisions are always reported as events.
