@@ -23,10 +23,10 @@ java -jar tradeevo-app/target/tradeevo.jar backtest \
      --from 2026-04-01 --to 2026-11-24 --data-dir C:/Workspaces/sharedData/ODTE-SPX
 ```
 
-The result JSON goes to `--out`, or to `tradeevo.results-dir` (default `./results`) when `--out` is omitted. To
-keep results with the data, set it in `application.yml`, as a JVM option
-(`java -Dtradeevo.results-dir=C:/Workspaces/sharedData/ODTE-SPX/backtest-results -jar ...`) or as the environment
-variable `TRADEEVO_RESULTSDIR`. Arguments after `backtest` go to the command, so `--tradeevo.…` does not work there.
+The result JSON goes to `--out`, or to `tradeevo.results-dir` when `--out` is omitted; there is no default. Set the
+property as a JVM option (`java -Dtradeevo.results-dir=... -jar ...`) or as the environment variable
+`TRADEEVO_RESULTSDIR`. Arguments after `backtest` go to the command, so `--tradeevo.…` does not work there. On the
+current development machine the directory is `/home/gary/Data/ODTE-SPX/backtest-results`.
 
 The config's `dataset` is `rawdata`, so days are read from `{data-dir}/rawdata/yyyy-MM-dd.json`. With
 `"trace": true` the result file is about 28 MB for the full date range.

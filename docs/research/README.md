@@ -51,8 +51,9 @@ strategies/<strategy-id>/
         R001-<topic>.md       a review of earlier analyses, kept separate from them
 ```
 
-Run JSON files, manifests and traces stay where the engine writes them (for ODTE-SPX,
-`C:\Workspaces\sharedData\ODTE-SPX\backtest-results`). Research files refer to them by run ID and strategy
+Run JSON files, manifests and traces stay where the engine writes them: the `--out` directory, or
+`tradeevo.results-dir` (for ODTE-SPX on the current development machine,
+`/home/gary/Data/ODTE-SPX/backtest-results`). Research files refer to them by run ID and strategy
 version and do not copy them.
 
 ### One new file per run and per analysis
