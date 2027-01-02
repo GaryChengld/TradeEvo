@@ -84,7 +84,14 @@ public final class PressureEvidence {
     private final Map<SpreadDirection, Boolean> previousEvaluable = new EnumMap<>(SpreadDirection.class);
     private long nextId;
 
-    public PressureEvidence(Variant variant) { this.variant = variant; }
+    private final boolean keepWindows;
+
+    public PressureEvidence(Variant variant) { this(variant,true); }
+
+    PressureEvidence(Variant variant,boolean keepWindows) {
+        this.variant = variant;
+        this.keepWindows = keepWindows;
+    }
 
     /** Controlled source-verification seam for frozen component examples with supplied prior attempts. */
     static PressureEvidence withSuppliedAttempt(Variant variant,SpreadDirection side,Attempt attempt,boolean precedingEvaluable) {
@@ -167,9 +174,15 @@ public final class PressureEvidence {
 
     public static VixSummary volatility(CalendarDay day, List<Vix> points, List<BarCheck> bars, int n,
                                         int sign, double ruler, Displacement z6) {
+        return volatility(day,points,bars,n,sign,ruler,z6,true);
+    }
+
+    /** @param keepWindows whether the summary records the windows it looked at; they only serve observation */
+    static VixSummary volatility(CalendarDay day, List<Vix> points, List<BarCheck> bars, int n,
+                                 int sign, double ruler, Displacement z6, boolean keepWindows) {
         Instant t = end(day,n), c = cutoff(day,n);
         List<VixConflict> conflicts = new ArrayList<>();
-        List<VixWindow> windows = new ArrayList<>();
+        List<VixWindow> windows = keepWindows ? new ArrayList<>() : null;
         Vix current = vixWindow(points,"CURRENT",t.minusSeconds(600),c,c,false,conflicts,windows);
         Vix reference = null;
         Instant referenceTime = null;
@@ -186,15 +199,17 @@ public final class PressureEvidence {
         Double dv = current == null || reference == null ? null : Math.log(current.value() / reference.value());
         Volatility state = dv == null || ds == null ? Volatility.U
                 : dv >= 0.05 && ds >= sign * 0.25 * ruler * Math.sqrt(6) ? Volatility.Y : Volatility.N;
-        return new VixSummary(state,current,reference,referenceTime,dv,ds,conflicts,windows);
+        return new VixSummary(state,current,reference,referenceTime,dv,ds,conflicts,
+                keepWindows ? windows : List.of());
     }
 
+    /** Selects the window's VIX; also records the window unless {@code windows} is null. */
     static Vix vixWindow(List<Vix> points,String name,Instant start,Instant end,Instant cutoff,boolean first,
                          List<VixConflict> conflicts,List<VixWindow> windows) {
         List<VixConflict> actual = new ArrayList<>();
         Vix selected = SessionInputs.vixAt(points,start,end,cutoff,first,label -> actual.add(new VixConflict(name,label,cutoff)));
         conflicts.addAll(actual);
-        windows.add(new VixWindow(name,start,end,cutoff,selected,points.stream().filter(p -> !p.available().isAfter(cutoff)
+        if (windows != null) windows.add(new VixWindow(name,start,end,cutoff,selected,points.stream().filter(p -> !p.available().isAfter(cutoff)
                 && !p.observed().isBefore(start) && !p.observed().isAfter(end)).toList(),actual));
         return selected;
     }
@@ -244,7 +259,7 @@ public final class PressureEvidence {
         boolean persistent = persistentZ6 || Boolean.TRUE.equals(persistentZ12);
         Double reversalDistance = null;
         List<ReclaimComparison> reclaimTrace = new ArrayList<>();
-        VixSummary v = volatility(day,vix,bars,n,sign,ruler,z6);
+        VixSummary v = volatility(day,vix,bars,n,sign,ruler,z6,keepWindows);
         AddSummary a = variant.participation() ? addSummary(bars, add, f,n,sign) : null;
         if (attempt != null && n - attempt.lastActive() >= 12) {
             events.add("EXPIRE");

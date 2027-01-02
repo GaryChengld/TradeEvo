@@ -42,10 +42,6 @@ public final class HistoricalObservations {
         @Override public JsonNode original() { return original.deepCopy(); }
     }
 
-    /** A modeled visibility, not a recovered provider arrival or delivery sequence. */
-    public record ModeledInput(String symbol, Instant visibleAt, ArchiveSource source, Object projected,
-                               Instant storedLabel, Interval interval, String disposition) {}
-
     public record ArchiveObservation(String symbol, String archiveIdentity, Object row,
                                      Instant modeledVisibility, String disposition, Integer archiveRowOrdinal) {
         public ArchiveObservation(String symbol,String archiveIdentity,Object row,Instant modeledVisibility,String disposition) {
@@ -68,28 +64,26 @@ public final class HistoricalObservations {
         public SampleAssignment { candidates = List.copyOf(candidates); }
     }
 
-    public record Projection(V001Session.History history, List<AddRow> addRows, List<ModeledInput> modeledInputs) {
+    public record Projection(V001Session.History history, List<AddRow> addRows) {
         public Projection {
             addRows = List.copyOf(addRows);
-            modeledInputs = List.copyOf(modeledInputs);
         }
     }
 
     private HistoricalObservations() {}
 
-    /** Caller supplies JSON, not a file or an archive path. */
+    /** Caller supplies JSON, not a file or an archive path. The ADD rows carry no archive source. */
     public static Projection project(JsonNode payload, CalendarDay day, Evidence evidence) {
-        return project(payload,day,evidence,null);
+        return project(payload,day,evidence,false);
     }
 
-    /** Use the inherited historical preparation's exact normalized market events when supplied. */
-    static Projection project(JsonNode payload, CalendarDay day, Evidence evidence, V001Session.History sharedHistory) {
+    /**
+     * @param withSources whether each ADD row keeps a copy of the row it came from. Only observation reads it, so pass
+     *                    false when nothing is observed.
+     */
+    static Projection project(JsonNode payload, CalendarDay day, Evidence evidence, boolean withSources) {
         if (evidence == Evidence.OBSERVED) throw new IllegalArgumentException("Archive projection has modeled availability");
-        var market = payload.path("market_data");
-        var candleRows = market.path("spx").path("candles_5m");
-        var historyRows = market.path("other_indexes_history");
-        var candleSources = archiveSources(day,"market_data.spx.candles_5m",candleRows);
-        var historySources = archiveSources(day,"market_data.other_indexes_history",historyRows);
+        var historyRows = payload.path("market_data").path("other_indexes_history");
         RadarsHistory raw = RadarsHistory.read(payload);
         var grid = StartLabeledBarGrid.project(raw.candles(),
                 day.at(com.tradeevo.strategies.spxv001.SessionInputs.OPEN).atZone(com.tradeevo.strategies.spxv001.SessionInputs.EXCHANGE),
@@ -101,41 +95,18 @@ public final class HistoricalObservations {
             return new RadarsV001Adapter.VixEvidence(p.label(), label, label.plusSeconds(90), true);
         }).toList();
         var regular = new RadarsHistory(grid.bars().stream().map(StartLabeledBarGrid.Bar::candle).toList(), raw.indexPoints());
-        var history = sharedHistory==null ? new RadarsV001Adapter().adapt(day, regular, candleEvidence, vixEvidence,
-                List.of(), List.of(), List.of()) : sharedHistory;
-        if (history.bars().size()!=grid.bars().size() || history.vix().size()!=raw.indexPoints().size())
-            throw new IllegalArgumentException("Inherited market events do not concord with archive rows");
-        List<ModeledInput> modeled = new ArrayList<>();
-        for (int i = 0; i < grid.bars().size(); i++) {
-            var bar = grid.bars().get(i);
-            var event = history.bars().get(i);
-            if (!event.end().equals(bar.end())) throw new IllegalArgumentException("Inherited bar interval differs");
-            modeled.add(new ModeledInput("SPX",event.available(),candleSources.get(bar.sourceRow()),event,
-                    day.at(bar.candle().label()),new Interval(bar.end().minusSeconds(300),bar.end()),"PROJECTED"));
-        }
+        var history = new RadarsV001Adapter().adapt(day, regular, candleEvidence, vixEvidence,
+                List.of(), List.of(), List.of());
         List<AddRow> add = new ArrayList<>();
         for (int i = 0; i < raw.indexPoints().size(); i++) {
-            var label = day.at(raw.indexPoints().get(i).label());
             var value = historyRows.get(i).path("add");
-            var point = history.vix().get(i);
-            if (!point.observed().equals(label)) throw new IllegalArgumentException("Inherited VIX label differs");
-            modeled.add(new ModeledInput("VIX",point.available(),historySources.get(i),point,label,null,
-                    sharedHistory!=null&&!point.usable()?"SOURCE_UNUSABLE":"PROJECTED"));
-            if (value.isNumber()) {
-                var row = new AddRow(label,value.decimalValue(),day.date() + "/" + label,historySources.get(i));
-                add.add(row);
-                modeled.add(new ModeledInput("ADD",label.plusSeconds(90),historySources.get(i),row,label,null,"PROJECTED"));
-            }
+            if (!value.isNumber()) continue;
+            var label = day.at(raw.indexPoints().get(i).label());
+            var source = withSources ? new ArchiveSource(day.date(),"market_data.other_indexes_history",i,historyRows.get(i))
+                    : null;
+            add.add(new AddRow(label,value.decimalValue(),day.date() + "/" + label,source));
         }
-        return new Projection(history,add,modeled);
-    }
-
-    private static List<ArchiveSource> archiveSources(CalendarDay day, String array, JsonNode rows) {
-        List<ArchiveSource> sources = new ArrayList<>();
-        if (rows.isArray()) for (int i = 0; i < rows.size(); i++) {
-            sources.add(new ArchiveSource(day.date(),array,i,rows.get(i)));
-        }
-        return List.copyOf(sources);
+        return new Projection(history,add);
     }
 
     public static List<ArchiveObservation> archiveObservations(CalendarDay day, List<AddRow> add, SpyArchive spy) {

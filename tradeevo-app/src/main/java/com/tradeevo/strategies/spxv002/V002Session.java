@@ -79,6 +79,8 @@ public final class V002Session {
     private final SessionContext context;
     private final Variant variant;
     private final ExecutionObserver observer;
+    /** False when nothing listens, so data that exists only to be observed is not collected. */
+    private final boolean observed;
     private final V001Session lifecycle;
     private final ForwardObservations forward;
     private final List<HistoricalObservations.AddRow> archivedAdd;
@@ -107,6 +109,7 @@ public final class V002Session {
         this.archivedAdd = List.copyOf(archivedAdd);
         this.archivedSpy = archivedSpy;
         this.observer = Objects.requireNonNull(observer);
+        this.observed = observer != ExecutionObserver.NONE;
         if (variant.forward() && (!archivedAdd.isEmpty() || archivedSpy != null || evidence == Evidence.MODELED))
             throw new IllegalArgumentException("Historical provenance cannot enter the F path");
         if (!variant.forward() && evidence == Evidence.OBSERVED)
@@ -251,7 +254,7 @@ public final class V002Session {
     }
 
     private final class Policy implements V001Session.GridPolicy {
-        private final PressureEvidence pressure = new PressureEvidence(variant);
+        private final PressureEvidence pressure = new PressureEvidence(variant,observed);
         private Integer origin;
         private Double ruler;
         private Vix rulerVix;
@@ -279,7 +282,7 @@ public final class V002Session {
             if (slot < 6) return new Directive(Action.NONE,null,null,null);
             String reason = null;
             Action action = Action.NONE;
-            List<PressureEvidence.VixWindow> vixWindows = new ArrayList<>();
+            List<PressureEvidence.VixWindow> vixWindows = observed ? new ArrayList<>() : null;
             if (slot == 6) {
                 origin = SessionInputs.openingOrigin(checks.get(0).status(),checks.get(1).status());
                 rulerVix = PressureEvidence.vixWindow(history.vix(),"RULER",context.day().at(LocalTime.of(9,35)),
@@ -374,7 +377,7 @@ public final class V002Session {
                     views,entry,exit,entryReference,reason,state);
             snapshots.add(decision);
             emit("decision",decision);
-            emit("vix_windows",vixWindows);
+            if (observed) emit("vix_windows",vixWindows);
             if (forwardSpy != null) emit("spy_evaluation",forwardSpy);
             if (historicalSpy != null) emit("spy_evaluation",historicalSpy);
             return new Directive(action,sharedReason(reason,action),pair,entrySpot);

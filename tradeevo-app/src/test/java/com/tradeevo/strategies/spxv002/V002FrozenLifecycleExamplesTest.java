@@ -133,10 +133,17 @@ class V002FrozenLifecycleExamplesTest {
         boolean note(String code){return journal.all(V001Session.LifecycleAudit.class).stream().flatMap(a->a.notes().stream()).anyMatch(n->n.reason().name().equals(code));}
         boolean allowance(){return journal.all(V001Session.LifecycleAudit.class).stream().anyMatch(a->a.position()!=null||!a.exposure().isEmpty());}
     }
+    /** Every decision field except the VIX windows, which only an observed session records. */
+    private static com.fasterxml.jackson.databind.JsonNode decisionsWithoutWindows(Fixture fixture){
+        com.fasterxml.jackson.databind.JsonNode tree=new com.fasterxml.jackson.databind.ObjectMapper()
+                .findAndRegisterModules().valueToTree(fixture.session.snapshots());
+        tree.findParents("windows").forEach(n->((com.fasterxml.jackson.databind.node.ObjectNode)n).remove("windows"));
+        return tree;
+    }
     @Test void observationDoesNotChangeDecisionsOrOrders(){
         var seen=new Fixture(30,true,PCS,true);var plain=new Fixture(30,true,PCS,false);
         for(var f:List.of(seen,plain)){f.open();f.check(31);}
-        assertEquals(plain.session.snapshots(),seen.session.snapshots());
+        assertEquals(decisionsWithoutWindows(plain),decisionsWithoutWindows(seen));
         assertEquals(plain.orders,seen.orders);
         assertEquals(plain.session.state(),seen.session.state());
         assertTrue(plain.journal.data().isEmpty());

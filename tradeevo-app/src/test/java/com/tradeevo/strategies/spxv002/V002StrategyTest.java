@@ -35,7 +35,7 @@ class V002StrategyTest {
     }
 
     /** A flat, calm day with a shallow morning range, so that V002 sells one spread and holds it to the close. */
-    private ObjectNode day(LocalDate date, double finalClose) {
+    ObjectNode day(LocalDate date, double finalClose) {
         return day(date, finalClose, 4);
     }
 

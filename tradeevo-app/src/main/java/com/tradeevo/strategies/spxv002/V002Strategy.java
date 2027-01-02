@@ -24,6 +24,7 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.tradeevo.core.data.DataFile;
+import com.tradeevo.core.observe.ExecutionObserver;
 import com.tradeevo.core.strategy.RunMode;
 import com.tradeevo.core.strategy.Strategy;
 import com.tradeevo.core.strategy.StrategyConfig;
@@ -158,6 +159,7 @@ public class V002Strategy implements Strategy {
         Set<LocalDate> holidays = dates(settings, "holidays");
         Set<LocalDate> earlyCloses = dates(settings, "earlyCloseDates");
         ResolvedPricer resolved = pricers.create(settings.get("pricing"));
+        boolean observed = context.observer() != ExecutionObserver.NONE;
         HistoricalRunConfig config = runConfig(settings, resolved);
 
         ArrayNode trades = JsonNodeFactory.instance.arrayNode();
@@ -181,7 +183,7 @@ public class V002Strategy implements Strategy {
             }
             Prepared prepared;
             try {
-                prepared = prepare(file, config);
+                prepared = prepare(file, config, observed);
             } catch (IllegalArgumentException e) {
                 dataErrors.addObject().put("date", date.toString()).put("error", e.getMessage());
                 prior = null;
@@ -265,9 +267,9 @@ public class V002Strategy implements Strategy {
         return previous.isBefore(date);
     }
 
-    private static Prepared prepare(DataFile file, HistoricalRunConfig config) {
+    private static Prepared prepare(DataFile file, HistoricalRunConfig config, boolean observed) {
         CalendarDay day = new CalendarDay(file.date(), Day.NORMAL);
-        var projection = HistoricalObservations.project(file.content(), day, Evidence.MODELED);
+        var projection = HistoricalObservations.project(file.content(), day, Evidence.MODELED, observed);
         var history = qualifyVix(projection.history());
         Series series = new Series("SPXW:" + file.date() + ":PM", file.date());
         List<Listing> listings = simulatedListings(day, series, history);

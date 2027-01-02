@@ -18,7 +18,7 @@ import com.tradeevo.pricing.SpreadPricer;
 
 /**
  * E023 Level 2 (synthetic matched-input comparison). Replays vectors made by
- * experiments/E023/generate_oracle_vectors.py: the oracle universe and closest-to-target pick come from Track B's own
+ * experiments/E023/generate_oracle_vectors.py (removed; see Git history at 7796e69): the oracle universe and closest-to-target pick come from Track B's own
  * functions at the pinned commit, and the status comes from a separate implementation of the specification.
  * This is agreement of selection logic on identical synthetic inputs, not PCV2 historical reproduction and not run
  * equivalence.
